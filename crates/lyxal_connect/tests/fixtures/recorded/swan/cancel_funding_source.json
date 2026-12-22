@@ -1,0 +1,171 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {
+    "input": {
+      "id": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation CancelFundingSource($input: CancelFundingSourceInput!) {\n  cancelFundingSource(input: $input) {\n    __typename\n    ... on CancelFundingSourceSuccessPayload { fundingSource { id name statusInfo { status } createdAt updatedAt __typename ... on DirectDebitFundingSource { iban accountVerification { id createdAt iban updatedAt } paymentMandate { id __typename ... on InternalPaymentDirectDebitMandate { mandateDocumentUrl reference scheme statusInfo { status __typename ... on PaymentMandateConsentPendingStatusInfo { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } } sequence ultimateCreditorName creditor { id } signatureDate createdAt updatedAt executedAt expiredAt accountHolder { id } language name } ... on SEPAPaymentDirectDebitMandate { reference statusInfo { status __typename ... on PaymentMandateConsentPendingStatusInfo { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } } sequence mandateDocumentUrl ultimateCreditorName creditor { id } signatureDate createdAt updatedAt executedAt expiredAt accountHolder { id } name } } } } }\n  }\n}",
+      "variables": {
+        "input": {
+          "id": "exemple"
+        }
+      },
+      "operationName": "CancelFundingSource"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "cancelFundingSource": {
+          "__typename": "CancelFundingSourceSuccessPayload",
+          "fundingSource": {
+            "id": "id-1",
+            "name": "exemple",
+            "statusInfo": {
+              "status": "Pending"
+            },
+            "createdAt": "2026-01-15T10:00:00Z",
+            "updatedAt": "2026-01-15T10:00:00Z",
+            "__typename": "DirectDebitFundingSource",
+            "iban": "exemple",
+            "accountVerification": {
+              "id": "id-1",
+              "createdAt": "2026-01-15T10:00:00Z",
+              "iban": "exemple",
+              "updatedAt": "2026-01-15T10:00:00Z"
+            },
+            "paymentMandate": {
+              "id": "id-1",
+              "__typename": "InternalPaymentDirectDebitMandate",
+              "mandateDocumentUrl": "exemple",
+              "reference": "exemple",
+              "scheme": "InternalDirectDebitStandard",
+              "statusInfo": {
+                "status": "ConsentPending",
+                "__typename": "PaymentMandateConsentPendingStatusInfo",
+                "consent": {
+                  "id": "id-1",
+                  "requireSCA": false,
+                  "status": "Accepted",
+                  "createdAt": "2026-01-15T10:00:00Z",
+                  "updatedAt": "2026-01-15T10:00:00Z",
+                  "startedAt": "2026-01-15T10:00:00Z",
+                  "expiredAt": "2026-01-15T10:00:00Z",
+                  "purpose": "RequestCreditLimit",
+                  "consentUrl": "exemple",
+                  "redirectUrl": "exemple",
+                  "userId": "exemple",
+                  "user": {
+                    "id": "id-1"
+                  },
+                  "challenge": "exemple",
+                  "acceptedAt": "2026-01-15T10:00:00Z",
+                  "refusedAt": "2026-01-15T10:00:00Z",
+                  "canceledAt": "2026-01-15T10:00:00Z"
+                }
+              },
+              "sequence": "Recurrent",
+              "ultimateCreditorName": "exemple",
+              "creditor": {
+                "id": "id-1"
+              },
+              "signatureDate": "2026-01-15",
+              "createdAt": "2026-01-15T10:00:00Z",
+              "updatedAt": "2026-01-15T10:00:00Z",
+              "executedAt": "2026-01-15T10:00:00Z",
+              "expiredAt": "2026-01-15",
+              "accountHolder": {
+                "id": "id-1"
+              },
+              "language": "exemple",
+              "name": "exemple"
+            }
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "funding_source": {
+      "id": "id-1",
+      "name": "exemple",
+      "statusInfo": {
+        "status": "Pending"
+      },
+      "createdAt": "2026-01-15T10:00:00Z",
+      "updatedAt": "2026-01-15T10:00:00Z",
+      "__typename": "DirectDebitFundingSource",
+      "iban": "exemple",
+      "accountVerification": {
+        "id": "id-1",
+        "createdAt": "2026-01-15T10:00:00Z",
+        "iban": "exemple",
+        "updatedAt": "2026-01-15T10:00:00Z"
+      },
+      "paymentMandate": {
+        "id": "id-1",
+        "__typename": "InternalPaymentDirectDebitMandate",
+        "mandateDocumentUrl": "exemple",
+        "reference": "exemple",
+        "scheme": "InternalDirectDebitStandard",
+        "statusInfo": {
+          "status": "ConsentPending",
+          "__typename": "PaymentMandateConsentPendingStatusInfo",
+          "consent": {
+            "id": "id-1",
+            "requireSCA": false,
+            "status": "Accepted",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "updatedAt": "2026-01-15T10:00:00Z",
+            "startedAt": "2026-01-15T10:00:00Z",
+            "expiredAt": "2026-01-15T10:00:00Z",
+            "purpose": "RequestCreditLimit",
+            "consentUrl": "exemple",
+            "redirectUrl": "exemple",
+            "userId": "exemple",
+            "user": {
+              "id": "id-1"
+            },
+            "challenge": "exemple",
+            "acceptedAt": "2026-01-15T10:00:00Z",
+            "refusedAt": "2026-01-15T10:00:00Z",
+            "canceledAt": "2026-01-15T10:00:00Z"
+          }
+        },
+        "sequence": "Recurrent",
+        "ultimateCreditorName": "exemple",
+        "creditor": {
+          "id": "id-1"
+        },
+        "signatureDate": "2026-01-15",
+        "createdAt": "2026-01-15T10:00:00Z",
+        "updatedAt": "2026-01-15T10:00:00Z",
+        "executedAt": "2026-01-15T10:00:00Z",
+        "expiredAt": "2026-01-15",
+        "accountHolder": {
+          "id": "id-1"
+        },
+        "language": "exemple",
+        "name": "exemple"
+      }
+    }
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {
+    "id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query MerchantProfileUpdateRequest($id: ID!) {\n  merchantProfileUpdateRequest(id: $id) {\n    createdAt\n    customerRegion\n    expectedAverageBasket { currency value }\n    expectedMonthlyMerchantProcessingVolume\n    id\n    merchantLogoUrl\n    merchantName\n    merchantProfileId\n    merchantWebsiteUrl\n    paymentFrequency\n    productType\n    socialNetworkUrl\n    status\n    supportWebsiteUrl\n    termsAndConditionsUrl\n    updatedAt\n  }\n}",
+      "variables": {
+        "id": "exemple"
+      },
+      "operationName": "MerchantProfileUpdateRequest"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "merchantProfileUpdateRequest": {
+          "createdAt": "2026-01-15T10:00:00Z",
+          "customerRegion": "Domestic",
+          "expectedAverageBasket": {
+            "currency": "exemple",
+            "value": "exemple"
+          },
+          "expectedMonthlyMerchantProcessingVolume": "LessThan5000",
+          "id": "id-1",
+          "merchantLogoUrl": "exemple",
+          "merchantName": "exemple",
+          "merchantProfileId": "id-1",
+          "merchantWebsiteUrl": "exemple",
+          "paymentFrequency": "OneOff",
+          "productType": "Goods",
+          "socialNetworkUrl": "exemple",
+          "status": "PendingReview",
+          "supportWebsiteUrl": "exemple",
+          "termsAndConditionsUrl": "exemple",
+          "updatedAt": "2026-01-15T10:00:00Z"
+        }
+      }
+    }
+  },
+  "output": {
+    "merchant_profile_update_request": {
+      "createdAt": "2026-01-15T10:00:00Z",
+      "customerRegion": "Domestic",
+      "expectedAverageBasket": {
+        "currency": "exemple",
+        "value": "exemple"
+      },
+      "expectedMonthlyMerchantProcessingVolume": "LessThan5000",
+      "id": "id-1",
+      "merchantLogoUrl": "exemple",
+      "merchantName": "exemple",
+      "merchantProfileId": "id-1",
+      "merchantWebsiteUrl": "exemple",
+      "paymentFrequency": "OneOff",
+      "productType": "Goods",
+      "socialNetworkUrl": "exemple",
+      "status": "PendingReview",
+      "supportWebsiteUrl": "exemple",
+      "termsAndConditionsUrl": "exemple",
+      "updatedAt": "2026-01-15T10:00:00Z"
+    }
+  }
+}

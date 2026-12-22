@@ -1,0 +1,111 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation ActivateDigitalCard($input: ActivateDigitalCardInput) {\n  activateDigitalCard(input: $input) {\n    __typename\n    ... on ActivateDigitalCardSuccessPayload { digitalCard { projectId cardId id type createdAt updatedAt walletProvider { name id } statusInfo { status __typename ... on DigitalCardConsentPendingStatusInfo { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } } tokenReferenceId } }\n  }\n}",
+      "variables": {},
+      "operationName": "ActivateDigitalCard"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "activateDigitalCard": {
+          "__typename": "ActivateDigitalCardSuccessPayload",
+          "digitalCard": {
+            "projectId": "id-1",
+            "cardId": "id-1",
+            "id": "id-1",
+            "type": "Manual",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "updatedAt": "2026-01-15T10:00:00Z",
+            "walletProvider": {
+              "name": "exemple",
+              "id": "exemple"
+            },
+            "statusInfo": {
+              "status": "ConsentPending",
+              "__typename": "DigitalCardConsentPendingStatusInfo",
+              "consent": {
+                "id": "id-1",
+                "requireSCA": false,
+                "status": "Accepted",
+                "createdAt": "2026-01-15T10:00:00Z",
+                "updatedAt": "2026-01-15T10:00:00Z",
+                "startedAt": "2026-01-15T10:00:00Z",
+                "expiredAt": "2026-01-15T10:00:00Z",
+                "purpose": "RequestCreditLimit",
+                "consentUrl": "exemple",
+                "redirectUrl": "exemple",
+                "userId": "exemple",
+                "user": {
+                  "id": "id-1"
+                },
+                "challenge": "exemple",
+                "acceptedAt": "2026-01-15T10:00:00Z",
+                "refusedAt": "2026-01-15T10:00:00Z",
+                "canceledAt": "2026-01-15T10:00:00Z"
+              }
+            },
+            "tokenReferenceId": "exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "digital_card": {
+      "projectId": "id-1",
+      "cardId": "id-1",
+      "id": "id-1",
+      "type": "Manual",
+      "createdAt": "2026-01-15T10:00:00Z",
+      "updatedAt": "2026-01-15T10:00:00Z",
+      "walletProvider": {
+        "name": "exemple",
+        "id": "exemple"
+      },
+      "statusInfo": {
+        "status": "ConsentPending",
+        "__typename": "DigitalCardConsentPendingStatusInfo",
+        "consent": {
+          "id": "id-1",
+          "requireSCA": false,
+          "status": "Accepted",
+          "createdAt": "2026-01-15T10:00:00Z",
+          "updatedAt": "2026-01-15T10:00:00Z",
+          "startedAt": "2026-01-15T10:00:00Z",
+          "expiredAt": "2026-01-15T10:00:00Z",
+          "purpose": "RequestCreditLimit",
+          "consentUrl": "exemple",
+          "redirectUrl": "exemple",
+          "userId": "exemple",
+          "user": {
+            "id": "id-1"
+          },
+          "challenge": "exemple",
+          "acceptedAt": "2026-01-15T10:00:00Z",
+          "refusedAt": "2026-01-15T10:00:00Z",
+          "canceledAt": "2026-01-15T10:00:00Z"
+        }
+      },
+      "tokenReferenceId": "exemple"
+    }
+  }
+}

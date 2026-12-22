@@ -1,0 +1,106 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {
+    "id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query CreditStatement($id: ID!) {\n  creditStatement(id: $id) {\n    __typename\n    ... on CreditStatement { id openingBalance { currency value } closingBalance { currency value } openingDate closingDate status repaymentCycle { id status startDate endDate } totalCredits { currency value } totalDebits { currency value } type { type } createdAt updatedAt }\n    ... on CreditStatementSuccessPayload { creditStatement { id openingDate closingDate status repaymentCycle { id } createdAt updatedAt } }\n    ... on ForbiddenRejection { message }\n    ... on AccountNotFoundRejection { message }\n  }\n}",
+      "variables": {
+        "id": "exemple"
+      },
+      "operationName": "CreditStatement"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "creditStatement": {
+          "__typename": "CreditStatement",
+          "id": "id-1",
+          "openingBalance": {
+            "currency": "exemple",
+            "value": "exemple"
+          },
+          "closingBalance": {
+            "currency": "exemple",
+            "value": "exemple"
+          },
+          "openingDate": "2026-01-15T10:00:00Z",
+          "closingDate": "2026-01-15T10:00:00Z",
+          "status": "Available",
+          "repaymentCycle": {
+            "id": "id-1",
+            "status": "Due",
+            "startDate": "2026-01-15",
+            "endDate": "2026-01-15"
+          },
+          "totalCredits": {
+            "currency": "exemple",
+            "value": "exemple"
+          },
+          "totalDebits": {
+            "currency": "exemple",
+            "value": "exemple"
+          },
+          "type": {
+            "type": "PDF"
+          },
+          "createdAt": "2026-01-15T10:00:00Z",
+          "updatedAt": "2026-01-15T10:00:00Z"
+        }
+      }
+    }
+  },
+  "output": {
+    "credit_statement": {
+      "__typename": "CreditStatement",
+      "id": "id-1",
+      "openingBalance": {
+        "currency": "exemple",
+        "value": "exemple"
+      },
+      "closingBalance": {
+        "currency": "exemple",
+        "value": "exemple"
+      },
+      "openingDate": "2026-01-15T10:00:00Z",
+      "closingDate": "2026-01-15T10:00:00Z",
+      "status": "Available",
+      "repaymentCycle": {
+        "id": "id-1",
+        "status": "Due",
+        "startDate": "2026-01-15",
+        "endDate": "2026-01-15"
+      },
+      "totalCredits": {
+        "currency": "exemple",
+        "value": "exemple"
+      },
+      "totalDebits": {
+        "currency": "exemple",
+        "value": "exemple"
+      },
+      "type": {
+        "type": "PDF"
+      },
+      "createdAt": "2026-01-15T10:00:00Z",
+      "updatedAt": "2026-01-15T10:00:00Z"
+    }
+  }
+}

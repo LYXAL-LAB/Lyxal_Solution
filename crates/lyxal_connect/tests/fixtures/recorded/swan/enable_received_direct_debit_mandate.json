@@ -1,0 +1,113 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {
+    "input": {
+      "receivedDirectDebitMandateId": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation EnableReceivedDirectDebitMandate($input: EnableReceivedDirectDebitMandateInput!) {\n  enableReceivedDirectDebitMandate(input: $input) {\n    __typename\n    ... on EnableReceivedDirectDebitMandateSuccessPayload { receivedDirectDebitMandate { id version createdAt updatedAt signatureDate executedAt expiredAt statusInfo { status __typename ... on ReceivedDirectDebitMandateStatusInfoConsentPending { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } } name } }\n  }\n}",
+      "variables": {
+        "input": {
+          "receivedDirectDebitMandateId": "exemple"
+        }
+      },
+      "operationName": "EnableReceivedDirectDebitMandate"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "enableReceivedDirectDebitMandate": {
+          "__typename": "EnableReceivedDirectDebitMandateSuccessPayload",
+          "receivedDirectDebitMandate": {
+            "id": "id-1",
+            "version": "exemple",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "updatedAt": "2026-01-15T10:00:00Z",
+            "signatureDate": "2026-01-15",
+            "executedAt": "2026-01-15T10:00:00Z",
+            "expiredAt": "2026-01-15",
+            "statusInfo": {
+              "status": "Enabled",
+              "__typename": "ReceivedDirectDebitMandateStatusInfoConsentPending",
+              "consent": {
+                "id": "id-1",
+                "requireSCA": false,
+                "status": "Accepted",
+                "createdAt": "2026-01-15T10:00:00Z",
+                "updatedAt": "2026-01-15T10:00:00Z",
+                "startedAt": "2026-01-15T10:00:00Z",
+                "expiredAt": "2026-01-15T10:00:00Z",
+                "purpose": "RequestCreditLimit",
+                "consentUrl": "exemple",
+                "redirectUrl": "exemple",
+                "userId": "exemple",
+                "user": {
+                  "id": "id-1"
+                },
+                "challenge": "exemple",
+                "acceptedAt": "2026-01-15T10:00:00Z",
+                "refusedAt": "2026-01-15T10:00:00Z",
+                "canceledAt": "2026-01-15T10:00:00Z"
+              }
+            },
+            "name": "exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "received_direct_debit_mandate": {
+      "id": "id-1",
+      "version": "exemple",
+      "createdAt": "2026-01-15T10:00:00Z",
+      "updatedAt": "2026-01-15T10:00:00Z",
+      "signatureDate": "2026-01-15",
+      "executedAt": "2026-01-15T10:00:00Z",
+      "expiredAt": "2026-01-15",
+      "statusInfo": {
+        "status": "Enabled",
+        "__typename": "ReceivedDirectDebitMandateStatusInfoConsentPending",
+        "consent": {
+          "id": "id-1",
+          "requireSCA": false,
+          "status": "Accepted",
+          "createdAt": "2026-01-15T10:00:00Z",
+          "updatedAt": "2026-01-15T10:00:00Z",
+          "startedAt": "2026-01-15T10:00:00Z",
+          "expiredAt": "2026-01-15T10:00:00Z",
+          "purpose": "RequestCreditLimit",
+          "consentUrl": "exemple",
+          "redirectUrl": "exemple",
+          "userId": "exemple",
+          "user": {
+            "id": "id-1"
+          },
+          "challenge": "exemple",
+          "acceptedAt": "2026-01-15T10:00:00Z",
+          "refusedAt": "2026-01-15T10:00:00Z",
+          "canceledAt": "2026-01-15T10:00:00Z"
+        }
+      },
+      "name": "exemple"
+    }
+  }
+}

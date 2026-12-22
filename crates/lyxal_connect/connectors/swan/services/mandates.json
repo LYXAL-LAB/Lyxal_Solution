@@ -1,0 +1,1012 @@
+{
+  "operations": [
+    {
+      "id": "add_internal_direct_debit_payment_mandate",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter un mandat de prélèvement interne",
+        "en": "Allows to add an internal direct debit payment mandate"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "paymentMethodId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "sequence": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "OneOff",
+                                "Recurrent"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "reference": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "language": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "de",
+                                "en",
+                                "fr",
+                                "it",
+                                "nl",
+                                "es",
+                                "pt",
+                                "fi"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "debtorAccountId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "signatureDate": {
+                        "pipeline": [
+                          {
+                            "rule": "date_string"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation AddInternalDirectDebitPaymentMandate($input: AddInternalDirectDebitPaymentMandateInput!) {\n  addInternalDirectDebitPaymentMandate(input: $input) {\n    __typename\n    ... on AddInternalDirectDebitPaymentMandateSuccessPayload { paymentMandate { id mandateDocumentUrl reference scheme statusInfo { status __typename ... on PaymentMandateConsentPendingStatusInfo { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } } sequence debtor { name email country accountId } ultimateCreditorName creditor { id identifier name } signatureDate createdAt updatedAt executedAt expiredAt accountHolder { id verificationStatus createdDate updatedDate pricingPolicy { id } } language name } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "AddInternalDirectDebitPaymentMandate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/addInternalDirectDebitPaymentMandate/paymentMandate",
+        "key": "payment_mandate"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "add_received_internal_direct_debit_b2b_mandate",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter un mandat de prélèvement interne B2B reçu",
+        "en": "Allows to add a received internal direct debit mandate B2b"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "paymentMandateId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "consentRedirectUrl": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation AddReceivedInternalDirectDebitB2bMandate($input: AddReceivedInternalDirectDebitB2bMandateInput!) {\n  addReceivedInternalDirectDebitB2bMandate(input: $input) {\n    __typename\n    ... on AddReceivedInternalDirectDebitB2bMandateSuccessPayload { receivedDirectDebitMandate { id version createdAt updatedAt signatureDate executedAt expiredAt statusInfo { status __typename ... on ReceivedDirectDebitMandateStatusInfoConsentPending { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } } name } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "AddReceivedInternalDirectDebitB2bMandate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/addReceivedInternalDirectDebitB2bMandate/receivedDirectDebitMandate",
+        "key": "received_direct_debit_mandate"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "add_received_sepa_direct_debit_b2b_mandate",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter un mandat de prélèvement SEPA B2B reçu",
+        "en": "Allows to add a received sepa direct debit mandate B2b"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "mandateReference": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "creditorIdentifier": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "creditorName": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "iban": {
+                        "pipeline": [
+                          {
+                            "rule": "iban"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "sequence": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "OneOff",
+                                "Recurrent"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "signatureDate": {
+                        "pipeline": [
+                          {
+                            "rule": "date_string"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "consentRedirectUrl": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation AddReceivedSepaDirectDebitB2bMandate($input: AddReceivedSepaDirectDebitB2bMandateInput!) {\n  addReceivedSepaDirectDebitB2bMandate(input: $input) {\n    __typename\n    ... on AddReceivedSepaDirectDebitB2bMandateSuccessPayload { receivedDirectDebitMandate { id version createdAt updatedAt signatureDate executedAt expiredAt statusInfo { status __typename ... on ReceivedDirectDebitMandateStatusInfoConsentPending { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } } name } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "AddReceivedSepaDirectDebitB2bMandate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/addReceivedSepaDirectDebitB2bMandate/receivedDirectDebitMandate",
+        "key": "received_direct_debit_mandate"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "add_sepa_direct_debit_payment_mandate",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter un mandat de prélèvement SEPA",
+        "en": "Add a SEPA direct debit payment mandate"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "paymentMethodId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "sequence": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "OneOff",
+                                "Recurrent"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "reference": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "language": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "de",
+                                "en",
+                                "fr",
+                                "it",
+                                "nl",
+                                "es",
+                                "pt",
+                                "fi"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "signatureDate": {
+                        "pipeline": [
+                          {
+                            "rule": "date_string"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "debtor": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "name": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "IBAN": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "iban"
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "address": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "addressLine1": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "addressLine2": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "city": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "postalCode": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "state": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "country": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation AddSepaDirectDebitPaymentMandate($input: AddSepaDirectDebitPaymentMandateInput!) {\n  addSepaDirectDebitPaymentMandate(input: $input) {\n    __typename\n    ... on AddSepaDirectDebitPaymentMandateSuccessPayload { paymentMandate { id reference scheme statusInfo { status __typename ... on PaymentMandateConsentPendingStatusInfo { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } } sequence mandateDocumentUrl debtor { name iban email country } ultimateCreditorName creditor { id identifier name } signatureDate createdAt updatedAt executedAt expiredAt accountHolder { id verificationStatus createdDate updatedDate pricingPolicy { id } } name } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "AddSepaDirectDebitPaymentMandate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/addSepaDirectDebitPaymentMandate/paymentMandate",
+        "key": "payment_mandate"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "enable_received_direct_debit_mandate",
+      "effect": "write",
+      "labels": {
+        "fr": "Réactiver un mandat de prélèvement reçu suspendu",
+        "en": "Allows to enable a received mandate in the Suspended status"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "receivedDirectDebitMandateId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "consentRedirectUrl": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation EnableReceivedDirectDebitMandate($input: EnableReceivedDirectDebitMandateInput!) {\n  enableReceivedDirectDebitMandate(input: $input) {\n    __typename\n    ... on EnableReceivedDirectDebitMandateSuccessPayload { receivedDirectDebitMandate { id version createdAt updatedAt signatureDate executedAt expiredAt statusInfo { status __typename ... on ReceivedDirectDebitMandateStatusInfoConsentPending { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } } name } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "EnableReceivedDirectDebitMandate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/enableReceivedDirectDebitMandate/receivedDirectDebitMandate",
+        "key": "received_direct_debit_mandate"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "suspend_received_direct_debit_mandate",
+      "effect": "write",
+      "labels": {
+        "fr": "Suspendre un mandat de prélèvement reçu",
+        "en": "Allows to suspend a received direct debit mandate in the Enabled status"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "receivedDirectDebitMandateId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation SuspendReceivedDirectDebitMandate($input: SuspendReceivedDirectDebitMandateInput!) {\n  suspendReceivedDirectDebitMandate(input: $input) {\n    __typename\n    ... on SuspendReceivedDirectDebitMandateSuccessPayload { receivedDirectDebitMandate { id version createdAt updatedAt signatureDate executedAt expiredAt statusInfo { status __typename ... on ReceivedDirectDebitMandateStatusInfoConsentPending { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } } name } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "SuspendReceivedDirectDebitMandate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/suspendReceivedDirectDebitMandate/receivedDirectDebitMandate",
+        "key": "received_direct_debit_mandate"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "update_received_sepa_direct_debit_b2b_mandate",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un mandat de prélèvement SEPA B2B reçu",
+        "en": "Allows to update a received sepa direct debit mandate B2b"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "receivedDirectDebitMandateId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "mandateReference": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "creditorIdentifier": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "creditorName": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "iban": {
+                        "pipeline": [
+                          {
+                            "rule": "iban"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "consentRedirectUrl": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation UpdateReceivedSepaDirectDebitB2bMandate($input: UpdateReceivedSepaDirectDebitB2bMandateInput!) {\n  updateReceivedSepaDirectDebitB2bMandate(input: $input) {\n    __typename\n    ... on UpdateReceivedSepaDirectDebitB2bMandateSuccessPayload { receivedDirectDebitMandate { id version createdAt updatedAt signatureDate executedAt expiredAt statusInfo { status __typename ... on ReceivedDirectDebitMandateStatusInfoConsentPending { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } } name } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "UpdateReceivedSepaDirectDebitB2bMandate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/updateReceivedSepaDirectDebitB2bMandate/receivedDirectDebitMandate",
+        "key": "received_direct_debit_mandate"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "payment_mandate_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un mandat de prélèvement",
+        "en": "Returns a payment mandate from its id"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query PaymentMandate($id: ID!) {\n  paymentMandate(id: $id) {\n    id\n    name\n    accountHolder { id verificationStatus createdDate updatedDate pricingPolicy { id } }\n    createdAt\n    updatedAt\n    executedAt\n    expiredAt\n    statusInfo { status __typename ... on PaymentMandateConsentPendingStatusInfo { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } }\n    __typename\n    ... on InternalPaymentDirectDebitMandate { mandateDocumentUrl reference scheme sequence debtor { name email country accountId } ultimateCreditorName creditor { id identifier name } signatureDate language }\n    ... on SEPAPaymentDirectDebitMandate { reference sequence mandateDocumentUrl debtor { name iban country } ultimateCreditorName creditor { id name } signatureDate }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "PaymentMandate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/paymentMandate",
+        "key": "payment_mandate"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "received_direct_debit_mandate_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un mandat de prélèvement reçu",
+        "en": "Returns a received direct debit mandate from its id"
+      },
+      "input": {
+        "fields": {
+          "received_direct_debit_mandate_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query ReceivedDirectDebitMandate($receivedDirectDebitMandateId: ID!) {\n  receivedDirectDebitMandate(receivedDirectDebitMandateId: $receivedDirectDebitMandateId) {\n    id\n    version\n    createdAt\n    updatedAt\n    signatureDate\n    executedAt\n    expiredAt\n    statusInfo { status __typename ... on ReceivedDirectDebitMandateStatusInfoConsentPending { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } }\n    name\n  }\n}",
+            "variables": {
+              "receivedDirectDebitMandateId": "input.received_direct_debit_mandate_id"
+            },
+            "operation_name": "ReceivedDirectDebitMandate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/receivedDirectDebitMandate",
+        "key": "received_direct_debit_mandate"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    }
+  ]
+}

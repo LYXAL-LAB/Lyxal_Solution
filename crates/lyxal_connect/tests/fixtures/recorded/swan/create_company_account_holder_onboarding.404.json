@@ -1,0 +1,51 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {
+    "input": {
+      "accountInfo": {
+        "country": "FRA"
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation CreateCompanyAccountHolderOnboarding($input: CreateCompanyAccountHolderOnboardingInput!) {\n  createCompanyAccountHolderOnboarding(input: $input) {\n    __typename\n    ... on CreateCompanyAccountHolderOnboardingSuccessPayload { onboarding { id statusInfo { status validationVersion } supportingDocumentCollection { id createdAt updatedAt supportingDocuments { id } accountHolder { id } onboarding { id } projectInfo { id } supportingDocumentCollectionUrl type transaction { id } verificationRenewalId } createdAt updatedAt accountInfo { name country } accountAdmin { email firstName preferredLanguage lastName nationality taxIdentificationNumber typeOfRepresentation } company { registrationNumber name tradeName registrationDate legalFormCode vatNumber taxIdentificationNumber businessActivity businessActivityDescription businessActivityCode headcount forecastYearlyIncome monthlyPaymentVolume regulatoryClassification websites companyType } projectInfo { id B2BMembershipIDVerification requireSupportingDocumentsDuringOnboarding requireUbosDuringOnboarding cardProducts { id } name type logoUri accentColor customConsentSubdomain oAuthClientId tcuDocumentId status allowsDesktopAuthentication projectSettingsId expectedMerchantProfileAdditionalInformation } oAuthRedirectParameters { state redirectUrl } onboardingUrl account { id number name holder { id } cashAccountType country paymentLevel currency createdAt updatedAt requiredConsentToFetchNewTransactions language legalRepresentativeMembership { id } paymentAccountType upgradedAt bankDetails BIC IBAN blockSDD creditLimitSettings { id } } termsAndConditionsUrl capitalDepositType } }\n  }\n}",
+      "variables": {
+        "input": {
+          "accountInfo": {
+            "country": "FRA"
+          }
+        }
+      },
+      "operationName": "CreateCompanyAccountHolderOnboarding"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "errors": [
+        {
+          "message": "Erreur d'essai",
+          "extensions": {
+            "code": "NOT_FOUND"
+          }
+        }
+      ]
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

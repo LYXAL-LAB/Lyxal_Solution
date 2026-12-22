@@ -1,0 +1,120 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {
+    "input": {
+      "registrationNumber": "exemple",
+      "residencyAddressCountry": "FRA"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query CompanyInfoRegistryData($input: CompanyInfoRegistryDataInput!) {\n  companyInfoRegistryData(input: $input) {\n    registrationNumber\n    name\n    tradeName\n    registrationDate\n    legalFormCode\n    vatNumber\n    taxIdentificationNumber\n    businessActivity\n    businessActivityDescription\n    businessActivityCode\n    address { addressLine1 addressLine2 city postalCode state country }\n    headcount\n    forecastYearlyIncome\n    monthlyPaymentVolume\n    regulatoryClassification\n    websites\n    relatedCompanies { entityName registrationNumber registrationCountry roles }\n    companyType\n  }\n}",
+      "variables": {
+        "input": {
+          "registrationNumber": "exemple",
+          "residencyAddressCountry": "FRA"
+        }
+      },
+      "operationName": "CompanyInfoRegistryData"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "companyInfoRegistryData": {
+          "registrationNumber": "exemple",
+          "name": "exemple",
+          "tradeName": "exemple",
+          "registrationDate": "2026-01-15",
+          "legalFormCode": "exemple",
+          "vatNumber": "exemple",
+          "taxIdentificationNumber": "exemple",
+          "businessActivity": "AccommodationAndFoodService",
+          "businessActivityDescription": "exemple",
+          "businessActivityCode": "exemple",
+          "address": {
+            "addressLine1": "exemple",
+            "addressLine2": "exemple",
+            "city": "exemple",
+            "postalCode": "exemple",
+            "state": "exemple",
+            "country": "exemple"
+          },
+          "headcount": "Between1And10",
+          "forecastYearlyIncome": "From0To500000",
+          "monthlyPaymentVolume": "Between10000And50000",
+          "regulatoryClassification": "NonFinancialActive",
+          "websites": [
+            "exemple"
+          ],
+          "relatedCompanies": [
+            {
+              "entityName": "exemple",
+              "registrationNumber": "exemple",
+              "registrationCountry": "exemple",
+              "roles": [
+                "exemple"
+              ]
+            }
+          ],
+          "companyType": "Association"
+        }
+      }
+    }
+  },
+  "output": {
+    "company_info_registry_data": {
+      "registrationNumber": "exemple",
+      "name": "exemple",
+      "tradeName": "exemple",
+      "registrationDate": "2026-01-15",
+      "legalFormCode": "exemple",
+      "vatNumber": "exemple",
+      "taxIdentificationNumber": "exemple",
+      "businessActivity": "AccommodationAndFoodService",
+      "businessActivityDescription": "exemple",
+      "businessActivityCode": "exemple",
+      "address": {
+        "addressLine1": "exemple",
+        "addressLine2": "exemple",
+        "city": "exemple",
+        "postalCode": "exemple",
+        "state": "exemple",
+        "country": "exemple"
+      },
+      "headcount": "Between1And10",
+      "forecastYearlyIncome": "From0To500000",
+      "monthlyPaymentVolume": "Between10000And50000",
+      "regulatoryClassification": "NonFinancialActive",
+      "websites": [
+        "exemple"
+      ],
+      "relatedCompanies": [
+        {
+          "entityName": "exemple",
+          "registrationNumber": "exemple",
+          "registrationCountry": "exemple",
+          "roles": [
+            "exemple"
+          ]
+        }
+      ],
+      "companyType": "Association"
+    }
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {
+    "id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query WebhookSubscription($id: ID!) {\n  webhookSubscription(id: $id) {\n    id\n    label\n    endpoint\n    eventTypes\n    createdAt\n    updatedAt\n    statusInfo { status }\n    kpi { totalHits errorRate }\n  }\n}",
+      "variables": {
+        "id": "exemple"
+      },
+      "operationName": "WebhookSubscription"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "webhookSubscription": {
+          "id": "id-1",
+          "label": "exemple",
+          "endpoint": "exemple",
+          "eventTypes": [
+            "exemple"
+          ],
+          "createdAt": "2026-01-15T10:00:00Z",
+          "updatedAt": "2026-01-15T10:00:00Z",
+          "statusInfo": {
+            "status": "Enabled"
+          },
+          "kpi": {
+            "totalHits": 1,
+            "errorRate": 1.5
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "webhook_subscription": {
+      "id": "id-1",
+      "label": "exemple",
+      "endpoint": "exemple",
+      "eventTypes": [
+        "exemple"
+      ],
+      "createdAt": "2026-01-15T10:00:00Z",
+      "updatedAt": "2026-01-15T10:00:00Z",
+      "statusInfo": {
+        "status": "Enabled"
+      },
+      "kpi": {
+        "totalHits": 1,
+        "errorRate": 1.5
+      }
+    }
+  }
+}

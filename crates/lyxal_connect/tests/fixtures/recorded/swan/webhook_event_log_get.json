@@ -1,0 +1,90 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {
+    "id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query WebhookEventLog($id: ID!) {\n  webhookEventLog(id: $id) {\n    id\n    createdAt\n    eventId\n    eventDate\n    eventType\n    resourceId\n    duration\n    requestPayload\n    responsePayload\n    statusCode\n    statusText\n    webhookSubscription { id label endpoint eventTypes createdAt updatedAt }\n    retryCount\n    webhookSubscriptionLabel\n    webhookSubscriptionEndpoint\n  }\n}",
+      "variables": {
+        "id": "exemple"
+      },
+      "operationName": "WebhookEventLog"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "webhookEventLog": {
+          "id": "id-1",
+          "createdAt": "2026-01-15T10:00:00Z",
+          "eventId": "id-1",
+          "eventDate": "2026-01-15T10:00:00Z",
+          "eventType": "exemple",
+          "resourceId": "id-1",
+          "duration": 1,
+          "requestPayload": "exemple",
+          "responsePayload": "exemple",
+          "statusCode": 1,
+          "statusText": "Success",
+          "webhookSubscription": {
+            "id": "id-1",
+            "label": "exemple",
+            "endpoint": "exemple",
+            "eventTypes": [
+              "exemple"
+            ],
+            "createdAt": "2026-01-15T10:00:00Z",
+            "updatedAt": "2026-01-15T10:00:00Z"
+          },
+          "retryCount": 1,
+          "webhookSubscriptionLabel": "exemple",
+          "webhookSubscriptionEndpoint": "exemple"
+        }
+      }
+    }
+  },
+  "output": {
+    "webhook_event_log": {
+      "id": "id-1",
+      "createdAt": "2026-01-15T10:00:00Z",
+      "eventId": "id-1",
+      "eventDate": "2026-01-15T10:00:00Z",
+      "eventType": "exemple",
+      "resourceId": "id-1",
+      "duration": 1,
+      "requestPayload": "exemple",
+      "responsePayload": "exemple",
+      "statusCode": 1,
+      "statusText": "Success",
+      "webhookSubscription": {
+        "id": "id-1",
+        "label": "exemple",
+        "endpoint": "exemple",
+        "eventTypes": [
+          "exemple"
+        ],
+        "createdAt": "2026-01-15T10:00:00Z",
+        "updatedAt": "2026-01-15T10:00:00Z"
+      },
+      "retryCount": 1,
+      "webhookSubscriptionLabel": "exemple",
+      "webhookSubscriptionEndpoint": "exemple"
+    }
+  }
+}

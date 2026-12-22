@@ -1,0 +1,176 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {
+    "id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query TransactionStatement($id: ID!) {\n  transactionStatement(id: $id) {\n    id\n    account { id number name holder { id } cashAccountType country paymentLevel currency createdAt updatedAt requiredConsentToFetchNewTransactions language legalRepresentativeMembership { id } paymentAccountType upgradedAt bankDetails BIC IBAN blockSDD creditLimitSettings { id } }\n    transaction { id reference paymentMethodIdentifier side type label statusInfo { id } paymentId payment { id } createdAt updatedAt counterparty paymentProduct account { id } externalReference executionDate requestedExecutionAt originTransactionId originTransaction { id } statementCanBeGenerated projectId isCancelable }\n    statusInfo { status }\n    createdAt\n    updatedAt\n    projectId\n  }\n}",
+      "variables": {
+        "id": "exemple"
+      },
+      "operationName": "TransactionStatement"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "transactionStatement": {
+          "id": "id-1",
+          "account": {
+            "id": "id-1",
+            "number": "exemple",
+            "name": "exemple",
+            "holder": {
+              "id": "id-1"
+            },
+            "cashAccountType": "Current",
+            "country": "FRA",
+            "paymentLevel": "Limited",
+            "currency": "exemple",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "updatedAt": "2026-01-15T10:00:00Z",
+            "requiredConsentToFetchNewTransactions": false,
+            "language": "de",
+            "legalRepresentativeMembership": {
+              "id": "id-1"
+            },
+            "paymentAccountType": "EMoney",
+            "upgradedAt": "2026-01-15T10:00:00Z",
+            "bankDetails": "exemple",
+            "BIC": "exemple",
+            "IBAN": "exemple",
+            "blockSDD": false,
+            "creditLimitSettings": {
+              "id": "id-1"
+            }
+          },
+          "transaction": {
+            "id": "id-1",
+            "reference": "exemple",
+            "paymentMethodIdentifier": "exemple",
+            "side": "Debit",
+            "type": "InternalCreditTransferOut",
+            "label": "exemple",
+            "statusInfo": {
+              "id": "id-1"
+            },
+            "paymentId": "exemple",
+            "payment": {
+              "id": "id-1"
+            },
+            "createdAt": "2026-01-15T10:00:00Z",
+            "updatedAt": "2026-01-15T10:00:00Z",
+            "counterparty": "exemple",
+            "paymentProduct": "SEPACreditTransfer",
+            "account": {
+              "id": "id-1"
+            },
+            "externalReference": "exemple",
+            "executionDate": "2026-01-15T10:00:00Z",
+            "requestedExecutionAt": "2026-01-15T10:00:00Z",
+            "originTransactionId": "exemple",
+            "originTransaction": {
+              "id": "id-1"
+            },
+            "statementCanBeGenerated": false,
+            "projectId": "id-1",
+            "isCancelable": false
+          },
+          "statusInfo": {
+            "status": "Pending"
+          },
+          "createdAt": "2026-01-15T10:00:00Z",
+          "updatedAt": "2026-01-15T10:00:00Z",
+          "projectId": "id-1"
+        }
+      }
+    }
+  },
+  "output": {
+    "transaction_statement": {
+      "id": "id-1",
+      "account": {
+        "id": "id-1",
+        "number": "exemple",
+        "name": "exemple",
+        "holder": {
+          "id": "id-1"
+        },
+        "cashAccountType": "Current",
+        "country": "FRA",
+        "paymentLevel": "Limited",
+        "currency": "exemple",
+        "createdAt": "2026-01-15T10:00:00Z",
+        "updatedAt": "2026-01-15T10:00:00Z",
+        "requiredConsentToFetchNewTransactions": false,
+        "language": "de",
+        "legalRepresentativeMembership": {
+          "id": "id-1"
+        },
+        "paymentAccountType": "EMoney",
+        "upgradedAt": "2026-01-15T10:00:00Z",
+        "bankDetails": "exemple",
+        "BIC": "exemple",
+        "IBAN": "exemple",
+        "blockSDD": false,
+        "creditLimitSettings": {
+          "id": "id-1"
+        }
+      },
+      "transaction": {
+        "id": "id-1",
+        "reference": "exemple",
+        "paymentMethodIdentifier": "exemple",
+        "side": "Debit",
+        "type": "InternalCreditTransferOut",
+        "label": "exemple",
+        "statusInfo": {
+          "id": "id-1"
+        },
+        "paymentId": "exemple",
+        "payment": {
+          "id": "id-1"
+        },
+        "createdAt": "2026-01-15T10:00:00Z",
+        "updatedAt": "2026-01-15T10:00:00Z",
+        "counterparty": "exemple",
+        "paymentProduct": "SEPACreditTransfer",
+        "account": {
+          "id": "id-1"
+        },
+        "externalReference": "exemple",
+        "executionDate": "2026-01-15T10:00:00Z",
+        "requestedExecutionAt": "2026-01-15T10:00:00Z",
+        "originTransactionId": "exemple",
+        "originTransaction": {
+          "id": "id-1"
+        },
+        "statementCanBeGenerated": false,
+        "projectId": "id-1",
+        "isCancelable": false
+      },
+      "statusInfo": {
+        "status": "Pending"
+      },
+      "createdAt": "2026-01-15T10:00:00Z",
+      "updatedAt": "2026-01-15T10:00:00Z",
+      "projectId": "id-1"
+    }
+  }
+}

@@ -1,0 +1,692 @@
+{
+  "operations": [
+    {
+      "id": "update_account_holder",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un titulaire de compte",
+        "en": "Update an account holder"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "accountHolderId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "vatNumber": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "taxIdentificationNumber": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation UpdateAccountHolder($input: UpdateAccountHolderInput!) {\n  updateAccountHolder(input: $input) {\n    __typename\n    ... on UpdateAccountHolderSuccessPayload { accountHolder { id verificationStatus verificationStatusInfo { status } info { type name } statusInfo { status } residencyAddress { addressLine1 addressLine2 city postalCode state country } createdDate updatedDate riskInfo { amlRiskLevel amlScore dueDiligenceLevel } pricingPolicy { id label } } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "UpdateAccountHolder"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/updateAccountHolder/accountHolder",
+        "key": "account_holder"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "update_account_holder_pricing_policy",
+      "effect": "write",
+      "labels": {
+        "fr": "Changer la politique tarifaire d'un titulaire de compte",
+        "en": "Change the pricing policy of an account holder - a delay may be present between the update and the actual change"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "accountHolderId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "pricingPolicyId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation UpdateAccountHolderPricingPolicy($input: UpdateAccountHolderPricingPolicyInput!) {\n  updateAccountHolderPricingPolicy(input: $input) {\n    __typename\n    ... on UpdateAccountHolderPricingPolicySuccessPayload { pricingPolicy { id label } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "UpdateAccountHolderPricingPolicy"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/updateAccountHolderPricingPolicy/pricingPolicy",
+        "key": "pricing_policy"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "update_account_holder_risk_info",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier les informations de risque d'un titulaire de compte",
+        "en": "Update the risk information of an account holder"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "accountHolderId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "hasAdverseMedia": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "hasFrozenAssets": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "isPoliticallyExposed": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation UpdateAccountHolderRiskInfo($input: UpdateAccountHolderRiskInfoInput!) {\n  updateAccountHolderRiskInfo(input: $input) {\n    __typename\n    ... on UpdateAccountHolderRiskInfoSuccessPayload { accountHolderId }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "UpdateAccountHolderRiskInfo"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/updateAccountHolderRiskInfo/accountHolderId",
+        "key": "account_holder_id"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "account_holder_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un titulaire de compte",
+        "en": "Returns an account holder from its id"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query AccountHolder($id: ID!) {\n  accountHolder(id: $id) {\n    id\n    verificationStatus\n    verificationStatusInfo { status }\n    info { type name }\n    statusInfo { status }\n    residencyAddress { addressLine1 addressLine2 city postalCode state country }\n    createdDate\n    updatedDate\n    riskInfo { amlRiskLevel amlScore dueDiligenceLevel }\n    pricingPolicy { id label }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "AccountHolder"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/accountHolder",
+        "key": "account_holder"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "account_holder_available_pricing_policies_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les politiques tarifaires offertes à un titulaire de compte",
+        "en": "List of available pricing policies and the current one for a given account holder"
+      },
+      "input": {
+        "fields": {
+          "account_holder_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query AccountHolderAvailablePricingPolicies($accountHolderId: ID!) {\n  accountHolderAvailablePricingPolicies(accountHolderId: $accountHolderId) {\n    availablePricingPolicies { id label }\n    currentPricingPolicy { id label }\n  }\n}",
+            "variables": {
+              "accountHolderId": "input.account_holder_id"
+            },
+            "operation_name": "AccountHolderAvailablePricingPolicies"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/accountHolderAvailablePricingPolicies",
+        "key": "account_holder_available_pricing_policies"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "account_holder_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les titulaires de compte",
+        "en": "Returns the list of account holders"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "filters": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "birthDate": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "registrationNumber": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "status": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "Enabled",
+                                      "Suspended",
+                                      "Canceled"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "types": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "Individual",
+                                      "Company"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "verificationStatus": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "NotStarted",
+                                      "WaitingForInformation",
+                                      "Pending",
+                                      "Verified",
+                                      "Refused"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "verificationRequirements": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "FirstTransferRequired",
+                                      "SupportingDocumentsRequired",
+                                      "UboDetailsRequired",
+                                      "LegalRepresentativeDetailsRequired",
+                                      "OrganizationDetailsRequired",
+                                      "TaxIdRequired",
+                                      "Other"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "search": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "firstName": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "lastName": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "field": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "createdAt",
+                                "updatedAt"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "direction": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Asc",
+                                "Desc"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query AccountHolders($first: Int, $before: String, $after: String, $filters: AccountHolderFilterInput, $orderBy: AccountHolderOrderByInput) {\n  accountHolders(first: $first, before: $before, after: $after, filters: $filters, orderBy: $orderBy) {\n    totalCount\n    pageInfo { hasNextPage hasPreviousPage startCursor endCursor }\n    edges { cursor node { id verificationStatus verificationStatusInfo { status } info { type name } statusInfo { status } residencyAddress { addressLine1 addressLine2 city postalCode state country } createdDate updatedDate riskInfo { amlRiskLevel amlScore dueDiligenceLevel } pricingPolicy { id label } } }\n  }\n}",
+            "variables": {
+              "first": "input.first",
+              "before": "input.before",
+              "filters": "input.filters",
+              "orderBy": "input.order_by"
+            },
+            "operation_name": "AccountHolders"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/accountHolders/pageInfo/endCursor",
+        "has_more": "/data/accountHolders/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/accountHolders/edges",
+        "key": "account_holders"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    }
+  ]
+}

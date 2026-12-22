@@ -1,0 +1,3487 @@
+{
+  "operations": [
+    {
+      "id": "activate_digital_card",
+      "effect": "write",
+      "labels": {
+        "fr": "Activer une carte numérique (Apple Pay, Google Pay)",
+        "en": "Activate a digital card to push to Apple Pay or Google Pay"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "digitalCardId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "consentRedirectUrl": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ActivateDigitalCard($input: ActivateDigitalCardInput) {\n  activateDigitalCard(input: $input) {\n    __typename\n    ... on ActivateDigitalCardSuccessPayload { digitalCard { projectId cardId id type createdAt updatedAt walletProvider { name id } statusInfo { status __typename ... on DigitalCardConsentPendingStatusInfo { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } } tokenReferenceId } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "ActivateDigitalCard"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/activateDigitalCard/digitalCard",
+        "key": "digital_card"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "activate_physical_card",
+      "effect": "write",
+      "labels": {
+        "fr": "Activer une carte physique",
+        "en": "Activate a Physical Card"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "identifier": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "consentRedirectUrl": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ActivatePhysicalCard($input: ActivatePhysicalCardInput!) {\n  activatePhysicalCard(input: $input) {\n    __typename\n    ... on ActivatePhysicalCardSuccessPayload { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id mobilePhoneNumber firstName lastName birthLastName allFirstNames fullName birthDate nationalityCCA3 birthCity birthCountry preferredNotificationChannel status createdAt updatedAt preferredLastName joinedAt verifiedEmails } challenge acceptedAt refusedAt canceledAt } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "ActivatePhysicalCard"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/activatePhysicalCard/consent",
+        "key": "consent"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "add_card",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter une carte à un membre d'un compte",
+        "en": "Add a new card to an account membership"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "accountMembershipId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "cardContractExpiryDate": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "withdrawal": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "international": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "nonMainCurrencyTransactions": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "eCommerce": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "consentRedirectUrl": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "viewCardNumber": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "cardProductId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "spendingLimit": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "period": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "Monthly",
+                                            "Weekly",
+                                            "Daily",
+                                            "Always"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "amount": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "value": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              },
+                                              "currency": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "currency_code"
+                                                  }
+                                                ],
+                                                "required": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "mode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "rolling": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "is_object"
+                                                  },
+                                                  {
+                                                    "rule": "object",
+                                                    "options": {
+                                                      "schema": {
+                                                        "fields": {
+                                                          "rollingValue": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "integer",
+                                                                "options": {
+                                                                  "min_value": -2147483648,
+                                                                  "max_value": 2147483647
+                                                                }
+                                                              }
+                                                            ],
+                                                            "required": true
+                                                          }
+                                                        },
+                                                        "unknown_keys": "reject"
+                                                      }
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "calendar": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "is_object"
+                                                  },
+                                                  {
+                                                    "rule": "object",
+                                                    "options": {
+                                                      "schema": {
+                                                        "fields": {
+                                                          "daily": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "is_object"
+                                                              },
+                                                              {
+                                                                "rule": "max_serialized_length",
+                                                                "options": {
+                                                                  "max_length": 65536
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          },
+                                                          "weekly": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "is_object"
+                                                              },
+                                                              {
+                                                                "rule": "max_serialized_length",
+                                                                "options": {
+                                                                  "max_length": 65536
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          },
+                                                          "monthly": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "is_object"
+                                                              },
+                                                              {
+                                                                "rule": "max_serialized_length",
+                                                                "options": {
+                                                                  "max_length": 65536
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          }
+                                                        },
+                                                        "unknown_keys": "reject"
+                                                      }
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation AddCard($input: AddCardInput!) {\n  addCard(input: $input) {\n    __typename\n    ... on AddCardSuccessPayload { card { id type createdAt updatedAt accountMembership { id email user { id } legalRepresentative canViewAccount canManageBeneficiaries canInitiatePayments canManageAccountMembership canManageCards accountId account { id } createdAt updatedAt version taxIdentificationNumber acceptedIdentificationLevels hasRequiredIdentificationLevel disabledAt language accountCountry accountHolderType } mainCurrency cardContractExpiryDate cardDesignUrl statusInfo { status __typename ... on CardConsentPendingStatusInfo { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } } withdrawal international nonMainCurrencyTransactions eCommerce physicalCard { identifier expiryDate cardMaskedNumber } cardMaskedNumber expiryDate name cardProduct { id name projectId status createdAt updatedAt applicableToPhysicalCards cardDesigns { id } defaultCardProduct fundingType cardPackage cardPrintingHub } issuingCountry insuranceSubscription { id createdAt updatedAt claimsUrl package { id } } cardPackage spending { period } spendingLimits { type period } } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "AddCard"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/addCard/card",
+        "key": "card"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "add_cards",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter plusieurs cartes",
+        "en": "Add several cards"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "cards": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "accountMembershipId": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "cardContractExpiryDate": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "iso8601",
+                                              "options": {
+                                                "allow_fractional_seconds": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "withdrawal": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "boolean"
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "international": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "boolean"
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "nonMainCurrencyTransactions": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "boolean"
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "eCommerce": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "boolean"
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "name": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "spendingLimit": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "is_object"
+                                            },
+                                            {
+                                              "rule": "object",
+                                              "options": {
+                                                "schema": {
+                                                  "fields": {
+                                                    "period": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "enum",
+                                                          "options": {
+                                                            "allowed": [
+                                                              "Monthly",
+                                                              "Weekly",
+                                                              "Daily",
+                                                              "Always"
+                                                            ],
+                                                            "case_sensitive": true
+                                                          }
+                                                        }
+                                                      ],
+                                                      "required": true
+                                                    },
+                                                    "amount": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "is_object"
+                                                        },
+                                                        {
+                                                          "rule": "max_serialized_length",
+                                                          "options": {
+                                                            "max_length": 65536
+                                                          }
+                                                        }
+                                                      ],
+                                                      "required": true
+                                                    },
+                                                    "mode": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "is_object"
+                                                        },
+                                                        {
+                                                          "rule": "max_serialized_length",
+                                                          "options": {
+                                                            "max_length": 65536
+                                                          }
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    }
+                                                  },
+                                                  "unknown_keys": "reject"
+                                                }
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "physicalCard": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "is_object"
+                                            },
+                                            {
+                                              "rule": "object",
+                                              "options": {
+                                                "schema": {
+                                                  "fields": {
+                                                    "deliveryAddress": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "is_object"
+                                                        },
+                                                        {
+                                                          "rule": "max_serialized_length",
+                                                          "options": {
+                                                            "max_length": 65536
+                                                          }
+                                                        }
+                                                      ],
+                                                      "required": true
+                                                    },
+                                                    "physicalCardCustomOptions": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "is_object"
+                                                        },
+                                                        {
+                                                          "rule": "max_serialized_length",
+                                                          "options": {
+                                                            "max_length": 65536
+                                                          }
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    },
+                                                    "choosePin": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "boolean"
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    }
+                                                  },
+                                                  "unknown_keys": "reject"
+                                                }
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "consentRedirectUrl": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "cardProductId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation AddCards($input: AddCardsInput!) {\n  addCards(input: $input) {\n    __typename\n    ... on AddCardsSuccessPayload { cards { id type createdAt updatedAt accountMembership { id email user { id } legalRepresentative canViewAccount canManageBeneficiaries canInitiatePayments canManageAccountMembership canManageCards accountId account { id } createdAt updatedAt version taxIdentificationNumber acceptedIdentificationLevels hasRequiredIdentificationLevel disabledAt language accountCountry accountHolderType } mainCurrency cardContractExpiryDate cardDesignUrl statusInfo { status __typename ... on CardConsentPendingStatusInfo { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } } withdrawal international nonMainCurrencyTransactions eCommerce physicalCard { identifier expiryDate cardMaskedNumber } cardMaskedNumber expiryDate name cardProduct { id name projectId status createdAt updatedAt applicableToPhysicalCards cardDesigns { id } defaultCardProduct fundingType cardPackage cardPrintingHub } issuingCountry insuranceSubscription { id createdAt updatedAt claimsUrl package { id } } cardPackage spending { period } spendingLimits { type period } } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "AddCards"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/addCards/cards",
+        "key": "cards"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "add_cards_with_group_delivery",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter plusieurs cartes livrées ensemble",
+        "en": "Add several cards with group delivery"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "groupDeliveryAddress": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "addressLine1": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "addressLine2": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "city": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "postalCode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "state": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "country": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "firstName": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "lastName": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "phoneNumber": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "companyName": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "cards": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "accountMembershipId": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "cardContractExpiryDate": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "iso8601",
+                                              "options": {
+                                                "allow_fractional_seconds": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "withdrawal": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "boolean"
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "international": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "boolean"
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "nonMainCurrencyTransactions": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "boolean"
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "eCommerce": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "boolean"
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "name": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "spendingLimit": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "is_object"
+                                            },
+                                            {
+                                              "rule": "object",
+                                              "options": {
+                                                "schema": {
+                                                  "fields": {
+                                                    "period": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "enum",
+                                                          "options": {
+                                                            "allowed": [
+                                                              "Monthly",
+                                                              "Weekly",
+                                                              "Daily",
+                                                              "Always"
+                                                            ],
+                                                            "case_sensitive": true
+                                                          }
+                                                        }
+                                                      ],
+                                                      "required": true
+                                                    },
+                                                    "amount": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "is_object"
+                                                        },
+                                                        {
+                                                          "rule": "max_serialized_length",
+                                                          "options": {
+                                                            "max_length": 65536
+                                                          }
+                                                        }
+                                                      ],
+                                                      "required": true
+                                                    },
+                                                    "mode": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "is_object"
+                                                        },
+                                                        {
+                                                          "rule": "max_serialized_length",
+                                                          "options": {
+                                                            "max_length": 65536
+                                                          }
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    }
+                                                  },
+                                                  "unknown_keys": "reject"
+                                                }
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "printPhysicalCard": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "boolean"
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "physicalCardCustomOptions": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "is_object"
+                                            },
+                                            {
+                                              "rule": "object",
+                                              "options": {
+                                                "schema": {
+                                                  "fields": {
+                                                    "additionalPrintedLine": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    },
+                                                    "customCardHolderName": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    }
+                                                  },
+                                                  "unknown_keys": "reject"
+                                                }
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "consentRedirectUrl": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "cardProductId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation AddCardsWithGroupDelivery($input: AddCardsWithGroupDeliveryInput!) {\n  addCardsWithGroupDelivery(input: $input) {\n    __typename\n    ... on AddCardsWithGroupDeliverySuccessPayload { cards { id type createdAt updatedAt accountMembership { id email user { id } legalRepresentative canViewAccount canManageBeneficiaries canInitiatePayments canManageAccountMembership canManageCards accountId account { id } createdAt updatedAt version taxIdentificationNumber acceptedIdentificationLevels hasRequiredIdentificationLevel disabledAt language accountCountry accountHolderType } mainCurrency cardContractExpiryDate cardDesignUrl statusInfo { status __typename ... on CardConsentPendingStatusInfo { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } } withdrawal international nonMainCurrencyTransactions eCommerce physicalCard { identifier expiryDate cardMaskedNumber } cardMaskedNumber expiryDate name cardProduct { id name projectId status createdAt updatedAt applicableToPhysicalCards cardDesigns { id } defaultCardProduct fundingType cardPackage cardPrintingHub } issuingCountry insuranceSubscription { id createdAt updatedAt claimsUrl package { id } } cardPackage spending { period } spendingLimits { type period } } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "AddCardsWithGroupDelivery"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/addCardsWithGroupDelivery/cards",
+        "key": "cards"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "add_digital_card",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter une carte numérique (Apple Pay, Google Pay)",
+        "en": "Add a digital card to push to Apple Pay or Google Pay"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "cardId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "walletProvider": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "ApplePay",
+                                "GooglePay"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "consentRedirectUrl": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation AddDigitalCard($input: AddDigitalCardInput) {\n  addDigitalCard(input: $input) {\n    __typename\n    ... on AddDigitalCardSuccessPayload { digitalCard { projectId cardId id type createdAt updatedAt walletProvider { name id } statusInfo { status __typename ... on DigitalCardConsentPendingStatusInfo { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } } tokenReferenceId } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "AddDigitalCard"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/addDigitalCard/digitalCard",
+        "key": "digital_card"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "add_digital_cards",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter plusieurs cartes numériques (Apple Pay, Google Pay)",
+        "en": "Add several digital cards to push to Apple Pay or Google Pay"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "cardIds": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "walletProvider": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "ApplePay",
+                                "GooglePay"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "consentRedirectUrl": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation AddDigitalCards($input: AddDigitalCardsInput!) {\n  addDigitalCards(input: $input) {\n    __typename\n    ... on AddDigitalCardsSuccessPayload { digitalCards { projectId cardId id type createdAt updatedAt walletProvider { name id } statusInfo { status __typename ... on DigitalCardConsentPendingStatusInfo { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } } tokenReferenceId } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "AddDigitalCards"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/addDigitalCards/digitalCards",
+        "key": "digital_cards"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "add_single_use_virtual_card",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter une carte virtuelle à usage unique",
+        "en": "Add a new Single Use Virtual Card to an account membership"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "accountMembershipId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "spendingLimit": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "period": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "Monthly",
+                                            "Weekly",
+                                            "Daily",
+                                            "Always"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "amount": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "value": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              },
+                                              "currency": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "currency_code"
+                                                  }
+                                                ],
+                                                "required": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "mode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "rolling": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "is_object"
+                                                  },
+                                                  {
+                                                    "rule": "object",
+                                                    "options": {
+                                                      "schema": {
+                                                        "fields": {
+                                                          "rollingValue": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "integer",
+                                                                "options": {
+                                                                  "min_value": -2147483648,
+                                                                  "max_value": 2147483647
+                                                                }
+                                                              }
+                                                            ],
+                                                            "required": true
+                                                          }
+                                                        },
+                                                        "unknown_keys": "reject"
+                                                      }
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "calendar": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "is_object"
+                                                  },
+                                                  {
+                                                    "rule": "object",
+                                                    "options": {
+                                                      "schema": {
+                                                        "fields": {
+                                                          "daily": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "is_object"
+                                                              },
+                                                              {
+                                                                "rule": "max_serialized_length",
+                                                                "options": {
+                                                                  "max_length": 65536
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          },
+                                                          "weekly": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "is_object"
+                                                              },
+                                                              {
+                                                                "rule": "max_serialized_length",
+                                                                "options": {
+                                                                  "max_length": 65536
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          },
+                                                          "monthly": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "is_object"
+                                                              },
+                                                              {
+                                                                "rule": "max_serialized_length",
+                                                                "options": {
+                                                                  "max_length": 65536
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          }
+                                                        },
+                                                        "unknown_keys": "reject"
+                                                      }
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "consentRedirectUrl": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "viewCardNumber": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "cardProductId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "cardContractExpiryDate": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation AddSingleUseVirtualCard($input: AddSingleUseVirtualCardInput!) {\n  addSingleUseVirtualCard(input: $input) {\n    __typename\n    ... on AddSingleUseVirtualCardSuccessForUserPayload { card { id type createdAt updatedAt accountMembership { id email user { id } legalRepresentative canViewAccount canManageBeneficiaries canInitiatePayments canManageAccountMembership canManageCards accountId account { id } createdAt updatedAt version taxIdentificationNumber acceptedIdentificationLevels hasRequiredIdentificationLevel disabledAt language accountCountry accountHolderType } mainCurrency cardContractExpiryDate cardDesignUrl statusInfo { status __typename ... on CardConsentPendingStatusInfo { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } } withdrawal international nonMainCurrencyTransactions eCommerce physicalCard { identifier expiryDate cardMaskedNumber } cardMaskedNumber expiryDate name cardProduct { id name projectId status createdAt updatedAt applicableToPhysicalCards cardDesigns { id } defaultCardProduct fundingType cardPackage cardPrintingHub } issuingCountry insuranceSubscription { id createdAt updatedAt claimsUrl package { id } } cardPackage spending { period } spendingLimits { type period } } }\n    ... on AddSingleUseVirtualCardSuccessForProjectOwnerPayload { card { id type createdAt updatedAt accountMembership { id email user { id } legalRepresentative canViewAccount canManageBeneficiaries canInitiatePayments canManageAccountMembership canManageCards accountId account { id } createdAt updatedAt version taxIdentificationNumber acceptedIdentificationLevels hasRequiredIdentificationLevel disabledAt language accountCountry accountHolderType } mainCurrency cardContractExpiryDate cardDesignUrl statusInfo { status __typename ... on CardConsentPendingStatusInfo { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } } withdrawal international nonMainCurrencyTransactions eCommerce physicalCard { identifier expiryDate cardMaskedNumber } cardMaskedNumber expiryDate name cardProduct { id name projectId status createdAt updatedAt applicableToPhysicalCards cardDesigns { id } defaultCardProduct fundingType cardPackage cardPrintingHub } issuingCountry insuranceSubscription { id createdAt updatedAt claimsUrl package { id } } cardPackage spending { period } spendingLimits { type period } } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "AddSingleUseVirtualCard"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/addSingleUseVirtualCard/card",
+        "key": "card"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "add_single_use_virtual_cards",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter plusieurs cartes virtuelles à usage unique",
+        "en": "Add several single-use virtual cards"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "cards": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "accountMembershipId": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "name": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "spendingLimit": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "is_object"
+                                            },
+                                            {
+                                              "rule": "object",
+                                              "options": {
+                                                "schema": {
+                                                  "fields": {
+                                                    "period": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "enum",
+                                                          "options": {
+                                                            "allowed": [
+                                                              "Monthly",
+                                                              "Weekly",
+                                                              "Daily",
+                                                              "Always"
+                                                            ],
+                                                            "case_sensitive": true
+                                                          }
+                                                        }
+                                                      ],
+                                                      "required": true
+                                                    },
+                                                    "amount": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "is_object"
+                                                        },
+                                                        {
+                                                          "rule": "max_serialized_length",
+                                                          "options": {
+                                                            "max_length": 65536
+                                                          }
+                                                        }
+                                                      ],
+                                                      "required": true
+                                                    },
+                                                    "mode": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "is_object"
+                                                        },
+                                                        {
+                                                          "rule": "max_serialized_length",
+                                                          "options": {
+                                                            "max_length": 65536
+                                                          }
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    }
+                                                  },
+                                                  "unknown_keys": "reject"
+                                                }
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "cardContractExpiryDate": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "iso8601",
+                                              "options": {
+                                                "allow_fractional_seconds": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "consentRedirectUrl": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "cardProductId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation AddSingleUseVirtualCards($input: AddSingleUseVirtualCardsInput!) {\n  addSingleUseVirtualCards(input: $input) {\n    __typename\n    ... on AddSingleUseVirtualCardsSuccessPayload { cards { id type createdAt updatedAt accountMembership { id email user { id } legalRepresentative canViewAccount canManageBeneficiaries canInitiatePayments canManageAccountMembership canManageCards accountId account { id } createdAt updatedAt version taxIdentificationNumber acceptedIdentificationLevels hasRequiredIdentificationLevel disabledAt language accountCountry accountHolderType } mainCurrency cardContractExpiryDate cardDesignUrl statusInfo { status __typename ... on CardConsentPendingStatusInfo { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } } withdrawal international nonMainCurrencyTransactions eCommerce physicalCard { identifier expiryDate cardMaskedNumber } cardMaskedNumber expiryDate name cardProduct { id name projectId status createdAt updatedAt applicableToPhysicalCards cardDesigns { id } defaultCardProduct fundingType cardPackage cardPrintingHub } issuingCountry insuranceSubscription { id createdAt updatedAt claimsUrl package { id } } cardPackage spending { period } spendingLimits { type period } } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "AddSingleUseVirtualCards"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/addSingleUseVirtualCards/cards",
+        "key": "cards"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "cancel_card",
+      "effect": "write",
+      "labels": {
+        "fr": "Annuler une carte",
+        "en": "Cancel a Card"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "cardId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation CancelCard($input: CancelCardInput) {\n  cancelCard(input: $input) {\n    __typename\n    ... on CancelCardSuccessPayload { card { id type createdAt updatedAt accountMembership { id email user { id } legalRepresentative canViewAccount canManageBeneficiaries canInitiatePayments canManageAccountMembership canManageCards accountId account { id } createdAt updatedAt version taxIdentificationNumber acceptedIdentificationLevels hasRequiredIdentificationLevel disabledAt language accountCountry accountHolderType } mainCurrency cardContractExpiryDate cardDesignUrl statusInfo { status __typename ... on CardConsentPendingStatusInfo { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } } withdrawal international nonMainCurrencyTransactions eCommerce physicalCard { identifier expiryDate cardMaskedNumber } cardMaskedNumber expiryDate name cardProduct { id name projectId status createdAt updatedAt applicableToPhysicalCards cardDesigns { id } defaultCardProduct fundingType cardPackage cardPrintingHub } issuingCountry insuranceSubscription { id createdAt updatedAt claimsUrl package { id } } cardPackage spending { period } spendingLimits { type period } } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "CancelCard"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/cancelCard/card",
+        "key": "card"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "cancel_digital_card",
+      "effect": "write",
+      "labels": {
+        "fr": "Annuler une carte numérique",
+        "en": "Cancel a Digital Card"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "digitalCardId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation CancelDigitalCard($input: CancelDigitalCardInput) {\n  cancelDigitalCard(input: $input) {\n    __typename\n    ... on CancelDigitalCardSuccessPayload { digitalCard { projectId cardId id type createdAt updatedAt walletProvider { name id } tokenReferenceId } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "CancelDigitalCard"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/cancelDigitalCard/digitalCard",
+        "key": "digital_card"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "cancel_physical_card",
+      "effect": "write",
+      "labels": {
+        "fr": "Annuler une carte physique",
+        "en": "Cancel a physical card"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "cardId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "reason": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "NonReceived",
+                                "Lost",
+                                "Stolen",
+                                "Defected",
+                                "Blocked"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation CancelPhysicalCard($input: CancelPhysicalCardInput) {\n  cancelPhysicalCard(input: $input) {\n    __typename\n    ... on CancelPhysicalCardSuccessPayload { physicalCard { identifier statusInfo { status __typename ... on PhysicalCardConsentPendingStatusInfo { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } } expiryDate offlineSpendingLimit { currency value } cardMaskedNumber customOptions { additionalPrintedLine customCardHolderName chosenShippingProvider } previousPhysicalCards { expiryDate cardMaskedNumber identifier isExpired } } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "CancelPhysicalCard"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/cancelPhysicalCard/physicalCard",
+        "key": "physical_card"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "cancel_physical_card_renewal",
+      "effect": "write",
+      "labels": {
+        "fr": "Empêcher le renouvellement automatique d'une carte physique",
+        "en": "Prevent the automatic renewal of a physical card without cancelling it"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "cardId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation CancelPhysicalCardRenewal($input: CancelPhysicalCardRenewalInput!) {\n  cancelPhysicalCardRenewal(input: $input) {\n    __typename\n    ... on CancelPhysicalCardRenewalSuccessPayload { physicalCard { identifier statusInfo { status __typename ... on PhysicalCardConsentPendingStatusInfo { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } } expiryDate offlineSpendingLimit { currency value } cardMaskedNumber customOptions { additionalPrintedLine customCardHolderName chosenShippingProvider } previousPhysicalCards { expiryDate cardMaskedNumber identifier isExpired } } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "CancelPhysicalCardRenewal"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/cancelPhysicalCardRenewal/physicalCard",
+        "key": "physical_card"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "confirm_physical_card_renewal",
+      "effect": "write",
+      "labels": {
+        "fr": "Confirmer le renouvellement d'une carte physique",
+        "en": "Confirm Physical Card Renewal"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "cardId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "address": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "addressLine1": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "addressLine2": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "city": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "postalCode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "state": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "country": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "customOptions": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "additionalPrintedLine": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "customCardHolderName": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "shippingProvider": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "LaPosteTracked",
+                                            "LaPosteUntracked",
+                                            "CorreosTracked",
+                                            "CorreosUntracked",
+                                            "DHL",
+                                            "NACEX"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ConfirmPhysicalCardRenewal($input: ConfirmPhysicalCardRenewalInput!) {\n  confirmPhysicalCardRenewal(input: $input) {\n    __typename\n    ... on ConfirmPhysicalCardRenewalSuccessPayload { physicalCard { identifier statusInfo { status __typename ... on PhysicalCardConsentPendingStatusInfo { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } } expiryDate offlineSpendingLimit { currency value } cardMaskedNumber customOptions { additionalPrintedLine customCardHolderName chosenShippingProvider } previousPhysicalCards { expiryDate cardMaskedNumber identifier isExpired } } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "ConfirmPhysicalCardRenewal"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/confirmPhysicalCardRenewal/physicalCard",
+        "key": "physical_card"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "print_physical_card",
+      "effect": "write",
+      "labels": {
+        "fr": "Commander l'impression d'une carte physique",
+        "en": "Print Physical Card"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "cardId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "address": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "addressLine1": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "addressLine2": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "city": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "postalCode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "state": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "country": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "choosePINCode": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "choosePin": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "consentRedirectUrl": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "physicalCardCustomOptions": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "additionalPrintedLine": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "customCardHolderName": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "shippingProvider": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "LaPosteTracked",
+                                            "LaPosteUntracked",
+                                            "CorreosTracked",
+                                            "CorreosUntracked",
+                                            "DHL",
+                                            "NACEX"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation PrintPhysicalCard($input: PrintPhysicalCardInput!) {\n  printPhysicalCard(input: $input) {\n    __typename\n    ... on PrintPhysicalCardSuccessPayload { physicalCard { identifier statusInfo { status __typename ... on PhysicalCardConsentPendingStatusInfo { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } } expiryDate offlineSpendingLimit { currency value } cardMaskedNumber customOptions { additionalPrintedLine customCardHolderName chosenShippingProvider } previousPhysicalCards { expiryDate cardMaskedNumber identifier isExpired } } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "PrintPhysicalCard"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/printPhysicalCard/physicalCard",
+        "key": "physical_card"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "resume_physical_card",
+      "effect": "write",
+      "labels": {
+        "fr": "Réactiver une carte physique suspendue",
+        "en": "Resume a Physical Card"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "cardId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "consentRedirectUrl": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ResumePhysicalCard($input: ResumePhysicalCardInput) {\n  resumePhysicalCard(input: $input) {\n    __typename\n    ... on ResumePhysicalCardSuccessPayload { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id mobilePhoneNumber firstName lastName birthLastName allFirstNames fullName birthDate nationalityCCA3 birthCity birthCountry preferredNotificationChannel status createdAt updatedAt preferredLastName joinedAt verifiedEmails } challenge acceptedAt refusedAt canceledAt } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "ResumePhysicalCard"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/resumePhysicalCard/consent",
+        "key": "consent"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "suspend_physical_card",
+      "effect": "write",
+      "labels": {
+        "fr": "Suspendre une carte physique",
+        "en": "Suspend a Physical Card"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "cardId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation SuspendPhysicalCard($input: SuspendPhysicalCardInput) {\n  suspendPhysicalCard(input: $input) {\n    __typename\n    ... on SuspendPhysicalCardSuccessPayload { physicalCard { identifier statusInfo { status __typename ... on PhysicalCardConsentPendingStatusInfo { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } } expiryDate offlineSpendingLimit { currency value } cardMaskedNumber customOptions { additionalPrintedLine customCardHolderName chosenShippingProvider } previousPhysicalCards { expiryDate cardMaskedNumber identifier isExpired } } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "SuspendPhysicalCard"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/suspendPhysicalCard/physicalCard",
+        "key": "physical_card"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "update_card",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une carte",
+        "en": "Update a Card"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "cardId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "cardContractExpiryDate": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "withdrawal": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "international": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "nonMainCurrencyTransactions": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "eCommerce": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "spendingLimit": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "period": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "Monthly",
+                                            "Weekly",
+                                            "Daily",
+                                            "Always"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "amount": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "value": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              },
+                                              "currency": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "currency_code"
+                                                  }
+                                                ],
+                                                "required": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "mode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "rolling": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "is_object"
+                                                  },
+                                                  {
+                                                    "rule": "object",
+                                                    "options": {
+                                                      "schema": {
+                                                        "fields": {
+                                                          "rollingValue": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "integer",
+                                                                "options": {
+                                                                  "min_value": -2147483648,
+                                                                  "max_value": 2147483647
+                                                                }
+                                                              }
+                                                            ],
+                                                            "required": true
+                                                          }
+                                                        },
+                                                        "unknown_keys": "reject"
+                                                      }
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "calendar": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "is_object"
+                                                  },
+                                                  {
+                                                    "rule": "object",
+                                                    "options": {
+                                                      "schema": {
+                                                        "fields": {
+                                                          "daily": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "is_object"
+                                                              },
+                                                              {
+                                                                "rule": "max_serialized_length",
+                                                                "options": {
+                                                                  "max_length": 65536
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          },
+                                                          "weekly": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "is_object"
+                                                              },
+                                                              {
+                                                                "rule": "max_serialized_length",
+                                                                "options": {
+                                                                  "max_length": 65536
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          },
+                                                          "monthly": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "is_object"
+                                                              },
+                                                              {
+                                                                "rule": "max_serialized_length",
+                                                                "options": {
+                                                                  "max_length": 65536
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          }
+                                                        },
+                                                        "unknown_keys": "reject"
+                                                      }
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "consentRedirectUrl": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation UpdateCard($input: UpdateCardInput) {\n  updateCard(input: $input) {\n    __typename\n    ... on UpdateCardSuccessPayload { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id mobilePhoneNumber firstName lastName birthLastName allFirstNames fullName birthDate nationalityCCA3 birthCity birthCountry preferredNotificationChannel status createdAt updatedAt preferredLastName joinedAt verifiedEmails } challenge acceptedAt refusedAt canceledAt } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "UpdateCard"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/updateCard/consent",
+        "key": "consent"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "card_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une carte",
+        "en": "Returns a card from its id"
+      },
+      "input": {
+        "fields": {
+          "card_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query Card($cardId: ID!) {\n  card(cardId: $cardId) {\n    id\n    type\n    createdAt\n    updatedAt\n    accountMembership { id email user { id } legalRepresentative canViewAccount canManageBeneficiaries canInitiatePayments canManageAccountMembership canManageCards accountId account { id } createdAt updatedAt version taxIdentificationNumber acceptedIdentificationLevels hasRequiredIdentificationLevel disabledAt language accountCountry accountHolderType }\n    mainCurrency\n    cardContractExpiryDate\n    cardDesignUrl\n    statusInfo { status __typename ... on CardConsentPendingStatusInfo { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } }\n    withdrawal\n    international\n    nonMainCurrencyTransactions\n    eCommerce\n    physicalCard { identifier expiryDate cardMaskedNumber }\n    cardMaskedNumber\n    expiryDate\n    name\n    cardProduct { id name projectId status createdAt updatedAt applicableToPhysicalCards cardDesigns { id } defaultCardProduct fundingType cardPackage cardPrintingHub }\n    issuingCountry\n    insuranceSubscription { id createdAt updatedAt claimsUrl package { id } }\n    cardPackage\n    spending { period }\n    spendingLimits { type period }\n  }\n}",
+            "variables": {
+              "cardId": "input.card_id"
+            },
+            "operation_name": "Card"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/card",
+        "key": "card"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "card_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les cartes",
+        "en": "Returns the list of cards"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "field": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "id",
+                                "createdAt",
+                                "updatedAt"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "direction": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Asc",
+                                "Desc"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "filters": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "status": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "ConsentPending",
+                                "Processing",
+                                "Enabled",
+                                "Canceled",
+                                "Canceling"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "statuses": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "ConsentPending",
+                                      "Processing",
+                                      "Enabled",
+                                      "Canceled",
+                                      "Canceling"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Virtual",
+                                "VirtualAndPhysical",
+                                "SingleUseVirtual"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "types": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "Virtual",
+                                      "VirtualAndPhysical",
+                                      "SingleUseVirtual"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "search": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "accountId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "userId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query Cards($first: Int, $before: String, $after: String, $orderBy: CardOrderByInput, $filters: CardFiltersInput) {\n  cards(first: $first, before: $before, after: $after, orderBy: $orderBy, filters: $filters) {\n    totalCount\n    pageInfo { hasNextPage hasPreviousPage startCursor endCursor }\n    edges { cursor node { id type createdAt updatedAt accountMembership { id email user { id } legalRepresentative canViewAccount canManageBeneficiaries canInitiatePayments canManageAccountMembership canManageCards accountId account { id } createdAt updatedAt version taxIdentificationNumber acceptedIdentificationLevels hasRequiredIdentificationLevel disabledAt language accountCountry accountHolderType } mainCurrency cardContractExpiryDate cardDesignUrl statusInfo { status __typename ... on CardConsentPendingStatusInfo { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } } withdrawal international nonMainCurrencyTransactions eCommerce physicalCard { identifier expiryDate cardMaskedNumber } cardMaskedNumber expiryDate name cardProduct { id name projectId status createdAt updatedAt applicableToPhysicalCards cardDesigns { id } defaultCardProduct fundingType cardPackage cardPrintingHub } issuingCountry insuranceSubscription { id createdAt updatedAt claimsUrl package { id } } cardPackage spending { period } spendingLimits { type period } } }\n  }\n}",
+            "variables": {
+              "first": "input.first",
+              "before": "input.before",
+              "orderBy": "input.order_by",
+              "filters": "input.filters"
+            },
+            "operation_name": "Cards"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/cards/pageInfo/endCursor",
+        "has_more": "/data/cards/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/cards/edges",
+        "key": "cards"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "digital_card_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une carte numérique",
+        "en": "Returns a digital card from its id"
+      },
+      "input": {
+        "fields": {
+          "digital_card_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query DigitalCard($digitalCardId: ID!) {\n  digitalCard(digitalCardId: $digitalCardId) {\n    projectId\n    cardId\n    id\n    type\n    createdAt\n    updatedAt\n    walletProvider { name id }\n    tokenReferenceId\n  }\n}",
+            "variables": {
+              "digitalCardId": "input.digital_card_id"
+            },
+            "operation_name": "DigitalCard"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/digitalCard",
+        "key": "digital_card"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    }
+  ]
+}

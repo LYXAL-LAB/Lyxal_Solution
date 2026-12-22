@@ -1,0 +1,136 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {
+    "id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query CapitalDepositDocument($id: ID!) {\n  capitalDepositDocument(id: $id) {\n    id\n    type\n    downloadUrl\n    uploadedAt\n    statusInfo { status }\n    createdAt\n    updatedAt\n    relatedCapitalDepositCase { id shareholders { id } companyName companyOnboarding { id } companyAccountId documents { id } createdAt updatedAt }\n    relatedShareholder { id onboarding { id } accountId status documents { id } createdAt updatedAt relatedCapitalDepositCase { id } }\n  }\n}",
+      "variables": {
+        "id": "exemple"
+      },
+      "operationName": "CapitalDepositDocument"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "capitalDepositDocument": {
+          "id": "exemple",
+          "type": "ArticlesOfIncorporation",
+          "downloadUrl": "exemple",
+          "uploadedAt": "2026-01-15",
+          "statusInfo": {
+            "status": "Pending"
+          },
+          "createdAt": "2026-01-15T10:00:00Z",
+          "updatedAt": "2026-01-15T10:00:00Z",
+          "relatedCapitalDepositCase": {
+            "id": "exemple",
+            "shareholders": [
+              {
+                "id": "id-1"
+              }
+            ],
+            "companyName": "exemple",
+            "companyOnboarding": {
+              "id": "exemple"
+            },
+            "companyAccountId": "exemple",
+            "documents": [
+              {
+                "id": "exemple"
+              }
+            ],
+            "createdAt": "2026-01-15T10:00:00Z",
+            "updatedAt": "2026-01-15T10:00:00Z"
+          },
+          "relatedShareholder": {
+            "id": "id-1",
+            "onboarding": {
+              "id": "exemple"
+            },
+            "accountId": "exemple",
+            "status": "PendingOnboarding",
+            "documents": [
+              {
+                "id": "exemple"
+              }
+            ],
+            "createdAt": "2026-01-15T10:00:00Z",
+            "updatedAt": "2026-01-15T10:00:00Z",
+            "relatedCapitalDepositCase": {
+              "id": "exemple"
+            }
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "capital_deposit_document": {
+      "id": "exemple",
+      "type": "ArticlesOfIncorporation",
+      "downloadUrl": "exemple",
+      "uploadedAt": "2026-01-15",
+      "statusInfo": {
+        "status": "Pending"
+      },
+      "createdAt": "2026-01-15T10:00:00Z",
+      "updatedAt": "2026-01-15T10:00:00Z",
+      "relatedCapitalDepositCase": {
+        "id": "exemple",
+        "shareholders": [
+          {
+            "id": "id-1"
+          }
+        ],
+        "companyName": "exemple",
+        "companyOnboarding": {
+          "id": "exemple"
+        },
+        "companyAccountId": "exemple",
+        "documents": [
+          {
+            "id": "exemple"
+          }
+        ],
+        "createdAt": "2026-01-15T10:00:00Z",
+        "updatedAt": "2026-01-15T10:00:00Z"
+      },
+      "relatedShareholder": {
+        "id": "id-1",
+        "onboarding": {
+          "id": "exemple"
+        },
+        "accountId": "exemple",
+        "status": "PendingOnboarding",
+        "documents": [
+          {
+            "id": "exemple"
+          }
+        ],
+        "createdAt": "2026-01-15T10:00:00Z",
+        "updatedAt": "2026-01-15T10:00:00Z",
+        "relatedCapitalDepositCase": {
+          "id": "exemple"
+        }
+      }
+    }
+  }
+}

@@ -142,7 +142,8 @@ Lots de ≈ 15 connecteurs, par intérêt pour la France puis par demande (inven
 « Lot ») : C1 réalisé en partie (README, « Connecteurs du lot C1 ») ; C2 réalisé (README,
 « Connecteurs du lot C2 ») ; C3 réalisé en partie (README, « Connecteurs du lot C3 ») ; C4
 réalisé en partie (README, « Connecteurs du lot C4 ») ; C5 réalisé en partie (README,
-« Connecteurs du lot C5 ») ; C6 réalisé en partie (README, « Connecteurs du lot C6 ») ; C3 bis et C7 à C7 quater
+« Connecteurs du lot C5 ») ; C6 réalisé en partie (README, « Connecteurs du lot C6 ») ; C6 bis
+réalisé (Swan : README, « Connecteurs du lot C6 bis ») ; C3 bis et C7 à C7 quater
 programme France ci-dessous ; C8 à C29 intérêt fort ;
 C30 à C122 moyen ; C123 à C153 faible ; puis la longue traîne à la demande. Compléments du lot
 C1 :
@@ -297,6 +298,36 @@ Compléments du lot C5 :
   (`developers.expensya.com` injoignable le 2026-12-22 ; `api.n2f.com` répond 403).
 * API DSN et API DPAE : plan propre (moyen « session », corps compressé), inchangé.
 
+Compléments du lot C6 bis (Swan) :
+
+* Motif d'un rejet : une mutation rejetée rend `CONNECT_RESPONSE_INVALID` sans dire pourquoi
+  (type et message du rejet non lus : « Points soumis au CTO ») ; `updateAccountSettings`
+  (deux succès sans champ commun) et `verifyBeneficiary` (succès à trois champs, dont le jeton à
+  remettre au virement) exclues d'ici là ; champs secondaires des succès à plusieurs champs non
+  rendus (14 mutations).
+* Incarnation d'un utilisateur par un jeton de projet (en-tête `x-swan-user-id`) : réglage de
+  connexion ou entrée, à décider ; d'ici là les opérations sensibles passent par une connexion
+  au jeton d'utilisateur.
+* Consentement par la signature du serveur (`grantConsentWithServerSignature`, clé privée du
+  partenaire) : exclu, décision de produit.
+* Réception des webhooks : secret partagé joint tel quel dans l'en-tête `x-swan-secret` (schéma
+  de jeton partagé de la PR A4 à rapprocher), abonnement tenu en Rust avec le secret dans
+  `lyxal_secrets` ; création, modification et sonde d'un abonnement exclues d'ici là.
+* Listes sans requête racine, à écrire à la main (documents propres avec pagination de la
+  connexion imbriquée) : IBAN virtuels, relevés et factures d'un compte, transactions d'un
+  compte, ordres permanents, bénéficiaires de confiance, sources d'alimentation, mandats.
+* Téléversements par adresse signée (pièces justificatives, pièces d'identité, dépôt de
+  capital, justificatif d'une transaction : 4 mutations) ; opérations annoncées « Coming soon »
+  (litiges, paiement de proximité, création d'utilisateur) et « Internal Beta » (renouvellement
+  de vérification) à reprendre quand Swan les sert ; parcours sans jeton (`public…`) hors d'un
+  connecteur.
+* « Qui suis-je » (requête `user` du jeton d'utilisateur, `projectInfo` du jeton de projet :
+  compte extérieur propre au moyen) ; interrogation des transactions et des événements de
+  compte par date de mise à jour.
+* À confirmer aux essais réels : demande de jeton (corps, PKCE, portées, rotation du jeton de
+  renouvellement), jeton admis par opération, forme des erreurs et des rejets, champs de succès
+  nuls, fin des listes, débit (non publié), codes de pays alpha-3.
+
 Compléments du lot C6 :
 
 * SumUp : réception des webhooks (changement d'état d'un paiement en ligne, sans signature :
@@ -332,11 +363,6 @@ Compléments du lot C6 :
   que trois opérations.
 * Treezor (reporté) : connexion d'application avec certificat client TLS (besoin de
   `lyxal_crypto`, déjà noté pour le lot A7) ; aucune description servie sans compte.
-* Swan (reporté) : schéma GraphQL public (dépôt `swan-io/swan-partner-frontend`, licence MIT),
-  moyens existants (connexion d'application et code sur `oauth.swan.io`), environnement
-  `sandbox-partner` ou `live-partner` en segment de chemin ; mutations à réponses en union et
-  opérations sensibles soumises au consentement de l'utilisateur par redirection : relecture à
-  faire dans un lot propre (chaîne G2).
 * Powens, Mangopay (`docs.mangopay.com` : description refusée sans compte, 401), Stancer
   (`api.stancer.com/v2/openapi.json` : 401), PayPlug, Lemonway, HiPay, Lyra (PayZen, Systempay),
   Monext, Shine, Agicap (reportés) : aucune description lisible par machine servie sans compte
@@ -393,7 +419,7 @@ d'instruction non publiés sauf mention contraire).
 4. **C6 — banque et paiement** : réalisé en partie (README, « Connecteurs du lot C6 » : SumUp,
    HelloAsso, Spendesk). Reste, listé ci-dessus (« Compléments du lot C6 ») : Bridge, Powens,
    Mangopay, Alma, Fintecture, HiPay, Lemonway, Lyra (PayZen, Systempay), PayPlug, Shine,
-   Stancer, Swan, Treezor, Agicap, Monext. Les comptes bancaires passent par un agrégateur agréé
+   Stancer, Treezor, Agicap, Monext (Swan : livré au lot C6 bis). Les comptes bancaires passent par un agrégateur agréé
    (Bridge, Powens) : les API DSP2 des banques sont hors cible (agrément ACPR et certificats
    eIDAS). À demander : contrats commerciaux avec Bridge ou Powens (environnement d'essai
    gratuit), comptes marchands des prestataires de paiement.
@@ -451,6 +477,18 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
 
 ## Points soumis au CTO
 
+* Décisions prises au lot C6 bis, absentes du plan (README, « Décisions prises au lot C6 bis ») :
+  Swan généré depuis son schéma GraphQL sous licence MIT, recopié ; environnement en étiquette
+  d'adresse ; mutations à résultat en union gardées, sortie au champ du succès, rejet typé dans
+  un `200` rendu en `CONNECT_RESPONSE_INVALID` ; mutations à consentement gardées quand
+  `consentUrl` est rendu, toutes sensibles ; réglages nouveaux du générateur (`[graphql]
+  union_results`, `rejections`, `edge_nodes`, `implementations`, `expand`, `omit_fields`,
+  `[graphql.results]`, `[graphql.scalars]`). Besoins relevés, **non réalisés** : lecture du
+  membre rendu d'une union par le style `graphql_errors` (type `__typename` et `message` d'un
+  rejet, traduits en `CONNECT_REMOTE_REJECTED` avec leur motif : format déclaré) ; sortie d'une
+  mutation à plusieurs membres ou plusieurs champs de succès ; en-tête d'incarnation
+  `x-swan-user-id` ; consentement par signature du serveur ; vérification du secret partagé
+  `x-swan-secret` des webhooks.
 * Décisions prises au lot C6, absentes du plan (README, « Décisions prises au lot C6 ») : trois
   connecteurs livrés sur dix-huit services visés, les autres reportés avec leur raison ; SumUp :
   traitement d'un paiement par les données de la carte exclu (PCI DSS), portées en alternatives

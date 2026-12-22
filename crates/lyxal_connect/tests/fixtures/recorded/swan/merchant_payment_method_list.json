@@ -1,0 +1,136 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query MerchantPaymentMethods($first: Int, $after: String, $filters: MerchantPaymentMethodFiltersInput) {\n  merchantPaymentMethods(first: $first, after: $after, filters: $filters) {\n    pageInfo { hasNextPage hasPreviousPage startCursor endCursor }\n    edges { node { id createdAt type methodId statusInfo { status } version updatedAt rollingReserve { percentage rollingDays } merchantProfile { id accentColor accountId createdAt customerRegion expectedMonthlyMerchantProcessingVolume merchantLogoUrl merchantName merchantPaymentMethods { id } merchantWebsiteUrl paymentFrequency productType requestMerchantProfileUpdate { id } socialNetworkUrl supportWebsiteUrl termsAndConditionsUrl updatedAt } } cursor }\n    totalCount\n  }\n}",
+      "variables": {},
+      "operationName": "MerchantPaymentMethods"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "merchantPaymentMethods": {
+          "pageInfo": {
+            "hasNextPage": true,
+            "hasPreviousPage": false,
+            "startCursor": "exemple",
+            "endCursor": "exemple"
+          },
+          "edges": [
+            {
+              "node": {
+                "id": "id-1",
+                "createdAt": "2026-01-15",
+                "type": "InternalDirectDebitStandard",
+                "methodId": "id-1",
+                "statusInfo": {
+                  "status": "PendingReview"
+                },
+                "version": 1,
+                "updatedAt": "2026-01-15",
+                "rollingReserve": {
+                  "percentage": 1,
+                  "rollingDays": 1
+                },
+                "merchantProfile": {
+                  "id": "id-1",
+                  "accentColor": "exemple",
+                  "accountId": "id-1",
+                  "createdAt": "2026-01-15T10:00:00Z",
+                  "customerRegion": "Domestic",
+                  "expectedMonthlyMerchantProcessingVolume": "LessThan5000",
+                  "merchantLogoUrl": "exemple",
+                  "merchantName": "exemple",
+                  "merchantPaymentMethods": [
+                    {
+                      "id": "id-1"
+                    }
+                  ],
+                  "merchantWebsiteUrl": "exemple",
+                  "paymentFrequency": "OneOff",
+                  "productType": "Goods",
+                  "requestMerchantProfileUpdate": {
+                    "id": "id-1"
+                  },
+                  "socialNetworkUrl": "exemple",
+                  "supportWebsiteUrl": "exemple",
+                  "termsAndConditionsUrl": "exemple",
+                  "updatedAt": "2026-01-15T10:00:00Z"
+                }
+              },
+              "cursor": "exemple"
+            }
+          ],
+          "totalCount": 1
+        }
+      }
+    }
+  },
+  "output": {
+    "merchant_payment_methods": [
+      {
+        "node": {
+          "id": "id-1",
+          "createdAt": "2026-01-15",
+          "type": "InternalDirectDebitStandard",
+          "methodId": "id-1",
+          "statusInfo": {
+            "status": "PendingReview"
+          },
+          "version": 1,
+          "updatedAt": "2026-01-15",
+          "rollingReserve": {
+            "percentage": 1,
+            "rollingDays": 1
+          },
+          "merchantProfile": {
+            "id": "id-1",
+            "accentColor": "exemple",
+            "accountId": "id-1",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "customerRegion": "Domestic",
+            "expectedMonthlyMerchantProcessingVolume": "LessThan5000",
+            "merchantLogoUrl": "exemple",
+            "merchantName": "exemple",
+            "merchantPaymentMethods": [
+              {
+                "id": "id-1"
+              }
+            ],
+            "merchantWebsiteUrl": "exemple",
+            "paymentFrequency": "OneOff",
+            "productType": "Goods",
+            "requestMerchantProfileUpdate": {
+              "id": "id-1"
+            },
+            "socialNetworkUrl": "exemple",
+            "supportWebsiteUrl": "exemple",
+            "termsAndConditionsUrl": "exemple",
+            "updatedAt": "2026-01-15T10:00:00Z"
+          }
+        },
+        "cursor": "exemple"
+      }
+    ]
+  },
+  "next": {
+    "after": "exemple"
+  }
+}

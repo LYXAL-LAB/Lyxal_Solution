@@ -1,0 +1,197 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {
+    "input": {
+      "shareholderId": "exemple",
+      "shareholderAmount": {
+        "value": "exemple",
+        "currency": "EUR"
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation UpdateCapitalDepositShareholderAmount($input: UpdateCapitalDepositShareholderAmountInput!) {\n  updateCapitalDepositShareholderAmount(input: $input) {\n    __typename\n    ... on UpdateCapitalDepositShareholderAmountSuccessPayload { shareholder { id capitalDepositAmount { currency value } onboarding { id accountName accountCountry acquisitionChannel createdAt email finalizedAt language accountHolder { id } onboardingUrl tcuUrl supportingDocumentCollection { id } updatedAt account { id } legalRepresentativeAcceptedIdentificationLevels } accountId status documents { id type downloadUrl uploadedAt createdAt updatedAt relatedCapitalDepositCase { id } relatedShareholder { id } } createdAt updatedAt relatedCapitalDepositCase { id shareholders { id } companyName companyOnboarding { id } companyAccountId documents { id } createdAt updatedAt } } }\n  }\n}",
+      "variables": {
+        "input": {
+          "shareholderId": "exemple",
+          "shareholderAmount": {
+            "value": "exemple",
+            "currency": "EUR"
+          }
+        }
+      },
+      "operationName": "UpdateCapitalDepositShareholderAmount"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "updateCapitalDepositShareholderAmount": {
+          "__typename": "UpdateCapitalDepositShareholderAmountSuccessPayload",
+          "shareholder": {
+            "id": "id-1",
+            "capitalDepositAmount": {
+              "currency": "exemple",
+              "value": "exemple"
+            },
+            "onboarding": {
+              "id": "exemple",
+              "accountName": "exemple",
+              "accountCountry": "FRA",
+              "acquisitionChannel": "InboundOrganic",
+              "createdAt": "2026-01-15T10:00:00Z",
+              "email": "exemple",
+              "finalizedAt": "2026-01-15T10:00:00Z",
+              "language": "de",
+              "accountHolder": {
+                "id": "id-1"
+              },
+              "onboardingUrl": "exemple",
+              "tcuUrl": "exemple",
+              "supportingDocumentCollection": {
+                "id": "exemple"
+              },
+              "updatedAt": "2026-01-15T10:00:00Z",
+              "account": {
+                "id": "id-1"
+              },
+              "legalRepresentativeAcceptedIdentificationLevels": [
+                "Expert"
+              ]
+            },
+            "accountId": "exemple",
+            "status": "PendingOnboarding",
+            "documents": [
+              {
+                "id": "exemple",
+                "type": "ArticlesOfIncorporation",
+                "downloadUrl": "exemple",
+                "uploadedAt": "2026-01-15",
+                "createdAt": "2026-01-15T10:00:00Z",
+                "updatedAt": "2026-01-15T10:00:00Z",
+                "relatedCapitalDepositCase": {
+                  "id": "exemple"
+                },
+                "relatedShareholder": {
+                  "id": "id-1"
+                }
+              }
+            ],
+            "createdAt": "2026-01-15T10:00:00Z",
+            "updatedAt": "2026-01-15T10:00:00Z",
+            "relatedCapitalDepositCase": {
+              "id": "exemple",
+              "shareholders": [
+                {
+                  "id": "id-1"
+                }
+              ],
+              "companyName": "exemple",
+              "companyOnboarding": {
+                "id": "exemple"
+              },
+              "companyAccountId": "exemple",
+              "documents": [
+                {
+                  "id": "exemple"
+                }
+              ],
+              "createdAt": "2026-01-15T10:00:00Z",
+              "updatedAt": "2026-01-15T10:00:00Z"
+            }
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "shareholder": {
+      "id": "id-1",
+      "capitalDepositAmount": {
+        "currency": "exemple",
+        "value": "exemple"
+      },
+      "onboarding": {
+        "id": "exemple",
+        "accountName": "exemple",
+        "accountCountry": "FRA",
+        "acquisitionChannel": "InboundOrganic",
+        "createdAt": "2026-01-15T10:00:00Z",
+        "email": "exemple",
+        "finalizedAt": "2026-01-15T10:00:00Z",
+        "language": "de",
+        "accountHolder": {
+          "id": "id-1"
+        },
+        "onboardingUrl": "exemple",
+        "tcuUrl": "exemple",
+        "supportingDocumentCollection": {
+          "id": "exemple"
+        },
+        "updatedAt": "2026-01-15T10:00:00Z",
+        "account": {
+          "id": "id-1"
+        },
+        "legalRepresentativeAcceptedIdentificationLevels": [
+          "Expert"
+        ]
+      },
+      "accountId": "exemple",
+      "status": "PendingOnboarding",
+      "documents": [
+        {
+          "id": "exemple",
+          "type": "ArticlesOfIncorporation",
+          "downloadUrl": "exemple",
+          "uploadedAt": "2026-01-15",
+          "createdAt": "2026-01-15T10:00:00Z",
+          "updatedAt": "2026-01-15T10:00:00Z",
+          "relatedCapitalDepositCase": {
+            "id": "exemple"
+          },
+          "relatedShareholder": {
+            "id": "id-1"
+          }
+        }
+      ],
+      "createdAt": "2026-01-15T10:00:00Z",
+      "updatedAt": "2026-01-15T10:00:00Z",
+      "relatedCapitalDepositCase": {
+        "id": "exemple",
+        "shareholders": [
+          {
+            "id": "id-1"
+          }
+        ],
+        "companyName": "exemple",
+        "companyOnboarding": {
+          "id": "exemple"
+        },
+        "companyAccountId": "exemple",
+        "documents": [
+          {
+            "id": "exemple"
+          }
+        ],
+        "createdAt": "2026-01-15T10:00:00Z",
+        "updatedAt": "2026-01-15T10:00:00Z"
+      }
+    }
+  }
+}

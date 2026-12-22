@@ -1,0 +1,278 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query AccountHolderOnboardings($first: Int, $before: String, $after: String, $filters: OnboardingFiltersInput, $orderBy: OnboardingOrderByInput) {\n  accountHolderOnboardings(first: $first, before: $before, after: $after, filters: $filters, orderBy: $orderBy) {\n    totalCount\n    pageInfo { hasNextPage hasPreviousPage startCursor endCursor }\n    edges { cursor node { __typename ... on IndividualAccountHolderOnboarding { id statusInfo { status validationVersion } supportingDocumentCollection { id createdAt updatedAt supportingDocuments { id } accountHolder { id } onboarding { id } projectInfo { id } supportingDocumentCollectionUrl type transaction { id } verificationRenewalId } createdAt updatedAt accountInfo { name country } accountAdmin { email employmentStatus firstName preferredLanguage lastName monthlyIncome nationality taxIdentificationNumber sourcesOfFunds } projectInfo { id B2BMembershipIDVerification requireSupportingDocumentsDuringOnboarding requireUbosDuringOnboarding cardProducts { id } name type logoUri accentColor customConsentSubdomain oAuthClientId tcuDocumentId status allowsDesktopAuthentication projectSettingsId expectedMerchantProfileAdditionalInformation } oAuthRedirectParameters { state redirectUrl } onboardingUrl account { id number name holder { id } cashAccountType country paymentLevel currency createdAt updatedAt requiredConsentToFetchNewTransactions language legalRepresentativeMembership { id } paymentAccountType upgradedAt bankDetails BIC IBAN blockSDD creditLimitSettings { id } } termsAndConditionsUrl capitalDepositType } ... on CompanyAccountHolderOnboarding { id statusInfo { status validationVersion } supportingDocumentCollection { id createdAt updatedAt supportingDocuments { id } accountHolder { id } onboarding { id } projectInfo { id } supportingDocumentCollectionUrl type transaction { id } verificationRenewalId } createdAt updatedAt accountInfo { name country } accountAdmin { email firstName preferredLanguage lastName nationality taxIdentificationNumber typeOfRepresentation } company { registrationNumber name tradeName registrationDate legalFormCode vatNumber taxIdentificationNumber businessActivity businessActivityDescription businessActivityCode headcount forecastYearlyIncome monthlyPaymentVolume regulatoryClassification websites companyType } projectInfo { id B2BMembershipIDVerification requireSupportingDocumentsDuringOnboarding requireUbosDuringOnboarding cardProducts { id } name type logoUri accentColor customConsentSubdomain oAuthClientId tcuDocumentId status allowsDesktopAuthentication projectSettingsId expectedMerchantProfileAdditionalInformation } oAuthRedirectParameters { state redirectUrl } onboardingUrl account { id number name holder { id } cashAccountType country paymentLevel currency createdAt updatedAt requiredConsentToFetchNewTransactions language legalRepresentativeMembership { id } paymentAccountType upgradedAt bankDetails BIC IBAN blockSDD creditLimitSettings { id } } termsAndConditionsUrl capitalDepositType } } }\n  }\n}",
+      "variables": {},
+      "operationName": "AccountHolderOnboardings"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "accountHolderOnboardings": {
+          "totalCount": 1,
+          "pageInfo": {
+            "hasNextPage": true,
+            "hasPreviousPage": false,
+            "startCursor": "exemple",
+            "endCursor": "exemple"
+          },
+          "edges": [
+            {
+              "cursor": "exemple",
+              "node": {
+                "__typename": "IndividualAccountHolderOnboarding",
+                "id": "id-1",
+                "statusInfo": {
+                  "status": "Finalized",
+                  "validationVersion": "V1"
+                },
+                "supportingDocumentCollection": {
+                  "id": "exemple",
+                  "createdAt": "2026-01-15T10:00:00Z",
+                  "updatedAt": "2026-01-15T10:00:00Z",
+                  "supportingDocuments": [
+                    {
+                      "id": "exemple"
+                    }
+                  ],
+                  "accountHolder": {
+                    "id": "id-1"
+                  },
+                  "onboarding": {
+                    "id": "id-1"
+                  },
+                  "projectInfo": {
+                    "id": "id-1"
+                  },
+                  "supportingDocumentCollectionUrl": "exemple",
+                  "type": "Onboarding",
+                  "transaction": {
+                    "id": "id-1"
+                  },
+                  "verificationRenewalId": "exemple"
+                },
+                "createdAt": "2026-01-15T10:00:00Z",
+                "updatedAt": "2026-01-15T10:00:00Z",
+                "accountInfo": {
+                  "name": "exemple",
+                  "country": "FRA"
+                },
+                "accountAdmin": {
+                  "email": "exemple",
+                  "employmentStatus": "Craftsman",
+                  "firstName": "exemple",
+                  "preferredLanguage": "de",
+                  "lastName": "exemple",
+                  "monthlyIncome": "LessThan500",
+                  "nationality": "exemple",
+                  "taxIdentificationNumber": "exemple",
+                  "sourcesOfFunds": [
+                    "BusinessActivity"
+                  ]
+                },
+                "projectInfo": {
+                  "id": "id-1",
+                  "B2BMembershipIDVerification": false,
+                  "requireSupportingDocumentsDuringOnboarding": false,
+                  "requireUbosDuringOnboarding": false,
+                  "cardProducts": [
+                    {
+                      "id": "id-1"
+                    }
+                  ],
+                  "name": "exemple",
+                  "type": "Individual",
+                  "logoUri": "exemple",
+                  "accentColor": "exemple",
+                  "customConsentSubdomain": "exemple",
+                  "oAuthClientId": "exemple",
+                  "tcuDocumentId": "exemple",
+                  "status": "Initiated",
+                  "allowsDesktopAuthentication": false,
+                  "projectSettingsId": "id-1",
+                  "expectedMerchantProfileAdditionalInformation": [
+                    "NumberOfEmployees"
+                  ]
+                },
+                "oAuthRedirectParameters": {
+                  "state": "exemple",
+                  "redirectUrl": "exemple"
+                },
+                "onboardingUrl": "exemple",
+                "account": {
+                  "id": "id-1",
+                  "number": "exemple",
+                  "name": "exemple",
+                  "holder": {
+                    "id": "id-1"
+                  },
+                  "cashAccountType": "Current",
+                  "country": "FRA",
+                  "paymentLevel": "Limited",
+                  "currency": "exemple",
+                  "createdAt": "2026-01-15T10:00:00Z",
+                  "updatedAt": "2026-01-15T10:00:00Z",
+                  "requiredConsentToFetchNewTransactions": false,
+                  "language": "de",
+                  "legalRepresentativeMembership": {
+                    "id": "id-1"
+                  },
+                  "paymentAccountType": "EMoney",
+                  "upgradedAt": "2026-01-15T10:00:00Z",
+                  "bankDetails": "exemple",
+                  "BIC": "exemple",
+                  "IBAN": "exemple",
+                  "blockSDD": false,
+                  "creditLimitSettings": {
+                    "id": "id-1"
+                  }
+                },
+                "termsAndConditionsUrl": "exemple",
+                "capitalDepositType": "MainCompanyAccount"
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "output": {
+    "account_holder_onboardings": [
+      {
+        "cursor": "exemple",
+        "node": {
+          "__typename": "IndividualAccountHolderOnboarding",
+          "id": "id-1",
+          "statusInfo": {
+            "status": "Finalized",
+            "validationVersion": "V1"
+          },
+          "supportingDocumentCollection": {
+            "id": "exemple",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "updatedAt": "2026-01-15T10:00:00Z",
+            "supportingDocuments": [
+              {
+                "id": "exemple"
+              }
+            ],
+            "accountHolder": {
+              "id": "id-1"
+            },
+            "onboarding": {
+              "id": "id-1"
+            },
+            "projectInfo": {
+              "id": "id-1"
+            },
+            "supportingDocumentCollectionUrl": "exemple",
+            "type": "Onboarding",
+            "transaction": {
+              "id": "id-1"
+            },
+            "verificationRenewalId": "exemple"
+          },
+          "createdAt": "2026-01-15T10:00:00Z",
+          "updatedAt": "2026-01-15T10:00:00Z",
+          "accountInfo": {
+            "name": "exemple",
+            "country": "FRA"
+          },
+          "accountAdmin": {
+            "email": "exemple",
+            "employmentStatus": "Craftsman",
+            "firstName": "exemple",
+            "preferredLanguage": "de",
+            "lastName": "exemple",
+            "monthlyIncome": "LessThan500",
+            "nationality": "exemple",
+            "taxIdentificationNumber": "exemple",
+            "sourcesOfFunds": [
+              "BusinessActivity"
+            ]
+          },
+          "projectInfo": {
+            "id": "id-1",
+            "B2BMembershipIDVerification": false,
+            "requireSupportingDocumentsDuringOnboarding": false,
+            "requireUbosDuringOnboarding": false,
+            "cardProducts": [
+              {
+                "id": "id-1"
+              }
+            ],
+            "name": "exemple",
+            "type": "Individual",
+            "logoUri": "exemple",
+            "accentColor": "exemple",
+            "customConsentSubdomain": "exemple",
+            "oAuthClientId": "exemple",
+            "tcuDocumentId": "exemple",
+            "status": "Initiated",
+            "allowsDesktopAuthentication": false,
+            "projectSettingsId": "id-1",
+            "expectedMerchantProfileAdditionalInformation": [
+              "NumberOfEmployees"
+            ]
+          },
+          "oAuthRedirectParameters": {
+            "state": "exemple",
+            "redirectUrl": "exemple"
+          },
+          "onboardingUrl": "exemple",
+          "account": {
+            "id": "id-1",
+            "number": "exemple",
+            "name": "exemple",
+            "holder": {
+              "id": "id-1"
+            },
+            "cashAccountType": "Current",
+            "country": "FRA",
+            "paymentLevel": "Limited",
+            "currency": "exemple",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "updatedAt": "2026-01-15T10:00:00Z",
+            "requiredConsentToFetchNewTransactions": false,
+            "language": "de",
+            "legalRepresentativeMembership": {
+              "id": "id-1"
+            },
+            "paymentAccountType": "EMoney",
+            "upgradedAt": "2026-01-15T10:00:00Z",
+            "bankDetails": "exemple",
+            "BIC": "exemple",
+            "IBAN": "exemple",
+            "blockSDD": false,
+            "creditLimitSettings": {
+              "id": "id-1"
+            }
+          },
+          "termsAndConditionsUrl": "exemple",
+          "capitalDepositType": "MainCompanyAccount"
+        }
+      }
+    ]
+  },
+  "next": {
+    "after": "exemple"
+  }
+}

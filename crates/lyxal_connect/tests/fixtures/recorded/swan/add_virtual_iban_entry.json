@@ -1,0 +1,55 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation AddVirtualIbanEntry($input: AddVirtualIbanInput) {\n  addVirtualIbanEntry(input: $input) {\n    __typename\n    ... on AddVirtualIbanEntrySuccessPayload { virtualIbanEntry { id IBAN BIC label status blockSDD bankDetails } }\n  }\n}",
+      "variables": {},
+      "operationName": "AddVirtualIbanEntry"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "addVirtualIbanEntry": {
+          "__typename": "AddVirtualIbanEntrySuccessPayload",
+          "virtualIbanEntry": {
+            "id": "id-1",
+            "IBAN": "exemple",
+            "BIC": "exemple",
+            "label": "exemple",
+            "status": "Enabled",
+            "blockSDD": false,
+            "bankDetails": "exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "virtual_iban_entry": {
+      "id": "id-1",
+      "IBAN": "exemple",
+      "BIC": "exemple",
+      "label": "exemple",
+      "status": "Enabled",
+      "blockSDD": false,
+      "bankDetails": "exemple"
+    }
+  }
+}

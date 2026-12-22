@@ -1,0 +1,90 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query WebhookSubscriptions($first: Int, $after: String) {\n  webhookSubscriptions(first: $first, after: $after) {\n    totalCount\n    pageInfo { hasNextPage hasPreviousPage startCursor endCursor }\n    edges { cursor node { id label endpoint eventTypes createdAt updatedAt statusInfo { status } kpi { totalHits errorRate } } }\n  }\n}",
+      "variables": {},
+      "operationName": "WebhookSubscriptions"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "webhookSubscriptions": {
+          "totalCount": 1,
+          "pageInfo": {
+            "hasNextPage": true,
+            "hasPreviousPage": false,
+            "startCursor": "exemple",
+            "endCursor": "exemple"
+          },
+          "edges": [
+            {
+              "cursor": "exemple",
+              "node": {
+                "id": "id-1",
+                "label": "exemple",
+                "endpoint": "exemple",
+                "eventTypes": [
+                  "exemple"
+                ],
+                "createdAt": "2026-01-15T10:00:00Z",
+                "updatedAt": "2026-01-15T10:00:00Z",
+                "statusInfo": {
+                  "status": "Enabled"
+                },
+                "kpi": {
+                  "totalHits": 1,
+                  "errorRate": 1.5
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "output": {
+    "webhook_subscriptions": [
+      {
+        "cursor": "exemple",
+        "node": {
+          "id": "id-1",
+          "label": "exemple",
+          "endpoint": "exemple",
+          "eventTypes": [
+            "exemple"
+          ],
+          "createdAt": "2026-01-15T10:00:00Z",
+          "updatedAt": "2026-01-15T10:00:00Z",
+          "statusInfo": {
+            "status": "Enabled"
+          },
+          "kpi": {
+            "totalHits": 1,
+            "errorRate": 1.5
+          }
+        }
+      }
+    ]
+  },
+  "next": {
+    "after": "exemple"
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {
+    "input": {
+      "userId": "exemple",
+      "preferredNotificationChannel": "App"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation UpdateUserConsentSettings($input: UpdateUserConsentSettingsInput!) {\n  updateUserConsentSettings(input: $input) {\n    __typename\n    ... on UpdateUserConsentSettingsSuccessPayload { userConsentSettings { preferredNotificationChannel userId projectId } }\n  }\n}",
+      "variables": {
+        "input": {
+          "userId": "exemple",
+          "preferredNotificationChannel": "App"
+        }
+      },
+      "operationName": "UpdateUserConsentSettings"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "updateUserConsentSettings": {
+          "__typename": "UpdateUserConsentSettingsSuccessPayload",
+          "userConsentSettings": {
+            "preferredNotificationChannel": "App",
+            "userId": "exemple",
+            "projectId": "exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "user_consent_settings": {
+      "preferredNotificationChannel": "App",
+      "userId": "exemple",
+      "projectId": "exemple"
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {
+    "input": {
+      "accountId": "exemple",
+      "repaymentCycleId": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation GenerateCreditStatement($input: GenerateCreditStatementInput!) {\n  generateCreditStatement(input: $input) {\n    __typename\n    ... on CreditStatement { id }\n  }\n}",
+      "variables": {
+        "input": {
+          "accountId": "exemple",
+          "repaymentCycleId": "exemple"
+        }
+      },
+      "operationName": "GenerateCreditStatement"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "generateCreditStatement": {
+          "__typename": "CreditStatement",
+          "id": "id-1"
+        }
+      }
+    }
+  },
+  "output": {
+    "id": "id-1"
+  }
+}

@@ -1,0 +1,147 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {
+    "input": {
+      "amount": {
+        "value": "exemple",
+        "currency": "EUR"
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation InitiateMerchantPaymentCollection($input: InitiateMerchantPaymentCollectionInput!) {\n  initiateMerchantPaymentCollection(input: $input) {\n    __typename\n    ... on InitiateMerchantPaymentCollectionSuccessPayload { merchantPaymentCollection { id createdAt updatedAt statusInfo { status __typename ... on PaymentConsentPending { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } } standingOrder { id reference label period firstExecutionDate lastExecutionDate createdAt updatedAt account { id } createdBy { id } nextExecutionDate creditTransferMode categoryPurpose } } }\n  }\n}",
+      "variables": {
+        "input": {
+          "amount": {
+            "value": "exemple",
+            "currency": "EUR"
+          }
+        }
+      },
+      "operationName": "InitiateMerchantPaymentCollection"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "initiateMerchantPaymentCollection": {
+          "__typename": "InitiateMerchantPaymentCollectionSuccessPayload",
+          "merchantPaymentCollection": {
+            "id": "id-1",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "updatedAt": "2026-01-15T10:00:00Z",
+            "statusInfo": {
+              "status": "ConsentPending",
+              "__typename": "PaymentConsentPending",
+              "consent": {
+                "id": "id-1",
+                "requireSCA": false,
+                "status": "Accepted",
+                "createdAt": "2026-01-15T10:00:00Z",
+                "updatedAt": "2026-01-15T10:00:00Z",
+                "startedAt": "2026-01-15T10:00:00Z",
+                "expiredAt": "2026-01-15T10:00:00Z",
+                "purpose": "RequestCreditLimit",
+                "consentUrl": "exemple",
+                "redirectUrl": "exemple",
+                "userId": "exemple",
+                "user": {
+                  "id": "id-1"
+                },
+                "challenge": "exemple",
+                "acceptedAt": "2026-01-15T10:00:00Z",
+                "refusedAt": "2026-01-15T10:00:00Z",
+                "canceledAt": "2026-01-15T10:00:00Z"
+              }
+            },
+            "standingOrder": {
+              "id": "id-1",
+              "reference": "exemple",
+              "label": "exemple",
+              "period": "Daily",
+              "firstExecutionDate": "2026-01-15T10:00:00Z",
+              "lastExecutionDate": "2026-01-15T10:00:00Z",
+              "createdAt": "2026-01-15",
+              "updatedAt": "2026-01-15",
+              "account": {
+                "id": "id-1"
+              },
+              "createdBy": {
+                "id": "id-1"
+              },
+              "nextExecutionDate": "2026-01-15",
+              "creditTransferMode": "Regular",
+              "categoryPurpose": "AccountSweep"
+            }
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "merchant_payment_collection": {
+      "id": "id-1",
+      "createdAt": "2026-01-15T10:00:00Z",
+      "updatedAt": "2026-01-15T10:00:00Z",
+      "statusInfo": {
+        "status": "ConsentPending",
+        "__typename": "PaymentConsentPending",
+        "consent": {
+          "id": "id-1",
+          "requireSCA": false,
+          "status": "Accepted",
+          "createdAt": "2026-01-15T10:00:00Z",
+          "updatedAt": "2026-01-15T10:00:00Z",
+          "startedAt": "2026-01-15T10:00:00Z",
+          "expiredAt": "2026-01-15T10:00:00Z",
+          "purpose": "RequestCreditLimit",
+          "consentUrl": "exemple",
+          "redirectUrl": "exemple",
+          "userId": "exemple",
+          "user": {
+            "id": "id-1"
+          },
+          "challenge": "exemple",
+          "acceptedAt": "2026-01-15T10:00:00Z",
+          "refusedAt": "2026-01-15T10:00:00Z",
+          "canceledAt": "2026-01-15T10:00:00Z"
+        }
+      },
+      "standingOrder": {
+        "id": "id-1",
+        "reference": "exemple",
+        "label": "exemple",
+        "period": "Daily",
+        "firstExecutionDate": "2026-01-15T10:00:00Z",
+        "lastExecutionDate": "2026-01-15T10:00:00Z",
+        "createdAt": "2026-01-15",
+        "updatedAt": "2026-01-15",
+        "account": {
+          "id": "id-1"
+        },
+        "createdBy": {
+          "id": "id-1"
+        },
+        "nextExecutionDate": "2026-01-15",
+        "creditTransferMode": "Regular",
+        "categoryPurpose": "AccountSweep"
+      }
+    }
+  }
+}

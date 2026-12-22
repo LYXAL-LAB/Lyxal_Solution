@@ -1,0 +1,184 @@
+{
+  "id": "swan",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.swan.name",
+    "description": "connect.swan.description"
+  },
+  "categories": [
+    "banking"
+  ],
+  "stability": "beta",
+  "documentation": "https://docs.swan.io/developers/using-api/",
+  "hosts": {
+    "exact": [
+      "api.swan.io",
+      "oauth.swan.io"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.swan.io/{environment}",
+  "address_labels": {
+    "environment": {
+      "source": "config",
+      "pipeline": [
+        {
+          "rule": "enum",
+          "options": {
+            "allowed": [
+              "live-partner",
+              "sandbox-partner"
+            ],
+            "case_sensitive": true
+          }
+        }
+      ]
+    }
+  },
+  "auth": [
+    {
+      "kind": "oauth2_client_credentials",
+      "apply": "bearer",
+      "token_url": "https://oauth.swan.io/oauth2/token",
+      "client_auth": "client_secret_post"
+    },
+    {
+      "kind": "oauth2_code",
+      "apply": "bearer",
+      "authorize_url": "https://oauth.swan.io/oauth2/auth",
+      "token_url": "https://oauth.swan.io/oauth2/token",
+      "pkce": "none",
+      "client_auth": "client_secret_post",
+      "scope_separator": " ",
+      "default_scopes": [
+        "openid",
+        "offline"
+      ],
+      "offered_scopes": [
+        "idverified"
+      ]
+    }
+  ],
+  "rate_limit": {
+    "per_second": 5,
+    "burst": 10,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "project_info_get"
+  },
+  "services": [
+    {
+      "id": "accounts",
+      "labels": {
+        "fr": "Comptes, relevés, IBAN virtuels et comptes externes",
+        "en": "Accounts, statements, virtual IBANs and external accounts"
+      }
+    },
+    {
+      "id": "account_holders",
+      "labels": {
+        "fr": "Titulaires de compte",
+        "en": "Account holders"
+      }
+    },
+    {
+      "id": "onboarding",
+      "labels": {
+        "fr": "Entrée en relation des titulaires",
+        "en": "Account holder onboarding"
+      }
+    },
+    {
+      "id": "supporting_documents",
+      "labels": {
+        "fr": "Pièces justificatives",
+        "en": "Supporting documents"
+      }
+    },
+    {
+      "id": "memberships",
+      "labels": {
+        "fr": "Membres d'un compte",
+        "en": "Account memberships"
+      }
+    },
+    {
+      "id": "users",
+      "labels": {
+        "fr": "Utilisateurs et consentements",
+        "en": "Users and consents"
+      }
+    },
+    {
+      "id": "cards",
+      "labels": {
+        "fr": "Cartes",
+        "en": "Cards"
+      }
+    },
+    {
+      "id": "transfers",
+      "labels": {
+        "fr": "Virements, ordres permanents et bénéficiaires",
+        "en": "Credit transfers, standing orders and beneficiaries"
+      }
+    },
+    {
+      "id": "transactions",
+      "labels": {
+        "fr": "Paiements et transactions",
+        "en": "Payments and transactions"
+      }
+    },
+    {
+      "id": "mandates",
+      "labels": {
+        "fr": "Mandats de prélèvement",
+        "en": "Direct debit mandates"
+      }
+    },
+    {
+      "id": "merchant",
+      "labels": {
+        "fr": "Encaissement",
+        "en": "Merchant payments"
+      }
+    },
+    {
+      "id": "capital_deposit",
+      "labels": {
+        "fr": "Dépôt de capital",
+        "en": "Capital deposit"
+      }
+    },
+    {
+      "id": "credit",
+      "labels": {
+        "fr": "Crédit",
+        "en": "Credit"
+      }
+    },
+    {
+      "id": "exports",
+      "labels": {
+        "fr": "Exports de données",
+        "en": "Data exports"
+      }
+    },
+    {
+      "id": "webhooks",
+      "labels": {
+        "fr": "Webhooks",
+        "en": "Webhooks"
+      }
+    },
+    {
+      "id": "project",
+      "labels": {
+        "fr": "Projet",
+        "en": "Project"
+      }
+    }
+  ]
+}

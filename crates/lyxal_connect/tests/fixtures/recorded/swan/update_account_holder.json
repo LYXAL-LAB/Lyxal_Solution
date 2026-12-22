@@ -1,0 +1,111 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {
+    "input": {
+      "accountHolderId": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation UpdateAccountHolder($input: UpdateAccountHolderInput!) {\n  updateAccountHolder(input: $input) {\n    __typename\n    ... on UpdateAccountHolderSuccessPayload { accountHolder { id verificationStatus verificationStatusInfo { status } info { type name } statusInfo { status } residencyAddress { addressLine1 addressLine2 city postalCode state country } createdDate updatedDate riskInfo { amlRiskLevel amlScore dueDiligenceLevel } pricingPolicy { id label } } }\n  }\n}",
+      "variables": {
+        "input": {
+          "accountHolderId": "exemple"
+        }
+      },
+      "operationName": "UpdateAccountHolder"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "updateAccountHolder": {
+          "__typename": "UpdateAccountHolderSuccessPayload",
+          "accountHolder": {
+            "id": "id-1",
+            "verificationStatus": "NotStarted",
+            "verificationStatusInfo": {
+              "status": "NotStarted"
+            },
+            "info": {
+              "type": "Individual",
+              "name": "exemple"
+            },
+            "statusInfo": {
+              "status": "Enabled"
+            },
+            "residencyAddress": {
+              "addressLine1": "exemple",
+              "addressLine2": "exemple",
+              "city": "exemple",
+              "postalCode": "exemple",
+              "state": "exemple",
+              "country": "exemple"
+            },
+            "createdDate": "2026-01-15T10:00:00Z",
+            "updatedDate": "2026-01-15T10:00:00Z",
+            "riskInfo": {
+              "amlRiskLevel": "Low",
+              "amlScore": 1,
+              "dueDiligenceLevel": "Simplified"
+            },
+            "pricingPolicy": {
+              "id": "id-1",
+              "label": "exemple"
+            }
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "account_holder": {
+      "id": "id-1",
+      "verificationStatus": "NotStarted",
+      "verificationStatusInfo": {
+        "status": "NotStarted"
+      },
+      "info": {
+        "type": "Individual",
+        "name": "exemple"
+      },
+      "statusInfo": {
+        "status": "Enabled"
+      },
+      "residencyAddress": {
+        "addressLine1": "exemple",
+        "addressLine2": "exemple",
+        "city": "exemple",
+        "postalCode": "exemple",
+        "state": "exemple",
+        "country": "exemple"
+      },
+      "createdDate": "2026-01-15T10:00:00Z",
+      "updatedDate": "2026-01-15T10:00:00Z",
+      "riskInfo": {
+        "amlRiskLevel": "Low",
+        "amlScore": 1,
+        "dueDiligenceLevel": "Simplified"
+      },
+      "pricingPolicy": {
+        "id": "id-1",
+        "label": "exemple"
+      }
+    }
+  }
+}

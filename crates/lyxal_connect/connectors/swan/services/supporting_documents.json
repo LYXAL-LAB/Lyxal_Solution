@@ -1,0 +1,560 @@
+{
+  "operations": [
+    {
+      "id": "delete_supporting_document",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une pièce justificative",
+        "en": "Delete a supporting document, in case uploaded file is not what was wanted"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation DeleteSupportingDocument($input: DeleteSupportingDocumentInput!) {\n  deleteSupportingDocument(input: $input) {\n    __typename\n    ... on DeleteSupportingDocumentSuccessPayload { id }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "DeleteSupportingDocument"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/deleteSupportingDocument/id",
+        "key": "id"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "request_supporting_document_collection_review",
+      "effect": "write",
+      "labels": {
+        "fr": "Demander la revue d'un dossier de pièces justificatives",
+        "en": "Ask for Swan's compliance team to review given supporting document collection"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "supportingDocumentCollectionId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation RequestSupportingDocumentCollectionReview($input: RequestSupportingDocumentCollectionReviewInput) {\n  requestSupportingDocumentCollectionReview(input: $input) {\n    __typename\n    ... on RequestSupportingDocumentCollectionReviewSuccessPayload { supportingDocumentCollection { id statusInfo { status } createdAt updatedAt supportingDocuments { id supportingDocumentType createdAt updatedAt } requiredSupportingDocumentPurposes { name acceptableSupportingDocumentTypes label description purposeDetails } accountHolder { id name } onboarding { id } projectInfo { id B2BMembershipIDVerification requireSupportingDocumentsDuringOnboarding requireUbosDuringOnboarding cardProducts { id } name type logoUri accentColor customConsentSubdomain oAuthClientId tcuDocumentId status allowsDesktopAuthentication projectSettingsId expectedMerchantProfileAdditionalInformation } supportingDocumentCollectionUrl type transaction { id } verificationRenewalId relatedInfo { type } } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "RequestSupportingDocumentCollectionReview"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/requestSupportingDocumentCollectionReview/supportingDocumentCollection",
+        "key": "supporting_document_collection"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "update_supporting_document",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une pièce justificative",
+        "en": "Update a supporting document"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "supportingDocumentId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "supportingDocumentType": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Selfie",
+                                "Passport",
+                                "NationalIdCard",
+                                "ResidentPermit",
+                                "DrivingLicense",
+                                "UtilityBill",
+                                "PhoneBill",
+                                "RentReceipt",
+                                "HomeInsurance",
+                                "IncomeTaxReturn",
+                                "PaySlip",
+                                "RegisterExtract",
+                                "ArticlesOfIncorporation",
+                                "CapitalShareDepositCertificate",
+                                "UBODeclaration",
+                                "JOAFFEExtract",
+                                "CompanyLeaseAgreement",
+                                "BankStatement",
+                                "BankAccountDetails",
+                                "PowerOfAttorney",
+                                "CorporateIncomeTaxReturn",
+                                "Other",
+                                "ByLaws",
+                                "AccountStatement",
+                                "DeedOfDonation",
+                                "DeedOfSale",
+                                "DeedOfSuccession",
+                                "LoanContract",
+                                "NotarialDeed",
+                                "SwornStatement",
+                                "MeetingMinutes",
+                                "NIFAccreditationCard",
+                                "DecisionOfAppointment",
+                                "FinancialStatements",
+                                "WinningsCertificate",
+                                "Invoice",
+                                "PepDeclaration",
+                                "W9",
+                                "W8",
+                                "CertificateOfLossOfNationality"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "supportingDocumentPurpose": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "AssociationRegistration",
+                                "Banking",
+                                "CompanyRegistration",
+                                "GeneralAssemblyMinutes",
+                                "Other",
+                                "PoliceReport",
+                                "FraudEvidence",
+                                "DisputeCorrespondence",
+                                "PowerOfAttorney",
+                                "ProofOfBusinessActivity",
+                                "ProofOfCompanyAddress",
+                                "ProofOfCompanyIncome",
+                                "ProofOfIdentity",
+                                "ProofOfIndividualAddress",
+                                "ProofOfIndividualIncome",
+                                "ProofOfOriginOfFunds",
+                                "SignedStatus",
+                                "UBODeclaration",
+                                "USPersonStatusDeclaration",
+                                "SwornStatement",
+                                "LegalRepresentativeProofOfIdentity",
+                                "UltimateBeneficialOwnerProofOfIdentity",
+                                "NIFAccreditationCard",
+                                "PresidentDecisionOfAppointment",
+                                "AdministratorDecisionOfAppointment",
+                                "FinancialStatements",
+                                "UltimateBeneficialOwnerProofOfAddress",
+                                "PersonalIncome",
+                                "PersonalSavings",
+                                "Investment",
+                                "Donation",
+                                "Inheritance",
+                                "RealEstateIncome",
+                                "GamblingPrizeWinnings",
+                                "Trade",
+                                "CompanyTreasury",
+                                "CompanyObligations",
+                                "PepDeclaration",
+                                "CompanyFormationRegistration"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation UpdateSupportingDocument($input: UpdateSupportingDocumentInput!) {\n  updateSupportingDocument(input: $input) {\n    __typename\n    ... on UpdateSupportingDocumentSuccessPayload { supportingDocument { id statusInfo { status } supportingDocumentType purpose { name acceptableSupportingDocumentTypes label description purposeDetails } createdAt updatedAt } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "UpdateSupportingDocument"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/updateSupportingDocument/supportingDocument",
+        "key": "supporting_document"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "supporting_document_collection_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un dossier de pièces justificatives",
+        "en": "Returns a supporting document collection from its id"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query SupportingDocumentCollection($id: ID!) {\n  supportingDocumentCollection(id: $id) {\n    id\n    statusInfo { status }\n    createdAt\n    updatedAt\n    supportingDocuments { id supportingDocumentType createdAt updatedAt }\n    requiredSupportingDocumentPurposes { name acceptableSupportingDocumentTypes label description purposeDetails }\n    accountHolder { id name }\n    onboarding { id }\n    projectInfo { id B2BMembershipIDVerification requireSupportingDocumentsDuringOnboarding requireUbosDuringOnboarding cardProducts { id } name type logoUri accentColor customConsentSubdomain oAuthClientId tcuDocumentId status allowsDesktopAuthentication projectSettingsId expectedMerchantProfileAdditionalInformation }\n    supportingDocumentCollectionUrl\n    type\n    transaction { id }\n    verificationRenewalId\n    relatedInfo { type }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "SupportingDocumentCollection"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/supportingDocumentCollection",
+        "key": "supporting_document_collection"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "supporting_document_collection_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les dossiers de pièces justificatives",
+        "en": "Returns the list of supporting document collections"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "filters": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "Onboarding",
+                                      "AccountAdminChange",
+                                      "AccountHolderVerificationRenewal",
+                                      "Transaction",
+                                      "Merchant",
+                                      "DisputeCase"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "status": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "WaitingForDocument",
+                                      "PendingReview",
+                                      "Approved",
+                                      "Canceled",
+                                      "Rejected"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "field": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "createdAt",
+                                "id"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "direction": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Asc",
+                                "Desc"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query SupportingDocumentCollections($first: Int, $before: String, $after: String, $filters: SupportingDocumentCollectionFilterInput, $orderBy: SupportingDocumentCollectionOrderByInput) {\n  supportingDocumentCollections(first: $first, before: $before, after: $after, filters: $filters, orderBy: $orderBy) {\n    totalCount\n    pageInfo { hasNextPage hasPreviousPage startCursor endCursor }\n    edges { cursor node { id statusInfo { status } createdAt updatedAt supportingDocuments { id supportingDocumentType createdAt updatedAt } requiredSupportingDocumentPurposes { name acceptableSupportingDocumentTypes label description purposeDetails } accountHolder { id name } onboarding { id } projectInfo { id B2BMembershipIDVerification requireSupportingDocumentsDuringOnboarding requireUbosDuringOnboarding cardProducts { id } name type logoUri accentColor customConsentSubdomain oAuthClientId tcuDocumentId status allowsDesktopAuthentication projectSettingsId expectedMerchantProfileAdditionalInformation } supportingDocumentCollectionUrl type transaction { id } verificationRenewalId relatedInfo { type } } }\n  }\n}",
+            "variables": {
+              "first": "input.first",
+              "before": "input.before",
+              "filters": "input.filters",
+              "orderBy": "input.order_by"
+            },
+            "operation_name": "SupportingDocumentCollections"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/supportingDocumentCollections/pageInfo/endCursor",
+        "has_more": "/data/supportingDocumentCollections/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/supportingDocumentCollections/edges",
+        "key": "supporting_document_collections"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    }
+  ]
+}

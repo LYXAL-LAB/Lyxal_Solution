@@ -198,6 +198,10 @@ pub const HELLOASSO: EmbeddedPackage = embedded!("helloasso");
 /// factures, bons de commande, cartes, plan comptable ; clé d'API en connexion d'application ou
 /// OAuth 2.0 avec PKCE).
 pub const SPENDESK: EmbeddedPackage = embedded!("spendesk");
+/// Connecteur Swan (banque, API GraphQL « Partner » : comptes, titulaires, membres, cartes,
+/// virements, prélèvements, encaissements, consentements ; jeton de projet en connexion
+/// d'application ou jeton d'utilisateur OAuth 2.0 ; environnement en étiquette d'adresse).
+pub const SWAN: EmbeddedPackage = embedded!("swan");
 /// Webhook entrant générique (réception seule).
 pub const WEBHOOK: EmbeddedPackage = embedded!("webhook");
 
@@ -258,6 +262,7 @@ pub const RELEASE_CONNECTORS: &[EmbeddedPackage] = &[
     SUMUP,
     HELLOASSO,
     SPENDESK,
+    SWAN,
 ];
 
 /// Module `lyxal_connect`.

@@ -1,0 +1,47 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {
+    "input": {
+      "webhookEventId": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation ReplayWebhookEvent($input: ReplayWebhookEventInput!) {\n  replayWebhookEvent(input: $input) {\n    __typename\n    ... on ReplayWebhookEventSuccessPayload { webhookEventLogEntryId }\n  }\n}",
+      "variables": {
+        "input": {
+          "webhookEventId": "exemple"
+        }
+      },
+      "operationName": "ReplayWebhookEvent"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "replayWebhookEvent": {
+          "__typename": "ReplayWebhookEventSuccessPayload",
+          "webhookEventLogEntryId": "id-1"
+        }
+      }
+    }
+  },
+  "output": {
+    "webhook_event_log_entry_id": "id-1"
+  }
+}

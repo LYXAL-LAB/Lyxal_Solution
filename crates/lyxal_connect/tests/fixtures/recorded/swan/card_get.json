@@ -1,0 +1,262 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {
+    "card_id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query Card($cardId: ID!) {\n  card(cardId: $cardId) {\n    id\n    type\n    createdAt\n    updatedAt\n    accountMembership { id email user { id } legalRepresentative canViewAccount canManageBeneficiaries canInitiatePayments canManageAccountMembership canManageCards accountId account { id } createdAt updatedAt version taxIdentificationNumber acceptedIdentificationLevels hasRequiredIdentificationLevel disabledAt language accountCountry accountHolderType }\n    mainCurrency\n    cardContractExpiryDate\n    cardDesignUrl\n    statusInfo { status __typename ... on CardConsentPendingStatusInfo { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } }\n    withdrawal\n    international\n    nonMainCurrencyTransactions\n    eCommerce\n    physicalCard { identifier expiryDate cardMaskedNumber }\n    cardMaskedNumber\n    expiryDate\n    name\n    cardProduct { id name projectId status createdAt updatedAt applicableToPhysicalCards cardDesigns { id } defaultCardProduct fundingType cardPackage cardPrintingHub }\n    issuingCountry\n    insuranceSubscription { id createdAt updatedAt claimsUrl package { id } }\n    cardPackage\n    spending { period }\n    spendingLimits { type period }\n  }\n}",
+      "variables": {
+        "cardId": "exemple"
+      },
+      "operationName": "Card"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "card": {
+          "id": "id-1",
+          "type": "Virtual",
+          "createdAt": "2026-01-15T10:00:00Z",
+          "updatedAt": "2026-01-15T10:00:00Z",
+          "accountMembership": {
+            "id": "id-1",
+            "email": "exemple",
+            "user": {
+              "id": "id-1"
+            },
+            "legalRepresentative": false,
+            "canViewAccount": false,
+            "canManageBeneficiaries": false,
+            "canInitiatePayments": false,
+            "canManageAccountMembership": false,
+            "canManageCards": false,
+            "accountId": "id-1",
+            "account": {
+              "id": "id-1"
+            },
+            "createdAt": "2026-01-15T10:00:00Z",
+            "updatedAt": "2026-01-15T10:00:00Z",
+            "version": "exemple",
+            "taxIdentificationNumber": "exemple",
+            "acceptedIdentificationLevels": [
+              "Expert"
+            ],
+            "hasRequiredIdentificationLevel": false,
+            "disabledAt": "2026-01-15T10:00:00Z",
+            "language": "de",
+            "accountCountry": "FRA",
+            "accountHolderType": "Individual"
+          },
+          "mainCurrency": "exemple",
+          "cardContractExpiryDate": "2026-01-15T10:00:00Z",
+          "cardDesignUrl": "exemple",
+          "statusInfo": {
+            "status": "ConsentPending",
+            "__typename": "CardConsentPendingStatusInfo",
+            "consent": {
+              "id": "id-1",
+              "requireSCA": false,
+              "status": "Accepted",
+              "createdAt": "2026-01-15T10:00:00Z",
+              "updatedAt": "2026-01-15T10:00:00Z",
+              "startedAt": "2026-01-15T10:00:00Z",
+              "expiredAt": "2026-01-15T10:00:00Z",
+              "purpose": "RequestCreditLimit",
+              "consentUrl": "exemple",
+              "redirectUrl": "exemple",
+              "userId": "exemple",
+              "user": {
+                "id": "id-1"
+              },
+              "challenge": "exemple",
+              "acceptedAt": "2026-01-15T10:00:00Z",
+              "refusedAt": "2026-01-15T10:00:00Z",
+              "canceledAt": "2026-01-15T10:00:00Z"
+            }
+          },
+          "withdrawal": false,
+          "international": false,
+          "nonMainCurrencyTransactions": false,
+          "eCommerce": false,
+          "physicalCard": {
+            "identifier": "exemple",
+            "expiryDate": "exemple",
+            "cardMaskedNumber": "exemple"
+          },
+          "cardMaskedNumber": "exemple",
+          "expiryDate": "exemple",
+          "name": "exemple",
+          "cardProduct": {
+            "id": "id-1",
+            "name": "exemple",
+            "projectId": "id-1",
+            "status": "PendingReview",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "updatedAt": "2026-01-15T10:00:00Z",
+            "applicableToPhysicalCards": false,
+            "cardDesigns": [
+              {
+                "id": "id-1"
+              }
+            ],
+            "defaultCardProduct": false,
+            "fundingType": "Debit",
+            "cardPackage": "Standard",
+            "cardPrintingHub": "France"
+          },
+          "issuingCountry": "exemple",
+          "insuranceSubscription": {
+            "id": "id-1",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "updatedAt": "2026-01-15T10:00:00Z",
+            "claimsUrl": "exemple",
+            "package": {
+              "id": "id-1"
+            }
+          },
+          "cardPackage": "Standard",
+          "spending": {
+            "period": "Monthly"
+          },
+          "spendingLimits": [
+            {
+              "type": "AccountHolder",
+              "period": "Monthly"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "output": {
+    "card": {
+      "id": "id-1",
+      "type": "Virtual",
+      "createdAt": "2026-01-15T10:00:00Z",
+      "updatedAt": "2026-01-15T10:00:00Z",
+      "accountMembership": {
+        "id": "id-1",
+        "email": "exemple",
+        "user": {
+          "id": "id-1"
+        },
+        "legalRepresentative": false,
+        "canViewAccount": false,
+        "canManageBeneficiaries": false,
+        "canInitiatePayments": false,
+        "canManageAccountMembership": false,
+        "canManageCards": false,
+        "accountId": "id-1",
+        "account": {
+          "id": "id-1"
+        },
+        "createdAt": "2026-01-15T10:00:00Z",
+        "updatedAt": "2026-01-15T10:00:00Z",
+        "version": "exemple",
+        "taxIdentificationNumber": "exemple",
+        "acceptedIdentificationLevels": [
+          "Expert"
+        ],
+        "hasRequiredIdentificationLevel": false,
+        "disabledAt": "2026-01-15T10:00:00Z",
+        "language": "de",
+        "accountCountry": "FRA",
+        "accountHolderType": "Individual"
+      },
+      "mainCurrency": "exemple",
+      "cardContractExpiryDate": "2026-01-15T10:00:00Z",
+      "cardDesignUrl": "exemple",
+      "statusInfo": {
+        "status": "ConsentPending",
+        "__typename": "CardConsentPendingStatusInfo",
+        "consent": {
+          "id": "id-1",
+          "requireSCA": false,
+          "status": "Accepted",
+          "createdAt": "2026-01-15T10:00:00Z",
+          "updatedAt": "2026-01-15T10:00:00Z",
+          "startedAt": "2026-01-15T10:00:00Z",
+          "expiredAt": "2026-01-15T10:00:00Z",
+          "purpose": "RequestCreditLimit",
+          "consentUrl": "exemple",
+          "redirectUrl": "exemple",
+          "userId": "exemple",
+          "user": {
+            "id": "id-1"
+          },
+          "challenge": "exemple",
+          "acceptedAt": "2026-01-15T10:00:00Z",
+          "refusedAt": "2026-01-15T10:00:00Z",
+          "canceledAt": "2026-01-15T10:00:00Z"
+        }
+      },
+      "withdrawal": false,
+      "international": false,
+      "nonMainCurrencyTransactions": false,
+      "eCommerce": false,
+      "physicalCard": {
+        "identifier": "exemple",
+        "expiryDate": "exemple",
+        "cardMaskedNumber": "exemple"
+      },
+      "cardMaskedNumber": "exemple",
+      "expiryDate": "exemple",
+      "name": "exemple",
+      "cardProduct": {
+        "id": "id-1",
+        "name": "exemple",
+        "projectId": "id-1",
+        "status": "PendingReview",
+        "createdAt": "2026-01-15T10:00:00Z",
+        "updatedAt": "2026-01-15T10:00:00Z",
+        "applicableToPhysicalCards": false,
+        "cardDesigns": [
+          {
+            "id": "id-1"
+          }
+        ],
+        "defaultCardProduct": false,
+        "fundingType": "Debit",
+        "cardPackage": "Standard",
+        "cardPrintingHub": "France"
+      },
+      "issuingCountry": "exemple",
+      "insuranceSubscription": {
+        "id": "id-1",
+        "createdAt": "2026-01-15T10:00:00Z",
+        "updatedAt": "2026-01-15T10:00:00Z",
+        "claimsUrl": "exemple",
+        "package": {
+          "id": "id-1"
+        }
+      },
+      "cardPackage": "Standard",
+      "spending": {
+        "period": "Monthly"
+      },
+      "spendingLimits": [
+        {
+          "type": "AccountHolder",
+          "period": "Monthly"
+        }
+      ]
+    }
+  }
+}

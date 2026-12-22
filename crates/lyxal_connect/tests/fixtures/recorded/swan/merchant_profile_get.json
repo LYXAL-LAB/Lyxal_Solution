@@ -1,0 +1,146 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {
+    "id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query MerchantProfile($id: ID!) {\n  merchantProfile(id: $id) {\n    id\n    accentColor\n    accountId\n    createdAt\n    customerRegion\n    expectedAverageBasket { currency value }\n    expectedMonthlyMerchantProcessingVolume\n    merchantLogoUrl\n    merchantName\n    merchantPaymentMethods { id createdAt type methodId version updatedAt merchantProfile { id } }\n    merchantWebsiteUrl\n    paymentFrequency\n    productType\n    requestMerchantProfileUpdate { createdAt customerRegion expectedMonthlyMerchantProcessingVolume id merchantLogoUrl merchantName merchantProfileId merchantWebsiteUrl paymentFrequency productType socialNetworkUrl status supportWebsiteUrl termsAndConditionsUrl updatedAt }\n    socialNetworkUrl\n    statusInfo { status }\n    supportWebsiteUrl\n    termsAndConditionsUrl\n    updatedAt\n  }\n}",
+      "variables": {
+        "id": "exemple"
+      },
+      "operationName": "MerchantProfile"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "merchantProfile": {
+          "id": "id-1",
+          "accentColor": "exemple",
+          "accountId": "id-1",
+          "createdAt": "2026-01-15T10:00:00Z",
+          "customerRegion": "Domestic",
+          "expectedAverageBasket": {
+            "currency": "exemple",
+            "value": "exemple"
+          },
+          "expectedMonthlyMerchantProcessingVolume": "LessThan5000",
+          "merchantLogoUrl": "exemple",
+          "merchantName": "exemple",
+          "merchantPaymentMethods": [
+            {
+              "id": "id-1",
+              "createdAt": "2026-01-15",
+              "type": "InternalDirectDebitStandard",
+              "methodId": "id-1",
+              "version": 1,
+              "updatedAt": "2026-01-15",
+              "merchantProfile": {
+                "id": "id-1"
+              }
+            }
+          ],
+          "merchantWebsiteUrl": "exemple",
+          "paymentFrequency": "OneOff",
+          "productType": "Goods",
+          "requestMerchantProfileUpdate": {
+            "createdAt": "2026-01-15T10:00:00Z",
+            "customerRegion": "Domestic",
+            "expectedMonthlyMerchantProcessingVolume": "LessThan5000",
+            "id": "id-1",
+            "merchantLogoUrl": "exemple",
+            "merchantName": "exemple",
+            "merchantProfileId": "id-1",
+            "merchantWebsiteUrl": "exemple",
+            "paymentFrequency": "OneOff",
+            "productType": "Goods",
+            "socialNetworkUrl": "exemple",
+            "status": "PendingReview",
+            "supportWebsiteUrl": "exemple",
+            "termsAndConditionsUrl": "exemple",
+            "updatedAt": "2026-01-15T10:00:00Z"
+          },
+          "socialNetworkUrl": "exemple",
+          "statusInfo": {
+            "status": "PendingReview"
+          },
+          "supportWebsiteUrl": "exemple",
+          "termsAndConditionsUrl": "exemple",
+          "updatedAt": "2026-01-15T10:00:00Z"
+        }
+      }
+    }
+  },
+  "output": {
+    "merchant_profile": {
+      "id": "id-1",
+      "accentColor": "exemple",
+      "accountId": "id-1",
+      "createdAt": "2026-01-15T10:00:00Z",
+      "customerRegion": "Domestic",
+      "expectedAverageBasket": {
+        "currency": "exemple",
+        "value": "exemple"
+      },
+      "expectedMonthlyMerchantProcessingVolume": "LessThan5000",
+      "merchantLogoUrl": "exemple",
+      "merchantName": "exemple",
+      "merchantPaymentMethods": [
+        {
+          "id": "id-1",
+          "createdAt": "2026-01-15",
+          "type": "InternalDirectDebitStandard",
+          "methodId": "id-1",
+          "version": 1,
+          "updatedAt": "2026-01-15",
+          "merchantProfile": {
+            "id": "id-1"
+          }
+        }
+      ],
+      "merchantWebsiteUrl": "exemple",
+      "paymentFrequency": "OneOff",
+      "productType": "Goods",
+      "requestMerchantProfileUpdate": {
+        "createdAt": "2026-01-15T10:00:00Z",
+        "customerRegion": "Domestic",
+        "expectedMonthlyMerchantProcessingVolume": "LessThan5000",
+        "id": "id-1",
+        "merchantLogoUrl": "exemple",
+        "merchantName": "exemple",
+        "merchantProfileId": "id-1",
+        "merchantWebsiteUrl": "exemple",
+        "paymentFrequency": "OneOff",
+        "productType": "Goods",
+        "socialNetworkUrl": "exemple",
+        "status": "PendingReview",
+        "supportWebsiteUrl": "exemple",
+        "termsAndConditionsUrl": "exemple",
+        "updatedAt": "2026-01-15T10:00:00Z"
+      },
+      "socialNetworkUrl": "exemple",
+      "statusInfo": {
+        "status": "PendingReview"
+      },
+      "supportWebsiteUrl": "exemple",
+      "termsAndConditionsUrl": "exemple",
+      "updatedAt": "2026-01-15T10:00:00Z"
+    }
+  }
+}

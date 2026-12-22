@@ -1,0 +1,81 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {
+    "input": {
+      "supportingDocumentId": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation UpdateSupportingDocument($input: UpdateSupportingDocumentInput!) {\n  updateSupportingDocument(input: $input) {\n    __typename\n    ... on UpdateSupportingDocumentSuccessPayload { supportingDocument { id statusInfo { status } supportingDocumentType purpose { name acceptableSupportingDocumentTypes label description purposeDetails } createdAt updatedAt } }\n  }\n}",
+      "variables": {
+        "input": {
+          "supportingDocumentId": "exemple"
+        }
+      },
+      "operationName": "UpdateSupportingDocument"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "updateSupportingDocument": {
+          "__typename": "UpdateSupportingDocumentSuccessPayload",
+          "supportingDocument": {
+            "id": "exemple",
+            "statusInfo": {
+              "status": "WaitingForUpload"
+            },
+            "supportingDocumentType": "Selfie",
+            "purpose": {
+              "name": "AssociationRegistration",
+              "acceptableSupportingDocumentTypes": [
+                "Selfie"
+              ],
+              "label": "exemple",
+              "description": "exemple",
+              "purposeDetails": "exemple"
+            },
+            "createdAt": "2026-01-15T10:00:00Z",
+            "updatedAt": "2026-01-15T10:00:00Z"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "supporting_document": {
+      "id": "exemple",
+      "statusInfo": {
+        "status": "WaitingForUpload"
+      },
+      "supportingDocumentType": "Selfie",
+      "purpose": {
+        "name": "AssociationRegistration",
+        "acceptableSupportingDocumentTypes": [
+          "Selfie"
+        ],
+        "label": "exemple",
+        "description": "exemple",
+        "purposeDetails": "exemple"
+      },
+      "createdAt": "2026-01-15T10:00:00Z",
+      "updatedAt": "2026-01-15T10:00:00Z"
+    }
+  }
+}

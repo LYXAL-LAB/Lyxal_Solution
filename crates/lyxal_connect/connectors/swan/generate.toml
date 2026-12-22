@@ -1,0 +1,717 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur swan (lot C6 bis ; plan
+# §8.1 duodecies). API GraphQL « Partner » de Swan (banque embarquée : comptes, titulaires,
+# membres, cartes, virements, prélèvements, encaissements, consentements), générée depuis le
+# schéma SDL publié par Swan dans son dépôt public, puis relue (plan §6.3, entrée GraphQL de la
+# PR G2).
+#
+# Licence MIT (dépôt swan-io/swan-partner-frontend) : schéma recopié sans modification dans
+# crates/lyxal_connect/specs/swan/ avec le texte de la licence. Régénérer :
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/swan
+#
+# Environnement choisi par la connexion (étiquette d'adresse environment, segment du chemin :
+# live-partner pour la production, sandbox-partner pour le bac à sable). Les deux environnements
+# partagent le serveur d'autorisation oauth.swan.io ; les identifiants d'un projet diffèrent.
+#
+# Résultats en union. Presque toutes les mutations de Swan rendent une union : un membre de
+# succès, ou un rejet typé (… Rejection, champ message) dans une réponse 200 sans « errors ». Le
+# format déclaré ne lit pas le membre rendu (graphql_errors ne lit que « errors » et un tableau
+# userErrors). Pour qu'un rejet ne passe jamais pour un succès, la sortie de chaque mutation
+# pointe le champ du membre de succès, seul sélectionné ([graphql] union_results) : un rejet,
+# qui ne porte pas ce champ, donne CONNECT_RESPONSE_INVALID (statut 200) ; son motif n'est pas
+# rendu (besoin noté à la ROADMAP). Rien n'est fait par Swan quand il rend un rejet.
+#
+# Consentement. Les opérations sensibles de Swan demandent le consentement de la personne par
+# redirection : la réponse porte un consentement (consentUrl), directement (… SuccessPayload
+# { consent }) ou dans l'état de l'objet créé (statusInfo, implémentation « consentement
+# attendu »). Les deux formes sont sélectionnées ([graphql] expand et implementations) : l'adresse
+# consentUrl est rendue à l'appelant, qui y envoie la personne. Une source d'alimentation par
+# prélèvement porte son consentement dans l'état de son mandat : implémentations de la source et
+# du mandat sélectionnées, état d'un mandat toujours développé.
+
+[connector]
+id = "swan"
+version = "0.1.0"
+stability = "beta"
+categories = ["banking"]
+documentation = "https://docs.swan.io/developers/using-api/"
+base_url = "https://api.swan.io/{environment}"
+
+[source]
+path = "../../specs/swan/partner-schema.gql"
+url = "https://github.com/swan-io/swan-partner-frontend (scripts/graphql/dist/partner-schema.gql, révision b0f199b2978e4124a1037750bac73b96f852bed1 du 2026-12-18, lue le 2026-12-22, recopiée sans modification)"
+download = "https://raw.githubusercontent.com/swan-io/swan-partner-frontend/main/scripts/graphql/dist/partner-schema.gql"
+license = "MIT (LICENSE du dépôt swan-io/swan-partner-frontend, « Copyright (c) 2022 Swan »), recopiée avec le texte de la licence dans crates/lyxal_connect/specs/swan/LICENSE"
+
+[graphql]
+path = "graphql"
+title = "Swan Partner API"
+version = "2026-12-18"
+union_results = true
+rejections = "Rejection$"
+edge_nodes = true
+skip_connections = true
+implementations = "ConsentPending|^DirectDebitFundingSource$|PaymentDirectDebitMandate$"
+expand = ["Consent", "PaymentMandateStatusInfo"]
+# Champs jamais sélectionnés : secrets (secret partagé d'un abonnement de webhook, secret d'une
+# intention de paiement, données chiffrées de la carte pour un portefeuille mobile) ; identifiant
+# déprécié du bénéficiaire SEPA d'un ordre permanent
+omit_fields = ["WebhookSubscription.secret", "PaymentIntent.secret", "PendingDigitalCard.inAppProvisioningData", "SEPABeneficiary.id"]
+
+
+# Scalaires du schéma, tous écrits en texte : montant (« 100.50 », 14 chiffres significatifs au
+# plus), devise ISO 4217, IBAN, BIC, pays ISO 3166 alpha-3, téléphone E.164, numéro de compte
+[graphql.scalars]
+AccountNumber = "string"
+AmountValue = "string"
+BIC = "string"
+CCA3 = "string"
+Currency = "string"
+IBAN = "string"
+PhoneNumber = "string"
+
+# Mutations dont le succès porte plusieurs champs : champ qui porte le résultat (la sortie d'une
+# opération est une seule valeur). Les autres champs du succès ne sont pas rendus ; ils se
+# relisent par la requête de l'objet (carte, paiement, ordre permanent, profil d'encaissement)
+[graphql.results]
+"mutation activatePhysicalCard" = "consent"
+"mutation resumePhysicalCard" = "consent"
+"mutation addExternalIdentification" = "id"
+"mutation addSingleUseVirtualCard" = "card"
+"mutation generateCreditStatement" = "id"
+"mutation initiateCheckMerchantPayment" = "checkMerchantPayment"
+"mutation initiateSepaDirectDebitMerchantPayment" = "merchantPayment"
+"mutation requestMerchantPaymentMethodsUpdate" = "requestId"
+"mutation updateMerchantPaymentMethodRollingReserve" = "rollingReserve"
+"mutation initiateCreditTransfers" = "payment"
+"mutation initiateInternationalCreditTransfer" = "payment"
+"mutation scheduleStandingOrder" = "standingOrder"
+"mutation replayWebhookEvent" = "webhookEventLogEntryId"
+"mutation updateAccountHolderRiskInfo" = "accountHolderId"
+
+# Opérations exclues, avec leur raison (les champs dépréciés du schéma le sont par le générateur)
+[exclude]
+"query publicAccountAdminChange" = "accès sans jeton du parcours hébergé par Swan (navigateur de la personne) : le connecteur pose toujours le jeton de la connexion"
+"query publicAccountHolderOnboarding" = "accès sans jeton du parcours hébergé par Swan (navigateur de la personne) : le connecteur pose toujours le jeton de la connexion"
+"query publicCompanyInfoRegistryData" = "accès sans jeton du parcours hébergé par Swan (navigateur de la personne) : le connecteur pose toujours le jeton de la connexion"
+"query publicSupportingDocumentCollection" = "accès sans jeton du parcours hébergé par Swan (navigateur de la personne) : le connecteur pose toujours le jeton de la connexion"
+"mutation createPublicCompanyAccountHolderOnboarding" = "accès sans jeton du parcours hébergé par Swan (navigateur de la personne) : le connecteur pose toujours le jeton de la connexion"
+"mutation createPublicIndividualAccountHolderOnboarding" = "accès sans jeton du parcours hébergé par Swan (navigateur de la personne) : le connecteur pose toujours le jeton de la connexion"
+"mutation deletePublicOnboardingSupportingDocument" = "accès sans jeton du parcours hébergé par Swan (navigateur de la personne) : le connecteur pose toujours le jeton de la connexion"
+"mutation deletePublicPortalSupportingDocument" = "accès sans jeton du parcours hébergé par Swan (navigateur de la personne) : le connecteur pose toujours le jeton de la connexion"
+"mutation generatePublicOnboardingSupportingDocumentUploadUrl" = "accès sans jeton du parcours hébergé par Swan (navigateur de la personne) : le connecteur pose toujours le jeton de la connexion"
+"mutation generatePublicPortalSupportingDocumentUploadUrl" = "accès sans jeton du parcours hébergé par Swan (navigateur de la personne) : le connecteur pose toujours le jeton de la connexion"
+"mutation publicFinalizeAccountAdminChange" = "accès sans jeton du parcours hébergé par Swan (navigateur de la personne) : le connecteur pose toujours le jeton de la connexion"
+"mutation publicUpdateAccountAdminChange" = "accès sans jeton du parcours hébergé par Swan (navigateur de la personne) : le connecteur pose toujours le jeton de la connexion"
+"mutation requestPublicPortalSupportingDocumentCollectionReview" = "accès sans jeton du parcours hébergé par Swan (navigateur de la personne) : le connecteur pose toujours le jeton de la connexion"
+"mutation updatePublicCompanyAccountHolderOnboarding" = "accès sans jeton du parcours hébergé par Swan (navigateur de la personne) : le connecteur pose toujours le jeton de la connexion"
+"mutation updatePublicIndividualAccountHolderOnboarding" = "accès sans jeton du parcours hébergé par Swan (navigateur de la personne) : le connecteur pose toujours le jeton de la connexion"
+"query verificationRenewal" = "marquée « Internal Beta - do not use » par le schéma"
+"mutation finalizeVerificationRenewal" = "marquée « Internal Beta - do not use » par le schéma"
+"mutation updateCompanyVerificationRenewal" = "marquée « Internal Beta - do not use » par le schéma"
+"mutation updateIndividualVerificationRenewal" = "marquée « Internal Beta - do not use » par le schéma"
+"query disputeCase" = "annoncée « Coming soon » par le schéma : pas encore servie"
+"mutation draftFraudDisputeCase" = "annoncée « Coming soon » par le schéma : pas encore servie"
+"mutation submitDisputeCase" = "annoncée « Coming soon » par le schéma : pas encore servie"
+"mutation updateDraftFraudDisputeCase" = "annoncée « Coming soon » par le schéma : pas encore servie"
+"mutation acceptConsent" = "annoncée « Coming soon » par le schéma : pas encore servie"
+"mutation completeUserCreation" = "annoncée « Coming soon » par le schéma : pas encore servie"
+"mutation startUserCreation" = "annoncée « Coming soon » par le schéma : pas encore servie"
+"mutation createInPersonPaymentIntent" = "annoncée « Coming soon » par le schéma : pas encore servie ; l'intention de paiement rendue porte un secret"
+"mutation requestTerminalConnectionToken" = "annoncée « Coming soon » par le schéma : pas encore servie ; rend un jeton de connexion du terminal (une opération ne rend jamais de secret)"
+"mutation verifyBeneficiary" = "annoncée en cours de développement par le schéma ; son succès porte trois champs dont le jeton de vérification à remettre au virement, que la sortie d'une opération (une seule valeur pointée) ne rend pas ensemble"
+"mutation generateSupportingDocumentUploadUrl" = "téléversement par adresse signée : le fichier est envoyé à un autre hôte par l'adresse rendue, hors des hôtes déclarés du connecteur"
+"mutation generateTransactionSupportingDocumentUploadUrl" = "téléversement par adresse signée : le fichier est envoyé à un autre hôte par l'adresse rendue, hors des hôtes déclarés du connecteur"
+"mutation generateCapitalDepositDocumentUploadUrl" = "téléversement par adresse signée : le fichier est envoyé à un autre hôte par l'adresse rendue, hors des hôtes déclarés du connecteur"
+"mutation generateIdentificationDocumentUploadUrl" = "téléversement par adresse signée : le fichier est envoyé à un autre hôte par l'adresse rendue, hors des hôtes déclarés du connecteur"
+"mutation viewCardNumbers" = "affichage des numéros ou du code de la carte : jamais par un connecteur (données de carte, PCI DSS)"
+"mutation viewCardNumbersWithConsent" = "affichage des numéros ou du code de la carte : jamais par un connecteur (données de carte, PCI DSS)"
+"mutation viewPhysicalCardNumbers" = "affichage des numéros ou du code de la carte : jamais par un connecteur (données de carte, PCI DSS)"
+"mutation viewPhysicalCardPin" = "affichage des numéros ou du code de la carte : jamais par un connecteur (données de carte, PCI DSS)"
+"mutation grantConsentWithServerSignature" = "consentement accordé par la signature du serveur du partenaire à la place de la personne : la signature se fait avec la clé privée du partenaire, hors d'un connecteur ; décision de produit soumise au CTO"
+"mutation addWebhookSubscription" = "porte en entrée le secret partagé des webhooks : abonnement à tenir en Rust avec le secret rangé dans lyxal_secrets (réception des webhooks reportée, ROADMAP)"
+"mutation updateWebhookSubscription" = "porte en entrée le secret partagé des webhooks : abonnement à tenir en Rust avec le secret rangé dans lyxal_secrets (réception des webhooks reportée, ROADMAP)"
+"mutation probeWebhookEndpoint" = "porte en entrée le secret partagé du point d'arrivée sondé (une entrée d'opération n'est pas un secret)"
+"mutation updateAccountSettings" = "deux membres de succès sans champ commun (compte modifié, ou consentement attendu) : aucun pointeur de sortie unique ne distingue le succès d'un rejet (besoin noté à la ROADMAP)"
+
+# Services : premier motif qui trouve la clé (« query account », « mutation addCard »), sinon project
+[services]
+default = "project"
+
+[[services.pattern]]
+pattern = '[wW]ebhook'
+service = "webhooks"
+
+[[services.pattern]]
+pattern = '^query exports$|^mutation (export|generateExportDownloadLink|deleteExportFile)'
+service = "exports"
+
+[[services.pattern]]
+pattern = '[mM]erchant|InPersonPayment|TerminalConnection'
+service = "merchant"
+
+[[services.pattern]]
+pattern = '[cC]apitalDeposit|^query shareholder$'
+service = "capital_deposit"
+
+[[services.pattern]]
+pattern = '[cC]redit(Statement|LimitSettings)'
+service = "credit"
+
+[[services.pattern]]
+pattern = '[sS]upportingDocument'
+service = "supporting_documents"
+
+[[services.pattern]]
+pattern = '[oO]nboarding|^query (companyInfoRegistryData|publicCompanyInfoRegistryData|legalForms)$|[vV]erificationRenewal|AccountAdminChange'
+service = "onboarding"
+
+[[services.pattern]]
+pattern = '[cC]ard'
+service = "cards"
+
+[[services.pattern]]
+pattern = '[aA]ccountMembership'
+service = "memberships"
+
+[[services.pattern]]
+pattern = 'Mandate'
+service = "mandates"
+
+[[services.pattern]]
+pattern = '[aA]ccountHolder'
+service = "account_holders"
+
+[[services.pattern]]
+pattern = '[cC]onsent|^query users?$|User|Identification'
+service = "users"
+
+[[services.pattern]]
+pattern = 'CreditTransfer|[sS]tandingOrder|[bB]eneficiar|^query international|[fF]undingSource|FundingRequest'
+service = "transfers"
+
+[[services.pattern]]
+pattern = '^query (payments?|transactions?|transactionStatement)$|^mutation (cancelTransaction|refund|returnTransaction|generateTransactionStatement)$|[dD]isputeCase'
+service = "transactions"
+
+[[services.pattern]]
+pattern = '[aA]ccount|Sdd|VirtualIban|^query ibanValidation$'
+service = "accounts"
+
+[services.labels.accounts]
+fr = "Comptes, relevés, IBAN virtuels et comptes externes"
+en = "Accounts, statements, virtual IBANs and external accounts"
+
+[services.labels.account_holders]
+fr = "Titulaires de compte"
+en = "Account holders"
+
+[services.labels.onboarding]
+fr = "Entrée en relation des titulaires"
+en = "Account holder onboarding"
+
+[services.labels.supporting_documents]
+fr = "Pièces justificatives"
+en = "Supporting documents"
+
+[services.labels.memberships]
+fr = "Membres d'un compte"
+en = "Account memberships"
+
+[services.labels.users]
+fr = "Utilisateurs et consentements"
+en = "Users and consents"
+
+[services.labels.cards]
+fr = "Cartes"
+en = "Cards"
+
+[services.labels.transfers]
+fr = "Virements, ordres permanents et bénéficiaires"
+en = "Credit transfers, standing orders and beneficiaries"
+
+[services.labels.transactions]
+fr = "Paiements et transactions"
+en = "Payments and transactions"
+
+[services.labels.mandates]
+fr = "Mandats de prélèvement"
+en = "Direct debit mandates"
+
+[services.labels.merchant]
+fr = "Encaissement"
+en = "Merchant payments"
+
+[services.labels.capital_deposit]
+fr = "Dépôt de capital"
+en = "Capital deposit"
+
+[services.labels.credit]
+fr = "Crédit"
+en = "Credit"
+
+[services.labels.exports]
+fr = "Exports de données"
+en = "Data exports"
+
+[services.labels.webhooks]
+fr = "Webhooks"
+en = "Webhooks"
+
+[services.labels.project]
+fr = "Projet"
+en = "Project"
+
+# Entrées : les pays de Swan sont des codes ISO 3166 alpha-3 (scalaire CCA3 : « FRA »), que la
+# règle déduite du nom « country » (code alpha-2) refuserait : texte ordinaire
+[inputs]
+plain = ["country"]
+
+# Jeton de projet (connexion d'application client_credentials : identifiants du projet, tableau
+# de bord « Developers > API », dans le corps de la demande ; jeton d'une heure, redemandé à
+# l'échéance, sans portée) : lectures et mutations non sensibles. Jeton d'utilisateur (OAuth 2.0
+# par code : mire oauth.swan.io/oauth2/auth, identifiants du client dans le corps, portées openid
+# et offline ; jeton d'une heure et jeton de renouvellement à usage unique, remplacé à chaque
+# renouvellement) : opérations sensibles de la personne connectée, qui y consent par redirection
+# (consentUrl). La documentation de Swan ne décrit pas PKCE : non demandé. Un jeton d'utilisateur
+# ne lit pas les requêtes de transactions d'un projet (documentation de Swan, « Authentication »).
+[auth]
+entries = [
+    { kind = "oauth2_client_credentials", apply = "bearer", token_url = "https://oauth.swan.io/oauth2/token", client_auth = "client_secret_post" },
+    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://oauth.swan.io/oauth2/auth", token_url = "https://oauth.swan.io/oauth2/token", pkce = "none", client_auth = "client_secret_post", scope_separator = " ", default_scopes = ["openid", "offline"], offered_scopes = ["idverified"] },
+]
+
+# Débit : non publié par Swan (documentation « Using the API ») ; débit du connecteur gardé bas
+[rate_limit]
+per_second = 5
+burst = 10
+level = "connection"
+
+# Écritures sensibles ajoutées à celles que le générateur reconnaît (suppressions, noms en
+# pay, refund, transfer) : tout ce qui déplace de l'argent ou l'autorise (virements, ordres
+# permanents, prélèvements et mandats, sources d'alimentation, bénéficiaires de confiance,
+# encaissements), ouvre ou clôt un compte, émet, active, suspend ou annule une carte, change les
+# droits d'un membre, désactive un utilisateur, crée ou annule un consentement, exporte en
+# masse les données d'un projet
+[writes]
+sensitive = [
+    "open_account", "close_account", "update_account", "allow_sdd", "deny_sdd",
+    "add_virtual_iban_entry", "cancel_virtual_iban_entry", "allow_sdd_virtual_iban_entry", "deny_sdd_virtual_iban_entry",
+    "add_external_account", "add_or_update_external_account_balance",
+    "update_account_holder", "update_account_holder_pricing_policy", "update_account_holder_risk_info",
+    "finalize_account_holder_onboarding",
+    "add_account_membership", "add_account_memberships", "bind_account_membership", "disable_account_membership",
+    "resume_account_membership", "suspend_account_membership", "update_account_membership",
+    "deactivate_user", "cancel_consent", "create_multi_consent", "add_external_identification",
+    "add_card", "add_cards", "add_cards_with_group_delivery", "add_digital_card", "add_digital_cards",
+    "add_single_use_virtual_card", "add_single_use_virtual_cards", "activate_digital_card", "activate_physical_card",
+    "cancel_card", "cancel_digital_card", "cancel_physical_card", "cancel_physical_card_renewal",
+    "confirm_physical_card_renewal", "print_physical_card", "resume_physical_card", "suspend_physical_card", "update_card",
+    "initiate_credit_transfers", "initiate_international_credit_transfer", "initiate_funding_request",
+    "schedule_standing_order", "cancel_standing_order", "add_direct_debit_funding_source", "cancel_funding_source",
+    "add_trusted_international_beneficiary", "add_trusted_sepa_beneficiary", "add_trusted_sepa_beneficiaries",
+    "cancel_transaction", "refund", "return_transaction",
+    "add_internal_direct_debit_payment_mandate", "add_sepa_direct_debit_payment_mandate",
+    "add_received_internal_direct_debit_b2b_mandate", "add_received_sepa_direct_debit_b2b_mandate",
+    "enable_received_direct_debit_mandate", "suspend_received_direct_debit_mandate", "update_received_sepa_direct_debit_b2b_mandate",
+    "cancel_merchant_payment", "create_merchant_payment_link", "initiate_check_merchant_payment",
+    "initiate_merchant_payment_collection", "initiate_sepa_direct_debit_merchant_payment",
+    "disable_merchant_payment_method", "disable_merchant_profile", "request_merchant_payment_methods",
+    "request_merchant_payment_methods_update", "request_merchant_profile", "request_merchant_profile_update",
+    "update_merchant_payment_method_rolling_reserve", "cancel_merchant_payment_method_update_request", "cancel_merchant_profile_update_request",
+    "create_capital_deposit", "create_capital_deposit_case", "cancel_capital_deposit_case",
+    "update_capital_deposit_case_company", "update_capital_deposit_shareholder_amount",
+    "request_credit_limit_settings",
+    "export_account_data", "export_account_holder_data", "export_account_membership_data", "export_card_data",
+    "export_onboarding_data", "export_transaction_data", "export_user_data", "generate_export_download_link", "delete_export_file",
+    "delete_supporting_document", "remove_webhook_subscription", "replay_webhook_event",
+]
+
+# Essai : informations du projet (aucune entrée). Pas de « qui suis-je » écrit à ce lot
+[test]
+operation = "project_info_get"
+
+[cases]
+auth = "oauth2_client_credentials"
+config = { environment = "sandbox-partner" }
+
+# Libellés anglais relus : descriptions du schéma absentes (« mutation x »), tronquées ou suivies de la mention du jeton exigé
+[labels_en]
+update_account_holder = "Update an account holder"
+update_account_holder_risk_info = "Update the risk information of an account holder"
+account_invoice_get = "Returns an account invoice from its id"
+update_capital_deposit_case_company = "Update the company of a capital deposit case"
+activate_digital_card = "Activate a digital card to push to Apple Pay or Google Pay"
+add_cards = "Add several cards"
+add_cards_with_group_delivery = "Add several cards with group delivery"
+add_digital_card = "Add a digital card to push to Apple Pay or Google Pay"
+add_digital_cards = "Add several digital cards to push to Apple Pay or Google Pay"
+add_single_use_virtual_cards = "Add several single-use virtual cards"
+export_list = "Returns the list of data exports"
+add_sepa_direct_debit_payment_mandate = "Add a SEPA direct debit payment mandate"
+add_account_memberships = "Add several account memberships to an account"
+bind_account_membership = "Bind a user to an account membership"
+disable_account_membership = "Disable an account membership"
+account_membership_list = "Returns the list of account memberships"
+initiate_check_merchant_payment = "Initiate a check merchant payment"
+initiate_merchant_payment_collection = "Initiate a merchant payment collection by internal direct debit"
+initiate_sepa_direct_debit_merchant_payment = "Initiate a SEPA direct debit merchant payment"
+request_merchant_payment_methods_update = "Request an update of merchant payment methods"
+update_merchant_payment_method_rolling_reserve = "Update the rolling reserve of a merchant payment method"
+merchant_payment_method_list = "Returns the list of merchant payment methods"
+merchant_payment_list = "Returns the list of merchant payments"
+finalize_account_holder_onboarding = "Finalize an account holder onboarding and open the account"
+update_supporting_document = "Update a supporting document"
+cancel_transaction = "Cancel an upcoming credit transfer"
+refund = "Initiate a refund for a list of booked transactions"
+add_direct_debit_funding_source = "Add a direct debit funding source to an account"
+add_trusted_international_beneficiary = "Add a trusted international beneficiary to an account"
+add_trusted_sepa_beneficiaries = "Add a list of trusted SEPA beneficiaries to an account"
+add_trusted_sepa_beneficiary = "Add a trusted SEPA beneficiary to an account"
+cancel_standing_order = "Cancel a standing order"
+initiate_credit_transfers = "Initiate credit transfers to another Swan account or to an IBAN"
+schedule_standing_order = "Schedule a standing order"
+add_external_identification = "Add an external identification to a user"
+create_multi_consent = "Create a multi consent (several consents granted together)"
+consent_list = "Returns the list of consents"
+user_get = "Returns a user"
+user_list = "Returns the list of users that joined the project"
+webhook_event_type_list = "Returns the list of supported webhook event types"
+webhook_subscription_list = "Returns the list of webhook subscriptions"
+legal_form_list = "Returns the legal forms of a country"
+deactivate_user = "Deactivate a user"
+
+# Libellés français (glossaire scripts/connect/glossaire.toml, domaine [banque])
+[labels_fr]
+update_account_holder = "Modifier un titulaire de compte"
+update_account_holder_pricing_policy = "Changer la politique tarifaire d'un titulaire de compte"
+update_account_holder_risk_info = "Modifier les informations de risque d'un titulaire de compte"
+account_holder_get = "Lire un titulaire de compte"
+account_holder_available_pricing_policies_get = "Lire les politiques tarifaires offertes à un titulaire de compte"
+account_holder_list = "Lister les titulaires de compte"
+add_external_account = "Ajouter un compte externe à un titulaire de compte"
+add_or_update_external_account_balance = "Ajouter ou modifier le solde d'un compte externe"
+add_virtual_iban_entry = "Ajouter un IBAN virtuel à un compte"
+allow_sdd = "Accepter les prélèvements SEPA reçus sur un compte"
+allow_sdd_virtual_iban_entry = "Accepter les prélèvements SEPA reçus sur un IBAN virtuel"
+cancel_virtual_iban_entry = "Annuler un IBAN virtuel"
+close_account = "Clôturer un compte"
+deny_sdd = "Refuser les prélèvements SEPA reçus sur un compte"
+deny_sdd_virtual_iban_entry = "Refuser les prélèvements SEPA reçus sur un IBAN virtuel"
+generate_account_statement = "Générer un relevé de compte"
+open_account = "Ouvrir un compte supplémentaire"
+update_account = "Modifier un compte"
+account_get = "Lire un compte"
+account_invoice_get = "Lire une facture de frais d'un compte"
+account_statement_get = "Lire un relevé de compte"
+account_list = "Lister les comptes"
+iban_validation_get = "Vérifier un IBAN"
+cancel_capital_deposit_case = "Annuler un dossier de dépôt de capital"
+create_capital_deposit = "Créer un dépôt de capital avec les comptes de la société et de ses actionnaires"
+create_capital_deposit_case = "Créer un dossier de dépôt de capital"
+update_capital_deposit_case_company = "Modifier la société d'un dossier de dépôt de capital"
+update_capital_deposit_shareholder_amount = "Modifier le montant du dépôt d'un actionnaire"
+capital_deposit_case_get = "Lire un dossier de dépôt de capital"
+capital_deposit_case_list = "Lister les dossiers de dépôt de capital"
+capital_deposit_document_get = "Lire un document de dépôt de capital"
+shareholder_get = "Lire un actionnaire d'un dépôt de capital"
+activate_digital_card = "Activer une carte numérique (Apple Pay, Google Pay)"
+activate_physical_card = "Activer une carte physique"
+add_card = "Ajouter une carte à un membre d'un compte"
+add_cards = "Ajouter plusieurs cartes"
+add_cards_with_group_delivery = "Ajouter plusieurs cartes livrées ensemble"
+add_digital_card = "Ajouter une carte numérique (Apple Pay, Google Pay)"
+add_digital_cards = "Ajouter plusieurs cartes numériques (Apple Pay, Google Pay)"
+add_single_use_virtual_card = "Ajouter une carte virtuelle à usage unique"
+add_single_use_virtual_cards = "Ajouter plusieurs cartes virtuelles à usage unique"
+cancel_card = "Annuler une carte"
+cancel_digital_card = "Annuler une carte numérique"
+cancel_physical_card = "Annuler une carte physique"
+cancel_physical_card_renewal = "Empêcher le renouvellement automatique d'une carte physique"
+confirm_physical_card_renewal = "Confirmer le renouvellement d'une carte physique"
+print_physical_card = "Commander l'impression d'une carte physique"
+resume_physical_card = "Réactiver une carte physique suspendue"
+suspend_physical_card = "Suspendre une carte physique"
+update_card = "Modifier une carte"
+card_get = "Lire une carte"
+card_list = "Lister les cartes"
+digital_card_get = "Lire une carte numérique"
+generate_credit_statement = "Générer un relevé de crédit d'un compte pour un cycle"
+request_credit_limit_settings = "Demander une limite de crédit"
+credit_statement_get = "Lire un relevé de crédit"
+delete_export_file = "Supprimer un fichier de données exportées"
+export_account_data = "Exporter les comptes du projet"
+export_account_holder_data = "Exporter les titulaires de compte du projet"
+export_account_membership_data = "Exporter les membres des comptes du projet"
+export_card_data = "Exporter les cartes du projet"
+export_onboarding_data = "Exporter les entrées en relation du projet"
+export_transaction_data = "Exporter les transactions du projet"
+export_user_data = "Exporter les utilisateurs du projet"
+generate_export_download_link = "Créer un lien de téléchargement temporaire d'un export terminé"
+export_list = "Lister les exports de données"
+add_internal_direct_debit_payment_mandate = "Ajouter un mandat de prélèvement interne"
+add_received_internal_direct_debit_b2b_mandate = "Ajouter un mandat de prélèvement interne B2B reçu"
+add_received_sepa_direct_debit_b2b_mandate = "Ajouter un mandat de prélèvement SEPA B2B reçu"
+add_sepa_direct_debit_payment_mandate = "Ajouter un mandat de prélèvement SEPA"
+enable_received_direct_debit_mandate = "Réactiver un mandat de prélèvement reçu suspendu"
+suspend_received_direct_debit_mandate = "Suspendre un mandat de prélèvement reçu"
+update_received_sepa_direct_debit_b2b_mandate = "Modifier un mandat de prélèvement SEPA B2B reçu"
+payment_mandate_get = "Lire un mandat de prélèvement"
+received_direct_debit_mandate_get = "Lire un mandat de prélèvement reçu"
+add_account_membership = "Ajouter un membre à un compte"
+add_account_memberships = "Ajouter plusieurs membres à un compte"
+bind_account_membership = "Lier un utilisateur à un membre d'un compte"
+disable_account_membership = "Désactiver un membre d'un compte"
+resume_account_membership = "Réactiver un membre suspendu d'un compte"
+send_account_membership_invite_notification = "Envoyer l'invitation par courriel à un membre d'un compte"
+suspend_account_membership = "Suspendre un membre d'un compte"
+update_account_membership = "Modifier un membre d'un compte"
+account_membership_get = "Lire un membre d'un compte"
+account_membership_list = "Lister les membres des comptes"
+cancel_merchant_payment = "Annuler un paiement encaissé"
+cancel_merchant_payment_method_update_request = "Annuler une demande de modification d'un moyen d'encaissement"
+cancel_merchant_profile_update_request = "Annuler une demande de modification d'un profil d'encaissement"
+create_merchant_payment_link = "Créer un lien de paiement"
+disable_merchant_payment_method = "Désactiver un moyen d'encaissement"
+disable_merchant_profile = "Désactiver un profil d'encaissement"
+initiate_check_merchant_payment = "Déclarer l'encaissement d'un chèque"
+initiate_merchant_payment_collection = "Lancer un encaissement par prélèvement interne"
+initiate_sepa_direct_debit_merchant_payment = "Lancer un encaissement par prélèvement SEPA"
+request_merchant_payment_methods = "Demander des moyens d'encaissement pour un profil d'encaissement"
+request_merchant_payment_methods_update = "Demander la modification de moyens d'encaissement"
+request_merchant_profile = "Demander un profil d'encaissement pour un titulaire de compte"
+request_merchant_profile_update = "Demander la modification d'un profil d'encaissement"
+update_merchant_payment_method_rolling_reserve = "Modifier la réserve glissante d'un moyen d'encaissement"
+merchant_payment_get = "Lire un paiement encaissé"
+merchant_payment_link_get = "Lire un lien de paiement"
+merchant_payment_method_get = "Lire un moyen d'encaissement"
+merchant_payment_method_update_request_get = "Lire une demande de modification d'un moyen d'encaissement"
+merchant_payment_method_list = "Lister les moyens d'encaissement"
+merchant_payment_list = "Lister les paiements encaissés"
+merchant_profile_get = "Lire un profil d'encaissement"
+merchant_profile_update_request_get = "Lire une demande de modification d'un profil d'encaissement"
+merchant_profile_list = "Lister les profils d'encaissement"
+create_company_account_holder_onboarding = "Créer l'entrée en relation d'une société"
+create_individual_account_holder_onboarding = "Créer l'entrée en relation d'un particulier"
+finalize_account_holder_onboarding = "Finaliser une entrée en relation et ouvrir le compte"
+update_company_account_holder_onboarding = "Modifier l'entrée en relation d'une société"
+update_individual_account_holder_onboarding = "Modifier l'entrée en relation d'un particulier"
+account_holder_onboarding_get = "Lire une entrée en relation"
+account_holder_onboarding_list = "Lister les entrées en relation"
+company_info_registry_data_get = "Lire les données du registre d'une société par son numéro d'immatriculation"
+legal_form_list = "Lister les formes juridiques d'un pays"
+notification_reminder_plannings_get = "Lire le calendrier des rappels de notification"
+project_info_get = "Lire les informations du projet"
+delete_supporting_document = "Supprimer une pièce justificative"
+request_supporting_document_collection_review = "Demander la revue d'un dossier de pièces justificatives"
+update_supporting_document = "Modifier une pièce justificative"
+supporting_document_collection_get = "Lire un dossier de pièces justificatives"
+supporting_document_collection_list = "Lister les dossiers de pièces justificatives"
+cancel_transaction = "Annuler un virement à venir"
+generate_transaction_statement = "Générer l'avis d'opération d'un virement comptabilisé"
+refund = "Rembourser des transactions comptabilisées"
+return_transaction = "Rembourser un prélèvement SEPA Core débité et comptabilisé"
+payment_get = "Lire un paiement"
+payment_list = "Lister les paiements"
+transaction_get = "Lire une transaction"
+transaction_statement_get = "Lire un avis d'opération"
+transaction_list = "Lister les transactions du projet"
+add_direct_debit_funding_source = "Ajouter une source d'alimentation par prélèvement à un compte"
+add_trusted_international_beneficiary = "Ajouter un bénéficiaire de confiance international à un compte"
+add_trusted_sepa_beneficiaries = "Ajouter plusieurs bénéficiaires de confiance SEPA à un compte"
+add_trusted_sepa_beneficiary = "Ajouter un bénéficiaire de confiance SEPA à un compte"
+cancel_funding_source = "Annuler une source d'alimentation"
+cancel_standing_order = "Annuler un ordre permanent"
+initiate_credit_transfers = "Émettre des virements vers un compte Swan ou un IBAN"
+initiate_funding_request = "Lancer une demande d'alimentation d'un compte"
+initiate_international_credit_transfer = "Émettre un virement international"
+schedule_standing_order = "Programmer un ordre permanent"
+funding_source_get = "Lire une source d'alimentation"
+international_beneficiary_dynamic_forms_get = "Lire les formulaires dynamiques d'un bénéficiaire international"
+international_credit_transfer_quote_get = "Demander le devis d'un virement international"
+international_credit_transfer_details_dynamic_form_get = "Lire le formulaire dynamique des détails d'un virement international"
+standing_order_get = "Lire un ordre permanent"
+trusted_beneficiary_get = "Lire un bénéficiaire de confiance"
+add_external_identification = "Ajouter une identification externe à un utilisateur"
+cancel_consent = "Annuler un consentement"
+create_multi_consent = "Créer un consentement groupé"
+deactivate_user = "Désactiver un utilisateur"
+update_user_consent_settings = "Modifier le canal de notification des consentements d'un utilisateur"
+consent_get = "Lire un consentement"
+consent_list = "Lister les consentements"
+user_get = "Lire un utilisateur"
+user_list = "Lister les utilisateurs du projet"
+remove_webhook_subscription = "Retirer un abonnement de webhook"
+replay_webhook_event = "Rejouer l'appel d'un événement de webhook"
+webhook_event_log_get = "Lire une entrée du journal des webhooks"
+webhook_event_log_list = "Lister les entrées du journal des webhooks"
+webhook_event_type_list = "Lister les types d'événements des webhooks"
+webhook_subscription_get = "Lire un abonnement de webhook"
+webhook_subscription_list = "Lister les abonnements de webhook"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"mutation activateDigitalCard" = "activate_digital_card"
+"mutation activatePhysicalCard" = "activate_physical_card"
+"mutation addAccountMembership" = "add_account_membership"
+"mutation addAccountMemberships" = "add_account_memberships"
+"mutation addCard" = "add_card"
+"mutation addCards" = "add_cards"
+"mutation addCardsWithGroupDelivery" = "add_cards_with_group_delivery"
+"mutation addDigitalCard" = "add_digital_card"
+"mutation addDigitalCards" = "add_digital_cards"
+"mutation addDirectDebitFundingSource" = "add_direct_debit_funding_source"
+"mutation addExternalAccount" = "add_external_account"
+"mutation addExternalIdentification" = "add_external_identification"
+"mutation addInternalDirectDebitPaymentMandate" = "add_internal_direct_debit_payment_mandate"
+"mutation addOrUpdateExternalAccountBalance" = "add_or_update_external_account_balance"
+"mutation addReceivedInternalDirectDebitB2bMandate" = "add_received_internal_direct_debit_b2b_mandate"
+"mutation addReceivedSepaDirectDebitB2bMandate" = "add_received_sepa_direct_debit_b2b_mandate"
+"mutation addSepaDirectDebitPaymentMandate" = "add_sepa_direct_debit_payment_mandate"
+"mutation addSingleUseVirtualCard" = "add_single_use_virtual_card"
+"mutation addSingleUseVirtualCards" = "add_single_use_virtual_cards"
+"mutation addTrustedInternationalBeneficiary" = "add_trusted_international_beneficiary"
+"mutation addTrustedSepaBeneficiaries" = "add_trusted_sepa_beneficiaries"
+"mutation addTrustedSepaBeneficiary" = "add_trusted_sepa_beneficiary"
+"mutation addVirtualIbanEntry" = "add_virtual_iban_entry"
+"mutation allowSdd" = "allow_sdd"
+"mutation allowSddVirtualIbanEntry" = "allow_sdd_virtual_iban_entry"
+"mutation bindAccountMembership" = "bind_account_membership"
+"mutation cancelCapitalDepositCase" = "cancel_capital_deposit_case"
+"mutation cancelCard" = "cancel_card"
+"mutation cancelConsent" = "cancel_consent"
+"mutation cancelDigitalCard" = "cancel_digital_card"
+"mutation cancelFundingSource" = "cancel_funding_source"
+"mutation cancelMerchantPayment" = "cancel_merchant_payment"
+"mutation cancelMerchantPaymentMethodUpdateRequest" = "cancel_merchant_payment_method_update_request"
+"mutation cancelMerchantProfileUpdateRequest" = "cancel_merchant_profile_update_request"
+"mutation cancelPhysicalCard" = "cancel_physical_card"
+"mutation cancelPhysicalCardRenewal" = "cancel_physical_card_renewal"
+"mutation cancelStandingOrder" = "cancel_standing_order"
+"mutation cancelTransaction" = "cancel_transaction"
+"mutation cancelVirtualIbanEntry" = "cancel_virtual_iban_entry"
+"mutation closeAccount" = "close_account"
+"mutation confirmPhysicalCardRenewal" = "confirm_physical_card_renewal"
+"mutation createCapitalDeposit" = "create_capital_deposit"
+"mutation createCapitalDepositCase" = "create_capital_deposit_case"
+"mutation createCompanyAccountHolderOnboarding" = "create_company_account_holder_onboarding"
+"mutation createIndividualAccountHolderOnboarding" = "create_individual_account_holder_onboarding"
+"mutation createMerchantPaymentLink" = "create_merchant_payment_link"
+"mutation createMultiConsent" = "create_multi_consent"
+"mutation deactivateUser" = "deactivate_user"
+"mutation deleteExportFile" = "delete_export_file"
+"mutation deleteSupportingDocument" = "delete_supporting_document"
+"mutation denySdd" = "deny_sdd"
+"mutation denySddVirtualIbanEntry" = "deny_sdd_virtual_iban_entry"
+"mutation disableAccountMembership" = "disable_account_membership"
+"mutation disableMerchantPaymentMethod" = "disable_merchant_payment_method"
+"mutation disableMerchantProfile" = "disable_merchant_profile"
+"mutation enableReceivedDirectDebitMandate" = "enable_received_direct_debit_mandate"
+"mutation exportAccountData" = "export_account_data"
+"mutation exportAccountHolderData" = "export_account_holder_data"
+"mutation exportAccountMembershipData" = "export_account_membership_data"
+"mutation exportCardData" = "export_card_data"
+"mutation exportOnboardingData" = "export_onboarding_data"
+"mutation exportTransactionData" = "export_transaction_data"
+"mutation exportUserData" = "export_user_data"
+"mutation finalizeAccountHolderOnboarding" = "finalize_account_holder_onboarding"
+"mutation generateAccountStatement" = "generate_account_statement"
+"mutation generateCreditStatement" = "generate_credit_statement"
+"mutation generateExportDownloadLink" = "generate_export_download_link"
+"mutation generateTransactionStatement" = "generate_transaction_statement"
+"mutation initiateCheckMerchantPayment" = "initiate_check_merchant_payment"
+"mutation initiateCreditTransfers" = "initiate_credit_transfers"
+"mutation initiateFundingRequest" = "initiate_funding_request"
+"mutation initiateInternationalCreditTransfer" = "initiate_international_credit_transfer"
+"mutation initiateMerchantPaymentCollection" = "initiate_merchant_payment_collection"
+"mutation initiateSepaDirectDebitMerchantPayment" = "initiate_sepa_direct_debit_merchant_payment"
+"mutation openAccount" = "open_account"
+"mutation printPhysicalCard" = "print_physical_card"
+"mutation refund" = "refund"
+"mutation removeWebhookSubscription" = "remove_webhook_subscription"
+"mutation replayWebhookEvent" = "replay_webhook_event"
+"mutation requestCreditLimitSettings" = "request_credit_limit_settings"
+"mutation requestMerchantPaymentMethods" = "request_merchant_payment_methods"
+"mutation requestMerchantPaymentMethodsUpdate" = "request_merchant_payment_methods_update"
+"mutation requestMerchantProfile" = "request_merchant_profile"
+"mutation requestMerchantProfileUpdate" = "request_merchant_profile_update"
+"mutation requestSupportingDocumentCollectionReview" = "request_supporting_document_collection_review"
+"mutation resumeAccountMembership" = "resume_account_membership"
+"mutation resumePhysicalCard" = "resume_physical_card"
+"mutation returnTransaction" = "return_transaction"
+"mutation scheduleStandingOrder" = "schedule_standing_order"
+"mutation sendAccountMembershipInviteNotification" = "send_account_membership_invite_notification"
+"mutation suspendAccountMembership" = "suspend_account_membership"
+"mutation suspendPhysicalCard" = "suspend_physical_card"
+"mutation suspendReceivedDirectDebitMandate" = "suspend_received_direct_debit_mandate"
+"mutation updateAccount" = "update_account"
+"mutation updateAccountHolder" = "update_account_holder"
+"mutation updateAccountHolderPricingPolicy" = "update_account_holder_pricing_policy"
+"mutation updateAccountHolderRiskInfo" = "update_account_holder_risk_info"
+"mutation updateAccountMembership" = "update_account_membership"
+"mutation updateCapitalDepositCaseCompany" = "update_capital_deposit_case_company"
+"mutation updateCapitalDepositShareholderAmount" = "update_capital_deposit_shareholder_amount"
+"mutation updateCard" = "update_card"
+"mutation updateCompanyAccountHolderOnboarding" = "update_company_account_holder_onboarding"
+"mutation updateIndividualAccountHolderOnboarding" = "update_individual_account_holder_onboarding"
+"mutation updateMerchantPaymentMethodRollingReserve" = "update_merchant_payment_method_rolling_reserve"
+"mutation updateReceivedSepaDirectDebitB2bMandate" = "update_received_sepa_direct_debit_b2b_mandate"
+"mutation updateSupportingDocument" = "update_supporting_document"
+"mutation updateUserConsentSettings" = "update_user_consent_settings"
+"query account" = "account_get"
+"query accountHolder" = "account_holder_get"
+"query accountHolderAvailablePricingPolicies" = "account_holder_available_pricing_policies_get"
+"query accountHolderOnboarding" = "account_holder_onboarding_get"
+"query accountHolderOnboardings" = "account_holder_onboarding_list"
+"query accountHolders" = "account_holder_list"
+"query accountInvoice" = "account_invoice_get"
+"query accountMembership" = "account_membership_get"
+"query accountMemberships" = "account_membership_list"
+"query accountStatement" = "account_statement_get"
+"query accounts" = "account_list"
+"query capitalDepositCase" = "capital_deposit_case_get"
+"query capitalDepositCases" = "capital_deposit_case_list"
+"query capitalDepositDocument" = "capital_deposit_document_get"
+"query card" = "card_get"
+"query cards" = "card_list"
+"query companyInfoRegistryData" = "company_info_registry_data_get"
+"query consent" = "consent_get"
+"query consents" = "consent_list"
+"query creditStatement" = "credit_statement_get"
+"query digitalCard" = "digital_card_get"
+"query exports" = "export_list"
+"query fundingSource" = "funding_source_get"
+"query ibanValidation" = "iban_validation_get"
+"query internationalBeneficiaryDynamicForms" = "international_beneficiary_dynamic_forms_get"
+"query internationalCreditTransferQuote" = "international_credit_transfer_quote_get"
+"query internationalCreditTransferTransactionDetailsDynamicForm" = "international_credit_transfer_details_dynamic_form_get"
+"query legalForms" = "legal_form_list"
+"query merchantPayment" = "merchant_payment_get"
+"query merchantPaymentLink" = "merchant_payment_link_get"
+"query merchantPaymentMethod" = "merchant_payment_method_get"
+"query merchantPaymentMethodUpdateRequest" = "merchant_payment_method_update_request_get"
+"query merchantPaymentMethods" = "merchant_payment_method_list"
+"query merchantPayments" = "merchant_payment_list"
+"query merchantProfile" = "merchant_profile_get"
+"query merchantProfileUpdateRequest" = "merchant_profile_update_request_get"
+"query merchantProfiles" = "merchant_profile_list"
+"query notificationReminderPlannings" = "notification_reminder_plannings_get"
+"query payment" = "payment_get"
+"query paymentMandate" = "payment_mandate_get"
+"query payments" = "payment_list"
+"query projectInfo" = "project_info_get"
+"query receivedDirectDebitMandate" = "received_direct_debit_mandate_get"
+"query shareholder" = "shareholder_get"
+"query standingOrder" = "standing_order_get"
+"query supportingDocumentCollection" = "supporting_document_collection_get"
+"query supportingDocumentCollections" = "supporting_document_collection_list"
+"query transaction" = "transaction_get"
+"query transactionStatement" = "transaction_statement_get"
+"query transactions" = "transaction_list"
+"query trustedBeneficiary" = "trusted_beneficiary_get"
+"query user" = "user_get"
+"query users" = "user_list"
+"query webhookEventLog" = "webhook_event_log_get"
+"query webhookEventLogs" = "webhook_event_log_list"
+"query webhookEventTypes" = "webhook_event_type_list"
+"query webhookSubscription" = "webhook_subscription_get"
+"query webhookSubscriptions" = "webhook_subscription_list"

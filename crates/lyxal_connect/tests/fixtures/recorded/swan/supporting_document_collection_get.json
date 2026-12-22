@@ -1,0 +1,172 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {
+    "id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query SupportingDocumentCollection($id: ID!) {\n  supportingDocumentCollection(id: $id) {\n    id\n    statusInfo { status }\n    createdAt\n    updatedAt\n    supportingDocuments { id supportingDocumentType createdAt updatedAt }\n    requiredSupportingDocumentPurposes { name acceptableSupportingDocumentTypes label description purposeDetails }\n    accountHolder { id name }\n    onboarding { id }\n    projectInfo { id B2BMembershipIDVerification requireSupportingDocumentsDuringOnboarding requireUbosDuringOnboarding cardProducts { id } name type logoUri accentColor customConsentSubdomain oAuthClientId tcuDocumentId status allowsDesktopAuthentication projectSettingsId expectedMerchantProfileAdditionalInformation }\n    supportingDocumentCollectionUrl\n    type\n    transaction { id }\n    verificationRenewalId\n    relatedInfo { type }\n  }\n}",
+      "variables": {
+        "id": "exemple"
+      },
+      "operationName": "SupportingDocumentCollection"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "supportingDocumentCollection": {
+          "id": "exemple",
+          "statusInfo": {
+            "status": "WaitingForDocument"
+          },
+          "createdAt": "2026-01-15T10:00:00Z",
+          "updatedAt": "2026-01-15T10:00:00Z",
+          "supportingDocuments": [
+            {
+              "id": "exemple",
+              "supportingDocumentType": "Selfie",
+              "createdAt": "2026-01-15T10:00:00Z",
+              "updatedAt": "2026-01-15T10:00:00Z"
+            }
+          ],
+          "requiredSupportingDocumentPurposes": [
+            {
+              "name": "AssociationRegistration",
+              "acceptableSupportingDocumentTypes": [
+                "Selfie"
+              ],
+              "label": "exemple",
+              "description": "exemple",
+              "purposeDetails": "exemple"
+            }
+          ],
+          "accountHolder": {
+            "id": "id-1",
+            "name": "exemple"
+          },
+          "onboarding": {
+            "id": "id-1"
+          },
+          "projectInfo": {
+            "id": "id-1",
+            "B2BMembershipIDVerification": false,
+            "requireSupportingDocumentsDuringOnboarding": false,
+            "requireUbosDuringOnboarding": false,
+            "cardProducts": [
+              {
+                "id": "id-1"
+              }
+            ],
+            "name": "exemple",
+            "type": "Individual",
+            "logoUri": "exemple",
+            "accentColor": "exemple",
+            "customConsentSubdomain": "exemple",
+            "oAuthClientId": "exemple",
+            "tcuDocumentId": "exemple",
+            "status": "Initiated",
+            "allowsDesktopAuthentication": false,
+            "projectSettingsId": "id-1",
+            "expectedMerchantProfileAdditionalInformation": [
+              "NumberOfEmployees"
+            ]
+          },
+          "supportingDocumentCollectionUrl": "exemple",
+          "type": "Onboarding",
+          "transaction": {
+            "id": "id-1"
+          },
+          "verificationRenewalId": "exemple",
+          "relatedInfo": {
+            "type": "Onboarding"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "supporting_document_collection": {
+      "id": "exemple",
+      "statusInfo": {
+        "status": "WaitingForDocument"
+      },
+      "createdAt": "2026-01-15T10:00:00Z",
+      "updatedAt": "2026-01-15T10:00:00Z",
+      "supportingDocuments": [
+        {
+          "id": "exemple",
+          "supportingDocumentType": "Selfie",
+          "createdAt": "2026-01-15T10:00:00Z",
+          "updatedAt": "2026-01-15T10:00:00Z"
+        }
+      ],
+      "requiredSupportingDocumentPurposes": [
+        {
+          "name": "AssociationRegistration",
+          "acceptableSupportingDocumentTypes": [
+            "Selfie"
+          ],
+          "label": "exemple",
+          "description": "exemple",
+          "purposeDetails": "exemple"
+        }
+      ],
+      "accountHolder": {
+        "id": "id-1",
+        "name": "exemple"
+      },
+      "onboarding": {
+        "id": "id-1"
+      },
+      "projectInfo": {
+        "id": "id-1",
+        "B2BMembershipIDVerification": false,
+        "requireSupportingDocumentsDuringOnboarding": false,
+        "requireUbosDuringOnboarding": false,
+        "cardProducts": [
+          {
+            "id": "id-1"
+          }
+        ],
+        "name": "exemple",
+        "type": "Individual",
+        "logoUri": "exemple",
+        "accentColor": "exemple",
+        "customConsentSubdomain": "exemple",
+        "oAuthClientId": "exemple",
+        "tcuDocumentId": "exemple",
+        "status": "Initiated",
+        "allowsDesktopAuthentication": false,
+        "projectSettingsId": "id-1",
+        "expectedMerchantProfileAdditionalInformation": [
+          "NumberOfEmployees"
+        ]
+      },
+      "supportingDocumentCollectionUrl": "exemple",
+      "type": "Onboarding",
+      "transaction": {
+        "id": "id-1"
+      },
+      "verificationRenewalId": "exemple",
+      "relatedInfo": {
+        "type": "Onboarding"
+      }
+    }
+  }
+}

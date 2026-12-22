@@ -1,0 +1,51 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {
+    "input": {
+      "accountId": "exemple",
+      "iban": "FR7630006000011234567890189",
+      "consentRedirectUrl": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation AddDirectDebitFundingSource($input: AddDirectDebitFundingSourceInput!) {\n  addDirectDebitFundingSource(input: $input) {\n    __typename\n    ... on AddDirectDebitFundingSourceSuccessPayload { fundingSource { id name statusInfo { status } createdAt updatedAt __typename ... on DirectDebitFundingSource { iban accountVerification { id createdAt iban updatedAt } paymentMandate { id __typename ... on InternalPaymentDirectDebitMandate { mandateDocumentUrl reference scheme statusInfo { status __typename ... on PaymentMandateConsentPendingStatusInfo { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } } sequence ultimateCreditorName creditor { id } signatureDate createdAt updatedAt executedAt expiredAt accountHolder { id } language name } ... on SEPAPaymentDirectDebitMandate { reference statusInfo { status __typename ... on PaymentMandateConsentPendingStatusInfo { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } } sequence mandateDocumentUrl ultimateCreditorName creditor { id } signatureDate createdAt updatedAt executedAt expiredAt accountHolder { id } name } } } } }\n  }\n}",
+      "variables": {
+        "input": {
+          "accountId": "exemple",
+          "iban": "FR7630006000011234567890189",
+          "consentRedirectUrl": "exemple"
+        }
+      },
+      "operationName": "AddDirectDebitFundingSource"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "errors": [
+        {
+          "message": "Erreur d'essai",
+          "extensions": {
+            "code": "NOT_FOUND"
+          }
+        }
+      ]
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

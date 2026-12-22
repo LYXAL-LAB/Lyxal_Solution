@@ -1,0 +1,49 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {
+    "input": {
+      "accountHolderId": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation UpdateAccountHolder($input: UpdateAccountHolderInput!) {\n  updateAccountHolder(input: $input) {\n    __typename\n    ... on UpdateAccountHolderSuccessPayload { accountHolder { id verificationStatus verificationStatusInfo { status } info { type name } statusInfo { status } residencyAddress { addressLine1 addressLine2 city postalCode state country } createdDate updatedDate riskInfo { amlRiskLevel amlScore dueDiligenceLevel } pricingPolicy { id label } } }\n  }\n}",
+      "variables": {
+        "input": {
+          "accountHolderId": "exemple"
+        }
+      },
+      "operationName": "UpdateAccountHolder"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "errors": [
+        {
+          "message": "Erreur d'essai",
+          "extensions": {
+            "code": "THROTTLED"
+          }
+        }
+      ]
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

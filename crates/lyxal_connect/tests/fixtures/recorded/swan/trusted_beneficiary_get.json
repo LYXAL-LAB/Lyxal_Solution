@@ -1,0 +1,102 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {
+    "id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query TrustedBeneficiary($id: String!) {\n  trustedBeneficiary(id: $id) {\n    id\n    createdAt\n    updatedAt\n    name\n    label\n    statusInfo { status __typename ... on TrustedBeneficiaryConsentPendingStatusInfo { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } }\n    type\n  }\n}",
+      "variables": {
+        "id": "exemple"
+      },
+      "operationName": "TrustedBeneficiary"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "trustedBeneficiary": {
+          "id": "id-1",
+          "createdAt": "2026-01-15T10:00:00Z",
+          "updatedAt": "2026-01-15T10:00:00Z",
+          "name": "exemple",
+          "label": "exemple",
+          "statusInfo": {
+            "status": "Canceled",
+            "__typename": "TrustedBeneficiaryConsentPendingStatusInfo",
+            "consent": {
+              "id": "id-1",
+              "requireSCA": false,
+              "status": "Accepted",
+              "createdAt": "2026-01-15T10:00:00Z",
+              "updatedAt": "2026-01-15T10:00:00Z",
+              "startedAt": "2026-01-15T10:00:00Z",
+              "expiredAt": "2026-01-15T10:00:00Z",
+              "purpose": "RequestCreditLimit",
+              "consentUrl": "exemple",
+              "redirectUrl": "exemple",
+              "userId": "exemple",
+              "user": {
+                "id": "id-1"
+              },
+              "challenge": "exemple",
+              "acceptedAt": "2026-01-15T10:00:00Z",
+              "refusedAt": "2026-01-15T10:00:00Z",
+              "canceledAt": "2026-01-15T10:00:00Z"
+            }
+          },
+          "type": "Internal"
+        }
+      }
+    }
+  },
+  "output": {
+    "trusted_beneficiary": {
+      "id": "id-1",
+      "createdAt": "2026-01-15T10:00:00Z",
+      "updatedAt": "2026-01-15T10:00:00Z",
+      "name": "exemple",
+      "label": "exemple",
+      "statusInfo": {
+        "status": "Canceled",
+        "__typename": "TrustedBeneficiaryConsentPendingStatusInfo",
+        "consent": {
+          "id": "id-1",
+          "requireSCA": false,
+          "status": "Accepted",
+          "createdAt": "2026-01-15T10:00:00Z",
+          "updatedAt": "2026-01-15T10:00:00Z",
+          "startedAt": "2026-01-15T10:00:00Z",
+          "expiredAt": "2026-01-15T10:00:00Z",
+          "purpose": "RequestCreditLimit",
+          "consentUrl": "exemple",
+          "redirectUrl": "exemple",
+          "userId": "exemple",
+          "user": {
+            "id": "id-1"
+          },
+          "challenge": "exemple",
+          "acceptedAt": "2026-01-15T10:00:00Z",
+          "refusedAt": "2026-01-15T10:00:00Z",
+          "canceledAt": "2026-01-15T10:00:00Z"
+        }
+      },
+      "type": "Internal"
+    }
+  }
+}

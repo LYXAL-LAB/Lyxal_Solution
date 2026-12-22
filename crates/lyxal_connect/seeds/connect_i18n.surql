@@ -14,7 +14,7 @@
 -- (comptes gratuits : la_bonne_alternance, judilibre, legifrance, insee_melodi, insee_series,
 -- insee_metadonnees, webstat, bdnb) et du lot C4 (facturation électronique : axonaut, sellsy, abby) et du
 -- lot C5 (social et paie : factorial, taleez, urssaf_tiers_prestation) et du lot C6 (banque et
--- paiement : sumup, helloasso, spendesk) : nom, description, déclencheurs. Les libellés d'un connecteur publié à chaud sont
+-- paiement : sumup, helloasso, spendesk) et du lot C6 bis (banque : swan) : nom, description, déclencheurs. Les libellés d'un connecteur publié à chaud sont
 -- des clés de cet espace, ajoutées par lyxal_i18n (CONNECTORS.md).
 
 IF !record::exists(i18n_namespace:connect) THEN (
@@ -1616,4 +1616,24 @@ IF !record::exists(i18n_translation:["connect.spendesk.description", "fr", "inst
 ) END;
 IF !record::exists(i18n_translation:["connect.spendesk.description", "en", "installation"]) THEN (
     CREATE i18n_translation:["connect.spendesk.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.spendesk.description⟩, locale: i18n_locale:⟨en⟩, text: "Payables, settlements, suppliers, invoices, purchase orders, contracts, cards, chart of accounts and users of Spendesk.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Pièces de dépense, règlements, fournisseurs, factures, bons de commande, contrats, cartes, plan comptable et utilisateurs de Spendesk."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.swan.name⟩) THEN (
+    CREATE i18n_key:⟨connect.swan.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "swan.name", full_key: "connect.swan.name", description: "Nom du connecteur swan", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.swan.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.swan.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.swan.name⟩, locale: i18n_locale:⟨fr⟩, text: "Swan", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Swan"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.swan.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.swan.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.swan.name⟩, locale: i18n_locale:⟨en⟩, text: "Swan", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Swan"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.swan.description⟩) THEN (
+    CREATE i18n_key:⟨connect.swan.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "swan.description", full_key: "connect.swan.description", description: "Description du connecteur swan", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.swan.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.swan.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.swan.description⟩, locale: i18n_locale:⟨fr⟩, text: "Banque Swan (API Partner) : comptes et IBAN, titulaires et entrées en relation, membres, cartes, virements et ordres permanents, prélèvements et mandats, encaissements, consentements, exports. Environnement de production ou bac à sable choisi par la connexion.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Banque Swan (API Partner) : comptes et IBAN, titulaires et entrées en relation, membres, cartes, virements et ordres permanents, prélèvements et mandats, encaissements, consentements, exports. Environnement de production ou bac à sable choisi par la connexion."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.swan.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.swan.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.swan.description⟩, locale: i18n_locale:⟨en⟩, text: "Swan banking (Partner API): accounts and IBANs, account holders and onboardings, memberships, cards, credit transfers and standing orders, direct debits and mandates, merchant payments, consents, exports. Live or sandbox environment chosen by the connection.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Banque Swan (API Partner) : comptes et IBAN, titulaires et entrées en relation, membres, cartes, virements et ordres permanents, prélèvements et mandats, encaissements, consentements, exports. Environnement de production ou bac à sable choisi par la connexion."), created_at: time::now(), updated_at: time::now() }
 ) END;

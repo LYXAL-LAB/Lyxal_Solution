@@ -1,0 +1,3159 @@
+{
+  "operations": [
+    {
+      "id": "add_direct_debit_funding_source",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter une source d'alimentation par prélèvement à un compte",
+        "en": "Add a direct debit funding source to an account"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "scheme": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "SepaDirectDebitCore",
+                                "SepaDirectDebitB2b"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "accountId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "iban": {
+                        "pipeline": [
+                          {
+                            "rule": "iban"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "consentRedirectUrl": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation AddDirectDebitFundingSource($input: AddDirectDebitFundingSourceInput!) {\n  addDirectDebitFundingSource(input: $input) {\n    __typename\n    ... on AddDirectDebitFundingSourceSuccessPayload { fundingSource { id name statusInfo { status } createdAt updatedAt __typename ... on DirectDebitFundingSource { iban accountVerification { id createdAt iban updatedAt } paymentMandate { id __typename ... on InternalPaymentDirectDebitMandate { mandateDocumentUrl reference scheme statusInfo { status __typename ... on PaymentMandateConsentPendingStatusInfo { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } } sequence ultimateCreditorName creditor { id } signatureDate createdAt updatedAt executedAt expiredAt accountHolder { id } language name } ... on SEPAPaymentDirectDebitMandate { reference statusInfo { status __typename ... on PaymentMandateConsentPendingStatusInfo { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } } sequence mandateDocumentUrl ultimateCreditorName creditor { id } signatureDate createdAt updatedAt executedAt expiredAt accountHolder { id } name } } } } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "AddDirectDebitFundingSource"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/addDirectDebitFundingSource/fundingSource",
+        "key": "funding_source"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "add_trusted_international_beneficiary",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter un bénéficiaire de confiance international à un compte",
+        "en": "Add a trusted international beneficiary to an account"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "accountId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "currency": {
+                        "pipeline": [
+                          {
+                            "rule": "currency_code"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "details": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "key": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "value": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "label": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "route": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Aba",
+                                "Argentina",
+                                "Australian",
+                                "AustralianBpay",
+                                "Brazil",
+                                "Canadian",
+                                "Chile",
+                                "CostaRica",
+                                "Czech",
+                                "Emirates",
+                                "FedwireLocal",
+                                "FijiMobile",
+                                "HongKongFps",
+                                "Hongkong",
+                                "Hungarian",
+                                "Iban",
+                                "Indian",
+                                "IndianUpi",
+                                "Indonesian",
+                                "Interac",
+                                "IsraeliLocal",
+                                "Japanese",
+                                "KenyaLocal",
+                                "KenyaMobile",
+                                "Malaysian",
+                                "MalaysianDuitnow",
+                                "Mexican",
+                                "Morocco",
+                                "Nepal",
+                                "NewZealand",
+                                "Philippines",
+                                "PhilippinesMobile",
+                                "Polish",
+                                "PrivatBank",
+                                "Singapore",
+                                "SingaporePaynow",
+                                "SortCode",
+                                "SouthKoreanPaygate",
+                                "SouthKoreanPaygateBusiness",
+                                "SouthAfrica",
+                                "SwiftCode",
+                                "Thailand",
+                                "TurkishEarthport",
+                                "Uruguay",
+                                "VietnameEarthport"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "consentRedirectUrl": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation AddTrustedInternationalBeneficiary($input: AddTrustedInternationalBeneficiaryInput!) {\n  addTrustedInternationalBeneficiary(input: $input) {\n    __typename\n    ... on AddTrustedInternationalBeneficiarySuccessPayload { trustedBeneficiary { id currency route details { key value } name createdAt updatedAt label statusInfo { status __typename ... on TrustedBeneficiaryConsentPendingStatusInfo { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } } type } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "AddTrustedInternationalBeneficiary"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/addTrustedInternationalBeneficiary/trustedBeneficiary",
+        "key": "trusted_beneficiary"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "add_trusted_sepa_beneficiaries",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter plusieurs bénéficiaires de confiance SEPA à un compte",
+        "en": "Add a list of trusted SEPA beneficiaries to an account"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "sepaBeneficiaries": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "iban": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "iban"
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "name": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "label": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "address": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "is_object"
+                                            },
+                                            {
+                                              "rule": "object",
+                                              "options": {
+                                                "schema": {
+                                                  "fields": {
+                                                    "addressLine1": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    },
+                                                    "addressLine2": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    },
+                                                    "city": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    },
+                                                    "postalCode": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    },
+                                                    "state": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    },
+                                                    "country": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ],
+                                                      "required": true
+                                                    }
+                                                  },
+                                                  "unknown_keys": "reject"
+                                                }
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "accountId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "consentRedirectUrl": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation AddTrustedSepaBeneficiaries($input: AddTrustedSepaBeneficiariesInput!) {\n  addTrustedSepaBeneficiaries(input: $input) {\n    __typename\n    ... on AddTrustedSepaBeneficiariesSuccessPayload { trustedBeneficiaries { id createdAt updatedAt name label statusInfo { status __typename ... on TrustedBeneficiaryConsentPendingStatusInfo { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } } type iban address { addressLine1 addressLine2 city postalCode state country } } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "AddTrustedSepaBeneficiaries"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/addTrustedSepaBeneficiaries/trustedBeneficiaries",
+        "key": "trusted_beneficiaries"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "add_trusted_sepa_beneficiary",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter un bénéficiaire de confiance SEPA à un compte",
+        "en": "Add a trusted SEPA beneficiary to an account"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "accountId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "iban": {
+                        "pipeline": [
+                          {
+                            "rule": "iban"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "label": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "address": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "addressLine1": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "addressLine2": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "city": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "postalCode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "state": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "country": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "consentRedirectUrl": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation AddTrustedSepaBeneficiary($input: AddTrustedSepaBeneficiaryInput!) {\n  addTrustedSepaBeneficiary(input: $input) {\n    __typename\n    ... on AddTrustedSepaBeneficiarySuccessPayload { trustedBeneficiary { id createdAt updatedAt name label statusInfo { status __typename ... on TrustedBeneficiaryConsentPendingStatusInfo { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } } type iban address { addressLine1 addressLine2 city postalCode state country } } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "AddTrustedSepaBeneficiary"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/addTrustedSepaBeneficiary/trustedBeneficiary",
+        "key": "trusted_beneficiary"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "cancel_funding_source",
+      "effect": "write",
+      "labels": {
+        "fr": "Annuler une source d'alimentation",
+        "en": "Cancel a funding source"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation CancelFundingSource($input: CancelFundingSourceInput!) {\n  cancelFundingSource(input: $input) {\n    __typename\n    ... on CancelFundingSourceSuccessPayload { fundingSource { id name statusInfo { status } createdAt updatedAt __typename ... on DirectDebitFundingSource { iban accountVerification { id createdAt iban updatedAt } paymentMandate { id __typename ... on InternalPaymentDirectDebitMandate { mandateDocumentUrl reference scheme statusInfo { status __typename ... on PaymentMandateConsentPendingStatusInfo { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } } sequence ultimateCreditorName creditor { id } signatureDate createdAt updatedAt executedAt expiredAt accountHolder { id } language name } ... on SEPAPaymentDirectDebitMandate { reference statusInfo { status __typename ... on PaymentMandateConsentPendingStatusInfo { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } } sequence mandateDocumentUrl ultimateCreditorName creditor { id } signatureDate createdAt updatedAt executedAt expiredAt accountHolder { id } name } } } } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "CancelFundingSource"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/cancelFundingSource/fundingSource",
+        "key": "funding_source"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "cancel_standing_order",
+      "effect": "write",
+      "labels": {
+        "fr": "Annuler un ordre permanent",
+        "en": "Cancel a standing order"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "standingOrderId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation CancelStandingOrder($input: CancelStandingOrderInput!) {\n  cancelStandingOrder(input: $input) {\n    __typename\n    ... on CancelStandingOrderSuccessPayload { standingOrder { id reference label amount { currency value } targetAvailableBalance { currency value } period firstExecutionDate lastExecutionDate sepaBeneficiary { name maskedIBAN } statusInfo { status __typename ... on StandingOrderConsentPendingStatusInfo { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } } createdAt updatedAt account { id number name holder { id } cashAccountType country paymentLevel currency createdAt updatedAt requiredConsentToFetchNewTransactions language legalRepresentativeMembership { id } paymentAccountType upgradedAt bankDetails BIC IBAN blockSDD creditLimitSettings { id } } createdBy { id mobilePhoneNumber firstName lastName birthLastName allFirstNames fullName birthDate nationalityCCA3 birthCity birthCountry preferredNotificationChannel status createdAt updatedAt preferredLastName joinedAt verifiedEmails } nextExecutionDate creditTransferMode categoryPurpose } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "CancelStandingOrder"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/cancelStandingOrder/standingOrder",
+        "key": "standing_order"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "initiate_credit_transfers",
+      "effect": "write",
+      "labels": {
+        "fr": "Émettre des virements vers un compte Swan ou un IBAN",
+        "en": "Initiate credit transfers to another Swan account or to an IBAN"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "accountId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "accountNumber": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "consentRedirectUrl": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "creditTransfers": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "amount": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "is_object"
+                                            },
+                                            {
+                                              "rule": "object",
+                                              "options": {
+                                                "schema": {
+                                                  "fields": {
+                                                    "value": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ],
+                                                      "required": true
+                                                    },
+                                                    "currency": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "currency_code"
+                                                        }
+                                                      ],
+                                                      "required": true
+                                                    }
+                                                  },
+                                                  "unknown_keys": "reject"
+                                                }
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "externalReference": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "label": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "labelType": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "Iso",
+                                                  "OgmVcs",
+                                                  "Structured",
+                                                  "Unstructured"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "categoryPurpose": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "AccountSweep",
+                                                  "AccountTopUp",
+                                                  "BonusPayment",
+                                                  "CardBulkSettlement",
+                                                  "CardFeeCollection",
+                                                  "CashInTransitPayment",
+                                                  "CashManagement",
+                                                  "CashOrderDirectDebit",
+                                                  "CommercialReimbursement",
+                                                  "CreditCardPayment",
+                                                  "CreditCardReimbursement",
+                                                  "DebitCardPayment",
+                                                  "DebitCardReimbursement",
+                                                  "DeliverAgainstPayment",
+                                                  "DirectDebitRepresentment",
+                                                  "DividendPayment",
+                                                  "DoddFrankCrossBorder",
+                                                  "EPayment",
+                                                  "FeeInterestPayment",
+                                                  "ForeignCurrencyDomestic",
+                                                  "GeneralP2PPayment",
+                                                  "GovernmentPayment",
+                                                  "HedgingPayment",
+                                                  "InterestPayment",
+                                                  "IntraCompanyPayment",
+                                                  "LoanTransfer",
+                                                  "LockboxCashHandling",
+                                                  "MobileP2BPayment",
+                                                  "MobileP2PPayment",
+                                                  "Other",
+                                                  "PensionPayment",
+                                                  "ReceiveAgainstPayment",
+                                                  "SalaryPayment",
+                                                  "SavingsTransfer",
+                                                  "SecuritiesPayment",
+                                                  "SocialSecurityBenefit",
+                                                  "SupplierPayment",
+                                                  "TaxPayment",
+                                                  "TradeFinancePayment",
+                                                  "TradeSettlement",
+                                                  "TreasuryPayment",
+                                                  "VATPayment",
+                                                  "VostroPayment",
+                                                  "WithholdingTaxPayment",
+                                                  "ZeroBalanceAccount"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "mode": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "Regular",
+                                                  "InstantWithoutFallback",
+                                                  "InstantWithFallback"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "reference": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "requestedExecutionAt": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "iso8601",
+                                              "options": {
+                                                "allow_fractional_seconds": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "sepaBeneficiary": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "is_object"
+                                            },
+                                            {
+                                              "rule": "object",
+                                              "options": {
+                                                "schema": {
+                                                  "fields": {
+                                                    "iban": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "iban"
+                                                        }
+                                                      ],
+                                                      "required": true
+                                                    },
+                                                    "name": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ],
+                                                      "required": true
+                                                    },
+                                                    "address": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "is_object"
+                                                        },
+                                                        {
+                                                          "rule": "max_serialized_length",
+                                                          "options": {
+                                                            "max_length": 65536
+                                                          }
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    },
+                                                    "save": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "boolean"
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    }
+                                                  },
+                                                  "unknown_keys": "reject"
+                                                }
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "beneficiaryVerificationToken": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "swanAccountBeneficiary": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "is_object"
+                                            },
+                                            {
+                                              "rule": "object",
+                                              "options": {
+                                                "schema": {
+                                                  "fields": {
+                                                    "accountNumber": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ],
+                                                      "required": true
+                                                    },
+                                                    "name": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ],
+                                                      "required": true
+                                                    },
+                                                    "save": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "boolean"
+                                                        }
+                                                      ],
+                                                      "required": true
+                                                    }
+                                                  },
+                                                  "unknown_keys": "reject"
+                                                }
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "trustedBeneficiaryId": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "idempotencyKey": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation InitiateCreditTransfers($input: InitiateCreditTransfersInput!) {\n  initiateCreditTransfers(input: $input) {\n    __typename\n    ... on InitiateCreditTransfersSuccessPayload { payment { id createdAt updatedAt statusInfo { status __typename ... on PaymentConsentPending { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } } standingOrder { id reference label period firstExecutionDate lastExecutionDate createdAt updatedAt account { id } createdBy { id } nextExecutionDate creditTransferMode categoryPurpose } } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "InitiateCreditTransfers"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/initiateCreditTransfers/payment",
+        "key": "payment"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "initiate_funding_request",
+      "effect": "write",
+      "labels": {
+        "fr": "Lancer une demande d'alimentation d'un compte",
+        "en": "Initiate a funding request"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "fundingSourceId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "amount": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "value": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "currency": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "currency_code"
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "reference": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "label": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "consentRedirectUrl": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "requestedExecutionAt": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "isInstant": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "idempotencyKey": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation InitiateFundingRequest($input: InitiateFundingRequestInput!) {\n  initiateFundingRequest(input: $input) {\n    __typename\n    ... on InitiateFundingRequestSuccessPayload { payment { id createdAt updatedAt statusInfo { status __typename ... on PaymentConsentPending { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } } standingOrder { id reference label period firstExecutionDate lastExecutionDate createdAt updatedAt account { id } createdBy { id } nextExecutionDate creditTransferMode categoryPurpose } } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "InitiateFundingRequest"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/initiateFundingRequest/payment",
+        "key": "payment"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "initiate_international_credit_transfer",
+      "effect": "write",
+      "labels": {
+        "fr": "Émettre un virement international",
+        "en": "Create an international transfer"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "accountId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "accountNumber": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "targetAmount": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "value": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "currency": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "currency_code"
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "internationalBeneficiary": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "name": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "currency": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "currency_code"
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "details": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_objects",
+                                        "options": {
+                                          "allow_empty_objects": true
+                                        }
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 1000
+                                        }
+                                      },
+                                      {
+                                        "rule": "each",
+                                        "options": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "is_object"
+                                            },
+                                            {
+                                              "rule": "object",
+                                              "options": {
+                                                "schema": {
+                                                  "fields": {
+                                                    "key": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ],
+                                                      "required": true
+                                                    },
+                                                    "value": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ],
+                                                      "required": true
+                                                    }
+                                                  },
+                                                  "unknown_keys": "reject"
+                                                }
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "route": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "Aba",
+                                            "Argentina",
+                                            "Australian",
+                                            "AustralianBpay",
+                                            "Brazil",
+                                            "Canadian",
+                                            "Chile",
+                                            "CostaRica",
+                                            "Czech",
+                                            "Emirates",
+                                            "FedwireLocal",
+                                            "FijiMobile",
+                                            "HongKongFps",
+                                            "Hongkong",
+                                            "Hungarian",
+                                            "Iban",
+                                            "Indian",
+                                            "IndianUpi",
+                                            "Indonesian",
+                                            "Interac",
+                                            "IsraeliLocal",
+                                            "Japanese",
+                                            "KenyaLocal",
+                                            "KenyaMobile",
+                                            "Malaysian",
+                                            "MalaysianDuitnow",
+                                            "Mexican",
+                                            "Morocco",
+                                            "Nepal",
+                                            "NewZealand",
+                                            "Philippines",
+                                            "PhilippinesMobile",
+                                            "Polish",
+                                            "PrivatBank",
+                                            "Singapore",
+                                            "SingaporePaynow",
+                                            "SortCode",
+                                            "SouthKoreanPaygate",
+                                            "SouthKoreanPaygateBusiness",
+                                            "SouthAfrica",
+                                            "SwiftCode",
+                                            "Thailand",
+                                            "TurkishEarthport",
+                                            "Uruguay",
+                                            "VietnameEarthport"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "save": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "trustedBeneficiaryId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "internationalCreditTransferDetails": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "key": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "value": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "consentRedirectUrl": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "externalReference": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "language": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "en",
+                                "nl",
+                                "fr",
+                                "de",
+                                "it",
+                                "pt",
+                                "es"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation InitiateInternationalCreditTransfer($input: InitiateInternationalCreditTransferInput!) {\n  initiateInternationalCreditTransfer(input: $input) {\n    __typename\n    ... on InitiateInternationalCreditTransferResponseSuccessPayload { payment { id createdAt updatedAt statusInfo { status __typename ... on PaymentConsentPending { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } } standingOrder { id reference label period firstExecutionDate lastExecutionDate createdAt updatedAt account { id } createdBy { id } nextExecutionDate creditTransferMode categoryPurpose } } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "InitiateInternationalCreditTransfer"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/initiateInternationalCreditTransfer/payment",
+        "key": "payment"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "schedule_standing_order",
+      "effect": "write",
+      "labels": {
+        "fr": "Programmer un ordre permanent",
+        "en": "Schedule a standing order"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "amount": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "value": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "currency": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "currency_code"
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "targetAvailableBalance": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "value": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "currency": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "currency_code"
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "period": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Daily",
+                                "Weekly",
+                                "Monthly"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "firstExecutionDate": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "lastExecutionDate": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "sepaBeneficiary": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "iban": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "iban"
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "name": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "address": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "addressLine1": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "addressLine2": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "city": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "postalCode": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "state": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "country": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "save": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "accountId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "consentRedirectUrl": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "reference": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "label": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "creditTransferMode": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Regular",
+                                "InstantWithoutFallback",
+                                "InstantWithFallback"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "categoryPurpose": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "AccountSweep",
+                                "AccountTopUp",
+                                "BonusPayment",
+                                "CardBulkSettlement",
+                                "CardFeeCollection",
+                                "CashInTransitPayment",
+                                "CashManagement",
+                                "CashOrderDirectDebit",
+                                "CommercialReimbursement",
+                                "CreditCardPayment",
+                                "CreditCardReimbursement",
+                                "DebitCardPayment",
+                                "DebitCardReimbursement",
+                                "DeliverAgainstPayment",
+                                "DirectDebitRepresentment",
+                                "DividendPayment",
+                                "DoddFrankCrossBorder",
+                                "EPayment",
+                                "FeeInterestPayment",
+                                "ForeignCurrencyDomestic",
+                                "GeneralP2PPayment",
+                                "GovernmentPayment",
+                                "HedgingPayment",
+                                "InterestPayment",
+                                "IntraCompanyPayment",
+                                "LoanTransfer",
+                                "LockboxCashHandling",
+                                "MobileP2BPayment",
+                                "MobileP2PPayment",
+                                "Other",
+                                "PensionPayment",
+                                "ReceiveAgainstPayment",
+                                "SalaryPayment",
+                                "SavingsTransfer",
+                                "SecuritiesPayment",
+                                "SocialSecurityBenefit",
+                                "SupplierPayment",
+                                "TaxPayment",
+                                "TradeFinancePayment",
+                                "TradeSettlement",
+                                "TreasuryPayment",
+                                "VATPayment",
+                                "VostroPayment",
+                                "WithholdingTaxPayment",
+                                "ZeroBalanceAccount"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ScheduleStandingOrder($input: ScheduleStandingOrderInput!) {\n  scheduleStandingOrder(input: $input) {\n    __typename\n    ... on ScheduleStandingOrderSuccessPayload { standingOrder { id reference label amount { currency value } targetAvailableBalance { currency value } period firstExecutionDate lastExecutionDate sepaBeneficiary { name maskedIBAN } statusInfo { status __typename ... on StandingOrderConsentPendingStatusInfo { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } } createdAt updatedAt account { id number name holder { id } cashAccountType country paymentLevel currency createdAt updatedAt requiredConsentToFetchNewTransactions language legalRepresentativeMembership { id } paymentAccountType upgradedAt bankDetails BIC IBAN blockSDD creditLimitSettings { id } } createdBy { id mobilePhoneNumber firstName lastName birthLastName allFirstNames fullName birthDate nationalityCCA3 birthCity birthCountry preferredNotificationChannel status createdAt updatedAt preferredLastName joinedAt verifiedEmails } nextExecutionDate creditTransferMode categoryPurpose } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "ScheduleStandingOrder"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/scheduleStandingOrder/standingOrder",
+        "key": "standing_order"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "funding_source_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une source d'alimentation",
+        "en": "Returns funding source by id"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query FundingSource($id: ID!) {\n  fundingSource(id: $id) {\n    id\n    name\n    statusInfo { status }\n    createdAt\n    updatedAt\n    __typename\n    ... on DirectDebitFundingSource { iban accountVerification { id createdAt iban updatedAt } paymentMandate { id __typename ... on InternalPaymentDirectDebitMandate { mandateDocumentUrl reference scheme statusInfo { status __typename ... on PaymentMandateConsentPendingStatusInfo { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } } sequence ultimateCreditorName creditor { id } signatureDate createdAt updatedAt executedAt expiredAt accountHolder { id } language name } ... on SEPAPaymentDirectDebitMandate { reference statusInfo { status __typename ... on PaymentMandateConsentPendingStatusInfo { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } } sequence mandateDocumentUrl ultimateCreditorName creditor { id } signatureDate createdAt updatedAt executedAt expiredAt accountHolder { id } name } } }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "FundingSource"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/fundingSource",
+        "key": "funding_source"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "international_beneficiary_dynamic_forms_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les formulaires dynamiques d'un bénéficiaire international",
+        "en": "Returns an international beneficiary dynamic forms"
+      },
+      "input": {
+        "fields": {
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "currency": {
+                        "pipeline": [
+                          {
+                            "rule": "currency_code"
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "language": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "en",
+                    "nl",
+                    "fr",
+                    "de",
+                    "it",
+                    "pt",
+                    "es"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "dynamic_fields": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "key": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "value": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query InternationalBeneficiaryDynamicForms($accountId: ID!, $amount: AmountInput!, $language: InternationalCreditTransferDisplayLanguage, $dynamicFields: [InternationalBeneficiaryDetailsInput!]) {\n  internationalBeneficiaryDynamicForms(accountId: $accountId, amount: $amount, language: $language, dynamicFields: $dynamicFields) {\n    schemes { title type remainingFieldsToRefreshCount }\n  }\n}",
+            "variables": {
+              "accountId": "input.account_id",
+              "amount": "input.amount",
+              "language": "input.language",
+              "dynamicFields": "input.dynamic_fields"
+            },
+            "operation_name": "InternationalBeneficiaryDynamicForms"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/internationalBeneficiaryDynamicForms",
+        "key": "international_beneficiary_dynamic_forms"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "international_credit_transfer_quote_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Demander le devis d'un virement international",
+        "en": "Request an international credit transfer quote"
+      },
+      "input": {
+        "fields": {
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "route": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Aba",
+                    "Argentina",
+                    "Australian",
+                    "AustralianBpay",
+                    "Brazil",
+                    "Canadian",
+                    "Chile",
+                    "CostaRica",
+                    "Czech",
+                    "Emirates",
+                    "FedwireLocal",
+                    "FijiMobile",
+                    "HongKongFps",
+                    "Hongkong",
+                    "Hungarian",
+                    "Iban",
+                    "Indian",
+                    "IndianUpi",
+                    "Indonesian",
+                    "Interac",
+                    "IsraeliLocal",
+                    "Japanese",
+                    "KenyaLocal",
+                    "KenyaMobile",
+                    "Malaysian",
+                    "MalaysianDuitnow",
+                    "Mexican",
+                    "Morocco",
+                    "Nepal",
+                    "NewZealand",
+                    "Philippines",
+                    "PhilippinesMobile",
+                    "Polish",
+                    "PrivatBank",
+                    "Singapore",
+                    "SingaporePaynow",
+                    "SortCode",
+                    "SouthKoreanPaygate",
+                    "SouthKoreanPaygateBusiness",
+                    "SouthAfrica",
+                    "SwiftCode",
+                    "Thailand",
+                    "TurkishEarthport",
+                    "Uruguay",
+                    "VietnameEarthport"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "target_amount": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "currency": {
+                        "pipeline": [
+                          {
+                            "rule": "currency_code"
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "language": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "en",
+                    "nl",
+                    "fr",
+                    "de",
+                    "it",
+                    "pt",
+                    "es"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query InternationalCreditTransferQuote($accountId: ID!, $route: InternationalCreditTransferRouteInput, $targetAmount: AmountInput!, $language: InternationalCreditTransferDisplayLanguage) {\n  internationalCreditTransferQuote(accountId: $accountId, route: $route, targetAmount: $targetAmount, language: $language) {\n    exchangeRate\n    sourceAmount { currency value }\n    targetAmount { currency value }\n    feesAmount { currency value }\n  }\n}",
+            "variables": {
+              "accountId": "input.account_id",
+              "route": "input.route",
+              "targetAmount": "input.target_amount",
+              "language": "input.language"
+            },
+            "operation_name": "InternationalCreditTransferQuote"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/internationalCreditTransferQuote",
+        "key": "international_credit_transfer_quote"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "international_credit_transfer_details_dynamic_form_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le formulaire dynamique des détails d'un virement international",
+        "en": "Returns an international credit transfer dynamic form"
+      },
+      "input": {
+        "fields": {
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "target_amount": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "currency": {
+                        "pipeline": [
+                          {
+                            "rule": "currency_code"
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "language": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "en",
+                    "nl",
+                    "fr",
+                    "de",
+                    "it",
+                    "pt",
+                    "es"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "international_beneficiary": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "currency": {
+                        "pipeline": [
+                          {
+                            "rule": "currency_code"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "details": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "key": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "value": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "route": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Aba",
+                                "Argentina",
+                                "Australian",
+                                "AustralianBpay",
+                                "Brazil",
+                                "Canadian",
+                                "Chile",
+                                "CostaRica",
+                                "Czech",
+                                "Emirates",
+                                "FedwireLocal",
+                                "FijiMobile",
+                                "HongKongFps",
+                                "Hongkong",
+                                "Hungarian",
+                                "Iban",
+                                "Indian",
+                                "IndianUpi",
+                                "Indonesian",
+                                "Interac",
+                                "IsraeliLocal",
+                                "Japanese",
+                                "KenyaLocal",
+                                "KenyaMobile",
+                                "Malaysian",
+                                "MalaysianDuitnow",
+                                "Mexican",
+                                "Morocco",
+                                "Nepal",
+                                "NewZealand",
+                                "Philippines",
+                                "PhilippinesMobile",
+                                "Polish",
+                                "PrivatBank",
+                                "Singapore",
+                                "SingaporePaynow",
+                                "SortCode",
+                                "SouthKoreanPaygate",
+                                "SouthKoreanPaygateBusiness",
+                                "SouthAfrica",
+                                "SwiftCode",
+                                "Thailand",
+                                "TurkishEarthport",
+                                "Uruguay",
+                                "VietnameEarthport"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "save": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "refreshable_fields": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "key": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "value": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query InternationalCreditTransferTransactionDetailsDynamicForm($accountId: ID!, $targetAmount: AmountInput!, $language: InternationalCreditTransferDisplayLanguage, $internationalBeneficiary: InternationalBeneficiaryInput!, $refreshableFields: [InternationalCreditTransferDetailsInput!]) {\n  internationalCreditTransferTransactionDetailsDynamicForm(accountId: $accountId, targetAmount: $targetAmount, language: $language, internationalBeneficiary: $internationalBeneficiary, refreshableFields: $refreshableFields) {\n    fields { key name required }\n    remainingFieldsToRefreshCount\n  }\n}",
+            "variables": {
+              "accountId": "input.account_id",
+              "targetAmount": "input.target_amount",
+              "language": "input.language",
+              "internationalBeneficiary": "input.international_beneficiary",
+              "refreshableFields": "input.refreshable_fields"
+            },
+            "operation_name": "InternationalCreditTransferTransactionDetailsDynamicForm"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/internationalCreditTransferTransactionDetailsDynamicForm",
+        "key": "international_credit_transfer_transaction_details_dynamic_form"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "standing_order_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un ordre permanent",
+        "en": "Returns standing order from its id"
+      },
+      "input": {
+        "fields": {
+          "standing_order_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query StandingOrder($standingOrderId: ID!) {\n  standingOrder(standingOrderId: $standingOrderId) {\n    id\n    reference\n    label\n    amount { currency value }\n    targetAvailableBalance { currency value }\n    period\n    firstExecutionDate\n    lastExecutionDate\n    sepaBeneficiary { name maskedIBAN }\n    statusInfo { status __typename ... on StandingOrderConsentPendingStatusInfo { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } }\n    createdAt\n    updatedAt\n    account { id number name holder { id } cashAccountType country paymentLevel currency createdAt updatedAt requiredConsentToFetchNewTransactions language legalRepresentativeMembership { id } paymentAccountType upgradedAt bankDetails BIC IBAN blockSDD creditLimitSettings { id } }\n    createdBy { id mobilePhoneNumber firstName lastName birthLastName allFirstNames fullName birthDate nationalityCCA3 birthCity birthCountry preferredNotificationChannel status createdAt updatedAt preferredLastName joinedAt verifiedEmails }\n    nextExecutionDate\n    creditTransferMode\n    categoryPurpose\n  }\n}",
+            "variables": {
+              "standingOrderId": "input.standing_order_id"
+            },
+            "operation_name": "StandingOrder"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/standingOrder",
+        "key": "standing_order"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "trusted_beneficiary_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un bénéficiaire de confiance",
+        "en": "Returns a trusted beneficiary from its ID"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query TrustedBeneficiary($id: String!) {\n  trustedBeneficiary(id: $id) {\n    id\n    createdAt\n    updatedAt\n    name\n    label\n    statusInfo { status __typename ... on TrustedBeneficiaryConsentPendingStatusInfo { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } }\n    type\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "TrustedBeneficiary"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/trustedBeneficiary",
+        "key": "trusted_beneficiary"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    }
+  ]
+}

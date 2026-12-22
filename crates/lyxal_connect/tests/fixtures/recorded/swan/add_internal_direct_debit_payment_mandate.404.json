@@ -1,0 +1,49 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {
+    "input": {
+      "paymentMethodId": "exemple",
+      "debtorAccountId": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation AddInternalDirectDebitPaymentMandate($input: AddInternalDirectDebitPaymentMandateInput!) {\n  addInternalDirectDebitPaymentMandate(input: $input) {\n    __typename\n    ... on AddInternalDirectDebitPaymentMandateSuccessPayload { paymentMandate { id mandateDocumentUrl reference scheme statusInfo { status __typename ... on PaymentMandateConsentPendingStatusInfo { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } } sequence debtor { name email country accountId } ultimateCreditorName creditor { id identifier name } signatureDate createdAt updatedAt executedAt expiredAt accountHolder { id verificationStatus createdDate updatedDate pricingPolicy { id } } language name } }\n  }\n}",
+      "variables": {
+        "input": {
+          "paymentMethodId": "exemple",
+          "debtorAccountId": "exemple"
+        }
+      },
+      "operationName": "AddInternalDirectDebitPaymentMandate"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "errors": [
+        {
+          "message": "Erreur d'essai",
+          "extensions": {
+            "code": "NOT_FOUND"
+          }
+        }
+      ]
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

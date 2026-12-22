@@ -1,0 +1,164 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query MerchantProfiles($first: Int, $after: String, $orderBy: MerchantProfileOrderByInput, $filters: MerchantProfileFiltersInput) {\n  merchantProfiles(first: $first, after: $after, orderBy: $orderBy, filters: $filters) {\n    pageInfo { hasNextPage hasPreviousPage startCursor endCursor }\n    edges { node { id accentColor accountId createdAt customerRegion expectedAverageBasket { currency value } expectedMonthlyMerchantProcessingVolume merchantLogoUrl merchantName merchantPaymentMethods { id createdAt type methodId version updatedAt merchantProfile { id } } merchantWebsiteUrl paymentFrequency productType requestMerchantProfileUpdate { createdAt customerRegion expectedMonthlyMerchantProcessingVolume id merchantLogoUrl merchantName merchantProfileId merchantWebsiteUrl paymentFrequency productType socialNetworkUrl status supportWebsiteUrl termsAndConditionsUrl updatedAt } socialNetworkUrl statusInfo { status } supportWebsiteUrl termsAndConditionsUrl updatedAt } cursor }\n    totalCount\n  }\n}",
+      "variables": {},
+      "operationName": "MerchantProfiles"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "merchantProfiles": {
+          "pageInfo": {
+            "hasNextPage": true,
+            "hasPreviousPage": false,
+            "startCursor": "exemple",
+            "endCursor": "exemple"
+          },
+          "edges": [
+            {
+              "node": {
+                "id": "id-1",
+                "accentColor": "exemple",
+                "accountId": "id-1",
+                "createdAt": "2026-01-15T10:00:00Z",
+                "customerRegion": "Domestic",
+                "expectedAverageBasket": {
+                  "currency": "exemple",
+                  "value": "exemple"
+                },
+                "expectedMonthlyMerchantProcessingVolume": "LessThan5000",
+                "merchantLogoUrl": "exemple",
+                "merchantName": "exemple",
+                "merchantPaymentMethods": [
+                  {
+                    "id": "id-1",
+                    "createdAt": "2026-01-15",
+                    "type": "InternalDirectDebitStandard",
+                    "methodId": "id-1",
+                    "version": 1,
+                    "updatedAt": "2026-01-15",
+                    "merchantProfile": {
+                      "id": "id-1"
+                    }
+                  }
+                ],
+                "merchantWebsiteUrl": "exemple",
+                "paymentFrequency": "OneOff",
+                "productType": "Goods",
+                "requestMerchantProfileUpdate": {
+                  "createdAt": "2026-01-15T10:00:00Z",
+                  "customerRegion": "Domestic",
+                  "expectedMonthlyMerchantProcessingVolume": "LessThan5000",
+                  "id": "id-1",
+                  "merchantLogoUrl": "exemple",
+                  "merchantName": "exemple",
+                  "merchantProfileId": "id-1",
+                  "merchantWebsiteUrl": "exemple",
+                  "paymentFrequency": "OneOff",
+                  "productType": "Goods",
+                  "socialNetworkUrl": "exemple",
+                  "status": "PendingReview",
+                  "supportWebsiteUrl": "exemple",
+                  "termsAndConditionsUrl": "exemple",
+                  "updatedAt": "2026-01-15T10:00:00Z"
+                },
+                "socialNetworkUrl": "exemple",
+                "statusInfo": {
+                  "status": "PendingReview"
+                },
+                "supportWebsiteUrl": "exemple",
+                "termsAndConditionsUrl": "exemple",
+                "updatedAt": "2026-01-15T10:00:00Z"
+              },
+              "cursor": "exemple"
+            }
+          ],
+          "totalCount": 1
+        }
+      }
+    }
+  },
+  "output": {
+    "merchant_profiles": [
+      {
+        "node": {
+          "id": "id-1",
+          "accentColor": "exemple",
+          "accountId": "id-1",
+          "createdAt": "2026-01-15T10:00:00Z",
+          "customerRegion": "Domestic",
+          "expectedAverageBasket": {
+            "currency": "exemple",
+            "value": "exemple"
+          },
+          "expectedMonthlyMerchantProcessingVolume": "LessThan5000",
+          "merchantLogoUrl": "exemple",
+          "merchantName": "exemple",
+          "merchantPaymentMethods": [
+            {
+              "id": "id-1",
+              "createdAt": "2026-01-15",
+              "type": "InternalDirectDebitStandard",
+              "methodId": "id-1",
+              "version": 1,
+              "updatedAt": "2026-01-15",
+              "merchantProfile": {
+                "id": "id-1"
+              }
+            }
+          ],
+          "merchantWebsiteUrl": "exemple",
+          "paymentFrequency": "OneOff",
+          "productType": "Goods",
+          "requestMerchantProfileUpdate": {
+            "createdAt": "2026-01-15T10:00:00Z",
+            "customerRegion": "Domestic",
+            "expectedMonthlyMerchantProcessingVolume": "LessThan5000",
+            "id": "id-1",
+            "merchantLogoUrl": "exemple",
+            "merchantName": "exemple",
+            "merchantProfileId": "id-1",
+            "merchantWebsiteUrl": "exemple",
+            "paymentFrequency": "OneOff",
+            "productType": "Goods",
+            "socialNetworkUrl": "exemple",
+            "status": "PendingReview",
+            "supportWebsiteUrl": "exemple",
+            "termsAndConditionsUrl": "exemple",
+            "updatedAt": "2026-01-15T10:00:00Z"
+          },
+          "socialNetworkUrl": "exemple",
+          "statusInfo": {
+            "status": "PendingReview"
+          },
+          "supportWebsiteUrl": "exemple",
+          "termsAndConditionsUrl": "exemple",
+          "updatedAt": "2026-01-15T10:00:00Z"
+        },
+        "cursor": "exemple"
+      }
+    ]
+  },
+  "next": {
+    "after": "exemple"
+  }
+}
