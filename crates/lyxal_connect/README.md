@@ -1079,7 +1079,7 @@ nouvelle ; `lyxal_crypto` n'est pas touché.
   noms `dateFrom` / `dateTo` des listes d'actes et de comptes de l'INPI (les exemples des PDF
   emploient aussi `from` / `to`), filtres admis par `companies/diff/count`.
 
-Décisions prises au lot CM1, absentes du plan (**à valider par le CTO**) : plan §17.17.
+Décisions prises au lot CM1, absentes du plan (validées par le CTO le 2026-12-22 (délégation)) : plan §17.17.
 
 ## Décisions prises au lot M1, absentes du plan (validées par le CTO le 2026-12-22, délégation)
 
