@@ -1,0 +1,43 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v1/balance-transactions",
+    "query": {},
+    "headers": {
+      "authorization": "Alma-Auth jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "object_1"
+        },
+        {
+          "id": "object_2"
+        }
+      ],
+      "has_more": true
+    }
+  },
+  "output": {
+    "balance_transactions": [
+      {
+        "id": "object_1"
+      },
+      {
+        "id": "object_2"
+      }
+    ]
+  },
+  "next": {
+    "starting_after": "object_2"
+  }
+}

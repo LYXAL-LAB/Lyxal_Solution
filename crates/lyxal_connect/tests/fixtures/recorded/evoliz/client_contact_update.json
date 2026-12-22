@@ -1,0 +1,156 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "public_key": "public-key-essai",
+      "secret_key": "secret-key-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/api/login",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "public_key": "public-key-essai",
+        "secret_key": "secret-key-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_at": "{window_end}"
+      }
+    }
+  },
+  "input": {
+    "companyid": 1,
+    "contactid": 1,
+    "profil": "Director",
+    "tel_primary": "01 99 00 00 00",
+    "tel_secondary": "01 99 00 00 00",
+    "tel_tertiary": "01 99 00 00 00",
+    "favorite": false,
+    "enabled": true
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/api/v1/companies/1/contacts-clients/1",
+    "query": {},
+    "body_json": {
+      "profil": "Director",
+      "tel_primary": "01 99 00 00 00",
+      "tel_secondary": "01 99 00 00 00",
+      "tel_tertiary": "01 99 00 00 00",
+      "favorite": false,
+      "enabled": true
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "contactid": 8568,
+      "userid": 3780,
+      "client": {
+        "clientid": 9876,
+        "code": "C00123",
+        "name": "Société Exemple",
+        "civility": "M.",
+        "contact": {
+          "contactid": 45,
+          "firstname": "Camille",
+          "lastname": "Martin",
+          "email": "contact@exemple.test"
+        },
+        "delivery_address": {
+          "delivery_addressid": 12,
+          "code": "ADR1",
+          "name": "Adresse de livraison"
+        }
+      },
+      "civility": "Monsieur",
+      "lastname": "Martin",
+      "firstname": "Camille",
+      "email": "contact@exemple.test",
+      "profil": "CTO",
+      "label_tel_primary": "Tél bureau",
+      "tel_primary": "01 99 00 00 00",
+      "label_tel_secondary": "Portable",
+      "tel_secondary": "+33600000000",
+      "label_tel_tertiary": "Télécopie (bureau)",
+      "tel_tertiary": "0900000000",
+      "enabled": false,
+      "consent": "without",
+      "favorite": false,
+      "custom_fields": {
+        "custom_field_api": {
+          "label": "label1",
+          "value": "value1"
+        },
+        "custom_field_api2": {
+          "label": "label2",
+          "value": "value2"
+        }
+      }
+    }
+  },
+  "output": {
+    "contactid": 8568,
+    "userid": 3780,
+    "client": {
+      "clientid": 9876,
+      "code": "C00123",
+      "name": "Société Exemple",
+      "civility": "M.",
+      "contact": {
+        "contactid": 45,
+        "firstname": "Camille",
+        "lastname": "Martin",
+        "email": "contact@exemple.test"
+      },
+      "delivery_address": {
+        "delivery_addressid": 12,
+        "code": "ADR1",
+        "name": "Adresse de livraison"
+      }
+    },
+    "civility": "Monsieur",
+    "lastname": "Martin",
+    "firstname": "Camille",
+    "email": "contact@exemple.test",
+    "profil": "CTO",
+    "label_tel_primary": "Tél bureau",
+    "tel_primary": "01 99 00 00 00",
+    "label_tel_secondary": "Portable",
+    "tel_secondary": "+33600000000",
+    "label_tel_tertiary": "Télécopie (bureau)",
+    "tel_tertiary": "0900000000",
+    "enabled": false,
+    "consent": "without",
+    "favorite": false,
+    "custom_fields": {
+      "custom_field_api": {
+        "label": "label1",
+        "value": "value1"
+      },
+      "custom_field_api2": {
+        "label": "label2",
+        "value": "value2"
+      }
+    }
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/api/sso/login",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "token": "jeton-session-essai",
+        "user": {
+          "id": 1,
+          "roles": [
+            "ROLE_USER"
+          ]
+        }
+      }
+    }
+  },
+  "input": {
+    "page_size": 1,
+    "from": "2023-05-31",
+    "to": "2023-06-30",
+    "siren": [
+      "732829320"
+    ],
+    "numnat": "N-1"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/companies/diff",
+    "query": {
+      "pageSize": "1",
+      "from": "2023-05-31",
+      "to": "2023-06-30",
+      "siren[]": [
+        "732829320"
+      ],
+      "numnat": "N-1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "pagination-search-after": "732829320"
+    },
+    "body": [
+      {
+        "siren": "732829320",
+        "updatedAt": "2023-06-01T10:00:00+02:00",
+        "formality": {
+          "siren": "732829320",
+          "typePersonne": "M"
+        }
+      }
+    ]
+  },
+  "output": {
+    "companies": [
+      {
+        "siren": "732829320",
+        "updatedAt": "2023-06-01T10:00:00+02:00",
+        "formality": {
+          "siren": "732829320",
+          "typePersonne": "M"
+        }
+      }
+    ]
+  },
+  "next": {
+    "search_after": "732829320"
+  }
+}

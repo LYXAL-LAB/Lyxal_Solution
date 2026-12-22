@@ -1,0 +1,178 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "public_key": "public-key-essai",
+      "secret_key": "secret-key-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/api/login",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "public_key": "public-key-essai",
+        "secret_key": "secret-key-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_at": "{window_end}"
+      }
+    }
+  },
+  "input": {
+    "companyid": 1,
+    "invoiceid": 1,
+    "paydate": "2025-10-10",
+    "label": "Règlement client",
+    "paytypeid": 4,
+    "amount": 537.71,
+    "creditid": 123,
+    "comment": "Chèque numéro 1234"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/companies/1/invoices/1/payments",
+    "query": {},
+    "body_json": {
+      "paydate": "2025-10-10",
+      "label": "Règlement client",
+      "paytypeid": 4,
+      "amount": 537.71,
+      "creditid": 123,
+      "comment": "Chèque numéro 1234"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "paymentid": 2476128,
+      "userid": 3780,
+      "document": {
+        "invoiceid": 4013943,
+        "creditid": 4013943,
+        "advanceid": 4013943,
+        "document_number": "F-20190000160"
+      },
+      "cashentry": {
+        "entryid": 4545,
+        "date": "2026-01-01",
+        "cash": {
+          "cashid": 45,
+          "label": "Caisse Toulon"
+        }
+      },
+      "paydate": "2025-10-10",
+      "stampdate": "2025-10-10T09:26:39.000000Z",
+      "client": {
+        "clientid": 9876,
+        "code": "C00123",
+        "name": "Société Exemple",
+        "civility": "M.",
+        "contact": {
+          "contactid": 45,
+          "firstname": "Camille",
+          "lastname": "Martin",
+          "email": "contact@exemple.test"
+        },
+        "delivery_address": {
+          "delivery_addressid": 12,
+          "code": "ADR1",
+          "name": "Adresse de livraison"
+        }
+      },
+      "label": "Règlement client",
+      "paytype": {
+        "paytypeid": 4,
+        "paytype": "Chèque"
+      },
+      "default_currency": {
+        "code": "EUR",
+        "conversion": 1,
+        "symbol": "€"
+      },
+      "document_currency": {
+        "code": "USD",
+        "conversion": "1,10",
+        "symbol": "$"
+      },
+      "amount": 537.71,
+      "currency_amount": null,
+      "links": "https://.../links/payment/2476128",
+      "comment": "Chèque numéro 1234"
+    }
+  },
+  "output": {
+    "paymentid": 2476128,
+    "userid": 3780,
+    "document": {
+      "invoiceid": 4013943,
+      "creditid": 4013943,
+      "advanceid": 4013943,
+      "document_number": "F-20190000160"
+    },
+    "cashentry": {
+      "entryid": 4545,
+      "date": "2026-01-01",
+      "cash": {
+        "cashid": 45,
+        "label": "Caisse Toulon"
+      }
+    },
+    "paydate": "2025-10-10",
+    "stampdate": "2025-10-10T09:26:39.000000Z",
+    "client": {
+      "clientid": 9876,
+      "code": "C00123",
+      "name": "Société Exemple",
+      "civility": "M.",
+      "contact": {
+        "contactid": 45,
+        "firstname": "Camille",
+        "lastname": "Martin",
+        "email": "contact@exemple.test"
+      },
+      "delivery_address": {
+        "delivery_addressid": 12,
+        "code": "ADR1",
+        "name": "Adresse de livraison"
+      }
+    },
+    "label": "Règlement client",
+    "paytype": {
+      "paytypeid": 4,
+      "paytype": "Chèque"
+    },
+    "default_currency": {
+      "code": "EUR",
+      "conversion": 1,
+      "symbol": "€"
+    },
+    "document_currency": {
+      "code": "USD",
+      "conversion": "1,10",
+      "symbol": "$"
+    },
+    "amount": 537.71,
+    "currency_amount": null,
+    "links": "https://.../links/payment/2476128",
+    "comment": "Chèque numéro 1234"
+  }
+}

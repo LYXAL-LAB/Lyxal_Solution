@@ -1523,6 +1523,83 @@ class LotC4(unittest.TestCase):
                 workspace.close()
 
 
+class LotCM1(unittest.TestCase):
+    """Cas enregistrés ajoutés au lot CM1 : en-tête du jeton écrit selon le gabarit déclaré
+    (`token_template` : « Alma-Auth {token} ») et cas du moyen `session` (parties saisies
+    fictives, appel de connexion attendu et réponse servie : Evoliz)."""
+
+    SESSION = ('[auth]\nentries = [\n    {{ kind = "session", apply = "bearer", parts = ["public_key", "secret_key"], '
+               'login = {{ url = "https://api.essai.lyxal.test/{{account}}/login", {body}, token = "/data/access_token", '
+               '{expiry}, ttl_seconds = 1200 }} }},\n]\n\n[cases]\nauth = "session"{config}\n\n[test]')
+
+    def session_settings(self, body: str, expiry: str, config: str = '\nconfig = { account = "atelier" }') -> str:
+        return SETTINGS.replace("[test]", self.SESSION.format(body=body, expiry=expiry, config=config))
+
+    def test_token_template_is_written_in_the_expected_header(self):
+        settings = SETTINGS.replace(
+            "[test]", '[auth]\nentries = [\n    { kind = "bearer", apply = "bearer", token_template = "Essai-Auth {token}" },\n]\n\n[test]')
+        workspace = Workspace(MINIMAL, settings)
+        try:
+            self.assertEqual(workspace.run(), 0)
+            self.assertEqual(workspace.header()["auth"][0]["token_template"], "Essai-Auth {token}")
+            for name in ("widget_list", "widget_create", "widget_get"):
+                case = json.loads((workspace.cases / f"{name}.json").read_text(encoding="utf-8"))
+                self.assertEqual(case["request"]["headers"]["authorization"], "Essai-Auth jeton-essai")
+                self.assertNotIn("login", case)
+            self.assertEqual(workspace.run("--check"), 0)
+        finally:
+            workspace.close()
+
+    def test_session_cases_carry_parts_and_the_login_call(self):
+        body = 'body = { json = { public_key = "secret.public_key", secret = { key = "secret.secret_key", account = "config.account", kind = { "$value" = "api" } } } }'
+        workspace = Workspace(MINIMAL, self.session_settings(body, 'expires_at = "/data/expires_at"'))
+        try:
+            self.assertEqual(workspace.run(), 0)
+            for path in sorted(workspace.cases.glob("*.json")):
+                case = json.loads(path.read_text(encoding="utf-8"))
+                self.assertEqual((case["connection"], case["auth_mode"]), ("static", "session"), path.name)
+                self.assertEqual(case["credentials"], {"parts": {"public_key": "public-key-essai", "secret_key": "secret-key-essai"}})
+                self.assertEqual(case["login"]["request"], {
+                    "method": "POST", "path": "/atelier/login", "headers": {"content-type": "application/json"},
+                    "body_json": {"public_key": "public-key-essai", "secret": {"key": "secret-key-essai", "account": "atelier", "kind": "api"}},
+                })
+                self.assertEqual(case["login"]["response"]["body"], {"data": {"access_token": "jeton-session-essai", "expires_at": "{window_end}"}})
+                self.assertEqual(case["request"]["headers"]["authorization"], "Bearer jeton-session-essai")
+            self.assertEqual(workspace.run("--check"), 0)
+        finally:
+            workspace.close()
+
+    def test_session_form_login_and_duration(self):
+        body = 'body = { form = { login = "secret.public_key", password = "secret.secret_key", realm = "config.account" } }'
+        workspace = Workspace(MINIMAL, self.session_settings(body, 'expires_in = "/data/expires_in"'))
+        try:
+            self.assertEqual(workspace.run(), 0)
+            case = json.loads((workspace.cases / "widget_list.json").read_text(encoding="utf-8"))
+            self.assertEqual(case["login"]["request"]["headers"], {"content-type": "application/x-www-form-urlencoded"})
+            self.assertEqual(case["login"]["request"]["body_form"], {"login": "public-key-essai", "password": "secret-key-essai", "realm": "atelier"})
+            self.assertEqual(case["login"]["response"]["body"], {"data": {"access_token": "jeton-session-essai", "expires_in": 1200}})
+        finally:
+            workspace.close()
+
+    def test_session_login_refuses_a_missing_configuration(self):
+        body = 'body = { json = { public_key = "secret.public_key", secret_key = "secret.secret_key" } }'
+        workspace = Workspace(MINIMAL, self.session_settings(body, 'expires_at = "/data/expires_at"', config=""))
+        try:
+            self.assertNotEqual(workspace.run(), 0)
+        finally:
+            workspace.close()
+
+    def test_session_login_refuses_a_malformed_token_pointer(self):
+        body = 'body = { json = { public_key = "secret.public_key", secret_key = "secret.secret_key" } }'
+        for pointer in ("access_token", "/data//access_token", "/"):
+            settings = self.session_settings(body, 'expires_at = "/data/expires_at"').replace('token = "/data/access_token"', f'token = "{pointer}"')
+            workspace = Workspace(MINIMAL, settings)
+            try:
+                self.assertNotEqual(workspace.run(), 0, pointer)
+            finally:
+                workspace.close()
+
+
 class Repository(unittest.TestCase):
     def test_test_openapi_is_reproduced(self):
         self.assertEqual(generate.main([str(TEST_OPENAPI), "--check"]), 0)

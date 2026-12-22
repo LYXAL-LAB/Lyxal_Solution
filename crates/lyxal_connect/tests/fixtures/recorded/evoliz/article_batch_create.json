@@ -1,0 +1,95 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "public_key": "public-key-essai",
+      "secret_key": "secret-key-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/api/login",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "public_key": "public-key-essai",
+        "secret_key": "secret-key-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_at": "{window_end}"
+      }
+    }
+  },
+  "input": {
+    "companyid": 1,
+    "items": [
+      {
+        "reference": "SPLIT",
+        "nature": "product",
+        "designation": "Banana Split",
+        "unit_price": 36,
+        "vat_rate": 20.0,
+        "ttc": true,
+        "stock_management": true,
+        "stocked_quantity": 5
+      },
+      {
+        "reference": "SUNDAE",
+        "nature": "product",
+        "designation": "Sundae",
+        "unit_price": 5,
+        "vat_rate": 20.0,
+        "ttc": false
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/companies/1/articles/batch",
+    "query": {},
+    "body_json": {
+      "items": [
+        {
+          "reference": "SPLIT",
+          "nature": "product",
+          "designation": "Banana Split",
+          "unit_price": 36,
+          "vat_rate": 20.0,
+          "ttc": true,
+          "stock_management": true,
+          "stocked_quantity": 5
+        },
+        {
+          "reference": "SUNDAE",
+          "nature": "product",
+          "designation": "Sundae",
+          "unit_price": 5,
+          "vat_rate": 20.0,
+          "ttc": false
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {}
+  },
+  "output": {}
+}

@@ -464,6 +464,101 @@ fn write_json(
     Ok(())
 }
 
+/// Taille en octets d'un texte écrit en JSON par `serde_json` (guillemets compris) : `"` et `\`
+/// sur deux octets, caractères de contrôle sur deux (`\b`, `\t`, `\n`, `\f`, `\r`) ou six
+/// (`\u00XX`), le reste tel quel.
+fn json_text_size(text: &str) -> usize {
+    2 + text
+        .bytes()
+        .map(|byte| match byte {
+            b'"' | b'\\' | 0x08 | 0x09 | 0x0a | 0x0c | 0x0d => 2,
+            0x00..=0x1f => 6,
+            _ => 1,
+        })
+        .sum::<usize>()
+}
+
+/// Taille exacte du document que [`write_json`] écrit pour le gabarit `value` : chaque valeur
+/// saisie compte pour sa taille échappée, à chacune de ses occurrences. Sans écrire aucune
+/// valeur saisie.
+fn json_size(
+    value: &Value,
+    parts: &BTreeMap<String, SecretString>,
+    config: &Value,
+) -> ConnectResult<usize> {
+    let invalid = |detail: &'static str| ConnectError::refused(DEFINITION_INVALID, detail);
+    let encoded = |value: &Value| {
+        serde_json::to_vec(value)
+            .map(|bytes| bytes.len())
+            .map_err(|_| invalid("corps de connexion"))
+    };
+    Ok(match value {
+        Value::Object(object) if !literal_object(object) => {
+            let mut size = 2 + object.len().saturating_sub(1);
+            for (name, inner) in object {
+                size += json_text_size(name) + 1 + json_size(inner, parts, config)?;
+            }
+            size
+        }
+        Value::Array(list) => {
+            let mut size = 2 + list.len().saturating_sub(1);
+            for inner in list {
+                size += json_size(inner, parts, config)?;
+            }
+            size
+        }
+        _ => match leaf(value).map_err(invalid)? {
+            Leaf::Secret(name) => json_text_size(part(parts, name)?.expose_secret()),
+            Leaf::Config(name) => encoded(config_value(config, name)?)?,
+            Leaf::Literal(literal) => encoded(literal)?,
+        },
+    })
+}
+
+/// Empreinte de ce que l'appel de connexion du moyen `auth` lit de la configuration `config`
+/// de la connexion (champs `config.<champ>` de son corps, valeurs des étiquettes d'adresse
+/// comprises) : identité du jeton gardé, qui change avec l'un de ces champs. Sans secret.
+pub fn login_identity(auth: &Value, config: &Value) -> String {
+    fn fields<'a>(value: &'a Value, depth: usize, found: &mut BTreeSet<&'a str>) {
+        match value {
+            Value::Object(object) if !literal_object(object) && depth <= MAX_BODY_DEPTH => {
+                object
+                    .values()
+                    .for_each(|inner| fields(inner, depth + 1, found));
+            }
+            Value::Array(list) if depth <= MAX_BODY_DEPTH => {
+                list.iter()
+                    .for_each(|inner| fields(inner, depth + 1, found));
+            }
+            _ => {
+                if let Ok(Leaf::Config(name)) = leaf(value) {
+                    found.insert(name);
+                }
+            }
+        }
+    }
+    let mut found = BTreeSet::new();
+    if let Some(body) = auth.get("login").and_then(|login| login.get("body")) {
+        for kind in ["json", "form"] {
+            if let Some(template) = body.get(kind) {
+                fields(template, 0, &mut found);
+            }
+        }
+    }
+    let mut hasher = lyxal_crypto::Blake3Hasher::new();
+    for name in found {
+        hasher.update(name.as_bytes());
+        hasher.update(&[0]);
+        // Champ absent : marque propre, distincte de toute valeur JSON
+        let text = config
+            .get(name)
+            .map_or_else(|| "absent".to_string(), Value::to_string);
+        hasher.update(text.as_bytes());
+        hasher.update(&[0]);
+    }
+    hasher.finalize_hex()
+}
+
 /// Texte d'un champ de formulaire.
 fn form_text(value: &Value) -> ConnectResult<String> {
     match value {
@@ -496,16 +591,24 @@ pub fn compose_login(
         .ok_or_else(|| invalid("corps de connexion non déclaré"))?;
     let body = match (declared.get("json"), declared.get("form")) {
         (Some(template), None) => {
-            let mut leaves = 0;
-            json_leaves(template, 0, &mut BTreeSet::new(), &mut leaves).map_err(invalid)?;
-            // Capacité prise d'avance : pas de recopie des valeurs saisies à l'agrandissement
-            let secrets: usize = parts.values().map(|value| value.len() * 6 + 2).sum();
-            let mut out = Vec::with_capacity(4096 + template.to_string().len() + leaves * secrets);
+            json_leaves(template, 0, &mut BTreeSet::new(), &mut 0).map_err(invalid)?;
+            // Capacité prise d'avance, à la taille exacte du corps : pas de recopie des valeurs
+            // saisies à l'agrandissement, et jamais plus que le corps (la limite d'un secret
+            // porte aussi sur la capacité)
+            let reserve = json_size(template, parts, config)?;
+            if reserve > lyxal_crypto::MAX_SECRET_BYTES {
+                return Err(ConnectError::refused(
+                    SECRET_UNAVAILABLE,
+                    "corps de connexion trop long",
+                ));
+            }
+            let mut out = Vec::with_capacity(reserve);
             // Échec en cours d'écriture : les valeurs déjà écrites sont effacées
             if let Err(error) = write_json(&mut out, template, parts, config) {
                 out.fill(0);
                 return Err(error);
             }
+            debug_assert_eq!(out.len(), reserve, "taille du corps de connexion");
             LoginBody::Json(SecretBytes::new(out).map_err(too_long)?)
         }
         (None, Some(Value::Object(fields))) => {
@@ -832,6 +935,93 @@ mod tests {
         assert_eq!(
             logout_of(&json!({ "logout": { "method": "DELETE", "url": "https://x.test/t" } })),
             Some(("DELETE", "https://x.test/t"))
+        );
+    }
+
+    #[test]
+    fn login_bodies_reserve_their_exact_size() {
+        // Quatre parties de 4 096 octets, onze feuilles : l'ancienne réserve (feuilles × somme
+        // des parties × 6) dépassait la limite d'un secret, le corps réel tient largement
+        let parts: BTreeMap<String, SecretString> = ["a", "b", "c", "d"]
+            .into_iter()
+            .map(|name| (name.to_string(), secret(&"x".repeat(4096))))
+            .collect();
+        let auth = json!({ "login": { "body": { "json": {
+            "a": "secret.a", "b": "secret.b", "c": "secret.c", "d": "secret.d",
+            "l1": 1, "l2": true, "l3": "texte", "l4": null, "l5": "config.account",
+            "l6": { "$value": "secret.a" }, "l7": ["fin"]
+        } } } });
+        let config = json!({ "account": "compte-1" });
+        let composed = compose_login(&auth, &parts, &config).expect("corps composé");
+        let LoginBody::Json(body) = &composed.body else {
+            panic!("corps JSON attendu");
+        };
+        let sent: Value = serde_json::from_slice(body.expose_secret()).expect("json");
+        assert_eq!(sent["a"].as_str().map(str::len), Some(4096));
+        assert_eq!(sent["l5"], "compte-1");
+        // Taille exacte, échappements compris : une partie répétée compte à chaque occurrence
+        let parts = BTreeMap::from([(
+            "a".to_string(),
+            secret("guillemet \" barre \\ ligne \n nul \u{1} é \u{7f}"),
+        )]);
+        let template =
+            json!({ "x": "secret.a", "é\"": ["secret.a", { "y": "secret.a" }], "n": 12.5 });
+        let size = json_size(&template, &parts, &config).expect("taille");
+        let mut out = Vec::new();
+        write_json(&mut out, &template, &parts, &config).expect("écriture");
+        assert_eq!(size, out.len());
+        // Corps réel au-delà de la limite : refusé sans rien écrire
+        let large = BTreeMap::from([("a".to_string(), secret(&"x".repeat(600_000)))]);
+        let twice =
+            json!({ "login": { "body": { "json": { "x": "secret.a", "y": "secret.a" } } } });
+        let error = compose_login(&twice, &large, &config)
+            .err()
+            .expect("corps trop long");
+        assert_eq!(error.code(), SECRET_UNAVAILABLE);
+        // Une seule occurrence : le même secret compose
+        let once = json!({ "login": { "body": { "json": { "x": "secret.a" } } } });
+        assert!(compose_login(&once, &large, &config).is_ok());
+    }
+
+    #[test]
+    fn login_identities_follow_the_configuration_read() {
+        let auth = json!({ "login": { "body": { "json": {
+            "user": "secret.user", "tenant": "config.account", "nested": { "env": "config.environment" },
+            "literal": { "$value": "config.other" }
+        } } } });
+        let first = login_identity(
+            &auth,
+            &json!({ "account": "a", "environment": "prod", "other": 1 }),
+        );
+        // Champ non lu par l'appel de connexion : même identité
+        assert_eq!(
+            first,
+            login_identity(
+                &auth,
+                &json!({ "account": "a", "environment": "prod", "other": 2, "page": 3 })
+            )
+        );
+        // Champ lu changé, retiré, ou valeurs échangées : identité différente
+        for config in [
+            json!({ "account": "b", "environment": "prod" }),
+            json!({ "environment": "prod" }),
+            json!({ "account": "prod", "environment": "a" }),
+            json!({ "account": "absent", "environment": "prod" }),
+        ] {
+            assert_ne!(first, login_identity(&auth, &config));
+        }
+        assert_eq!(first.len(), 64);
+        // Formulaire
+        let form = json!({ "login": { "body": { "form": { "account": "config.account" } } } });
+        assert_ne!(
+            login_identity(&form, &json!({ "account": "a" })),
+            login_identity(&form, &json!({ "account": "b" }))
+        );
+        // Aucun champ lu : identité constante
+        let none = json!({ "login": { "body": { "json": { "user": "secret.user" } } } });
+        assert_eq!(
+            login_identity(&none, &json!({ "a": 1 })),
+            login_identity(&none, &json!({}))
         );
     }
 }

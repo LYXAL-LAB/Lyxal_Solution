@@ -1,0 +1,251 @@
+{
+  "id": "evoliz",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.evoliz.name",
+    "description": "connect.evoliz.description"
+  },
+  "categories": [
+    "accounting"
+  ],
+  "stability": "beta",
+  "documentation": "https://www.evoliz.io/documentation",
+  "hosts": {
+    "exact": [
+      "www.evoliz.io"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://www.evoliz.io/api/v1",
+  "auth": [
+    {
+      "kind": "session",
+      "apply": "bearer",
+      "parts": [
+        "public_key",
+        "secret_key"
+      ],
+      "login": {
+        "url": "https://www.evoliz.io/api/login",
+        "body": {
+          "json": {
+            "public_key": "secret.public_key",
+            "secret_key": "secret.secret_key"
+          }
+        },
+        "token": "/access_token",
+        "expires_at": "/expires_at",
+        "ttl_seconds": 1200
+      },
+      "logout": {
+        "method": "DELETE",
+        "url": "https://www.evoliz.io/api/v1/token"
+      }
+    }
+  ],
+  "rate_limit": {
+    "per_second": 1,
+    "burst": 20
+  },
+  "test": {
+    "operation": "company_list"
+  },
+  "services": [
+    {
+      "id": "accounts",
+      "labels": {
+        "fr": "Comptes comptables",
+        "en": "Accounting accounts"
+      }
+    },
+    {
+      "id": "advances",
+      "labels": {
+        "fr": "Factures d'acompte",
+        "en": "Advances"
+      }
+    },
+    {
+      "id": "apps",
+      "labels": {
+        "fr": "Applications liées",
+        "en": "Linked applications"
+      }
+    },
+    {
+      "id": "articles",
+      "labels": {
+        "fr": "Articles",
+        "en": "Articles"
+      }
+    },
+    {
+      "id": "banks",
+      "labels": {
+        "fr": "Banques et mouvements bancaires",
+        "en": "Banks and bank items"
+      }
+    },
+    {
+      "id": "buys",
+      "labels": {
+        "fr": "Achats",
+        "en": "Buys"
+      }
+    },
+    {
+      "id": "cashes",
+      "labels": {
+        "fr": "Caisses",
+        "en": "Cashes"
+      }
+    },
+    {
+      "id": "classifications",
+      "labels": {
+        "fr": "Classifications, affectations et axes analytiques",
+        "en": "Classifications, affectations and analytic axes"
+      }
+    },
+    {
+      "id": "clients",
+      "labels": {
+        "fr": "Clients, contacts et adresses",
+        "en": "Clients, contacts and addresses"
+      }
+    },
+    {
+      "id": "companies",
+      "labels": {
+        "fr": "Entreprises, réglages et abonnements",
+        "en": "Companies, settings and subscriptions"
+      }
+    },
+    {
+      "id": "credits",
+      "labels": {
+        "fr": "Avoirs",
+        "en": "Credit notes"
+      }
+    },
+    {
+      "id": "deliveries",
+      "labels": {
+        "fr": "Bons de livraison",
+        "en": "Deliveries"
+      }
+    },
+    {
+      "id": "files",
+      "labels": {
+        "fr": "Fichiers, pièces jointes et documents liés",
+        "en": "Files, attachments and linked documents"
+      }
+    },
+    {
+      "id": "invoices",
+      "labels": {
+        "fr": "Factures",
+        "en": "Invoices"
+      }
+    },
+    {
+      "id": "journals",
+      "labels": {
+        "fr": "Journaux comptables",
+        "en": "Accounting journals"
+      }
+    },
+    {
+      "id": "payments",
+      "labels": {
+        "fr": "Paiements",
+        "en": "Payments"
+      }
+    },
+    {
+      "id": "prospects",
+      "labels": {
+        "fr": "Prospects et contacts",
+        "en": "Prospects and contacts"
+      }
+    },
+    {
+      "id": "quotes",
+      "labels": {
+        "fr": "Devis",
+        "en": "Quotes"
+      }
+    },
+    {
+      "id": "receipts",
+      "labels": {
+        "fr": "Bons de réception",
+        "en": "Receipts"
+      }
+    },
+    {
+      "id": "reception_box",
+      "labels": {
+        "fr": "Boîte de réception",
+        "en": "Reception box"
+      }
+    },
+    {
+      "id": "recoveries",
+      "labels": {
+        "fr": "Relances",
+        "en": "Recoveries"
+      }
+    },
+    {
+      "id": "reports",
+      "labels": {
+        "fr": "Rapports",
+        "en": "Reports"
+      }
+    },
+    {
+      "id": "sale_orders",
+      "labels": {
+        "fr": "Commandes clients",
+        "en": "Sale orders"
+      }
+    },
+    {
+      "id": "settings",
+      "labels": {
+        "fr": "Référentiels et réglages des documents",
+        "en": "Reference data and document settings"
+      }
+    },
+    {
+      "id": "supplier_credits",
+      "labels": {
+        "fr": "Avoirs fournisseurs",
+        "en": "Supplier credits"
+      }
+    },
+    {
+      "id": "supplier_orders",
+      "labels": {
+        "fr": "Commandes fournisseurs",
+        "en": "Supplier orders"
+      }
+    },
+    {
+      "id": "suppliers",
+      "labels": {
+        "fr": "Fournisseurs et contacts",
+        "en": "Suppliers and contacts"
+      }
+    },
+    {
+      "id": "users",
+      "labels": {
+        "fr": "Utilisateurs",
+        "en": "Users"
+      }
+    }
+  ]
+}

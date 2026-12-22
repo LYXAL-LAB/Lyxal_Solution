@@ -1,0 +1,105 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/api/sso/login",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "token": "jeton-session-essai",
+        "user": {
+          "id": 1,
+          "roles": [
+            "ROLE_USER"
+          ]
+        }
+      }
+    }
+  },
+  "input": {
+    "siren": "732829320"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/companies/732829320/attachments",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "actes": [
+        {
+          "id": "65af743309a2d3419a06d134",
+          "siren": "732829320",
+          "dateDepot": "2023-01-02",
+          "nomDocument": "exemple",
+          "typeRdd": [
+            {
+              "typeActe": "Statuts mis à jour"
+            }
+          ]
+        }
+      ],
+      "bilans": [
+        {
+          "id": "65af2fc9a2c5e1f9d306d524",
+          "siren": "732829320",
+          "dateDepot": "2023-03-14",
+          "dateCloture": "2022-12-31",
+          "typeBilan": "C"
+        }
+      ],
+      "bilansSaisis": []
+    }
+  },
+  "output": {
+    "actes": [
+      {
+        "id": "65af743309a2d3419a06d134",
+        "siren": "732829320",
+        "dateDepot": "2023-01-02",
+        "nomDocument": "exemple",
+        "typeRdd": [
+          {
+            "typeActe": "Statuts mis à jour"
+          }
+        ]
+      }
+    ],
+    "bilans": [
+      {
+        "id": "65af2fc9a2c5e1f9d306d524",
+        "siren": "732829320",
+        "dateDepot": "2023-03-14",
+        "dateCloture": "2022-12-31",
+        "typeBilan": "C"
+      }
+    ],
+    "bilansSaisis": []
+  }
+}

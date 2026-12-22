@@ -1,0 +1,98 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "public_key": "public-key-essai",
+      "secret_key": "secret-key-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/api/login",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "public_key": "public-key-essai",
+        "secret_key": "secret-key-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_at": "{window_end}"
+      }
+    }
+  },
+  "input": {
+    "companyid": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/companies/1/banks",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "bankid": 567,
+          "label": "Banque par défaut",
+          "bank-name": "BNP Paribas",
+          "account-code": "512",
+          "journal-code": "BQ",
+          "balance": 345.45,
+          "balance-date": "2026-01-01",
+          "iban": "FR00 1234 5678 9012 3456 7890 134",
+          "rib": "12345 12345 12345678901 46",
+          "bic": "BNPAFRPP",
+          "domiciliation": "Agence Paris",
+          "enabled": true
+        }
+      ],
+      "links": {
+        "first": "https://...?page=1",
+        "last": "https://...?page=1",
+        "prev": null,
+        "next": "https://...?page=1"
+      },
+      "meta": {
+        "balance-total": 54467.45
+      }
+    }
+  },
+  "output": {
+    "banks": [
+      {
+        "bankid": 567,
+        "label": "Banque par défaut",
+        "bank-name": "BNP Paribas",
+        "account-code": "512",
+        "journal-code": "BQ",
+        "balance": 345.45,
+        "balance-date": "2026-01-01",
+        "iban": "FR00 1234 5678 9012 3456 7890 134",
+        "rib": "12345 12345 12345678901 46",
+        "bic": "BNPAFRPP",
+        "domiciliation": "Agence Paris",
+        "enabled": true
+      }
+    ]
+  },
+  "next": {
+    "url": "https://...?page=1"
+  }
+}

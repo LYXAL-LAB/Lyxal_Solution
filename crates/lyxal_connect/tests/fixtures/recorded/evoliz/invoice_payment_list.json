@@ -1,0 +1,165 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "public_key": "public-key-essai",
+      "secret_key": "secret-key-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/api/login",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "public_key": "public-key-essai",
+        "secret_key": "secret-key-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_at": "{window_end}"
+      }
+    }
+  },
+  "input": {
+    "companyid": 1,
+    "invoiceid": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/companies/1/invoices/1/payments",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "paymentid": 2476128,
+          "userid": 3780,
+          "document": {
+            "invoiceid": 4013943,
+            "creditid": 4013943,
+            "advanceid": 4013943,
+            "document_number": "F-20190000160"
+          },
+          "cashentry": {
+            "entryid": 4545,
+            "date": "2026-01-01",
+            "cash": {}
+          },
+          "paydate": "2025-10-10",
+          "stampdate": "2025-10-10T09:26:39.000000Z",
+          "client": {
+            "clientid": 9876,
+            "code": "C00123",
+            "name": "Société Exemple",
+            "civility": "M.",
+            "contact": {},
+            "delivery_address": {}
+          },
+          "label": "Règlement client",
+          "paytype": {
+            "paytypeid": 4,
+            "paytype": "Chèque"
+          },
+          "default_currency": {
+            "code": "EUR",
+            "conversion": 1,
+            "symbol": "€"
+          },
+          "document_currency": {
+            "code": "USD",
+            "conversion": "1,10",
+            "symbol": "$"
+          },
+          "amount": 537.71,
+          "currency_amount": null,
+          "links": "https://.../links/payment/2476128",
+          "comment": "Chèque numéro 1234"
+        }
+      ],
+      "links": {
+        "first": "https://...?page=1",
+        "last": "https://...?page=1",
+        "prev": null,
+        "next": "https://...?page=1"
+      },
+      "meta": {
+        "current_page": 1,
+        "from": 1,
+        "last_page": 1,
+        "path": "https://...",
+        "per_page": 50,
+        "to": 50,
+        "total": 50
+      }
+    }
+  },
+  "output": {
+    "payments": [
+      {
+        "paymentid": 2476128,
+        "userid": 3780,
+        "document": {
+          "invoiceid": 4013943,
+          "creditid": 4013943,
+          "advanceid": 4013943,
+          "document_number": "F-20190000160"
+        },
+        "cashentry": {
+          "entryid": 4545,
+          "date": "2026-01-01",
+          "cash": {}
+        },
+        "paydate": "2025-10-10",
+        "stampdate": "2025-10-10T09:26:39.000000Z",
+        "client": {
+          "clientid": 9876,
+          "code": "C00123",
+          "name": "Société Exemple",
+          "civility": "M.",
+          "contact": {},
+          "delivery_address": {}
+        },
+        "label": "Règlement client",
+        "paytype": {
+          "paytypeid": 4,
+          "paytype": "Chèque"
+        },
+        "default_currency": {
+          "code": "EUR",
+          "conversion": 1,
+          "symbol": "€"
+        },
+        "document_currency": {
+          "code": "USD",
+          "conversion": "1,10",
+          "symbol": "$"
+        },
+        "amount": 537.71,
+        "currency_amount": null,
+        "links": "https://.../links/payment/2476128",
+        "comment": "Chèque numéro 1234"
+      }
+    ]
+  },
+  "next": {
+    "url": "https://...?page=1"
+  }
+}

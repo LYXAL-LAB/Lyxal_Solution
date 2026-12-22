@@ -317,6 +317,9 @@ struct Refusal {
 struct SessionGuards {
     locks: Mutex<HashMap<String, Arc<tokio::sync::Mutex<()>>>>,
     refusals: Mutex<HashMap<String, Refusal>>,
+    /// Identité de l'appel de connexion qui a rendu le jeton gardé
+    /// ([`session::login_identity`]) : un jeton gardé sous une autre identité n'est plus servi.
+    identities: Mutex<HashMap<String, String>>,
 }
 
 impl SessionGuards {
@@ -363,9 +366,31 @@ impl SessionGuards {
             .remove(connection);
     }
 
+    /// Vrai si le jeton gardé de `connection` vient d'un appel de connexion d'identité
+    /// `identity`.
+    fn issued_for(&self, connection: &str, identity: &str) -> bool {
+        self.identities
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .get(connection)
+            .is_some_and(|kept| kept == identity)
+    }
+
+    /// Note l'identité de l'appel de connexion dont le jeton va être gardé.
+    fn issue(&self, connection: &str, identity: String) {
+        self.identities
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .insert(connection.to_string(), identity);
+    }
+
     /// Connexion révoquée ou supprimée : gardes oubliées.
     fn forget(&self, connection: &str) {
         self.accepted(connection);
+        self.identities
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .remove(connection);
         self.locks
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
@@ -1352,7 +1377,10 @@ impl ConnectClient {
     /// saisies lues dans `lyxal_secrets` et la configuration de la connexion
     /// (`lyxal_outbound::auth::session::login`). Un seul appel de connexion à la fois par
     /// connexion Lyxal : les appels simultanés attendent le jeton du premier. `refused` : jeton
-    /// que le service vient de refuser (`401`), oublié s'il est encore le jeton gardé.
+    /// que le service vient de refuser (`401`), oublié s'il est encore le jeton gardé. Le jeton
+    /// gardé ne vaut que pour la configuration lue par son appel de connexion
+    /// ([`session::login_identity`]) : un champ lu modifié depuis, ce nœud se reconnecte et
+    /// l'ancien jeton, oublié sans déconnexion, expire seul chez le fournisseur.
     ///
     /// Identifiants refusés par le fournisseur : `CONNECT_REMOTE_AUTH_FAILED`, puis aucun nouvel
     /// appel de connexion de ce nœud pendant 5 minutes (doublées jusqu'à 1 heure), l'appel
@@ -1367,7 +1395,23 @@ impl ConnectClient {
         refused: Option<&SecretString>,
     ) -> ConnectResult<(CallCredentials, u32)> {
         let connection = prepared.connection.to_sql();
-        if refused.is_none() {
+        let auth = prepared
+            .auth
+            .clone()
+            .map(lyxal_surreal::Value::into_json_value)
+            .unwrap_or(Value::Null);
+        // `config.<champ>` : réglage de la connexion, sinon valeur d'une étiquette d'adresse de
+        // source config (gardée à part dans `address`, retirée de `config` à la création)
+        let mut settings = address::values_of(prepared.address.as_ref());
+        if let Value::Object(config) = prepared.config.clone().into_json_value() {
+            settings.extend(config);
+        }
+        let settings = Value::Object(settings);
+        // Le jeton gardé ne vaut que pour la configuration que son appel de connexion a lue :
+        // un champ lu modifié depuis (`fn::connect_connection_update`) demande un nouvel appel
+        let identity = session::login_identity(&auth, &settings);
+        let current = self.sessions.issued_for(&connection, &identity);
+        if refused.is_none() && current {
             if let Some(kept) = self.kept_token(&connection)? {
                 return Ok((CallCredentials::Token(kept), 0));
             }
@@ -1375,6 +1419,10 @@ impl ConnectClient {
         let lock = self.sessions.lock_of(&connection);
         let _guard = lock.lock().await;
         // Un autre appel a pu se connecter pendant l'attente du verrou
+        if !self.sessions.issued_for(&connection, &identity) {
+            // Jeton d'une configuration remplacée : oublié sans déconnexion, il expire seul
+            self.app_tokens.forget(&connection);
+        }
         match (self.kept_token(&connection)?, refused) {
             (Some(kept), Some(refused)) if kept.expose_secret() == refused.expose_secret() => {
                 self.app_tokens.forget(&connection);
@@ -1407,19 +1455,8 @@ impl ConnectClient {
                 "identifiants sans rapport avec le moyen session",
             ));
         };
-        let auth = prepared
-            .auth
-            .clone()
-            .map(lyxal_surreal::Value::into_json_value)
-            .unwrap_or(Value::Null);
         let declared = session::Declared::read(&auth)?;
-        // `config.<champ>` : réglage de la connexion, sinon valeur d'une étiquette d'adresse de
-        // source config (gardée à part dans `address`, retirée de `config` à la création)
-        let mut settings = address::values_of(prepared.address.as_ref());
-        if let Value::Object(config) = prepared.config.clone().into_json_value() {
-            settings.extend(config);
-        }
-        let composed = session::compose_login(&auth, &parts, &Value::Object(settings))?;
+        let composed = session::compose_login(&auth, &parts, &settings)?;
         let mut headers = Vec::with_capacity(composed.headers.len());
         for (name, value) in composed.headers {
             headers.push((
@@ -1460,6 +1497,7 @@ impl ConnectClient {
         // pour un jeton plus court que deux minutes
         let lifetime = declared.lifetime(token.expires_in).max(0);
         let until = now_unix() + lifetime - APP_TOKEN_MARGIN.min(lifetime / 2);
+        self.sessions.issue(&connection, identity);
         self.app_tokens.insert(
             &connection,
             crate::credentials::copy(&token.access_token)?,

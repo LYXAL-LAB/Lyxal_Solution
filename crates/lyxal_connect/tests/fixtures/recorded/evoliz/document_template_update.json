@@ -1,0 +1,102 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "public_key": "public-key-essai",
+      "secret_key": "secret-key-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/api/login",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "public_key": "public-key-essai",
+        "secret_key": "secret-key-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_at": "{window_end}"
+      }
+    }
+  },
+  "input": {
+    "companyid": 1,
+    "templateid": 1,
+    "label": "My custom invoice template",
+    "default": true,
+    "enabled": true
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/companies/1/document-templates/1",
+    "query": {},
+    "body_json": {
+      "label": "My custom invoice template",
+      "default": true,
+      "enabled": true
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "templateid": 123,
+      "type": "invoice",
+      "label": "Modèle facture standard",
+      "logo": "https://.../files/logo/pdf-template/123_abc.png",
+      "colors": {
+        "separator": "#FF0000",
+        "main": "#00FF00",
+        "secondary": "#0000FF",
+        "client": "#FFFF00"
+      },
+      "secondary_logos": {
+        "position": "left",
+        "files": [
+          "https://.../files/logo/pdf-certificate/123_abc.png"
+        ]
+      },
+      "default": false,
+      "enabled": true,
+      "stampdate": "2026-01-15T10:30:00Z"
+    }
+  },
+  "output": {
+    "templateid": 123,
+    "type": "invoice",
+    "label": "Modèle facture standard",
+    "logo": "https://.../files/logo/pdf-template/123_abc.png",
+    "colors": {
+      "separator": "#FF0000",
+      "main": "#00FF00",
+      "secondary": "#0000FF",
+      "client": "#FFFF00"
+    },
+    "secondary_logos": {
+      "position": "left",
+      "files": [
+        "https://.../files/logo/pdf-certificate/123_abc.png"
+      ]
+    },
+    "default": false,
+    "enabled": true,
+    "stampdate": "2026-01-15T10:30:00Z"
+  }
+}

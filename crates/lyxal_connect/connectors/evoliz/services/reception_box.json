@@ -1,0 +1,266 @@
+{
+  "operations": [
+    {
+      "id": "reception_box_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les documents de la boîte de réception",
+        "en": "Bintray documents list"
+      },
+      "input": {
+        "fields": {
+          "companyid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "document_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "buy",
+                    "expense_report"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "source": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "web",
+                    "email",
+                    "scan",
+                    "portal",
+                    "mobile",
+                    "api",
+                    "ext",
+                    "pa"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "e_invoicing_status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "received",
+                    "refused",
+                    "cashed"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "companies",
+          "input.companyid",
+          "bintray"
+        ],
+        "query": {
+          "document_type": "input.document_type",
+          "source": "input.source",
+          "e_invoicing_status": "input.e_invoicing_status"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "reception_box_personal_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les documents de la boîte de réception personnelle",
+        "en": "Personal bintray documents list"
+      },
+      "input": {
+        "fields": {
+          "companyid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "document_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "buy",
+                    "expense_report"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "source": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "web",
+                    "email",
+                    "scan",
+                    "portal",
+                    "mobile",
+                    "api",
+                    "ext",
+                    "pa"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "e_invoicing_status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "received",
+                    "refused",
+                    "cashed"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "companies",
+          "input.companyid",
+          "bintray",
+          "me"
+        ],
+        "query": {
+          "document_type": "input.document_type",
+          "source": "input.source",
+          "e_invoicing_status": "input.e_invoicing_status"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "reception_box_document_refuse",
+      "effect": "write",
+      "labels": {
+        "fr": "Refuser un document de la boîte de réception reçu de la plateforme agréée",
+        "en": "Refuse a reception box document received from the Plateforme Agréée"
+      },
+      "input": {
+        "fields": {
+          "companyid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "documentid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "reason_code": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "TX_TVA_ERR",
+                    "DEST_ERR",
+                    "TRANSAC_INC",
+                    "EMMET_INC",
+                    "CONTRAT_TERM",
+                    "DOUBLE_FACT",
+                    "NON_CONFORME",
+                    "DOUBLON",
+                    "CMD_ERR",
+                    "REF_CT_ABSENT",
+                    "CALCUL_ERR",
+                    "MONTANTTOTAL_ERR",
+                    "ADR_ERR"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "note": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 500
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "companies",
+          "input.companyid",
+          "bintray",
+          "input.documentid",
+          "refuse"
+        ],
+        "body": {
+          "json": {
+            "reason_code": "input.reason_code",
+            "note": "input.note"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    }
+  ]
+}

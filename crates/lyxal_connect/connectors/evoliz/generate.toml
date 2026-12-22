@@ -1,0 +1,817 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur evoliz (lot CM1 ; plan
+# §17.12). API d'Evoliz (facturation, devis, achats, banque, comptabilité, facturation
+# électronique par la plateforme agréée), générée depuis la description OpenAPI servie par
+# Evoliz, puis relue (plan §6.3).
+#
+# La description ne porte aucune licence : elle n'est pas recopiée dans le dépôt. Régénérer :
+# télécharger [source] download puis
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/evoliz --spec <fichier>
+# (scripts/connect/spec_watch.py --fetch compare son empreinte à celle notée dans coverage.md).
+
+[connector]
+id = "evoliz"
+version = "0.1.0"
+stability = "beta"
+categories = ["accounting"]
+documentation = "https://www.evoliz.io/documentation"
+base_url = "https://www.evoliz.io/api/v1"
+
+[source]
+url = "https://www.evoliz.io/api-docs/api-docs.yaml (version 1.63, téléchargée le 2026-12-22, non recopiée)"
+download = "https://www.evoliz.io/api-docs/api-docs.yaml"
+license = "aucune licence déclarée par la description : non recopiée dans le dépôt, lue pour les noms, chemins et schémas"
+
+[services.map]
+"Client" = "clients"
+"Client address" = "clients"
+"Contact client" = "clients"
+"Prospect" = "prospects"
+"Contact prospect" = "prospects"
+"Company" = "companies"
+"Prescriber" = "companies"
+"Company Settings" = "companies"
+"Company access" = "companies"
+"Template menu" = "companies"
+"Template export" = "companies"
+"Access Path" = "companies"
+"Subscription" = "companies"
+"User" = "users"
+"Invoice" = "invoices"
+"Credit" = "credits"
+"Advance" = "advances"
+"Quote" = "quotes"
+"Sale order" = "sale_orders"
+"Delivery" = "deliveries"
+"Payment" = "payments"
+"Recovery" = "recoveries"
+"Document Links" = "files"
+"Buy" = "buys"
+"Supplier credit" = "supplier_credits"
+"Supplier order" = "supplier_orders"
+"Receipt" = "receipts"
+"Supplier" = "suppliers"
+"Contact supplier" = "suppliers"
+"Bintray" = "reception_box"
+"Bank account" = "banks"
+"Bank Item" = "banks"
+"Cash" = "cashes"
+"Cash entry" = "cashes"
+"Overdue" = "reports"
+"Turnover" = "reports"
+"Trial balance" = "journals"
+"General Ledger" = "journals"
+"FEC" = "journals"
+"Bank" = "journals"
+"Cash journal" = "journals"
+"Sale" = "journals"
+"Purchase" = "journals"
+"Misc. operations" = "journals"
+"Opening balance" = "journals"
+"File" = "files"
+"Attachment" = "files"
+"Article" = "articles"
+"Purchases classifications" = "classifications"
+"Sales classifications" = "classifications"
+"Purchases affectations" = "classifications"
+"Sales affectations" = "classifications"
+"Analytics" = "classifications"
+"Accounts" = "accounts"
+"Payment types" = "settings"
+"Payment terms" = "settings"
+"Unit codes" = "settings"
+"Vat rates" = "settings"
+"VAT exoneration reasons" = "settings"
+"Events" = "settings"
+"Document numbers" = "settings"
+"Document templates" = "settings"
+"Inqom" = "apps"
+
+[exclude]
+"POST /api/login" = "appel de connexion du moyen « session », tenu par lyxal_connect (jeton gardé en mémoire par nœud), jamais une opération"
+"DELETE /api/v1/token" = "révocation du jeton de session, tenue par lyxal_connect à la révocation ou la suppression de la connexion (logout), jamais une opération"
+"POST /api/v1/companies/{companyid}/myunisoft/connect" = "l'entrée porte la clé d'API d'un service tiers (MyUnisoft) : une entrée d'opération ne porte jamais de secret ; liaison faite dans l'application Evoliz"
+"POST /api/v1/companies/{companyid}/users/{userid}/api-keys" = "la réponse porte une clé secrète d'API, rendue une seule fois : clés créées dans l'application Evoliz (une opération ne rend jamais de secret)"
+
+[auth]
+entries = [
+    { kind = "session", apply = "bearer", parts = ["public_key", "secret_key"], login = { url = "https://www.evoliz.io/api/login", body = { json = { public_key = "secret.public_key", secret_key = "secret.secret_key" } }, token = "/access_token", expires_at = "/expires_at", ttl_seconds = 1200 }, logout = { method = "DELETE", url = "https://www.evoliz.io/api/v1/token" } },
+]
+
+[rate_limit]
+per_second = 1
+burst = 20
+
+# Erreurs : { error, message } à tous les statuts ; error est le type du refus (« Not Found »,
+# ou un code propre : invalid_addressing), lu comme code du service
+[errors]
+style = "json_pointer"
+code = "/error"
+
+# Listes : enveloppe { data, links { first, last, prev, next }, meta } ; la page suivante est
+# l'adresse complète links.next rendue par le service (le paramètre page n'est pas déclaré par la
+# description). Écrit par opération : plusieurs lectures d'un seul document portent un champ
+# links d'une autre forme (texte).
+[pagination.operations]
+account_list = { style = "next_url", next = "/links/next" }
+advance_list = { style = "next_url", next = "/links/next" }
+advance_payment_list = { style = "next_url", next = "/links/next" }
+analytic_list = { style = "next_url", next = "/links/next" }
+article_list = { style = "next_url", next = "/links/next" }
+attachment_list = { style = "next_url", next = "/links/next" }
+bank_item_list = { style = "next_url", next = "/links/next" }
+bank_list = { style = "next_url", next = "/links/next" }
+buy_list = { style = "next_url", next = "/links/next" }
+cash_entry_list = { style = "next_url", next = "/links/next" }
+cash_list = { style = "next_url", next = "/links/next" }
+client_address_list = { style = "next_url", next = "/links/next" }
+client_contact_list = { style = "next_url", next = "/links/next" }
+client_list = { style = "next_url", next = "/links/next" }
+company_list = { style = "next_url", next = "/links/next" }
+credit_list = { style = "next_url", next = "/links/next" }
+delivery_list = { style = "next_url", next = "/links/next" }
+document_template_list = { style = "next_url", next = "/links/next" }
+event_list = { style = "next_url", next = "/links/next" }
+invoice_bonus_payment_list = { style = "next_url", next = "/links/next" }
+invoice_list = { style = "next_url", next = "/links/next" }
+invoice_payment_list = { style = "next_url", next = "/links/next" }
+journal_bank_list = { style = "next_url", next = "/links/next" }
+journal_cash_list = { style = "next_url", next = "/links/next" }
+journal_fec_get = { style = "next_url", next = "/links/next" }
+journal_miscellaneous_operation_list = { style = "next_url", next = "/links/next" }
+journal_opening_balance_get = { style = "next_url", next = "/links/next" }
+journal_purchase_list = { style = "next_url", next = "/links/next" }
+journal_sale_list = { style = "next_url", next = "/links/next" }
+payment_list = { style = "next_url", next = "/links/next" }
+payterm_list = { style = "next_url", next = "/links/next" }
+paytype_list = { style = "next_url", next = "/links/next" }
+prospect_contact_list = { style = "next_url", next = "/links/next" }
+prospect_list = { style = "next_url", next = "/links/next" }
+purchase_affectation_list = { style = "next_url", next = "/links/next" }
+purchase_classification_list = { style = "next_url", next = "/links/next" }
+quote_list = { style = "next_url", next = "/links/next" }
+receipt_list = { style = "next_url", next = "/links/next" }
+sale_affectation_list = { style = "next_url", next = "/links/next" }
+sale_classification_list = { style = "next_url", next = "/links/next" }
+sale_order_list = { style = "next_url", next = "/links/next" }
+subscription_list = { style = "next_url", next = "/links/next" }
+supplier_contact_list = { style = "next_url", next = "/links/next" }
+supplier_credit_list = { style = "next_url", next = "/links/next" }
+supplier_list = { style = "next_url", next = "/links/next" }
+supplier_order_list = { style = "next_url", next = "/links/next" }
+template_export_list = { style = "next_url", next = "/links/next" }
+template_menu_list = { style = "next_url", next = "/links/next" }
+unit_code_list = { style = "next_url", next = "/links/next" }
+user_list = { style = "next_url", next = "/links/next" }
+vat_rate_available_list = { style = "next_url", next = "/links/next" }
+vat_rate_list = { style = "next_url", next = "/links/next" }
+
+# Écritures sensibles ajoutées aux suppressions : paiements enregistrés, avoirs créés depuis un
+# document, enregistrement définitif d'une facture ou d'un avoir (numérotation), envois par
+# courriel, transmissions et refus à la plateforme agréée, notification d'un paiement, création
+# d'une entreprise, accès et utilisateurs, nombre d'utilisateurs de l'abonnement (facturé),
+# liaison à une application tierce, transformation d'un prospect, numérotation des documents
+[writes]
+sensitive = [
+    "advance_credit",
+    "advance_payment_create",
+    "advance_transmit",
+    "buy_refuse",
+    "company_create",
+    "company_go_live",
+    "company_unlink",
+    "company_user_unlink",
+    "credit_save",
+    "credit_send",
+    "credit_transmit",
+    "delivery_send",
+    "document_number_update",
+    "inqom_connect",
+    "invoice_bonus_payment_create",
+    "invoice_credit",
+    "invoice_item_delete",
+    "invoice_partial_credit",
+    "invoice_payment_create",
+    "invoice_save",
+    "invoice_send",
+    "invoice_transmit",
+    "payment_notify",
+    "prospect_transform",
+    "quote_send",
+    "reception_box_document_refuse",
+    "recovery_send",
+    "subscription_update",
+    "supplier_credit_refuse",
+    "user_create",
+    "user_update",
+]
+
+[test]
+operation = "company_list"
+
+[cases]
+auth = "session"
+
+[services.labels.accounts]
+fr = "Comptes comptables"
+en = "Accounting accounts"
+
+[services.labels.advances]
+fr = "Factures d'acompte"
+en = "Advances"
+
+[services.labels.apps]
+fr = "Applications liées"
+en = "Linked applications"
+
+[services.labels.articles]
+fr = "Articles"
+en = "Articles"
+
+[services.labels.banks]
+fr = "Banques et mouvements bancaires"
+en = "Banks and bank items"
+
+[services.labels.buys]
+fr = "Achats"
+en = "Buys"
+
+[services.labels.cashes]
+fr = "Caisses"
+en = "Cashes"
+
+[services.labels.classifications]
+fr = "Classifications, affectations et axes analytiques"
+en = "Classifications, affectations and analytic axes"
+
+[services.labels.clients]
+fr = "Clients, contacts et adresses"
+en = "Clients, contacts and addresses"
+
+[services.labels.companies]
+fr = "Entreprises, réglages et abonnements"
+en = "Companies, settings and subscriptions"
+
+[services.labels.credits]
+fr = "Avoirs"
+en = "Credit notes"
+
+[services.labels.deliveries]
+fr = "Bons de livraison"
+en = "Deliveries"
+
+[services.labels.files]
+fr = "Fichiers, pièces jointes et documents liés"
+en = "Files, attachments and linked documents"
+
+[services.labels.invoices]
+fr = "Factures"
+en = "Invoices"
+
+[services.labels.journals]
+fr = "Journaux comptables"
+en = "Accounting journals"
+
+[services.labels.payments]
+fr = "Paiements"
+en = "Payments"
+
+[services.labels.prospects]
+fr = "Prospects et contacts"
+en = "Prospects and contacts"
+
+[services.labels.quotes]
+fr = "Devis"
+en = "Quotes"
+
+[services.labels.receipts]
+fr = "Bons de réception"
+en = "Receipts"
+
+[services.labels.reception_box]
+fr = "Boîte de réception"
+en = "Reception box"
+
+[services.labels.recoveries]
+fr = "Relances"
+en = "Recoveries"
+
+[services.labels.reports]
+fr = "Rapports"
+en = "Reports"
+
+[services.labels.sale_orders]
+fr = "Commandes clients"
+en = "Sale orders"
+
+[services.labels.settings]
+fr = "Référentiels et réglages des documents"
+en = "Reference data and document settings"
+
+[services.labels.supplier_credits]
+fr = "Avoirs fournisseurs"
+en = "Supplier credits"
+
+[services.labels.supplier_orders]
+fr = "Commandes fournisseurs"
+en = "Supplier orders"
+
+[services.labels.suppliers]
+fr = "Fournisseurs et contacts"
+en = "Suppliers and contacts"
+
+[services.labels.users]
+fr = "Utilisateurs"
+en = "Users"
+
+# Entrées : les téléphones sont des textes libres chez Evoliz (exemple « 01 46 72 50 04 » de la
+# description, 25 caractères au plus) : la règle phone du Core (forme internationale) les
+# refuserait.
+[inputs]
+plain = ["phone", "mobile"]
+
+# Gabarit des comptes clients : le motif de la description emploie des anticipations, refusées
+# par SurrealDB ; seul l'alphabet du gabarit est contrôlé ici (lettres, chiffres et marques {CODE},
+# {NAME}, {LEGALFORM}), la contrainte croisée ({LEGALFORM} seulement avec {NAME} ou {CODE}) est
+# laissée à Evoliz.
+[inputs.body_patterns]
+accounts_client = '^(?:[A-Za-z0-9]|\{CODE\}|\{NAME\}|\{LEGALFORM\})+$'
+# Chemin d'accès : la description écrit le motif avec ses délimiteurs PHP (« /(^([a-z0-9]+)?$)/u »),
+# qui ne sont pas un motif JSON Schema : motif équivalent sans délimiteurs.
+access_path = '^[a-z0-9]*$'
+
+[inputs.patterns]
+path = '^[a-z0-9]*$'
+
+# Cas enregistrés : noms de personnes, société, adresse, téléphone et adresses de courriel des
+# exemples de la description remplacés par des valeurs fictives ; identifiants des liens de
+# partage (webdoc) remplacés par « jeton-exemple ».
+[cases.replace]
+"Olivier" = "Camille"
+"Gasquet" = "Martin"
+"François" = "Dominique"
+"Aupetit" = "Durand"
+"contact@triiptic.fr" = "contact@exemple.test"
+"collaborateur@cabinet.fr" = "collaborateur@exemple.test"
+"https://www.triiptic.fr" = "https://www.exemple.test"
+"Triiptic" = "Société Exemple"
+"01 46 72 50 04" = "01 99 00 00 00"
+"176 avenue Joseph Louis Lambot" = "1 rue de l'Exemple"
+"La Garde" = "Exempleville"
+"MDKOED5NATQJGE21886-9ccce0c003319d10d2e94af0c75977ed" = "jeton-exemple"
+
+[labels_fr]
+access_path_get = "Vérifier la disponibilité d'un chemin d'accès"
+account_create = "Créer un compte comptable"
+account_delete = "Supprimer un compte comptable"
+account_get = "Lire un compte comptable"
+account_list = "Lister les comptes comptables"
+account_update = "Modifier un compte comptable"
+accounting_file_get = "Lire le fichier d'un document comptable"
+advance_credit = "Créer un avoir total depuis une facture d'acompte"
+advance_electronic_address_list = "Lister les adresses électroniques de l'acheteur d'une facture d'acompte"
+advance_get = "Lire une facture d'acompte"
+advance_list = "Lister les factures d'acompte"
+advance_payment_create = "Enregistrer un paiement sur une facture d'acompte"
+advance_payment_list = "Lister les paiements d'une facture d'acompte"
+advance_routing_address_update = "Fixer l'adresse électronique de routage de l'acheteur d'une facture d'acompte"
+advance_transmit = "Transmettre une facture d'acompte à la plateforme agréée"
+analytic_get = "Lire un axe analytique"
+analytic_list = "Lister les axes analytiques"
+article_batch_create = "Créer des articles par lot"
+article_create = "Créer un article"
+article_get = "Lire un article"
+article_list = "Lister les articles"
+article_update = "Modifier un article"
+attachment_get = "Lire une pièce jointe d'un document"
+attachment_list = "Lister les pièces jointes d'un document"
+bank_create = "Créer une banque"
+bank_get = "Lire une banque"
+bank_item_get = "Lire un mouvement bancaire"
+bank_item_list = "Lister les mouvements bancaires"
+bank_item_locked_update = "Verrouiller ou déverrouiller un mouvement bancaire"
+bank_list = "Lister les banques"
+bank_update = "Modifier une banque"
+buy_create = "Créer un achat"
+buy_get = "Lire un achat"
+buy_list = "Lister les achats"
+buy_locked_update = "Verrouiller ou déverrouiller un achat"
+buy_refuse = "Refuser un achat reçu de la plateforme agréée"
+cash_entry_create = "Créer une écriture de caisse"
+cash_entry_get = "Lire une écriture de caisse"
+cash_entry_list = "Lister les écritures d'une caisse"
+cash_get = "Lire une caisse"
+cash_list = "Lister les caisses"
+client_address_create = "Créer une adresse de client"
+client_address_get = "Lire une adresse de client"
+client_address_list = "Lister les adresses des clients"
+client_address_update = "Modifier une adresse de client"
+client_batch_create = "Créer des clients par lot"
+client_contact_create = "Créer un contact de client"
+client_contact_get = "Lire un contact de client"
+client_contact_list = "Lister les contacts des clients"
+client_contact_update = "Modifier un contact de client"
+client_create = "Créer un client"
+client_get = "Lire un client"
+client_list = "Lister les clients"
+client_update = "Modifier un client"
+company_create = "Créer une entreprise"
+company_get = "Lire une entreprise"
+company_go_live = "Passer une entreprise du prescripteur du mode test au mode réel"
+company_list = "Lister les entreprises"
+company_template_menu_update = "Modifier le modèle de menu d'une entreprise"
+company_unlink = "Détacher une entreprise du prescripteur"
+company_update = "Modifier une entreprise"
+company_user_unlink = "Retirer l'accès d'un collaborateur comptable à une entreprise"
+credit_create = "Créer un avoir"
+credit_delete = "Supprimer un avoir en brouillon"
+credit_electronic_address_list = "Lister les adresses électroniques de l'acheteur d'un avoir"
+credit_get = "Lire un avoir"
+credit_list = "Lister les avoirs"
+credit_partial_update = "Modifier en partie un avoir"
+credit_routing_address_update = "Fixer l'adresse électronique de routage de l'acheteur d'un avoir"
+credit_save = "Enregistrer définitivement un avoir"
+credit_send = "Envoyer un avoir par courriel"
+credit_transmit = "Transmettre un avoir à la plateforme agréée"
+credit_update = "Modifier un avoir"
+delivery_create = "Créer un bon de livraison"
+delivery_delete = "Supprimer un bon de livraison"
+delivery_get = "Lire un bon de livraison"
+delivery_invoice = "Facturer un bon de livraison"
+delivery_list = "Lister les bons de livraison"
+delivery_partial_update = "Modifier en partie un bon de livraison"
+delivery_send = "Envoyer un bon de livraison par courriel"
+delivery_update = "Modifier un bon de livraison"
+document_link_list = "Lister les documents liés à un document"
+document_number_get = "Lire les réglages de numérotation d'un type de document"
+document_number_update = "Modifier les réglages de numérotation d'un type de document"
+document_template_get = "Lire un modèle de document"
+document_template_list = "Lister les modèles de document"
+document_template_update = "Modifier un modèle de document"
+event_get = "Lire un événement"
+event_list = "Lister les événements d'un élément"
+feature_settings_get = "Lire les réglages des fonctionnalités"
+feature_settings_update = "Modifier les réglages des fonctionnalités"
+inqom_connect = "Lier l'entreprise à Inqom"
+inqom_connect_get = "Lire la liaison à Inqom"
+invoice_bonus_payment_create = "Enregistrer un paiement de prime sur une facture"
+invoice_bonus_payment_list = "Lister les paiements de prime d'une facture"
+invoice_create = "Créer une facture"
+invoice_credit = "Créer un avoir total depuis une facture"
+invoice_delete = "Supprimer une facture en brouillon"
+invoice_electronic_address_list = "Lister les adresses électroniques de l'acheteur d'une facture"
+invoice_get = "Lire une facture"
+invoice_item_create = "Ajouter des lignes à une facture de situation"
+invoice_item_delete = "Supprimer une ligne d'une facture de situation"
+invoice_list = "Lister les factures"
+invoice_partial_credit = "Créer un avoir partiel depuis une facture"
+invoice_partial_update = "Modifier en partie une facture"
+invoice_payment_create = "Enregistrer un paiement sur une facture"
+invoice_payment_list = "Lister les paiements d'une facture"
+invoice_progress_update = "Modifier une facture de situation"
+invoice_routing_address_update = "Fixer l'adresse électronique de routage de l'acheteur d'une facture"
+invoice_save = "Enregistrer définitivement une facture"
+invoice_send = "Envoyer une facture par courriel"
+invoice_transmit = "Transmettre une facture à la plateforme agréée"
+invoice_update = "Modifier une facture"
+journal_bank_list = "Lister les écritures du journal des banques"
+journal_cash_list = "Lister les écritures du journal des caisses"
+journal_fec_get = "Lister les écritures du fichier des écritures comptables (FEC)"
+journal_general_ledger_get = "Lire le grand livre"
+journal_miscellaneous_operation_list = "Lister les écritures du journal des opérations diverses"
+journal_opening_balance_get = "Lister les écritures du journal des à-nouveaux"
+journal_purchase_list = "Lister les écritures du journal des achats"
+journal_sale_list = "Lister les écritures du journal des ventes"
+journal_trial_balance_get = "Lire la balance comptable"
+logo_file_get = "Lire un logo des PDF"
+overdue_payment_report_get = "Lire le rapport des retards de paiement"
+overdue_settlement_report_get = "Lire le rapport des retards de règlement"
+payment_delete = "Supprimer un paiement"
+payment_get = "Lire un paiement"
+payment_list = "Lister les paiements"
+payment_notify = "Notifier un paiement à la plateforme agréée"
+payterm_get = "Lire une condition de paiement"
+payterm_list = "Lister les conditions de paiement"
+paytype_get = "Lire un moyen de paiement"
+paytype_list = "Lister les moyens de paiement"
+pdf_settings_get = "Lire les réglages des PDF"
+prospect_contact_create = "Créer un contact de prospect"
+prospect_contact_get = "Lire un contact de prospect"
+prospect_contact_list = "Lister les contacts des prospects"
+prospect_create = "Créer un prospect"
+prospect_get = "Lire un prospect"
+prospect_list = "Lister les prospects"
+prospect_transform = "Transformer un prospect en client"
+purchase_affectation_create = "Créer une affectation d'achat"
+purchase_affectation_delete = "Supprimer une affectation d'achat"
+purchase_affectation_get = "Lire une affectation d'achat"
+purchase_affectation_list = "Lister les affectations d'achat"
+purchase_affectation_update = "Modifier une affectation d'achat"
+purchase_classification_create = "Créer une classification d'achat"
+purchase_classification_delete = "Supprimer une classification d'achat"
+purchase_classification_get = "Lire une classification d'achat"
+purchase_classification_list = "Lister les classifications d'achat"
+purchase_classification_update = "Modifier une classification d'achat"
+quote_advance_create = "Créer une facture d'acompte sur un devis"
+quote_create = "Créer un devis"
+quote_delete = "Supprimer un devis"
+quote_get = "Lire un devis"
+quote_invoice = "Facturer un devis"
+quote_list = "Lister les devis"
+quote_partial_update = "Modifier en partie un devis"
+quote_progress_invoice = "Facturer un devis à l'avancement"
+quote_send = "Envoyer un devis par courriel"
+quote_update = "Modifier un devis"
+receipt_create = "Créer un bon de réception"
+receipt_get = "Lire un bon de réception"
+receipt_list = "Lister les bons de réception"
+receipt_partial_update = "Modifier en partie un bon de réception"
+receipt_update = "Modifier un bon de réception"
+reception_box_document_refuse = "Refuser un document de la boîte de réception reçu de la plateforme agréée"
+reception_box_list = "Lister les documents de la boîte de réception"
+reception_box_personal_list = "Lister les documents de la boîte de réception personnelle"
+recovery_create = "Créer une relance"
+recovery_send = "Envoyer une relance par courriel"
+sale_affectation_create = "Créer une affectation de vente"
+sale_affectation_delete = "Supprimer une affectation de vente"
+sale_affectation_get = "Lire une affectation de vente"
+sale_affectation_list = "Lister les affectations de vente"
+sale_affectation_update = "Modifier une affectation de vente"
+sale_classification_create = "Créer une classification de vente"
+sale_classification_delete = "Supprimer une classification de vente"
+sale_classification_get = "Lire une classification de vente"
+sale_classification_list = "Lister les classifications de vente"
+sale_classification_update = "Modifier une classification de vente"
+sale_general_condition_delete = "Supprimer le PDF de conditions générales de vente"
+sale_general_condition_list = "Lister les conditions générales de vente"
+sale_general_condition_update = "Modifier des conditions générales de vente"
+sale_order_advance_create = "Créer une facture d'acompte sur une commande client"
+sale_order_create = "Créer une commande client"
+sale_order_get = "Lire une commande client"
+sale_order_invoice = "Facturer une commande client"
+sale_order_list = "Lister les commandes clients"
+sale_order_partial_update = "Modifier en partie une commande client"
+sale_order_progress_invoice = "Facturer une commande client à l'avancement"
+sale_order_update = "Modifier une commande client"
+subscription_list = "Lister les abonnements"
+subscription_update = "Modifier le nombre d'utilisateurs de l'abonnement"
+supplier_contact_create = "Créer un contact de fournisseur"
+supplier_contact_get = "Lire un contact de fournisseur"
+supplier_contact_list = "Lister les contacts des fournisseurs"
+supplier_contact_update = "Modifier un contact de fournisseur"
+supplier_create = "Créer un fournisseur"
+supplier_credit_get = "Lire un avoir fournisseur"
+supplier_credit_list = "Lister les avoirs fournisseurs"
+supplier_credit_locked_update = "Verrouiller ou déverrouiller un avoir fournisseur"
+supplier_credit_refuse = "Refuser un avoir fournisseur reçu de la plateforme agréée"
+supplier_get = "Lire un fournisseur"
+supplier_list = "Lister les fournisseurs"
+supplier_order_create = "Créer une commande fournisseur"
+supplier_order_get = "Lire une commande fournisseur"
+supplier_order_list = "Lister les commandes fournisseurs"
+supplier_order_partial_update = "Modifier en partie une commande fournisseur"
+supplier_order_update = "Modifier une commande fournisseur"
+template_export_get = "Lire un modèle d'export"
+template_export_list = "Lister les modèles d'export"
+template_menu_get = "Lire un modèle de menu"
+template_menu_list = "Lister les modèles de menu"
+turnover_report_get = "Lire le rapport du chiffre d'affaires"
+unit_code_get = "Lire un code d'unité"
+unit_code_list = "Lister les codes d'unité"
+user_create = "Créer un utilisateur administrateur"
+user_get = "Lire un utilisateur"
+user_list = "Lister les utilisateurs"
+user_update = "Désactiver ou réactiver un utilisateur"
+vat_rate_activate = "Activer un taux de TVA pour l'entreprise"
+vat_rate_available_list = "Lister les taux de TVA disponibles"
+vat_rate_disable = "Désactiver un taux de TVA pour l'entreprise"
+vat_rate_get = "Lire un taux de TVA"
+vat_rate_list = "Lister les taux de TVA"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /api/v1/companies/{companyid}/accounts/{accountid}" = "account_delete"
+"DELETE /api/v1/companies/{companyid}/credits/{creditid}" = "credit_delete"
+"DELETE /api/v1/companies/{companyid}/deliveries/{deliveryid}" = "delivery_delete"
+"DELETE /api/v1/companies/{companyid}/invoices/{invoiceid}" = "invoice_delete"
+"DELETE /api/v1/companies/{companyid}/invoices/{invoiceid}/item/{itemid}" = "invoice_item_delete"
+"DELETE /api/v1/companies/{companyid}/payments/{paymentid}" = "payment_delete"
+"DELETE /api/v1/companies/{companyid}/purchase-affectations/{affectationid}" = "purchase_affectation_delete"
+"DELETE /api/v1/companies/{companyid}/purchase-classifications/{classificationid}" = "purchase_classification_delete"
+"DELETE /api/v1/companies/{companyid}/quotes/{quoteid}" = "quote_delete"
+"DELETE /api/v1/companies/{companyid}/sale-affectations/{affectationid}" = "sale_affectation_delete"
+"DELETE /api/v1/companies/{companyid}/sale-classifications/{classificationid}" = "sale_classification_delete"
+"DELETE /api/v1/companies/{companyid}/settings/sale-general-conditions/{cgvid}" = "sale_general_condition_delete"
+"DELETE /api/v1/companies/{companyid}/vat-rates/{vatid}" = "vat_rate_disable"
+"GET /api/v1/access-path" = "access_path_get"
+"GET /api/v1/companies" = "company_list"
+"GET /api/v1/companies/{companyid}" = "company_get"
+"GET /api/v1/companies/{companyid}/accounts" = "account_list"
+"GET /api/v1/companies/{companyid}/accounts/{accountid}" = "account_get"
+"GET /api/v1/companies/{companyid}/advances" = "advance_list"
+"GET /api/v1/companies/{companyid}/advances/{advanceid}" = "advance_get"
+"GET /api/v1/companies/{companyid}/advances/{advanceid}/electronic-addresses" = "advance_electronic_address_list"
+"GET /api/v1/companies/{companyid}/advances/{advanceid}/payments" = "advance_payment_list"
+"GET /api/v1/companies/{companyid}/analytics" = "analytic_list"
+"GET /api/v1/companies/{companyid}/analytics/{analyticid}" = "analytic_get"
+"GET /api/v1/companies/{companyid}/articles" = "article_list"
+"GET /api/v1/companies/{companyid}/articles/{articleid}" = "article_get"
+"GET /api/v1/companies/{companyid}/bank-items" = "bank_item_list"
+"GET /api/v1/companies/{companyid}/bank-items/{bank_itemid}" = "bank_item_get"
+"GET /api/v1/companies/{companyid}/banks" = "bank_list"
+"GET /api/v1/companies/{companyid}/banks/{bankid}" = "bank_get"
+"GET /api/v1/companies/{companyid}/bintray" = "reception_box_list"
+"GET /api/v1/companies/{companyid}/bintray/me" = "reception_box_personal_list"
+"GET /api/v1/companies/{companyid}/buys" = "buy_list"
+"GET /api/v1/companies/{companyid}/buys/{buyid}" = "buy_get"
+"GET /api/v1/companies/{companyid}/cashes" = "cash_list"
+"GET /api/v1/companies/{companyid}/cashes/{cashid}" = "cash_get"
+"GET /api/v1/companies/{companyid}/cashes/{cashid}/entries" = "cash_entry_list"
+"GET /api/v1/companies/{companyid}/cashes/{cashid}/entries/{entryid}" = "cash_entry_get"
+"GET /api/v1/companies/{companyid}/client-addresses" = "client_address_list"
+"GET /api/v1/companies/{companyid}/client-addresses/{addressid}" = "client_address_get"
+"GET /api/v1/companies/{companyid}/clients" = "client_list"
+"GET /api/v1/companies/{companyid}/clients/{clientid}" = "client_get"
+"GET /api/v1/companies/{companyid}/contacts-clients" = "client_contact_list"
+"GET /api/v1/companies/{companyid}/contacts-clients/{contactid}" = "client_contact_get"
+"GET /api/v1/companies/{companyid}/contacts-prospects" = "prospect_contact_list"
+"GET /api/v1/companies/{companyid}/contacts-prospects/{contactid}" = "prospect_contact_get"
+"GET /api/v1/companies/{companyid}/contacts-suppliers" = "supplier_contact_list"
+"GET /api/v1/companies/{companyid}/contacts-suppliers/{contactid}" = "supplier_contact_get"
+"GET /api/v1/companies/{companyid}/credits" = "credit_list"
+"GET /api/v1/companies/{companyid}/credits/{creditid}" = "credit_get"
+"GET /api/v1/companies/{companyid}/credits/{creditid}/electronic-addresses" = "credit_electronic_address_list"
+"GET /api/v1/companies/{companyid}/deliveries" = "delivery_list"
+"GET /api/v1/companies/{companyid}/deliveries/{deliveryid}" = "delivery_get"
+"GET /api/v1/companies/{companyid}/document-numbers/{documentType}" = "document_number_get"
+"GET /api/v1/companies/{companyid}/document-templates" = "document_template_list"
+"GET /api/v1/companies/{companyid}/document-templates/{templateid}" = "document_template_get"
+"GET /api/v1/companies/{companyid}/events" = "event_list"
+"GET /api/v1/companies/{companyid}/events/{eventid}" = "event_get"
+"GET /api/v1/companies/{companyid}/files/logo/{usage}/{filename}" = "logo_file_get"
+"GET /api/v1/companies/{companyid}/files/{doc_type}/{docid}" = "accounting_file_get"
+"GET /api/v1/companies/{companyid}/inqom/connect" = "inqom_connect_get"
+"GET /api/v1/companies/{companyid}/invoices" = "invoice_list"
+"GET /api/v1/companies/{companyid}/invoices/{invoiceid}" = "invoice_get"
+"GET /api/v1/companies/{companyid}/invoices/{invoiceid}/bonus-payments" = "invoice_bonus_payment_list"
+"GET /api/v1/companies/{companyid}/invoices/{invoiceid}/electronic-addresses" = "invoice_electronic_address_list"
+"GET /api/v1/companies/{companyid}/invoices/{invoiceid}/payments" = "invoice_payment_list"
+"GET /api/v1/companies/{companyid}/journals/banks" = "journal_bank_list"
+"GET /api/v1/companies/{companyid}/journals/cashes" = "journal_cash_list"
+"GET /api/v1/companies/{companyid}/journals/fec" = "journal_fec_get"
+"GET /api/v1/companies/{companyid}/journals/general-ledger" = "journal_general_ledger_get"
+"GET /api/v1/companies/{companyid}/journals/miscellaneous-operations" = "journal_miscellaneous_operation_list"
+"GET /api/v1/companies/{companyid}/journals/opening-balance" = "journal_opening_balance_get"
+"GET /api/v1/companies/{companyid}/journals/purchases" = "journal_purchase_list"
+"GET /api/v1/companies/{companyid}/journals/sales" = "journal_sale_list"
+"GET /api/v1/companies/{companyid}/journals/trial-balance" = "journal_trial_balance_get"
+"GET /api/v1/companies/{companyid}/links/{doc_type}/{docid}" = "document_link_list"
+"GET /api/v1/companies/{companyid}/payments" = "payment_list"
+"GET /api/v1/companies/{companyid}/payments/{paymentid}" = "payment_get"
+"GET /api/v1/companies/{companyid}/payterms" = "payterm_list"
+"GET /api/v1/companies/{companyid}/payterms/{paytermid}" = "payterm_get"
+"GET /api/v1/companies/{companyid}/paytypes" = "paytype_list"
+"GET /api/v1/companies/{companyid}/paytypes/{paytypeid}" = "paytype_get"
+"GET /api/v1/companies/{companyid}/prospects" = "prospect_list"
+"GET /api/v1/companies/{companyid}/prospects/{prospectid}" = "prospect_get"
+"GET /api/v1/companies/{companyid}/purchase-affectations" = "purchase_affectation_list"
+"GET /api/v1/companies/{companyid}/purchase-affectations/{affectationid}" = "purchase_affectation_get"
+"GET /api/v1/companies/{companyid}/purchase-classifications" = "purchase_classification_list"
+"GET /api/v1/companies/{companyid}/purchase-classifications/{classificationid}" = "purchase_classification_get"
+"GET /api/v1/companies/{companyid}/quotes" = "quote_list"
+"GET /api/v1/companies/{companyid}/quotes/{quoteid}" = "quote_get"
+"GET /api/v1/companies/{companyid}/receipts" = "receipt_list"
+"GET /api/v1/companies/{companyid}/receipts/{receiptid}" = "receipt_get"
+"GET /api/v1/companies/{companyid}/reports/overdue-payment" = "overdue_payment_report_get"
+"GET /api/v1/companies/{companyid}/reports/overdue-settlement" = "overdue_settlement_report_get"
+"GET /api/v1/companies/{companyid}/reports/turnover" = "turnover_report_get"
+"GET /api/v1/companies/{companyid}/sale-affectations" = "sale_affectation_list"
+"GET /api/v1/companies/{companyid}/sale-affectations/{affectationid}" = "sale_affectation_get"
+"GET /api/v1/companies/{companyid}/sale-classifications" = "sale_classification_list"
+"GET /api/v1/companies/{companyid}/sale-classifications/{classificationid}" = "sale_classification_get"
+"GET /api/v1/companies/{companyid}/sale-orders" = "sale_order_list"
+"GET /api/v1/companies/{companyid}/sale-orders/{orderid}" = "sale_order_get"
+"GET /api/v1/companies/{companyid}/settings/features" = "feature_settings_get"
+"GET /api/v1/companies/{companyid}/settings/pdf" = "pdf_settings_get"
+"GET /api/v1/companies/{companyid}/settings/sale-general-conditions" = "sale_general_condition_list"
+"GET /api/v1/companies/{companyid}/subscriptions" = "subscription_list"
+"GET /api/v1/companies/{companyid}/supplier-credits" = "supplier_credit_list"
+"GET /api/v1/companies/{companyid}/supplier-credits/{supplier_creditid}" = "supplier_credit_get"
+"GET /api/v1/companies/{companyid}/supplier-orders" = "supplier_order_list"
+"GET /api/v1/companies/{companyid}/supplier-orders/{orderid}" = "supplier_order_get"
+"GET /api/v1/companies/{companyid}/suppliers" = "supplier_list"
+"GET /api/v1/companies/{companyid}/suppliers/{supplierid}" = "supplier_get"
+"GET /api/v1/companies/{companyid}/unit-codes" = "unit_code_list"
+"GET /api/v1/companies/{companyid}/unit-codes/{unitcodeid}" = "unit_code_get"
+"GET /api/v1/companies/{companyid}/users" = "user_list"
+"GET /api/v1/companies/{companyid}/users/{userid}" = "user_get"
+"GET /api/v1/companies/{companyid}/vat-rates" = "vat_rate_list"
+"GET /api/v1/companies/{companyid}/vat-rates/available" = "vat_rate_available_list"
+"GET /api/v1/companies/{companyid}/vat-rates/{vatid}" = "vat_rate_get"
+"GET /api/v1/companies/{companyid}/{doc_type}/{docid}/attachments" = "attachment_list"
+"GET /api/v1/companies/{companyid}/{doc_type}/{docid}/attachments/{fileid}" = "attachment_get"
+"GET /api/v1/template-exports" = "template_export_list"
+"GET /api/v1/template-exports/{template_exportid}" = "template_export_get"
+"GET /api/v1/template-menus" = "template_menu_list"
+"GET /api/v1/template-menus/{template_menuid}" = "template_menu_get"
+"PATCH /api/v1/companies/{companyid}" = "company_update"
+"PATCH /api/v1/companies/{companyid}/accounts/{accountid}" = "account_update"
+"PATCH /api/v1/companies/{companyid}/advances/{advanceid}/routing-address" = "advance_routing_address_update"
+"PATCH /api/v1/companies/{companyid}/articles/{articleid}" = "article_update"
+"PATCH /api/v1/companies/{companyid}/banks/{bankid}" = "bank_update"
+"PATCH /api/v1/companies/{companyid}/client-addresses/{addressid}" = "client_address_update"
+"PATCH /api/v1/companies/{companyid}/clients/{clientid}" = "client_update"
+"PATCH /api/v1/companies/{companyid}/contacts-clients/{contactid}" = "client_contact_update"
+"PATCH /api/v1/companies/{companyid}/contacts-suppliers/{contactid}" = "supplier_contact_update"
+"PATCH /api/v1/companies/{companyid}/credits/{creditid}" = "credit_partial_update"
+"PATCH /api/v1/companies/{companyid}/credits/{creditid}/routing-address" = "credit_routing_address_update"
+"PATCH /api/v1/companies/{companyid}/deliveries/{deliveryid}/send" = "delivery_partial_update"
+"PATCH /api/v1/companies/{companyid}/document-numbers/{documentType}" = "document_number_update"
+"PATCH /api/v1/companies/{companyid}/invoices/{invoiceid}" = "invoice_partial_update"
+"PATCH /api/v1/companies/{companyid}/invoices/{invoiceid}/progress" = "invoice_progress_update"
+"PATCH /api/v1/companies/{companyid}/invoices/{invoiceid}/routing-address" = "invoice_routing_address_update"
+"PATCH /api/v1/companies/{companyid}/purchase-affectations/{affectationid}" = "purchase_affectation_update"
+"PATCH /api/v1/companies/{companyid}/purchase-classifications/{classificationid}" = "purchase_classification_update"
+"PATCH /api/v1/companies/{companyid}/quotes/{quoteid}" = "quote_partial_update"
+"PATCH /api/v1/companies/{companyid}/receipts/{receiptid}" = "receipt_partial_update"
+"PATCH /api/v1/companies/{companyid}/sale-affectations/{affectationid}" = "sale_affectation_update"
+"PATCH /api/v1/companies/{companyid}/sale-classifications/{classificationid}" = "sale_classification_update"
+"PATCH /api/v1/companies/{companyid}/sale-orders/{orderid}" = "sale_order_partial_update"
+"PATCH /api/v1/companies/{companyid}/settings/features" = "feature_settings_update"
+"PATCH /api/v1/companies/{companyid}/settings/sale-general-conditions/{cgvid}" = "sale_general_condition_update"
+"PATCH /api/v1/companies/{companyid}/subscriptions" = "subscription_update"
+"PATCH /api/v1/companies/{companyid}/supplier-orders/{orderid}" = "supplier_order_partial_update"
+"PATCH /api/v1/companies/{companyid}/users/{userid}" = "user_update"
+"POST /api/v1/companies" = "company_create"
+"POST /api/v1/companies/{companyid}/accounts" = "account_create"
+"POST /api/v1/companies/{companyid}/advances/{advanceid}/credit" = "advance_credit"
+"POST /api/v1/companies/{companyid}/advances/{advanceid}/payments" = "advance_payment_create"
+"POST /api/v1/companies/{companyid}/advances/{advanceid}/transmit" = "advance_transmit"
+"POST /api/v1/companies/{companyid}/articles" = "article_create"
+"POST /api/v1/companies/{companyid}/articles/batch" = "article_batch_create"
+"POST /api/v1/companies/{companyid}/banks" = "bank_create"
+"POST /api/v1/companies/{companyid}/bintray/{documentid}/refuse" = "reception_box_document_refuse"
+"POST /api/v1/companies/{companyid}/buys" = "buy_create"
+"POST /api/v1/companies/{companyid}/buys/{buyid}/refuse" = "buy_refuse"
+"POST /api/v1/companies/{companyid}/cashes/{cashid}/entries" = "cash_entry_create"
+"POST /api/v1/companies/{companyid}/client-addresses" = "client_address_create"
+"POST /api/v1/companies/{companyid}/clients" = "client_create"
+"POST /api/v1/companies/{companyid}/clients/batch" = "client_batch_create"
+"POST /api/v1/companies/{companyid}/contacts-clients" = "client_contact_create"
+"POST /api/v1/companies/{companyid}/contacts-prospects" = "prospect_contact_create"
+"POST /api/v1/companies/{companyid}/contacts-suppliers" = "supplier_contact_create"
+"POST /api/v1/companies/{companyid}/credits" = "credit_create"
+"POST /api/v1/companies/{companyid}/credits/{creditid}/create" = "credit_save"
+"POST /api/v1/companies/{companyid}/credits/{creditid}/send" = "credit_send"
+"POST /api/v1/companies/{companyid}/credits/{creditid}/transmit" = "credit_transmit"
+"POST /api/v1/companies/{companyid}/deliveries" = "delivery_create"
+"POST /api/v1/companies/{companyid}/deliveries/{deliveryid}/invoice" = "delivery_invoice"
+"POST /api/v1/companies/{companyid}/deliveries/{deliveryid}/send" = "delivery_send"
+"POST /api/v1/companies/{companyid}/document-templates/{templateid}" = "document_template_update"
+"POST /api/v1/companies/{companyid}/inqom/connect" = "inqom_connect"
+"POST /api/v1/companies/{companyid}/invoices" = "invoice_create"
+"POST /api/v1/companies/{companyid}/invoices/{invoiceid}/bonus-payments" = "invoice_bonus_payment_create"
+"POST /api/v1/companies/{companyid}/invoices/{invoiceid}/create" = "invoice_save"
+"POST /api/v1/companies/{companyid}/invoices/{invoiceid}/credit" = "invoice_credit"
+"POST /api/v1/companies/{companyid}/invoices/{invoiceid}/items" = "invoice_item_create"
+"POST /api/v1/companies/{companyid}/invoices/{invoiceid}/partial-credit" = "invoice_partial_credit"
+"POST /api/v1/companies/{companyid}/invoices/{invoiceid}/payments" = "invoice_payment_create"
+"POST /api/v1/companies/{companyid}/invoices/{invoiceid}/send" = "invoice_send"
+"POST /api/v1/companies/{companyid}/invoices/{invoiceid}/transmit" = "invoice_transmit"
+"POST /api/v1/companies/{companyid}/payments/{paymentid}/notify-payment" = "payment_notify"
+"POST /api/v1/companies/{companyid}/prospects" = "prospect_create"
+"POST /api/v1/companies/{companyid}/prospects/{prospectid}/transform" = "prospect_transform"
+"POST /api/v1/companies/{companyid}/purchase-affectations" = "purchase_affectation_create"
+"POST /api/v1/companies/{companyid}/purchase-classifications" = "purchase_classification_create"
+"POST /api/v1/companies/{companyid}/quotes" = "quote_create"
+"POST /api/v1/companies/{companyid}/quotes/{quoteid}/advances" = "quote_advance_create"
+"POST /api/v1/companies/{companyid}/quotes/{quoteid}/invoice" = "quote_invoice"
+"POST /api/v1/companies/{companyid}/quotes/{quoteid}/progress-invoice" = "quote_progress_invoice"
+"POST /api/v1/companies/{companyid}/quotes/{quoteid}/send" = "quote_send"
+"POST /api/v1/companies/{companyid}/receipts" = "receipt_create"
+"POST /api/v1/companies/{companyid}/recoveries" = "recovery_create"
+"POST /api/v1/companies/{companyid}/recoveries/{recoveryid}/send" = "recovery_send"
+"POST /api/v1/companies/{companyid}/sale-affectations" = "sale_affectation_create"
+"POST /api/v1/companies/{companyid}/sale-classifications" = "sale_classification_create"
+"POST /api/v1/companies/{companyid}/sale-orders" = "sale_order_create"
+"POST /api/v1/companies/{companyid}/sale-orders/{orderid}/advances" = "sale_order_advance_create"
+"POST /api/v1/companies/{companyid}/sale-orders/{orderid}/invoice" = "sale_order_invoice"
+"POST /api/v1/companies/{companyid}/sale-orders/{orderid}/progress-invoice" = "sale_order_progress_invoice"
+"POST /api/v1/companies/{companyid}/supplier-credits/{supplier_creditid}/refuse" = "supplier_credit_refuse"
+"POST /api/v1/companies/{companyid}/supplier-orders" = "supplier_order_create"
+"POST /api/v1/companies/{companyid}/suppliers" = "supplier_create"
+"POST /api/v1/companies/{companyid}/users" = "user_create"
+"POST /api/v1/companies/{companyid}/vat-rates" = "vat_rate_activate"
+"PUT /api/v1/companies/{companyid}/bank-items/{bank_itemid}/locked" = "bank_item_locked_update"
+"PUT /api/v1/companies/{companyid}/buys/{buyid}/locked" = "buy_locked_update"
+"PUT /api/v1/companies/{companyid}/credits/{creditid}" = "credit_update"
+"PUT /api/v1/companies/{companyid}/deliveries/{deliveryid}" = "delivery_update"
+"PUT /api/v1/companies/{companyid}/invoices/{invoiceid}" = "invoice_update"
+"PUT /api/v1/companies/{companyid}/live" = "company_go_live"
+"PUT /api/v1/companies/{companyid}/quotes/{quoteid}" = "quote_update"
+"PUT /api/v1/companies/{companyid}/receipts/{receiptid}" = "receipt_update"
+"PUT /api/v1/companies/{companyid}/sale-orders/{orderid}" = "sale_order_update"
+"PUT /api/v1/companies/{companyid}/supplier-credits/{supplier_creditid}/locked" = "supplier_credit_locked_update"
+"PUT /api/v1/companies/{companyid}/supplier-orders/{orderid}" = "supplier_order_update"
+"PUT /api/v1/companies/{companyid}/template-menu" = "company_template_menu_update"
+"PUT /api/v1/companies/{companyid}/unlink" = "company_unlink"
+"PUT /api/v1/companies/{companyid}/users/unlink" = "company_user_unlink"

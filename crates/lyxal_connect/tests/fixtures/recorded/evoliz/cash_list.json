@@ -1,0 +1,142 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "public_key": "public-key-essai",
+      "secret_key": "secret-key-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/api/login",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "public_key": "public-key-essai",
+        "secret_key": "secret-key-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_at": "{window_end}"
+      }
+    }
+  },
+  "input": {
+    "companyid": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/companies/1/cashes",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "cashid": 45,
+          "userid": 3780,
+          "label": "Caisse Toulon",
+          "stampdate": "2026-01-01T09:26:39.000000Z",
+          "startdate": "2026-01-01",
+          "accounting_code": "530",
+          "journal_code": "CA",
+          "paytypes": [
+            {
+              "paytypeid": 44,
+              "label": "Espèce",
+              "automatic": false,
+              "initial_balance": 2000,
+              "with_fees": false,
+              "accounting_code": "001",
+              "balance": 5774.46,
+              "enabled": true,
+              "cash_paytype": true
+            },
+            {
+              "paytypeid": 45,
+              "label": "Carte bancaire",
+              "automatic": true,
+              "initial_balance": 0,
+              "with_fees": false,
+              "accounting_code": "002",
+              "balance": 0,
+              "enabled": true,
+              "cash_paytype": false
+            }
+          ]
+        }
+      ],
+      "links": {
+        "first": "https://...?page=1",
+        "last": "https://...?page=1",
+        "prev": null,
+        "next": "https://...?page=1"
+      },
+      "meta": {
+        "current_page": 1,
+        "from": 1,
+        "last_page": 1,
+        "path": "https://...",
+        "per_page": 50,
+        "to": 50,
+        "total": 50
+      }
+    }
+  },
+  "output": {
+    "cashes": [
+      {
+        "cashid": 45,
+        "userid": 3780,
+        "label": "Caisse Toulon",
+        "stampdate": "2026-01-01T09:26:39.000000Z",
+        "startdate": "2026-01-01",
+        "accounting_code": "530",
+        "journal_code": "CA",
+        "paytypes": [
+          {
+            "paytypeid": 44,
+            "label": "Espèce",
+            "automatic": false,
+            "initial_balance": 2000,
+            "with_fees": false,
+            "accounting_code": "001",
+            "balance": 5774.46,
+            "enabled": true,
+            "cash_paytype": true
+          },
+          {
+            "paytypeid": 45,
+            "label": "Carte bancaire",
+            "automatic": true,
+            "initial_balance": 0,
+            "with_fees": false,
+            "accounting_code": "002",
+            "balance": 0,
+            "enabled": true,
+            "cash_paytype": false
+          }
+        ]
+      }
+    ]
+  },
+  "next": {
+    "url": "https://...?page=1"
+  }
+}

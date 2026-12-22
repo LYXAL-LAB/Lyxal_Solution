@@ -1,0 +1,344 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "public_key": "public-key-essai",
+      "secret_key": "secret-key-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/api/login",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "public_key": "public-key-essai",
+        "secret_key": "secret-key-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_at": "{window_end}"
+      }
+    }
+  },
+  "input": {
+    "companyid": 1,
+    "creditid": 1,
+    "clientid": 9876,
+    "contactid": 8568,
+    "delivery_addressid": 12,
+    "documentdate": "2025-10-10",
+    "execdate": "2025-09-12",
+    "external_document_number": "EXT001",
+    "invoice_ref": "FA-2025-001",
+    "invoice_ref_date": "2025-01-15",
+    "legal_commitment_code": "ENG-2026-001",
+    "buyer_reference": "CMD-2026-042",
+    "addressing_identifier": "0225:130025265_13002526500013_ACHATS",
+    "object": "Avoir sur facture F-20190000160",
+    "comment": "Avoir sur facture F-20190000160",
+    "additional_information": "<strong>Point de vente 1234</strong><br />\n1666 chemin de la Planquette<br />\n83130 Exempleville",
+    "term": {
+      "penalty": 3.0,
+      "nopenalty": false,
+      "recovery_indemnity": false,
+      "discount_term": 0,
+      "no_discount_term": false,
+      "paytermid": 3,
+      "duedate": "2025-10-10",
+      "paydelay": 20,
+      "endmonth": true,
+      "payday": 25,
+      "paytypeid": 3,
+      "bankid": 456
+    },
+    "vat_exoneration": 1,
+    "vat_exoneration_other_reason": "My custom vat exoneration reason",
+    "prices_include_vat": true,
+    "analyticid": 12345,
+    "business_process": "services",
+    "include_sale_general_conditions": true,
+    "templateid": 25,
+    "items": [
+      {}
+    ]
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/api/v1/companies/1/credits/1",
+    "query": {},
+    "body_json": {
+      "clientid": 9876,
+      "contactid": 8568,
+      "delivery_addressid": 12,
+      "documentdate": "2025-10-10",
+      "execdate": "2025-09-12",
+      "external_document_number": "EXT001",
+      "invoice_ref": "FA-2025-001",
+      "invoice_ref_date": "2025-01-15",
+      "legal_commitment_code": "ENG-2026-001",
+      "buyer_reference": "CMD-2026-042",
+      "addressing_identifier": "0225:130025265_13002526500013_ACHATS",
+      "object": "Avoir sur facture F-20190000160",
+      "comment": "Avoir sur facture F-20190000160",
+      "additional_information": "<strong>Point de vente 1234</strong><br />\n1666 chemin de la Planquette<br />\n83130 Exempleville",
+      "term": {
+        "penalty": 3.0,
+        "nopenalty": false,
+        "recovery_indemnity": false,
+        "discount_term": 0,
+        "no_discount_term": false,
+        "paytermid": 3,
+        "duedate": "2025-10-10",
+        "paydelay": 20,
+        "endmonth": true,
+        "payday": 25,
+        "paytypeid": 3,
+        "bankid": 456
+      },
+      "vat_exoneration": 1,
+      "vat_exoneration_other_reason": "My custom vat exoneration reason",
+      "prices_include_vat": true,
+      "analyticid": 12345,
+      "business_process": "services",
+      "include_sale_general_conditions": true,
+      "templateid": 25,
+      "items": [
+        {}
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "creditid": 26263,
+      "document_number": "AF-20200200001",
+      "client": {
+        "clientid": 9876,
+        "code": "C00123",
+        "name": "Société Exemple"
+      },
+      "default_currency": {
+        "code": "EUR",
+        "conversion": 1,
+        "symbol": "€"
+      },
+      "document_currency": null,
+      "total": {
+        "rebate": {
+          "amount_vat_exclude": -36,
+          "percent": 10
+        },
+        "vat_exclude": -324,
+        "vat": -64.8,
+        "vat_include": -388.8,
+        "advance": 0,
+        "paid": 388.8,
+        "net_to_pay": 0
+      },
+      "currency_total": null,
+      "status_code": 2,
+      "status": "create",
+      "status_dates": {
+        "create": "2025-10-10T09:26:39.000000Z",
+        "sent": null,
+        "inpayment": null,
+        "paid": null,
+        "match": null
+      },
+      "locked": true,
+      "lockdate": null,
+      "object": "Abonnement Logiciel Gestion Commerciale",
+      "documentdate": "2025-10-10",
+      "duedate": "2025-10-25",
+      "execdate": "2025-09-12",
+      "term": {
+        "penalty": 3,
+        "nopenalty": false,
+        "recovery_indemnity": false,
+        "discount_term": 0,
+        "no_discount_term": false,
+        "payterm": {
+          "paytermid": 3,
+          "label": "15 jours"
+        },
+        "paytype": {
+          "paytypeid": 3,
+          "label": "Carte bancaire"
+        }
+      },
+      "comment": "Titulaire du compte : Hingis160 SARL<br />\nDomiciliation du compte : Boulogne<br />\nIBAN : FR7612345678901234567890123",
+      "comment_clean": "Titulaire du compte : Hingis160 SARL\nDomiciliation du compte : Boulogne\nIBAN : FR7612345678901234567890123",
+      "additional_information": "<strong>Point de vente 1234</strong><br />\n1666 chemin de la Planquette<br />\n83130 Exempleville",
+      "additional_information_clean": "Point de vente 1234\n1666 chemin de la Planquette\n83130 Exempleville",
+      "external_document_number": "EXT001",
+      "enabled": true,
+      "analytic": {
+        "id": 12345,
+        "code": "ANA3",
+        "label": "Axe analytique 3",
+        "enabled": false
+      },
+      "file": "https://../files/credit/26263",
+      "links": "https://../links/credit/26263",
+      "webdoc": "https://../modules/webdoc/4jeton-exemple",
+      "e_invoicing": {
+        "status": "not_transmitted",
+        "status_code": null
+      },
+      "template": {
+        "templateid": 25,
+        "label": "Standard 2"
+      },
+      "items": [
+        {
+          "itemid": 12345,
+          "reference": "SPLIT",
+          "reference_clean": "SPLIT",
+          "designation": "Banana Split <br />\nPour une durée de 12 mois",
+          "designation_clean": "Banana Split\nPour une durée de 12 mois",
+          "quantity": 12,
+          "unit": "M",
+          "unit_price_vat_exclude": -30,
+          "unit_price_vat_exclude_currency": null,
+          "vat": 20,
+          "total": {
+            "rebate": null,
+            "vat_exclude": -360,
+            "vat": 72,
+            "vat_include": -432
+          },
+          "currency_total": null,
+          "sale_classification": {
+            "id": 45732,
+            "code": 4,
+            "label": "Vente de marchandise"
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "creditid": 26263,
+    "document_number": "AF-20200200001",
+    "client": {
+      "clientid": 9876,
+      "code": "C00123",
+      "name": "Société Exemple"
+    },
+    "default_currency": {
+      "code": "EUR",
+      "conversion": 1,
+      "symbol": "€"
+    },
+    "document_currency": null,
+    "total": {
+      "rebate": {
+        "amount_vat_exclude": -36,
+        "percent": 10
+      },
+      "vat_exclude": -324,
+      "vat": -64.8,
+      "vat_include": -388.8,
+      "advance": 0,
+      "paid": 388.8,
+      "net_to_pay": 0
+    },
+    "currency_total": null,
+    "status_code": 2,
+    "status": "create",
+    "status_dates": {
+      "create": "2025-10-10T09:26:39.000000Z",
+      "sent": null,
+      "inpayment": null,
+      "paid": null,
+      "match": null
+    },
+    "locked": true,
+    "lockdate": null,
+    "object": "Abonnement Logiciel Gestion Commerciale",
+    "documentdate": "2025-10-10",
+    "duedate": "2025-10-25",
+    "execdate": "2025-09-12",
+    "term": {
+      "penalty": 3,
+      "nopenalty": false,
+      "recovery_indemnity": false,
+      "discount_term": 0,
+      "no_discount_term": false,
+      "payterm": {
+        "paytermid": 3,
+        "label": "15 jours"
+      },
+      "paytype": {
+        "paytypeid": 3,
+        "label": "Carte bancaire"
+      }
+    },
+    "comment": "Titulaire du compte : Hingis160 SARL<br />\nDomiciliation du compte : Boulogne<br />\nIBAN : FR7612345678901234567890123",
+    "comment_clean": "Titulaire du compte : Hingis160 SARL\nDomiciliation du compte : Boulogne\nIBAN : FR7612345678901234567890123",
+    "additional_information": "<strong>Point de vente 1234</strong><br />\n1666 chemin de la Planquette<br />\n83130 Exempleville",
+    "additional_information_clean": "Point de vente 1234\n1666 chemin de la Planquette\n83130 Exempleville",
+    "external_document_number": "EXT001",
+    "enabled": true,
+    "analytic": {
+      "id": 12345,
+      "code": "ANA3",
+      "label": "Axe analytique 3",
+      "enabled": false
+    },
+    "file": "https://../files/credit/26263",
+    "links": "https://../links/credit/26263",
+    "webdoc": "https://../modules/webdoc/4jeton-exemple",
+    "e_invoicing": {
+      "status": "not_transmitted",
+      "status_code": null
+    },
+    "template": {
+      "templateid": 25,
+      "label": "Standard 2"
+    },
+    "items": [
+      {
+        "itemid": 12345,
+        "reference": "SPLIT",
+        "reference_clean": "SPLIT",
+        "designation": "Banana Split <br />\nPour une durée de 12 mois",
+        "designation_clean": "Banana Split\nPour une durée de 12 mois",
+        "quantity": 12,
+        "unit": "M",
+        "unit_price_vat_exclude": -30,
+        "unit_price_vat_exclude_currency": null,
+        "vat": 20,
+        "total": {
+          "rebate": null,
+          "vat_exclude": -360,
+          "vat": 72,
+          "vat_include": -432
+        },
+        "currency_total": null,
+        "sale_classification": {
+          "id": 45732,
+          "code": 4,
+          "label": "Vente de marchandise"
+        }
+      }
+    ]
+  }
+}

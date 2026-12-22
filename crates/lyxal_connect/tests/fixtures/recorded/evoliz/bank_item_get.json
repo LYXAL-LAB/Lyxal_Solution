@@ -1,0 +1,93 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "public_key": "public-key-essai",
+      "secret_key": "secret-key-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/api/login",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "public_key": "public-key-essai",
+        "secret_key": "secret-key-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_at": "{window_end}"
+      }
+    }
+  },
+  "input": {
+    "companyid": 1,
+    "bank_itemid": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/companies/1/bank-items/1",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "bank_itemid": 5678901,
+      "label": "FACTURE CARTE DU 061119 EVOLIZ SPLIT CARTE 1234XXXXXXXX5678",
+      "date": "2025-11-06",
+      "amount": -388.8,
+      "comment": "Abonnement Gestion Commerciale",
+      "bank": {
+        "bankid": 12345,
+        "bank_name": "Banque Populaire"
+      },
+      "matched": true,
+      "matchdate": "2025-11-11T09:26:39.000000Z",
+      "matched_elements": [
+        {
+          "type": "buy",
+          "id": 2361910
+        }
+      ],
+      "locked": false,
+      "lockdate": "2026-02-14T09:26:39.000000Z"
+    }
+  },
+  "output": {
+    "bank_itemid": 5678901,
+    "label": "FACTURE CARTE DU 061119 EVOLIZ SPLIT CARTE 1234XXXXXXXX5678",
+    "date": "2025-11-06",
+    "amount": -388.8,
+    "comment": "Abonnement Gestion Commerciale",
+    "bank": {
+      "bankid": 12345,
+      "bank_name": "Banque Populaire"
+    },
+    "matched": true,
+    "matchdate": "2025-11-11T09:26:39.000000Z",
+    "matched_elements": [
+      {
+        "type": "buy",
+        "id": 2361910
+      }
+    ],
+    "locked": false,
+    "lockdate": "2026-02-14T09:26:39.000000Z"
+  }
+}

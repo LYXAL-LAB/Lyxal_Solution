@@ -1,0 +1,256 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "public_key": "public-key-essai",
+      "secret_key": "secret-key-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/api/login",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "public_key": "public-key-essai",
+        "secret_key": "secret-key-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_at": "{window_end}"
+      }
+    }
+  },
+  "input": {
+    "company_code": "1234",
+    "company_name": "Société Exemple",
+    "access_path": "masociete",
+    "email": "contact@exemple.test",
+    "phone": "01 99 00 00 00",
+    "legal_status": "other",
+    "capital": "10000",
+    "legal_status_other": "Fiducie",
+    "template_menuid": 6512,
+    "template_exportid": 3512,
+    "addr": "101 avenue du Général Leclerc",
+    "addr2": "Etage 2",
+    "postcode": "75014",
+    "town": "Paris",
+    "country_iso2": "FR",
+    "business_number": "73282932000009",
+    "activity_number": "1234A",
+    "vat_number": "FR20123456789",
+    "immat_number": "RCS PARIS 12345678912345",
+    "home_siteid": 34,
+    "email_notification": true
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/companies",
+    "query": {},
+    "body_json": {
+      "company_code": "1234",
+      "company_name": "Société Exemple",
+      "access_path": "masociete",
+      "email": "contact@exemple.test",
+      "phone": "01 99 00 00 00",
+      "legal_status": "other",
+      "capital": "10000",
+      "legal_status_other": "Fiducie",
+      "template_menuid": 6512,
+      "template_exportid": 3512,
+      "addr": "101 avenue du Général Leclerc",
+      "addr2": "Etage 2",
+      "postcode": "75014",
+      "town": "Paris",
+      "country_iso2": "FR",
+      "business_number": "73282932000009",
+      "activity_number": "1234A",
+      "vat_number": "FR20123456789",
+      "immat_number": "RCS PARIS 12345678912345",
+      "home_siteid": 34,
+      "email_notification": true
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "companyid": 2,
+      "company_code": "1234",
+      "company_name": "Société Exemple",
+      "access_path": "masociete",
+      "email": "contact@exemple.test",
+      "phone": "01 99 00 00 00",
+      "legal_status": {
+        "legal_status_code": "other",
+        "label": "Autre statut juridique",
+        "other_label": "Fiducie"
+      },
+      "capital": "10000",
+      "address": {
+        "addr": "1 rue de l'Exemple",
+        "addr2": "Etage 2",
+        "postcode": "83130",
+        "town": "Exempleville",
+        "country": {
+          "label": "France",
+          "iso2": "FR"
+        }
+      },
+      "home_site": {
+        "home_siteid": 34,
+        "home_site": "Paris Clisson"
+      },
+      "template_menu": {
+        "template_menuid": 153,
+        "label": "full",
+        "mode": "business",
+        "mode_label": "Matching document with bank",
+        "stampdate": "2026-01-15T10:00:00Z"
+      },
+      "accounting": {
+        "beginning_date": "01-01",
+        "ending_date": "12-31",
+        "accounts_client": "411{NAME}{LEGALFORM}",
+        "vat_rate_suffix": true,
+        "vat_basis": "payment",
+        "vat_exoneration": {
+          "enabled": true,
+          "reason": 7,
+          "other_reason": "Franchise en base"
+        }
+      },
+      "onboarding": {
+        "enabled": true,
+        "flows": {
+          "invoice": true,
+          "applications": false,
+          "parameters": false,
+          "documents-templates": false,
+          "buys": false
+        }
+      },
+      "lastconnect": "2025-10-10T09:26:39.000000Z",
+      "mode": "BUSINESS",
+      "live": false,
+      "term": {
+        "payterm": {
+          "paytermid": 3,
+          "label": "15 jours",
+          "endmonth": false,
+          "paydelay": 30,
+          "payday": 15
+        },
+        "paytype": {
+          "paytypeid": 3,
+          "label": "Carte bancaire"
+        },
+        "recovery_indemnity": false
+      },
+      "e_invoicing_registrations": [
+        {
+          "status": "succeeded",
+          "addressing_identifier": "123456789_12345678900012",
+          "activation_date": "2026-09-01"
+        }
+      ]
+    }
+  },
+  "output": {
+    "companyid": 2,
+    "company_code": "1234",
+    "company_name": "Société Exemple",
+    "access_path": "masociete",
+    "email": "contact@exemple.test",
+    "phone": "01 99 00 00 00",
+    "legal_status": {
+      "legal_status_code": "other",
+      "label": "Autre statut juridique",
+      "other_label": "Fiducie"
+    },
+    "capital": "10000",
+    "address": {
+      "addr": "1 rue de l'Exemple",
+      "addr2": "Etage 2",
+      "postcode": "83130",
+      "town": "Exempleville",
+      "country": {
+        "label": "France",
+        "iso2": "FR"
+      }
+    },
+    "home_site": {
+      "home_siteid": 34,
+      "home_site": "Paris Clisson"
+    },
+    "template_menu": {
+      "template_menuid": 153,
+      "label": "full",
+      "mode": "business",
+      "mode_label": "Matching document with bank",
+      "stampdate": "2026-01-15T10:00:00Z"
+    },
+    "accounting": {
+      "beginning_date": "01-01",
+      "ending_date": "12-31",
+      "accounts_client": "411{NAME}{LEGALFORM}",
+      "vat_rate_suffix": true,
+      "vat_basis": "payment",
+      "vat_exoneration": {
+        "enabled": true,
+        "reason": 7,
+        "other_reason": "Franchise en base"
+      }
+    },
+    "onboarding": {
+      "enabled": true,
+      "flows": {
+        "invoice": true,
+        "applications": false,
+        "parameters": false,
+        "documents-templates": false,
+        "buys": false
+      }
+    },
+    "lastconnect": "2025-10-10T09:26:39.000000Z",
+    "mode": "BUSINESS",
+    "live": false,
+    "term": {
+      "payterm": {
+        "paytermid": 3,
+        "label": "15 jours",
+        "endmonth": false,
+        "paydelay": 30,
+        "payday": 15
+      },
+      "paytype": {
+        "paytypeid": 3,
+        "label": "Carte bancaire"
+      },
+      "recovery_indemnity": false
+    },
+    "e_invoicing_registrations": [
+      {
+        "status": "succeeded",
+        "addressing_identifier": "123456789_12345678900012",
+        "activation_date": "2026-09-01"
+      }
+    ]
+  }
+}

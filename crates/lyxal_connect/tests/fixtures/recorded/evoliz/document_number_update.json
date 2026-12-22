@@ -1,0 +1,84 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "public_key": "public-key-essai",
+      "secret_key": "secret-key-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/api/login",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "public_key": "public-key-essai",
+        "secret_key": "secret-key-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_at": "{window_end}"
+      }
+    }
+  },
+  "input": {
+    "companyid": 1,
+    "document_type": "invoice",
+    "prefix": "X-",
+    "year_separator": "-",
+    "month_separator": "-",
+    "counter": 1,
+    "length": 5,
+    "mode": "n"
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/api/v1/companies/1/document-numbers/invoice",
+    "query": {},
+    "body_json": {
+      "prefix": "X-",
+      "year_separator": "-",
+      "month_separator": "-",
+      "counter": 1,
+      "length": 5,
+      "mode": "n"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "prefix": "X-",
+      "year_separator": "-",
+      "month_separator": "-",
+      "counter": 1,
+      "length": 5,
+      "mode": "n",
+      "is_editable": true
+    }
+  },
+  "output": {
+    "prefix": "X-",
+    "year_separator": "-",
+    "month_separator": "-",
+    "counter": 1,
+    "length": 5,
+    "mode": "n",
+    "is_editable": true
+  }
+}

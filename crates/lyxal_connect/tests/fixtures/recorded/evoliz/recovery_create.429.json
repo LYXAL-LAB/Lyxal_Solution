@@ -1,0 +1,75 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "public_key": "public-key-essai",
+      "secret_key": "secret-key-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/api/login",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "public_key": "public-key-essai",
+        "secret_key": "secret-key-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_at": "{window_end}"
+      }
+    }
+  },
+  "input": {
+    "companyid": 1,
+    "invoiceid": 97498238,
+    "contactid": 848448,
+    "recovery_templateid": 765436,
+    "recovery_date": "2025-10-17",
+    "subject": "Subject of your recovery",
+    "body": "<h1>Hello world !</h1> <p>Here is your recovery</p>",
+    "signature": false,
+    "comment": "<h1>Hello world !</h1> <p>Here is your recovery</p>"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/companies/1/recoveries",
+    "query": {},
+    "body_json": {
+      "invoiceid": 97498238,
+      "contactid": 848448,
+      "recovery_templateid": 765436,
+      "recovery_date": "2025-10-17",
+      "subject": "Subject of your recovery",
+      "body": "<h1>Hello world !</h1> <p>Here is your recovery</p>",
+      "signature": false,
+      "comment": "<h1>Hello world !</h1> <p>Here is your recovery</p>"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "error": "rate_limited"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

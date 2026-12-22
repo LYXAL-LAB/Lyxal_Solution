@@ -1,0 +1,99 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "public_key": "public-key-essai",
+      "secret_key": "secret-key-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/api/login",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "public_key": "public-key-essai",
+        "secret_key": "secret-key-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_at": "{window_end}"
+      }
+    }
+  },
+  "input": {
+    "companyid": 1,
+    "items": [
+      {
+        "code": "C00123",
+        "type": "Professionnel",
+        "name": "Société Exemple",
+        "address": {
+          "addr": "10 rue de la Paix",
+          "postcode": "75002",
+          "town": "Paris",
+          "iso2": "FR"
+        }
+      },
+      {
+        "type": "Particulier",
+        "name": "Dupont",
+        "address": {
+          "postcode": "69001",
+          "town": "Lyon",
+          "iso2": "FR"
+        }
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/companies/1/clients/batch",
+    "query": {},
+    "body_json": {
+      "items": [
+        {
+          "code": "C00123",
+          "type": "Professionnel",
+          "name": "Société Exemple",
+          "address": {
+            "addr": "10 rue de la Paix",
+            "postcode": "75002",
+            "town": "Paris",
+            "iso2": "FR"
+          }
+        },
+        {
+          "type": "Particulier",
+          "name": "Dupont",
+          "address": {
+            "postcode": "69001",
+            "town": "Lyon",
+            "iso2": "FR"
+          }
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {}
+  },
+  "output": {}
+}

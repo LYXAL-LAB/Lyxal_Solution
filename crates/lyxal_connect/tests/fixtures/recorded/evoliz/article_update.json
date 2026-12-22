@@ -1,0 +1,194 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "public_key": "public-key-essai",
+      "secret_key": "secret-key-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/api/login",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "public_key": "public-key-essai",
+        "secret_key": "secret-key-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_at": "{window_end}"
+      }
+    }
+  },
+  "input": {
+    "companyid": 1,
+    "articleid": 1,
+    "reference": "SPLIT",
+    "nature": "product",
+    "designation": "Banana Split <br />\nPour une durée de 12 mois",
+    "quantity": 12,
+    "weight": 152.123,
+    "unit": "M",
+    "sale_classificationid": 45732,
+    "unit_price": 36,
+    "vat_rate": 20.0,
+    "ttc": true,
+    "purchase_unit_price_vat_exclude": 16,
+    "purchase_classificationid": 45732,
+    "supplierid": 9876,
+    "supplier_reference": "SPLIT",
+    "stock_management": true,
+    "stocked_quantity": 5
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/api/v1/companies/1/articles/1",
+    "query": {},
+    "body_json": {
+      "reference": "SPLIT",
+      "nature": "product",
+      "designation": "Banana Split <br />\nPour une durée de 12 mois",
+      "quantity": 12,
+      "weight": 152.123,
+      "unit": "M",
+      "sale_classificationid": 45732,
+      "unit_price": 36,
+      "vat_rate": 20.0,
+      "ttc": true,
+      "purchase_unit_price_vat_exclude": 16,
+      "purchase_classificationid": 45732,
+      "supplierid": 9876,
+      "supplier_reference": "SPLIT",
+      "stock_management": true,
+      "stocked_quantity": 5
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "articleid": 12345,
+      "userid": 3780,
+      "reference": "SPLIT",
+      "reference_clean": "SPLIT",
+      "nature": "product",
+      "sale_classification": {
+        "id": 45732,
+        "code": 4,
+        "label": "Vente de marchandise"
+      },
+      "designation": "Banana Split <br />\nPour une durée de 12 mois",
+      "designation_clean": "Banana Split\nPour une durée de 12 mois",
+      "quantity": 12,
+      "weight": 152.123,
+      "unit": "M",
+      "unit_price_vat_exclude": 30,
+      "unit_price_vat_include": 36,
+      "vat": 20,
+      "ttc": false,
+      "purchase_classification": {
+        "id": 45732,
+        "code": 4,
+        "label": "Achat de marchandise"
+      },
+      "margin": {
+        "purchase_unit_price_vat_exclude": 16,
+        "coefficient": 3.6,
+        "margin_percent": 87.5,
+        "markup_percent": 46.67,
+        "amount": 20
+      },
+      "supplier": {
+        "supplierid": 9876,
+        "code": "C00123",
+        "name": "Société Exemple"
+      },
+      "supplier_reference": "SPLIT",
+      "supplier_reference_clean": "SPLIT",
+      "stock_management": true,
+      "stocked_quantity": 5,
+      "enabled": false,
+      "picture_link": "https://../files/article/12345",
+      "custom_fields": {
+        "custom_field_api": {
+          "label": "label1",
+          "value": "value1"
+        },
+        "custom_field_api2": {
+          "label": "label2",
+          "value": "value2"
+        }
+      }
+    }
+  },
+  "output": {
+    "articleid": 12345,
+    "userid": 3780,
+    "reference": "SPLIT",
+    "reference_clean": "SPLIT",
+    "nature": "product",
+    "sale_classification": {
+      "id": 45732,
+      "code": 4,
+      "label": "Vente de marchandise"
+    },
+    "designation": "Banana Split <br />\nPour une durée de 12 mois",
+    "designation_clean": "Banana Split\nPour une durée de 12 mois",
+    "quantity": 12,
+    "weight": 152.123,
+    "unit": "M",
+    "unit_price_vat_exclude": 30,
+    "unit_price_vat_include": 36,
+    "vat": 20,
+    "ttc": false,
+    "purchase_classification": {
+      "id": 45732,
+      "code": 4,
+      "label": "Achat de marchandise"
+    },
+    "margin": {
+      "purchase_unit_price_vat_exclude": 16,
+      "coefficient": 3.6,
+      "margin_percent": 87.5,
+      "markup_percent": 46.67,
+      "amount": 20
+    },
+    "supplier": {
+      "supplierid": 9876,
+      "code": "C00123",
+      "name": "Société Exemple"
+    },
+    "supplier_reference": "SPLIT",
+    "supplier_reference_clean": "SPLIT",
+    "stock_management": true,
+    "stocked_quantity": 5,
+    "enabled": false,
+    "picture_link": "https://../files/article/12345",
+    "custom_fields": {
+      "custom_field_api": {
+        "label": "label1",
+        "value": "value1"
+      },
+      "custom_field_api2": {
+        "label": "label2",
+        "value": "value2"
+      }
+    }
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "public_key": "public-key-essai",
+      "secret_key": "secret-key-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/api/login",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "public_key": "public-key-essai",
+        "secret_key": "secret-key-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_at": "{window_end}"
+      }
+    }
+  },
+  "input": {
+    "companyid": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/companies/1/journals/cashes",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "journal_code": "CA",
+          "journal_label": "Journal de caisse",
+          "journal_entry_number": "",
+          "accountdate": "17/02/2026",
+          "account_number": "70720000",
+          "account_label": "Ventes de marchandises",
+          "account_third_party_number": "",
+          "account_third_party_label": "",
+          "document_number": "Vente de Marchandises",
+          "documentdate": "15/01/2026",
+          "journal_entry_label": "Vente de Marchandises",
+          "debit": 0,
+          "credit": 324.0,
+          "accounting_lettering": "",
+          "accounting_lettering_date": "",
+          "lockdate": "",
+          "currency_amount": null,
+          "currency_code": null
+        }
+      ],
+      "links": {
+        "first": "https://...?page=1",
+        "last": "https://...?page=1",
+        "prev": null,
+        "next": "https://...?page=1"
+      },
+      "meta": {
+        "current_page": 1,
+        "from": 1,
+        "last_page": 1,
+        "path": "https://...",
+        "per_page": 50,
+        "to": 50,
+        "total": 50
+      }
+    }
+  },
+  "output": {
+    "cashes": [
+      {
+        "journal_code": "CA",
+        "journal_label": "Journal de caisse",
+        "journal_entry_number": "",
+        "accountdate": "17/02/2026",
+        "account_number": "70720000",
+        "account_label": "Ventes de marchandises",
+        "account_third_party_number": "",
+        "account_third_party_label": "",
+        "document_number": "Vente de Marchandises",
+        "documentdate": "15/01/2026",
+        "journal_entry_label": "Vente de Marchandises",
+        "debit": 0,
+        "credit": 324.0,
+        "accounting_lettering": "",
+        "accounting_lettering_date": "",
+        "lockdate": "",
+        "currency_amount": null,
+        "currency_code": null
+      }
+    ]
+  },
+  "next": {
+    "url": "https://...?page=1"
+  }
+}

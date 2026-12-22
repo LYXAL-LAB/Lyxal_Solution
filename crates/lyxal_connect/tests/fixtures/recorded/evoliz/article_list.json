@@ -1,0 +1,172 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "public_key": "public-key-essai",
+      "secret_key": "secret-key-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/api/login",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "public_key": "public-key-essai",
+        "secret_key": "secret-key-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_at": "{window_end}"
+      }
+    }
+  },
+  "input": {
+    "companyid": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/companies/1/articles",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "articleid": 12345,
+          "userid": 3780,
+          "reference": "SPLIT",
+          "reference_clean": "SPLIT",
+          "nature": "product",
+          "sale_classification": {
+            "id": 45732,
+            "code": 4,
+            "label": "Vente de marchandise"
+          },
+          "designation": "Banana Split <br />\nPour une durée de 12 mois",
+          "designation_clean": "Banana Split\nPour une durée de 12 mois",
+          "quantity": 12,
+          "weight": 152.123,
+          "unit": "M",
+          "unit_price_vat_exclude": 30,
+          "unit_price_vat_include": 36,
+          "vat": 20,
+          "ttc": false,
+          "purchase_classification": {
+            "id": 45732,
+            "code": 4,
+            "label": "Achat de marchandise"
+          },
+          "margin": {
+            "purchase_unit_price_vat_exclude": 16,
+            "coefficient": 3.6,
+            "margin_percent": 87.5,
+            "markup_percent": 46.67,
+            "amount": 20
+          },
+          "supplier": {
+            "supplierid": 9876,
+            "code": "C00123",
+            "name": "Société Exemple"
+          },
+          "supplier_reference": "SPLIT",
+          "supplier_reference_clean": "SPLIT",
+          "stock_management": true,
+          "stocked_quantity": 5,
+          "enabled": false,
+          "picture_link": "https://../files/article/12345",
+          "custom_fields": {
+            "custom_field_api": {},
+            "custom_field_api2": {}
+          }
+        }
+      ],
+      "links": {
+        "first": "https://...?page=1",
+        "last": "https://...?page=1",
+        "prev": null,
+        "next": "https://...?page=1"
+      },
+      "meta": {
+        "current_page": 1,
+        "from": 1,
+        "last_page": 1,
+        "path": "https://...",
+        "per_page": 50,
+        "to": 50,
+        "total": 50
+      }
+    }
+  },
+  "output": {
+    "articles": [
+      {
+        "articleid": 12345,
+        "userid": 3780,
+        "reference": "SPLIT",
+        "reference_clean": "SPLIT",
+        "nature": "product",
+        "sale_classification": {
+          "id": 45732,
+          "code": 4,
+          "label": "Vente de marchandise"
+        },
+        "designation": "Banana Split <br />\nPour une durée de 12 mois",
+        "designation_clean": "Banana Split\nPour une durée de 12 mois",
+        "quantity": 12,
+        "weight": 152.123,
+        "unit": "M",
+        "unit_price_vat_exclude": 30,
+        "unit_price_vat_include": 36,
+        "vat": 20,
+        "ttc": false,
+        "purchase_classification": {
+          "id": 45732,
+          "code": 4,
+          "label": "Achat de marchandise"
+        },
+        "margin": {
+          "purchase_unit_price_vat_exclude": 16,
+          "coefficient": 3.6,
+          "margin_percent": 87.5,
+          "markup_percent": 46.67,
+          "amount": 20
+        },
+        "supplier": {
+          "supplierid": 9876,
+          "code": "C00123",
+          "name": "Société Exemple"
+        },
+        "supplier_reference": "SPLIT",
+        "supplier_reference_clean": "SPLIT",
+        "stock_management": true,
+        "stocked_quantity": 5,
+        "enabled": false,
+        "picture_link": "https://../files/article/12345",
+        "custom_fields": {
+          "custom_field_api": {},
+          "custom_field_api2": {}
+        }
+      }
+    ]
+  },
+  "next": {
+    "url": "https://...?page=1"
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "public_key": "public-key-essai",
+      "secret_key": "secret-key-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/api/login",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "public_key": "public-key-essai",
+        "secret_key": "secret-key-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_at": "{window_end}"
+      }
+    }
+  },
+  "input": {
+    "companyid": 1,
+    "paymentid": 1
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/companies/1/payments/1/notify-payment",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "success": true,
+      "flow_id": "b1c2d3e4-....",
+      "tracking_id": "evoliz-pay-24459-2026-0001",
+      "tech_status": "Ok"
+    }
+  },
+  "output": {
+    "success": true,
+    "flow_id": "b1c2d3e4-....",
+    "tracking_id": "evoliz-pay-24459-2026-0001",
+    "tech_status": "Ok"
+  }
+}

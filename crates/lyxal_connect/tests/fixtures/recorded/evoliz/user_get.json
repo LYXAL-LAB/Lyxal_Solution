@@ -1,0 +1,79 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "public_key": "public-key-essai",
+      "secret_key": "secret-key-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/api/login",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "public_key": "public-key-essai",
+        "secret_key": "secret-key-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_at": "{window_end}"
+      }
+    }
+  },
+  "input": {
+    "companyid": 1,
+    "userid": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/companies/1/users/1",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "userid": 11615,
+      "firstname": "Dominique",
+      "lastname": "Durand",
+      "profile": "user",
+      "email": "contact@exemple.test",
+      "createdate": "2025-08-16T07:06:18.000000Z",
+      "lastconnect": "2026-01-15T08:17:44.000000Z",
+      "role": "CTO",
+      "phone": "01 99 00 00 00",
+      "mobile": "+33600000000",
+      "fax": "+33400000000",
+      "enabled": false
+    }
+  },
+  "output": {
+    "userid": 11615,
+    "firstname": "Dominique",
+    "lastname": "Durand",
+    "profile": "user",
+    "email": "contact@exemple.test",
+    "createdate": "2025-08-16T07:06:18.000000Z",
+    "lastconnect": "2026-01-15T08:17:44.000000Z",
+    "role": "CTO",
+    "phone": "01 99 00 00 00",
+    "mobile": "+33600000000",
+    "fax": "+33400000000",
+    "enabled": false
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "public_key": "public-key-essai",
+      "secret_key": "secret-key-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/api/login",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "public_key": "public-key-essai",
+        "secret_key": "secret-key-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_at": "{window_end}"
+      }
+    }
+  },
+  "input": {
+    "companyid": 1,
+    "buyid": 1,
+    "reason_code": "DOUBLON",
+    "note": "Invoice already received on 12/03"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/companies/1/buys/1/refuse",
+    "query": {},
+    "body_json": {
+      "reason_code": "DOUBLON",
+      "note": "Invoice already received on 12/03"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 202,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "success": true,
+      "documentid": 4521
+    }
+  },
+  "output": {
+    "success": true,
+    "documentid": 4521
+  }
+}

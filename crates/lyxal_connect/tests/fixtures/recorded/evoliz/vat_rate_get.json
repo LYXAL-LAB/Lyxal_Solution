@@ -1,0 +1,69 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "public_key": "public-key-essai",
+      "secret_key": "secret-key-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/api/login",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "public_key": "public-key-essai",
+        "secret_key": "secret-key-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_at": "{window_end}"
+      }
+    }
+  },
+  "input": {
+    "companyid": 1,
+    "vatid": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/companies/1/vat-rates/1",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "vatid": 13,
+      "rate": 10,
+      "account": {
+        "accountid": 45,
+        "code": "6061",
+        "label": "Fournitures non stockables"
+      }
+    }
+  },
+  "output": {
+    "vatid": 13,
+    "rate": 10,
+    "account": {
+      "accountid": 45,
+      "code": "6061",
+      "label": "Fournitures non stockables"
+    }
+  }
+}

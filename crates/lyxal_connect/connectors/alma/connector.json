@@ -1,0 +1,53 @@
+{
+  "id": "alma",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.alma.name",
+    "description": "connect.alma.description"
+  },
+  "categories": [
+    "payment"
+  ],
+  "stability": "beta",
+  "documentation": "https://docs.almapay.com/reference",
+  "hosts": {
+    "exact": [
+      "api.getalma.eu"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.getalma.eu",
+  "auth": [
+    {
+      "kind": "bearer",
+      "apply": "bearer",
+      "token_template": "Alma-Auth {token}"
+    }
+  ],
+  "test": {
+    "operation": "payment_list"
+  },
+  "services": [
+    {
+      "id": "payments",
+      "labels": {
+        "fr": "Paiements",
+        "en": "Payments"
+      }
+    },
+    {
+      "id": "orders",
+      "labels": {
+        "fr": "Commandes",
+        "en": "Orders"
+      }
+    },
+    {
+      "id": "balance_transactions",
+      "labels": {
+        "fr": "Mouvements du solde",
+        "en": "Balance transactions"
+      }
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "id": "inpi_rne",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.inpi_rne.name",
+    "description": "connect.inpi_rne.description"
+  },
+  "categories": [
+    "public_data"
+  ],
+  "stability": "beta",
+  "maintainers": [
+    "équipe noyau"
+  ],
+  "documentation": "https://data.inpi.fr/content/editorial/Acces_API_Entreprises",
+  "hosts": {
+    "exact": [
+      "registre-national-entreprises.inpi.fr"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://registre-national-entreprises.inpi.fr/api",
+  "auth": [
+    {
+      "kind": "session",
+      "apply": "bearer",
+      "parts": [
+        "username",
+        "password"
+      ],
+      "login": {
+        "url": "https://registre-national-entreprises.inpi.fr/api/sso/login",
+        "body": {
+          "json": {
+            "username": "secret.username",
+            "password": "secret.password"
+          }
+        },
+        "token": "/token",
+        "ttl_seconds": 3600
+      }
+    }
+  ],
+  "rate_limit": {
+    "level": "connection",
+    "per_second": 2
+  },
+  "test": {
+    "operation": "service_check"
+  },
+  "services": [
+    {
+      "id": "companies",
+      "labels": {
+        "fr": "Entreprises (formalités)",
+        "en": "Companies (formalities)"
+      }
+    },
+    {
+      "id": "actes",
+      "labels": {
+        "fr": "Actes",
+        "en": "Deeds"
+      }
+    },
+    {
+      "id": "annual_accounts",
+      "labels": {
+        "fr": "Comptes annuels",
+        "en": "Annual accounts"
+      }
+    }
+  ]
+}

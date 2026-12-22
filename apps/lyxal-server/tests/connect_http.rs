@@ -722,6 +722,7 @@ async fn connectors_are_hosted_and_served_through_http() {
         connectors,
         vec![
             "abby",
+            "alma",
             "annuaire_administration",
             "api_carto",
             "api_geo",
@@ -735,6 +736,7 @@ async fn connectors_are_hosted_and_served_through_http() {
             "data_laposte",
             "dropbox",
             "dropcontact",
+            "evoliz",
             "factorial",
             "geoplateforme",
             "github",
@@ -743,6 +745,7 @@ async fn connectors_are_hosted_and_served_through_http() {
             "http",
             "hubspot",
             "info_financiere",
+            "inpi_rne",
             "insee_melodi",
             "insee_metadonnees",
             "insee_series",
