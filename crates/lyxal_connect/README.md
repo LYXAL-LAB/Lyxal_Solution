@@ -1003,7 +1003,7 @@ aucune fonction publique SurrealQL nouvelle ; `lyxal_crypto` n'est pas touché.
   joints à un jeton (M2), signature HTTP (M3), corps XML d'un appel de connexion (plans DSN et
   DPAE), connecteurs Evoliz, INPI RNE et Alma (CM1).
 
-## Décisions prises au lot M1, absentes du plan (à valider par le CTO)
+## Décisions prises au lot M1, absentes du plan (validées par le CTO le 2026-12-22, délégation)
 
 | Point | Décision |
 | :--- | :--- |

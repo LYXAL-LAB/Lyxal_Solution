@@ -2376,7 +2376,7 @@ la chaîne stable ; la relecture humaine des points 1, 2 et 4 du §6.3 fixe le d
 > **État : validé en partie (§17.13), PR M1 réalisée.** Le gabarit de l'en-tête du jeton
 > (**L47**) et le moyen « session » (**L48**) sont écrits et décrits par le `README.md`
 > (« Jeton de session et gabarit de l'en-tête du jeton (lot M1) ») ; les écarts sont au §17.16,
-> **à valider**. Les autres PR (CM1, M2, CM2, F1, M3, CM3, F2) restent à faire ; M3 (**L50**) et
+> validés par le CTO le 2026-12-22 (délégation). Les autres PR (CM1, M2, CM2, F1, M3, CM3, F2) restent à faire ; M3 (**L50**) et
 > les deux besoins du groupe B (§17.8), **besoins cryptographiques signalés**
 > (`lyxal_standards_and_checklist.md` §11.3), attendent la décision du CTO : aucune
 > implémentation avant validation explicite.
@@ -2880,7 +2880,7 @@ PR suivantes.
 * [ ] **Validation CTO** : obtenue le 2026-12-22 (délégation) pour M1, CM1, M2, CM2, F1 et F2 ;
   **non obtenue** pour M3 (L50), le certificat client TLS (L52) et OAuth 1.0a (L53).
 
-### 17.16. Exécution de la PR M1 — décisions hors plan de M1 (**à valider** par le CTO)
+### 17.16. Exécution de la PR M1 — décisions hors plan de M1 (validées par le CTO le 2026-12-22, délégation)
 
 Réalisé : `lyxal_outbound::auth::session` (`login`, `logout`), `lyxal_connect::session`
 (contrôle des déclarations, gabarit du jeton, composition de l'appel de connexion),
