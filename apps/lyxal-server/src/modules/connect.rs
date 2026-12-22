@@ -339,6 +339,11 @@ pub fn host_with(
         endpoints,
     )
     .with_webhooks(webhooks.clone());
+    // Déconnexion au mieux d'une connexion `session` : son jeton vit dans l'exécutant du nœud
+    let connections = match &client {
+        Some(client) => connections.with_client(client.clone()),
+        None => connections,
+    };
     // Première passe lancée tout de suite seulement si ce nœud exécute les passes
     let triggers = Triggers::new(
         client

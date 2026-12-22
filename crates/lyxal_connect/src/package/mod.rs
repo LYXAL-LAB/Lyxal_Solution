@@ -402,7 +402,10 @@ impl ConnectorPackage {
             }
         }
         for (index, auth) in header.auth.iter().enumerate() {
-            for detail in crate::composite::auth_problems(index, auth, &header.address_labels) {
+            for detail in crate::composite::auth_problems(index, auth, &header.address_labels)
+                .into_iter()
+                .chain(crate::session::auth_problems(index, auth))
+            {
                 violations.push(rule("declaration", "connector.json", detail));
             }
         }
@@ -602,6 +605,13 @@ fn address_check(header: &Header, violations: &mut Vec<Violation>) {
                 addresses.push((field, url.as_str()));
             }
         }
+        // Moyen `session` : adresses de connexion et de déconnexion
+        if let Some(login) = &auth.login {
+            addresses.push(("login.url", login.url.as_str()));
+        }
+        if let Some(logout) = &auth.logout {
+            addresses.push(("logout.url", logout.url.as_str()));
+        }
     }
     let mut used = BTreeSet::new();
     // Région d'une signature AWS prise dans une étiquette (`{region}`)
@@ -634,6 +644,15 @@ fn address_check(header: &Header, violations: &mut Vec<Violation>) {
                 {
                     refuse(format!(
                         "{field} : étiquette token {name} inconnue avant l'échange du code"
+                    ));
+                }
+                Some(label)
+                    if label.source != "config" && matches!(field, "login.url" | "logout.url") =>
+                {
+                    // Ni application ni réponse d'un point de jeton pour un moyen session
+                    refuse(format!(
+                        "{field} : étiquette {} {name} refusée à un moyen session",
+                        label.source
                     ));
                 }
                 Some(_) => {}

@@ -1,19 +1,20 @@
 -- lyxal-test: assertions
--- Connecteur d'essai test_auth (PR A7) : authentifications du catalogue (installation
--- d'application GitHub, clé composée, signature AWS SigV4) sur l'hôte api.auth.lyxal.test ;
+-- Connecteur d'essai test_auth (PR A7, lot M1) : authentifications du catalogue (installation
+-- d'application GitHub, clé composée, signature AWS SigV4, jeton fixe à gabarit d'en-tête, jeton
+-- de session) sur l'hôte api.auth.lyxal.test ;
 -- opérations déclarées jouées sous l'identité sans droits des fonctions de connecteurs (aucune
 -- ne voit d'identifiant : Rust les applique).
 -- connecteurs: test_auth
 --
 -- identité runner: { "id": "connect_runner:runner" }
 
--- test: données : étiquettes, trois moyens du catalogue, opérations
+-- test: données : étiquettes, cinq moyens du catalogue, opérations
 -- en tant que: runner
 {
     LET $pkg = fn::test_connector_test_auth();
     RETURN $pkg.connector = "test_auth" AND $pkg.functions == []
-        AND $pkg.header.auth.kind == ["github_app_installation", "composite_key", "aws_sigv4"]
-        AND $pkg.header.auth.apply == ["bearer", "composite_key", "aws_sigv4"]
+        AND $pkg.header.auth.kind == ["github_app_installation", "composite_key", "aws_sigv4", "bearer", "session"]
+        AND $pkg.header.auth.apply == ["bearer", "composite_key", "aws_sigv4", "bearer", "bearer"]
         AND array::sort(object::keys($pkg.header.address_labels)) == ["installation_id", "region"]
         AND $pkg.operations.id == ["me_get", "note_create"];
 };

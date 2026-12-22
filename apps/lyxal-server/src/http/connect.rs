@@ -18,8 +18,9 @@
 //!   d'application GitHub (`github_app_installation` : `credentials.app_id` et
 //!   `credentials.private_key` en PEM PKCS#8 ou PKCS#1, rangés dans `lyxal_secrets` (clé en
 //!   PKCS#8), installation dans
-//!   `config.installation_id`), par clé composée (`composite_key` : `credentials.parts`, objet
-//!   des parties déclarées) ou par clé d'accès AWS (`aws_sigv4` : `credentials.access_key_id`,
+//!   `config.installation_id`), par clé composée ou jeton de session (`composite_key`,
+//!   `session` : `credentials.parts`, objet des parties déclarées, toutes rangées dans
+//!   `lyxal_secrets`) ou par clé d'accès AWS (`aws_sigv4` : `credentials.access_key_id`,
 //!   `secret_access_key`, `session_token` facultatif), puis opération d'essai : la
 //!   connexion est rendue `active` si l'essai réussit (compte extérieur lu par « qui suis-je »),
 //!   sinon `pending` avec le code de l'échec (`last_test_ok`, `last_error_code`) ;
@@ -470,7 +471,7 @@ async fn oauth_callback(
 }
 
 /// Identifiants saisis : `{ api_key }`, `{ username, password }`, `{ token }`, `{ parts }`
-/// (clé composée : une valeur par partie déclarée) ou `{ access_key_id, secret_access_key,
+/// (clé composée ou jeton de session : une valeur par partie déclarée) ou `{ access_key_id, secret_access_key,
 /// session_token }` (clé d'accès AWS) selon le moyen `auth_mode`.
 fn credentials(
     object: &Map<String, Value>,
@@ -479,7 +480,7 @@ fn credentials(
     let Some(Value::Object(fields)) = object.get("credentials") else {
         return Err(invalid("credentials : objet attendu"));
     };
-    if auth_mode == "composite_key" {
+    if matches!(auth_mode, "composite_key" | "session") {
         let Some(Value::Object(parts)) = fields.get("parts") else {
             return Err(invalid("credentials.parts : objet des parties attendu"));
         };
@@ -555,7 +556,7 @@ fn service_account_key(object: &Map<String, Value>) -> Result<SecretString, ApiE
 /// le connecteur HTTP générique, décrit son application propre dans `oauth` ; compte de service
 /// `oauth2_jwt_bearer` : `credentials.service_account_key`, utilisateur incarné `subject` et
 /// portées `scopes` ; application GitHub `github_app_installation` : `credentials.app_id` et
-/// `credentials.private_key`, installation dans `config` ; clé composée : `credentials.parts` ;
+/// `credentials.private_key`, installation dans `config` ; clé composée et jeton de session : `credentials.parts` ;
 /// AWS : `credentials.access_key_id`, `secret_access_key`, `session_token`) → connexion après
 /// l'opération d'essai (201) : `active` si l'essai a réussi, sinon `pending` avec le code de
 /// l'échec. Sans exécutant (`connect.runner_key` absent) : `pending`, sans essai.

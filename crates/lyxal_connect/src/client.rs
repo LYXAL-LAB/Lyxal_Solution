@@ -8,9 +8,12 @@
 //! 2. **Identifiants** : jeton d'accès OAuth par [`TokenSource`] (cache par nœud, renouvellement
 //!    réservé), jeton `client_credentials`, de compte de service (assertion JWT RS256 signée
 //!    par `lyxal_crypto`, plan §5.3) ou d'installation d'une application GitHub (JWT RS256 de
-//!    l'application, PR A7) gardé en mémoire, ou valeur saisie lue dans `lyxal_secrets` (clé,
+//!    l'application, PR A7) ou de session (appel de connexion fait avec les valeurs saisies,
+//!    lot M1 : une connexion à la fois par connexion Lyxal, recul après un refus) gardé en
+//!    mémoire, ou valeur saisie lue dans `lyxal_secrets` (clé,
 //!    Basic, Bearer, clé composée, clé d'accès AWS signée à chaque essai par `lyxal_outbound`) ;
-//!    jamais visibles des fonctions du connecteur ;
+//!    jamais visibles des fonctions du connecteur ; un jeton appliqué en `bearer` prend le
+//!    gabarit `token_template` du moyen quand il en déclare un ;
 //! 3. **Fonction de requête** (`ConnectorRunner`, accès sans droits) : fonction déclarée du
 //!    module (`fn::connect_declared_request`, avec la déclaration de l'opération) ou fonction
 //!    propre du connecteur ; description contrôlée par [`RequestDescription`] ; adresse =
@@ -51,6 +54,7 @@ use lyxal_outbound::auth::oauth2::{
     client_credentials, jwt_bearer, jwt_bearer_assertion, ClientAuth, JwtClaims, OAuthClient,
     TokenCache, TokenError,
 };
+use lyxal_outbound::auth::session::{login, logout, SessionBody, SessionLogin};
 use lyxal_outbound::header::{HeaderMap, HeaderName, HeaderValue};
 use lyxal_outbound::{
     Auth, Body, CancellationToken, Destination, Effect, Failure, HostRule, Method, OutboundClient,
@@ -82,6 +86,7 @@ use crate::models::{
 };
 use crate::request::{RequestBody, RequestDescription, RequestRules, RESERVED_HEADERS};
 use crate::runner::{ConnectorRunner, ResponseOutcome, RunnerKey};
+use crate::session::{self, LoginBody};
 use crate::store::ConnectStore;
 use crate::tokens::{now_unix, TokenSource};
 use crate::usage::{CallBytes, CallLabels, CallOutcome, CallOwner, ConnectMetrics};
@@ -97,6 +102,14 @@ const NODES_EVERY: Duration = Duration::from_secs(60);
 const MAX_RETRY_AFTER: Duration = Duration::from_secs(60);
 /// Marge avant l'échéance d'un jeton `client_credentials` ou de compte de service gardé.
 const APP_TOKEN_MARGIN: i64 = 60;
+/// Recul après un appel de connexion refusé (moyen `session`) : premier délai.
+const SESSION_BACKOFF: Duration = Duration::from_secs(300);
+/// Recul après des refus répétés : plafond.
+const SESSION_BACKOFF_MAX: Duration = Duration::from_secs(3600);
+/// Réponse de connexion sans jeton au pointeur déclaré.
+const RESPONSE_INVALID: &str = "CONNECT_RESPONSE_INVALID";
+/// Déconnexion refusée par le fournisseur.
+const REMOTE_REJECTED: &str = "CONNECT_REMOTE_REJECTED";
 /// Durée de vie demandée pour l'assertion d'un compte de service (une heure au plus chez Google).
 const ASSERTION_SECONDS: i64 = 3600;
 
@@ -288,6 +301,78 @@ enum CallCredentials {
     Token(SecretString),
 }
 
+/// Recul d'une connexion dont l'appel de connexion a été refusé.
+#[derive(Debug, Clone, Copy)]
+struct Refusal {
+    /// Aucun nouvel appel de connexion avant cet instant.
+    until: Instant,
+    /// Délai appliqué (doublé au refus suivant).
+    delay: Duration,
+}
+
+/// Gardes des appels de connexion du moyen `session`, par nœud : un seul appel de connexion à la
+/// fois par connexion Lyxal, et recul après un refus des identifiants (5 minutes, doublées
+/// jusqu'à 1 heure) pour ne pas faire verrouiller le compte chez le fournisseur.
+#[derive(Default)]
+struct SessionGuards {
+    locks: Mutex<HashMap<String, Arc<tokio::sync::Mutex<()>>>>,
+    refusals: Mutex<HashMap<String, Refusal>>,
+}
+
+impl SessionGuards {
+    /// Verrou de la connexion `connection`.
+    fn lock_of(&self, connection: &str) -> Arc<tokio::sync::Mutex<()>> {
+        self.locks
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .entry(connection.to_string())
+            .or_default()
+            .clone()
+    }
+
+    /// Vrai si un refus récent interdit encore un appel de connexion à `now`.
+    fn backing_off(&self, connection: &str, now: Instant) -> bool {
+        self.refusals
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .get(connection)
+            .is_some_and(|refusal| now < refusal.until)
+    }
+
+    /// Note un refus à `now` : délai de 5 minutes, doublé à chaque refus suivant, 1 heure au plus.
+    fn refused(&self, connection: &str, now: Instant) {
+        let mut refusals = self.refusals.lock().unwrap_or_else(PoisonError::into_inner);
+        let delay = match refusals.get(connection) {
+            Some(previous) => (previous.delay * 2).min(SESSION_BACKOFF_MAX),
+            None => SESSION_BACKOFF,
+        };
+        refusals.insert(
+            connection.to_string(),
+            Refusal {
+                until: now + delay,
+                delay,
+            },
+        );
+    }
+
+    /// Connexion acceptée : recul levé.
+    fn accepted(&self, connection: &str) {
+        self.refusals
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .remove(connection);
+    }
+
+    /// Connexion révoquée ou supprimée : gardes oubliées.
+    fn forget(&self, connection: &str) {
+        self.accepted(connection);
+        self.locks
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .remove(connection);
+    }
+}
+
 /// Ce qu'il faut pour envoyer une requête décrite.
 struct Target<'a> {
     base_url: &'a str,
@@ -310,6 +395,7 @@ pub struct ConnectClient {
     endpoints: Endpoints,
     catalog: Catalog,
     app_tokens: TokenCache,
+    sessions: SessionGuards,
     limiters: Mutex<HashMap<String, Arc<RateLimiter>>>,
     nodes: Mutex<(u32, Option<Instant>)>,
     touched: Mutex<HashMap<String, Instant>>,
@@ -370,6 +456,7 @@ impl ConnectClient {
             endpoints: parts.endpoints,
             catalog: Catalog::new(),
             app_tokens: TokenCache::new(),
+            sessions: SessionGuards::default(),
             limiters: Mutex::new(HashMap::new()),
             nodes: Mutex::new((1, None)),
             touched: Mutex::new(HashMap::new()),
@@ -920,7 +1007,7 @@ impl ConnectClient {
                     refreshed = true;
                     let started = Instant::now();
                     credentials = self
-                        .renew(&prepared)
+                        .renew(&prepared, &credentials)
                         .await
                         .map_err(|error| remote(error, &definition))?;
                     timings.credentials += started.elapsed();
@@ -1043,7 +1130,7 @@ impl ConnectClient {
                 .map_err(|error| ConnectError::refused(outbound_code(&error), error.detail))?;
             if response.status == 401 && !renewed && self.renewable(prepared) {
                 renewed = true;
-                credentials = self.renew(prepared).await?;
+                credentials = self.renew(prepared, &credentials).await?;
                 continue;
             }
             return Ok(response);
@@ -1074,7 +1161,8 @@ impl ConnectClient {
         Ok(Effect::IdempotentWrite { key_header, key })
     }
 
-    /// Vrai si les identifiants de la connexion se renouvellent (OAuth, application GitHub).
+    /// Vrai si les identifiants de la connexion se renouvellent (OAuth, application GitHub,
+    /// jeton de session).
     fn renewable(&self, prepared: &OperationPrepared) -> bool {
         matches!(
             prepared.auth_mode.as_str(),
@@ -1082,6 +1170,7 @@ impl ConnectClient {
                 | "oauth2_client_credentials"
                 | "oauth2_jwt_bearer"
                 | "github_app_installation"
+                | "session"
         )
     }
 
@@ -1107,6 +1196,7 @@ impl ConnectClient {
             "oauth2_client_credentials" => self.app_token(prepared).await,
             "oauth2_jwt_bearer" => self.service_account_token(prepared).await,
             "github_app_installation" => self.installation_token(prepared).await,
+            "session" => self.session_token(prepared, None).await,
             _ => {
                 let read = self
                     .secrets
@@ -1129,9 +1219,25 @@ impl ConnectClient {
     }
 
     /// Identifiants refusés par le service : jeton oublié puis renouvelé (OAuth : réservation
-    /// à génération ; `client_credentials` et compte de service : nouvelle demande).
-    async fn renew(&self, prepared: &OperationPrepared) -> ConnectResult<CallCredentials> {
+    /// à génération ; `client_credentials` et compte de service : nouvelle demande ; session :
+    /// nouvel appel de connexion, sauf si un autre appel a déjà remplacé le jeton refusé
+    /// `current`).
+    async fn renew(
+        &self,
+        prepared: &OperationPrepared,
+        current: &CallCredentials,
+    ) -> ConnectResult<CallCredentials> {
         let connection = prepared.connection.to_sql();
+        if prepared.auth_mode == "session" {
+            let refused = match current {
+                CallCredentials::Token(token) => Some(token),
+                _ => None,
+            };
+            return self
+                .session_token(prepared, refused)
+                .await
+                .map(|(found, _)| found);
+        }
         if prepared.auth_mode == "oauth2_client_credentials" {
             self.app_tokens.forget(&connection);
             return self.app_token(prepared).await.map(|(found, _)| found);
@@ -1238,6 +1344,182 @@ impl ConnectClient {
             until,
         );
         Ok((CallCredentials::Token(token.access_token), 2))
+    }
+
+    /// Jeton de session d'une connexion (décision L48) : gardé en mémoire par nœud jusqu'à son
+    /// échéance (moins la marge), jamais rangé ; sinon appel de connexion au point déclaré
+    /// (gabarit rempli par les étiquettes de la connexion, hôte contrôlé) avec les parties
+    /// saisies lues dans `lyxal_secrets` et la configuration de la connexion
+    /// (`lyxal_outbound::auth::session::login`). Un seul appel de connexion à la fois par
+    /// connexion Lyxal : les appels simultanés attendent le jeton du premier. `refused` : jeton
+    /// que le service vient de refuser (`401`), oublié s'il est encore le jeton gardé.
+    ///
+    /// Identifiants refusés par le fournisseur : `CONNECT_REMOTE_AUTH_FAILED`, puis aucun nouvel
+    /// appel de connexion de ce nœud pendant 5 minutes (doublées jusqu'à 1 heure), l'appel
+    /// rendant le même code sans rien envoyer ; débit : `CONNECT_REMOTE_RATE_LIMITED` ; panne :
+    /// `CONNECT_REMOTE_UNAVAILABLE` ; réponse sans jeton au pointeur : `CONNECT_RESPONSE_INVALID` ;
+    /// hôte refusé : `CONNECT_DESTINATION_FORBIDDEN` ; parties illisibles :
+    /// `CONNECT_SECRET_UNAVAILABLE`. Jamais de valeur saisie, de jeton ni d'adresse dans une
+    /// erreur ou un journal.
+    async fn session_token(
+        &self,
+        prepared: &OperationPrepared,
+        refused: Option<&SecretString>,
+    ) -> ConnectResult<(CallCredentials, u32)> {
+        let connection = prepared.connection.to_sql();
+        if refused.is_none() {
+            if let Some(kept) = self.kept_token(&connection)? {
+                return Ok((CallCredentials::Token(kept), 0));
+            }
+        }
+        let lock = self.sessions.lock_of(&connection);
+        let _guard = lock.lock().await;
+        // Un autre appel a pu se connecter pendant l'attente du verrou
+        match (self.kept_token(&connection)?, refused) {
+            (Some(kept), Some(refused)) if kept.expose_secret() == refused.expose_secret() => {
+                self.app_tokens.forget(&connection);
+            }
+            (Some(kept), _) => return Ok((CallCredentials::Token(kept), 0)),
+            (None, _) => {}
+        }
+        if self.sessions.backing_off(&connection, Instant::now()) {
+            return Err(ConnectError::refused(
+                REMOTE_AUTH_FAILED,
+                "connexion refusée récemment : nouvelle tentative différée",
+            ));
+        }
+        let read = self
+            .secrets
+            .read(ClientRead {
+                tenant: Some(prepared.tenant.to_sql()),
+                path: prepared.secret_path.clone(),
+                label: None,
+            })
+            .await
+            .map_err(|error| {
+                tracing::warn!(code = %error.code(), "identifiants d'une session illisibles");
+                ConnectError::refused(SECRET_UNAVAILABLE, error.code())
+            })?;
+        let StaticCredentials::Composite(parts) = StaticCredentials::from_secret(&read.value)?
+        else {
+            return Err(ConnectError::refused(
+                SECRET_UNAVAILABLE,
+                "identifiants sans rapport avec le moyen session",
+            ));
+        };
+        let auth = prepared
+            .auth
+            .clone()
+            .map(lyxal_surreal::Value::into_json_value)
+            .unwrap_or(Value::Null);
+        let declared = session::Declared::read(&auth)?;
+        // `config.<champ>` : réglage de la connexion, sinon valeur d'une étiquette d'adresse de
+        // source config (gardée à part dans `address`, retirée de `config` à la création)
+        let mut settings = address::values_of(prepared.address.as_ref());
+        if let Value::Object(config) = prepared.config.clone().into_json_value() {
+            settings.extend(config);
+        }
+        let composed = session::compose_login(&auth, &parts, &Value::Object(settings))?;
+        let mut headers = Vec::with_capacity(composed.headers.len());
+        for (name, value) in composed.headers {
+            headers.push((
+                HeaderName::from_bytes(name.as_bytes()).map_err(|_| {
+                    ConnectError::refused(DEFINITION_INVALID, "en-tête de connexion")
+                })?,
+                value,
+            ));
+        }
+        let login_url = self.endpoints.oauth_point(
+            declared.url,
+            false,
+            &address::values_of(prepared.address.as_ref()),
+            &prepared.hosts,
+        )?;
+        let request = SessionLogin {
+            body: match &composed.body {
+                LoginBody::Json(bytes) => SessionBody::Json(bytes),
+                LoginBody::Form(fields) => SessionBody::Form(fields),
+            },
+            headers: &headers,
+            token: declared.token,
+            expires_in: declared.expires_in,
+            expires_at: declared.expires_at,
+        };
+        let token = login(&self.http, login_url.destination(), &request)
+            .await
+            .map_err(|error| {
+                tracing::warn!(error = %error, connector = %prepared.connector, "jeton de session refusé");
+                let (code, credentials_refused) = session_failure(&error);
+                if credentials_refused {
+                    self.sessions.refused(&connection, Instant::now());
+                }
+                ConnectError::refused(code, "appel de connexion en échec")
+            })?;
+        self.sessions.accepted(&connection);
+        // Durée lue plafonnée par la durée déclarée ; marge d'une minute, de la moitié de la durée
+        // pour un jeton plus court que deux minutes
+        let lifetime = declared.lifetime(token.expires_in).max(0);
+        let until = now_unix() + lifetime - APP_TOKEN_MARGIN.min(lifetime / 2);
+        self.app_tokens.insert(
+            &connection,
+            crate::credentials::copy(&token.access_token)?,
+            until,
+        );
+        Ok((CallCredentials::Token(token.access_token), 1))
+    }
+
+    /// Déconnexion au mieux d'une connexion `session` révoquée ou supprimée (décision L48, même
+    /// place que la révocation d'un jeton OAuth) : appel de déconnexion déclaré par le moyen
+    /// `auth` (gabarit rempli par les étiquettes `values`, hôte contrôlé contre `hosts`), fait
+    /// avec le jeton que ce nœud garde, appliqué comme à un appel. Le jeton gardé et les gardes
+    /// de la connexion sont oubliés dans tous les cas. `Ok(false)` : aucune déconnexion déclarée,
+    /// ou aucun jeton gardé par ce nœud (rien à déconnecter) ; refus du fournisseur :
+    /// `CONNECT_REMOTE_REJECTED`.
+    pub async fn session_logout(
+        &self,
+        connection: &str,
+        auth: &Value,
+        values: &Map<String, Value>,
+        hosts: &HostList,
+    ) -> ConnectResult<bool> {
+        let kept = self.kept_token(connection);
+        self.app_tokens.forget(connection);
+        self.sessions.forget(connection);
+        let (Some(token), Some((method, url))) = (kept?, session::logout_of(auth)) else {
+            return Ok(false);
+        };
+        let method = match method {
+            "POST" => Method::POST,
+            "DELETE" => Method::DELETE,
+            _ => {
+                return Err(ConnectError::refused(
+                    DEFINITION_INVALID,
+                    "méthode de déconnexion",
+                ))
+            }
+        };
+        let point = self.endpoints.oauth_point(url, false, values, hosts)?;
+        let credentials = CallCredentials::Token(token);
+        let target = Target {
+            base_url: "",
+            hosts,
+            user_chosen: false,
+            apply: auth
+                .get("apply")
+                .and_then(Value::as_str)
+                .unwrap_or("bearer"),
+            auth,
+            region: None,
+        };
+        let applied = apply(&target, &credentials)
+            .map_err(|error| ConnectError::refused(outbound_code(&error), error.detail))?
+            .ok_or_else(|| ConnectError::refused(DEFINITION_INVALID, "jeton non appliqué"))?;
+        logout(&self.http, point.destination(), method, applied)
+            .await
+            .map_err(|error| {
+                crate::endpoints::token_failure(&error, REMOTE_REJECTED, "déconnexion refusée")
+            })?;
+        Ok(true)
     }
 
     /// Jeton gardé en mémoire pour la connexion `connection`, s'il vaut encore la marge.
@@ -1757,7 +2039,20 @@ fn apply<'a>(
             _ => return Err(missing()),
         },
         "none" => return Ok(None),
-        "bearer" => Auth::Bearer(secret.ok_or_else(missing)?),
+        "bearer" => {
+            let token = secret.ok_or_else(missing)?;
+            // Gabarit déclaré de l'en-tête du jeton (décision L47) : `Bearer {token}` sinon
+            match session::authorization(auth, token).map_err(|error| {
+                if error.code() == DEFINITION_INVALID {
+                    OutboundError::invalid("gabarit de l'en-tête du jeton")
+                } else {
+                    OutboundError::credentials("jeton inutilisable dans un en-tête")
+                }
+            })? {
+                Some(value) => Auth::Headers(vec![(lyxal_outbound::header::AUTHORIZATION, value)]),
+                None => Auth::Bearer(token),
+            }
+        }
         "basic" => match credentials {
             CallCredentials::Static(StaticCredentials::Basic { username, password }) => {
                 Auth::Basic { username, password }
@@ -1910,6 +2205,31 @@ impl Functions {
     }
 }
 
+/// Code `CONNECT_*` d'un appel de connexion en échec (moyen `session`) et vrai si le
+/// fournisseur a refusé les identifiants (recul avant un nouvel appel de connexion).
+fn session_failure(error: &TokenError) -> (&'static str, bool) {
+    use lyxal_outbound::ErrorClass;
+    match error {
+        TokenError::Transport(transport) => (
+            match transport.failure {
+                Failure::Forbidden => DESTINATION_FORBIDDEN,
+                Failure::Invalid => DEFINITION_INVALID,
+                Failure::Credentials => SECRET_UNAVAILABLE,
+                Failure::Cancelled => CANCELLED,
+                // Rien n'est su de l'issue d'une connexion interrompue : jamais rejouée ici
+                _ => REMOTE_UNAVAILABLE,
+            },
+            false,
+        ),
+        TokenError::Refused { class, .. } => match class {
+            ErrorClass::RateLimited => (REMOTE_RATE_LIMITED, false),
+            ErrorClass::Transient => (REMOTE_UNAVAILABLE, false),
+            _ => (REMOTE_AUTH_FAILED, true),
+        },
+        TokenError::InvalidResponse(_) => (RESPONSE_INVALID, false),
+    }
+}
+
 /// Code `CONNECT_*` d'un échec de transport.
 fn outbound_code(error: &OutboundError) -> &'static str {
     match error.failure {
@@ -1968,6 +2288,103 @@ fn account_of(output: &Value) -> Option<Account> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn refused_logins_back_off_from_five_minutes_to_an_hour() {
+        let guards = SessionGuards::default();
+        let start = Instant::now();
+        assert!(!guards.backing_off("c", start));
+        let mut expected = [300u64, 600, 1200, 2400, 3600, 3600].into_iter();
+        let mut now = start;
+        for _ in 0..6 {
+            guards.refused("c", now);
+            let delay = Duration::from_secs(expected.next().unwrap_or_default());
+            assert!(guards.backing_off("c", now));
+            assert!(guards.backing_off("c", now + delay - Duration::from_secs(1)));
+            assert!(!guards.backing_off("c", now + delay));
+            now += delay;
+        }
+        // Une autre connexion n'est pas retenue ; une connexion acceptée repart de zéro
+        assert!(!guards.backing_off("autre", now));
+        guards.accepted("c");
+        assert!(!guards.backing_off("c", now));
+        guards.refused("c", now);
+        assert!(!guards.backing_off("c", now + SESSION_BACKOFF));
+        guards.forget("c");
+        assert!(!guards.backing_off("c", now));
+        // Même verrou pour une même connexion
+        assert!(Arc::ptr_eq(&guards.lock_of("c"), &guards.lock_of("c")));
+        assert!(!Arc::ptr_eq(&guards.lock_of("c"), &guards.lock_of("autre")));
+    }
+
+    #[test]
+    fn login_failures_are_classified() {
+        use lyxal_outbound::ErrorClass;
+        let refused = |status: u16| TokenError::Refused {
+            status,
+            class: ErrorClass::of_status(status),
+            error: None,
+        };
+        for status in [400, 401, 403, 404, 422] {
+            assert_eq!(
+                session_failure(&refused(status)),
+                (REMOTE_AUTH_FAILED, true),
+                "{status}"
+            );
+        }
+        assert_eq!(session_failure(&refused(429)), (REMOTE_RATE_LIMITED, false));
+        assert_eq!(session_failure(&refused(503)), (REMOTE_UNAVAILABLE, false));
+        assert_eq!(
+            session_failure(&TokenError::InvalidResponse("jeton absent")),
+            (RESPONSE_INVALID, false)
+        );
+        assert_eq!(
+            session_failure(&TokenError::Transport(OutboundError::forbidden("hôte"))),
+            (DESTINATION_FORBIDDEN, false)
+        );
+        assert_eq!(
+            session_failure(&TokenError::Transport(OutboundError::new(
+                Failure::Timeout,
+                "délai"
+            ))),
+            (REMOTE_UNAVAILABLE, false)
+        );
+    }
+
+    #[test]
+    fn bearer_tokens_take_their_declared_template() {
+        let hosts = HostList::default();
+        let token = CallCredentials::Token(
+            SecretString::new("jeton-exemple".to_string()).unwrap_or_else(|_| unreachable!()),
+        );
+        let target = |auth| Target {
+            base_url: "",
+            hosts: &hosts,
+            user_chosen: false,
+            apply: "bearer",
+            auth,
+            region: None,
+        };
+        let plain = json!({ "kind": "bearer" });
+        assert!(matches!(
+            apply(&target(&plain), &token),
+            Ok(Some(Auth::Bearer(_)))
+        ));
+        let templated = json!({ "kind": "bearer", "token_template": "Alma-Auth {token}" });
+        match apply(&target(&templated), &token) {
+            Ok(Some(Auth::Headers(headers))) => {
+                assert_eq!(headers.len(), 1);
+                assert_eq!(headers[0].0, lyxal_outbound::header::AUTHORIZATION);
+                assert_eq!(headers[0].1.expose_secret(), "Alma-Auth jeton-exemple");
+            }
+            _ => panic!("en-tête composé attendu"),
+        }
+        let broken = json!({ "token_template": "Alma-Auth {key}" });
+        assert!(matches!(
+            apply(&target(&broken), &token),
+            Err(error) if error.failure == Failure::Invalid
+        ));
+    }
 
     #[test]
     fn unreachable_services_are_not_counted_as_sent() {

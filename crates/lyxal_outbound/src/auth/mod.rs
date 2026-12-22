@@ -14,6 +14,7 @@ mod clock;
 pub(crate) use clock::now_unix;
 pub mod github_app;
 pub mod oauth2;
+pub mod session;
 pub mod sigv4;
 
 pub use sigv4::SigV4Credentials;

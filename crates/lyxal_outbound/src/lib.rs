@@ -13,7 +13,7 @@
 //! * débit ([`RateLimiter`]), reprises et `outcome_unknown` ([`RetryPolicy`], [`Effect`]),
 //!   annulation ;
 //! * authentification sans état ([`Auth`], [`auth::oauth2`], [`auth::github_app`],
-//!   [`auth::sigv4`]) ; secrets en
+//!   [`auth::session`], [`auth::sigv4`]) ; secrets en
 //!   [`lyxal_crypto::SecretString`], en-têtes sensibles, jamais journalisés.
 
 pub mod auth;

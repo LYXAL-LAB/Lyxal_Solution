@@ -616,7 +616,80 @@ fn catalog_auth_modes_declare_their_parts_headers_service_and_region() {
         Box::new(|h| h["auth"][1]["region"] = json!("eu-west-3")),
     );
     refused(
-        "parts et headers : moyen composite_key seulement",
+        "parts : moyens composite_key et session seulement",
         Box::new(|h| h["auth"][2]["parts"] = json!(["key", "token"])),
     );
+    refused(
+        "headers : moyen composite_key seulement",
+        Box::new(|h| {
+            h["auth"][2]["headers"] = json!([{ "name": "x-auth-key", "template": "{key}" }])
+        }),
+    );
+}
+
+#[test]
+fn session_and_token_template_declarations_are_checked_with_their_addresses() {
+    // Moyens du lot M1 dans test_auth : jeton fixe à gabarit (3), jeton de session (4)
+    let refused = |detail: &str, edit: Box<dyn FnOnce(&mut Value)>| {
+        let violations = auth_refused(edit);
+        assert!(
+            has(&violations, "declaration", detail),
+            "{detail} : {violations:?}"
+        );
+    };
+    refused(
+        "token_template : exactement une étiquette {token} attendue",
+        Box::new(|h| h["auth"][3]["token_template"] = json!("Lyxal-Auth {token} {token}")),
+    );
+    refused(
+        "token_template : moyen appliqué en bearer seulement",
+        Box::new(|h| h["auth"][1]["token_template"] = json!("Lyxal-Auth {token}")),
+    );
+    refused(
+        "login et logout : moyen session seulement",
+        Box::new(|h| {
+            let login = h["auth"][4]["login"].clone();
+            h["auth"][3]["login"] = login;
+        }),
+    );
+    refused(
+        "login : exigé",
+        Box::new(|h| {
+            if let Some(mode) = h["auth"][4].as_object_mut() {
+                mode.remove("login");
+            }
+        }),
+    );
+    refused(
+        "parts : partie inutilisée secret_key",
+        Box::new(|h| h["auth"][4]["login"]["body"]["json"]["secret_key"] = json!("fixe")),
+    );
+    refused(
+        "login.ttl_seconds : 60 à 86400",
+        Box::new(|h| h["auth"][4]["login"]["ttl_seconds"] = json!(30)),
+    );
+    // Adresses de connexion et de déconnexion : étiquettes déclarées, jamais de source token
+    refused(
+        "login.url : étiquette non déclarée env",
+        Box::new(|h| h["auth"][4]["login"]["url"] = json!("https://{env}.auth.lyxal.test/login")),
+    );
+    refused(
+        "logout.url : étiquette token zone refusée à un moyen session",
+        Box::new(|h| {
+            h["address_labels"]["zone"] = json!({
+                "source": "token", "pointer": "/zone",
+                "pipeline": [{ "rule": "regex", "options": { "pattern": "^[a-z]{2}$" } }]
+            });
+            h["auth"][4]["logout"]["url"] = json!("https://{zone}.auth.lyxal.test/v1/token");
+        }),
+    );
+    // Clé inconnue de l'appel de connexion : JSON fermé
+    let violations = auth_refused(|h| h["auth"][4]["login"]["method"] = json!("GET"));
+    assert!(!violations.is_empty());
+    // Étiquette d'adresse config dans l'adresse de connexion : acceptée
+    let mut files = files_from_bundle(TEST_AUTH.bundle).expect("liasse de test_auth");
+    edit_json(&mut files, "connector.json", |h| {
+        h["auth"][4]["login"]["url"] = json!("https://api.auth.lyxal.test/{installation_id}/login");
+    });
+    ConnectorPackage::check(files, Some("test_auth")).expect("étiquette config permise");
 }

@@ -31,9 +31,11 @@
 //! * [`OAuthFlow`] : parcours d'autorisation OAuth (PKCE S256, témoin de navigateur, échange du
 //!   code par `lyxal_outbound`, jetons rangés dans `lyxal_secrets` en `managed_token`) ;
 //! * [`TokenSource`] : jetons d'accès (cache par nœud, renouvellement réservé à génération) ;
-//! * [`Connections`] : connexions par clé, Basic, Bearer ou compte de service (valeur rangée dans
-//!   `lyxal_secrets`),
-//!   révocation chez le fournisseur au mieux, suppression et destruction du secret ;
+//! * [`Connections`] : connexions par clé, Basic, Bearer, compte de service ou parties d'un jeton
+//!   de session (valeur rangée dans `lyxal_secrets`), révocation ou déconnexion chez le
+//!   fournisseur au mieux, suppression et destruction du secret ;
+//! * [`session`] : gabarit de l'en-tête du jeton (`token_template`) et jeton de session (appel
+//!   de connexion déclaré, composé des parties saisies ; jeton gardé en mémoire par nœud) ;
 //! * [`WebhookReceiver`] : réception des webhooks (débit, adresse opaque, poignées de main,
 //!   vérification par le schéma nommé du déclencheur, boîte d'arrivée dédoublonnée) ;
 //!   [`Webhooks`] : création et suppression des points d'arrivée (secret de signature dans
@@ -78,6 +80,7 @@ pub mod polling;
 pub mod request;
 pub mod runner;
 pub mod schemes;
+pub mod session;
 pub mod store;
 pub mod subscriptions;
 pub mod tasks;

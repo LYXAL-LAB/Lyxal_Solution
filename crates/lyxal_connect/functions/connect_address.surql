@@ -2,7 +2,8 @@
 -- FONCTIONS : gabarits d'adresses (décision L42, plan §4.9)
 -- MODULE    : lyxal_connect
 -- ============================================================================
--- Une adresse de base, d'autorisation, de jeton ou de révocation d'un connecteur peut porter des
+-- Une adresse de base, d'autorisation, de jeton, de révocation, de connexion ou de déconnexion
+-- (moyen session) d'un connecteur peut porter des
 -- étiquettes nommées {nom} (https://{shop}.myshopify.com/admin,
 -- https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token). L'en-tête déclare chaque
 -- étiquette (address_labels) : sa source (config : saisie à la connexion ; app : réglage de
@@ -34,12 +35,14 @@ DEFINE FUNCTION OVERWRITE fn::connect_address_shape($data: object) -> object {
                 object::extend($a, fn::connect_declared_compact({
                     authorize_url: fn::connect_address_sample($a.authorize_url),
                     token_url: fn::connect_address_sample($a.token_url),
-                    revoke_url: fn::connect_address_sample($a.revoke_url)
+                    revoke_url: fn::connect_address_sample($a.revoke_url),
+                    login: IF type::is_object($a.login) { object::extend($a.login, { url: fn::connect_address_sample($a.login.url) }) } ELSE { $a.login },
+                    logout: IF type::is_object($a.logout) { object::extend($a.logout, { url: fn::connect_address_sample($a.logout.url) }) } ELSE { $a.logout }
                 }))
             } ELSE { $a })
         } ELSE { $data.auth }
     }));
-} COMMENT "Interne (fn::connect_definition_check) : en-tête ($data) dont les gabarits d'adresses (base_url, authorize_url, token_url, revoke_url de chaque moyen) sont remplis d'une valeur d'exemple : leur forme est ensuite contrôlée par le Core comme une adresse ordinaire";
+} COMMENT "Interne (fn::connect_definition_check) : en-tête ($data) dont les gabarits d'adresses (base_url, authorize_url, token_url, revoke_url, login.url et logout.url de chaque moyen) sont remplis d'une valeur d'exemple : leur forme est ensuite contrôlée par le Core comme une adresse ordinaire";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_address_needed (interne)
@@ -47,9 +50,9 @@ DEFINE FUNCTION OVERWRITE fn::connect_address_shape($data: object) -> object {
 
 DEFINE FUNCTION OVERWRITE fn::connect_address_needed($data: object, $mode: any) -> array {
     -- Région d'une signature AWS (aws_sigv4) : littérale ou étiquette
-    LET $urls = array::filter([$data.base_url, $mode.authorize_url, $mode.token_url, $mode.revoke_url, $mode.region], |$u| type::is_string($u));
+    LET $urls = array::filter([$data.base_url, $mode.authorize_url, $mode.token_url, $mode.revoke_url, $mode.region, $mode.login.url, $mode.logout.url], |$u| type::is_string($u));
     RETURN array::filter(object::keys($data.address_labels ?? {}), |$name| array::any($urls, |$u| string::contains($u, "{" + $name + "}")));
-} COMMENT "Interne : étiquettes d'adresse dont une connexion a besoin avec le moyen d'authentification $mode : celles de l'adresse de base, des adresses d'autorisation, de jeton et de révocation et de la région AWS (region) de ce moyen (une étiquette d'un autre moyen n'est pas demandée)";
+} COMMENT "Interne : étiquettes d'adresse dont une connexion a besoin avec le moyen d'authentification $mode : celles de l'adresse de base, des adresses d'autorisation, de jeton et de révocation, de la région AWS (region) et des adresses de connexion et de déconnexion (login.url, logout.url d'un moyen session) de ce moyen (une étiquette d'un autre moyen n'est pas demandée)";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_address_check (interne)

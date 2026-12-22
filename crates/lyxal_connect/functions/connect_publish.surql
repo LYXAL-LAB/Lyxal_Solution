@@ -220,7 +220,20 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_check($params: object) -> objec
                     -- Portées offertes à l'autorisation, exigées par aucune opération (exigences
                     -- alternatives d'une description : HubSpot), 500 au plus
                     offered_scopes: { pipeline: [{ rule: "array_of_strings", options: { allow_empty: true } }, { rule: "array_length", options: { max_length: 500 } }, { rule: "array_unique" }, { rule: "each", options: { pipeline: [{ rule: "required_string", options: { min_length: 1, max_length: 256 } }] } }] },
-                    pkce: { pipeline: [{ rule: "enum", options: { allowed: ["S256", "none"], case_sensitive: true } }], default: "S256" }
+                    pkce: { pipeline: [{ rule: "enum", options: { allowed: ["S256", "none"], case_sensitive: true } }], default: "S256" },
+                    -- Gabarit de l'en-tête du jeton (décision L47) ; appels de connexion et de
+                    -- déconnexion d'un moyen session (décision L48) : leur détail (corps,
+                    -- parties, pointeurs) est contrôlé par ConnectorPackage
+                    token_template: { pipeline: [{ rule: "required_string", options: { min_length: 1, max_length: 256 } }] },
+                    login: { pipeline: [{ rule: "is_object" }, { rule: "object", options: { schema: { fields: {
+                        url: object::extend($https, { required: true }),
+                        token: { pipeline: [{ rule: "required_string", options: { min_length: 2, max_length: 256 } }], required: true },
+                        ttl_seconds: { pipeline: [{ rule: "integer", options: { min_value: 60, max_value: 86400 } }], required: true }
+                    }, unknown_keys: "keep" } } }] },
+                    logout: { pipeline: [{ rule: "is_object" }, { rule: "object", options: { schema: { fields: {
+                        method: { pipeline: [{ rule: "enum", options: { allowed: ["POST", "DELETE"], case_sensitive: true } }], required: true },
+                        url: object::extend($https, { required: true })
+                    }, unknown_keys: "reject" } } }] }
                 }, unknown_keys: "keep" } } }] } }
             ], required: true },
             rate_limit: { pipeline: [{ rule: "is_object" }] },
@@ -294,7 +307,9 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_check($params: object) -> objec
         auth: array::map($report.value.auth, |$a, $i| object::extend($a, fn::connect_declared_compact({
             authorize_url: $params.data.auth[$i].authorize_url,
             token_url: $params.data.auth[$i].token_url,
-            revoke_url: $params.data.auth[$i].revoke_url
+            revoke_url: $params.data.auth[$i].revoke_url,
+            login: IF $a.login IS NONE { NONE } ELSE { object::extend($a.login, { url: $params.data.auth[$i].login.url }) },
+            logout: IF $a.logout IS NONE { NONE } ELSE { object::extend($a.logout, { url: $params.data.auth[$i].logout.url }) }
         })))
     }));
     LET $profiles = $params.operations ?? [];
@@ -324,7 +339,12 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_check($params: object) -> objec
             IF $a.kind = "github_app_installation" AND $data.destination != "declared" { [["auth[" + <string> $i + "]", "CONNECT_AUTH_MODE_UNSUPPORTED"]] } ELSE { [] },
             -- Clé composée et signature AWS : aucun point OAuth
             IF $a.kind IN ["composite_key", "aws_sigv4"] AND array::any([$a.authorize_url, $a.token_url, $a.revoke_url, $a.default_scopes[0], $a.offered_scopes[0]], |$u| $u IS NOT NONE) { [["auth[" + <string> $i + "]", "CONNECT_OAUTH_URLS_FORBIDDEN"]] } ELSE { [] },
-            array::map(array::filter([$a.authorize_url, $a.token_url, $a.revoke_url], |$u| $u IS NOT NONE AND $data.destination = "declared" AND !fn::connect_host_declared(fn::connect_address_sample($u), $data.hosts)), |$u| ["auth[" + <string> $i + "]", "CONNECT_HOST_NOT_DECLARED"]),
+            -- Jeton de session (décision L48) : appel de connexion déclaré, à hôtes déclarés
+            -- seulement, sans point OAuth ni portée ; login et logout réservés à ce moyen
+            IF $a.kind = "session" AND $a.login IS NONE { [["auth[" + <string> $i + "]", "CONNECT_OAUTH_URLS_REQUIRED"]] } ELSE { [] },
+            IF $a.kind = "session" AND array::any([$a.authorize_url, $a.token_url, $a.revoke_url, $a.default_scopes[0], $a.offered_scopes[0]], |$u| $u IS NOT NONE) { [["auth[" + <string> $i + "]", "CONNECT_OAUTH_URLS_FORBIDDEN"]] } ELSE { [] },
+            IF ($a.kind = "session" AND $data.destination != "declared") OR ($a.kind != "session" AND ($a.login IS NOT NONE OR $a.logout IS NOT NONE)) { [["auth[" + <string> $i + "]", "CONNECT_AUTH_MODE_UNSUPPORTED"]] } ELSE { [] },
+            array::map(array::filter([$a.authorize_url, $a.token_url, $a.revoke_url, $a.login.url, $a.logout.url], |$u| $u IS NOT NONE AND $data.destination = "declared" AND !fn::connect_host_declared(fn::connect_address_sample($u), $data.hosts)), |$u| ["auth[" + <string> $i + "]", "CONNECT_HOST_NOT_DECLARED"]),
             -- Essai et « qui suis-je » propres au moyen : opérations existantes
             array::map(array::filter([$a.test.operation, $a.whoami.operation], |$o| $o IS NOT NONE AND $o NOT IN $operations), |$o| ["auth[" + <string> $i + "]", "CONNECT_OPERATION_NOT_FOUND"]),
             IF $a.header_config IS NOT NONE AND ($a.kind != "api_key_header" OR $data.destination != "user_chosen") { [["auth[" + <string> $i + "]", "CONNECT_AUTH_MODE_UNSUPPORTED"]] } ELSE { [] }
@@ -354,7 +374,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_check($params: object) -> objec
         fn::connect_input_check({}, { fields: object::from_entries(array::map(object::entries($data.address_labels), |$e| [$e[0], { pipeline: $e[1].pipeline }])), unknown_keys: "keep" });
     };
     RETURN { valid: true, by_field: {}, value: $data };
-} COMMENT "Interne (fn::connect_definition_register) : contrôle l'en-tête d'un paquet ({ data (connector.json), connector, version, major, operations (profils { id, effect, scopes, inputs }), schemes }) contre le format (moteur de lyxal_core), puis la cohérence : hôtes déclarés (adresse de base, adresses OAuth), identifiants uniques (opérations, services, déclencheurs), opérations d'essai et « qui suis-je » (whoami) existantes, schéma de vérification de chaque webhook, opération de liste, déduplication et entrées de chaque déclencheur polling, point de jeton d'une application GitHub (déclaré, sans autorisation ni révocation ni portée, jamais à adresse choisie), aucun point OAuth pour une clé composée ou une signature AWS (parties, en-têtes, service et région contrôlés par ConnectorPackage en Rust), schémas spéciaux connus du binaire (schemes : moyens auth et façons de les appliquer apply). Les opérations sont contrôlées par fn::connect_operations_register, une fois pour le paquet. { valid, by_field, value (en-tête normalisé) }";
+} COMMENT "Interne (fn::connect_definition_register) : contrôle l'en-tête d'un paquet ({ data (connector.json), connector, version, major, operations (profils { id, effect, scopes, inputs }), schemes }) contre le format (moteur de lyxal_core), puis la cohérence : hôtes déclarés (adresse de base, adresses OAuth), identifiants uniques (opérations, services, déclencheurs), opérations d'essai et « qui suis-je » (whoami) existantes, schéma de vérification de chaque webhook, opération de liste, déduplication et entrées de chaque déclencheur polling, point de jeton d'une application GitHub (déclaré, sans autorisation ni révocation ni portée, jamais à adresse choisie), aucun point OAuth pour une clé composée ou une signature AWS (parties, en-têtes, service et région contrôlés par ConnectorPackage en Rust), gabarit de l'en-tête du jeton (token_template : texte borné), jeton de session (login exigé : adresse HTTPS d'un hôte déclaré, pointeur du jeton, ttl_seconds de 60 à 86 400 ; logout : POST ou DELETE ; à hôtes déclarés seulement, sans point OAuth ni portée ; login et logout refusés aux autres moyens ; corps, parties et pointeurs contrôlés par ConnectorPackage en Rust), schémas spéciaux connus du binaire (schemes : moyens auth et façons de les appliquer apply). Les opérations sont contrôlées par fn::connect_operations_register, une fois pour le paquet. { valid, by_field, value (en-tête normalisé) }";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_definition_register

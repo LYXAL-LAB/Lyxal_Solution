@@ -12,7 +12,7 @@ use lyxal_surreal::SurrealValue;
 
 /// Moyens d'authentification (`kind` des données) : clé, Basic, Bearer, OAuth 2.0 (code,
 /// `client_credentials`, compte de service), application GitHub, clé composée et AWS SigV4
-/// (PR A7).
+/// (PR A7), jeton de session (lot M1).
 pub const AUTH: &[&str] = &[
     "none",
     "api_key_header",
@@ -25,10 +25,11 @@ pub const AUTH: &[&str] = &[
     "github_app_installation",
     "composite_key",
     "aws_sigv4",
+    "session",
 ];
 /// Façons d'appliquer les identifiants à une requête (`apply` des données ; [`crate::client`]) :
-/// les moyens qui obtiennent un jeton (`oauth2_*`, `github_app_installation`) l'appliquent en
-/// `bearer` ; `composite_key` et `aws_sigv4` ne s'appliquent qu'à leur propre moyen.
+/// les moyens qui obtiennent un jeton (`oauth2_*`, `github_app_installation`, `session`)
+/// l'appliquent en `bearer` ; `composite_key` et `aws_sigv4` ne s'appliquent qu'à leur propre moyen.
 pub const APPLY: &[&str] = &[
     "none",
     "api_key_header",

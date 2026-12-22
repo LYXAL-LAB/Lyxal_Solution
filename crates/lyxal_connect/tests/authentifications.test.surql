@@ -5,21 +5,24 @@
 -- droit connect.connection.manage), clé composée (composite_key : noms des parties saisies
 -- comparés aux parties déclarées, jamais leurs valeurs) et signature AWS SigV4 (aws_sigv4 :
 -- région en étiquette d'adresse) ; contrôle des moyens à la publication ; garde de la table ;
--- contexte d'un appel rendu à Rust.
+-- contexte d'un appel rendu à Rust. Lot M1 : gabarit de l'en-tête du jeton (token_template) et
+-- jeton de session (session : appel de connexion déclaré, parties saisies comparées aux parties
+-- déclarées, jamais leurs valeurs ; déconnexion rendue à l'hôte).
 -- connecteurs: test_auth
 --
 -- identité admin: { "id": "auth_session:admin", "pv": 1, "permissions": ["connect.catalog.read", "connect.connection.read", "connect.connection.create", "connect.connection.use", "connect.connection.manage"] }
 -- identité membre: { "id": "auth_session:membre", "pv": 1, "permissions": ["connect.catalog.read", "connect.connection.read", "connect.connection.create", "connect.connection.use"] }
+-- identité lecteur: { "id": "auth_session:lecteur", "pv": 1, "permissions": ["connect.catalog.read", "connect.connection.read"] }
 
 -- préparation: organisation, identités, sessions ; connecteur test_auth installé (release)
 {
     CREATE auth_organization:alpha CONTENT { slug: "alpha", name: "Alpha BTP" };
-    FOR $n IN ["admin", "membre"] {
+    FOR $n IN ["admin", "membre", "lecteur"] {
         CREATE type::record("auth_identity", $n) CONTENT { schema: auth_identity_schema:default_v1, traits: { email: $n + "@lyxal.test" } };
         RELATE (type::record("auth_identity", $n))->auth_member_of->auth_organization:alpha;
         CREATE type::record("auth_session", $n) CONTENT { identity: type::record("auth_identity", $n), organization: auth_organization:alpha, idle_expires_at: time::now() + 1h, expires_at: time::now() + 1d };
     };
-    LET $schemes = { auth: ["none", "api_key_header", "api_key_query", "basic", "bearer", "oauth2_code", "oauth2_client_credentials", "oauth2_jwt_bearer", "github_app_installation", "composite_key", "aws_sigv4"], apply: ["none", "api_key_header", "api_key_query", "basic", "bearer", "composite_key", "aws_sigv4"], verification: ["hmac", "ed25519", "rsa_sha256", "shared_token"], handshake: ["slack_url_verification", "ms_graph_validation_token", "google_channel_sync", "meta_hub_challenge", "dropbox_challenge", "zoom_url_validation", "asana_hook_secret", "twitter_crc", "notion_verification_token"], encoder: ["mime_base64url", "multipart_related", "multipart_form_data", "form_brackets"], subscription: ["google_watch", "ms_graph_subscription", "stripe_webhook_endpoint", "github_hook", "shopify_webhook_subscription", "brevo_webhook", "qonto_webhook_subscription", "pennylane_webhook_subscription"] };
+    LET $schemes = { auth: ["none", "api_key_header", "api_key_query", "basic", "bearer", "oauth2_code", "oauth2_client_credentials", "oauth2_jwt_bearer", "github_app_installation", "composite_key", "aws_sigv4", "session"], apply: ["none", "api_key_header", "api_key_query", "basic", "bearer", "composite_key", "aws_sigv4"], verification: ["hmac", "ed25519", "rsa_sha256", "shared_token"], handshake: ["slack_url_verification", "ms_graph_validation_token", "google_channel_sync", "meta_hub_challenge", "dropbox_challenge", "zoom_url_validation", "asana_hook_secret", "twitter_crc", "notion_verification_token"], encoder: ["mime_base64url", "multipart_related", "multipart_form_data", "form_brackets"], subscription: ["google_watch", "ms_graph_subscription", "stripe_webhook_endpoint", "github_hook", "shopify_webhook_subscription", "brevo_webhook", "qonto_webhook_subscription", "pennylane_webhook_subscription"] };
     LET $pkg = fn::test_connector_test_auth();
     LET $package = fn::connect_package_register({ connector: $pkg.connector, version: $pkg.version, fingerprint: $pkg.fingerprint, header: $pkg.header, operations: $pkg.summaries, bundle: "liasse", origin: "release" });
     LET $begin = fn::connect_definition_publish_begin({ connector: $pkg.connector, version: $pkg.version, fingerprint: $pkg.fingerprint, origin: "release" });
@@ -45,6 +48,60 @@
         AND fn::connect_address_needed($data, $github) == ["installation_id"]
         AND fn::connect_address_needed($data, $composite) == []
         AND fn::connect_address_needed($data, $aws) == ["region"];
+};
+
+-- test: moyens du lot M1 déclarés : gabarit de l'en-tête d'un jeton fixe ; appel de connexion et de déconnexion d'un jeton de session, sans étiquette d'adresse
+{
+    LET $data = (fn::connect_definition_current("test_auth", 0)).data;
+    LET $bearer = array::find($data.auth, |$a| $a.kind = "bearer");
+    LET $ses = array::find($data.auth, |$a| $a.kind = "session");
+    RETURN $bearer.token_template = "Lyxal-Auth {token}"
+        AND $ses.apply = "bearer" AND $ses.parts == ["public_key", "secret_key"]
+        AND $ses.login.url = "https://api.auth.lyxal.test/v1/login"
+        AND $ses.login.body.json == { public_key: "secret.public_key", secret_key: "secret.secret_key", account: "config.account", grant: "session" }
+        AND $ses.login.token = "/data/access_token" AND $ses.login.expires_in = "/data/expires_in" AND $ses.login.ttl_seconds = 1200
+        AND $ses.logout == { method: "DELETE", url: "https://api.auth.lyxal.test/v1/token" }
+        AND fn::connect_address_needed($data, $ses) == []
+        AND fn::connect_address_needed($data, object::extend($ses, { login: object::extend($ses.login, { url: "https://api.auth.lyxal.test/{installation_id}/login" }) })) == ["installation_id"]
+        AND fn::connect_address_needed($data, object::extend($ses, { logout: { method: "POST", url: "https://{region}.auth.lyxal.test/out" } })) == ["region"];
+};
+
+-- test: publication : jeton de session sans appel de connexion, avec un point OAuth ou des portées, à adresse choisie, à hôte non déclaré, à durée ou méthode hors bornes refusé ; login et logout refusés aux autres moyens ; étiquette d'adresse acceptée
+{
+    LET $pkg = fn::test_connector_test_auth();
+    LET $schemes = (SELECT * OMIT id FROM ONLY passe:schemes);
+    LET $check = |$data: object| fn::connect_definition_check({ data: $data, connector: "test_auth", version: "0.1.0", major: 0, operations: $pkg.profiles, schemes: $schemes });
+    LET $with = |$entry: object| $check(object::extend($pkg.header, { auth: [$entry] }));
+    LET $ses = array::find($pkg.header.auth, |$a| $a.kind = "session");
+    LET $login = |$change: object| $with(object::extend($ses, { login: object::extend($ses.login, $change) }));
+    LET $no_login = $with(object::remove($ses, "login"));
+    LET $token_url = $with(object::extend($ses, { token_url: "https://api.auth.lyxal.test/t" }));
+    LET $scopes = $with(object::extend($ses, { default_scopes: ["lecture"] }));
+    LET $host = $login({ url: "https://ailleurs.lyxal.test/login" });
+    LET $http = $login({ url: "http://api.auth.lyxal.test/v1/login" });
+    LET $logout_host = $with(object::extend($ses, { logout: { method: "DELETE", url: "https://ailleurs.lyxal.test/token" } }));
+    LET $logout_method = $with(object::extend($ses, { logout: { method: "GET", url: "https://api.auth.lyxal.test/v1/token" } }));
+    LET $ttl = $login({ ttl_seconds: 30 });
+    LET $pointer = $login({ token: NONE });
+    LET $other = $with({ kind: "bearer", apply: "bearer", login: $ses.login });
+    LET $other_logout = $with({ kind: "composite_key", apply: "composite_key", parts: ["key", "token"], headers: [{ name: "x-auth-key", template: "{key}{token}" }], logout: $ses.logout });
+    LET $template = $with({ kind: "bearer", apply: "bearer", token_template: string::repeat("a", 257) });
+    LET $chosen = $check(object::extend($pkg.header, { destination: "user_chosen", hosts: { exact: [], suffixes: [] }, base_url: NONE, address_labels: {}, auth: [$ses] }));
+    LET $labelled = $check(object::extend($pkg.header, { auth: array::concat(array::filter($pkg.header.auth, |$a| $a.kind != "session"), [object::extend($ses, { login: object::extend($ses.login, { url: "https://api.auth.lyxal.test/{installation_id}/login" }) })]) }));
+    LET $kept = array::find($labelled.value.auth, |$a| $a.kind = "session");
+    RETURN $no_login.by_field["auth[0]"] == ["CONNECT_OAUTH_URLS_REQUIRED"]
+        AND $token_url.by_field["auth[0]"] == ["CONNECT_OAUTH_URLS_FORBIDDEN"]
+        AND $scopes.by_field["auth[0]"] == ["CONNECT_OAUTH_URLS_FORBIDDEN"]
+        AND $host.by_field["auth[0]"] == ["CONNECT_HOST_NOT_DECLARED"]
+        AND !$http.valid
+        AND $logout_host.by_field["auth[0]"] == ["CONNECT_HOST_NOT_DECLARED"]
+        AND !$logout_method.valid AND !$ttl.valid AND !$pointer.valid AND !$template.valid
+        AND $other.by_field["auth[0]"] == ["CONNECT_AUTH_MODE_UNSUPPORTED"]
+        AND $other_logout.by_field["auth[0]"] == ["CONNECT_AUTH_MODE_UNSUPPORTED"]
+        AND "CONNECT_AUTH_MODE_UNSUPPORTED" IN $chosen.by_field["auth[0]"]
+        -- Gabarit gardé tel quel (l'adresse d'exemple ne sert qu'au contrôle de sa forme)
+        AND $labelled.valid AND $kept.login.url = "https://api.auth.lyxal.test/{installation_id}/login"
+        AND $kept.login.body.json.grant = "session" AND $kept.logout.url = "https://api.auth.lyxal.test/v1/token";
 };
 
 -- test: publication : application GitHub sans point de jeton, avec autorisation ou portées (par défaut ou offertes), ou à adresse choisie refusée ; clé composée et AWS sans point OAuth ; façon d'appliquer connue du binaire
@@ -86,6 +143,54 @@
         AND fn::connect_catalog_auth_check($p, $github, false, $p).error.error.code = "CONNECT_PERMISSION_DENIED"
         AND fn::connect_catalog_auth_check($parts, $composite, false, $parts) == { app_installation: NONE }
         AND fn::connect_catalog_auth_check({ auth_mode: "aws_sigv4", language: "fr" }, NONE, false, {}) == { app_installation: NONE };
+};
+
+-- test: aide interne : parties d'un jeton de session comparées aux parties déclarées, application GitHub refusée
+{
+    LET $data = (fn::connect_definition_current("test_auth", 0)).data;
+    LET $ses = array::find($data.auth, |$a| $a.kind = "session");
+    LET $parts = { auth_mode: "session", language: "fr", credential_parts: ["secret_key", "public_key"] };
+    LET $unknown = { auth_mode: "session", language: "fr", credential_parts: ["public_key", "autre"] };
+    LET $app = { auth_mode: "session", language: "fr", credential_parts: ["secret_key", "public_key"], app_installation: { app_id: "123456" } };
+    RETURN fn::connect_catalog_auth_check($parts, $ses, false, $parts) == { app_installation: NONE }
+        AND fn::connect_catalog_auth_check($unknown, $ses, false, $unknown).error.error.code = "CONNECT_INVALID_PARAMETERS"
+        AND fn::connect_catalog_auth_check($app, $ses, true, $app).error.error.details.fields == { app_installation: ["CORE_VALIDATION_NOT_ALLOWED"] };
+};
+
+-- test: création d'une connexion à jeton de session refusée sans connect.connection.create
+-- en tant que: lecteur
+RETURN fn::connect_connection_create({ tenant: "auth_organization:alpha", connector: "test_auth", auth_mode: "session", label: "Session", config: { account: "compte-1" }, credential_parts: ["public_key", "secret_key"] }).error.code = "CONNECT_PERMISSION_DENIED";
+
+-- test: jeton de session : parties saisies exactement celles du moyen (ordre libre), sinon refus ; aucune valeur saisie gardée en base
+-- en tant que: membre
+{
+    LET $create = |$parts: any| fn::connect_connection_create({ tenant: "auth_organization:alpha", connector: "test_auth", auth_mode: "session", label: "Session", config: { account: "compte-1" }, credential_parts: $parts });
+    LET $missing = $create(["public_key"]);
+    LET $unknown = $create(["public_key", "autre"]);
+    LET $twice = $create(["public_key", "public_key"]);
+    LET $absent = fn::connect_connection_create({ tenant: "auth_organization:alpha", connector: "test_auth", auth_mode: "session", label: "Session", config: { account: "compte-1" } });
+    LET $app = fn::connect_connection_create({ tenant: "auth_organization:alpha", connector: "test_auth", auth_mode: "session", label: "Session", credential_parts: ["public_key", "secret_key"], app_installation: { app_id: "123456" } });
+    LET $created = $create(["secret_key", "public_key"]);
+    UPSERT passe:c SET session = <string> $created.data.id;
+    RETURN $missing.error.code = "CONNECT_INVALID_PARAMETERS" AND $missing.error.details.fields.credential_parts IS NOT NONE
+        AND $unknown.error.code = "CONNECT_INVALID_PARAMETERS"
+        AND $twice.error.code = "CONNECT_INVALID_PARAMETERS"
+        AND $absent.error.code = "CONNECT_INVALID_PARAMETERS"
+        AND $app.error.code = "CONNECT_INVALID_PARAMETERS" AND $app.error.details.fields == { app_installation: ["CORE_VALIDATION_NOT_ALLOWED"] }
+        AND $created.ok AND $created.data.state = "pending" AND $created.data.auth_mode = "session"
+        AND $created.data.config == { account: "compte-1" } AND $created.data.address == {}
+        AND $created.data.app_installation IS NONE AND $created.data.service_account IS NONE AND $created.data.scopes == []
+        AND count(SELECT id FROM connect_connection WHERE auth_mode = "session") = 1;
+};
+
+-- test: jeton fixe à gabarit : connexion Bearer créée, parties refusées à ce moyen
+-- en tant que: membre
+{
+    LET $refused = fn::connect_connection_create({ tenant: "auth_organization:alpha", connector: "test_auth", auth_mode: "bearer", label: "Jeton", credential_parts: ["public_key", "secret_key"] });
+    LET $created = fn::connect_connection_create({ tenant: "auth_organization:alpha", connector: "test_auth", auth_mode: "bearer", label: "Jeton" });
+    UPSERT passe:c SET bearer = <string> $created.data.id;
+    RETURN $refused.error.code = "CONNECT_INVALID_PARAMETERS" AND $refused.error.details.fields == { credential_parts: ["CORE_VALIDATION_NOT_ALLOWED"] }
+        AND $created.ok AND $created.data.state = "pending";
 };
 
 -- test: création d'une connexion GitHub refusée à un membre sans connect.connection.manage
@@ -182,9 +287,23 @@ CREATE connect_connection:direct_github CONTENT { tenant: auth_organization:alph
 -- attendu-erreur: CONNECT_WRITE_FORBIDDEN
 CREATE connect_connection:direct_vide CONTENT { tenant: auth_organization:alpha, connector: "test_auth", major: 0, auth_mode: "github_app_installation", owner: auth_identity:admin, label: "X", secret_path: "connect/connections/direct_vide/credentials", created_by: "auth_identity:admin" };
 
+-- test: écriture directe : connexion à jeton de session déjà active refusée par la table
+-- en tant que: membre
+-- attendu-erreur: CONNECT_WRITE_FORBIDDEN
+CREATE connect_connection:direct_session CONTENT { tenant: auth_organization:alpha, connector: "test_auth", major: 0, auth_mode: "session", owner: auth_identity:membre, label: "X", state: "active", secret_path: "connect/connections/direct_session/credentials", created_by: "auth_identity:membre" };
+
+-- test: écriture directe : connexion à jeton de session au chemin de secret d'une autre connexion refusée par la table
+-- en tant que: membre
+-- attendu-erreur: CONNECT_WRITE_FORBIDDEN
+CREATE connect_connection:direct_session_chemin CONTENT { tenant: auth_organization:alpha, connector: "test_auth", major: 0, auth_mode: "session", owner: auth_identity:membre, label: "X", secret_path: "connect/connections/autre/credentials", created_by: "auth_identity:membre" };
+
+-- test: écriture directe : connexion à jeton de session filtrée par les permissions de la table pour qui n'a pas le droit de créer (rien n'est écrit)
+-- en tant que: lecteur
+RETURN array::len(CREATE connect_connection:direct_session_lecteur CONTENT { tenant: auth_organization:alpha, connector: "test_auth", major: 0, auth_mode: "session", owner: auth_identity:lecteur, label: "X", secret_path: "connect/connections/direct_session_lecteur/credentials", created_by: "auth_identity:lecteur" }) = 0;
+
 -- préparation: connexions activées par la session système (comme après leur essai)
 {
-    FOR $k IN ["github", "composite", "aws"] {
+    FOR $k IN ["github", "composite", "aws", "session", "bearer"] {
         LET $activated = fn::connect_connection_activate({ connection: (SELECT * FROM ONLY passe:c)[$k] });
         IF !$activated.ok { THROW "PREPARATION_REFUSEE"; };
     };
@@ -203,4 +322,30 @@ CREATE connect_connection:direct_vide CONTENT { tenant: auth_organization:alpha,
         AND $github.data.auth.token_url = "https://api.auth.lyxal.test/app/installations/{installation_id}/access_tokens"
         AND $composite.ok AND $composite.data.apply = "composite_key" AND $composite.data.auth.parts == ["key", "token"] AND $composite.data.app_installation IS NONE
         AND $aws.ok AND $aws.data.apply = "aws_sigv4" AND $aws.data.auth.service = "execute-api" AND $aws.data.address == { region: "eu-west-3" };
+};
+
+-- test: préparation d'un appel : jeton de session appliqué en bearer, appel de connexion et configuration rendus à Rust ; gabarit du jeton fixe rendu ; jamais de valeur saisie
+-- en tant que: membre
+{
+    LET $c = (SELECT * FROM ONLY passe:c);
+    LET $prepare = |$connection: string| fn::connect_operation_prepare({ tenant: "auth_organization:alpha", connection: $connection, operation: "test_auth@0/me_get" });
+    LET $ses = $prepare($c.session);
+    LET $bearer = $prepare($c.bearer);
+    RETURN $ses.ok AND $ses.data.auth_mode = "session" AND $ses.data.apply = "bearer"
+        AND $ses.data.auth.parts == ["public_key", "secret_key"]
+        AND $ses.data.auth.login.url = "https://api.auth.lyxal.test/v1/login" AND $ses.data.auth.login.ttl_seconds = 1200
+        AND $ses.data.config == { account: "compte-1" } AND $ses.data.address == {}
+        AND $ses.data.secret_path = "connect/connections/" + string::split($c.session, ":")[1] + "/credentials"
+        AND $bearer.ok AND $bearer.data.apply = "bearer" AND $bearer.data.auth.token_template = "Lyxal-Auth {token}";
+};
+
+-- test: moyen rendu à l'hôte pour la déconnexion d'une connexion à jeton de session ; moyen inconnu refusé par le Core
+{
+    LET $c = (SELECT * FROM ONLY passe:c);
+    LET $mode = fn::connect_definition_auth({ connector: "test_auth", major: 0, kind: "session", connection: $c.session });
+    LET $unknown = fn::connect_definition_auth({ connector: "test_auth", major: 0, kind: "composite_key" });
+    RETURN $mode.ok AND $mode.data.destination = "declared" AND $mode.data.auth.kind = "session"
+        AND $mode.data.auth.logout == { method: "DELETE", url: "https://api.auth.lyxal.test/v1/token" }
+        AND $mode.data.address == {} AND $mode.data.hosts.exact == ["api.auth.lyxal.test"]
+        AND $unknown.error.code = "CONNECT_INVALID_PARAMETERS";
 };

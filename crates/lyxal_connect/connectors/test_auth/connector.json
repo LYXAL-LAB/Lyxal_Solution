@@ -72,6 +72,37 @@
       "apply": "aws_sigv4",
       "service": "execute-api",
       "region": "{region}"
+    },
+    {
+      "kind": "bearer",
+      "apply": "bearer",
+      "token_template": "Lyxal-Auth {token}"
+    },
+    {
+      "kind": "session",
+      "apply": "bearer",
+      "parts": [
+        "public_key",
+        "secret_key"
+      ],
+      "login": {
+        "url": "https://api.auth.lyxal.test/v1/login",
+        "body": {
+          "json": {
+            "public_key": "secret.public_key",
+            "secret_key": "secret.secret_key",
+            "account": "config.account",
+            "grant": "session"
+          }
+        },
+        "token": "/data/access_token",
+        "expires_in": "/data/expires_in",
+        "ttl_seconds": 1200
+      },
+      "logout": {
+        "method": "DELETE",
+        "url": "https://api.auth.lyxal.test/v1/token"
+      }
     }
   ],
   "rate_limit": {

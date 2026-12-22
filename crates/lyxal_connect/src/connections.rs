@@ -152,6 +152,7 @@ pub struct Connections {
     http: Arc<OutboundClient>,
     endpoints: Endpoints,
     webhooks: Option<Webhooks>,
+    client: Option<Arc<crate::client::ConnectClient>>,
 }
 
 impl Connections {
@@ -171,7 +172,17 @@ impl Connections {
             http,
             endpoints,
             webhooks: None,
+            client: None,
         }
+    }
+
+    /// Même service, qui déconnecte au mieux chez le fournisseur une connexion `session`
+    /// révoquée ou supprimée (décision L48) : le jeton de session n'existe que dans la mémoire
+    /// de l'exécutant `client` de ce nœud. Sans lui, aucune déconnexion n'est faite : le jeton
+    /// s'éteint à son échéance.
+    pub fn with_client(mut self, client: Arc<crate::client::ConnectClient>) -> Self {
+        self.client = Some(client);
+        self
     }
 
     /// Même service, qui supprime chez le fournisseur les abonnements des points d'arrivée d'une
@@ -196,7 +207,7 @@ impl Connections {
                 "identifiants sans rapport avec le moyen d'authentification",
             ));
         }
-        credentials.check_header_values()?;
+        credentials.check_values(&params.auth_mode)?;
         params.credential_parts = credentials.part_names();
         let value = credentials.to_secret()?;
         let created = caller.connection_create(params).await?;
@@ -551,8 +562,9 @@ impl Connections {
             })
     }
 
-    /// Révocation au mieux chez le fournisseur (connexion OAuth à point de révocation déclaré) ;
-    /// l'issue est notée au journal, jamais rendue en erreur.
+    /// Révocation au mieux chez le fournisseur (connexion OAuth à point de révocation déclaré,
+    /// connexion `session` à déconnexion déclarée) ; l'issue est notée au journal, jamais rendue
+    /// en erreur.
     async fn revoke_remote(&self, connection: &ConnectionView) {
         let outcome = match self.try_revoke_remote(connection).await {
             Ok(outcome) => (outcome, None),
@@ -578,6 +590,9 @@ impl Connections {
         &self,
         connection: &ConnectionView,
     ) -> ConnectResult<RemoteRevokeOutcome> {
+        if connection.auth_mode == "session" {
+            return self.try_session_logout(connection).await;
+        }
         if connection.auth_mode != "oauth2_code" {
             return Ok(RemoteRevokeOutcome::Unsupported);
         }
@@ -658,5 +673,41 @@ impl Connections {
             crate::endpoints::token_failure(&error, "CONNECT_REMOTE_REJECTED", "révocation refusée")
         })?;
         Ok(RemoteRevokeOutcome::Revoked)
+    }
+
+    /// Déconnexion d'une connexion `session` : appel déclaré par son moyen, fait par
+    /// l'exécutant de ce nœud avec le jeton qu'il garde ; sans exécutant, sans déconnexion
+    /// déclarée ou sans jeton gardé : rien à faire (`Unsupported`).
+    async fn try_session_logout(
+        &self,
+        connection: &ConnectionView,
+    ) -> ConnectResult<RemoteRevokeOutcome> {
+        let Some(client) = &self.client else {
+            return Ok(RemoteRevokeOutcome::Unsupported);
+        };
+        let mode = self
+            .system
+            .definition_auth(DefinitionAuthParams {
+                connector: connection.connector.clone(),
+                major: connection.major,
+                kind: "session".to_string(),
+                whoami: None,
+                connection: Some(connection.id.to_sql()),
+                app: None,
+            })
+            .await?;
+        let done = client
+            .session_logout(
+                &connection.id.to_sql(),
+                &mode.auth.into_json_value(),
+                &crate::address::values_of(mode.address.as_ref()),
+                &crate::address::host_list(&mode.hosts.into_json_value()),
+            )
+            .await?;
+        Ok(if done {
+            RemoteRevokeOutcome::Revoked
+        } else {
+            RemoteRevokeOutcome::Unsupported
+        })
     }
 }
