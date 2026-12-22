@@ -16,6 +16,9 @@ Recherches de la V1 : [`RECHERCHE_SOURCES.md`](RECHERCHE_SOURCES.md).
 >
 > Consigne du CTO toujours valable : **tout ce qui est construit reste bien documenté** ; chaque PR
 > met à jour, dans le même changement, le `README.md`, `CONNECTORS.md` et la `ROADMAP.md`.
+>
+> **Lot M — moyens d'authentification manquants (§17) : soumis au CTO, non validé.** Les
+> décisions proposées **L47** à **L53** ne font pas partie de la validation du 2026-12-01.
 
 Touche : `crates/lyxal_connect` (SurrealQL, Rust, connecteurs, essais), `crates/lyxal_outbound`
 (mécanismes d'authentification, lot A), `apps/lyxal-server` (routes, tâches), `scripts/connect/`
@@ -2226,6 +2229,10 @@ Aucun autre manque trouvé pour la conversion des schémas OpenAPI.
 AWS SigV4 et JWT RS256 (comptes de service, applications GitHub) n'ont besoin d'aucune primitive
 nouvelle (`sign_external_hmac_sha256`, `sha256`, `RsaSigningKey::sign_rs256`).
 
+Lot M (§17, soumis) : la signature HTTP de Fintecture n'a besoin d'aucune primitive nouvelle
+(§17.4.4) ; le certificat client TLS et la signature HMAC-SHA1 d'OAuth 1.0a sont détaillés au
+§17.8 (surface exacte, risques, recommandation), toujours sans implémentation avant validation.
+
 ## 11. Codes d'erreur nouveaux (`error/<thème>/`, `fr` et `en`, rejouables)
 
 | Code | Thème | Sens |
@@ -2285,6 +2292,7 @@ Structures internes (`pub(crate)`, jamais `Serialize`) : `DeclaredOperation`, `H
 | | B3 | Qonto, Pennylane, Shopify — **faite** (§7.13) | grande (≈ 1 210) |
 | V1 | V1a à V1d | Stripe, Slack, Google, Microsoft complets ; Slack (V1-2) — **faite** (§8.1 ter) | grandes |
 | Lots C | C1 à C153 | ≈ 15 connecteurs chacun | 2 à 5 jours par lot avec la chaîne (relecture comprise) |
+| Lot M | M1 à M3, F1, F2 | Moyens d'authentification manquants et formats (§17.12) — **soumis au CTO, non validé** | petites à moyennes |
 | Essais réels | R | Comptes du §9, par vagues | après le dernier lot |
 
 Ordre de grandeur : socle et chaîne ≈ 3 mois ; lot B et V1 ≈ 1 mois ; lots C à deux par semaine
@@ -2362,6 +2370,498 @@ la chaîne stable ; la relecture humaine des points 1, 2 et 4 du §6.3 fixe le d
 * Classement des lots : indicateur calculé (présence, popularité Zapier, catégories), relu pour les
   services nommés seulement.
 * Windmill et Airbyte non inventoriés.
+
+## 17. Lot M — moyens d'authentification manquants (soumis au CTO, non validé)
+
+> **État : plan soumis, aucune décision prise.** Rien de ce paragraphe n'est validé : les
+> décisions proposées **L47** à **L53** et les points du §17.13 attendent le CTO. Aucun code n'est
+> écrit, aucun connecteur n'est modifié. Les deux besoins du groupe B (§17.8) sont des **besoins
+> cryptographiques signalés** (`lyxal_standards_and_checklist.md` §11.3) : aucune implémentation
+> avant validation explicite.
+
+Touche, une fois validé : `crates/lyxal_outbound` (mécanismes sans état), `crates/lyxal_connect`
+(format du paquet, contrôle, exécution, SurrealQL, essais), `apps/lyxal-server` (routes des
+connexions et des applications), `scripts/connect/generate.py` (réglages `[auth]`). Signalé, hors
+de ces modules : `lyxal_crypto` et la règle §11.3 n° 10 (groupe B seulement). `lyxal_booking/`
+n'est pas touché.
+
+Méthode : lecture du code (`lyxal_outbound/src/auth/`, `lyxal_outbound/src/client.rs`,
+`lyxal_connect/src/{schemes,composite,credentials,client,tokens,connections}.rs`,
+`src/package/format.rs`, `src/webhook/verify.rs`, `functions/connect_connection.surql`,
+`functions/connect_declared.surql`, `schema/03_connect_app.surql`,
+`schema/04_connect_connection.surql`), du contrat `crates/lyxal_crypto/API_CONTRACT.md`, des
+reports des lots C1 à C6 bis (`ROADMAP.md`, `README.md`, `CATALOGUE_INVENTAIRE.md`) ; lecture des
+pages publiques des services (§17.2), sans compte créé, sans description recopiée. Rien n'a été
+compilé ni exécuté ; aucun appel n'a été fait chez un fournisseur.
+
+### 17.1. Résumé
+
+1. **Quatre briques sans primitive cryptographique nouvelle (groupe A)** débloquent sept
+   services : gabarit de l'en-tête du jeton (Alma), moyen « session » (Evoliz, INPI RNE, et la
+   base des plans DSN et DPAE), en-têtes secrets joints à un jeton (Chorus Pro, Bridge),
+   signature HTTP de chaque requête (Fintecture, faisable avec `RsaSigningKey::sign_rs256` et
+   `sha256` tels qu'ils sont).
+2. **Deux besoins exigent une décision sur `lyxal_crypto` (groupe B)** : certificat client TLS
+   (Treezor) et signature HMAC-SHA1 (OAuth 1.0a). Recommandation : **ne faire ni l'un ni
+   l'autre maintenant** (§17.8).
+3. **Un seul des besoins est déjà presque couvert** : l'en-tête d'Alma passe le contrôle des
+   gabarits de `composite_key`, mais ce moyen exige deux parties au moins (§17.3).
+4. **Hors authentification** (§17.9) : la signature `x-ha-signature` de HelloAsso est **déjà
+   couverte** par la vérification `hmac` ; Svix, la pagination par total et la fin par page vide
+   sont de petits ajouts de format ; la lecture d'une union GraphQL (Swan) demande de régénérer
+   le connecteur et peut attendre.
+5. **Découpage** (§17.12) : cinq PR de socle dans l'ordre M1 (session et gabarit du jeton), M2
+   (en-têtes secrets joints), F1 (formats), M3 (signature HTTP), F2 (union GraphQL), chacune
+   suivie de la PR des connecteurs qu'elle débloque.
+
+### 17.2. Besoins vérifiés sur la documentation publique
+
+Pages lues le 2026-12-22 (aucun compte, aucune description recopiée ; les exemples de ce plan
+utilisent le connecteur d'essai et un hôte fictif) :
+
+| Service | Besoin exact | Source lue |
+| :--- | :--- | :--- |
+| **Evoliz** | `POST /api/login`, corps JSON `{ public_key, secret_key }` → `{ access_token, expires_at }` ; jeton `Bearer` valable **20 minutes**, à garder jusqu'à l'échéance ; connexion limitée à 20 demandes par minute par clé publique et par adresse IP ; révocation `DELETE /api/v1/token` | description OpenAPI publique `www.evoliz.io/api-docs/api-docs.yaml` (texte d'introduction et chemin `/api/login` ; sans licence, non recopiée) |
+| **INPI RNE** | `POST …/api/sso/login`, corps `{ username, password }` (adresse du compte e-procédures) → champ `token`, envoyé en `Authorization: Bearer` ; hôte de préproduction distinct | extraits des documentations PDF de l'INPI (« API Actes », « API formalités ») rendus par la recherche ; **PDF non lus en entier** : durée du jeton inconnue |
+| **API DSN, API DPAE** | jeton obtenu par un corps XML (`POST /authentifier/1.0/`), envoyé en `Authorization: DSNLogin jeton=…`, port 8443, dépôt compressé | notes du dépôt (guide v6.9, `ROADMAP.md` « Programme France ») ; **guide non relu** pour ce plan |
+| **Chorus Pro** | jeton OAuth 2.0 `client_credentials` de PISTE en `Authorization: Bearer` **et** en-tête `cpro-account` = identifiant et mot de passe du compte technique joints par `:` puis encodés en Base64 | extrait de la documentation de la communauté Chorus Pro (« Help for API developers in OAuth2 mode ») rendu par la recherche ; **page injoignable (503)** à la lecture directe |
+| **Bridge** | en-têtes `Client-Id`, `Client-Secret` (et `Bridge-Version`) à **chaque** appel ; pour les données d'un utilisateur, `POST …/v3/aggregation/authorization/token` avec `user_uuid` ou `external_user_id` → `{ access_token, expires_at }`, jeton `Bearer` de **2 heures**, `401` ensuite | `docs.bridgeapi.io/docs/user-creation-authentication` |
+| **Alma** | `Authorization: Alma-Auth <clé>` ; aucun autre en-tête ; clés d'essai et de production distinctes | `docs.almapay.com/reference/authentification.md` |
+| **Fintecture** | en-têtes `Signature` (`keyId="<app_id>",algorithm="rsa-sha256",headers="…",signature="<Base64>"`), `Digest` (`SHA-256=` + Base64 de l'empreinte du corps, pour `POST`, `PUT`, `PATCH`), `Date` (date HTTP) et `X-Request-ID` (UUID v4) ; chaîne signée : `(request-target)`, `date`, `digest` s'il y a un corps, `x-request-id`, une ligne par composant ; signature RSA PKCS#1 v1.5 SHA-256 par la clé privée de l'application ; facultatif au bac à sable, exigé en production. Jeton : `POST /oauth/accesstoken`, `client_credentials`, identifiants en Basic, `app_id` et `scope` dans le formulaire, jeton d'une heure | `doc.fintecture.com/docs/api-http-signature.md`, `doc.fintecture.com/reference/createaccesstoken.md` |
+| **Treezor** | OAuth 2.0 `client_credentials` (`POST {baseUrl}/oauth/token`, jeton d'une heure) **et** TLS mutuel « comme couche de sécurité supplémentaire » : clé RSA de 2048 bits, deux demandes de signature de certificat envoyées à Treezor, un jeu de certificats par environnement | `docs.treezor.com/guide/api-basics/authentication.html`, `…/mutual-tls.html` |
+| **Svix** (PayFit) | en-têtes `svix-id`, `svix-timestamp`, `svix-signature` ; contenu signé `id.horodatage.corps` ; clé = secret sans son préfixe `whsec_`, **décodé de Base64** ; HMAC-SHA256 rendu en Base64 ; en-tête = liste séparée par des espaces d'entrées `v1,<signature>` | `docs.svix.com/receiving/verifying-payloads/how-manual` |
+| **HelloAsso** | en-tête `x-ha-signature` = HMAC-SHA256 du corps brut, en hexadécimal, par la `signatureKey` rendue à l'enregistrement de l'adresse de notification (partenaires seulement) | `dev.helloasso.com/docs/secure-webhook.md` |
+
+Spendesk (pagination de la version 1) et Swan (unions) : besoins repris du `README.md` des lots
+C6 et C6 bis, non relus chez le fournisseur pour ce plan.
+
+### 17.3. Ce que le code couvre déjà (avec la preuve)
+
+| Besoin | Couvert ? | Preuve |
+| :--- | :--- | :--- |
+| Préfixe propre d'Alma | **Presque.** Le gabarit `Alma-Auth {cle}` sur l'en-tête `authorization` passe le contrôle des gabarits, mais une clé composée exige deux parties | `src/composite.rs` : `template_parts` admet les caractères ASCII visibles et l'espace, `authorization` est le seul en-tête réservé permis à `composite_key` (`reserved … && header.name != "authorization"`), mais `PARTS = (2, 4)` (« parts : 2 à 4 noms snake_case distincts »). `api_key_header` ne convient pas : `apply` de `src/client.rs` refuse un en-tête de `RESERVED_HEADERS` (dont `authorization`) et pose la clé nue ; `Auth::Bearer` de `lyxal_outbound` écrit toujours `Bearer` |
+| Jeton OAuth dans un autre en-tête | **Oui** | `apply: api_key_header` avec `header` sur un moyen OAuth (Shopify, `CONNECTORS.md` §8) |
+| Deux en-têtes secrets sans jeton | **Oui** | `composite_key`, `Auth::Headers` (PR A7) |
+| Jeton OAuth **et** en-tête secret | **Non** | `auth_problems` : « parts et headers : moyen composite_key seulement » ; `credentials()` de `src/client.rs` rend soit un jeton (`CallCredentials::Token`), soit des identifiants saisis (`Static`), jamais les deux |
+| Jeton obtenu par un appel de connexion | **Non**, mais le cache existe | `AUTH` de `src/schemes.rs` n'a pas de moyen ; `oauth2_client_credentials` impose la forme RFC 6749 du point de jeton (`lyxal_outbound::auth::oauth2::client_credentials`). Réutilisables : le cache en mémoire par nœud (`TokenCache`, `kept_token`, marge `APP_TOKEN_MARGIN`), l'oubli et la nouvelle demande après un `401` (`renewable`, `renew`), le contrôle du point de jeton (`Endpoints::oauth_point`) |
+| Signature de chaque essai | **Mécanique oui, schéma non** | `OutboundClient::once` signe déjà chaque essai pour AWS (`Auth::AwsSigV4`, `sigv4::sign` : adresse canonique, corps, heure) ; aucune signature « HTTP Signatures » |
+| Primitives de la signature de Fintecture | **Oui** | `API_CONTRACT.md` : `RsaSigningKey::sign_rs256` est RSASSA-PKCS1-v1_5 SHA-256 (exactement `rsa-sha256`), `import_pkcs8` et `import_pkcs1` lisent la clé, `sha256` donne l'empreinte ; Base64 par la crate `base64` déjà utilisée par `lyxal_outbound` (un encodage, pas une primitive) |
+| Certificat client TLS | **Non, interdit** | `tls_client_config` appelle `with_no_client_auth()` (`lyxal_crypto/src/tls.rs`) ; contrat : « pas de certificat client » ; règle §11.3 n° 10 |
+| Signature HMAC-SHA1 | **Non, interdit** | `API_CONTRACT.md` : `verify_external_hmac_sha1` « vérification seulement : aucune fonction de signature HMAC-SHA1 n'est offerte » |
+| `x-ha-signature` (HelloAsso) | **Oui** | vérification `hmac` : `algorithm` `sha256`, `encoding` `hex` et `content` `body` sont les valeurs par défaut (`CONNECTORS.md` §14) ; il manque seulement l'origine du secret (§17.9) |
+| Svix | **Non** | `Content::of` (`src/webhook/verify.rs`) n'a pas de contenu `id.timestamp.body` ; le secret est pris tel quel, jamais décodé de Base64 ; la liste d'un en-tête est de la forme `k=v,…` |
+| Secret partagé `x-swan-secret` (Swan) | **Semble couvert, à confirmer** | vérification `shared_token` avec `{ header }` (`src/webhook/verify.rs`) ; le lot C6 bis l'a pourtant noté comme besoin : raison à relire à la PR F1 (la création d'un webhook Swan prend le secret en entrée et a été exclue) |
+
+### 17.4. Groupe A — conception
+
+Principe commun : rien de neuf dans le modèle « SurrealQL décrit, Rust fait » (**L27**). Les
+valeurs saisies vont dans `lyxal_secrets` et nulle part ailleurs (**L12**) ; un jeton de courte
+durée reste en mémoire par nœud, jamais en base ; les en-têtes posés par un moyen sont refusés
+aux descriptions de requête (`RequestRules::secret_headers`) ; aucun moyen nouveau n'est offert
+au connecteur HTTP générique (adresse choisie) dans ce lot.
+
+#### 17.4.1. Gabarit de l'en-tête du jeton (décision proposée **L47**)
+
+* **Déclaration** : clé `token_template` d'un moyen appliqué en `bearer` (`bearer`, `oauth2_*`,
+  `github_app_installation`, `session`) : texte de 256 octets au plus, contrôlé par
+  `composite::template_parts`, qui contient **exactement une** étiquette `{token}`. Absent :
+  `Bearer {token}` (comportement actuel). Alma : `{ "kind": "bearer", "token_template":
+  "Alma-Auth {token}" }`.
+* **Exécution** : `apply` de `src/client.rs` compose la valeur et la remet par
+  `Auth::Headers([(authorization, valeur)])`, déjà marquée sensible ; `lyxal_outbound` ne change
+  pas.
+* **Pourquoi pas « une clé composée d'une seule partie »** : abaisser `PARTS` à 1 suffirait pour
+  Alma, mais ne sert pas un jeton **obtenu** (OAuth, session). Le gabarit sert les deux : Alma
+  aujourd'hui, `Zoho-oauthtoken {token}` (famille Zoho, lot C9) et `DSNLogin jeton={token}`
+  (plan DSN) demain.
+* **Essais** : unitaires (gabarit sans étiquette, à deux étiquettes, caractère de contrôle),
+  connecteur d'essai `test_auth` (opération lue avec un préfixe propre), cas enregistré.
+
+#### 17.4.2. Moyen « session » (décision proposée **L48**)
+
+Un appel de connexion, fait par Rust avec des valeurs saisies, rend un jeton de courte durée.
+
+* **Déclaration** (`auth` de `connector.json`, `ConnectorPackage`, JSON fermé) :
+
+  ```json
+  {
+    "kind": "session",
+    "apply": "bearer",
+    "parts": ["public_key", "secret_key"],
+    "login": {
+      "url": "https://api.fournisseur.example/login",
+      "body": { "json": { "public_key": "secret.public_key", "secret_key": "secret.secret_key" } },
+      "token": "/access_token",
+      "expires_at": "/expires_at",
+      "ttl_seconds": 1200
+    },
+    "logout": { "method": "DELETE", "url": "https://api.fournisseur.example/token" }
+  }
+  ```
+
+  | Clé | Règle |
+  | :--- | :--- |
+  | `parts` | 1 à 4 noms `snake_case` distincts : valeurs saisies à la connexion, toutes rangées dans `lyxal_secrets` (aucune n'est gardée en base, même un identifiant) |
+  | `login.url` | adresse HTTPS, hôte déclaré dans `hosts`, étiquettes d'adresse permises (préproduction de l'INPI), contrôlée comme un point de jeton (`Endpoints::oauth_point`, destination déclarée de `lyxal_outbound`) ; méthode `POST` seulement |
+  | `login.body` | un genre : `{ "json": gabarit }` ou `{ "form": { nom: valeur } }` ; feuilles : littéral, `secret.<partie>` ou `config.<champ>` (configuration non secrète de la connexion : `user_uuid` de Bridge) ; chaque partie sert au moins une fois (corps ou en-têtes) |
+  | `login.headers` | facultatif : en-têtes composés `{ name, template, encoding }` (mêmes règles que `composite_key`, §17.4.3) |
+  | `login.token` | pointeur JSON du jeton dans la réponse, obligatoire |
+  | `login.expires_in`, `login.expires_at` | pointeur de la durée en secondes, ou de l'échéance (date RFC 3339 ou secondes Unix) ; l'un des deux au plus |
+  | `login.ttl_seconds` | durée supposée du jeton (60 à 86 400) quand la réponse ne la donne pas, et plafond dans tous les cas ; obligatoire |
+  | `logout` | facultatif : appel fait au mieux, avec le jeton en cours, à la suppression de la connexion (même place que la révocation, **L24**) |
+  | `apply`, `token_template` | `bearer` (avec gabarit, §17.4.1) ou `api_key_header` avec `header`, comme un moyen OAuth |
+
+* **Corps XML** (DSN, DPAE) : **hors de ce lot**. Le plan propre de la DSN ajoutera un genre de
+  corps `text` à échappement XML ; la forme ci-dessus le permet sans rupture.
+* **`lyxal_outbound`** : module `auth::session`, sans état comme `oauth2` :
+  `login(http, destination, &SessionLogin) -> Result<TokenResponse, TokenError>` (corps et
+  en-têtes déjà composés, en-têtes sensibles, réponse bornée, jeton lu au pointeur, durée lue
+  ou absente ; écriture jamais rejouée sur une issue inconnue).
+* **`lyxal_connect`** : `ConnectClient::session_token` sur le modèle d'`app_token` : jeton gardé
+  (`kept_token`) sinon lecture des parties dans `lyxal_secrets` (`secret_path`), composition,
+  connexion, garde en mémoire jusqu'à l'échéance moins la marge. `renewable` et `renew`
+  reçoivent `session` : après un `401`, le jeton est oublié et redemandé **une fois**, dans le
+  budget d'essais. Deux gardes nouvelles, utiles aussi aux moyens existants :
+  * **une seule connexion à la fois par connexion Lyxal** (verrou asynchrone par connexion) :
+    dix appels simultanés ne font pas dix connexions (Evoliz en permet 20 par minute) ;
+  * **recul après un refus** : identifiants refusés → aucune nouvelle tentative de ce nœud
+    pendant 5 minutes (doublées jusqu'à 1 heure), pour ne pas faire verrouiller le compte chez
+    le fournisseur ; l'appel rend `CONNECT_REMOTE_AUTH_FAILED` sans rien envoyer.
+* **Identifiants** : `StaticCredentials::Composite` (parties par nom) est réutilisé tel quel ;
+  `accepts` admet `session`. Création par la route existante `POST /api/v1/connect/connections`
+  (`credentials.parts`), activation après l'opération d'essai, comme une clé.
+* **SurrealQL** : `session` ajouté à la liste `auth_mode` de `fn::connect_connection_create`
+  et aux moyens connus de `fn::connect_definition_check` ; `credential_parts` (noms seuls,
+  comparés aux parties déclarées par le moteur du Core) étendu à `session` dans
+  `fn::connect_catalog_auth_check` ; garde `fn::connect_connection_write_allowed` mise à jour.
+  **Aucun champ nouveau, aucune fonction publique nouvelle.**
+* **Jeton partagé entre nœuds** : non dans ce lot (chaque nœud se connecte pour lui, comme pour
+  `client_credentials`). Si un service n'accepte **qu'une session à la fois** par compte, deux
+  nœuds s'évinceraient : le remède serait de ranger le jeton en `managed_token` avec la
+  réservation à génération de `TokenSource` (mécanisme existant). À décider sur preuve, aux
+  essais réels (§17.13 point 3).
+* **Erreurs** : aucun code nouveau. Refus du fournisseur : `CONNECT_REMOTE_AUTH_FAILED` ;
+  réponse sans jeton au pointeur : `CONNECT_RESPONSE_INVALID` ; débit : `CONNECT_REMOTE_RATE_LIMITED` ;
+  hôte refusé : `CONNECT_DESTINATION_FORBIDDEN` ; parties illisibles :
+  `CONNECT_SECRET_UNAVAILABLE`. Jamais de valeur saisie, de jeton ni d'adresse dans une erreur
+  ou un journal.
+* **Essais** : unitaires de `auth::session` (pointeurs, durées, réponse trop grande, jeton
+  absent) ; essais d'intégration contre le faux fournisseur (`tests/it/`) : connexion, jeton
+  gardé, échéance, `401` puis nouvelle connexion, appels simultanés (une seule connexion),
+  refus puis recul, déconnexion à la suppression ; banc SurrealQL
+  (`tests/authentifications.test.surql` : création sous identité permise et refusée, parties
+  inconnues, écriture directe refusée en `CONNECT_WRITE_FORBIDDEN`) ; opérations `session` du
+  connecteur d'essai `test_auth` et leurs cas enregistrés.
+
+#### 17.4.3. En-têtes secrets joints à un jeton (décision proposée **L49**)
+
+* **Déclaration** : `parts` et `headers` (gabarits de `composite_key`) deviennent permis sur
+  les moyens `oauth2_client_credentials` et `session`, en plus du jeton. Le nom `authorization`
+  y est refusé (il porte le jeton). Option nouvelle d'un en-tête composé, valable aussi pour
+  `composite_key` : `"encoding": "base64"` (la valeur composée est encodée en Base64 standard).
+  Chorus Pro : moyen `oauth2_client_credentials` avec `parts: ["login", "password"]` et l'en-tête
+  `cpro-account` de gabarit `{login}:{password}` encodé en Base64. Bridge : moyen `session` dont
+  les parties `client_id` et `client_secret` composent les en-têtes de la connexion **et** de
+  chaque appel, `user_uuid` venant de la configuration.
+* **`oauth2_code` n'est pas couvert** : les parties devraient être tenues pendant l'aller-retour
+  du navigateur ; aucun service relevé ne le demande. À rouvrir sur besoin.
+* **Rangement** : pour `session`, les parties sont déjà dans la valeur de `secret_path`. Pour
+  `oauth2_client_credentials`, la valeur de la connexion est rangée à `secret_path` comme pour
+  une clé composée (le secret client reste celui de l'application `connect_app`) ; **à
+  confirmer à l'implémentation** que ce chemin est libre pour ce moyen, sinon champ `READONLY`
+  `parts_path` sur `connect_connection`, détruit par `fn::connect_connection_secret_cleanup`.
+* **Exécution** : `credentials()` rend le jeton **et** les parties (variante nouvelle de
+  `CallCredentials`) ; `apply` remet un seul `Auth::Headers` : l'en-tête du jeton (gabarit du
+  §17.4.1) puis les en-têtes composés. `secret_headers` les ajoute aux en-têtes refusés aux
+  requêtes. Coût : une lecture de `lyxal_secrets` de plus par appel pour une connexion
+  d'application (≈ 33 à 50 ms mesurées, README « Mesure des allers-retours ») ; le cache court
+  des valeurs saisies déjà noté comme remède possible n'est pas dans ce lot.
+* **SurrealQL** : `fn::connect_catalog_auth_check` exige `credential_parts` égal aux parties
+  déclarées pour tout moyen qui en déclare ; contrôle de l'en-tête dans
+  `fn::connect_definition_check`. Aucun code d'erreur nouveau (parties fausses :
+  `CONNECT_INVALID_PARAMETERS`, comme aujourd'hui).
+* **Essais** : contrôle du paquet (`authorization` refusé, partie inutilisée, encodage
+  inconnu), intégration (jeton et en-tête présents, en-tête absent d'une description de
+  requête, renouvellement du jeton sans relire deux fois les parties), banc SurrealQL,
+  `test_auth`.
+
+#### 17.4.4. Signature HTTP de chaque requête (décision proposée **L50**)
+
+* **Sans primitive nouvelle** : la signature demandée par Fintecture est le calcul de
+  `RsaSigningKey::sign_rs256` ; l'empreinte du corps est `sha256`. Le contrat de `lyxal_crypto`
+  décrit `sign_rs256` par son usage JWS : l'employer pour une signature de requête est un
+  **usage nouveau d'une fonction existante**, sans changement d'API. Il est signalé au CTO
+  (§17.13 point 5), avec une ligne à ajouter au contrat si l'usage est accepté.
+* **Déclaration** : famille nouvelle de schémas spéciaux `signature` (liste fermée de
+  `src/schemes.rs`, une valeur : `http_signature_rsa_sha256`), nommée par la clé
+  `request_signature` d'un moyen, **en plus** de son jeton :
+  `{ "scheme": "http_signature_rsa_sha256", "key_id": "app.client_id", "digest": "sha-256",
+  "request_id_header": "x-request-id" }`. Les composants signés sont ceux du schéma
+  (`(request-target)`, `date`, `digest` s'il y a un corps, identifiant de requête) : ils ne se
+  déclarent pas.
+* **Clé privée** : celle de l'application chez le fournisseur, donc rangée avec l'application
+  OAuth (`connect_app`), lue en PKCS#8 ou PKCS#1 par `RsaSigningKey::import_pkcs8` /
+  `import_pkcs1` et rangée en PKCS#8 dans `lyxal_secrets` (même traitement que
+  `GithubAppKey`) ; champ `READONLY` `signing_key_path` de `connect_app` et projection
+  `signing_key_configured` de `fn::connect_app_view` (§12.4 des standards). Droit
+  `connect.app.manage` existant. Détruite avec l'application (`fn::connect_app_cleanup`).
+* **`lyxal_outbound`** : module `auth::http_signature` et emplacement `signature` de
+  `OutboundRequest`, à côté de `auth` (un jeton `Bearer` et une signature vont ensemble).
+  Calculé par `OutboundClient::once` **à chaque essai**, comme SigV4 : `Digest` sur les octets
+  envoyés (jamais re-sérialisés), `Date` de l'essai, identifiant de requête tiré par `OsRng`
+  (UUID v4, le même pour tous les essais d'un appel), `(request-target)` lu sur l'adresse
+  réellement envoyée. En-têtes posés refusés aux requêtes.
+* **Erreurs** : un code nouveau, `CONNECT_SIGNING_KEY_INVALID` (thème applications : clé
+  illisible, trop courte ou d'un autre algorithme à l'enregistrement). Signature refusée par le
+  fournisseur : `CONNECT_REMOTE_AUTH_FAILED` (aucun renouvellement n'y change rien : pas de
+  nouvelle tentative).
+* **Essais** : vecteurs publics du brouillon « HTTP Signatures » (clé d'essai publiée,
+  cas `rsa-sha256`), corps vide et non vide, paramètres de requête, intégration contre le faux
+  fournisseur qui vérifie la signature par `RsaPublicKey::verify_rs256`, `test_auth`.
+* **Inconnues** : la demande de jeton doit-elle être signée ; taille de clé exigée ; liste des
+  points qui exigent la signature (§17.14).
+
+### 17.5. Types Rust touchés (`XxxParams` / `XxxResult`, `#[derive(SurrealValue)]`)
+
+| Opération | Params | Result |
+| :--- | :--- | :--- |
+| Créer une connexion (existant) | `ConnectionCreateParams` : `auth_mode` admet `session` ; `credential_parts` pour tout moyen à parties | `ConnectionCreateResult` (inchangé) |
+| Préparer un appel (existant) | `OperationPrepareParams` (inchangé) | `OperationPrepared` : le moyen déclaré (`auth`) porte `login`, `token_template`, `headers`, `request_signature` ; chemin de la clé de signature de l'application |
+| Créer, lire une application (M3) | `AppCreateParams` (inchangé : la clé est remise à l'hôte, jamais à la base) | vue de l'application : `signing_key_configured: bool` |
+
+Internes (`pub(crate)`, jamais `Serialize`, `Debug` masqué) : `SessionLogin`,
+`SessionDeclaration`, variante jeton-et-parties de `CallCredentials`, `HttpSignatureKey`.
+Publics de `lyxal_outbound` : `auth::session::{SessionLogin, login}`,
+`auth::http_signature::HttpSignature`. Wrappers 1-ligne `store.call_fn(...)` inchangés.
+
+### 17.6. Fonctions SurrealQL touchées
+
+Aucune fonction publique nouvelle. Modifiées (signature `($params: object)`, retour
+`fn::result_ok` / `fn::error_result`, `COMMENT` mis à jour, écriture vérifiée) :
+`fn::connect_connection_create`, `fn::connect_app_create` et `fn::connect_app_view` (M3) ;
+internes : `fn::connect_definition_check`, `fn::connect_catalog_auth_check`,
+`fn::connect_connection_write_allowed`, `fn::connect_call_context`,
+`fn::connect_connection_secret_cleanup`, `fn::connect_app_cleanup` (M3) ; formats (§17.9) :
+`fn::connect_trigger_problems`, aides de pagination et d'erreur de
+`functions/connect_declared.surql`.
+
+### 17.7. Fonctions de `lyxal_core` (`AGENTS.md` §3, §5.7)
+
+| | Fonctions |
+| :--- | :--- |
+| **Réutilisées** | `fn::validation_object_execute` (règles `enum`, `array_of_strings`, `array_length`, `array_unique`, `each`, `regex`, `is_object`, `max_serialized_length`) pour les paramètres de création et les noms des parties ; `fn::validation_regex` dans la garde de la table ; `fn::security_audit_entry` et `fn::security_redact_object` pour le journal (inchangé) |
+| **Nouvelles (métier, dans `lyxal_connect`)** | aucune fonction publique ; aides internes de contrôle des déclarations |
+| **Manquantes au Core** | aucune relevée. Les gabarits, les pointeurs et la forme de `login` sont contrôlés par Rust (`ConnectorPackage`, JSON fermé), comme le reste du paquet |
+
+### 17.8. Groupe B — besoins cryptographiques signalés au CTO (décisions à prendre)
+
+Rien ci-dessous n'est acquis. Chaque point demande une extension de `lyxal_crypto` (API figée)
+ou un changement de règle.
+
+#### 17.8.1. Certificat client TLS (décision proposée **L52**)
+
+* **Besoin produit** : Treezor (banque en marque blanche, France). Autres demandeurs connus :
+  les API DSP2 des banques (réservées aux prestataires agréés par l'ACPR : Lyxal n'en est pas
+  un) et EBICS (hors modèle HTTP, §15 point 12). **Aujourd'hui, un seul service**, et sa
+  description n'est pas servie sans compte : même avec le certificat client, le connecteur
+  Treezor ne peut pas être généré avant d'avoir un compte.
+* **Surface exacte de l'extension** :
+  * `lyxal_crypto` : champ `client_identity` de `TlsClientOptions` (chaîne et clé, par le type
+    existant `TlsCertifiedKey` ou un type propre), `tls_client_config` qui appelle alors
+    `with_client_auth_cert` au lieu de `with_no_client_auth` ; `API_CONTRACT.md` et
+    `SECURITY.md` ;
+  * **règle §11.3 n° 10** : « pas de certificat client » devient « certificat client permis à
+    `lyxal_outbound` seulement, pour une destination déclarée » ; le courrier sortant reste
+    sans certificat ;
+  * `lyxal_outbound` : identité remise par requête, un client HTTP par identité (cache borné),
+    jamais présentée à une destination choisie ;
+  * `lyxal_connect` : option `client_certificate` d'un moyen, chaîne et clé dans
+    `lyxal_secrets`, échéance du certificat gardée avec la connexion, sonde et événement avant
+    l'échéance, remplacement du certificat sans recréer la connexion, code
+    `CONNECT_CLIENT_CERTIFICATE_INVALID`.
+* **Risques** : une identité présentée au mauvais hôte (parade : hôtes déclarés seulement) ;
+  clé privée tenue en mémoire par `rustls` sans effacement garanti (déjà vrai côté serveur) ;
+  certificats qui expirent en production ; la clé et la demande de signature sont produites
+  **hors de Lyxal** (pas de génération de demande PKCS#10 dans `lyxal_crypto` : ce serait une
+  seconde extension) ; un client HTTP par connexion (mémoire, connexions ouvertes).
+* **Recommandation : non maintenant.** À décider avec le point EBICS et DSP2 (§15 point 12),
+  quand un compte Treezor existera.
+
+#### 17.8.2. OAuth 1.0a (décision proposée **L53**)
+
+* **Besoin produit** : quatre services de l'inventaire (Trello, X, SmugMug, Discogs), aucun
+  français ; Trello et Discogs offrent une clé, X offre OAuth 2.0. Hors inventaire prioritaire :
+  quelques API anciennes.
+* **Surface exacte de l'extension** : `sign_external_hmac_sha1(&ExternalHmacKey, data) ->
+  Result<[u8; 20]>` dans `lyxal_crypto` (le calcul existe déjà pour la vérification et pour
+  TOTP) ; module `auth::oauth1` de `lyxal_outbound` (chaîne de base, encodage RFC 5849, nonce
+  par `OsRng`) ; dans `lyxal_connect`, un **parcours d'autorisation en trois temps distinct**
+  de celui d'OAuth 2.0 (jeton de requête, accord, jeton d'accès). Les variantes
+  `HMAC-SHA256` et `RSA-SHA256` d'OAuth 1.0a ne demanderaient aucune primitive, mais aucun
+  service relevé ne les exige.
+* **Risques** : une signature SHA-1 offerte par la plateforme est un précédent (le contrat dit
+  aujourd'hui qu'aucune n'est offerte) ; un parcours de plus à maintenir ; valeur faible.
+* **Recommandation : non** (inchangée depuis le §10.4).
+
+### 17.9. Formats hors authentification (décision proposée **L51**)
+
+| Besoin | État | Proposition | Quand |
+| :--- | :--- | :--- | :--- |
+| **Svix** (PayFit ; même schéma que la convention « Standard Webhooks ») | non couvert | vérification `hmac` : contenu `id.timestamp.body` avec `id_header` ; `secret_encoding: "base64"` et `secret_prefix` (`whsec_`) ; forme de liste `versioned` (entrées `v1,<signature>` séparées par des espaces, une suffit). HMAC-SHA256 par `ExternalHmacKey` : aucune primitive nouvelle | **maintenant** (PR F1) : petit, et le schéma revient chez beaucoup d'éditeurs |
+| **`x-ha-signature`** (HelloAsso) | **déjà couvert** par `hmac` | rien au socle. Déclencheur `webhook_manual` à secret `supplied` dans le connecteur ; l'enregistrement de l'adresse par l'API (qui rend la clé) serait un schéma d'abonnement `helloasso_notification`, réservé aux partenaires | **maintenant**, dans la PR des connecteurs ; abonnement par l'API plus tard |
+| **Pagination par total** (Spendesk v1) | non couvert | option `total` (pointeur) du style `page_number` : page suivante tant que `numéro × taille < total` | **maintenant** (PR F1) : 15 listes de Spendesk rendues entières aujourd'hui |
+| **Fin par page vide avec jeton** (HelloAsso) | non couvert | option `stop_on_empty` des styles `cursor_param` et `page_token` (avec `items`) : pas de page suivante après une page vide | **maintenant** (PR F1) |
+| **Membre rendu d'une union GraphQL** (Swan) | non couvert : rejet rendu en `CONNECT_RESPONSE_INVALID` sans motif | style `graphql_errors` : option `rejection` (pointeur du résultat, `__typename` et `message` lus, traduits en `CONNECT_REMOTE_REJECTED` avec `provider_code`) ; le générateur doit sélectionner ces deux champs sur les membres de rejet : 165 opérations régénérées, cas réenregistrés | **plus tard** (PR F2), avant les essais réels de Swan |
+
+### 17.10. Possibilités SurrealDB évaluées (`lyxal_standards_and_checklist.md` §13)
+
+Évaluation par lecture du schéma actuel ; les formes reprises sont celles du banc
+`tests/authentifications.test.surql` (PR A7). **À revérifier sur le binaire `surreal` 3.3.4 par
+le banc de chaque PR** : rien n'a été exécuté pour ce plan.
+
+| Possibilité | Décision |
+| :--- | :--- |
+| Objet littéral typé et `READONLY` | **Utilisé** si un champ est ajouté (`signing_key_path` de `connect_app`, `parts_path` de `connect_connection` s'il s'avère nécessaire) : fixé à la création, aucune clé libre |
+| Permissions par table (gardes `fn::connect_connection_write_allowed`, `fn::connect_app_write_allowed`) | **Utilisées** : moyen `session` et parties admis par la garde ; écriture directe refusée (`CONNECT_WRITE_FORBIDDEN`, à essayer sous identité non autorisée) |
+| Champ calculé (`VALUE`, `COMPUTED`) | **Non retenu** : `signing_key_configured` est projeté par la fonction `fn::connect_app_view` (standards §12.4), jamais le chemin ni la clé ; rien à stocker |
+| Transactions | **Utilisées** comme avant : connexion créée dans la transaction de `fn::connect_connection_create`, secret rangé ensuite par Rust, connexion retirée si le rangement échoue |
+| Table du jeton de session, séquences, index | **Non retenus** : le jeton vit en mémoire par nœud (20 minutes à 2 heures), rien à chercher ni à numéroter ; une table n'apporterait qu'un secret de plus en base |
+| `LIVE SELECT` (prévenir les autres nœuds d'un jeton neuf) | **Non retenu** : chaque nœud se connecte pour lui ; à réévaluer seulement si un service n'admet qu'une session (§17.13 point 3) |
+| `DEFINE EVENT` | **Non retenu** : aucun événement nouveau (`connect.connection.*` suffisent) ; une connexion refusée n'est pas un événement de domaine |
+| Champ souple (`FLEXIBLE`) | **Non retenu** : les déclarations restent dans le paquet (JSON fermé contrôlé par Rust), pas dans une table |
+| Tables de relation, plein texte, `HNSW`, `CHANGEFEED`, vues calculées, `DEFINE ACCESS` | Sans objet : aucun lien nouveau, rien à chercher, aucun historique, aucun accès nouveau |
+
+### 17.11. Codes d'erreur et contrats changés
+
+**Codes nouveaux** (`error/<thème>/`, `fr` et `en`, forme rejouable `IF !record::exists`) :
+
+| Code | Thème | PR | Sens |
+| :--- | :--- | :--- | :--- |
+| `CONNECT_SIGNING_KEY_INVALID` | applications | M3 | Clé de signature de l'application illisible, trop courte ou d'un autre algorithme |
+| `CONNECT_CLIENT_CERTIFICATE_INVALID` | connexions | groupe B, si retenu | Certificat client ou clé refusés (forme, clé qui ne correspond pas, échéance passée) |
+
+M1, M2 et F1 n'ajoutent aucun code : ils réutilisent `CONNECT_REMOTE_AUTH_FAILED`,
+`CONNECT_RESPONSE_INVALID`, `CONNECT_REMOTE_RATE_LIMITED`, `CONNECT_DESTINATION_FORBIDDEN`,
+`CONNECT_SECRET_UNAVAILABLE`, `CONNECT_INVALID_PARAMETERS`, `CONNECT_PACKAGE_INVALID`,
+`CONNECT_SIGNATURE_INVALID`, `CONNECT_WRITE_FORBIDDEN`.
+
+**Contrats changés** (régime zéro dette, `AGENTS.md` §0 : rupture libre, tous les appelants mis
+à jour dans la même PR, `migrations/0001_initial.surql` réécrite en place, aucun alias) :
+
+* format de `connector.json` : moyen `session`, clés `login`, `logout`, `token_template`,
+  `request_signature`, `encoding` d'un en-tête composé ; `parts` et `headers` permis hors de
+  `composite_key` ; options nouvelles de `signature` (webhooks) et de `pagination` ;
+* schémas du binaire (`Schemes`) : `session` dans `auth`, famille nouvelle `signature` remise à
+  `fn::connect_definition_register` ;
+* `fn::connect_connection_create` : liste des moyens ; `connect_app` : clé de signature ;
+* `lyxal_outbound` : `auth::session`, `auth::http_signature`, emplacement `signature` de
+  `OutboundRequest` (ajouts ; aucun appelant existant ne change) ;
+* `generate.py` : moyens nouveaux acceptés dans `[auth] entries` ; `CONNECTORS.md` §3, §5, §8,
+  §9 et §14, `README.md`, `ROADMAP.md` tenus dans chaque PR.
+
+### 17.12. Découpage en PR, de la plus rentable à la moins rentable
+
+| Ordre | PR | Contenu | Débloque | Taille |
+| :-: | :--- | :--- | :--- | :--- |
+| 1 | **M1** | Gabarit du jeton (L47) et moyen « session » (L48) ; `test_auth` | **Evoliz** (236 opérations, facturation électronique), **INPI RNE** (lot C3 bis), **Alma** ; prérequis de Bridge et des plans DSN et DPAE | moyenne |
+| 2 | **CM1** | Connecteurs : `evoliz` (généré), `inpi_rne` (écrit depuis les PDF), `alma` (description de trois opérations : périmètre à relire) | — | moyenne |
+| 3 | **M2** | En-têtes secrets joints à un jeton (L49), encodage Base64 d'un en-tête composé | **Chorus Pro** (factures au secteur public), **Bridge** | petite |
+| 4 | **CM2** | Connecteurs : `chorus_pro` (description à obtenir : portail PISTE injoignable le 2026-12-22, copie partielle de betagouv), `bridge` | — | moyenne |
+| 5 | **F1** | Formats (L51) : Svix, pagination par total, fin par page vide ; reprise de `payfit` (webhooks), `spendesk` (15 listes), `helloasso` (listes à jeton, déclencheur `x-ha-signature`) | trois connecteurs livrés complétés | petite |
+| 6 | **M3** | Signature HTTP (L50) : `lyxal_outbound`, clé de l'application, `test_auth` | **Fintecture** | moyenne |
+| 7 | **CM3** | Connecteur `fintecture` (blocs OpenAPI de la référence, à confirmer) | — | petite |
+| 8 | **F2** | Union GraphQL : style d'erreur, générateur, `swan` régénéré | motif des rejets de Swan | moyenne |
+| — | **B1** | Certificat client TLS — **seulement si L52 est acceptée** | Treezor (compte nécessaire) | grande |
+| — | **B2** | OAuth 1.0a — **seulement si L53 est acceptée** | Trello, X, SmugMug, Discogs (autres moyens offerts pour trois d'entre eux) | grande |
+
+F1 ne dépend d'aucune autre PR et peut passer avant M2. Chaque PR met à jour le `README.md`,
+`CONNECTORS.md` et la `ROADMAP.md` (consigne du CTO), et garde un cas enregistré par opération.
+Les plans propres de la DSN et de la DPAE (corps XML, corps compressé, port 8443, décision de
+produit) restent à écrire après M1.
+
+### 17.13. Décisions à prendre par le CTO
+
+1. **Faire le lot M dans l'ordre M1, M2, F1, M3, F2** — *Recommandé : oui.* Les deux premières
+   PR ouvrent les services français les plus demandés (Evoliz, INPI, Chorus Pro) sans toucher à
+   la cryptographie.
+2. **Garder en lieu sûr l'identifiant et le mot de passe d'une personne** (INPI : le compte
+   e-procédures) pour le moyen « session » — *Recommandé : oui, dans le coffre-fort seulement.*
+   C'est la seule façon d'appeler ces services ; le mot de passe n'est jamais en base ni dans un
+   journal, et un compte protégé par un second facteur ne pourra pas être connecté.
+3. **Jeton de session gardé par chaque serveur, pas partagé** — *Recommandé : oui pour
+   commencer.* C'est plus simple et c'est déjà ce qui est fait pour les connexions
+   d'application ; on ne partagera le jeton que si un service refuse deux sessions à la fois.
+4. **Alma par un « gabarit de l'en-tête du jeton »** plutôt que par une clé composée d'une seule
+   partie — *Recommandé : le gabarit.* Le même réglage servira à Zoho et à la DSN.
+5. **Signature des requêtes de Fintecture avec la signature RSA déjà présente** dans
+   `lyxal_crypto` (usage nouveau d'une fonction existante, aucune fonction ajoutée) —
+   *Recommandé : oui.* Le calcul est exactement celui qui signe déjà les jetons Google et
+   GitHub ; seule une ligne du contrat documente ce nouvel usage.
+6. **Clé de signature de Fintecture rangée avec l'application** (une clé pour toutes les
+   connexions de l'application) plutôt qu'avec chaque connexion — *Recommandé : avec
+   l'application.* Chez Fintecture la clé appartient à l'application, pas à un utilisateur.
+7. **Certificat client TLS** (extension de `lyxal_crypto` et changement de la règle §11.3
+   n° 10) — *Recommandé : non maintenant.* Un seul service le demande (Treezor) et il faut de
+   toute façon un compte chez lui pour écrire son connecteur.
+8. **OAuth 1.0a** (signature HMAC-SHA1 à ajouter à `lyxal_crypto`) — *Recommandé : non.* Quatre
+   services anciens, dont trois offrent un autre moyen déjà pris en charge.
+9. **Formats hors authentification** : Svix, pagination par total et fin par page vide
+   maintenant ; union GraphQL de Swan plus tard — *Recommandé : oui.* Les trois premiers sont
+   de petits réglages qui complètent des connecteurs déjà livrés ; le dernier oblige à refaire
+   le connecteur Swan.
+10. **Les valeurs « non secrètes » d'une session** (clé publique d'Evoliz, identifiant client de
+    Bridge) rangées elles aussi dans le coffre-fort — *Recommandé : oui.* Une seule règle,
+    aucun risque d'oublier un secret en base ; le coût est une lecture du coffre-fort, déjà
+    payée pour le secret.
+
+### 17.14. Ce qui n'a pas pu être vérifié
+
+* Rien n'a été compilé ; aucune requête SurrealQL exécutée ; aucun appel chez un fournisseur.
+* **Chorus Pro** : page de la communauté en erreur 503 ; besoin lu dans un extrait de recherche
+  et dans les notes du dépôt. Adresses de production de PISTE, forme exacte du jeton et
+  description de l'API non relues.
+* **INPI RNE** : PDF non lus directement. Inconnus : durée du jeton, présence d'un jeton de
+  renouvellement, nombre de sessions permises, verrouillage du compte après des refus.
+* **API DSN et DPAE** : guide non relu ; reprises des notes du dépôt.
+* **Fintecture** : signature exigée ou non sur la demande de jeton ; taille de clé ; liste des
+  points signés ; rôle de `X-Request-ID` dans une reprise ; la référence sert-elle une
+  description complète.
+* **Treezor** : caractère obligatoire du TLS mutuel, hôtes concernés, rôle de la seconde
+  demande de signature de certificat.
+* **Alma** : hôte de l'API et étendue de la description publique (trois opérations notées au
+  lot C6).
+* **Bridge** : jeton d'utilisateur lu ; opérations sans utilisateur (application seule) et
+  façon de les déclarer dans le même connecteur à trancher à la PR CM2.
+* **Evoliz** : chemin de connexion lu dans la description ; effet d'une seconde connexion sur
+  le premier jeton inconnu.
+* **Svix** : tolérance de l'horodatage non donnée par la page ; en-têtes `webhook-*` de
+  certaines offres non essayés. **HelloAsso** : signature réservée aux partenaires d'après la
+  page lue. **Spendesk**, **Swan** : besoins repris du `README.md`, non relus chez l'éditeur.
+* Chemin `secret_path` d'une connexion `oauth2_client_credentials` : supposé libre, à
+  confirmer dans `src/connections.rs` (§17.4.3).
+* Nombre de services de l'inventaire servis par chaque brique au-delà de ceux nommés (Zoho,
+  éditeurs utilisant Svix) : estimation, non comptée.
+
+### 17.15. Checklist du lot M (`lyxal_standards_and_checklist.md` §13)
+
+* [ ] **Architecture** : `lyxal_outbound` (mécanismes sans état) et `lyxal_connect` seulement ;
+  aucune dépendance nouvelle entre modules ; déclarations en données, protocole en Rust.
+* [ ] **Core** : moteur et primitives réutilisés (§17.7) ; aucune règle réécrite ; aucun manque.
+* [ ] **SurrealQL** : aucune fonction publique nouvelle ; fonctions modifiées conformes
+  (§17.6) ; écriture vérifiée ; banc sous identités ; migration unique réécrite en place.
+* [ ] **Possibilités SurrealDB** : évaluées (§17.10), à vérifier sur `surreal` 3.3.4 par le banc
+  de chaque PR.
+* [ ] **Rust** : types du §17.5 ; `store.call_fn` ; aucun `panic!` ; secrets en `SecretString`
+  ou `SecretBytes`, `Debug` masqué ; aucun `raw_query()` métier ; tout appel par
+  `lyxal_outbound`.
+* [ ] **Erreurs** : codes du §17.11 en master data ; aucune erreur silencieuse.
+* [ ] **Événements** : aucun événement nouveau.
+* [ ] **Cryptographie** : groupe A sans primitive nouvelle ni dépendance directe
+  (`scripts/ci/check_crypto_dependencies.py`) ; `OsRng` pour l'identifiant de requête ; groupe B
+  **signalé, non implémenté**.
+* [ ] **Zéro dette** : contrats remplacés sans alias (§17.11) ; `ROADMAP.md` tenue ; ce
+  paragraphe retiré une fois exécuté.
+* [ ] **Validation CTO** : **non obtenue** — décisions L47 à L53 et points du §17.13 en attente.
 
 ## Annexe A — Décisions L1 à L32 en vigueur
 

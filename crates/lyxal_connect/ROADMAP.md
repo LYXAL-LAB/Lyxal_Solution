@@ -452,6 +452,30 @@ Hors programme :
   annuaire du PPF, API DSP2 des banques ; FranceConnect et ProConnect relèvent de `lyxal_auth`
   (fournisseurs d'identité, habilitation DataPass), pas d'un connecteur.
 
+## Lot M — moyens d'authentification manquants (plan soumis au CTO, non validé)
+
+Plan §17 : ce qui manque aux services reportés des lots C3 à C6, en deux groupes. Rien n'est
+commencé ; l'ordre et le contenu attendent la validation du plan.
+
+* **Groupe A, sans primitive cryptographique nouvelle** :
+  * **M1** — gabarit de l'en-tête du jeton (`Alma-Auth {token}`) et moyen « session » (jeton de
+    courte durée rendu par un appel de connexion, gardé en mémoire par nœud, redemandé à
+    l'échéance ou après un `401`) : Evoliz, INPI RNE, Alma ; base des plans DSN et DPAE ;
+  * **M2** — en-têtes secrets joints à un jeton (parties dans `lyxal_secrets`, encodage Base64
+    d'un en-tête composé) : Chorus Pro (`cpro-account`), Bridge ;
+  * **M3** — signature HTTP de chaque requête (`Signature`, `Digest`, `Date`, identifiant de
+    requête), par `RsaSigningKey::sign_rs256` et `sha256` de `lyxal_crypto` tels qu'ils sont :
+    Fintecture.
+* **Formats hors authentification** : **F1** — vérification Svix (PayFit), pagination par
+  total (Spendesk v1), fin par page vide avec jeton (HelloAsso) ; `x-ha-signature` de HelloAsso
+  est déjà couvert par la vérification `hmac` (déclencheur à écrire dans le connecteur) ;
+  **F2** — lecture du membre rendu d'une union GraphQL (Swan, connecteur à régénérer).
+* **Groupe B, besoins `lyxal_crypto` signalés, décision du CTO** (plan §17.8) : certificat
+  client TLS (Treezor ; règle §11.3 n° 10 à changer) et OAuth 1.0a (signature HMAC-SHA1).
+  Recommandation du plan : ni l'un ni l'autre maintenant.
+
+Chaque PR de socle est suivie de la PR des connecteurs qu'elle débloque (plan §17.12).
+
 ## Étape finale — essais réels
 
 Après le dernier lot : un parcours complet par connecteur (autorisation, renouvellement,
@@ -468,8 +492,8 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
 * Vérification `ecdsa_p256` des webhooks (SendGrid) et HMAC-SHA512 (Paystack) : attendent
   `lyxal_crypto` (plan §10.4, lots C10 et C38).
 * Débit des webhooks partagé entre les nœuds.
-* OAuth 1.0a et certificat client TLS (besoins `lyxal_crypto`, plan §10.4) ; EBICS hors HTTP
-  (programme France, « Hors programme »).
+* OAuth 1.0a et certificat client TLS (besoins `lyxal_crypto`, plan §10.4 et §17.8 : surface
+  exacte, risques, recommandation) ; EBICS hors HTTP (programme France, « Hors programme »).
 * Écran de la console et éditeur de connecteurs (charte §15).
 * Remplacement de la clé d'un compte de service sans recréer la connexion (rotation chez Google),
   avec `act_as` (plan §15 point 6) : avec les lots suivants du catalogue (décision du CTO du
@@ -477,6 +501,12 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
 
 ## Points soumis au CTO
 
+* **Lot M, moyens d'authentification manquants** (plan §17, soumis, non validé) : décisions
+  proposées L47 à L53 et dix points du §17.13 — ordre des PR, mot de passe d'une personne gardé
+  dans le coffre-fort pour le moyen « session », jeton de session par nœud, gabarit de l'en-tête
+  du jeton pour Alma, signature de Fintecture par la signature RSA existante de `lyxal_crypto`,
+  clé de signature rangée avec l'application, certificat client TLS et OAuth 1.0a (recommandés :
+  non), formats hors authentification.
 * Décisions prises au lot C6 bis, absentes du plan (README, « Décisions prises au lot C6 bis ») :
   Swan généré depuis son schéma GraphQL sous licence MIT, recopié ; environnement en étiquette
   d'adresse ; mutations à résultat en union gardées, sortie au champ du succès, rejet typé dans
