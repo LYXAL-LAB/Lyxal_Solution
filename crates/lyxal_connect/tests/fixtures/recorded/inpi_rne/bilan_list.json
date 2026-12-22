@@ -1,0 +1,83 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/api/sso/login",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "token": "jeton-session-essai",
+        "user": {
+          "id": 1,
+          "roles": [
+            "ROLE_USER"
+          ]
+        }
+      }
+    }
+  },
+  "input": {
+    "page_size": 1,
+    "date_from": "2023-12-20"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/bilans",
+    "query": {
+      "pageSize": "1",
+      "dateFrom": "2023-12-20"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "pagination-search-after": "65af2fc9a2c5e1f9d306d524"
+    },
+    "body": [
+      {
+        "id": "65af2fc9a2c5e1f9d306d524",
+        "siren": "732829320",
+        "dateDepot": "2023-03-14",
+        "dateCloture": "2022-12-31",
+        "typeBilan": "C"
+      }
+    ]
+  },
+  "output": {
+    "bilans": [
+      {
+        "id": "65af2fc9a2c5e1f9d306d524",
+        "siren": "732829320",
+        "dateDepot": "2023-03-14",
+        "dateCloture": "2022-12-31",
+        "typeBilan": "C"
+      }
+    ]
+  },
+  "next": {
+    "search_after": "65af2fc9a2c5e1f9d306d524"
+  }
+}

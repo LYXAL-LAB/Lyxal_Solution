@@ -1,0 +1,77 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/v1/payments/eligibility",
+    "query": {},
+    "body_json": {},
+    "headers": {
+      "authorization": "Alma-Auth jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "customer_total_cost_amount": 310,
+      "customer_total_cost_bps": 155,
+      "deferred_days": 0,
+      "deferred_months": 0,
+      "eligible": true,
+      "installments_count": 3,
+      "payment_plan": [
+        {
+          "customer_fee": 310,
+          "customer_interest": 0,
+          "due_date": 1636386478,
+          "purchase_amount": 6668,
+          "total_amount": 6978
+        },
+        {
+          "customer_fee": 0,
+          "customer_interest": 0,
+          "due_date": 1638978478,
+          "purchase_amount": 6666,
+          "total_amount": 6666
+        },
+        {
+          "customer_fee": 0,
+          "customer_interest": 0,
+          "due_date": 1641656878,
+          "purchase_amount": 6666,
+          "total_amount": 6666
+        }
+      ]
+    }
+  },
+  "output": {
+    "eligibility": [
+      {
+        "customer_fee": 310,
+        "customer_interest": 0,
+        "due_date": 1636386478,
+        "purchase_amount": 6668,
+        "total_amount": 6978
+      },
+      {
+        "customer_fee": 0,
+        "customer_interest": 0,
+        "due_date": 1638978478,
+        "purchase_amount": 6666,
+        "total_amount": 6666
+      },
+      {
+        "customer_fee": 0,
+        "customer_interest": 0,
+        "due_date": 1641656878,
+        "purchase_amount": 6666,
+        "total_amount": 6666
+      }
+    ]
+  }
+}

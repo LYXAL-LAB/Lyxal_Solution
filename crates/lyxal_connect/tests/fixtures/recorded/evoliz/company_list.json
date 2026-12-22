@@ -1,0 +1,184 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "public_key": "public-key-essai",
+      "secret_key": "secret-key-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/api/login",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "public_key": "public-key-essai",
+        "secret_key": "secret-key-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_at": "{window_end}"
+      }
+    }
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/companies",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "companyid": 2,
+          "company_code": "1234",
+          "company_name": "Société Exemple",
+          "access_path": "masociete",
+          "email": "contact@exemple.test",
+          "phone": "01 99 00 00 00",
+          "legal_status": {
+            "legal_status_code": "other",
+            "label": "Autre statut juridique",
+            "other_label": "Fiducie"
+          },
+          "capital": "10000",
+          "address": {
+            "addr": "1 rue de l'Exemple",
+            "addr2": "Etage 2",
+            "postcode": "83130",
+            "town": "Exempleville",
+            "country": {}
+          },
+          "home_site": {
+            "home_siteid": 34,
+            "home_site": "Paris Clisson"
+          },
+          "template_menu": {
+            "template_menuid": 153,
+            "label": "full",
+            "mode": "business",
+            "mode_label": "Matching document with bank",
+            "stampdate": "2026-01-15T10:00:00Z"
+          },
+          "accounting": {
+            "beginning_date": "01-01",
+            "ending_date": "12-31",
+            "accounts_client": "411{NAME}{LEGALFORM}",
+            "vat_rate_suffix": true,
+            "vat_basis": "payment",
+            "vat_exoneration": {}
+          },
+          "onboarding": {
+            "enabled": true,
+            "flows": {}
+          },
+          "lastconnect": "2025-10-10T09:26:39.000000Z",
+          "mode": "BUSINESS",
+          "live": false,
+          "term": {
+            "payterm": {},
+            "paytype": {},
+            "recovery_indemnity": false
+          },
+          "e_invoicing_registrations": [
+            {}
+          ]
+        }
+      ],
+      "links": {
+        "first": "https://...?page=1",
+        "last": "https://...?page=1",
+        "prev": null,
+        "next": "https://...?page=1"
+      },
+      "meta": {
+        "current_page": 1,
+        "from": 1,
+        "last_page": 1,
+        "path": "https://...",
+        "per_page": 50,
+        "to": 50,
+        "total": 50
+      }
+    }
+  },
+  "output": {
+    "companies": [
+      {
+        "companyid": 2,
+        "company_code": "1234",
+        "company_name": "Société Exemple",
+        "access_path": "masociete",
+        "email": "contact@exemple.test",
+        "phone": "01 99 00 00 00",
+        "legal_status": {
+          "legal_status_code": "other",
+          "label": "Autre statut juridique",
+          "other_label": "Fiducie"
+        },
+        "capital": "10000",
+        "address": {
+          "addr": "1 rue de l'Exemple",
+          "addr2": "Etage 2",
+          "postcode": "83130",
+          "town": "Exempleville",
+          "country": {}
+        },
+        "home_site": {
+          "home_siteid": 34,
+          "home_site": "Paris Clisson"
+        },
+        "template_menu": {
+          "template_menuid": 153,
+          "label": "full",
+          "mode": "business",
+          "mode_label": "Matching document with bank",
+          "stampdate": "2026-01-15T10:00:00Z"
+        },
+        "accounting": {
+          "beginning_date": "01-01",
+          "ending_date": "12-31",
+          "accounts_client": "411{NAME}{LEGALFORM}",
+          "vat_rate_suffix": true,
+          "vat_basis": "payment",
+          "vat_exoneration": {}
+        },
+        "onboarding": {
+          "enabled": true,
+          "flows": {}
+        },
+        "lastconnect": "2025-10-10T09:26:39.000000Z",
+        "mode": "BUSINESS",
+        "live": false,
+        "term": {
+          "payterm": {},
+          "paytype": {},
+          "recovery_indemnity": false
+        },
+        "e_invoicing_registrations": [
+          {}
+        ]
+      }
+    ]
+  },
+  "next": {
+    "url": "https://...?page=1"
+  }
+}

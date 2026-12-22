@@ -1,0 +1,128 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "public_key": "public-key-essai",
+      "secret_key": "secret-key-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/api/login",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "public_key": "public-key-essai",
+        "secret_key": "secret-key-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_at": "{window_end}"
+      }
+    }
+  },
+  "input": {
+    "companyid": 1,
+    "doc_type": "payment",
+    "docid": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/companies/1/links/payment/1",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "advances": [
+        {
+          "id": 123456,
+          "link": "https://../advances/123456"
+        }
+      ],
+      "deliveries": [
+        {
+          "id": 123456,
+          "link": "https://../deliveries/123456"
+        }
+      ],
+      "sale_orders": [
+        {
+          "id": 123456,
+          "link": "https://../sale-orders/123456"
+        }
+      ],
+      "quotes": [
+        {
+          "id": 123456,
+          "link": "https://../quotes/123456"
+        }
+      ],
+      "invoices": [
+        {
+          "id": 123456,
+          "link": "https://../invoices/123456"
+        }
+      ],
+      "payments": [
+        {
+          "id": 123456,
+          "link": "https://../payments/123456"
+        }
+      ]
+    }
+  },
+  "output": {
+    "advances": [
+      {
+        "id": 123456,
+        "link": "https://../advances/123456"
+      }
+    ],
+    "deliveries": [
+      {
+        "id": 123456,
+        "link": "https://../deliveries/123456"
+      }
+    ],
+    "sale_orders": [
+      {
+        "id": 123456,
+        "link": "https://../sale-orders/123456"
+      }
+    ],
+    "quotes": [
+      {
+        "id": 123456,
+        "link": "https://../quotes/123456"
+      }
+    ],
+    "invoices": [
+      {
+        "id": 123456,
+        "link": "https://../invoices/123456"
+      }
+    ],
+    "payments": [
+      {
+        "id": 123456,
+        "link": "https://../payments/123456"
+      }
+    ]
+  }
+}

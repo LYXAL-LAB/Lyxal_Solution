@@ -1,0 +1,1945 @@
+{
+  "operations": [
+    {
+      "id": "access_path_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Vérifier la disponibilité d'un chemin d'accès",
+        "en": "Access Path availability"
+      },
+      "input": {
+        "fields": {
+          "path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 80
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-z0-9]*$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "access-path"
+        ],
+        "query": {
+          "path": "input.path"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "company_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les entreprises",
+        "en": "Company list"
+      },
+      "input": {
+        "fields": {
+          "mode_label": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "business",
+                    "banking"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "home_siteid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "live": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "companies"
+        ],
+        "query": {
+          "mode_label": "input.mode_label",
+          "home_siteid": "input.home_siteid",
+          "search": "input.search",
+          "live": "input.live"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/links/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "companies"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "company_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une entreprise",
+        "en": "Create company"
+      },
+      "input": {
+        "fields": {
+          "company_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "company_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 200
+                }
+              }
+            ],
+            "required": true
+          },
+          "access_path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 80
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-z0-9]*$"
+                }
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 200
+                }
+              }
+            ],
+            "required": true
+          },
+          "phone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 25
+                }
+              }
+            ]
+          },
+          "legal_status": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "capital": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 25
+                }
+              }
+            ]
+          },
+          "legal_status_other": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "template_menuid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "template_exportid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "addr": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 200
+                }
+              }
+            ]
+          },
+          "addr2": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 200
+                }
+              }
+            ]
+          },
+          "postcode": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 25
+                }
+              }
+            ]
+          },
+          "town": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 80
+                }
+              }
+            ]
+          },
+          "country_iso2": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "business_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 14,
+                  "max_length": 14
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{14}$"
+                }
+              }
+            ]
+          },
+          "activity_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 25
+                }
+              }
+            ]
+          },
+          "vat_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "immat_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "home_siteid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "email_notification": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "accounting": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "beginning_date": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"
+                            }
+                          }
+                        ]
+                      },
+                      "ending_date": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"
+                            }
+                          }
+                        ]
+                      },
+                      "accounts_client": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 200
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^(?:[A-Za-z0-9]|\\{CODE\\}|\\{NAME\\}|\\{LEGALFORM\\})+$"
+                            }
+                          }
+                        ]
+                      },
+                      "vat_rate_suffix": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "vat_basis": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "payment",
+                                "invoice"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "vat_exoneration": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "enabled": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  },
+                                  "reason": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "allowed_types",
+                                        "options": {
+                                          "allowed_types": [
+                                            "int",
+                                            "string"
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "other_reason": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 250
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "onboarding": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "enabled": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "flows": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "invoice": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  },
+                                  "applications": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  },
+                                  "parameters": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  },
+                                  "documents-templates": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  },
+                                  "buys": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "term": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "payterm": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "paytermid": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "integer"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "user": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "lastname": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 100
+                            }
+                          }
+                        ]
+                      },
+                      "firstname": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 100
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "companies"
+        ],
+        "body": {
+          "json": {
+            "company_code": "input.company_code",
+            "company_name": "input.company_name",
+            "access_path": "input.access_path",
+            "email": "input.email",
+            "phone": "input.phone",
+            "legal_status": "input.legal_status",
+            "capital": "input.capital",
+            "legal_status_other": "input.legal_status_other",
+            "template_menuid": "input.template_menuid",
+            "template_exportid": "input.template_exportid",
+            "addr": "input.addr",
+            "addr2": "input.addr2",
+            "postcode": "input.postcode",
+            "town": "input.town",
+            "country_iso2": "input.country_iso2",
+            "business_number": "input.business_number",
+            "activity_number": "input.activity_number",
+            "vat_number": "input.vat_number",
+            "immat_number": "input.immat_number",
+            "home_siteid": "input.home_siteid",
+            "email_notification": "input.email_notification",
+            "accounting": "input.accounting",
+            "onboarding": "input.onboarding",
+            "term": "input.term",
+            "user": "input.user"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "company_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une entreprise",
+        "en": "Company detail"
+      },
+      "input": {
+        "fields": {
+          "companyid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "companies",
+          "input.companyid"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "company_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une entreprise",
+        "en": "Update company"
+      },
+      "input": {
+        "fields": {
+          "companyid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "company_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "company_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 200
+                }
+              }
+            ]
+          },
+          "access_path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 80
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-z0-9]*$"
+                }
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 200
+                }
+              }
+            ]
+          },
+          "phone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 25
+                }
+              }
+            ]
+          },
+          "legal_status": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "capital": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 25
+                }
+              }
+            ]
+          },
+          "legal_status_other": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "template_menuid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "addr": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 200
+                }
+              }
+            ]
+          },
+          "addr2": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 200
+                }
+              }
+            ]
+          },
+          "postcode": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 25
+                }
+              }
+            ]
+          },
+          "town": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 80
+                }
+              }
+            ]
+          },
+          "country_iso2": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "business_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 14,
+                  "max_length": 14
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{14}$"
+                }
+              }
+            ]
+          },
+          "activity_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 25
+                }
+              }
+            ]
+          },
+          "vat_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "immat_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "home_siteid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "accounting": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "beginning_date": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"
+                            }
+                          }
+                        ]
+                      },
+                      "ending_date": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"
+                            }
+                          }
+                        ]
+                      },
+                      "accounts_client": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 200
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^(?:[A-Za-z0-9]|\\{CODE\\}|\\{NAME\\}|\\{LEGALFORM\\})+$"
+                            }
+                          }
+                        ]
+                      },
+                      "vat_rate_suffix": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "vat_basis": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "payment",
+                                "invoice"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "vat_exoneration": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "enabled": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  },
+                                  "reason": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "allowed_types",
+                                        "options": {
+                                          "allowed_types": [
+                                            "int",
+                                            "string"
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "other_reason": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 250
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "onboarding": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "enabled": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "flows": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "invoice": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  },
+                                  "applications": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  },
+                                  "parameters": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  },
+                                  "documents-templates": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  },
+                                  "buys": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "term": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "payterm": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "paytermid": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "integer"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "companies",
+          "input.companyid"
+        ],
+        "body": {
+          "json": {
+            "company_code": "input.company_code",
+            "company_name": "input.company_name",
+            "access_path": "input.access_path",
+            "email": "input.email",
+            "phone": "input.phone",
+            "legal_status": "input.legal_status",
+            "capital": "input.capital",
+            "legal_status_other": "input.legal_status_other",
+            "template_menuid": "input.template_menuid",
+            "addr": "input.addr",
+            "addr2": "input.addr2",
+            "postcode": "input.postcode",
+            "town": "input.town",
+            "country_iso2": "input.country_iso2",
+            "business_number": "input.business_number",
+            "activity_number": "input.activity_number",
+            "vat_number": "input.vat_number",
+            "immat_number": "input.immat_number",
+            "home_siteid": "input.home_siteid",
+            "accounting": "input.accounting",
+            "onboarding": "input.onboarding",
+            "term": "input.term"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "company_go_live",
+      "effect": "write",
+      "labels": {
+        "fr": "Passer une entreprise du prescripteur du mode test au mode réel",
+        "en": "Update prescriber company from test to live mode"
+      },
+      "input": {
+        "fields": {
+          "companyid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "companies",
+          "input.companyid",
+          "live"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "feature_settings_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les réglages des fonctionnalités",
+        "en": "Get feature settings"
+      },
+      "input": {
+        "fields": {
+          "companyid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "companies",
+          "input.companyid",
+          "settings",
+          "features"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "feature_settings_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier les réglages des fonctionnalités",
+        "en": "Update feature settings"
+      },
+      "input": {
+        "fields": {
+          "companyid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "bonuses": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "retention_percent": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "e_invoicing": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "e_invoicing_auto_emit_default": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "companies",
+          "input.companyid",
+          "settings",
+          "features"
+        ],
+        "body": {
+          "json": {
+            "bonuses": "input.bonuses",
+            "retention_percent": "input.retention_percent",
+            "e_invoicing": "input.e_invoicing",
+            "e_invoicing_auto_emit_default": "input.e_invoicing_auto_emit_default"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "pdf_settings_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les réglages des PDF",
+        "en": "Get PDF settings"
+      },
+      "input": {
+        "fields": {
+          "companyid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "companies",
+          "input.companyid",
+          "settings",
+          "pdf"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "sale_general_condition_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les conditions générales de vente",
+        "en": "Get sale general conditions list"
+      },
+      "input": {
+        "fields": {
+          "companyid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "companies",
+          "input.companyid",
+          "settings",
+          "sale-general-conditions"
+        ],
+        "query": {
+          "per_page": "input.per_page",
+          "enabled": "input.enabled"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "sale_general_conditions"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "sale_general_condition_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier des conditions générales de vente",
+        "en": "Update a sale general conditions"
+      },
+      "input": {
+        "fields": {
+          "companyid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "cgvid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "favorite": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "companies",
+          "input.companyid",
+          "settings",
+          "sale-general-conditions",
+          "input.cgvid"
+        ],
+        "body": {
+          "json": {
+            "favorite": "input.favorite",
+            "active": "input.active"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "sale_general_condition_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer le PDF de conditions générales de vente",
+        "en": "Delete a sale general conditions PDF"
+      },
+      "input": {
+        "fields": {
+          "companyid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "cgvid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "companies",
+          "input.companyid",
+          "settings",
+          "sale-general-conditions",
+          "input.cgvid"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "subscription_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les abonnements",
+        "en": "Subscriptions list"
+      },
+      "input": {
+        "fields": {
+          "companyid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "companies",
+          "input.companyid",
+          "subscriptions"
+        ]
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/links/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "subscriptions"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "subscription_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier le nombre d'utilisateurs de l'abonnement",
+        "en": "Update subscription users count"
+      },
+      "input": {
+        "fields": {
+          "companyid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "nb_users": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 50
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "companies",
+          "input.companyid",
+          "subscriptions"
+        ],
+        "body": {
+          "json": {
+            "nb_users": "input.nb_users"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "company_template_menu_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier le modèle de menu d'une entreprise",
+        "en": "Update company template menu"
+      },
+      "input": {
+        "fields": {
+          "companyid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "template_menuid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "companies",
+          "input.companyid",
+          "template-menu"
+        ],
+        "body": {
+          "json": {
+            "template_menuid": "input.template_menuid"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "company_unlink",
+      "effect": "write",
+      "labels": {
+        "fr": "Détacher une entreprise du prescripteur",
+        "en": "Unlink company from prescriber"
+      },
+      "input": {
+        "fields": {
+          "companyid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "companies",
+          "input.companyid",
+          "unlink"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "company_user_unlink",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer l'accès d'un collaborateur comptable à une entreprise",
+        "en": "Revoke an accounting collaborator's access to the company"
+      },
+      "input": {
+        "fields": {
+          "companyid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "companies",
+          "input.companyid",
+          "users",
+          "unlink"
+        ],
+        "body": {
+          "json": {
+            "email": "input.email"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "template_export_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les modèles d'export",
+        "en": "Template exports list"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "template-exports"
+        ]
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/links/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "template_exports"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "template_export_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un modèle d'export",
+        "en": "Template export detail"
+      },
+      "input": {
+        "fields": {
+          "template_exportid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "template-exports",
+          "input.template_exportid"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "template_menu_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les modèles de menu",
+        "en": "Template menus list"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "template-menus"
+        ]
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/links/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "template_menus"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "template_menu_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un modèle de menu",
+        "en": "Template menu detail"
+      },
+      "input": {
+        "fields": {
+          "template_menuid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "template-menus",
+          "input.template_menuid"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    }
+  ]
+}

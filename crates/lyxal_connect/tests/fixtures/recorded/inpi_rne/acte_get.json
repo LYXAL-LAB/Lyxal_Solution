@@ -1,0 +1,77 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/api/sso/login",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "token": "jeton-session-essai",
+        "user": {
+          "id": 1,
+          "roles": [
+            "ROLE_USER"
+          ]
+        }
+      }
+    }
+  },
+  "input": {
+    "id": "65af743309a2d3419a06d134"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/actes/65af743309a2d3419a06d134",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "65af743309a2d3419a06d134",
+      "siren": "732829320",
+      "dateDepot": "2023-01-02",
+      "nomDocument": "exemple",
+      "typeRdd": [
+        {
+          "typeActe": "Statuts mis à jour"
+        }
+      ]
+    }
+  },
+  "output": {
+    "id": "65af743309a2d3419a06d134",
+    "siren": "732829320",
+    "dateDepot": "2023-01-02",
+    "nomDocument": "exemple",
+    "typeRdd": [
+      {
+        "typeActe": "Statuts mis à jour"
+      }
+    ]
+  }
+}

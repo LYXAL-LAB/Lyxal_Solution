@@ -1,0 +1,84 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "public_key": "public-key-essai",
+      "secret_key": "secret-key-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/api/login",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "public_key": "public-key-essai",
+        "secret_key": "secret-key-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_at": "{window_end}"
+      }
+    }
+  },
+  "input": {
+    "companyid": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/companies/1/journals/general-ledger",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "account_number": "51200000",
+          "account_label": "Banque",
+          "entry_date": "02/06/2026",
+          "journal_code": "BTNR",
+          "document_number": "F-00000000003",
+          "third_party": "Société Exemple",
+          "document_status": "Rapproché",
+          "file": "https://.../files/invoice/2476128",
+          "debit": 3738.31,
+          "credit": 6068.28,
+          "balance": 2329.97
+        }
+      ]
+    }
+  },
+  "output": {
+    "general_ledger": [
+      {
+        "account_number": "51200000",
+        "account_label": "Banque",
+        "entry_date": "02/06/2026",
+        "journal_code": "BTNR",
+        "document_number": "F-00000000003",
+        "third_party": "Société Exemple",
+        "document_status": "Rapproché",
+        "file": "https://.../files/invoice/2476128",
+        "debit": 3738.31,
+        "credit": 6068.28,
+        "balance": 2329.97
+      }
+    ]
+  }
+}

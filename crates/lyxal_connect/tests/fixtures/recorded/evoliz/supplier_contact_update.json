@@ -1,0 +1,114 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "public_key": "public-key-essai",
+      "secret_key": "secret-key-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/api/login",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "public_key": "public-key-essai",
+        "secret_key": "secret-key-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_at": "{window_end}"
+      }
+    }
+  },
+  "input": {
+    "companyid": 1,
+    "contactid": 1,
+    "lastname": "Martin",
+    "firstname": "Camille",
+    "profil": "Director",
+    "email": "contact@exemple.test",
+    "tel_primary": "01 99 00 00 00",
+    "tel_secondary": "01 99 00 00 00",
+    "tel_tertiary": "01 99 00 00 00",
+    "enabled": true
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/api/v1/companies/1/contacts-suppliers/1",
+    "query": {},
+    "body_json": {
+      "lastname": "Martin",
+      "firstname": "Camille",
+      "profil": "Director",
+      "email": "contact@exemple.test",
+      "tel_primary": "01 99 00 00 00",
+      "tel_secondary": "01 99 00 00 00",
+      "tel_tertiary": "01 99 00 00 00",
+      "enabled": true
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "contactid": 8568,
+      "userid": 3780,
+      "supplier": {
+        "supplierid": 9876,
+        "code": "C00123",
+        "name": "Société Exemple"
+      },
+      "civility": "Monsieur",
+      "lastname": "Martin",
+      "firstname": "Camille",
+      "email": "contact@exemple.test",
+      "profil": "CTO",
+      "label_tel_primary": "Tél bureau",
+      "tel_primary": "01 99 00 00 00",
+      "label_tel_secondary": "Portable",
+      "tel_secondary": "+33600000000",
+      "label_tel_tertiary": "Télécopie (bureau)",
+      "tel_tertiary": "0900000000",
+      "enabled": true,
+      "consent": "without"
+    }
+  },
+  "output": {
+    "contactid": 8568,
+    "userid": 3780,
+    "supplier": {
+      "supplierid": 9876,
+      "code": "C00123",
+      "name": "Société Exemple"
+    },
+    "civility": "Monsieur",
+    "lastname": "Martin",
+    "firstname": "Camille",
+    "email": "contact@exemple.test",
+    "profil": "CTO",
+    "label_tel_primary": "Tél bureau",
+    "tel_primary": "01 99 00 00 00",
+    "label_tel_secondary": "Portable",
+    "tel_secondary": "+33600000000",
+    "label_tel_tertiary": "Télécopie (bureau)",
+    "tel_tertiary": "0900000000",
+    "enabled": true,
+    "consent": "without"
+  }
+}

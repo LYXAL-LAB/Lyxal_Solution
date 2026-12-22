@@ -1,0 +1,67 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "public_key": "public-key-essai",
+      "secret_key": "secret-key-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/api/login",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "public_key": "public-key-essai",
+        "secret_key": "secret-key-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_at": "{window_end}"
+      }
+    }
+  },
+  "input": {
+    "companyid": 1,
+    "code": "6061",
+    "label": "Fournitures non stockable"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/companies/1/accounts",
+    "query": {},
+    "body_json": {
+      "code": "6061",
+      "label": "Fournitures non stockable"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "accountid": 45,
+      "code": "6061",
+      "label": "Fournitures non stockables"
+    }
+  },
+  "output": {
+    "accountid": 45,
+    "code": "6061",
+    "label": "Fournitures non stockables"
+  }
+}

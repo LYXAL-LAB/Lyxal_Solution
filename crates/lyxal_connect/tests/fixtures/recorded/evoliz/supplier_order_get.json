@@ -1,0 +1,199 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "public_key": "public-key-essai",
+      "secret_key": "secret-key-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/api/login",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "public_key": "public-key-essai",
+        "secret_key": "secret-key-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_at": "{window_end}"
+      }
+    }
+  },
+  "input": {
+    "companyid": 1,
+    "orderid": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/companies/1/supplier-orders/1",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "orderid": 2476128,
+      "document_number": "CF-20260000012",
+      "userid": 3780,
+      "supplier": {
+        "supplierid": 9876,
+        "code": "F00123",
+        "name": "Société Exemple",
+        "contact": {
+          "contactid": 45,
+          "firstname": "Camille",
+          "lastname": "Martin",
+          "email": "contact@exemple.test"
+        }
+      },
+      "default_currency": {
+        "code": "EUR",
+        "conversion": 1,
+        "symbol": "€"
+      },
+      "document_currency": null,
+      "total": {
+        "rebate": {
+          "amount_vat_exclude": 0,
+          "percent": 10
+        },
+        "vat_exclude": 200,
+        "vat": 40,
+        "vat_include": 240
+      },
+      "currency_total": null,
+      "status_code": 2,
+      "status": "create",
+      "status_dates": {
+        "create": "2026-11-10T10:00:00.000000Z",
+        "sent": null,
+        "accept": null,
+        "reject": null,
+        "receipt": null,
+        "buy": null
+      },
+      "object": "Réassort",
+      "documentdate": "2026-11-10",
+      "duedate": "2026-11-10",
+      "delivery_date": "2026-11-20",
+      "term": {
+        "paytype": {
+          "paytypeid": 3,
+          "label": "Carte bancaire"
+        },
+        "payterm": {
+          "paytermid": 3,
+          "label": "15 jours"
+        }
+      },
+      "comment": "Livraison au dépôt<br />\nQuai 2",
+      "comment_clean": "Livraison au dépôt\nQuai 2",
+      "external_document_number": "EXT001",
+      "enabled": true,
+      "analytic": {
+        "id": 12345,
+        "code": "ANA3",
+        "label": "Axe analytique 3",
+        "enabled": false
+      },
+      "template": {
+        "templateid": 44,
+        "label": "Standard 2"
+      },
+      "prices_include_vat": false,
+      "items": [
+        {}
+      ]
+    }
+  },
+  "output": {
+    "orderid": 2476128,
+    "document_number": "CF-20260000012",
+    "userid": 3780,
+    "supplier": {
+      "supplierid": 9876,
+      "code": "F00123",
+      "name": "Société Exemple",
+      "contact": {
+        "contactid": 45,
+        "firstname": "Camille",
+        "lastname": "Martin",
+        "email": "contact@exemple.test"
+      }
+    },
+    "default_currency": {
+      "code": "EUR",
+      "conversion": 1,
+      "symbol": "€"
+    },
+    "document_currency": null,
+    "total": {
+      "rebate": {
+        "amount_vat_exclude": 0,
+        "percent": 10
+      },
+      "vat_exclude": 200,
+      "vat": 40,
+      "vat_include": 240
+    },
+    "currency_total": null,
+    "status_code": 2,
+    "status": "create",
+    "status_dates": {
+      "create": "2026-11-10T10:00:00.000000Z",
+      "sent": null,
+      "accept": null,
+      "reject": null,
+      "receipt": null,
+      "buy": null
+    },
+    "object": "Réassort",
+    "documentdate": "2026-11-10",
+    "duedate": "2026-11-10",
+    "delivery_date": "2026-11-20",
+    "term": {
+      "paytype": {
+        "paytypeid": 3,
+        "label": "Carte bancaire"
+      },
+      "payterm": {
+        "paytermid": 3,
+        "label": "15 jours"
+      }
+    },
+    "comment": "Livraison au dépôt<br />\nQuai 2",
+    "comment_clean": "Livraison au dépôt\nQuai 2",
+    "external_document_number": "EXT001",
+    "enabled": true,
+    "analytic": {
+      "id": 12345,
+      "code": "ANA3",
+      "label": "Axe analytique 3",
+      "enabled": false
+    },
+    "template": {
+      "templateid": 44,
+      "label": "Standard 2"
+    },
+    "prices_include_vat": false,
+    "items": [
+      {}
+    ]
+  }
+}

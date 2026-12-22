@@ -1,0 +1,81 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "public_key": "public-key-essai",
+      "secret_key": "secret-key-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/api/login",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "public_key": "public-key-essai",
+        "secret_key": "secret-key-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_at": "{window_end}"
+      }
+    }
+  },
+  "input": {
+    "companyid": 1,
+    "code": "FR-BANK",
+    "label": "Frais bancaire",
+    "accountid": 45
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/companies/1/purchase-affectations",
+    "query": {},
+    "body_json": {
+      "code": "FR-BANK",
+      "label": "Frais bancaire",
+      "accountid": 45
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "affectationid": 5670,
+      "code": "FR-BANK",
+      "label": "Frais bancaire",
+      "account": {
+        "accountid": 45,
+        "code": "6061",
+        "label": "Fournitures non stockables"
+      },
+      "enabled": true
+    }
+  },
+  "output": {
+    "affectationid": 5670,
+    "code": "FR-BANK",
+    "label": "Frais bancaire",
+    "account": {
+      "accountid": 45,
+      "code": "6061",
+      "label": "Fournitures non stockables"
+    },
+    "enabled": true
+  }
+}

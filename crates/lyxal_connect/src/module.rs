@@ -202,6 +202,18 @@ pub const SPENDESK: EmbeddedPackage = embedded!("spendesk");
 /// virements, prélèvements, encaissements, consentements ; jeton de projet en connexion
 /// d'application ou jeton d'utilisateur OAuth 2.0 ; environnement en étiquette d'adresse).
 pub const SWAN: EmbeddedPackage = embedded!("swan");
+/// Connecteur Evoliz (facturation : clients, devis, commandes, factures, avoirs, acomptes,
+/// paiements, achats, banque, caisses, journaux comptables, facturation électronique par la
+/// plateforme agréée ; jeton de session rendu par un appel de connexion avec la clé publique et
+/// la clé secrète).
+pub const EVOLIZ: EmbeddedPackage = embedded!("evoliz");
+/// Connecteur Alma (paiement en plusieurs fois et différé : paiements, remboursements,
+/// éligibilité, commandes ; clé d'API envoyée sous le préfixe `Alma-Auth`).
+pub const ALMA: EmbeddedPackage = embedded!("alma");
+/// Connecteur du Registre national des entreprises de l'INPI (lectures : entreprises, actes,
+/// comptes annuels ; jeton de session rendu par un appel de connexion avec l'identifiant et le
+/// mot de passe du compte).
+pub const INPI_RNE: EmbeddedPackage = embedded!("inpi_rne");
 /// Webhook entrant générique (réception seule).
 pub const WEBHOOK: EmbeddedPackage = embedded!("webhook");
 
@@ -263,6 +275,9 @@ pub const RELEASE_CONNECTORS: &[EmbeddedPackage] = &[
     HELLOASSO,
     SPENDESK,
     SWAN,
+    EVOLIZ,
+    ALMA,
+    INPI_RNE,
 ];
 
 /// Module `lyxal_connect`.

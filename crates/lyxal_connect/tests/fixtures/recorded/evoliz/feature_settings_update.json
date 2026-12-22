@@ -1,0 +1,67 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "public_key": "public-key-essai",
+      "secret_key": "secret-key-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/api/login",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "public_key": "public-key-essai",
+        "secret_key": "secret-key-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_at": "{window_end}"
+      }
+    }
+  },
+  "input": {
+    "companyid": 1,
+    "bonuses": true
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/api/v1/companies/1/settings/features",
+    "query": {},
+    "body_json": {
+      "bonuses": true
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "bonuses": true,
+      "retention_percent": 5,
+      "e_invoicing": true,
+      "e_invoicing_auto_emit_default": false
+    }
+  },
+  "output": {
+    "bonuses": true,
+    "retention_percent": 5,
+    "e_invoicing": true,
+    "e_invoicing_auto_emit_default": false
+  }
+}

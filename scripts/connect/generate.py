@@ -95,7 +95,7 @@ UUID_PATTERN = "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-
 # Forme attendue de l'exemple d'un format : un exemple qui la contredit fait écarter le format
 FORMAT_SHAPES = {"uuid": UUID_PATTERN, "date": r"^\d{4}-\d{2}-\d{2}$", "date-time": r"^\d{4}-\d{2}-\d{2}[Tt ]\d{2}:\d{2}"}
 NAMES_MARKER = "# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---"
-TEST_SECRET = {"bearer": "jeton-essai", "api_key": "cle-essai"}
+TEST_SECRET = {"bearer": "jeton-essai", "api_key": "cle-essai", "session": "jeton-session-essai"}
 # Préfixes de vrais jetons (même liste que regex_free_patterns de tests/it/execute.rs) : une valeur
 # d'exemple de la spécification qui commence ainsi est remplacée dans les cas enregistrés.
 TOKEN_PREFIXES = (
@@ -4025,7 +4025,10 @@ class Generator:
             request["host"] = urlparse(model["base"]).hostname
         headers = {}
         if auth["apply"] in ("bearer",):
-            headers["authorization"] = f"Bearer {TEST_SECRET['bearer']}"
+            # Gabarit déclaré de l'en-tête (token_template : « Alma-Auth {token} »), sinon Bearer ;
+            # moyen session : jeton rendu par l'appel de connexion du cas
+            secret = TEST_SECRET["session" if auth["kind"] == "session" else "bearer"]
+            headers["authorization"] = (auth.get("token_template") or "Bearer {token}").replace("{token}", secret)
         elif auth["apply"] == "api_key_header":
             headers[auth["header"]] = TEST_SECRET["api_key"]
         for name, field_name in model["headers"].items():
@@ -4091,16 +4094,83 @@ class Generator:
 
     def case_auth(self, auth_entries: list[dict]) -> dict:
         preferred = self.settings.get("cases", {}).get("auth")
-        order = [preferred] if preferred else ["bearer", "api_key_header", "api_key_query", "oauth2_code"]
+        order = [preferred] if preferred else ["bearer", "api_key_header", "api_key_query", "oauth2_code", "session"]
         for kind in order:
             for entry in auth_entries:
                 if entry["kind"] == kind:
                     return entry
-        self.ctx.note("cases", "aucun moyen rejouable par les cas enregistrés (bearer, clé, OAuth) : cas à écrire à la main")
+        self.ctx.note("cases", "aucun moyen rejouable par les cas enregistrés (bearer, clé, OAuth, session) : cas à écrire à la main")
         return auth_entries[0]
+
+    def session_login(self, auth: dict) -> dict:
+        """Parties saisies et appel de connexion d'un cas du moyen `session` (CONNECTORS.md §8.1,
+        §10) : `credentials.parts` fictives, requête de connexion attendue (gabarit du corps rempli
+        par les parties et la configuration du cas, en-têtes déclarés) et réponse servie (jeton au
+        pointeur déclaré, durée `ttl_seconds` ou échéance `{window_end}` remplacée au rejeu)."""
+        login = auth.get("login") or {}
+        config = (self.settings.get("cases") or {}).get("config") or {}
+        parts = {name: f"{name.replace('_', '-')}-essai" for name in auth.get("parts") or []}
+
+        def leaf(value):
+            if isinstance(value, str) and value.startswith("secret."):
+                if value[7:] not in parts:
+                    raise GenerateError(f"[auth] session : partie {value[7:]} absente de parts")
+                return parts[value[7:]]
+            if isinstance(value, str) and value.startswith("config."):
+                if value[7:] not in config:
+                    raise GenerateError(f"[auth] session : champ {value[7:]} à donner dans [cases] config")
+                return config[value[7:]]
+            if isinstance(value, dict) and set(value) == {"$value"}:
+                return value["$value"]
+            if isinstance(value, dict):
+                return {k: leaf(v) for k, v in value.items()}
+            if isinstance(value, list):
+                return [leaf(v) for v in value]
+            return value
+
+        body = login.get("body") or {}
+        url = str(login.get("url") or "")
+        path = urlparse(url).path or "/"
+        for label, value in config.items():
+            path = path.replace("{" + label + "}", quote(as_text(value), safe="-._~"))
+        if "{" in path:
+            raise GenerateError("[auth] session : étiquette de l'adresse de connexion à donner dans [cases] config")
+        request: dict = {"method": "POST", "path": path}
+        headers = {}
+        for header in login.get("headers") or []:
+            text = header["template"]
+            for name, value in parts.items():
+                text = text.replace("{" + name + "}", value)
+            headers[header["name"].lower()] = text
+        if "json" in body:
+            headers["content-type"] = "application/json"
+            request["headers"] = headers
+            request["body_json"] = leaf(body["json"])
+        elif "form" in body:
+            headers["content-type"] = "application/x-www-form-urlencoded"
+            request["headers"] = headers
+            request["body_form"] = {k: as_text(leaf(v)) for k, v in body["form"].items()}
+        else:
+            raise GenerateError("[auth] session : corps de connexion json ou form attendu")
+        served: dict = {}
+        for pointer in (login.get("token"), login.get("expires_in"), login.get("expires_at")):
+            if pointer is not None and (not str(pointer).startswith("/") or "" in str(pointer).split("/")[1:]):
+                raise GenerateError(f"[auth] session : pointeur JSON refusé : {pointer!r}")
+        if not login.get("token"):
+            raise GenerateError("[auth] session : pointeur du jeton attendu (login.token)")
+        pointer_set(served, login["token"], TEST_SECRET["session"])
+        if login.get("expires_in"):
+            pointer_set(served, login["expires_in"], login.get("ttl_seconds"))
+        if login.get("expires_at"):
+            pointer_set(served, login["expires_at"], "{window_end}")
+        return {
+            "credentials": {"parts": parts},
+            "login": {"request": request, "response": {"status": 200, "headers": {"content-type": "application/json"}, "body": served}},
+        }
 
     def cases(self, names: dict, models: dict, operations: list[Operation], auth_entries: list[dict]) -> dict[str, dict]:
         auth = self.case_auth(auth_entries)
+        session = self.session_login(auth) if auth["kind"] == "session" else None
         self.replace_used: set[str] = set()
         connection = "oauth" if auth["kind"].startswith("oauth2") else "static"
         out: dict[str, dict] = {}
@@ -4135,6 +4205,8 @@ class Generator:
             # connexion OAuth, valeurs des étiquettes d'adresse de la connexion)
             if self.settings.get("cases", {}).get("config"):
                 case["config"] = dict(self.settings["cases"]["config"])
+            if session is not None and not self.unauthenticated(operation):
+                case.update(copy.deepcopy(session))
             case["input"] = values
             case["request"] = self.expected_request(operation, model, values, auth)
             case["response"] = {"status": status, "headers": headers, "body": body}

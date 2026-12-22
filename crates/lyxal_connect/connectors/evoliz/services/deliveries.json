@@ -1,0 +1,1352 @@
+{
+  "operations": [
+    {
+      "id": "delivery_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les bons de livraison",
+        "en": "Delivery list"
+      },
+      "input": {
+        "fields": {
+          "companyid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "userid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "clientid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "currency": {
+            "pipeline": [
+              {
+                "rule": "currency_code"
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "filled",
+                    "create",
+                    "sent",
+                    "reject",
+                    "accept",
+                    "wait",
+                    "invoice",
+                    "close",
+                    "noinvoice",
+                    "all"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "paytypeid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "amount_min": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "amount_max": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "amount_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "vat_include",
+                    "vat_exclude"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "period": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "lastmonth",
+                    "currentmonth",
+                    "last3months",
+                    "last6months",
+                    "currentyear",
+                    "lastyear",
+                    "fiscalyear",
+                    "lastfiscalyear",
+                    "vatperiod",
+                    "custom"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "date_min": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "date_max": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "sort_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "deliveryid"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "show_items_extended": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "companies",
+          "input.companyid",
+          "deliveries"
+        ],
+        "query": {
+          "per_page": "input.per_page",
+          "userid": "input.userid",
+          "clientid": "input.clientid",
+          "currency": "input.currency",
+          "status": "input.status",
+          "paytypeid": "input.paytypeid",
+          "amount_min": "input.amount_min",
+          "amount_max": "input.amount_max",
+          "amount_type": "input.amount_type",
+          "search": "input.search",
+          "period": "input.period",
+          "date_min": "input.date_min",
+          "date_max": "input.date_max",
+          "sort_by": "input.sort_by",
+          "order": "input.order",
+          "show_items_extended": "input.show_items_extended"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/links/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "deliveries"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "delivery_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un bon de livraison",
+        "en": "Create delivery"
+      },
+      "input": {
+        "fields": {
+          "companyid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "clientid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "contactid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "delivery_addressid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "documentdate": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "external_document_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "object": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "comment": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "additional_information": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "term": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "paytermid": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "duedate": {
+                        "pipeline": [
+                          {
+                            "rule": "date_string"
+                          }
+                        ]
+                      },
+                      "paydelay": {
+                        "pipeline": [
+                          {
+                            "rule": "integer",
+                            "options": {
+                              "min_value": 0
+                            }
+                          }
+                        ]
+                      },
+                      "endmonth": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "payday": {
+                        "pipeline": [
+                          {
+                            "rule": "integer",
+                            "options": {
+                              "min_value": 0,
+                              "max_value": 31
+                            }
+                          }
+                        ]
+                      },
+                      "paytypeid": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "bankid": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "recovery_indemnity": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "vat_exoneration": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "vat_exoneration_other_reason": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 250
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "prices_include_vat": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "analyticid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "business_process": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "goods",
+                    "services",
+                    "mixed"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "include_sale_general_conditions": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "templateid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "number_packages": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "shipping_info": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "items": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "companies",
+          "input.companyid",
+          "deliveries"
+        ],
+        "body": {
+          "json": {
+            "clientid": "input.clientid",
+            "contactid": "input.contactid",
+            "delivery_addressid": "input.delivery_addressid",
+            "documentdate": "input.documentdate",
+            "external_document_number": "input.external_document_number",
+            "object": "input.object",
+            "comment": "input.comment",
+            "additional_information": "input.additional_information",
+            "term": "input.term",
+            "vat_exoneration": "input.vat_exoneration",
+            "vat_exoneration_other_reason": "input.vat_exoneration_other_reason",
+            "prices_include_vat": "input.prices_include_vat",
+            "analyticid": "input.analyticid",
+            "business_process": "input.business_process",
+            "include_sale_general_conditions": "input.include_sale_general_conditions",
+            "templateid": "input.templateid",
+            "number_packages": "input.number_packages",
+            "shipping_info": "input.shipping_info",
+            "items": "input.items"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "delivery_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un bon de livraison",
+        "en": "Delivery detail"
+      },
+      "input": {
+        "fields": {
+          "companyid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "deliveryid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "show_items_extended": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "companies",
+          "input.companyid",
+          "deliveries",
+          "input.deliveryid"
+        ],
+        "query": {
+          "show_items_extended": "input.show_items_extended"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "delivery_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un bon de livraison",
+        "en": "Update a delivery"
+      },
+      "input": {
+        "fields": {
+          "companyid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "deliveryid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "clientid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "contactid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "delivery_addressid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "documentdate": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "external_document_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "object": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "comment": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "additional_information": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "term": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "paytermid": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "duedate": {
+                        "pipeline": [
+                          {
+                            "rule": "date_string"
+                          }
+                        ]
+                      },
+                      "paydelay": {
+                        "pipeline": [
+                          {
+                            "rule": "integer",
+                            "options": {
+                              "min_value": 0
+                            }
+                          }
+                        ]
+                      },
+                      "endmonth": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "payday": {
+                        "pipeline": [
+                          {
+                            "rule": "integer",
+                            "options": {
+                              "min_value": 0,
+                              "max_value": 31
+                            }
+                          }
+                        ]
+                      },
+                      "paytypeid": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "bankid": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "recovery_indemnity": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "prices_include_vat": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "analyticid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "business_process": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "goods",
+                    "services",
+                    "mixed"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "include_sale_general_conditions": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "templateid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "number_packages": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "shipping_info": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "items": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "companies",
+          "input.companyid",
+          "deliveries",
+          "input.deliveryid"
+        ],
+        "body": {
+          "json": {
+            "clientid": "input.clientid",
+            "contactid": "input.contactid",
+            "delivery_addressid": "input.delivery_addressid",
+            "documentdate": "input.documentdate",
+            "external_document_number": "input.external_document_number",
+            "object": "input.object",
+            "comment": "input.comment",
+            "additional_information": "input.additional_information",
+            "term": "input.term",
+            "prices_include_vat": "input.prices_include_vat",
+            "analyticid": "input.analyticid",
+            "business_process": "input.business_process",
+            "include_sale_general_conditions": "input.include_sale_general_conditions",
+            "templateid": "input.templateid",
+            "number_packages": "input.number_packages",
+            "shipping_info": "input.shipping_info",
+            "items": "input.items"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "delivery_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un bon de livraison",
+        "en": "Delete a delivery"
+      },
+      "input": {
+        "fields": {
+          "companyid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "deliveryid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "companies",
+          "input.companyid",
+          "deliveries",
+          "input.deliveryid"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "delivery_invoice",
+      "effect": "write",
+      "labels": {
+        "fr": "Facturer un bon de livraison",
+        "en": "Invoice a delivery"
+      },
+      "input": {
+        "fields": {
+          "companyid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "deliveryid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "companies",
+          "input.companyid",
+          "deliveries",
+          "input.deliveryid",
+          "invoice"
+        ],
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "delivery_send",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer un bon de livraison par courriel",
+        "en": "Send delivery by email"
+      },
+      "input": {
+        "fields": {
+          "companyid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "deliveryid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "to": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 15
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "email",
+                      "options": {
+                        "max_length": 254
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "cc": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 5
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "email",
+                      "options": {
+                        "max_length": 254
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "cci": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 5
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "email",
+                      "options": {
+                        "max_length": 254
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "from": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "copy": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "attachment": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "signature": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "links": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "contact": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "civility": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "lastname": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "firstname": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "subject": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "companies",
+          "input.companyid",
+          "deliveries",
+          "input.deliveryid",
+          "send"
+        ],
+        "body": {
+          "json": {
+            "to": "input.to",
+            "cc": "input.cc",
+            "cci": "input.cci",
+            "from": "input.from",
+            "copy": "input.copy",
+            "attachment": "input.attachment",
+            "signature": "input.signature",
+            "links": "input.links",
+            "contact": "input.contact",
+            "subject": "input.subject",
+            "body": "input.body"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "delivery_partial_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier en partie un bon de livraison",
+        "en": "Partially update a delivery"
+      },
+      "input": {
+        "fields": {
+          "companyid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "deliveryid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "templateid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "companies",
+          "input.companyid",
+          "deliveries",
+          "input.deliveryid",
+          "send"
+        ],
+        "body": {
+          "json": {
+            "templateid": "input.templateid"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    }
+  ]
+}

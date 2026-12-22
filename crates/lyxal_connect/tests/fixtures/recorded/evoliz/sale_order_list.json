@@ -1,0 +1,273 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "public_key": "public-key-essai",
+      "secret_key": "secret-key-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/api/login",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "public_key": "public-key-essai",
+        "secret_key": "secret-key-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_at": "{window_end}"
+      }
+    }
+  },
+  "input": {
+    "companyid": 1,
+    "currency": "EUR"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/companies/1/sale-orders",
+    "query": {
+      "currency": "EUR"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "orderid": 2476128,
+          "document_number": "F-20190000160",
+          "userid": 3780,
+          "client": {
+            "clientid": 9876,
+            "code": "C00123",
+            "name": "Société Exemple",
+            "civility": "M.",
+            "contact": {},
+            "delivery_address": {}
+          },
+          "default_currency": {
+            "code": "EUR",
+            "conversion": 1,
+            "symbol": "€"
+          },
+          "document_currency": null,
+          "total": {
+            "rebate": {},
+            "vat_exclude": 324,
+            "vat": 64.8,
+            "vat_include": 388.8,
+            "margin": {},
+            "bonus": 50,
+            "net_to_pay": 0
+          },
+          "currency_total": null,
+          "status_code": 2,
+          "status": "create",
+          "status_dates": {
+            "create": "2025-10-10T09:26:39.000000Z",
+            "sent": null,
+            "accept": null,
+            "wait": null,
+            "reject": null,
+            "pack": null,
+            "invoice": null,
+            "close": "2025-10-10T09:37:12.000000Z"
+          },
+          "object": "Abonnement Logiciel Gestion Commerciale",
+          "documentdate": "2025-10-10",
+          "duedate": "2025-10-25",
+          "execdate": "2025-09-12",
+          "delivery_date": null,
+          "retract": null,
+          "term": {
+            "bank": {},
+            "penalty": 3.0,
+            "nopenalty": false,
+            "recovery_indemnity": false,
+            "discount_term": 0.0,
+            "no_discount_term": false,
+            "payterm": {},
+            "paytype": {}
+          },
+          "comment": "Titulaire du compte : Hingis160 SARL<br />\nDomiciliation du compte : Boulogne<br />\nIBAN : FR7612345678901234567890123",
+          "comment_clean": "Titulaire du compte : Hingis160 SARL\nDomiciliation du compte : Boulogne\nIBAN : FR7612345678901234567890123",
+          "additional_information": "<strong>Point de vente 1234</strong><br />\n1666 chemin de la Planquette<br />\n83130 Exempleville",
+          "additional_information_clean": "Point de vente 1234\n1666 chemin de la Planquette\n83130 Exempleville",
+          "external_document_number": "EXT001",
+          "enabled": true,
+          "analytic": {
+            "id": 12345,
+            "code": "ANA3",
+            "label": "Axe analytique 3",
+            "enabled": false
+          },
+          "file": "https://.../files/corder/2476128",
+          "links": "https://.../links/corder/2476128",
+          "webdoc": "https://.../modules/webdoc/5jeton-exemple",
+          "retention": {
+            "percent": 5,
+            "amount": 1.8,
+            "currency_amount": 2.1,
+            "date": "2025-12-19"
+          },
+          "bonuses": [
+            {
+              "bonusid": 1,
+              "label": "Prime CEE",
+              "amount": 50.0,
+              "currency_amount": 50.0
+            },
+            {
+              "bonusid": 2,
+              "label": "MaPrimeRénov",
+              "amount": 25.5,
+              "currency_amount": 25.5
+            }
+          ],
+          "template": {
+            "templateid": 44,
+            "label": "Standard 2"
+          },
+          "items": {}
+        }
+      ],
+      "links": {
+        "first": "https://...?page=1",
+        "last": "https://...?page=1",
+        "prev": null,
+        "next": "https://...?page=1"
+      },
+      "meta": {
+        "current_page": 1,
+        "from": 1,
+        "last_page": 1,
+        "path": "https://...",
+        "per_page": 50,
+        "to": 50,
+        "total": 50
+      }
+    }
+  },
+  "output": {
+    "sale_orders": [
+      {
+        "orderid": 2476128,
+        "document_number": "F-20190000160",
+        "userid": 3780,
+        "client": {
+          "clientid": 9876,
+          "code": "C00123",
+          "name": "Société Exemple",
+          "civility": "M.",
+          "contact": {},
+          "delivery_address": {}
+        },
+        "default_currency": {
+          "code": "EUR",
+          "conversion": 1,
+          "symbol": "€"
+        },
+        "document_currency": null,
+        "total": {
+          "rebate": {},
+          "vat_exclude": 324,
+          "vat": 64.8,
+          "vat_include": 388.8,
+          "margin": {},
+          "bonus": 50,
+          "net_to_pay": 0
+        },
+        "currency_total": null,
+        "status_code": 2,
+        "status": "create",
+        "status_dates": {
+          "create": "2025-10-10T09:26:39.000000Z",
+          "sent": null,
+          "accept": null,
+          "wait": null,
+          "reject": null,
+          "pack": null,
+          "invoice": null,
+          "close": "2025-10-10T09:37:12.000000Z"
+        },
+        "object": "Abonnement Logiciel Gestion Commerciale",
+        "documentdate": "2025-10-10",
+        "duedate": "2025-10-25",
+        "execdate": "2025-09-12",
+        "delivery_date": null,
+        "retract": null,
+        "term": {
+          "bank": {},
+          "penalty": 3.0,
+          "nopenalty": false,
+          "recovery_indemnity": false,
+          "discount_term": 0.0,
+          "no_discount_term": false,
+          "payterm": {},
+          "paytype": {}
+        },
+        "comment": "Titulaire du compte : Hingis160 SARL<br />\nDomiciliation du compte : Boulogne<br />\nIBAN : FR7612345678901234567890123",
+        "comment_clean": "Titulaire du compte : Hingis160 SARL\nDomiciliation du compte : Boulogne\nIBAN : FR7612345678901234567890123",
+        "additional_information": "<strong>Point de vente 1234</strong><br />\n1666 chemin de la Planquette<br />\n83130 Exempleville",
+        "additional_information_clean": "Point de vente 1234\n1666 chemin de la Planquette\n83130 Exempleville",
+        "external_document_number": "EXT001",
+        "enabled": true,
+        "analytic": {
+          "id": 12345,
+          "code": "ANA3",
+          "label": "Axe analytique 3",
+          "enabled": false
+        },
+        "file": "https://.../files/corder/2476128",
+        "links": "https://.../links/corder/2476128",
+        "webdoc": "https://.../modules/webdoc/5jeton-exemple",
+        "retention": {
+          "percent": 5,
+          "amount": 1.8,
+          "currency_amount": 2.1,
+          "date": "2025-12-19"
+        },
+        "bonuses": [
+          {
+            "bonusid": 1,
+            "label": "Prime CEE",
+            "amount": 50.0,
+            "currency_amount": 50.0
+          },
+          {
+            "bonusid": 2,
+            "label": "MaPrimeRénov",
+            "amount": 25.5,
+            "currency_amount": 25.5
+          }
+        ],
+        "template": {
+          "templateid": 44,
+          "label": "Standard 2"
+        },
+        "items": {}
+      }
+    ]
+  },
+  "next": {
+    "url": "https://...?page=1"
+  }
+}

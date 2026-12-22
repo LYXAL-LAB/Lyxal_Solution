@@ -1,0 +1,106 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/api/sso/login",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "token": "jeton-session-essai",
+        "user": {
+          "id": 1,
+          "roles": [
+            "ROLE_USER"
+          ]
+        }
+      }
+    }
+  },
+  "input": {
+    "page_size": 1,
+    "siren": [
+      "732829320"
+    ],
+    "company_name": "exemple",
+    "activity_sector": "COMMERCIALE",
+    "code_category": "06010000",
+    "zip_codes": [
+      "75001",
+      "2A"
+    ],
+    "submit_date_from": "2021-08-01",
+    "submit_date_to": "2021-08-15"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/companies",
+    "query": {
+      "pageSize": "1",
+      "siren[]": [
+        "732829320"
+      ],
+      "companyName": "exemple",
+      "activitySectors": "COMMERCIALE",
+      "codeCategory": "06010000",
+      "zipCodes[]": [
+        "75001",
+        "2A"
+      ],
+      "submitDateFrom": "2021-08-01",
+      "submitDateTo": "2021-08-15"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "siren": "732829320",
+        "updatedAt": "2023-06-01T10:00:00+02:00",
+        "formality": {
+          "siren": "732829320",
+          "typePersonne": "M"
+        }
+      }
+    ]
+  },
+  "output": {
+    "companies": [
+      {
+        "siren": "732829320",
+        "updatedAt": "2023-06-01T10:00:00+02:00",
+        "formality": {
+          "siren": "732829320",
+          "typePersonne": "M"
+        }
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

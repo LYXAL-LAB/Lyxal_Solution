@@ -1,0 +1,167 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur alma (lot CM1 ; plan
+# §17.12). API d'Alma (paiement en plusieurs fois et différé), générée depuis la référence
+# publiée par Alma, puis relue (plan §6.3).
+#
+# Alma ne publie pas de description OpenAPI complète : chaque page de la référence
+# (https://docs.almapay.com/reference/<page>, en Markdown par le suffixe .md, liste de l'index
+# https://docs.almapay.com/llms.txt) porte un bloc OpenAPI 3.1.0 de son opération. Ces blocs sont
+# minces : la plupart des réponses n'ont ni schéma ni exemple, les paiements créés et lus sont
+# rendus tels quels. Le connecteur couvre ce que ces blocs décrivent, rien de plus.
+#
+# Spécification lue : répertoire des 17 blocs d'opération extraits des pages de la référence (les
+# 5 pages d'événements de webhook, sans chemin, sont laissées), chacun enregistré sous le nom de
+# sa page (sans accents, minuscules, caractères hors [a-z0-9] remplacés par _, extension .json ;
+# JSON indenté de 2 espaces, clés triées), réunis par merge_openapi. Corrections faites à
+# l'extraction, sans lesquelles les blocs ne se lisent pas :
+#   1. serveur du bac à sable (api.sandbox.getalma.eu) remplacé par celui de production
+#      (api.getalma.eu, donné par la page Authentification), barre oblique finale retirée ;
+#   2. segments de chemin écrits <nom> réécrits {nom}, paramètre de chemin de type texte déclaré ;
+#   3. paramètre d'en-tête Content-Type retiré (posé par le transport) ;
+#   4. valeur par défaut d'un entier écrite en texte ("20") réécrite en entier ;
+#   5. exemples de réponse, écrits en texte, lus en JSON ; exemple vide ou illisible retiré ;
+#   6. listes (GET /payments, GET /balance-transactions) : paramètres limit (1 à 100, 20 par
+#      défaut) et starting_after, et réponse { data, has_more } avec son exemple, repris de la
+#      page « Format des données », section Listes (le bloc ne les décrit pas, ou en partie).
+# Aucune licence : non recopiée dans le dépôt, pas de [source] download (aucune adresse unique ;
+# spec_watch.py la dit indisponible). Régénérer :
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/alma --spec <répertoire>
+# (empreinte du répertoire notée dans coverage.md : SHA-256 de la liste triée « nom:SHA-256 »).
+
+[connector]
+id = "alma"
+version = "0.1.0"
+stability = "beta"
+categories = ["payment"]
+documentation = "https://docs.almapay.com/reference"
+base_url = "https://api.getalma.eu"
+
+[source]
+url = "https://docs.almapay.com/reference (blocs OpenAPI des pages de la référence, extraits le 2026-12-22 ; non recopiés)"
+license = "aucune licence déclarée par la référence : non recopiée dans le dépôt, lue pour les noms, chemins et schémas"
+
+[services]
+default = "payments"
+
+[[services.prefix]]
+prefix = "/v2/orders"
+service = "orders"
+
+[[services.prefix]]
+prefix = "/v1/balance-transactions"
+service = "balance_transactions"
+
+[services.labels.payments]
+fr = "Paiements"
+en = "Payments"
+
+[services.labels.orders]
+fr = "Commandes"
+en = "Orders"
+
+[services.labels.balance_transactions]
+fr = "Mouvements du solde"
+en = "Balance transactions"
+
+[exclude]
+"POST /v2/orders/{order_id}/status" = "dépréciée par sa page de référence (remplacée par l'envoi du statut d'une commande d'un paiement, payment_order_status_send)"
+
+# Clé d'API du marchand (tableau de bord d'Alma), envoyée dans « Authorization: Alma-Auth <clé> »
+# (page Authentification). Bac à sable (api.sandbox.getalma.eu, clés sk_test_…) : autre hôte, non
+# déclaré.
+[auth]
+entries = [
+    { kind = "bearer", apply = "bearer", token_template = "Alma-Auth {token}" },
+]
+
+# Erreurs : formes mêlées selon l'opération ({ error_code, … }, { message }, { error }) ; le code
+# error_code est lu quand il est rendu, sinon le statut HTTP décide
+[errors]
+style = "json_pointer"
+code = "/error_code"
+
+# Listes (page « Format des données ») : { data, has_more }, page suivante par starting_after =
+# identifiant du dernier élément rendu
+[pagination.operations]
+payment_list = { style = "cursor_param", param = "starting_after", next = "/data/-1/id", has_more = "/has_more" }
+balance_transaction_list = { style = "cursor_param", param = "starting_after", next = "/data/-1/id", has_more = "/has_more" }
+
+# Vérifications d'éligibilité : requêtes POST qui ne font que lire (aucun paiement créé)
+[effects]
+"POST /v1/payments/eligibility" = "read"
+"POST /v2/payments/eligibility" = "read"
+
+# Écritures sensibles : création d'un paiement (engage le client), remboursement, annulation,
+# capture différée, liens de paiement envoyés au client par courriel ou SMS
+[writes]
+sensitive = [
+    "payment_create",
+    "payment_refund_create",
+    "payment_cancel",
+    "payment_capture_create",
+    "payment_link_email_send",
+    "payment_link_sms_send",
+]
+
+# Entrées : la référence ne fixe pas la forme des téléphones (texte) : la règle phone du Core
+# (forme internationale) n'est pas imposée.
+[inputs]
+plain = ["phone"]
+
+[test]
+operation = "payment_list"
+
+[labels_fr]
+payment_create = "Créer un paiement"
+payment_list = "Lister les paiements"
+payment_get = "Lire un paiement"
+payment_update = "Modifier un paiement"
+payment_cancel = "Annuler un paiement"
+payment_refund_create = "Rembourser un paiement, en tout ou en partie"
+payment_capture_create = "Encaisser un paiement à capture différée"
+payment_link_email_send = "Envoyer le lien d'un paiement par courriel"
+payment_link_sms_send = "Envoyer le lien d'un paiement par SMS"
+payment_order_create = "Ajouter une commande à un paiement"
+payment_order_status_send = "Envoyer le statut d'une commande d'un paiement"
+payment_order_shipment_send = "Envoyer les données d'expédition d'une commande d'un paiement"
+payment_eligibility_check = "Vérifier l'éligibilité d'un achat"
+payment_eligibility_check_v1 = "Vérifier l'éligibilité d'un achat (version 1)"
+balance_transaction_list = "Lister les mouvements du solde"
+order_shipment_send = "Envoyer les données d'expédition d'une commande"
+
+# Libellés anglais : les résumés de la référence sont écrits en français
+[labels_en]
+payment_create = "Create a payment"
+payment_list = "List payments"
+payment_get = "Read a payment"
+payment_update = "Update a payment"
+payment_cancel = "Cancel a payment"
+payment_refund_create = "Refund a payment, in full or in part"
+payment_capture_create = "Capture a deferred-capture payment"
+payment_link_email_send = "Send the link of a payment by email"
+payment_link_sms_send = "Send the link of a payment by SMS"
+payment_order_create = "Add an order to a payment"
+payment_order_status_send = "Send the status of an order of a payment"
+payment_order_shipment_send = "Send the shipment data of an order of a payment"
+payment_eligibility_check = "Check the eligibility of a purchase"
+payment_eligibility_check_v1 = "Check the eligibility of a purchase (version 1)"
+balance_transaction_list = "List balance transactions"
+order_shipment_send = "Send the shipment data of an order"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"GET /v1/balance-transactions" = "balance_transaction_list"
+"GET /v1/payments" = "payment_list"
+"GET /v1/payments/{payment_id}" = "payment_get"
+"POST /v1/payments" = "payment_create"
+"POST /v1/payments/eligibility" = "payment_eligibility_check_v1"
+"POST /v1/payments/{payment_external_id}/orders/{merchant_order_reference}/shipment" = "payment_order_shipment_send"
+"POST /v1/payments/{payment_external_id}/orders/{merchant_order_reference}/status" = "payment_order_status_send"
+"POST /v1/payments/{payment_id}" = "payment_update"
+"POST /v1/payments/{payment_id}/cancel" = "payment_cancel"
+"POST /v1/payments/{payment_id}/captures" = "payment_capture_create"
+"POST /v1/payments/{payment_id}/orders" = "payment_order_create"
+"POST /v1/payments/{payment_id}/refunds" = "payment_refund_create"
+"POST /v1/payments/{payment_id}/send-email" = "payment_link_email_send"
+"POST /v1/payments/{payment_id}/send-sms" = "payment_link_sms_send"
+"POST /v2/orders/{order_id}/shipment" = "order_shipment_send"
+"POST /v2/payments/eligibility" = "payment_eligibility_check"

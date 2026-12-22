@@ -1,0 +1,481 @@
+{
+  "operations": [
+    {
+      "id": "service_check",
+      "effect": "read",
+      "labels": {
+        "fr": "Vérifier l'accès au service (une entreprise lue)",
+        "en": "Check access to the service (one company read)"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "companies"
+        ],
+        "query": {
+          "pageSize": "1"
+        }
+      },
+      "output": {
+        "pointer": "",
+        "key": "companies"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "company_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher des entreprises du registre",
+        "en": "Search the companies of the register"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ],
+            "default": 20
+          },
+          "siren": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "siren"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "company_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "numnat": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 64
+                }
+              }
+            ]
+          },
+          "activity_sector": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "AGENT_COMMERCIAL",
+                    "AGRICOLE_NON_ACTIF",
+                    "ACTIF_AGRICOLE",
+                    "ARTISANALE",
+                    "ARTISANALE_REGLEMENTEE",
+                    "COMMERCIALE",
+                    "LIBERALE_REGLEMENTEE",
+                    "LIBERALE_NON_REGLEMENTEE",
+                    "GESTION_DE_BIENS",
+                    "SANS_ACTIVITE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "code_category": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{8}$"
+                }
+              }
+            ]
+          },
+          "zip_codes": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^[0-9][0-9AB][0-9]{0,3}$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "submit_date_from": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "submit_date_to": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "companies"
+        ],
+        "query": {
+          "page": "input.page",
+          "pageSize": "input.page_size",
+          "siren[]": "input.siren",
+          "companyName": "input.company_name",
+          "numnat": "input.numnat",
+          "activitySectors": "input.activity_sector",
+          "codeCategory": "input.code_category",
+          "zipCodes[]": "input.zip_codes",
+          "submitDateFrom": "input.submit_date_from",
+          "submitDateTo": "input.submit_date_to"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "",
+        "key": "companies"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "company_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une entreprise par son SIREN (état actuel, ou à une date)",
+        "en": "Read a company by its SIREN (current state, or at a date)"
+      },
+      "input": {
+        "fields": {
+          "siren": {
+            "pipeline": [
+              {
+                "rule": "siren"
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "companies",
+          "input.siren"
+        ],
+        "query": {
+          "date": "input.date"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "company_diff_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les entreprises modifiées entre deux dates",
+        "en": "List the companies changed between two dates"
+      },
+      "input": {
+        "fields": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ],
+            "default": 20
+          },
+          "siren": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "siren"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "company_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "numnat": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 64
+                }
+              }
+            ]
+          },
+          "activity_sector": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "AGENT_COMMERCIAL",
+                    "AGRICOLE_NON_ACTIF",
+                    "ACTIF_AGRICOLE",
+                    "ARTISANALE",
+                    "ARTISANALE_REGLEMENTEE",
+                    "COMMERCIALE",
+                    "LIBERALE_REGLEMENTEE",
+                    "LIBERALE_NON_REGLEMENTEE",
+                    "GESTION_DE_BIENS",
+                    "SANS_ACTIVITE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "code_category": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{8}$"
+                }
+              }
+            ]
+          },
+          "zip_codes": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^[0-9][0-9AB][0-9]{0,3}$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "from": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "to": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      },
+      "max_pages": 50
+    },
+    {
+      "id": "company_diff_count",
+      "effect": "read",
+      "labels": {
+        "fr": "Compter les entreprises modifiées entre deux dates",
+        "en": "Count the companies changed between two dates"
+      },
+      "input": {
+        "fields": {
+          "from": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "to": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "companies",
+          "diff",
+          "count"
+        ],
+        "query": {
+          "from": "input.from",
+          "to": "input.to"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "company_attachment_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les actes et les comptes annuels d'une entreprise",
+        "en": "List the deeds and annual accounts of a company"
+      },
+      "input": {
+        "fields": {
+          "siren": {
+            "pipeline": [
+              {
+                "rule": "siren"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "companies",
+          "input.siren",
+          "attachments"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "public_key": "public-key-essai",
+      "secret_key": "secret-key-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/api/login",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "public_key": "public-key-essai",
+        "secret_key": "secret-key-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_at": "{window_end}"
+      }
+    }
+  },
+  "input": {
+    "companyid": 1,
+    "nb_users": 5
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/api/v1/companies/1/subscriptions",
+    "query": {},
+    "body_json": {
+      "nb_users": 5
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "contract": "ADVANCED",
+      "type": "COMPANY",
+      "duration": "1 months",
+      "nb_users": 0,
+      "startdate": "2026-03-30T18:30:00.000000Z",
+      "enddate": "2026-04-30T18:30:00.000000Z",
+      "amount": {
+        "vat_exclude": 40,
+        "vat_include": 48
+      }
+    }
+  },
+  "output": {
+    "contract": "ADVANCED",
+    "type": "COMPANY",
+    "duration": "1 months",
+    "nb_users": 0,
+    "startdate": "2026-03-30T18:30:00.000000Z",
+    "enddate": "2026-04-30T18:30:00.000000Z",
+    "amount": {
+      "vat_exclude": 40,
+      "vat_include": 48
+    }
+  }
+}

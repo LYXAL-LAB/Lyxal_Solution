@@ -390,7 +390,9 @@ publication à chaud.
 
 Un appel de connexion, fait par Rust avec des valeurs saisies à la création de la connexion,
 rend un jeton de courte durée (Evoliz, INPI RNE). Aucune fonction du connecteur ne voit ces
-valeurs ni le jeton.
+valeurs ni le jeton. Le jeton gardé par un nœud est lié aux champs de configuration que le corps
+de `login` lit (empreinte) : un champ modifié refait l'appel de connexion, et l'ancien jeton expire
+seul chez le fournisseur.
 
 ```json
 {
@@ -524,7 +526,7 @@ aux portées `scopes`, jeton `jeton-essai`) ; `request` : méthode, chemin reçu
 réponse étant servie autant de fois (un `429` est repris trois fois par le transport avant
 `CONNECT_REMOTE_RATE_LIMITED`) ; moyen `session` : `credentials.parts` (parties saisies du
 cas) et `login` (`request` attendue et `response` servie de l'appel de connexion, joué une fois
-par cas sur une connexion neuve). Le secret appliqué est toujours `jeton-essai` (ou `cle-essai`) ; un fichier
+par cas sur une connexion neuve ; jeton servi `jeton-session-essai`, échéance `{window_end}` remplacée au rejeu). Le secret appliqué est toujours `jeton-essai` (ou `cle-essai`), écrit selon le gabarit `token_template` du moyen quand il en déclare un ; un fichier
 qui contient un motif de vrai jeton (`sk_live_`, `xoxb-`, `ya29.`, `eyJ`…) fait échouer l'essai.
 
 **Libellés** : les opérations et les services portent leurs libellés `fr` et `en` dans le paquet
@@ -685,7 +687,12 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   à chaque opération : version de l'API, type accepté ; jamais un en-tête réservé ni une
   liaison), `[effects]` (`"MÉTHODE /chemin" = "read"` ou `"write"` : effet imposé, ex. lecture
   par `POST`), `[cases] auth` et `config` (configuration de la connexion des cas : étiquettes
-  d'adresse, écrites aussi pour une connexion OAuth et données à sa connexion de rejeu),
+  d'adresse, écrites aussi pour une connexion OAuth et données à sa connexion de rejeu ;
+  `auth = "session"` : chaque cas reçoit `credentials.parts`, valeurs fictives `<partie>-essai`,
+  et l'appel de connexion `login` composé depuis le gabarit du corps déclaré, les champs
+  `config.<champ>` étant lus dans `[cases] config`, avec la réponse servie : jeton au pointeur
+  déclaré, `expires_in` = `ttl_seconds` ou `expires_at` = `{window_end}` ; pointeur mal formé
+  ou champ de configuration absent refusés),
   `[cases.replace]` (`"texte de l'exemple" = "texte fictif"` : remplacement dans les entrées et
   les réponses des cas, le plus long d'abord, pour qu'aucune donnée personnelle d'un exemple
   n'entre dans le dépôt ; un texte absent de tous les exemples est refusé ; nombre noté dans le
@@ -935,6 +942,9 @@ téléchargement).
 | [`helloasso`](connectors/helloasso/) | 8 services (généré ; non recopiée, aucune licence) | Application `client_credentials` ; OAuth 2.0 PKCE (partenaire, compte extérieur = association liée) | 32 : générées ; 4 exclues (remboursement à authentification forte, réponses portant la clé de signature) | Listes par pages `pageIndex` comptées depuis 1 ; annuaire rendu entier (`continuationToken` en entrée) ; recherches en `POST` en lecture (`[effects]`) ; essai `organization_category_list` ; pas de « qui suis-je » |
 | [`spendesk`](connectors/spendesk/) | 14 services (généré ; non recopiée, aucune licence) | Application `client_credentials` (clé d'API, Basic) ; OAuth 2.0 PKCE | 107 : générées ; 17 exclues (points de jeton, MCP, webhooks qui rendent leur secret, téléversements par adresse signée, dépréciées) | Listes de la version 2 par curseur avec `has_more` ; listes de la version 1 rendues entières (`meta.pagination.total`) ; en-tête `X-Company-Id` en entrée ; essai `wallet_summary_get` ; pas de « qui suis-je » |
 | [`swan`](connectors/swan/) | 16 services (généré depuis le schéma GraphQL « Partner » de Swan, licence MIT, recopié dans `specs/swan/`) | Jeton de projet (application `client_credentials`, identifiants dans le corps) ; jeton d'utilisateur OAuth 2.0 par code (`openid offline`, sans PKCE) | 165 : générées ; 50 exclues (dépréciées, parcours sans jeton, numéros de carte, secrets des webhooks, téléversements par adresse signée, consentement par signature du serveur, annoncées mais pas servies) | Environnement `live-partner` ou `sandbox-partner` en étiquette d'adresse ; mutations à résultat en union : sortie au champ du succès, rejet typé dans un `200` rendu en `CONNECT_RESPONSE_INVALID` ; adresse de consentement `consentUrl` rendue ; connexions Relay par arêtes ; essai `project_info_get` ; pas de « qui suis-je » |
+| [`evoliz`](connectors/evoliz/) | 28 services (généré ; non recopiée, aucune licence) | `session` : clé publique et clé secrète, jeton de 20 minutes par `POST /api/login`, déconnexion `DELETE /api/v1/token` | 226 : générées ; 10 exclues (connexion et révocation du jeton, création d'une clé d'API qui rend son secret, clé d'un tiers en entrée, envois `multipart/form-data`, dépréciée) | Listes par l'adresse complète `links.next` ; erreurs `{ error, message }` ; débit d'une requête par seconde (rafale 20) ; téléphones en texte libre ; essai `company_list` ; pas de « qui suis-je » |
+| [`alma`](connectors/alma/) | 3 services (généré depuis 17 blocs OpenAPI de la référence ; non recopiés, aucune licence) | Clé d'API, en-tête `Authorization: Alma-Auth <clé>` (`token_template`) | 16 : générées ; 1 exclue (dépréciée) | Description publique mince (réponses non décrites) ; listes `{ data, has_more }` par `starting_after` ; éligibilité en `POST` en lecture (`[effects]`) ; essai `payment_list` ; pas de « qui suis-je » ; débit et bac à sable non déclarés |
+| [`inpi_rne`](connectors/inpi_rne/) | 3 services (écrit à la main depuis les documentations PDF publiques de l'INPI, non recopiées) | `session` : identifiant et mot de passe, jeton par `POST /api/sso/login` (durée non documentée : `ttl_seconds` 3 600), sans déconnexion | 14 : lectures seulement (10 déclarées, 4 listes à fonctions propres) | Suite des listes à curseur lue dans l'en-tête `pagination-search-after` (`functions/inpi_rne.surql`) ; recherche des entreprises par `page` ; PDF d'actes et de comptes en sortie binaire (4 Mio au plus) ; essai `service_check` ; pas de « qui suis-je » |
 | [`webhook`](connectors/webhook/) | aucun | aucune (réception seule) | aucune | Webhook entrant générique : déclencheurs `received` (HMAC-SHA256 horodaté) et `received_token` (jeton partagé) ; point d'arrivée de l'organisation, sans connexion |
 
 Déclencheurs de webhooks (§14) : `slack` → `events` (webhook d'application, signature `v0`,

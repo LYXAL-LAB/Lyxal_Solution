@@ -21,15 +21,15 @@ use lyxal_connect::models::{
 use lyxal_connect::{
     CallbackRequest, ClientParts, ConnectClient, ConnectStore, Connections, ConnectorRunner,
     DefinitionInstaller, EmbeddedPackage, Endpoints, ExecuteRequest, OAuthFlow, RunnerKey,
-    StartRequest, StaticCredentials, TokenSettings, TokenSource, ABBY, ANNUAIRE_ADMINISTRATION,
-    API_CARTO, API_GEO, AXONAUT, BDNB, BOAMP, BODACC, BREVO, DATA_ADEME, DATA_ECONOMIE,
-    DATA_LAPOSTE, DROPBOX, DROPCONTACT, FACTORIAL, GEOPLATEFORME, GITHUB, GOOGLE, HELLOASSO, HTTP,
-    HUBSPOT, INFO_FINANCIERE, INSEE_MELODI, INSEE_METADONNEES, INSEE_SERIES, INSEE_SIRENE,
-    JOURNAL_OFFICIEL, JOURS_FERIES, JUDILIBRE, LA_BONNE_ALTERNANCE, LEGIFRANCE, LUCCA, MICROSOFT,
-    MON_ENTREPRISE, NOTION, OPEN_URSSAF, PAYFIT, PENNYLANE, QONTO, RECHERCHE_ENTREPRISES, RNB,
-    SELLSY, SHOPIFY, SLACK, SPENDESK, STRIPE, SUMUP, SWAN, TALEEZ, TEST_AUTH, TEST_DISCOVERY,
-    TEST_ECHO, TEST_GRAPHQL, TEST_OPENAPI, TEST_SHOP, TEST_STONE, URSSAF_TIERS_PRESTATION, WEBSTAT,
-    WHATSAPP, YOUSIGN,
+    StartRequest, StaticCredentials, TokenSettings, TokenSource, ABBY, ALMA,
+    ANNUAIRE_ADMINISTRATION, API_CARTO, API_GEO, AXONAUT, BDNB, BOAMP, BODACC, BREVO, DATA_ADEME,
+    DATA_ECONOMIE, DATA_LAPOSTE, DROPBOX, DROPCONTACT, EVOLIZ, FACTORIAL, GEOPLATEFORME, GITHUB,
+    GOOGLE, HELLOASSO, HTTP, HUBSPOT, INFO_FINANCIERE, INPI_RNE, INSEE_MELODI, INSEE_METADONNEES,
+    INSEE_SERIES, INSEE_SIRENE, JOURNAL_OFFICIEL, JOURS_FERIES, JUDILIBRE, LA_BONNE_ALTERNANCE,
+    LEGIFRANCE, LUCCA, MICROSOFT, MON_ENTREPRISE, NOTION, OPEN_URSSAF, PAYFIT, PENNYLANE, QONTO,
+    RECHERCHE_ENTREPRISES, RNB, SELLSY, SHOPIFY, SLACK, SPENDESK, STRIPE, SUMUP, SWAN, TALEEZ,
+    TEST_AUTH, TEST_DISCOVERY, TEST_ECHO, TEST_GRAPHQL, TEST_OPENAPI, TEST_SHOP, TEST_STONE,
+    URSSAF_TIERS_PRESTATION, WEBSTAT, WHATSAPP, YOUSIGN,
 };
 use lyxal_crypto::{EncryptionKey, KeyId, ResolvedKey, SecretBytes, SecretString};
 use lyxal_outbound::{HttpSettings, OutboundClient, RetryPolicy, StaticResolver};
@@ -152,6 +152,9 @@ const HOSTS: &[&str] = &[
     "public-api.spendesk.com",
     "api.swan.io",
     "oauth.swan.io",
+    "www.evoliz.io",
+    "api.getalma.eu",
+    "registre-national-entreprises.inpi.fr",
 ];
 
 /// Banc d'exécution : base, connecteurs installés (release), coffre-fort, faux fournisseur,
@@ -1451,6 +1454,7 @@ const REPLAY_GROUPS: &[&[&str]] = &[
     &["factorial", "taleez", "urssaf_tiers_prestation"],
     &["sumup", "helloasso", "spendesk"],
     &["swan"],
+    &["evoliz", "alma", "inpi_rne"],
     &[
         "http",
         "test_shop",
@@ -1517,6 +1521,9 @@ fn package(id: &str) -> EmbeddedPackage {
         "helloasso" => HELLOASSO,
         "spendesk" => SPENDESK,
         "swan" => SWAN,
+        "evoliz" => EVOLIZ,
+        "alma" => ALMA,
+        "inpi_rne" => INPI_RNE,
         "test_shop" => TEST_SHOP,
         "test_openapi" => TEST_OPENAPI,
         "test_graphql" => TEST_GRAPHQL,
@@ -1630,8 +1637,13 @@ async fn recorded_cases_lot_c6_bis() {
 }
 
 #[tokio::test]
-async fn recorded_cases_v1_and_test_connectors() {
+async fn recorded_cases_lot_cm1() {
     replay_group(17).await;
+}
+
+#[tokio::test]
+async fn recorded_cases_v1_and_test_connectors() {
+    replay_group(18).await;
 }
 
 /// Rejoue les cas enregistrés des connecteurs du groupe `index` de `REPLAY_GROUPS`.

@@ -14,7 +14,8 @@
 -- (comptes gratuits : la_bonne_alternance, judilibre, legifrance, insee_melodi, insee_series,
 -- insee_metadonnees, webstat, bdnb) et du lot C4 (facturation électronique : axonaut, sellsy, abby) et du
 -- lot C5 (social et paie : factorial, taleez, urssaf_tiers_prestation) et du lot C6 (banque et
--- paiement : sumup, helloasso, spendesk) et du lot C6 bis (banque : swan) : nom, description, déclencheurs. Les libellés d'un connecteur publié à chaud sont
+-- paiement : sumup, helloasso, spendesk) et du lot C6 bis (banque : swan) et du lot CM1 (evoliz, alma,
+-- inpi_rne) : nom, description, déclencheurs. Les libellés d'un connecteur publié à chaud sont
 -- des clés de cet espace, ajoutées par lyxal_i18n (CONNECTORS.md).
 
 IF !record::exists(i18n_namespace:connect) THEN (
@@ -1636,4 +1637,64 @@ IF !record::exists(i18n_translation:["connect.swan.description", "fr", "installa
 ) END;
 IF !record::exists(i18n_translation:["connect.swan.description", "en", "installation"]) THEN (
     CREATE i18n_translation:["connect.swan.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.swan.description⟩, locale: i18n_locale:⟨en⟩, text: "Swan banking (Partner API): accounts and IBANs, account holders and onboardings, memberships, cards, credit transfers and standing orders, direct debits and mandates, merchant payments, consents, exports. Live or sandbox environment chosen by the connection.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Banque Swan (API Partner) : comptes et IBAN, titulaires et entrées en relation, membres, cartes, virements et ordres permanents, prélèvements et mandats, encaissements, consentements, exports. Environnement de production ou bac à sable choisi par la connexion."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.evoliz.name⟩) THEN (
+    CREATE i18n_key:⟨connect.evoliz.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "evoliz.name", full_key: "connect.evoliz.name", description: "Nom du connecteur evoliz", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.evoliz.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.evoliz.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.evoliz.name⟩, locale: i18n_locale:⟨fr⟩, text: "Evoliz", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Evoliz"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.evoliz.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.evoliz.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.evoliz.name⟩, locale: i18n_locale:⟨en⟩, text: "Evoliz", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Evoliz"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.evoliz.description⟩) THEN (
+    CREATE i18n_key:⟨connect.evoliz.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "evoliz.description", full_key: "connect.evoliz.description", description: "Description du connecteur evoliz", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.evoliz.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.evoliz.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.evoliz.description⟩, locale: i18n_locale:⟨fr⟩, text: "Facturation Evoliz : clients, devis, commandes, factures, avoirs, acomptes, paiements, achats, banque, caisses, journaux comptables et facturation électronique.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Facturation Evoliz : clients, devis, commandes, factures, avoirs, acomptes, paiements, achats, banque, caisses, journaux comptables et facturation électronique."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.evoliz.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.evoliz.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.evoliz.description⟩, locale: i18n_locale:⟨en⟩, text: "Evoliz invoicing: clients, quotes, orders, invoices, credit notes, advances, payments, purchases, banking, cash registers, accounting journals and electronic invoicing.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Facturation Evoliz : clients, devis, commandes, factures, avoirs, acomptes, paiements, achats, banque, caisses, journaux comptables et facturation électronique."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.alma.name⟩) THEN (
+    CREATE i18n_key:⟨connect.alma.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "alma.name", full_key: "connect.alma.name", description: "Nom du connecteur alma", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.alma.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.alma.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.alma.name⟩, locale: i18n_locale:⟨fr⟩, text: "Alma", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Alma"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.alma.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.alma.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.alma.name⟩, locale: i18n_locale:⟨en⟩, text: "Alma", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Alma"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.alma.description⟩) THEN (
+    CREATE i18n_key:⟨connect.alma.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "alma.description", full_key: "connect.alma.description", description: "Description du connecteur alma", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.alma.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.alma.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.alma.description⟩, locale: i18n_locale:⟨fr⟩, text: "Paiement en plusieurs fois et différé Alma : paiements, remboursements, éligibilité d'un achat, commandes et mouvements du solde.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Paiement en plusieurs fois et différé Alma : paiements, remboursements, éligibilité d'un achat, commandes et mouvements du solde."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.alma.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.alma.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.alma.description⟩, locale: i18n_locale:⟨en⟩, text: "Alma instalment and deferred payment: payments, refunds, purchase eligibility, orders and balance transactions.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Paiement en plusieurs fois et différé Alma : paiements, remboursements, éligibilité d'un achat, commandes et mouvements du solde."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.inpi_rne.name⟩) THEN (
+    CREATE i18n_key:⟨connect.inpi_rne.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "inpi_rne.name", full_key: "connect.inpi_rne.name", description: "Nom du connecteur inpi_rne", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.inpi_rne.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.inpi_rne.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.inpi_rne.name⟩, locale: i18n_locale:⟨fr⟩, text: "INPI — Registre national des entreprises", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("INPI — Registre national des entreprises"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.inpi_rne.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.inpi_rne.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.inpi_rne.name⟩, locale: i18n_locale:⟨en⟩, text: "INPI — French national business register", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("INPI — Registre national des entreprises"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.inpi_rne.description⟩) THEN (
+    CREATE i18n_key:⟨connect.inpi_rne.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "inpi_rne.description", full_key: "connect.inpi_rne.description", description: "Description du connecteur inpi_rne", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.inpi_rne.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.inpi_rne.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.inpi_rne.description⟩, locale: i18n_locale:⟨fr⟩, text: "Registre national des entreprises de l'INPI, en lecture : entreprises, modifications entre deux dates, actes et comptes annuels.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Registre national des entreprises de l'INPI, en lecture : entreprises, modifications entre deux dates, actes et comptes annuels."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.inpi_rne.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.inpi_rne.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.inpi_rne.description⟩, locale: i18n_locale:⟨en⟩, text: "French national business register of INPI, read only: companies, changes between two dates, deeds and annual accounts.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Registre national des entreprises de l'INPI, en lecture : entreprises, modifications entre deux dates, actes et comptes annuels."), created_at: time::now(), updated_at: time::now() }
 ) END;

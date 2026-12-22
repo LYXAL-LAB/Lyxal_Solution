@@ -1,0 +1,257 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "public_key": "public-key-essai",
+      "secret_key": "secret-key-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/api/login",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "public_key": "public-key-essai",
+        "secret_key": "secret-key-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_at": "{window_end}"
+      }
+    }
+  },
+  "input": {
+    "companyid": 1,
+    "prospectid": 1
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/companies/1/prospects/1/transform",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "clientid": 9876,
+      "userid": 3780,
+      "code": "C00123",
+      "civility": "M.",
+      "name": "Société Exemple",
+      "type": "Professionnel",
+      "legalform": "SAS",
+      "business_number": "73282932000009",
+      "business_identification_number": "732829320",
+      "activity_number": "1234A",
+      "vat_number": "FR20123456789",
+      "default_addressing": {
+        "addressing_identifier": "0225:130025265_13002526500013_SERVICE-JURIDIQUE",
+        "routing_identifier": "SERVICE-JURIDIQUE"
+      },
+      "immat_number": "RCS PARIS 12345678912345",
+      "bank_information": {
+        "bank_name": "Banque Populaire",
+        "bank_account_detail": "12345 6789 012345678901 34",
+        "iban": "FR00 1234 5678 9012 3456 7890 134",
+        "bank_identification_code": "ABCDEFGH"
+      },
+      "address": {
+        "addr": "1 rue de l'Exemple",
+        "addr2": "Etage 2",
+        "addr3": "Batiment 3",
+        "postcode": "83130",
+        "town": "Exempleville",
+        "country": {
+          "label": "France",
+          "iso2": "FR"
+        },
+        "business_number": "73282932000009"
+      },
+      "delivery_address": {
+        "addressid": 8568,
+        "name": "address name",
+        "type": "delivery",
+        "code": "ADR1",
+        "favorite": false,
+        "addr": "1 rue de l'Exemple",
+        "addr2": "Etage 2",
+        "addr3": "exemple",
+        "postcode": "83130",
+        "town": "Exempleville",
+        "country": {
+          "label": "France",
+          "iso2": "FR"
+        },
+        "business_number": "73282932000009",
+        "enabled": true
+      },
+      "phone": "01 99 00 00 00",
+      "mobile": "+33600000000",
+      "fax": "+33400000000",
+      "website": "https://www.exemple.test",
+      "safe_amount": 4000.0,
+      "term": {
+        "validity": 0,
+        "payterm": {
+          "paytermid": 3,
+          "label": "15 jours"
+        },
+        "paytype": {
+          "paytypeid": 3,
+          "label": "Carte bancaire"
+        },
+        "vat_rate": 20,
+        "rebate_percent": 12.0,
+        "invoice_templateid": "exemple",
+        "quote_templateid": "exemple",
+        "order_templateid": "exemple",
+        "delivery_templateid": "exemple",
+        "analytic": {
+          "id": 12345,
+          "code": "ANA3",
+          "label": "Axe analytique 3",
+          "enabled": false
+        },
+        "vat_exoneration": "exemple",
+        "vat_exoneration_other_reason": "My custom vat exoneration reason",
+        "penalty": 3.0,
+        "nopenalty": false,
+        "recovery_indemnity": false,
+        "discount_term": 0.0,
+        "no_discount_term": false
+      },
+      "ttc": false,
+      "comment": "Ce client est génial",
+      "stampdate": "2025-10-10T09:26:39.000000Z",
+      "enabled": false,
+      "custom_fields": {
+        "custom_field_api": {
+          "label": "label1",
+          "value": "value1"
+        },
+        "custom_field_api2": {
+          "label": "label2",
+          "value": "value2"
+        }
+      }
+    }
+  },
+  "output": {
+    "clientid": 9876,
+    "userid": 3780,
+    "code": "C00123",
+    "civility": "M.",
+    "name": "Société Exemple",
+    "type": "Professionnel",
+    "legalform": "SAS",
+    "business_number": "73282932000009",
+    "business_identification_number": "732829320",
+    "activity_number": "1234A",
+    "vat_number": "FR20123456789",
+    "default_addressing": {
+      "addressing_identifier": "0225:130025265_13002526500013_SERVICE-JURIDIQUE",
+      "routing_identifier": "SERVICE-JURIDIQUE"
+    },
+    "immat_number": "RCS PARIS 12345678912345",
+    "bank_information": {
+      "bank_name": "Banque Populaire",
+      "bank_account_detail": "12345 6789 012345678901 34",
+      "iban": "FR00 1234 5678 9012 3456 7890 134",
+      "bank_identification_code": "ABCDEFGH"
+    },
+    "address": {
+      "addr": "1 rue de l'Exemple",
+      "addr2": "Etage 2",
+      "addr3": "Batiment 3",
+      "postcode": "83130",
+      "town": "Exempleville",
+      "country": {
+        "label": "France",
+        "iso2": "FR"
+      },
+      "business_number": "73282932000009"
+    },
+    "delivery_address": {
+      "addressid": 8568,
+      "name": "address name",
+      "type": "delivery",
+      "code": "ADR1",
+      "favorite": false,
+      "addr": "1 rue de l'Exemple",
+      "addr2": "Etage 2",
+      "addr3": "exemple",
+      "postcode": "83130",
+      "town": "Exempleville",
+      "country": {
+        "label": "France",
+        "iso2": "FR"
+      },
+      "business_number": "73282932000009",
+      "enabled": true
+    },
+    "phone": "01 99 00 00 00",
+    "mobile": "+33600000000",
+    "fax": "+33400000000",
+    "website": "https://www.exemple.test",
+    "safe_amount": 4000.0,
+    "term": {
+      "validity": 0,
+      "payterm": {
+        "paytermid": 3,
+        "label": "15 jours"
+      },
+      "paytype": {
+        "paytypeid": 3,
+        "label": "Carte bancaire"
+      },
+      "vat_rate": 20,
+      "rebate_percent": 12.0,
+      "invoice_templateid": "exemple",
+      "quote_templateid": "exemple",
+      "order_templateid": "exemple",
+      "delivery_templateid": "exemple",
+      "analytic": {
+        "id": 12345,
+        "code": "ANA3",
+        "label": "Axe analytique 3",
+        "enabled": false
+      },
+      "vat_exoneration": "exemple",
+      "vat_exoneration_other_reason": "My custom vat exoneration reason",
+      "penalty": 3.0,
+      "nopenalty": false,
+      "recovery_indemnity": false,
+      "discount_term": 0.0,
+      "no_discount_term": false
+    },
+    "ttc": false,
+    "comment": "Ce client est génial",
+    "stampdate": "2025-10-10T09:26:39.000000Z",
+    "enabled": false,
+    "custom_fields": {
+      "custom_field_api": {
+        "label": "label1",
+        "value": "value1"
+      },
+      "custom_field_api2": {
+        "label": "label2",
+        "value": "value2"
+      }
+    }
+  }
+}

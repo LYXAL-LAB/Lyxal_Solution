@@ -1,0 +1,120 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "public_key": "public-key-essai",
+      "secret_key": "secret-key-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/api/login",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "public_key": "public-key-essai",
+        "secret_key": "secret-key-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_at": "{window_end}"
+      }
+    }
+  },
+  "input": {
+    "companyid": 1,
+    "addressid": 1,
+    "code": "ADR1",
+    "addr": "1 rue de l'Exemple",
+    "addr2": "Etage 2",
+    "addr3": "Batiment 3",
+    "postcode": "83130",
+    "town": "Exempleville",
+    "iso2": "FR",
+    "favorite": false,
+    "business_number": "73282932000009"
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/api/v1/companies/1/client-addresses/1",
+    "query": {},
+    "body_json": {
+      "code": "ADR1",
+      "addr": "1 rue de l'Exemple",
+      "addr2": "Etage 2",
+      "addr3": "Batiment 3",
+      "postcode": "83130",
+      "town": "Exempleville",
+      "iso2": "FR",
+      "favorite": false,
+      "business_number": "73282932000009"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "addressid": 8568,
+      "client": {
+        "clientid": 9876,
+        "code": "C00123",
+        "name": "Société Exemple",
+        "civility": "M."
+      },
+      "name": "address name",
+      "type": "delivery",
+      "code": "ADR1",
+      "favorite": false,
+      "addr": "1 rue de l'Exemple",
+      "addr2": "Etage 2",
+      "addr3": "exemple",
+      "postcode": "83130",
+      "town": "Exempleville",
+      "country": {
+        "label": "France",
+        "iso2": "FR"
+      },
+      "business_number": "73282932000009",
+      "enabled": true
+    }
+  },
+  "output": {
+    "addressid": 8568,
+    "client": {
+      "clientid": 9876,
+      "code": "C00123",
+      "name": "Société Exemple",
+      "civility": "M."
+    },
+    "name": "address name",
+    "type": "delivery",
+    "code": "ADR1",
+    "favorite": false,
+    "addr": "1 rue de l'Exemple",
+    "addr2": "Etage 2",
+    "addr3": "exemple",
+    "postcode": "83130",
+    "town": "Exempleville",
+    "country": {
+      "label": "France",
+      "iso2": "FR"
+    },
+    "business_number": "73282932000009",
+    "enabled": true
+  }
+}

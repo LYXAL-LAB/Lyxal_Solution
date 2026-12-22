@@ -1,0 +1,480 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "public_key": "public-key-essai",
+      "secret_key": "secret-key-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/api/login",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "public_key": "public-key-essai",
+        "secret_key": "secret-key-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_at": "{window_end}"
+      }
+    }
+  },
+  "input": {
+    "companyid": 1,
+    "quoteid": 1,
+    "body": {
+      "progress": {
+        "overall": 80
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/companies/1/quotes/1/progress-invoice",
+    "query": {},
+    "body_json": {
+      "progress": {
+        "overall": 80
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "invoiceid": 2476128,
+      "typedoc": "invoice",
+      "advance_deduction_mode": "prorate",
+      "progress": {
+        "overall": 50.0,
+        "current": 30.0
+      },
+      "document_number": "F-20190000160",
+      "userid": 3780,
+      "client": {
+        "clientid": 9876,
+        "code": "C00123",
+        "name": "Société Exemple",
+        "civility": "M.",
+        "contact": {
+          "contactid": 45,
+          "firstname": "Camille",
+          "lastname": "Martin",
+          "email": "contact@exemple.test"
+        },
+        "delivery_address": {
+          "delivery_addressid": 12,
+          "code": "ADR1",
+          "name": "Adresse de livraison"
+        }
+      },
+      "default_currency": {
+        "code": "EUR",
+        "conversion": 1,
+        "symbol": "€"
+      },
+      "document_currency": null,
+      "total": {
+        "rebate": {
+          "amount_vat_exclude": 36,
+          "percent": 10
+        },
+        "vat_exclude": 324,
+        "vat": 64.8,
+        "vat_include": 388.8,
+        "margin": {
+          "purchase_price_vat_exclude": 16,
+          "margin_percent": 87.5,
+          "markup_percent": 46.67,
+          "amount": 20
+        },
+        "advance": 0,
+        "paid": 388.8,
+        "bonus": 50,
+        "net_to_pay": 0
+      },
+      "currency_total": {
+        "rebate": {
+          "amount_vat_exclude": 165.36,
+          "percent": 10
+        },
+        "vat_exclude": 1653.59,
+        "vat": 330.71,
+        "vat_include": 1984.3,
+        "margin": {
+          "purchase_price_vat_exclude": 16,
+          "margin_percent": 87.5,
+          "markup_percent": 46.67,
+          "amount": 20
+        },
+        "bonus": 75.5,
+        "net_to_pay": 0
+      },
+      "status_code": 2,
+      "status": "create",
+      "status_dates": {
+        "inpayment": null,
+        "paid": null,
+        "match": null
+      },
+      "locked": false,
+      "lockdate": null,
+      "object": "Abonnement Logiciel Gestion Commerciale",
+      "documentdate": "2025-10-10",
+      "duedate": "2025-10-25",
+      "execdate": "2025-09-12",
+      "term": {
+        "bank": {
+          "bankid": 456,
+          "label": "Compte courant",
+          "iban": "FR7630006000011234567890189",
+          "bic": "AGRIFRPP"
+        },
+        "penalty": 3.0,
+        "nopenalty": false,
+        "recovery_indemnity": false,
+        "discount_term": 0.0,
+        "no_discount_term": false,
+        "payterm": {
+          "paytermid": 3,
+          "label": "15 jours"
+        },
+        "paytype": {
+          "paytypeid": 3,
+          "label": "Carte bancaire"
+        }
+      },
+      "comment": "Titulaire du compte : Hingis160 SARL<br />\nDomiciliation du compte : Boulogne<br />\nIBAN : FR7612345678901234567890123",
+      "comment_clean": "Titulaire du compte : Hingis160 SARL\nDomiciliation du compte : Boulogne\nIBAN : FR7612345678901234567890123",
+      "additional_information": "<strong>Point de vente 1234</strong><br />\n1666 chemin de la Planquette<br />\n83130 Exempleville",
+      "additional_information_clean": "Point de vente 1234\n1666 chemin de la Planquette\n83130 Exempleville",
+      "external_document_number": "EXT001",
+      "enabled": true,
+      "analytic": {
+        "id": 12345,
+        "code": "ANA3",
+        "label": "Axe analytique 3",
+        "enabled": false
+      },
+      "vat_exoneration": 1,
+      "vat_exoneration_other_reason": "My custom vat exoneration reason",
+      "file": "https://.../files/invoice/2476128",
+      "links": "https://.../links/invoice/2476128",
+      "webdoc": "https://.../modules/webdoc/1jeton-exemple",
+      "prices_include_vat": false,
+      "business_process": {
+        "label": "services",
+        "code": "s2"
+      },
+      "recovery_number": 0,
+      "retention": {
+        "percent": 5,
+        "amount": 1.8,
+        "currency_amount": 2.1,
+        "date": "2025-12-19"
+      },
+      "bonuses": [
+        {
+          "bonusid": 1,
+          "label": "Prime CEE",
+          "amount": 50.0,
+          "currency_amount": 50.0
+        },
+        {
+          "bonusid": 2,
+          "label": "MaPrimeRénov",
+          "amount": 25.5,
+          "currency_amount": 25.5
+        }
+      ],
+      "legal_commitment_code": "ENG-2026-001",
+      "buyer_reference": "CMD-2026-042",
+      "addressing": {
+        "addressing_identifier": "0225:130025265_13002526500013_ACHATS",
+        "routing_identifier": "ACHATS"
+      },
+      "e_invoicing": {
+        "status": "received",
+        "status_code": "202"
+      },
+      "template": {
+        "templateid": 25,
+        "label": "Standard 2"
+      },
+      "items": [
+        {
+          "itemid": 12345,
+          "articleid": 12345,
+          "reference": "SPLIT",
+          "reference_clean": "SPLIT",
+          "designation": "Banana Split <br />\nPour une durée de 12 mois",
+          "designation_clean": "Banana Split\nPour une durée de 12 mois",
+          "quantity": 12,
+          "type": "item",
+          "unit": "M",
+          "unit_price_vat_exclude": 30,
+          "unit_price_vat_exclude_currency": null,
+          "vat": 20,
+          "total": {
+            "rebate": {
+              "amount_vat_exclude": 36,
+              "percent": 10
+            },
+            "vat_exclude": 360,
+            "vat": 72,
+            "vat_include": 432,
+            "margin": null
+          },
+          "currency_total": null,
+          "sale_classification": {
+            "id": 45732,
+            "code": "4",
+            "label": "Vente de marchandise"
+          }
+        },
+        {
+          "itemid": 12346,
+          "designation": "Text only <br />\nSome detail",
+          "designation_clean": "Text only\nSome detail",
+          "type": "text"
+        },
+        {
+          "itemid": 12347,
+          "designation": "<strong>Sous-total HT</strong>",
+          "designation_clean": "Sous-total HT",
+          "type": "sub_total",
+          "total": {
+            "vat_exclude": 100,
+            "vat_include": 120
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "invoiceid": 2476128,
+    "typedoc": "invoice",
+    "advance_deduction_mode": "prorate",
+    "progress": {
+      "overall": 50.0,
+      "current": 30.0
+    },
+    "document_number": "F-20190000160",
+    "userid": 3780,
+    "client": {
+      "clientid": 9876,
+      "code": "C00123",
+      "name": "Société Exemple",
+      "civility": "M.",
+      "contact": {
+        "contactid": 45,
+        "firstname": "Camille",
+        "lastname": "Martin",
+        "email": "contact@exemple.test"
+      },
+      "delivery_address": {
+        "delivery_addressid": 12,
+        "code": "ADR1",
+        "name": "Adresse de livraison"
+      }
+    },
+    "default_currency": {
+      "code": "EUR",
+      "conversion": 1,
+      "symbol": "€"
+    },
+    "document_currency": null,
+    "total": {
+      "rebate": {
+        "amount_vat_exclude": 36,
+        "percent": 10
+      },
+      "vat_exclude": 324,
+      "vat": 64.8,
+      "vat_include": 388.8,
+      "margin": {
+        "purchase_price_vat_exclude": 16,
+        "margin_percent": 87.5,
+        "markup_percent": 46.67,
+        "amount": 20
+      },
+      "advance": 0,
+      "paid": 388.8,
+      "bonus": 50,
+      "net_to_pay": 0
+    },
+    "currency_total": {
+      "rebate": {
+        "amount_vat_exclude": 165.36,
+        "percent": 10
+      },
+      "vat_exclude": 1653.59,
+      "vat": 330.71,
+      "vat_include": 1984.3,
+      "margin": {
+        "purchase_price_vat_exclude": 16,
+        "margin_percent": 87.5,
+        "markup_percent": 46.67,
+        "amount": 20
+      },
+      "bonus": 75.5,
+      "net_to_pay": 0
+    },
+    "status_code": 2,
+    "status": "create",
+    "status_dates": {
+      "inpayment": null,
+      "paid": null,
+      "match": null
+    },
+    "locked": false,
+    "lockdate": null,
+    "object": "Abonnement Logiciel Gestion Commerciale",
+    "documentdate": "2025-10-10",
+    "duedate": "2025-10-25",
+    "execdate": "2025-09-12",
+    "term": {
+      "bank": {
+        "bankid": 456,
+        "label": "Compte courant",
+        "iban": "FR7630006000011234567890189",
+        "bic": "AGRIFRPP"
+      },
+      "penalty": 3.0,
+      "nopenalty": false,
+      "recovery_indemnity": false,
+      "discount_term": 0.0,
+      "no_discount_term": false,
+      "payterm": {
+        "paytermid": 3,
+        "label": "15 jours"
+      },
+      "paytype": {
+        "paytypeid": 3,
+        "label": "Carte bancaire"
+      }
+    },
+    "comment": "Titulaire du compte : Hingis160 SARL<br />\nDomiciliation du compte : Boulogne<br />\nIBAN : FR7612345678901234567890123",
+    "comment_clean": "Titulaire du compte : Hingis160 SARL\nDomiciliation du compte : Boulogne\nIBAN : FR7612345678901234567890123",
+    "additional_information": "<strong>Point de vente 1234</strong><br />\n1666 chemin de la Planquette<br />\n83130 Exempleville",
+    "additional_information_clean": "Point de vente 1234\n1666 chemin de la Planquette\n83130 Exempleville",
+    "external_document_number": "EXT001",
+    "enabled": true,
+    "analytic": {
+      "id": 12345,
+      "code": "ANA3",
+      "label": "Axe analytique 3",
+      "enabled": false
+    },
+    "vat_exoneration": 1,
+    "vat_exoneration_other_reason": "My custom vat exoneration reason",
+    "file": "https://.../files/invoice/2476128",
+    "links": "https://.../links/invoice/2476128",
+    "webdoc": "https://.../modules/webdoc/1jeton-exemple",
+    "prices_include_vat": false,
+    "business_process": {
+      "label": "services",
+      "code": "s2"
+    },
+    "recovery_number": 0,
+    "retention": {
+      "percent": 5,
+      "amount": 1.8,
+      "currency_amount": 2.1,
+      "date": "2025-12-19"
+    },
+    "bonuses": [
+      {
+        "bonusid": 1,
+        "label": "Prime CEE",
+        "amount": 50.0,
+        "currency_amount": 50.0
+      },
+      {
+        "bonusid": 2,
+        "label": "MaPrimeRénov",
+        "amount": 25.5,
+        "currency_amount": 25.5
+      }
+    ],
+    "legal_commitment_code": "ENG-2026-001",
+    "buyer_reference": "CMD-2026-042",
+    "addressing": {
+      "addressing_identifier": "0225:130025265_13002526500013_ACHATS",
+      "routing_identifier": "ACHATS"
+    },
+    "e_invoicing": {
+      "status": "received",
+      "status_code": "202"
+    },
+    "template": {
+      "templateid": 25,
+      "label": "Standard 2"
+    },
+    "items": [
+      {
+        "itemid": 12345,
+        "articleid": 12345,
+        "reference": "SPLIT",
+        "reference_clean": "SPLIT",
+        "designation": "Banana Split <br />\nPour une durée de 12 mois",
+        "designation_clean": "Banana Split\nPour une durée de 12 mois",
+        "quantity": 12,
+        "type": "item",
+        "unit": "M",
+        "unit_price_vat_exclude": 30,
+        "unit_price_vat_exclude_currency": null,
+        "vat": 20,
+        "total": {
+          "rebate": {
+            "amount_vat_exclude": 36,
+            "percent": 10
+          },
+          "vat_exclude": 360,
+          "vat": 72,
+          "vat_include": 432,
+          "margin": null
+        },
+        "currency_total": null,
+        "sale_classification": {
+          "id": 45732,
+          "code": "4",
+          "label": "Vente de marchandise"
+        }
+      },
+      {
+        "itemid": 12346,
+        "designation": "Text only <br />\nSome detail",
+        "designation_clean": "Text only\nSome detail",
+        "type": "text"
+      },
+      {
+        "itemid": 12347,
+        "designation": "<strong>Sous-total HT</strong>",
+        "designation_clean": "Sous-total HT",
+        "type": "sub_total",
+        "total": {
+          "vat_exclude": 100,
+          "vat_include": 120
+        }
+      }
+    ]
+  }
+}

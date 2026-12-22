@@ -1,0 +1,117 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "public_key": "public-key-essai",
+      "secret_key": "secret-key-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/api/login",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "public_key": "public-key-essai",
+        "secret_key": "secret-key-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_at": "{window_end}"
+      }
+    }
+  },
+  "input": {
+    "companyid": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/companies/1/reports/turnover",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "infos": {
+        "report_name": "Turnover",
+        "stampdate": "2026-01-15T10:00:00Z",
+        "currency": "EUR",
+        "start_period": "2026-01-15T10:00:00Z",
+        "end_period": "2026-01-15T10:00:00Z"
+      },
+      "data": [
+        {
+          "2025": {
+            "12": {
+              "turnover_vat_exclude": 80,
+              "turnover_vat_include": 100,
+              "evolution_turnover_vat_include": "80%",
+              "payment": 500,
+              "evolution_payment": "-150%",
+              "forecast_goal": 1500.1
+            }
+          },
+          "2026": {
+            "1": {
+              "turnover_vat_exclude": 80,
+              "turnover_vat_include": 200,
+              "evolution_turnover_vat_include": "100%",
+              "payment": 250,
+              "evolution_payment": "-50%",
+              "forecast_goal": 2500.99
+            }
+          }
+        }
+      ],
+      "total": {
+        "turnover_vat_exclude": 160,
+        "turnover_vat_include": 300,
+        "evolution_turnover_vat_include": "90%",
+        "payment": 750,
+        "evolution_payment": "-100%",
+        "forecast_goal": 4000.2
+      }
+    }
+  },
+  "output": {
+    "turnover": [
+      {
+        "2025": {
+          "12": {
+            "turnover_vat_exclude": 80,
+            "turnover_vat_include": 100,
+            "evolution_turnover_vat_include": "80%",
+            "payment": 500,
+            "evolution_payment": "-150%",
+            "forecast_goal": 1500.1
+          }
+        },
+        "2026": {
+          "1": {
+            "turnover_vat_exclude": 80,
+            "turnover_vat_include": 200,
+            "evolution_turnover_vat_include": "100%",
+            "payment": 250,
+            "evolution_payment": "-50%",
+            "forecast_goal": 2500.99
+          }
+        }
+      }
+    ]
+  }
+}

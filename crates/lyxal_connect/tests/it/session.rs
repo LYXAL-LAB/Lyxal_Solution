@@ -9,7 +9,7 @@
 use std::collections::BTreeMap;
 use std::time::Duration;
 
-use lyxal_connect::models::ConnectionCreateParams;
+use lyxal_connect::models::{ConnectionCreateParams, ConnectionUpdateParams};
 use lyxal_connect::{ConnectStore, ExecuteRequest, StaticCredentials, TEST_AUTH};
 use lyxal_crypto::SecretString;
 use lyxal_secrets::ClientRead;
@@ -216,6 +216,59 @@ async fn a_session_token_is_requested_again_after_its_expiry() {
         seen[1].header("authorization"),
         Some("Bearer jeton-suivant")
     );
+}
+
+#[tokio::test]
+async fn a_changed_login_configuration_logs_in_again() {
+    let world = world(&[TEST_AUTH]).await;
+    let user = marie(&world).await;
+    let connection = session_connection(&world, &user).await;
+    world
+        .provider
+        .reply(LOGIN_PATH, logged_in("jeton-compte-1", 1200));
+    world.provider.reply(ME_PATH, account());
+    world
+        .client
+        .execute(&user, me(&connection))
+        .await
+        .expect("premier appel");
+    // Champ lu par l'appel de connexion (`config.account`) modifié : le jeton gardé, rendu
+    // pour l'ancien compte, n'est plus servi
+    user.connection_update(ConnectionUpdateParams {
+        connection: connection.clone(),
+        config: Some(lyxal_surreal::SurrealValue::into_value(
+            json!({ "account": "compte-2" }),
+        )),
+        ..Default::default()
+    })
+    .await
+    .expect("configuration modifiée");
+    world
+        .provider
+        .reply(LOGIN_PATH, logged_in("jeton-compte-2", 1200));
+    world.provider.reply(ME_PATH, account());
+    world.provider.reply(ME_PATH, account());
+    for _ in 0..2 {
+        world
+            .client
+            .execute(&user, me(&connection))
+            .await
+            .expect("appel après la modification");
+    }
+    let logins = world.provider.received(LOGIN_PATH);
+    assert_eq!(logins.len(), 2);
+    assert_eq!(logins[1].json()["account"], "compte-2");
+    let seen = world.provider.received(ME_PATH);
+    assert_eq!(seen.len(), 3);
+    assert_eq!(
+        seen[0].header("authorization"),
+        Some("Bearer jeton-compte-1")
+    );
+    assert!(seen[1..]
+        .iter()
+        .all(|call| call.header("authorization") == Some("Bearer jeton-compte-2")));
+    // L'ancien jeton n'est pas déconnecté : il expire seul chez le fournisseur
+    assert!(world.provider.received(LOGOUT_PATH).is_empty());
 }
 
 #[tokio::test]

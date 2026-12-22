@@ -1,0 +1,73 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "public_key": "public-key-essai",
+      "secret_key": "secret-key-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/api/login",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "public_key": "public-key-essai",
+        "secret_key": "secret-key-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_at": "{window_end}"
+      }
+    }
+  },
+  "input": {
+    "companyid": 1,
+    "classificationid": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/companies/1/sale-classifications/1",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "classificationid": 5670,
+      "code": "01",
+      "label": "Table et chaise",
+      "account": {
+        "accountid": 6099,
+        "code": "707",
+        "label": "Ventes de marchandises"
+      },
+      "enabled": true
+    }
+  },
+  "output": {
+    "classificationid": 5670,
+    "code": "01",
+    "label": "Table et chaise",
+    "account": {
+      "accountid": 6099,
+      "code": "707",
+      "label": "Ventes de marchandises"
+    },
+    "enabled": true
+  }
+}

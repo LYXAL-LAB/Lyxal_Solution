@@ -2373,10 +2373,10 @@ la chaîne stable ; la relecture humaine des points 1, 2 et 4 du §6.3 fixe le d
 
 ## 17. Lot M — moyens d'authentification manquants (validé en partie, voir §17.13)
 
-> **État : validé en partie (§17.13), PR M1 réalisée.** Le gabarit de l'en-tête du jeton
+> **État : validé en partie (§17.13), PR M1 et CM1 réalisées (CM1 : §17.17, décisions hors plan à valider).** Le gabarit de l'en-tête du jeton
 > (**L47**) et le moyen « session » (**L48**) sont écrits et décrits par le `README.md`
 > (« Jeton de session et gabarit de l'en-tête du jeton (lot M1) ») ; les écarts sont au §17.16,
-> validés par le CTO le 2026-12-22 (délégation). Les autres PR (CM1, M2, CM2, F1, M3, CM3, F2) restent à faire ; M3 (**L50**) et
+> validés par le CTO le 2026-12-22 (délégation). Les autres PR (M2, CM2, F1, M3, CM3, F2) restent à faire ; M3 (**L50**) et
 > les deux besoins du groupe B (§17.8), **besoins cryptographiques signalés**
 > (`lyxal_standards_and_checklist.md` §11.3), attendent la décision du CTO : aucune
 > implémentation avant validation explicite.
@@ -2766,7 +2766,7 @@ M1, M2 et F1 n'ajoutent aucun code : ils réutilisent `CONNECT_REMOTE_AUTH_FAILE
 | Ordre | PR | Contenu | Débloque | Taille |
 | :-: | :--- | :--- | :--- | :--- |
 | 1 | **M1 — réalisée** (écarts : §17.16) | Gabarit du jeton (L47) et moyen « session » (L48) ; `test_auth` | **Evoliz** (236 opérations, facturation électronique), **INPI RNE** (lot C3 bis), **Alma** ; prérequis de Bridge et des plans DSN et DPAE | moyenne |
-| 2 | **CM1** | Connecteurs : `evoliz` (généré), `inpi_rne` (écrit depuis les PDF), `alma` (description de trois opérations : périmètre à relire) | — | moyenne |
+| 2 | **CM1 — réalisée** (décisions hors plan : §17.17, à valider) | Connecteurs : `evoliz` (généré, 226 opérations), `inpi_rne` (écrit depuis les PDF, 14 lectures), `alma` (généré depuis 17 blocs de la référence, 16 opérations) | — | moyenne |
 | 3 | **M2** | En-têtes secrets joints à un jeton (L49), encodage Base64 d'un en-tête composé | **Chorus Pro** (factures au secteur public), **Bridge** | petite |
 | 4 | **CM2** | Connecteurs : `chorus_pro` (description à obtenir : portail PISTE injoignable le 2026-12-22, copie partielle de betagouv), `bridge` | — | moyenne |
 | 5 | **F1** | Formats (L51) : Svix, pagination par total, fin par page vide ; reprise de `payfit` (webhooks), `spendesk` (15 listes), `helloasso` (listes à jeton, déclencheur `x-ha-signature`) | trois connecteurs livrés complétés | petite |
@@ -2927,6 +2927,84 @@ enregistrés ; essais `tests/it/session.rs`, `tests/authentifications.test.surql
 Non vérifié chez un fournisseur (aucun appel réel) : durée et forme réelles des réponses de
 connexion d'Evoliz et de l'INPI, effet d'une seconde connexion sur le premier jeton,
 verrouillage d'un compte après des refus, statut rendu par une déconnexion.
+
+**À la suite de la relecture de la PR M1** (deux corrections du moyen « session », faites avec
+la PR CM1, **à valider**) :
+
+15. **Réserve du corps de connexion** (`session::compose_login`, corps JSON) : la réserve est
+    calculée à la taille exacte du corps (`json_size` : mêmes règles que l'écriture, valeurs
+    échappées comprises), au lieu d'une estimation ; aucune valeur saisie n'est recopiée par un
+    agrandissement, et un corps qui tient dans `lyxal_crypto::MAX_SECRET_BYTES` n'est plus
+    refusé à cause de la réserve. Essai : quatre parties de 4 096 octets sur onze feuilles
+    (`login_bodies_reserve_their_exact_size`).
+16. **Identité du jeton gardé** (`ConnectClient::session_token`, `SessionGuards`) : le jeton
+    gardé par un nœud porte l'empreinte BLAKE3 (`lyxal_crypto::Blake3Hasher`,
+    `session::login_identity`) des champs `config.<champ>` que le corps de `login` lit ; un champ
+    modifié fait oublier le jeton et refait l'appel de connexion, sous le même verrou. L'ancien
+    jeton n'est pas déconnecté (il expire seul chez le fournisseur). Oubli après un `401`, verrou,
+    recul et déconnexion inchangés. Essais : `login_identities_follow_the_configuration_read`,
+    `a_changed_login_configuration_logs_in_again`. **Limite, signalée** : les parties saisies
+    n'entrent pas dans l'identité — `fn::connect_operation_prepare` ne rend que le chemin du
+    secret, fixe, sans version ; aucune fonction ne remplace aujourd'hui les parties d'une
+    connexion existante. Proposition, non faite : que la préparation rende une marque de version
+    du secret tenue par `lyxal_secrets` (changement SurrealQL), le jour où un secret de connexion
+    pourra être remplacé.
+
+Point 14, fait à la PR CM1 : `generate.py` produit les cas d'un moyen `session` (§17.17).
+
+### 17.17. Exécution de la PR CM1 (faite) — décisions hors plan de CM1 (**à valider**)
+
+Réalisé, sans compte créé ni appel réel : connecteurs `evoliz` (généré : 226 opérations dans 28
+services, 10 exclues), `alma` (généré : 16 opérations dans 3 services, 1 exclue) et `inpi_rne`
+(écrit à la main : 14 lectures dans 3 services), enregistrés par la release ; un cas enregistré
+par opération, rejoué (`recorded_cases_lot_cm1`) ; `tests/connectors/{evoliz,alma,inpi_rne}.test.surql` ;
+libellés `connect.<id>.name` et `.description` ; description : `README.md`, « Connecteurs
+Evoliz, Alma et INPI RNE (lot CM1) ». Aucune modification du format des paquets, des tables, des
+fonctions SurrealQL du module, des codes d'erreur ni de `lyxal_crypto` ; `src/` n'est touché que
+par les deux corrections du §17.16 (points 15 et 16) et l'inscription des trois paquets.
+
+Décisions prises pendant l'exécution, absentes du plan, **à valider par le CTO** :
+
+1. **Générateur étendu** (`scripts/connect/generate.py`, sans réglage nouveau) : l'en-tête
+   attendu d'un cas suit `token_template` ; `[cases] auth = "session"` est accepté, et chaque cas
+   reçoit alors `credentials.parts` (valeurs fictives `<partie>-essai`) et l'appel de connexion
+   `login` (requête composée depuis le gabarit déclaré et `[cases] config`, réponse servie :
+   jeton `jeton-session-essai` au pointeur déclaré, `expires_in` = `ttl_seconds` ou
+   `expires_at` = `{window_end}`). Essais : classe `LotCM1` de `scripts/connect/tests/test_generate.py`.
+2. **Evoliz, pagination** : la description ne déclare pas le paramètre `page` ; les 52 listes à
+   enveloppe `{ data, links, meta }` suivent l'adresse complète `links.next` (`next_url`, écrit
+   par opération) plutôt qu'un numéro de page non déclaré. Six lectures (rapports, balance,
+   grand livre, conditions générales de vente) restent sans pagination, comme la description.
+3. **Evoliz, exclusions** (10 sur 236) : appel de connexion et révocation du jeton (tenus par le
+   moyen `session`), création d'une clé d'API (réponse à secret), liaison MyUnisoft (clé d'API
+   d'un tiers en entrée d'opération), cinq envois `multipart/form-data`, une opération dépréciée.
+4. **Evoliz, entrées** : téléphones en texte libre (`[inputs] plain`, l'exemple de la description
+   n'est pas au format international) ; motif du gabarit des comptes clients réduit à son
+   alphabet (les anticipations sont refusées par SurrealDB : la contrainte croisée est laissée à
+   Evoliz) ; motif du chemin d'accès réécrit sans ses délimiteurs PHP.
+5. **Evoliz, débit** : une requête par seconde, rafale de 20, pour la limite documentée de 100
+   requêtes par minute ; `ttl_seconds` de 1 200 (jeton de 20 minutes).
+6. **Alma, source** : la référence publique ne sert pas de description entière ; 17 blocs OpenAPI
+   lus dans les pages, extraits par un script gardé hors du dépôt, avec six corrections notées
+   en tête de `generate.toml` ; pagination et format des listes tirés de la page « Format des
+   données ». Périmètre réduit à ces 16 opérations ; sorties non décrites ; débit, bac à sable et
+   notifications non déclarés. `POST /v2/orders/{order_id}/status` exclue (dépréciée).
+7. **Alma, éligibilité** : les deux `POST …/eligibility` sont des lectures (`[effects]`).
+8. **INPI RNE, écrit à la main** depuis les trois documentations PDF publiques (lisibles sans
+   compte, non recopiées) : lectures seulement ; quatre listes à **fonctions propres**
+   (`functions/inpi_rne.surql`), parce que le curseur de la page suivante est rendu dans
+   l'en-tête de réponse `pagination-search-after`, qu'aucun style de pagination déclaré ne lit
+   (besoin de format relevé, non réalisé : style lisant un en-tête nommé).
+9. **INPI RNE, durée du jeton** : non documentée ; `ttl_seconds` choisi à 3 600, à confirmer.
+   Aucune déconnexion déclarée (non documentée). Hôte de préproduction non déclaré.
+10. **INPI RNE, noms des filtres** : `dateFrom` / `dateTo` des listes d'actes et de comptes pris
+    dans les tableaux des paramètres (les exemples des PDF emploient aussi `from` / `to`) ;
+    `companies/diff/count` déclaré avec `from` et `to` seulement.
+11. **Catégories** : `evoliz` en `accounting`, `alma` en `payment`, `inpi_rne` en `public_data`
+    bien qu'il exige un compte (registre public).
+
+Non vérifié chez un fournisseur : tout ce que le `README.md` liste sous « À confirmer aux essais
+réels » du lot CM1.
 
 ## Annexe A — Décisions L1 à L32 en vigueur
 

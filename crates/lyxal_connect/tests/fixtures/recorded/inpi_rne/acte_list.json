@@ -1,0 +1,99 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/api/sso/login",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "token": "jeton-session-essai",
+        "user": {
+          "id": 1,
+          "roles": [
+            "ROLE_USER"
+          ]
+        }
+      }
+    }
+  },
+  "input": {
+    "page_size": 1,
+    "date_from": "2023-12-20",
+    "date_to": "2023-12-31",
+    "siren": [
+      "732829320"
+    ]
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/actes",
+    "query": {
+      "pageSize": "1",
+      "dateFrom": "2023-12-20",
+      "dateTo": "2023-12-31",
+      "siren[]": [
+        "732829320"
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "pagination-search-after": "65af743309a2d3419a06d134"
+    },
+    "body": [
+      {
+        "id": "65af743309a2d3419a06d134",
+        "siren": "732829320",
+        "dateDepot": "2023-01-02",
+        "nomDocument": "exemple",
+        "typeRdd": [
+          {
+            "typeActe": "Statuts mis à jour"
+          }
+        ]
+      }
+    ]
+  },
+  "output": {
+    "actes": [
+      {
+        "id": "65af743309a2d3419a06d134",
+        "siren": "732829320",
+        "dateDepot": "2023-01-02",
+        "nomDocument": "exemple",
+        "typeRdd": [
+          {
+            "typeActe": "Statuts mis à jour"
+          }
+        ]
+      }
+    ]
+  },
+  "next": {
+    "search_after": "65af743309a2d3419a06d134"
+  }
+}

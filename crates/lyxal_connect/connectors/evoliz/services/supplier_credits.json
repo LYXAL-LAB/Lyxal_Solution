@@ -1,0 +1,439 @@
+{
+  "operations": [
+    {
+      "id": "supplier_credit_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les avoirs fournisseurs",
+        "en": "Supplier credit list"
+      },
+      "input": {
+        "fields": {
+          "companyid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "userid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "supplierid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "file": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "create",
+                    "inpayment",
+                    "paid",
+                    "match",
+                    "nopaid",
+                    "locked",
+                    "vat"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "classificationid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "amount_min": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "amount_max": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "amount_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "vat_include",
+                    "vat_exclude"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "period": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "lastmonth",
+                    "currentmonth",
+                    "last3months",
+                    "last6months",
+                    "currentyear",
+                    "lastyear",
+                    "fiscalyear",
+                    "lastfiscalyear",
+                    "vatperiod",
+                    "custom"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "date_min": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "date_max": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "paytypeid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "analyticid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "source": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "web",
+                    "email",
+                    "scan",
+                    "portal",
+                    "mobile",
+                    "api",
+                    "ext",
+                    "pa"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "e_invoicing_status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "received",
+                    "refused",
+                    "cashed"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "companies",
+          "input.companyid",
+          "supplier-credits"
+        ],
+        "query": {
+          "per_page": "input.per_page",
+          "userid": "input.userid",
+          "supplierid": "input.supplierid",
+          "enabled": "input.enabled",
+          "file": "input.file",
+          "status": "input.status",
+          "classificationid": "input.classificationid",
+          "amount_min": "input.amount_min",
+          "amount_max": "input.amount_max",
+          "amount_type": "input.amount_type",
+          "search": "input.search",
+          "period": "input.period",
+          "date_min": "input.date_min",
+          "date_max": "input.date_max",
+          "paytypeid": "input.paytypeid",
+          "analyticid": "input.analyticid",
+          "source": "input.source",
+          "e_invoicing_status": "input.e_invoicing_status"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/links/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "supplier_credits"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "supplier_credit_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un avoir fournisseur",
+        "en": "Supplier credits detail"
+      },
+      "input": {
+        "fields": {
+          "companyid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "supplier_creditid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "companies",
+          "input.companyid",
+          "supplier-credits",
+          "input.supplier_creditid"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "supplier_credit_locked_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Verrouiller ou déverrouiller un avoir fournisseur",
+        "en": "Lock / unlock supplier credit"
+      },
+      "input": {
+        "fields": {
+          "companyid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "supplier_creditid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "locked": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "companies",
+          "input.companyid",
+          "supplier-credits",
+          "input.supplier_creditid",
+          "locked"
+        ],
+        "body": {
+          "json": {
+            "locked": "input.locked"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "supplier_credit_refuse",
+      "effect": "write",
+      "labels": {
+        "fr": "Refuser un avoir fournisseur reçu de la plateforme agréée",
+        "en": "Refuse a supplier credit received from the Plateforme Agréée"
+      },
+      "input": {
+        "fields": {
+          "companyid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "supplier_creditid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "reason_code": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "TX_TVA_ERR",
+                    "DEST_ERR",
+                    "TRANSAC_INC",
+                    "EMMET_INC",
+                    "CONTRAT_TERM",
+                    "DOUBLE_FACT",
+                    "NON_CONFORME",
+                    "DOUBLON",
+                    "CMD_ERR",
+                    "REF_CT_ABSENT",
+                    "CALCUL_ERR",
+                    "MONTANTTOTAL_ERR",
+                    "ADR_ERR"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "note": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 500
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "companies",
+          "input.companyid",
+          "supplier-credits",
+          "input.supplier_creditid",
+          "refuse"
+        ],
+        "body": {
+          "json": {
+            "reason_code": "input.reason_code",
+            "note": "input.note"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    }
+  ]
+}

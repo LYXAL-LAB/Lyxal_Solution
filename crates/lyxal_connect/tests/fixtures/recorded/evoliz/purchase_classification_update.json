@@ -1,0 +1,100 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "public_key": "public-key-essai",
+      "secret_key": "secret-key-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/api/login",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "public_key": "public-key-essai",
+        "secret_key": "secret-key-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_at": "{window_end}"
+      }
+    }
+  },
+  "input": {
+    "companyid": 1,
+    "classificationid": 1,
+    "code": "06",
+    "label": "Fuel",
+    "accountid": 45,
+    "vataccountid": 44,
+    "vat_rate": 20.0,
+    "enabled": true
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/api/v1/companies/1/purchase-classifications/1",
+    "query": {},
+    "body_json": {
+      "code": "06",
+      "label": "Fuel",
+      "accountid": 45,
+      "vataccountid": 44,
+      "vat_rate": 20.0,
+      "enabled": true
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "classificationid": 34597,
+      "code": "06",
+      "label": "Fuel",
+      "account": {
+        "accountid": 45,
+        "code": "6061",
+        "label": "Fournitures non stockables"
+      },
+      "vataccount": {
+        "accountid": 44,
+        "code": "44566",
+        "label": "TVA sur autres biens et services"
+      },
+      "rate": 2,
+      "enabled": false
+    }
+  },
+  "output": {
+    "classificationid": 34597,
+    "code": "06",
+    "label": "Fuel",
+    "account": {
+      "accountid": 45,
+      "code": "6061",
+      "label": "Fournitures non stockables"
+    },
+    "vataccount": {
+      "accountid": 44,
+      "code": "44566",
+      "label": "TVA sur autres biens et services"
+    },
+    "rate": 2,
+    "enabled": false
+  }
+}

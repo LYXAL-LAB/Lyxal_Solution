@@ -1,0 +1,76 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "public_key": "public-key-essai",
+      "secret_key": "secret-key-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/api/login",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "public_key": "public-key-essai",
+        "secret_key": "secret-key-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_at": "{window_end}"
+      }
+    }
+  },
+  "input": {
+    "companyid": 1,
+    "creditid": 1,
+    "to": [
+      "client@exemple.test"
+    ],
+    "from": "notification@evoliz.com",
+    "copy": true,
+    "attachment": true,
+    "signature": true,
+    "links": true,
+    "subject": "Here is your Document",
+    "body": "<h1>Hello world !</h1> <p>Here is your document</p>"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/companies/1/credits/1/send",
+    "query": {},
+    "body_json": {
+      "to": [
+        "client@exemple.test"
+      ],
+      "from": "notification@evoliz.com",
+      "copy": true,
+      "attachment": true,
+      "signature": true,
+      "links": true,
+      "subject": "Here is your Document",
+      "body": "<h1>Hello world !</h1> <p>Here is your document</p>"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {}
+  },
+  "output": {}
+}

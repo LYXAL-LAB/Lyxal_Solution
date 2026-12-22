@@ -1,0 +1,74 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "public_key": "public-key-essai",
+      "secret_key": "secret-key-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/api/login",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "public_key": "public-key-essai",
+        "secret_key": "secret-key-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_at": "{window_end}"
+      }
+    }
+  },
+  "input": {
+    "companyid": 1,
+    "invoiceid": 1,
+    "addressing_identifier": "0225:130025265_13002526500013_SERVICE-JURIDIQUE",
+    "legal_commitment_code": "ENG-2025-00123"
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/api/v1/companies/1/invoices/1/routing-address",
+    "query": {},
+    "body_json": {
+      "addressing_identifier": "0225:130025265_13002526500013_SERVICE-JURIDIQUE",
+      "legal_commitment_code": "ENG-2025-00123"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "success": true,
+      "addressing": {
+        "addressing_identifier": "0225:130025265_13002526500013_SERVICE-JURIDIQUE",
+        "routing_identifier": "SERVICE-JURIDIQUE",
+        "legal_commitment_code": "ENG-2025-00123"
+      }
+    }
+  },
+  "output": {
+    "success": true,
+    "addressing": {
+      "addressing_identifier": "0225:130025265_13002526500013_SERVICE-JURIDIQUE",
+      "routing_identifier": "SERVICE-JURIDIQUE",
+      "legal_commitment_code": "ENG-2025-00123"
+    }
+  }
+}

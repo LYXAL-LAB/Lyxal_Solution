@@ -223,10 +223,13 @@ Compléments du lot C4 :
   et en-tête secret composé, parties dans `lyxal_secrets`), à décider avant la PR. Description :
   portail PISTE et communauté Chorus Pro injoignables le 2026-12-22 ; seule copie publique, celle
   de betagouv (« Factures », Swagger 2.0, 22 opérations en `POST`, sans licence, partielle).
-* Evoliz (reporté, **CTO**) : description OpenAPI publique
-  (`https://www.evoliz.io/api-docs/api-docs.yaml`, 236 opérations, sans licence), mais le jeton
-  `Bearer` s'obtient par `POST /api/login` avec une clé publique et une clé secrète :
-  moyen « session » (comme INPI RNE, lot C3 bis), offert depuis le lot M1. À générer (CM1).
+* Evoliz (livré au lot CM1) : envois de fichier `multipart/form-data` (pièces jointes, modèles
+  de documents, logo, conditions générales de vente : 5 opérations exclues) ; à confirmer aux
+  essais réels : `links.next` sur la dernière page, six lectures rendues sans pagination par la
+  description (rapports, balance, grand livre, conditions générales), entrées à formes mêlées
+  (`oneOf`) contrôlées par leur type seul, contenu de fichier en base64 dans le corps JSON
+  (4 Mio au plus), effet d'une seconde connexion sur le premier jeton ; webhooks d'Evoliz non
+  étudiés.
 * Sellsy : forme du corps de la demande de jeton (JSON dans la documentation, formulaire envoyé),
   fin de liste en recherche de position et `GET /staffs/me` d'une connexion d'application à
   confirmer aux essais réels ; envois de fichier `multipart/form-data` (11 opérations) ; `POST
@@ -358,9 +361,10 @@ Compléments du lot C6 :
 * Fintecture (reporté) : connexion d'application et **signature HTTP de chaque requête** par la
   clé privée de l'application (en-têtes `Signature`, `Digest`) : signature propre de requête,
   besoin de `lyxal_outbound` et de `lyxal_crypto`, soumis au CTO.
-* Alma (reporté) : en-tête `Authorization: Alma-Auth <clé>`, posé depuis le lot M1 par
-  `token_template` d'un moyen `bearer` ; connecteur à écrire (CM1) ; les descriptions publiques (blocs de la référence) ne couvrent
-  que trois opérations.
+* Alma (livré au lot CM1, 16 opérations) : la description publique (blocs de la référence) ne
+  décrit presque aucune réponse ; à faire avec une description complète ou aux essais réels :
+  sorties des opérations, débit, hôte du bac à sable (étiquette d'adresse), notifications de
+  paiement (IPN) et leur vérification, opérations absentes des pages publiques.
 * Treezor (reporté) : connexion d'application avec certificat client TLS (besoin de
   `lyxal_crypto`, déjà noté pour le lot A7) ; aucune description servie sans compte.
 * Powens, Mangopay (`docs.mangopay.com` : description refusée sans compte, 401), Stancer
@@ -377,9 +381,10 @@ besoins marqués **CTO** demandent une décision avant la PR du lot ; « à dema
 l'entreprise qui utilise Lyxal obtient elle-même, une fois, avant les essais réels (délais
 d'instruction non publiés sauf mention contraire).
 
-1. **C3 bis — INPI RNE** (Registre national des entreprises) : jeton de session obtenu par
-   identifiant et mot de passe (`POST /api/sso/login`) : moyen « session » offert depuis le lot
-   M1, connecteur à écrire (CM1). À demander : compte INPI et accès API du RNE. Le lot C3 (comptes gratuits) est
+1. **C3 bis — INPI RNE** (Registre national des entreprises) : livré au lot CM1 en lecture
+   (14 opérations écrites depuis les documentations PDF). Reste : durée réelle du jeton et
+   filtres des listes à confirmer, hôte de préproduction (étiquette d'adresse), dépôt de
+   formalités (écritures, hors périmètre). À demander : compte INPI et accès API du RNE. Le lot C3 (comptes gratuits) est
    réalisé en partie (README, « Connecteurs du lot C3 ») ; ses reports et compléments sont
    listés ci-dessus (« Compléments du lot C3 »). À demander pour les essais réels du lot C3 :
    comptes PISTE (applications Légifrance et Judilibre), La bonne alternance et Webstat (libre
@@ -388,8 +393,7 @@ d'instruction non publiés sauf mention contraire).
    2027-09-01) : réalisé en partie (README, « Connecteurs du lot C4 » : Axonaut, Sellsy, Abby).
    Reste, listé ci-dessus (« Compléments du lot C4 ») : connecteur générique des plateformes
    agréées selon XP Z12-013 (compte AFNOR pour les fichiers associés), **Chorus Pro** (moyen
-   combiné OAuth 2.0 et en-tête secret `cpro-account`, **CTO**), **Evoliz** (moyen « session »,
-   **CTO**), VosFactures, Tiime, Docoon, Esker, Generix, Iopole, iPaidThat, Libeo (descriptions
+   combiné OAuth 2.0 et en-tête secret `cpro-account`, **CTO**), VosFactures, Tiime, Docoon, Esker, Generix, Iopole, iPaidThat, Libeo (descriptions
    non publiées : accès partenaire). À demander : contrat de l'entreprise avec **sa** plateforme
    agréée (liste DGFiP de 159 opérateurs) et ses identifiants d'API ; compte PISTE, raccordement
    API déclaré dans Chorus Pro et compte technique (qualification puis production) ; pour les
@@ -418,7 +422,7 @@ d'instruction non publiés sauf mention contraire).
    `test-services.net-entreprises.fr`.
 4. **C6 — banque et paiement** : réalisé en partie (README, « Connecteurs du lot C6 » : SumUp,
    HelloAsso, Spendesk). Reste, listé ci-dessus (« Compléments du lot C6 ») : Bridge, Powens,
-   Mangopay, Alma, Fintecture, HiPay, Lemonway, Lyra (PayZen, Systempay), PayPlug, Shine,
+   Mangopay, Fintecture, HiPay, Lemonway, Lyra (PayZen, Systempay), PayPlug, Shine,
    Stancer, Treezor, Agicap, Monext (Swan : livré au lot C6 bis). Les comptes bancaires passent par un agrégateur agréé
    (Bridge, Powens) : les API DSP2 des banques sont hors cible (agrément ACPR et certificats
    eIDAS). À demander : contrats commerciaux avec Bridge ou Powens (environnement d'essai
@@ -454,13 +458,17 @@ Hors programme :
 
 ## Lot M — moyens d'authentification manquants (plan validé en partie le 2026-12-22, délégation : M3 et groupe B en attente)
 
-Plan §17 : ce qui manque aux services reportés des lots C3 à C6, en deux groupes. **M1 est
-réalisé** (gabarit de l'en-tête du jeton et moyen « session » : README, « Jeton de session et
-gabarit de l'en-tête du jeton (lot M1) ») ; reste à faire :
+Plan §17 : ce qui manque aux services reportés des lots C3 à C6, en deux groupes. **M1 et CM1
+sont réalisés** (gabarit de l'en-tête du jeton et moyen « session » : README, « Jeton de session
+et gabarit de l'en-tête du jeton (lot M1) » ; connecteurs `evoliz`, `alma` et `inpi_rne` :
+README, « Connecteurs Evoliz, Alma et INPI RNE (lot CM1) ») ; reste à faire :
 
-* **CM1** — connecteurs que M1 débloque : `evoliz` (généré), `inpi_rne` (écrit depuis les PDF),
-  `alma` ; essais réels à faire (durée du jeton, effet d'une seconde connexion sur le premier
-  jeton, verrouillage du compte après des refus, nombre de sessions permises) ;
+* **Essais réels de CM1** : durée du jeton, effet d'une seconde connexion sur le premier jeton,
+  verrouillage du compte après des refus, nombre de sessions permises ;
+* **Version du secret d'une connexion** : le jeton de session gardé par un nœud suit la
+  configuration lue par l'appel de connexion, pas les parties saisies (aucune fonction ne les
+  remplace aujourd'hui) ; le jour où une connexion par clé pourra changer de secret, la
+  préparation d'un appel devra rendre une marque de version du secret (`lyxal_secrets`) ;
 * **Groupe A, sans primitive cryptographique nouvelle** :
   * **M2** — en-têtes secrets joints à un jeton (parties dans `lyxal_secrets`, encodage Base64
     d'un en-tête composé) : Chorus Pro (`cpro-account`), Bridge ;
@@ -508,6 +516,12 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
   déconnexion refusée ; gardes (un appel de connexion à la fois, recul après un refus) limitées
   au moyen « session » ; en-têtes de connexion sans `encoding` (M2) ; étiquettes d'adresse de
   source `config` seulement ; contrôle des valeurs saisies ; littéral `{ "$value": … }`.
+* Décisions prises au lot CM1, absentes du plan (plan §17.17, **à valider**) : cas `session` et
+  gabarit du jeton produits par le générateur ; blocs d'Alma extraits et corrigés hors dépôt ;
+  paquet `inpi_rne` écrit à la main avec des fonctions propres pour le curseur rendu en en-tête ;
+  `ttl_seconds` de l'INPI choisi à une heure faute de durée documentée ; pagination d'Evoliz par
+  `links.next` ; exclusions d'Evoliz ; corrections du moyen « session » (réserve exacte du corps
+  de connexion, identité du jeton gardé).
 * **Lot M, moyens d'authentification manquants** (plan §17 ; M3, certificat client TLS et OAuth 1.0a en attente) : décisions
   proposées L47 à L53 et dix points du §17.13 — ordre des PR, mot de passe d'une personne gardé
   dans le coffre-fort pour le moyen « session », jeton de session par nœud, gabarit de l'en-tête
@@ -534,8 +548,7 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
   version 1 rendues entières faute de style lisant le total. Besoins relevés, **non réalisés** :
   moyen combiné de Bridge (clé composée et jeton d'utilisateur par appel de connexion, voisin du
   moyen « session ») ; signature HTTP des requêtes de Fintecture (`lyxal_outbound`,
-  `lyxal_crypto`) ; préfixe propre de l'en-tête `Authorization` d'Alma (`Alma-Auth`) ; certificat
-  client TLS de Treezor ; style de pagination par total de Spendesk et fin par page vide d'un
+  `lyxal_crypto`) ; certificat client TLS de Treezor ; style de pagination par total de Spendesk et fin par page vide d'un
   jeton de HelloAsso (formats déclarés) ; vérification `x-ha-signature` de HelloAsso (à
   rapprocher du schéma `hmac` paramétré de la PR A4).
 * Décisions prises au lot C5, absentes du plan (README, « Décisions prises au lot C5 ») : trois

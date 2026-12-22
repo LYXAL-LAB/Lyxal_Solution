@@ -23,8 +23,8 @@ générés GitHub, Notion et Dropbox), la **PR B2** (connecteurs générés HubS
 Business), la **PR B3** (connecteurs générés Qonto, Pennylane et Shopify), la **PR V1-1**
 (Stripe complet, généré depuis sa spécification), la **PR V1-2** (Slack complet, Web API
 générée), la **PR V1-3** (connecteur Google généré, 36 services), la **PR V1-4** (connecteur
-Microsoft généré, 29 services de Graph) et le **lot M1** (jeton de session, gabarit de l'en-tête
-du jeton) ; la suite est dans
+Microsoft généré, 29 services de Graph), le **lot M1** (jeton de session, gabarit de l'en-tête
+du jeton) et le **lot CM1** (connecteurs Evoliz, Alma et INPI RNE) ; la suite est dans
 [`ROADMAP.md`](ROADMAP.md). Écrire ou publier un connecteur :
 [`CONNECTORS.md`](CONNECTORS.md).
 
@@ -975,11 +975,17 @@ aucune fonction publique SurrealQL nouvelle ; `lyxal_crypto` n'est pas touché.
   **Jeton** (`ConnectClient::session_token`) : parties lues dans `lyxal_secrets`, appel de
   connexion composé (`session::compose_login` ; corps en `SecretBytes`, en-têtes sensibles) et
   envoyé par `lyxal_outbound::auth::session::login` au point déclaré, rempli et contrôlé contre
-  les hôtes du connecteur (destination déclarée ; écriture reprise sur `429` seulement, jamais rejouée sur une issue inconnue) ; jeton lu au pointeur,
+  les hôtes du connecteur (destination déclarée ; écriture reprise sur `429` seulement, jamais rejouée sur une issue inconnue) ; corps JSON écrit dans une réserve calculée à sa taille exacte, valeurs échappées comprises (aucune copie d'une valeur saisie par un agrandissement ; corps refusé au-delà de `lyxal_crypto::MAX_SECRET_BYTES`) ; jeton lu au pointeur,
   gardé **en mémoire par nœud** jusqu'à son échéance (durée lue plafonnée par `ttl_seconds`)
   moins une minute, ou moins la moitié de sa durée s'il vit moins de deux minutes ; jamais
-  écrit. Après un `401`, le jeton refusé est oublié et redemandé **une fois**, dans le budget
-  d'essais. Deux gardes par connexion et par nœud : **un seul appel de connexion à la fois**
+  écrit. Le jeton gardé est lié à l'**identité de son appel de connexion** : empreinte BLAKE3
+  (`lyxal_crypto`, `session::login_identity`) des champs de configuration que le corps de `login`
+  lit ; une configuration modifiée fait oublier le jeton et refait l'appel de connexion (l'ancien
+  jeton n'est pas déconnecté : il expire seul chez le fournisseur). Les étiquettes d'adresse sont
+  fixées à la création ; les parties saisies n'entrent pas dans cette identité : aucune fonction
+  ne les remplace sur une connexion existante, et la préparation d'un appel ne rend pas de
+  version du secret. Après un `401`, le jeton refusé est oublié et redemandé **une fois**, dans
+  le budget d'essais. Deux gardes par connexion et par nœud : **un seul appel de connexion à la fois**
   (verrou asynchrone ; les appels simultanés attendent et prennent le jeton obtenu) et **recul
   après des identifiants refusés** (5 minutes, doublées jusqu'à 1 heure : l'appel rend
   `CONNECT_REMOTE_AUTH_FAILED` sans rien envoyer ; remis à zéro par une connexion acceptée).
@@ -1001,7 +1007,79 @@ aucune fonction publique SurrealQL nouvelle ; `lyxal_crypto` n'est pas touché.
 * **Non fait dans ce lot** : jeton de session partagé entre nœuds (plan §17.13 point 3, à
   décider sur preuve aux essais réels), `encoding` d'un en-tête composé et en-têtes secrets
   joints à un jeton (M2), signature HTTP (M3), corps XML d'un appel de connexion (plans DSN et
-  DPAE), connecteurs Evoliz, INPI RNE et Alma (CM1).
+  DPAE).
+
+## Connecteurs Evoliz, Alma et INPI RNE (lot CM1)
+
+Plan §17.12 (PR CM1) et §17.17. Trois connecteurs que le lot M1 débloque, enregistrés par la
+release (`EVOLIZ`, `ALMA`, `INPI_RNE` de `RELEASE_CONNECTORS`) ; aucun compte créé, aucun appel
+réel : tout ce qui suit vient des documentations publiques et reste à confirmer aux essais réels.
+Aucun format de paquet, aucune table, aucun code d'erreur, aucune fonction publique SurrealQL
+nouvelle ; `lyxal_crypto` n'est pas touché.
+
+| Connecteur | Source | Opérations | Authentification |
+| :--- | :--- | :--- | :--- |
+| `evoliz` | Description OpenAPI 3.0 publique d'Evoliz (`https://www.evoliz.io/api-docs/api-docs.yaml`, version 1.63, sans licence : **non recopiée**, `[source] download` et empreinte) | 226 générées dans 28 services, 10 exclues | `session` : clé publique et clé secrète → `POST /api/login` (JSON) → `access_token` et `expires_at`, jeton de 20 minutes (`ttl_seconds` 1 200), déconnexion `DELETE /api/v1/token` |
+| `alma` | 17 blocs OpenAPI 3.1 des pages de la référence publique (`docs.almapay.com/reference`, sans licence : **non recopiés**, empreinte notée) | 16 générées dans 3 services, 1 exclue | `bearer` à gabarit `Alma-Auth {token}` (clé d'API) |
+| `inpi_rne` | Documentations techniques PDF publiques de l'INPI (« API formalités » 3.0, « API Actes » 3.0, « API comptes annuels » 4 ; non recopiées) : paquet **écrit à la main** | 14, toutes en lecture, dans 3 services | `session` : identifiant et mot de passe → `POST /api/sso/login` (JSON) → `token` ; durée non documentée (`ttl_seconds` 3 600), aucune déconnexion documentée |
+
+* **Evoliz** (`connectors/evoliz/`, catégorie `accounting`) : clients, prospects, fournisseurs,
+  articles, devis, commandes, bons de livraison, factures, avoirs, acomptes, paiements, achats,
+  banque, caisses, journaux comptables (dont le FEC), rapports, référentiels, facturation
+  électronique (adresses de routage, transmission à la plateforme agréée, boîte de réception).
+  Listes `{ data, links, meta }` : page suivante par l'adresse complète `links.next`
+  (`next_url`, écrit par opération pour 52 listes ; le paramètre `page` n'est pas déclaré par la
+  description) ; erreurs `{ error, message }` (`json_pointer` sur `/error`) ; débit déclaré d'une
+  requête par seconde, rafale de 20 (100 requêtes par minute chez Evoliz). **Exclues** : appel de
+  connexion et révocation du jeton (tenus par le moyen `session`), création d'une clé d'API
+  (la réponse rend une clé secrète), liaison MyUnisoft (l'entrée porte la clé d'API d'un tiers),
+  envois de fichier en `multipart/form-data` et une opération dépréciée (liste : `coverage.md`).
+  **Écritures sensibles** nommées (`[writes] sensitive`) en plus des suppressions : paiements,
+  avoirs créés depuis un document, enregistrement définitif d'une facture ou d'un avoir, envois
+  par courriel, transmissions et refus à la plateforme agréée, création d'une entreprise,
+  utilisateurs, abonnement. Téléphones admis en texte libre (`[inputs] plain`) ; deux motifs de
+  la description réécrits (anticipations refusées par SurrealDB pour le gabarit des comptes
+  clients, délimiteurs PHP pour le chemin d'accès) ; noms, adresses et identifiants de partage
+  des exemples remplacés par des valeurs fictives dans les cas (`[cases.replace]`).
+* **Alma** (`connectors/alma/`, catégorie `payment`) : la description publique lisible par
+  machine est **mince** — 17 blocs, la plupart sans schéma de réponse. Livré : paiements (créer,
+  lire, lister, modifier, annuler, rembourser, encaisser, envoyer le lien par courriel ou SMS,
+  commandes et expédition d'un paiement), vérification d'éligibilité (deux versions, `POST` en
+  lecture), expédition d'une commande, mouvements du solde. Listes `{ data, has_more }` par
+  `starting_after` (page « Format des données ») ; erreurs lues sur `/error_code`. Six
+  corrections faites aux blocs à l'extraction, notées en tête de `generate.toml`. Exclue :
+  `POST /v2/orders/{order_id}/status` (dépréciée selon sa page). Toutes les écritures sur un
+  paiement sont sensibles. Non déclarés, faute de source : débit, hôte du bac à sable, webhooks
+  (IPN), opérations hors de ces pages.
+* **INPI RNE** (`connectors/inpi_rne/`, catégorie `public_data`) : `service_check` (essai),
+  `company_list` (recherche paginée par `page`), `company_get` (état actuel ou à une date),
+  `company_diff_list` et `company_diff_count` (entreprises modifiées entre deux dates),
+  `company_attachment_list`, `acte_list`, `acte_get`, `acte_download`, `bilan_list`, `bilan_get`,
+  `bilan_download`, `bilan_saisi_list`, `bilan_saisi_get`. Les quatre listes à curseur ont des
+  fonctions propres (`functions/inpi_rne.surql`) : la suite est demandée par `searchAfter`, dont
+  la valeur est rendue dans l'en-tête de réponse `pagination-search-after`, qu'aucun style
+  déclaré ne lit ; une page vide ou un curseur qui n'avance pas arrête la suite. SIREN contrôlés
+  par la règle `siren` du Core, dates `AAAA-MM-JJ`, identifiants d'actes et de comptes bornés.
+  Erreurs par statut (`429` : quotas journaliers de l'INPI). Aucune écriture, aucun dépôt de
+  formalité ; hôte de préproduction et accès SFTP non déclarés.
+* **Générateur** (`scripts/connect/generate.py`, plan §17.16 point 14) : l'en-tête attendu d'un
+  cas suit `token_template` ; un moyen `session` est rejouable (`[cases] auth = "session"`) :
+  chaque cas porte `credentials.parts` (valeurs fictives) et l'appel de connexion (`login` :
+  requête attendue composée depuis le gabarit du corps et `[cases] config`, réponse servie avec
+  le jeton au pointeur déclaré, `expires_in` ou `expires_at` = `{window_end}`) ; essais
+  `LotCM1` de `scripts/connect/tests/test_generate.py`.
+* **Essais** : un cas enregistré par opération (282 cas pour `evoliz`, 22 pour `alma`, 21 écrits
+  à la main pour `inpi_rne`), rejoués par `recorded_cases_lot_cm1` ;
+  `tests/connectors/{evoliz,alma,inpi_rne}.test.surql` (données, opérations déclarées, fonctions
+  propres de l'INPI sous l'identité sans droits).
+* **À confirmer aux essais réels** : forme réelle des réponses de connexion (Evoliz, INPI),
+  durée du jeton de l'INPI, effet d'une seconde connexion, `links.next` d'Evoliz sur la dernière
+  page, six lectures d'Evoliz rendues sans pagination par la description, formes mêlées
+  (`oneOf`) des entrées d'Evoliz contrôlées par leur type seul, réponses d'Alma (non décrites),
+  noms `dateFrom` / `dateTo` des listes d'actes et de comptes de l'INPI (les exemples des PDF
+  emploient aussi `from` / `to`), filtres admis par `companies/diff/count`.
+
+Décisions prises au lot CM1, absentes du plan (**à valider par le CTO**) : plan §17.17.
 
 ## Décisions prises au lot M1, absentes du plan (validées par le CTO le 2026-12-22, délégation)
 
@@ -1478,8 +1556,7 @@ la clé ou à l'application, `hasNextPage` et `nextCursor` des listes de la vers
 
 Services prévus au lot C6 **reportés** (ROADMAP, « Compléments du lot C6 ») : Bridge (en-têtes
 `Client-Id` et `Client-Secret` joints à un jeton d'utilisateur obtenu par appel : moyen combiné),
-Fintecture (signature HTTP de chaque requête), Alma (en-tête `Authorization: Alma-Auth <clé>` à
-préfixe propre, description publique de trois opérations), Treezor (certificat client TLS),
+Fintecture (signature HTTP de chaque requête), Treezor (certificat client TLS),
 Powens, Mangopay, Stancer, PayPlug, Lemonway, HiPay, Lyra (PayZen, Systempay), Monext, Shine et
 Agicap (aucune description lisible par machine servie sans compte). Swan, reporté à ce lot, est
 livré au lot C6 bis.
@@ -1617,8 +1694,7 @@ documentation dit de se fier à `hasNextPage`, ce que fait le connecteur), débi
 Services prévus au lot C4 **reportés** (ROADMAP, « Compléments du lot C4 ») : connecteur générique
 des plateformes agréées XP Z12-013 (fichiers associés servis à un compte AFNOR seulement ; norme
 jamais recopiée), Chorus Pro (jeton OAuth 2.0 et en-tête secret `cpro-account` à la fois : moyen
-combiné à décider par le CTO ; PISTE injoignable), Evoliz (jeton obtenu par un appel de
-connexion : moyen « session », CTO), Tiime, Iopole, VosFactures, Libeo, Esker, Generix, Docoon,
+combiné à décider par le CTO ; PISTE injoignable), Tiime, Iopole, VosFactures, Libeo, Esker, Generix, Docoon,
 iPaidThat (aucune description lisible par machine servie sans compte, ou portail injoignable).
 
 ## Décisions prises au lot C4, absentes du plan (validées par le CTO le 2026-12-22, délégation)
@@ -1627,7 +1703,7 @@ iPaidThat (aucune description lisible par machine servie sans compte, ou portail
 | :--- | :--- |
 | Périmètre | Trois connecteurs livrés sur quatorze services visés : les onze autres sont reportés avec leur raison plutôt que décrits de mémoire. Abby, « à vérifier » à l'inventaire, est livré : sa description publique a été trouvée pendant le lot |
 | Chorus Pro | Non fait. Ni `composite_key` (non combinable avec un jeton OAuth), ni `[headers]` ou une entrée de configuration (le secret du compte technique serait rangé hors de `lyxal_secrets`) ne couvrent l'en-tête `cpro-account` : besoin d'un moyen combiné, soumis au CTO |
-| Evoliz | Non fait. La description publique existe (236 opérations), mais le jeton `Bearer` s'obtient par `POST /api/login` avec une clé publique et une clé secrète : moyen « session » (comme INPI RNE), soumis au CTO |
+| Evoliz | Non fait. La description publique existe (236 opérations), mais le jeton `Bearer` s'obtient par `POST /api/login` avec une clé publique et une clé secrète : moyen « session » (comme INPI RNE), soumis au CTO. Livré au lot CM1, après le moyen `session` du lot M1 |
 | Écritures sensibles | `[writes] sensitive`, réglage nouveau du générateur : le générateur ne reconnaît que les suppressions et quelques mots du chemin ; les créations de factures, validations, paiements et envois sont nommés à la relecture |
 | Axonaut, champs personnalisés | `[inputs] free_objects`, réglage nouveau : la description ne déclare qu'un nom d'exemple (`customFieldName`), que le générateur lisait comme le seul champ admis ; l'objet est borné par sa taille (65 536 octets sérialisés), ses clés sont celles que l'entreprise a créées |
 | Axonaut, libellés d'un entier | La nature d'un paiement est déclarée entière avec la liste « 1: Debit », « 2: Transfer »… : le générateur ne reprend plus une telle liste comme une énumération de textes (aucune valeur ne se lit comme un nombre) et contrôle le type seul ; `company_id` d'une adresse, déclaré « type: id », admis sous tout type JSON (`[inputs] untyped_values`, réglage existant) |
@@ -1677,8 +1753,9 @@ déclaré nouveau.
 
 Services prévus au lot C3 **reportés** (ROADMAP, « Compléments du lot C3 ») : Météo-France
 (descriptions sans hôte, réponses de succès non décrites, en-tête de la clé non documenté sans
-compte), France Travail et La Poste (descriptions servies à un compte du portail seulement),
-INPI RNE (moyen « session » : lot C3 bis, plan propre).
+compte), France Travail et La Poste (descriptions servies à un compte du portail seulement).
+Evoliz (lot C4), Alma (lot C6) et INPI RNE (lot C3 bis), reportés à ces lots, sont livrés au lot
+CM1 (« Connecteurs Evoliz, Alma et INPI RNE »).
 
 ## Décisions prises au lot C3, absentes du plan (validées par le CTO le 2026-12-21, délégation)
 
