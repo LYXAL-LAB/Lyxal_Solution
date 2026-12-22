@@ -1,0 +1,80 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "ocr.read"
+  ],
+  "input": {
+    "order": "created_at"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/ocr/pur-invoice",
+    "query": {
+      "order": "created_at"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "pagination": {
+        "limit": 25,
+        "total": 152,
+        "count": 25,
+        "offset": "exemple"
+      },
+      "data": [
+        {
+          "id": 1,
+          "staff_id": 1,
+          "file_name": "myfile.png",
+          "linked_type": "purInvoice",
+          "linked_id": 123,
+          "created_at": "1970-01-01T00:00:00+00:00",
+          "completed_at": "1970-01-01T00:00:00+00:00",
+          "state": "pending",
+          "error_code": 1,
+          "source": "ocr",
+          "supplier": "SELLSY",
+          "total_excl_tax": "35.00",
+          "currency": "EUR",
+          "lifecycle": {
+            "status": 205,
+            "label": "Approuvée"
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "pur_invoice": [
+      {
+        "id": 1,
+        "staff_id": 1,
+        "file_name": "myfile.png",
+        "linked_type": "purInvoice",
+        "linked_id": 123,
+        "created_at": "1970-01-01T00:00:00+00:00",
+        "completed_at": "1970-01-01T00:00:00+00:00",
+        "state": "pending",
+        "error_code": 1,
+        "source": "ocr",
+        "supplier": "SELLSY",
+        "total_excl_tax": "35.00",
+        "currency": "EUR",
+        "lifecycle": {
+          "status": 205,
+          "label": "Approuvée"
+        }
+      }
+    ]
+  },
+  "next": {
+    "offset": "exemple"
+  }
+}

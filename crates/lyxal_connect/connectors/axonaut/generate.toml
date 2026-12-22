@@ -1,0 +1,528 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur axonaut (lot C4 ; plan
+# §8.1 nonies). API v2 d'Axonaut (CRM, devis, commandes, factures, dépenses, fournisseurs, projets,
+# tickets, temps passés ; plateforme agréée de facturation électronique), générée depuis la
+# description OpenAPI publiée par Axonaut, puis relue (plan §6.3).
+#
+# La description ne porte aucune licence : elle n'est pas recopiée dans le dépôt. Régénérer :
+# télécharger [source] download puis
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/axonaut --spec <fichier>
+# (scripts/connect/spec_watch.py --fetch compare son empreinte à celle notée dans coverage.md).
+#
+# Noms : les chemins de la description commencent par /api/v2 (adresse https://axonaut.com) ; la
+# table [names] a été écrite à la première génération sans le préfixe « api_ » que le chemin
+# donnerait (facture : invoice_list, non api_invoice_list), et trois créations y portent le
+# suffixe _create (contract_forecast_create, ticket_comment_create,
+# supplier_delivery_receipt_create).
+
+[connector]
+id = "axonaut"
+version = "0.1.0"
+stability = "beta"
+categories = ["crm", "accounting"]
+documentation = "https://axonaut.com/api/v2/doc"
+
+[source]
+url = "https://axonaut.com/api/v2/doc.json (version 2.0.0, téléchargée le 2026-12-22, non recopiée)"
+download = "https://axonaut.com/api/v2/doc.json"
+license = "aucune licence déclarée par la description : non recopiée dans le dépôt, lue pour les noms, chemins et schémas"
+
+# Essai : comptes Axonaut de l'utilisateur de la clé (aucune entrée). Pas de « qui suis-je » : la
+# réponse de /me est une liste de comptes sans la forme { account_id, account_label } (fonction
+# propre à écrire : ROADMAP)
+[test]
+operation = "me_get"
+
+# /me rend aussi la clé d'API de l'utilisateur (user_api_key) : seule la liste des comptes
+# (account) est rendue, la clé ne sort jamais de la réponse
+[output]
+binary = true
+
+[output.operations]
+me_get = { pointer = "/account", key = "accounts" }
+
+# Téléphones (phone_number, cellphone_number) : numéros nationaux sous toute forme
+# (« 01 02 03 04 05 », « 0102030405 » dans les exemples), non des numéros E.164
+# Paramètre alt des téléchargements (alt=media : fichier binaire à la place du JSON en Base64) :
+# jamais repris, le contenu est toujours rendu en Base64 dans le JSON de la réponse
+# Champs personnalisés : la description ne déclare qu'un nom d'exemple (customFieldName) ; les
+# noms sont ceux que l'entreprise a créés dans Axonaut : objet à clés libres
+[inputs]
+plain = ["phone_number", "cellphone_number", "phone", "employee_phone"]
+query_omitted = ["alt"]
+free_objects = ["custom_fields"]
+# company_id d'une adresse déclaré « type: id » (type inconnu d'OpenAPI) : tout type JSON admis
+untyped_values = true
+
+# Écritures sensibles que ni la méthode ni le chemin ne désignent : facture créée (émise, elle ne
+# se modifie ni ne se supprime), échéance de facturation (factures créées par Axonaut à la date
+# prévue), événement envoyé par courriel à un tiers
+[writes]
+sensitive = ["invoice_create", "contract_forecast_create", "event_send"]
+
+[cases]
+auth = "api_key_header"
+
+# Exemples de la description contraires au type qu'elle déclare (textes donnés en nombres,
+# SIRET de 13 chiffres, priorité entière donnée en texte) : corrigés dans les cas
+[cases.input.accounting_code_create]
+code = "707000"
+
+[cases.input.address_create]
+address_zip_code = "31500"
+
+[cases.input.address_update]
+address_zip_code = "31500"
+
+[cases.input.company_create]
+address_zip_code = "31500"
+siret = "73282932000074"
+thirdparty_code = "411000"
+
+[cases.input.company_update]
+address_zip_code = "31500"
+siret = "73282932000074"
+thirdparty_code = "411000"
+
+[cases.input.supplier_create]
+address_zip_code = "31500"
+siret = "73282932000074"
+
+[cases.input.task_create]
+priority = 1
+
+# Adresses d'exemple de la description sur des domaines réels : valeurs fictives
+[cases.replace]
+"claire.Rousseau@axonaut.com" = "claire.rousseau@exemple.test"
+"claire.rousseau@axonaut.com" = "claire.rousseau@exemple.test"
+"claire@axonaut.com" = "claire@exemple.test"
+"mycompany.com" = "exemple.test"
+"johndoe@email.com" = "john.doe@exemple.test"
+
+[services.labels.account]
+fr = "Compte"
+en = "Account"
+
+[services.labels.accounting_codes]
+fr = "Codes comptables"
+en = "Accounting codes"
+
+[services.labels.address]
+fr = "Adresses"
+en = "Addresses"
+
+[services.labels.bank]
+fr = "Banque"
+en = "Bank"
+
+[services.labels.companies]
+fr = "Entreprises"
+en = "Companies"
+
+[services.labels.company_category]
+fr = "Catégories d'entreprises"
+en = "Company categories"
+
+[services.labels.company_document]
+fr = "Documents d'entreprise"
+en = "Company documents"
+
+[services.labels.contract]
+fr = "Commandes"
+en = "Orders"
+
+[services.labels.customer_support_tickets]
+fr = "Tickets du support client"
+en = "Customer support tickets"
+
+[services.labels.delivery_notes]
+fr = "Bons de livraison"
+en = "Delivery notes"
+
+[services.labels.diverse_operations]
+fr = "Opérations diverses"
+en = "Miscellaneous operations"
+
+[services.labels.employees]
+fr = "Contacts"
+en = "Employees"
+
+[services.labels.events]
+fr = "Événements"
+en = "Events"
+
+[services.labels.expense_payments]
+fr = "Paiements de dépenses"
+en = "Expense payments"
+
+[services.labels.expenses]
+fr = "Dépenses"
+en = "Expenses"
+
+[services.labels.invoice_payments]
+fr = "Paiements de factures"
+en = "Invoice payments"
+
+[services.labels.invoices_theme]
+fr = "Thèmes de facture"
+en = "Invoice themes"
+
+[services.labels.languages]
+fr = "Langues"
+en = "Languages"
+
+[services.labels.opportunities]
+fr = "Opportunités"
+en = "Opportunities"
+
+[services.labels.order_forms]
+fr = "Bons de commande"
+en = "Order forms"
+
+[services.labels.payslips]
+fr = "Bulletins de paie"
+en = "Payslips"
+
+[services.labels.pipes]
+fr = "Pipelines d'opportunités"
+en = "Opportunity pipelines"
+
+[services.labels.products_services]
+fr = "Produits et services"
+en = "Products and services"
+
+[services.labels.projects]
+fr = "Projets"
+en = "Projects"
+
+[services.labels.projects_nature]
+fr = "Natures de projet"
+en = "Project natures"
+
+[services.labels.quotations]
+fr = "Devis"
+en = "Quotations"
+
+[services.labels.sales_invoices]
+fr = "Factures de vente"
+en = "Sales invoices"
+
+[services.labels.supplier_contract]
+fr = "Contrats fournisseurs"
+en = "Supplier contracts"
+
+[services.labels.supplier_delivery]
+fr = "Livraisons fournisseurs"
+en = "Supplier deliveries"
+
+[services.labels.suppliers]
+fr = "Fournisseurs"
+en = "Suppliers"
+
+[services.labels.tasks]
+fr = "Tâches"
+en = "Tasks"
+
+[services.labels.tasks_nature]
+fr = "Natures de tâche"
+en = "Task natures"
+
+[services.labels.tasks_status]
+fr = "États de tâche"
+en = "Task statuses"
+
+[services.labels.tax_rates]
+fr = "Taux de taxe"
+en = "Tax rates"
+
+[services.labels.timetrackings]
+fr = "Suivi du temps"
+en = "Time tracking"
+
+[services.labels.workforces]
+fr = "Collaborateurs"
+en = "Workforces"
+
+[labels_en]
+me_get = "Read the Axonaut accounts of the key user"
+bank_account_list = "Get all Bank Accounts"
+company_list = "Get all Companies"
+employee_list = "Get all Employees"
+event_list = "Get all Events"
+quotation_list = "Get all Quotations"
+
+[labels_fr]
+credits_history_get = "Lire l'historique des crédits du compte Axonaut"
+customfield_list = "Lister les champs personnalisés du compte Axonaut"
+me_get = "Lire les comptes Axonaut de l'utilisateur de la clé"
+user_list = "Lister les utilisateurs du compte Axonaut"
+accounting_code_list = "Lister les codes comptables"
+accounting_code_create = "Créer un code comptable"
+address_create = "Créer une adresse d'une entreprise"
+address_update = "Modifier une adresse d'une entreprise"
+address_delete = "Supprimer une adresse d'une entreprise"
+company_address_list = "Lister les adresses d'une entreprise"
+bank_account_list = "Lister les comptes bancaires"
+bank_transaction_list = "Lister les opérations bancaires"
+company_list = "Lister les entreprises"
+company_create = "Créer une entreprise"
+company_get = "Lire une entreprise"
+company_update = "Modifier une entreprise"
+company_delete = "Supprimer une entreprise"
+company_mandate_signature_url_get = "Lire le lien de signature du mandat de prélèvement SEPA d'une entreprise"
+company_mandate_list = "Lister les mandats de prélèvement d'une entreprise"
+company_category_list = "Lister les catégories d'entreprises"
+company_category_create = "Créer une catégorie d'entreprises"
+company_document_list = "Lister les documents d'une entreprise"
+document_create = "Ajouter un document à une entreprise (adresse seulement, sans fichier)"
+document_get = "Lire un document"
+document_update = "Modifier un document"
+document_download_get = "Télécharger un document"
+company_contract_list = "Lister les commandes d'une entreprise"
+contract_list = "Lister les commandes"
+contract_create = "Créer une commande"
+contract_get = "Lire une commande"
+contract_update = "Modifier une commande"
+contract_delete = "Supprimer une commande"
+contract_forecast_list = "Lister les échéances de facturation d'une commande"
+contract_forecast_create = "Créer une échéance de facturation d'une commande"
+contract_forecast_get = "Lire une échéance de facturation d'une commande"
+contract_forecast_update = "Modifier une échéance de facturation d'une commande"
+contract_forecast_delete = "Supprimer une échéance de facturation d'une commande"
+ticket_list = "Lister les tickets"
+ticket_create = "Créer un ticket"
+ticket_get = "Lire un ticket"
+ticket_update = "Modifier un ticket"
+ticket_comment_create = "Ajouter un commentaire à un ticket"
+delivery_form_list = "Lister les bons de livraison"
+delivery_form_create = "Créer un bon de livraison depuis une facture"
+delivery_form_get = "Lire un bon de livraison"
+delivery_form_download_get = "Télécharger un bon de livraison"
+diverse_operation_list = "Lister les opérations diverses"
+diverse_operation_get = "Lire une opération diverse"
+company_employee_list = "Lister les contacts d'une entreprise"
+employee_list = "Lister les contacts"
+employee_create = "Créer un contact"
+employee_get = "Lire un contact"
+employee_update = "Modifier un contact"
+employee_delete = "Supprimer un contact"
+company_event_list = "Lister les événements d'une entreprise"
+event_list = "Lister les événements"
+event_create = "Créer un événement"
+event_send = "Envoyer un événement par courriel"
+expense_payment_list = "Lister les paiements de dépenses"
+expense_payment_create = "Créer un paiement de dépense"
+expense_list = "Lister les dépenses"
+expense_create = "Créer une dépense"
+expense_get = "Lire une dépense"
+expense_update = "Modifier une dépense"
+payment_list = "Lister les paiements de factures"
+payment_create = "Créer un paiement de facture"
+theme_list = "Lister les thèmes de facture"
+language_list = "Lister les langues"
+company_opportunity_list = "Lister les opportunités d'une entreprise"
+opportunity_list = "Lister les opportunités"
+opportunity_create = "Créer une opportunité"
+opportunity_get = "Lire une opportunité"
+opportunity_update = "Modifier une opportunité"
+opportunity_delete = "Supprimer une opportunité"
+opportunity_lost_update = "Marquer une opportunité comme perdue"
+opportunity_won_update = "Marquer une opportunité comme gagnée"
+order_form_list = "Lister les bons de commande"
+order_form_create = "Créer un bon de commande depuis une commande fournisseur"
+order_form_get = "Lire un bon de commande"
+order_form_download_get = "Télécharger un bon de commande (PDF)"
+order_form_sent_update = "Marquer un bon de commande comme envoyé au fournisseur"
+payslip_list = "Lister les bulletins de paie"
+pipe_list = "Lister les pipelines d'opportunités"
+pipe_create = "Créer un pipeline d'opportunités"
+product_list = "Lister les produits"
+product_create = "Créer un produit"
+product_get = "Lire un produit"
+product_update = "Modifier un produit"
+product_stock_get = "Lire le stock d'un produit"
+product_stock_update = "Modifier le stock d'un produit"
+project_list = "Lister les projets"
+project_create = "Créer un projet"
+project_get = "Lire un projet"
+project_update = "Modifier un projet"
+project_delete = "Supprimer un projet"
+project_nature_list = "Lister les natures de projet"
+company_quotation_list = "Lister les devis d'une entreprise"
+quotation_list = "Lister les devis"
+quotation_create = "Créer un devis"
+quotation_get = "Lire un devis"
+quotation_update = "Modifier un devis"
+quotation_accepted_update = "Marquer un devis comme accepté"
+quotation_refused_update = "Marquer un devis comme refusé"
+company_invoice_list = "Lister les factures d'une entreprise"
+invoice_list = "Lister les factures"
+invoice_create = "Créer une facture"
+invoice_get = "Lire une facture"
+invoice_download_get = "Télécharger une facture (PDF)"
+supplier_contract_list = "Lister les contrats fournisseurs"
+supplier_contract_create = "Créer un contrat fournisseur"
+supplier_contract_get = "Lire un contrat fournisseur"
+supplier_delivery_list = "Lister les livraisons fournisseurs"
+supplier_delivery_get = "Lire une livraison fournisseur"
+supplier_delivery_receipt_create = "Enregistrer la réception de marchandises d'une livraison fournisseur"
+supplier_delivery_receipt_delete = "Supprimer une réception de marchandises d'une livraison fournisseur"
+supplier_list = "Lister les fournisseurs"
+supplier_create = "Créer un fournisseur"
+supplier_get = "Lire un fournisseur"
+task_list = "Lister les tâches"
+task_create = "Créer une tâche"
+task_get = "Lire une tâche"
+task_update = "Modifier une tâche"
+task_delete = "Supprimer une tâche"
+task_nature_list = "Lister les natures de tâche"
+task_status_list = "Lister les états de tâche"
+tax_rate_list = "Lister les taux de taxe"
+task_timetracking_list = "Lister les temps passés sur une tâche"
+ticket_timetracking_list = "Lister les temps passés sur un ticket"
+timetracking_list = "Lister les temps passés (toutes les tâches et tous les tickets, ou un filtre)"
+timetracking_create = "Créer un temps passé sur une tâche, un ticket ou un projet"
+timetracking_update = "Modifier un temps passé"
+timetracking_delete = "Supprimer un temps passé"
+absence_list = "Lister les absences des collaborateurs"
+workforce_list = "Lister les collaborateurs"
+workforce_get = "Lire un collaborateur"
+workforce_update = "Modifier le coût horaire moyen d'un collaborateur"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /api/v2/addresses/{addressId}" = "address_delete"
+"DELETE /api/v2/companies/{companyId}" = "company_delete"
+"DELETE /api/v2/contracts/{contractId}" = "contract_delete"
+"DELETE /api/v2/contracts/{contractId}/forecasts/{forecastId}" = "contract_forecast_delete"
+"DELETE /api/v2/employees/{employeeId}" = "employee_delete"
+"DELETE /api/v2/opportunities/{opportunityId}" = "opportunity_delete"
+"DELETE /api/v2/projects/{projectId}" = "project_delete"
+"DELETE /api/v2/supplier-deliveries/{supplierDeliveryId}/receipt/{supplierDeliveryReceiptId}" = "supplier_delivery_receipt_delete"
+"DELETE /api/v2/tasks/{taskId}" = "task_delete"
+"DELETE /api/v2/timetrackings/{timetrackingId}" = "timetracking_delete"
+"GET /api/v2/absences" = "absence_list"
+"GET /api/v2/accounting-codes" = "accounting_code_list"
+"GET /api/v2/bank-accounts" = "bank_account_list"
+"GET /api/v2/bank-transactions" = "bank_transaction_list"
+"GET /api/v2/companies" = "company_list"
+"GET /api/v2/companies/{companyId}" = "company_get"
+"GET /api/v2/companies/{companyId}/addresses" = "company_address_list"
+"GET /api/v2/companies/{companyId}/contracts" = "company_contract_list"
+"GET /api/v2/companies/{companyId}/documents" = "company_document_list"
+"GET /api/v2/companies/{companyId}/employees" = "company_employee_list"
+"GET /api/v2/companies/{companyId}/events" = "company_event_list"
+"GET /api/v2/companies/{companyId}/invoices" = "company_invoice_list"
+"GET /api/v2/companies/{companyId}/mandate-signature-url" = "company_mandate_signature_url_get"
+"GET /api/v2/companies/{companyId}/mandates" = "company_mandate_list"
+"GET /api/v2/companies/{companyId}/opportunities" = "company_opportunity_list"
+"GET /api/v2/companies/{companyId}/quotations" = "company_quotation_list"
+"GET /api/v2/company-categories" = "company_category_list"
+"GET /api/v2/contracts" = "contract_list"
+"GET /api/v2/contracts/{contractId}" = "contract_get"
+"GET /api/v2/contracts/{contractId}/forecasts" = "contract_forecast_list"
+"GET /api/v2/contracts/{contractId}/forecasts/{forecastId}" = "contract_forecast_get"
+"GET /api/v2/credits-history" = "credits_history_get"
+"GET /api/v2/customfields" = "customfield_list"
+"GET /api/v2/delivery-forms" = "delivery_form_list"
+"GET /api/v2/delivery-forms/{deliveryFormId}" = "delivery_form_get"
+"GET /api/v2/delivery-forms/{deliveryFormId}/download" = "delivery_form_download_get"
+"GET /api/v2/diverse-operations" = "diverse_operation_list"
+"GET /api/v2/diverse-operations/{diverseOperationId}" = "diverse_operation_get"
+"GET /api/v2/documents/{documentId}" = "document_get"
+"GET /api/v2/documents/{documentId}/download" = "document_download_get"
+"GET /api/v2/employees" = "employee_list"
+"GET /api/v2/employees/{employeeId}" = "employee_get"
+"GET /api/v2/events" = "event_list"
+"GET /api/v2/expense-payments" = "expense_payment_list"
+"GET /api/v2/expenses" = "expense_list"
+"GET /api/v2/expenses/{expenseId}" = "expense_get"
+"GET /api/v2/invoices" = "invoice_list"
+"GET /api/v2/invoices/{invoiceId}" = "invoice_get"
+"GET /api/v2/invoices/{invoiceId}/download" = "invoice_download_get"
+"GET /api/v2/languages" = "language_list"
+"GET /api/v2/me" = "me_get"
+"GET /api/v2/opportunities" = "opportunity_list"
+"GET /api/v2/opportunities/{opportunityId}" = "opportunity_get"
+"GET /api/v2/order-forms" = "order_form_list"
+"GET /api/v2/order-forms/{orderFormId}" = "order_form_get"
+"GET /api/v2/order-forms/{orderFormId}/download" = "order_form_download_get"
+"GET /api/v2/payments" = "payment_list"
+"GET /api/v2/payslips" = "payslip_list"
+"GET /api/v2/pipes" = "pipe_list"
+"GET /api/v2/products" = "product_list"
+"GET /api/v2/products/{productId}" = "product_get"
+"GET /api/v2/products/{productId}/stock" = "product_stock_get"
+"GET /api/v2/projectNatures" = "project_nature_list"
+"GET /api/v2/projects" = "project_list"
+"GET /api/v2/projects/{projectId}" = "project_get"
+"GET /api/v2/quotations" = "quotation_list"
+"GET /api/v2/quotations/{quotationId}" = "quotation_get"
+"GET /api/v2/supplier-contracts" = "supplier_contract_list"
+"GET /api/v2/supplier-contracts/{supplierContractId}" = "supplier_contract_get"
+"GET /api/v2/supplier-deliveries" = "supplier_delivery_list"
+"GET /api/v2/supplier-deliveries/{supplierDeliveryId}" = "supplier_delivery_get"
+"GET /api/v2/suppliers" = "supplier_list"
+"GET /api/v2/suppliers/{supplierId}" = "supplier_get"
+"GET /api/v2/taskNatures" = "task_nature_list"
+"GET /api/v2/taskStatus" = "task_status_list"
+"GET /api/v2/tasks" = "task_list"
+"GET /api/v2/tasks/{taskId}" = "task_get"
+"GET /api/v2/tasks/{taskId}/timetrackings" = "task_timetracking_list"
+"GET /api/v2/tax-rates" = "tax_rate_list"
+"GET /api/v2/themes" = "theme_list"
+"GET /api/v2/tickets" = "ticket_list"
+"GET /api/v2/tickets/{ticketId}" = "ticket_get"
+"GET /api/v2/tickets/{ticketId}/timetrackings" = "ticket_timetracking_list"
+"GET /api/v2/timetrackings" = "timetracking_list"
+"GET /api/v2/users" = "user_list"
+"GET /api/v2/workforces" = "workforce_list"
+"GET /api/v2/workforces/{workforceId}" = "workforce_get"
+"PATCH /api/v2/addresses/{addressId}" = "address_update"
+"PATCH /api/v2/companies/{companyId}" = "company_update"
+"PATCH /api/v2/contracts/{contractId}" = "contract_update"
+"PATCH /api/v2/contracts/{contractId}/forecasts/{forecastId}" = "contract_forecast_update"
+"PATCH /api/v2/documents/{documentId}" = "document_update"
+"PATCH /api/v2/employees/{employeeId}" = "employee_update"
+"PATCH /api/v2/expenses/{expenseId}" = "expense_update"
+"PATCH /api/v2/opportunities/{opportunityId}" = "opportunity_update"
+"PATCH /api/v2/opportunities/{opportunityId}/lost" = "opportunity_lost_update"
+"PATCH /api/v2/opportunities/{opportunityId}/won" = "opportunity_won_update"
+"PATCH /api/v2/order-forms/{orderFormId}/sent" = "order_form_sent_update"
+"PATCH /api/v2/products/{productId}" = "product_update"
+"PATCH /api/v2/products/{productId}/stock" = "product_stock_update"
+"PATCH /api/v2/projects/{projectId}" = "project_update"
+"PATCH /api/v2/quotations/{quotationId}" = "quotation_update"
+"PATCH /api/v2/quotations/{quotationId}/accepted" = "quotation_accepted_update"
+"PATCH /api/v2/quotations/{quotationId}/refused" = "quotation_refused_update"
+"PATCH /api/v2/tasks/{taskId}" = "task_update"
+"PATCH /api/v2/tickets/{ticketId}" = "ticket_update"
+"PATCH /api/v2/timetrackings/{timetrackingId}" = "timetracking_update"
+"PATCH /api/v2/workforces/{workforceId}" = "workforce_update"
+"POST /api/v2/accounting-codes" = "accounting_code_create"
+"POST /api/v2/addresses" = "address_create"
+"POST /api/v2/companies" = "company_create"
+"POST /api/v2/company-categories" = "company_category_create"
+"POST /api/v2/contracts" = "contract_create"
+"POST /api/v2/contracts/{contractId}/forecasts" = "contract_forecast_create"
+"POST /api/v2/delivery-forms" = "delivery_form_create"
+"POST /api/v2/documents" = "document_create"
+"POST /api/v2/employees" = "employee_create"
+"POST /api/v2/events" = "event_create"
+"POST /api/v2/events/{eventId}/send" = "event_send"
+"POST /api/v2/expenses" = "expense_create"
+"POST /api/v2/expenses/payments" = "expense_payment_create"
+"POST /api/v2/invoices" = "invoice_create"
+"POST /api/v2/opportunities" = "opportunity_create"
+"POST /api/v2/order-forms" = "order_form_create"
+"POST /api/v2/payments" = "payment_create"
+"POST /api/v2/pipes" = "pipe_create"
+"POST /api/v2/products" = "product_create"
+"POST /api/v2/projects" = "project_create"
+"POST /api/v2/quotations" = "quotation_create"
+"POST /api/v2/supplier-contracts" = "supplier_contract_create"
+"POST /api/v2/supplier-deliveries/{supplierDeliveryId}/receipt" = "supplier_delivery_receipt_create"
+"POST /api/v2/suppliers" = "supplier_create"
+"POST /api/v2/tasks" = "task_create"
+"POST /api/v2/tickets" = "ticket_create"
+"POST /api/v2/tickets/{ticketId}/comments" = "ticket_comment_create"
+"POST /api/v2/timetrackings" = "timetracking_create"

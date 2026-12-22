@@ -1,0 +1,61 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "opportunities.read"
+  ],
+  "input": {
+    "pipeline_id": 1,
+    "order": "id"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/opportunities/pipelines/1/steps",
+    "query": {
+      "order": "id"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "pagination": {
+        "limit": 25,
+        "total": 152,
+        "count": 25,
+        "offset": "exemple"
+      },
+      "data": [
+        {
+          "id": 1,
+          "name": "New website",
+          "probability": 75,
+          "rank": 2,
+          "_embed": {
+            "opportunities_number": 8
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "steps": [
+      {
+        "id": 1,
+        "name": "New website",
+        "probability": 75,
+        "rank": 2,
+        "_embed": {
+          "opportunities_number": 8
+        }
+      }
+    ]
+  },
+  "next": {
+    "offset": "exemple"
+  }
+}

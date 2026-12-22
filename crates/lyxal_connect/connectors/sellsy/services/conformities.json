@@ -1,0 +1,75 @@
+{
+  "operations": [
+    {
+      "id": "account_conformity_list",
+      "effect": "read",
+      "scopes": [
+        "accounts.read"
+      ],
+      "labels": {
+        "fr": "Lire l'état de la conformité de facturation",
+        "en": "Retrieve invoicing conformity state"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "accounts",
+          "conformities"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    },
+    {
+      "id": "account_conformity_create",
+      "effect": "write",
+      "scopes": [
+        "accounts.write"
+      ],
+      "labels": {
+        "fr": "Activer la conformité de facturation (définitif)",
+        "en": "Activate invoice conformity (Definitively)"
+      },
+      "input": {
+        "fields": {
+          "confirm_final_change": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    true
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "accounts",
+          "conformities"
+        ],
+        "body": {
+          "json": {
+            "confirm_final_change": "input.confirm_final_change"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    }
+  ]
+}

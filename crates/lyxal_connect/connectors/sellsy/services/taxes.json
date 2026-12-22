@@ -1,0 +1,967 @@
+{
+  "operations": [
+    {
+      "id": "tax_list",
+      "effect": "read",
+      "scopes": [
+        "taxes.read"
+      ],
+      "labels": {
+        "fr": "Lister les taxes",
+        "en": "Taxes list"
+      },
+      "input": {
+        "fields": {
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "id",
+                    "rank"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "embed": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "acl",
+                          "translations",
+                          "non_compliant_usage",
+                          "legal_mention"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "direction": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "field": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 4096
+                      }
+                    },
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^[A-Za-z0-9\\.\\[\\]_-]+$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "include_ecotax": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "taxes"
+        ],
+        "query": {
+          "order": "input.order",
+          "embed[]": "input.embed",
+          "direction": "input.direction",
+          "limit": "input.limit",
+          "field[]": "input.field",
+          "include_ecotax": "input.include_ecotax"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "offset",
+        "next": "/pagination/offset"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "taxes"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    },
+    {
+      "id": "tax_create",
+      "effect": "write",
+      "scopes": [
+        "taxes.write"
+      ],
+      "labels": {
+        "fr": "Créer une taxe",
+        "en": "Create tax"
+      },
+      "input": {
+        "fields": {
+          "field": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 4096
+                      }
+                    },
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^[A-Za-z0-9\\.\\[\\]_-]+$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "taxes"
+        ],
+        "query": {
+          "field[]": "input.field"
+        },
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    },
+    {
+      "id": "tax_accounting_code_list",
+      "effect": "read",
+      "scopes": [
+        "taxes.read"
+      ],
+      "labels": {
+        "fr": "Lister les codes comptables des taxes",
+        "en": "Taxes accounting codes list"
+      },
+      "input": {
+        "fields": {
+          "direction": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "field": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 4096
+                      }
+                    },
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^[A-Za-z0-9\\.\\[\\]_-]+$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "taxes",
+          "accounting-codes"
+        ],
+        "query": {
+          "direction": "input.direction",
+          "limit": "input.limit",
+          "field[]": "input.field"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "offset",
+        "next": "/pagination/offset"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "accounting_codes"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    },
+    {
+      "id": "tax_search",
+      "effect": "read",
+      "scopes": [
+        "taxes.read"
+      ],
+      "labels": {
+        "fr": "Rechercher des taxes",
+        "en": "Search taxes"
+      },
+      "input": {
+        "fields": {
+          "direction": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "field": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 4096
+                      }
+                    },
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^[A-Za-z0-9\\.\\[\\]_-]+$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "filters": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "rate": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "min": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "number"
+                                      }
+                                    ]
+                                  },
+                                  "max": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "number"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "label": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "is_active": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "taxes",
+          "search"
+        ],
+        "query": {
+          "direction": "input.direction",
+          "limit": "input.limit",
+          "field[]": "input.field"
+        },
+        "body": {
+          "json": {
+            "filters": "input.filters"
+          }
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "offset",
+        "next": "/pagination/offset"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "search"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    },
+    {
+      "id": "tax_get",
+      "effect": "read",
+      "scopes": [
+        "taxes.read"
+      ],
+      "labels": {
+        "fr": "Lire une taxe",
+        "en": "Get Tax"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "field": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 4096
+                      }
+                    },
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^[A-Za-z0-9\\.\\[\\]_-]+$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "taxes",
+          "input.id"
+        ],
+        "query": {
+          "field[]": "input.field"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    },
+    {
+      "id": "tax_update",
+      "effect": "write",
+      "scopes": [
+        "taxes.write"
+      ],
+      "labels": {
+        "fr": "Modifier une taxe",
+        "en": "Update tax"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "field": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 4096
+                      }
+                    },
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^[A-Za-z0-9\\.\\[\\]_-]+$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "taxes",
+          "input.id"
+        ],
+        "query": {
+          "field[]": "input.field"
+        },
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    },
+    {
+      "id": "tax_delete",
+      "effect": "write",
+      "scopes": [
+        "taxes.write"
+      ],
+      "labels": {
+        "fr": "Supprimer une taxe",
+        "en": "Delete tax"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "taxes",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    },
+    {
+      "id": "tax_accounting_code_get",
+      "effect": "read",
+      "scopes": [
+        "taxes.read"
+      ],
+      "labels": {
+        "fr": "Lire les codes comptables d'une taxe",
+        "en": "Tax accounting codes list"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "direction": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "field": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 4096
+                      }
+                    },
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^[A-Za-z0-9\\.\\[\\]_-]+$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "taxes",
+          "input.id",
+          "accounting-codes"
+        ],
+        "query": {
+          "direction": "input.direction",
+          "limit": "input.limit",
+          "field[]": "input.field"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    },
+    {
+      "id": "tax_accounting_code_update",
+      "effect": "write",
+      "scopes": [
+        "taxes.write"
+      ],
+      "labels": {
+        "fr": "Modifier les codes comptables d'une taxe",
+        "en": "Update tax accounting codes"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "field": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 4096
+                      }
+                    },
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^[A-Za-z0-9\\.\\[\\]_-]+$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "debit_vat": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "collected_vat_id": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "deductible_vat_id": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "collection_vat": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "collected_vat_id": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "deductible_vat_id": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "taxes",
+          "input.id",
+          "accounting-codes"
+        ],
+        "query": {
+          "field[]": "input.field"
+        },
+        "body": {
+          "json": {
+            "debit_vat": "input.debit_vat",
+            "collection_vat": "input.collection_vat"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    }
+  ]
+}

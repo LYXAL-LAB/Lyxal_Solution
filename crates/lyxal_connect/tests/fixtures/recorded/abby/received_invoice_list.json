@@ -1,0 +1,111 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "date_from": "2026-01-01",
+    "date_to": "2026-12-31",
+    "search": "Fournisseur SAS"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/e-invoicing/income-flow",
+    "query": {
+      "dateFrom": "2026-01-01",
+      "dateTo": "2026-12-31",
+      "search": "Fournisseur SAS"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "countWithoutFilters": 2,
+      "totalDocs": 2,
+      "limit": 2,
+      "totalPages": 2,
+      "hasNextPage": true,
+      "hasPrevPage": false,
+      "nextPage": 2,
+      "page": 2,
+      "prevPage": 2,
+      "docs": [
+        {
+          "id": "exemple",
+          "flowId": "exemple",
+          "flowType": "CustomerInvoice",
+          "flowSyntax": "CII",
+          "documentType": "INVOICE",
+          "referencedInvoiceNumber": "exemple",
+          "supplierName": "exemple",
+          "invoiceNumber": "exemple",
+          "invoiceDate": "exemple",
+          "dueDate": "exemple",
+          "paymentDate": "exemple",
+          "currency": "EUR",
+          "totalExcludingTax": 2,
+          "vatAmount": 2,
+          "totalIncludingTax": 2,
+          "flowStatus": 2,
+          "flowStatusLabel": "exemple",
+          "submittedAt": 2,
+          "isCancelled": false,
+          "remainingAmount": 2,
+          "lastEvent": {
+            "code": 2,
+            "rejectCode": "exemple",
+            "rejectLabel": "exemple",
+            "comment": "exemple"
+          }
+        }
+      ],
+      "counters": {
+        "received": 2,
+        "toPay": 2,
+        "late": 2,
+        "paid": 2,
+        "refused": 2,
+        "disputed": 2
+      }
+    }
+  },
+  "output": {
+    "income_flow": [
+      {
+        "id": "exemple",
+        "flowId": "exemple",
+        "flowType": "CustomerInvoice",
+        "flowSyntax": "CII",
+        "documentType": "INVOICE",
+        "referencedInvoiceNumber": "exemple",
+        "supplierName": "exemple",
+        "invoiceNumber": "exemple",
+        "invoiceDate": "exemple",
+        "dueDate": "exemple",
+        "paymentDate": "exemple",
+        "currency": "EUR",
+        "totalExcludingTax": 2,
+        "vatAmount": 2,
+        "totalIncludingTax": 2,
+        "flowStatus": 2,
+        "flowStatusLabel": "exemple",
+        "submittedAt": 2,
+        "isCancelled": false,
+        "remainingAmount": 2,
+        "lastEvent": {
+          "code": 2,
+          "rejectCode": "exemple",
+          "rejectLabel": "exemple",
+          "comment": "exemple"
+        }
+      }
+    ]
+  },
+  "next": {
+    "page": "2"
+  }
+}

@@ -1,0 +1,216 @@
+{
+  "operations": [
+    {
+      "id": "webhook_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les webhooks signés de l'entreprise",
+        "en": "List the webhooks of the company"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "webhooks"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "webhook_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un webhook signé de l'entreprise",
+        "en": "Update a signed webhook of the company"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "events": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "opportunity.created",
+                          "opportunity.updated",
+                          "opportunity.deleted",
+                          "task.created",
+                          "task.updated",
+                          "task.deleted",
+                          "invoice.paid",
+                          "advance.paid"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "is_activated": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v2",
+          "webhooks",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "url": "input.url",
+            "description": "input.description",
+            "events": "input.events",
+            "isActivated": "input.is_activated"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "webhook_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un webhook signé de l'entreprise",
+        "en": "Delete a webhook of the company"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v2",
+          "webhooks",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "webhook_test",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer un événement d'essai à un webhook de l'entreprise",
+        "en": "Send a webhook.test event to a webhook of the company, in one attempt, and return its result"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "webhooks",
+          "input.id",
+          "test"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    }
+  ]
+}

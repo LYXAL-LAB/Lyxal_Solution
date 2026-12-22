@@ -1,0 +1,109 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "invoices.read"
+  ],
+  "input": {
+    "parent": {},
+    "rows": [
+      {}
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/deposit-invoices/compute",
+    "query": {},
+    "body_json": {
+      "parent": {},
+      "rows": [
+        {}
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "parent": {
+        "totals": {
+          "parent_amount_without_taxes": "200.00",
+          "parent_amount_with_taxes": "229.13",
+          "amount_available_for_deposit": "220.00",
+          "remaining_amount_available_for_deposit": "201.75"
+        },
+        "taxes": [
+          {
+            "tax_id": 1137955,
+            "total_amount_without_taxes": "125.00",
+            "total_amount_with_taxes": "150.00",
+            "tax_rate": "20.00",
+            "tax_label": "TVA 20%",
+            "remaining_amount_available_for_deposit": "130.50"
+          }
+        ]
+      },
+      "deposit": {
+        "id": null,
+        "rows": [
+          {
+            "tax_id": 1137955,
+            "amount_processed_without_taxes": "108.75",
+            "amount_processed_with_taxes": "130.50",
+            "percent": "100.00",
+            "remaining_amount_available_for_deposit": "0.00",
+            "tax_rate": "20.00"
+          }
+        ],
+        "totals": {
+          "amount_processed_without_taxes": "108.75",
+          "amount_processed_with_taxes": "130.50",
+          "remaining_amount_available_for_deposit": "71.25"
+        }
+      }
+    }
+  },
+  "output": {
+    "parent": {
+      "totals": {
+        "parent_amount_without_taxes": "200.00",
+        "parent_amount_with_taxes": "229.13",
+        "amount_available_for_deposit": "220.00",
+        "remaining_amount_available_for_deposit": "201.75"
+      },
+      "taxes": [
+        {
+          "tax_id": 1137955,
+          "total_amount_without_taxes": "125.00",
+          "total_amount_with_taxes": "150.00",
+          "tax_rate": "20.00",
+          "tax_label": "TVA 20%",
+          "remaining_amount_available_for_deposit": "130.50"
+        }
+      ]
+    },
+    "deposit": {
+      "id": null,
+      "rows": [
+        {
+          "tax_id": 1137955,
+          "amount_processed_without_taxes": "108.75",
+          "amount_processed_with_taxes": "130.50",
+          "percent": "100.00",
+          "remaining_amount_available_for_deposit": "0.00",
+          "tax_rate": "20.00"
+        }
+      ],
+      "totals": {
+        "amount_processed_without_taxes": "108.75",
+        "amount_processed_with_taxes": "130.50",
+        "remaining_amount_available_for_deposit": "71.25"
+      }
+    }
+  }
+}

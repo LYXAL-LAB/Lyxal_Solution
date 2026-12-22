@@ -1,0 +1,573 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur abby (lot C4 ; plan
+# §8.1 nonies). API publique d'Abby (facturation des indépendants et des très petites
+# entreprises : devis, factures, acomptes, avoirs, catalogue, contacts, livres des recettes et des
+# achats, factures électroniques reçues ; plateforme agréée de facturation électronique), générée
+# depuis la description OpenAPI servie par Abby, puis relue (plan §6.3).
+#
+# La description ne porte aucune licence : elle n'est pas recopiée dans le dépôt. Régénérer :
+# télécharger [source] download puis
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/abby --spec <fichier>
+# (scripts/connect/spec_watch.py --fetch compare son empreinte à celle notée dans coverage.md).
+#
+# Noms : la table [names] a été écrite à la première génération, puis relue : créations par
+# POST …/{customerId} en <document>_create (invoice_create, estimate_create, asset_create),
+# préfixe « billing_ » gardé pour les seules opérations communes à tous les documents, actions
+# PATCH sans suffixe _update (billing_finalize, estimate_sign), noms en double levés.
+# « asset » est le nom d'Abby pour un avoir (libellés : « avoir », « credit note »).
+
+[connector]
+id = "abby"
+version = "0.1.0"
+stability = "beta"
+categories = ["accounting"]
+documentation = "https://docs.abby.fr/"
+
+[source]
+url = "https://api.abby.fr/api-docs/public.json (version 1.130.0, téléchargée le 2026-12-22, non recopiée)"
+download = "https://api.abby.fr/api-docs/public.json"
+license = "aucune licence déclarée par la description : non recopiée dans le dépôt, lue pour les noms, chemins et schémas"
+
+[services.map]
+"Accounting account-v2" = "accounting"
+"Accounting billing-v2" = "accounting"
+"Billing" = "billing"
+"Billings" = "billing"
+"billingCustomer" = "customers"
+"billing-theme" = "billing_themes"
+"billing-theme-asset" = "billing_themes"
+"Income book-v2" = "income_book"
+"IncomeBook" = "income_book"
+"Transactions-v2" = "transactions"
+"PurchaseRegister" = "purchase_register"
+"e-invoicing" = "e_invoicing"
+"advance" = "advances"
+"asset" = "assets"
+"contact" = "contacts"
+"estimate" = "estimates"
+"invoice" = "invoices"
+"Opportunity" = "opportunities"
+"organization" = "organizations"
+"Provider" = "providers"
+"Task" = "tasks"
+
+# Hors du connecteur : webhook signé créé par l'API (la réponse porte son secret de signature,
+# rendu une seule fois : précédent des lots C1 et B) ; anciennes routes de webhook que la
+# référence ne documente pas ; routes du livre des achats doublées par /v3 (documentation,
+# « Endpoints dépréciés ») ; images d'article (téléversement vers une adresse signée hors des
+# hôtes déclarés), fichiers de thème (même raison)
+[exclude]
+"POST /v2/webhooks" = "la réponse porte le secret de signature du webhook, rendu une seule fois : webhook créé dans l'application Abby (une opération ne rend jamais de secret)"
+"POST /webhook" = "ancienne route de webhook sans description ni documentation (la référence ne documente que les webhooks signés de /v2/webhooks)"
+"DELETE /webhook/{id}" = "ancienne route de webhook sans description ni documentation (la référence ne documente que les webhooks signés de /v2/webhooks)"
+"POST /v2/purchaseRegister" = "doublée par POST /v3/purchaseRegister (documentation d'Abby, « Endpoints dépréciés »)"
+"DELETE /v2/purchaseRegister/{id}" = "doublée par DELETE /v3/purchaseRegister/{id} (documentation d'Abby, « Endpoints dépréciés »)"
+"DELETE /purchaseRegister/{id}" = "doublée par DELETE /v3/purchaseRegister/{id} (documentation d'Abby, « Endpoints dépréciés »)"
+"POST /v2/billing/article-images/upload-url" = "rend une adresse signée de téléversement hors des hôtes déclarés : le fichier ne peut pas y être envoyé par le connecteur"
+"POST /v2/billing/article-images/{fileId}/confirm" = "suite du téléversement d'une image d'article par adresse signée, exclu"
+"POST /v2/billing/theme/assets/upload" = "rend une adresse signée de téléversement hors des hôtes déclarés : le fichier ne peut pas y être envoyé par le connecteur"
+
+# Clé d'API de l'entreprise (créée dans l'application Abby, préfixe suk_, sans expiration) en
+# Bearer. OAuth 2.0 des applications tierces (code d'autorisation, PKCE S256) : adresses
+# d'autorisation et de jeton non publiées dans la documentation, reporté (ROADMAP).
+[auth]
+entries = [
+    { kind = "bearer", apply = "bearer" },
+]
+
+# Erreurs : { statusCode, type (rsc_error, authentication_error, api_error, urssaf_error ; pas
+# toujours rendu), message, timestamp, path }
+[errors]
+style = "json_pointer"
+code = "/type"
+
+# Enveloppe paginée { docs, page, hasNextPage, nextPage, … } : page suivante nextPage tant que
+# hasNextPage est vrai (documentation, « Pagination »). page et limit sont à envoyer à chaque
+# appel : entrées de l'opération (page 1 au premier appel).
+[pagination]
+default = { style = "cursor_param", param = "page", next = "/nextPage", has_more = "/hasNextPage" }
+
+# Tâches : suite par l'identifiant de la dernière tâche (lastTask), laissée à l'appelant
+[pagination.operations]
+task_list = { style = "none" }
+
+# Contacts : la description déclare page et limit facultatifs, la validation d'Abby les exige
+# (documentation, « Pagination ») : première page de 50 par défaut
+[inputs.defaults.contact_list]
+page = 1
+limit = 50
+
+# PDF d'un document ou d'une facture reçue : rendu { size, content_type, content_base64 }
+[output]
+binary = true
+
+# Écritures sensibles que ni la méthode ni le chemin ne désignent : document finalisé (numéroté,
+# il ne se modifie plus), document envoyé par courriel au client, facture ou acompte annulé ou
+# marqué payé ou non payé, devis signé ou refusé au nom du client, facture finale ou d'acompte
+# créée depuis un devis, récurrence d'une facture (factures émises à chaque échéance), demande de
+# paiement (avance immédiate de l'Urssaf)
+[writes]
+sensitive = [
+    "billing_finalize",
+    "billing_send_by_email",
+    "invoice_cancel",
+    "advance_cancel",
+    "invoice_mark_as_paid",
+    "invoice_mark_as_unpaid",
+    "advance_mark_as_paid",
+    "estimate_sign",
+    "estimate_refuse",
+    "estimate_final_invoice_create",
+    "estimate_advance_create",
+    "invoice_frequency_create",
+    "invoice_payment_request_update",
+]
+
+# Essai : entreprise, utilisateur et préférences du jeton (aucune entrée). Pas de « qui suis-je » :
+# fonction propre à écrire (ROADMAP)
+[test]
+operation = "company_me_get"
+
+[cases]
+auth = "bearer"
+
+# Exemples de la description refusés par les règles du Core (IBAN, BIC et SIRET de suites de
+# chiffres) : valeurs d'exemple valides dans les cas
+[cases.input.billing_bank_information_update]
+bank_information = { bic = "BNPAFRPP", iban = "FR7630006000011234567890189", holder = "John Doe" }
+
+[cases.input.organization_create]
+siret = "73282932000074"
+
+# Valeurs par défaut de contact_list ([inputs.defaults]) écrites dans son cas : la requête
+# rejouée les porte
+[cases.input.contact_list]
+page = 1
+limit = 50
+
+# Adresses d'exemple de la description sur des domaines réels : valeurs fictives ; jeton
+# d'exemple d'un document (lien public) remplacé
+[cases.replace]
+"863aadf3-3cbe-4ba6-ad01-5c3edb05a669" = "jeton-exemple"
+"johndoe@company.com" = "john.doe@exemple.test"
+"johnd@work.com" = "john.doe@exemple.test"
+
+[services.labels.accounting]
+fr = "Comptabilité"
+en = "Accounting"
+
+[services.labels.advances]
+fr = "Acomptes"
+en = "Advances"
+
+[services.labels.assets]
+fr = "Avoirs"
+en = "Assets (credit notes)"
+
+[services.labels.billing]
+fr = "Documents de facturation"
+en = "Billing documents"
+
+[services.labels.billing_themes]
+fr = "Thèmes de facturation"
+en = "Billing themes"
+
+[services.labels.catalog]
+fr = "Catalogue"
+en = "Catalog"
+
+[services.labels.company]
+fr = "Entreprise"
+en = "Company"
+
+[services.labels.contacts]
+fr = "Contacts"
+en = "Contacts"
+
+[services.labels.customers]
+fr = "Clients"
+en = "Customers"
+
+[services.labels.e_invoicing]
+fr = "Factures électroniques reçues"
+en = "Received e-invoices"
+
+[services.labels.estimates]
+fr = "Devis"
+en = "Estimates"
+
+[services.labels.income_book]
+fr = "Livre des recettes"
+en = "Income book"
+
+[services.labels.invoices]
+fr = "Factures"
+en = "Invoices"
+
+[services.labels.opportunities]
+fr = "Opportunités"
+en = "Opportunities"
+
+[services.labels.organizations]
+fr = "Organisations"
+en = "Organizations"
+
+[services.labels.providers]
+fr = "Fournisseurs"
+en = "Providers (suppliers)"
+
+[services.labels.purchase_register]
+fr = "Livre des achats"
+en = "Purchase register"
+
+[services.labels.tasks]
+fr = "Tâches"
+en = "Tasks"
+
+[services.labels.transactions]
+fr = "Transactions bancaires"
+en = "Bank transactions"
+
+[services.labels.webhooks]
+fr = "Webhooks"
+en = "Webhooks"
+
+# Libellés anglais des opérations que la description ne résume pas (nom du contrôleur seul) ou
+# résume en français ou par erreur (relecture)
+[labels_en]
+invoice_payment_list = "List the payments of an invoice"
+asset_create = "Create an asset (credit note) for a customer (contact or organization)"
+customer_list = "List the billing customers"
+customer_contact_get = "Read the billing customer of a contact"
+customer_organization_get = "Read the billing customer of an organization"
+billing_statistic_get = "Read the billing documents statistics"
+catalog_product_delete = "Delete a product"
+received_invoice_list = "List the supplier e-invoices received"
+received_invoice_pdf_download = "Download the PDF of a received e-invoice"
+received_invoice_xml_download = "Download the XML of a received e-invoice"
+estimate_create = "Create an estimate for a customer (contact or organization)"
+estimate_currency_update = "Update estimate currency"
+income_book_item_create = "Create an income book entry"
+income_book_item_list = "List the income book entries"
+income_book_item_delete = "Delete an income book entry"
+invoice_create = "Create an invoice for a customer (contact or organization)"
+invoice_frequency_delete = "Delete invoice frequency"
+opportunity_list = "List the opportunities"
+opportunity_all_list = "List all the opportunities without pagination"
+opportunity_create = "Create an opportunity"
+opportunity_category_list = "List the opportunity categories"
+opportunity_get = "Read an opportunity"
+opportunity_update = "Update an opportunity"
+opportunity_delete = "Delete an opportunity"
+organization_create = "Create an organization"
+organization_contact_update = "Update a contact of an organization"
+organization_get = "Read an organization"
+organization_update = "Update an organization"
+organization_contact_create = "Create a contact of an organization"
+organization_contact_list = "List the contacts of an organization"
+organization_delete = "Delete an organization"
+organization_default_contact_update = "Set the default contact of an organization"
+organization_list = "List the organizations"
+task_create = "Create a task"
+task_update = "Update a task"
+task_delete = "Delete a task"
+task_list = "List the tasks"
+
+# Libellés français écrits à la main (relecture, plan §6.3)
+[labels_fr]
+accounting_account_list = "Lister les comptes comptables de l'entreprise"
+advance_mark_as_paid = "Marquer un acompte comme payé"
+invoice_mark_as_unpaid = "Marquer une facture comme non payée"
+invoice_mark_as_paid = "Marquer une facture comme payée"
+invoice_payment_list = "Lister les paiements associés à une facture"
+advance_get = "Lire un acompte"
+advance_online_payment_activate = "Activer le paiement en ligne d'un acompte finalisé"
+advance_amount_update = "Modifier le montant et le mode d'un acompte"
+advance_asset_create = "Créer un avoir depuis un acompte"
+advance_cancel = "Annuler un acompte"
+advance_general_information_update = "Modifier les informations générales d'un acompte"
+advance_timeline_update = "Modifier les dates d'un acompte"
+asset_get = "Lire un avoir"
+asset_currency_update = "Modifier la devise d'un avoir"
+asset_general_information_update = "Modifier les informations générales d'un avoir"
+asset_locale_update = "Modifier la langue d'un avoir"
+asset_timeline_update = "Modifier les dates d'un avoir"
+asset_create = "Créer un avoir pour un client (contact ou organisation)"
+payment_account_get = "Lire le compte de paiement en ligne"
+billing_attachment_add = "Ajouter une pièce jointe à un document de facturation"
+billing_bank_information_update = "Modifier les coordonnées bancaires d'un document de facturation"
+billing_delivery_address_update = "Modifier l'adresse de livraison d'un document de facturation"
+billing_display_setting_update = "Modifier les réglages d'affichage d'un document de facturation"
+billing_download = "Télécharger un document de facturation (PDF)"
+billing_email_render = "Lire le rendu du courriel d'un document de facturation"
+billing_email_test = "Envoyer un courriel d'essai d'un document de facturation"
+billing_finalize = "Finaliser un document de facturation"
+billing_discount_disbursement_update = "Modifier la prise en compte des débours dans la remise d'un document de facturation"
+billing_line_update = "Modifier les lignes d'un document de facturation"
+billing_sap_product_migrate = "Migrer les lignes d'une facture vers les services à la personne"
+billing_send_by_email = "Envoyer un document de facturation par courriel"
+billing_document_theme_update = "Modifier le thème d'un document de facturation"
+billing_get = "Lire un document de facturation (tout type)"
+billing_delete = "Supprimer définitivement un document de facturation"
+billing_archive = "Archiver un document de facturation"
+billing_title_update = "Modifier le titre d'un document de facturation"
+billing_unarchive = "Désarchiver un document de facturation"
+customer_list = "Lister les clients de la facturation"
+customer_contact_get = "Lire le client d'un contact"
+customer_organization_get = "Lire le client d'une organisation"
+billing_theme_list = "Lister les thèmes de facturation"
+billing_theme_create = "Créer un thème de facturation"
+billing_theme_assignment_list = "Lister les thèmes attribués aux types de document"
+billing_theme_assignment_update = "Remplacer les thèmes attribués aux types de document"
+billing_theme_get = "Lire un thème de facturation"
+billing_theme_update = "Modifier en partie un thème de facturation (hors nom)"
+billing_theme_delete = "Supprimer un thème de facturation"
+billing_theme_article_image_size_update = "Modifier la taille des images d'article d'un thème de facturation"
+billing_theme_color_update = "Modifier les couleurs d'un thème de facturation"
+billing_theme_decoration_update = "Modifier la décoration d'un thème de facturation"
+billing_theme_document_type_update = "Attribuer des types de document à un thème de facturation"
+billing_theme_duplicate = "Dupliquer un thème de facturation"
+billing_theme_footer_update = "Modifier le pied de page d'un thème de facturation"
+billing_theme_link_update = "Modifier les liens d'un thème de facturation"
+billing_theme_logo_update = "Modifier le logo d'un thème de facturation"
+billing_theme_margin_update = "Modifier les marges d'un thème de facturation"
+billing_theme_name_update = "Modifier le nom d'un thème de facturation"
+billing_theme_structure_update = "Modifier la structure d'un thème de facturation"
+billing_theme_table_update = "Modifier le tableau d'un thème de facturation"
+billing_theme_typography_update = "Modifier la typographie d'un thème de facturation"
+billing_theme_file_suggested_color_get = "Lire les couleurs suggérées depuis une image de thème"
+billing_theme_file_delete = "Supprimer un fichier de thème"
+billing_theme_file_list = "Lister les fichiers de thème d'une catégorie"
+billing_list = "Lister les documents de facturation"
+billing_statistic_get = "Lire les statistiques des documents de facturation"
+catalog_product_list = "Lister les produits du catalogue"
+catalog_product_create = "Créer un produit du catalogue"
+catalog_product_get = "Lire un produit du catalogue"
+catalog_product_update = "Modifier un produit du catalogue"
+catalog_product_delete = "Supprimer un produit du catalogue"
+company_me_get = "Lire l'entreprise, l'utilisateur et les préférences du jeton"
+contact_create = "Créer un contact"
+contact_by_legacy_get = "Lire un contact par son ancien identifiant"
+contact_get = "Lire un contact"
+contact_update = "Modifier un contact"
+contact_delete = "Supprimer un contact"
+contact_list = "Lister les contacts"
+received_invoice_list = "Lister les factures électroniques reçues des fournisseurs"
+received_invoice_pdf_download = "Télécharger le PDF d'une facture électronique reçue"
+received_invoice_xml_download = "Télécharger le XML d'une facture électronique reçue"
+estimate_create = "Créer un devis pour un client (contact ou organisation)"
+estimate_advance_line_update = "Modifier les lignes d'acompte d'un devis"
+estimate_currency_update = "Modifier la devise d'un devis"
+estimate_general_information_update = "Modifier les informations générales d'un devis"
+estimate_locale_update = "Modifier la langue d'un devis"
+estimate_refuse = "Refuser un devis ou un bon de commande"
+estimate_revert_to_draft = "Remettre un devis en brouillon"
+estimate_sign = "Signer un devis ou un bon de commande"
+estimate_timeline_update = "Modifier les dates d'un devis"
+estimate_unrefuse = "Annuler le refus d'un devis ou d'un bon de commande"
+estimate_unsign = "Annuler la signature d'un devis ou d'un bon de commande"
+estimate_get = "Lire un devis"
+estimate_advance_create = "Créer une facture d'acompte depuis un devis"
+estimate_final_invoice_create = "Créer la facture finale d'un devis signé"
+income_book_item_create = "Créer une recette du livre des recettes"
+income_book_item_list = "Lister les recettes du livre des recettes"
+income_book_item_delete = "Supprimer une recette du livre des recettes"
+income_book_statistic_get = "Lire les totaux du livre des recettes sur une période"
+income_book_item_get = "Lire une recette du livre des recettes"
+invoice_create = "Créer une facture pour un client (contact ou organisation)"
+invoice_get = "Lire une facture"
+invoice_online_payment_activate = "Activer le paiement en ligne d'une facture finalisée"
+invoice_asset_create = "Créer un avoir depuis une facture"
+invoice_cancel = "Annuler une facture"
+invoice_currency_update = "Modifier la devise d'une facture"
+invoice_frequency_create = "Créer la récurrence d'une facture"
+invoice_frequency_update = "Modifier la récurrence d'une facture"
+invoice_frequency_delete = "Supprimer la récurrence d'une facture"
+invoice_general_information_update = "Modifier les informations générales d'une facture"
+invoice_locale_update = "Modifier la langue d'une facture"
+invoice_payment_request_update = "Créer ou modifier la demande de paiement d'une facture"
+invoice_timeline_update = "Modifier les dates d'une facture"
+opportunity_list = "Lister les opportunités"
+opportunity_all_list = "Lister toutes les opportunités sans pagination"
+opportunity_create = "Créer une opportunité"
+opportunity_category_list = "Lister les catégories d'opportunité"
+opportunity_get = "Lire une opportunité"
+opportunity_update = "Modifier une opportunité"
+opportunity_delete = "Supprimer une opportunité"
+organization_create = "Créer une organisation"
+organization_contact_update = "Modifier un contact d'une organisation"
+organization_get = "Lire une organisation"
+organization_update = "Modifier une organisation"
+organization_contact_create = "Créer un contact d'une organisation"
+organization_contact_list = "Lister les contacts d'une organisation"
+organization_delete = "Supprimer une organisation"
+organization_default_contact_update = "Choisir le contact par défaut d'une organisation"
+organization_list = "Lister les organisations"
+provider_create = "Créer un fournisseur"
+provider_update = "Modifier un fournisseur"
+provider_delete = "Supprimer un fournisseur"
+provider_list = "Lister les fournisseurs"
+provider_batch_create = "Créer plusieurs fournisseurs en une requête"
+purchase_register_item_create = "Créer une écriture du livre des achats"
+purchase_register_item_list = "Lister les écritures du livre des achats"
+purchase_register_item_get = "Lire une écriture du livre des achats"
+purchase_register_item_update = "Modifier une écriture du livre des achats"
+purchase_register_item_delete = "Supprimer une écriture du livre des achats"
+task_create = "Créer une tâche"
+task_update = "Modifier une tâche"
+task_delete = "Supprimer une tâche"
+task_list = "Lister les tâches"
+transaction_get = "Lire une transaction bancaire"
+webhook_list = "Lister les webhooks signés de l'entreprise"
+webhook_update = "Modifier un webhook signé de l'entreprise"
+webhook_delete = "Supprimer un webhook signé de l'entreprise"
+webhook_test = "Envoyer un événement d'essai à un webhook de l'entreprise"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /contact/{id}" = "contact_delete"
+"DELETE /incomeBook/{id}" = "income_book_item_delete"
+"DELETE /organization/{organizationId}" = "organization_delete"
+"DELETE /provider/{id}" = "provider_delete"
+"DELETE /task/{id}" = "task_delete"
+"DELETE /v2/billing/invoice/{invoiceId}/frequency" = "invoice_frequency_delete"
+"DELETE /v2/billing/theme/assets/{assetId}" = "billing_theme_file_delete"
+"DELETE /v2/billing/theme/{themeId}" = "billing_theme_delete"
+"DELETE /v2/billing/{documentId}" = "billing_delete"
+"DELETE /v2/catalog/product/{productId}" = "catalog_product_delete"
+"DELETE /v2/opportunity/{id}" = "opportunity_delete"
+"DELETE /v2/webhooks/{id}" = "webhook_delete"
+"DELETE /v3/purchaseRegister/{id}" = "purchase_register_item_delete"
+"GET /contact/by-legacy/{legacyId}" = "contact_by_legacy_get"
+"GET /contact/{id}" = "contact_get"
+"GET /contacts" = "contact_list"
+"GET /incomeBook/items" = "income_book_item_list"
+"GET /organization/{id}" = "organization_get"
+"GET /organization/{id}/contacts" = "organization_contact_list"
+"GET /organizations" = "organization_list"
+"GET /providers" = "provider_list"
+"GET /tasks" = "task_list"
+"GET /v2/accounting-accounts" = "accounting_account_list"
+"GET /v2/accounting-billing/{invoiceId}/payments" = "invoice_payment_list"
+"GET /v2/billing/advance/{advanceId}" = "advance_get"
+"GET /v2/billing/asset/{assetId}" = "asset_get"
+"GET /v2/billing/customers" = "customer_list"
+"GET /v2/billing/estimate/{id}" = "estimate_get"
+"GET /v2/billing/invoice/{invoiceId}" = "invoice_get"
+"GET /v2/billing/payment-account" = "payment_account_get"
+"GET /v2/billing/theme" = "billing_theme_list"
+"GET /v2/billing/theme/assets/suggested-colors/{assetId}" = "billing_theme_file_suggested_color_get"
+"GET /v2/billing/theme/assets/{category}" = "billing_theme_file_list"
+"GET /v2/billing/theme/assignments" = "billing_theme_assignment_list"
+"GET /v2/billing/theme/{themeId}" = "billing_theme_get"
+"GET /v2/billing/{billingId}/download" = "billing_download"
+"GET /v2/billing/{billingId}/email/{emailType}/render" = "billing_email_render"
+"GET /v2/billing/{documentId}" = "billing_get"
+"GET /v2/billings" = "billing_list"
+"GET /v2/billings/statistics" = "billing_statistic_get"
+"GET /v2/catalog" = "catalog_product_list"
+"GET /v2/catalog/product/{productId}" = "catalog_product_get"
+"GET /v2/company/me" = "company_me_get"
+"GET /v2/customer/contact/{id}" = "customer_contact_get"
+"GET /v2/customer/organization/{id}" = "customer_organization_get"
+"GET /v2/e-invoicing/income-flow" = "received_invoice_list"
+"GET /v2/e-invoicing/income-flow/{id}/pdf" = "received_invoice_pdf_download"
+"GET /v2/e-invoicing/income-flow/{id}/xml" = "received_invoice_xml_download"
+"GET /v2/income-book/statistics" = "income_book_statistic_get"
+"GET /v2/income-book/{id}" = "income_book_item_get"
+"GET /v2/opportunities" = "opportunity_list"
+"GET /v2/opportunities/all" = "opportunity_all_list"
+"GET /v2/opportunity/categories" = "opportunity_category_list"
+"GET /v2/opportunity/{id}" = "opportunity_get"
+"GET /v2/transactions/{id}" = "transaction_get"
+"GET /v2/webhooks" = "webhook_list"
+"GET /v3/purchaseRegister/list" = "purchase_register_item_list"
+"GET /v3/purchaseRegister/{id}" = "purchase_register_item_get"
+"PATCH /organization/{organizationId}/default-contact" = "organization_default_contact_update"
+"PATCH /provider/{id}" = "provider_update"
+"PATCH /task/{id}" = "task_update"
+"PATCH /v2/billing/advance/{advanceId}/activate-online-payment" = "advance_online_payment_activate"
+"PATCH /v2/billing/advance/{advanceId}/amount" = "advance_amount_update"
+"PATCH /v2/billing/advance/{advanceId}/general-informations" = "advance_general_information_update"
+"PATCH /v2/billing/advance/{advanceId}/timeline" = "advance_timeline_update"
+"PATCH /v2/billing/asset/{assetId}/general-informations" = "asset_general_information_update"
+"PATCH /v2/billing/asset/{assetId}/timeline" = "asset_timeline_update"
+"PATCH /v2/billing/estimate/{estimateId}/advance-lines" = "estimate_advance_line_update"
+"PATCH /v2/billing/estimate/{estimateId}/general-informations" = "estimate_general_information_update"
+"PATCH /v2/billing/estimate/{estimateId}/refuse" = "estimate_refuse"
+"PATCH /v2/billing/estimate/{estimateId}/revert-to-draft" = "estimate_revert_to_draft"
+"PATCH /v2/billing/estimate/{estimateId}/sign" = "estimate_sign"
+"PATCH /v2/billing/estimate/{estimateId}/timeline" = "estimate_timeline_update"
+"PATCH /v2/billing/estimate/{estimateId}/unrefuse" = "estimate_unrefuse"
+"PATCH /v2/billing/estimate/{estimateId}/unsign" = "estimate_unsign"
+"PATCH /v2/billing/invoice/{invoiceId}/activate-online-payment" = "invoice_online_payment_activate"
+"PATCH /v2/billing/invoice/{invoiceId}/general-informations" = "invoice_general_information_update"
+"PATCH /v2/billing/invoice/{invoiceId}/payment-request" = "invoice_payment_request_update"
+"PATCH /v2/billing/invoice/{invoiceId}/timeline" = "invoice_timeline_update"
+"PATCH /v2/billing/theme/{themeId}" = "billing_theme_update"
+"PATCH /v2/billing/{billingId}/bank-information" = "billing_bank_information_update"
+"PATCH /v2/billing/{billingId}/delivery-address" = "billing_delivery_address_update"
+"PATCH /v2/billing/{billingId}/display-settings" = "billing_display_setting_update"
+"PATCH /v2/billing/{billingId}/finalize" = "billing_finalize"
+"PATCH /v2/billing/{billingId}/include-discount-disbursement" = "billing_discount_disbursement_update"
+"PATCH /v2/billing/{billingId}/lines" = "billing_line_update"
+"PATCH /v2/billing/{billingId}/sap-products" = "billing_sap_product_migrate"
+"PATCH /v2/billing/{billingId}/theme" = "billing_document_theme_update"
+"PATCH /v2/billing/{documentId}/archive" = "billing_archive"
+"PATCH /v2/billing/{documentId}/title" = "billing_title_update"
+"PATCH /v2/billing/{documentId}/unarchive" = "billing_unarchive"
+"PATCH /v2/webhooks/{id}" = "webhook_update"
+"POST /contact" = "contact_create"
+"POST /incomeBook" = "income_book_item_create"
+"POST /organization" = "organization_create"
+"POST /organization/{id}/contact" = "organization_contact_create"
+"POST /provider" = "provider_create"
+"POST /providers" = "provider_batch_create"
+"POST /task" = "task_create"
+"POST /v2/accounting-billing/advance/{advanceId}/reconciliate" = "advance_mark_as_paid"
+"POST /v2/accounting-billing/invoice/{invoiceId}/mark-as-unpaid" = "invoice_mark_as_unpaid"
+"POST /v2/accounting-billing/invoice/{invoiceId}/reconciliate" = "invoice_mark_as_paid"
+"POST /v2/billing/advance/{advanceId}/asset" = "advance_asset_create"
+"POST /v2/billing/advance/{advanceId}/cancel" = "advance_cancel"
+"POST /v2/billing/asset/{customerId}" = "asset_create"
+"POST /v2/billing/estimate/{customerId}" = "estimate_create"
+"POST /v2/billing/estimate/{id}/advance" = "estimate_advance_create"
+"POST /v2/billing/estimate/{id}/final-invoice" = "estimate_final_invoice_create"
+"POST /v2/billing/invoice/{customerId}" = "invoice_create"
+"POST /v2/billing/invoice/{invoiceId}/asset" = "invoice_asset_create"
+"POST /v2/billing/invoice/{invoiceId}/cancel" = "invoice_cancel"
+"POST /v2/billing/invoice/{invoiceId}/frequency" = "invoice_frequency_create"
+"POST /v2/billing/theme" = "billing_theme_create"
+"POST /v2/billing/theme/{themeId}/duplicate" = "billing_theme_duplicate"
+"POST /v2/billing/{billingId}/attachment" = "billing_attachment_add"
+"POST /v2/billing/{billingId}/email/{emailType}/test" = "billing_email_test"
+"POST /v2/billing/{billingId}/send-by-email" = "billing_send_by_email"
+"POST /v2/catalog/product" = "catalog_product_create"
+"POST /v2/opportunity" = "opportunity_create"
+"POST /v2/webhooks/{id}/test" = "webhook_test"
+"POST /v3/purchaseRegister" = "purchase_register_item_create"
+"PUT /contact/{id}" = "contact_update"
+"PUT /organization/contact/{id}" = "organization_contact_update"
+"PUT /organization/{id}" = "organization_update"
+"PUT /v2/billing/asset/{assetId}/currency" = "asset_currency_update"
+"PUT /v2/billing/asset/{assetId}/locale" = "asset_locale_update"
+"PUT /v2/billing/estimate/{estimateId}/currency" = "estimate_currency_update"
+"PUT /v2/billing/estimate/{estimateId}/locale" = "estimate_locale_update"
+"PUT /v2/billing/invoice/{invoiceId}/currency" = "invoice_currency_update"
+"PUT /v2/billing/invoice/{invoiceId}/frequency" = "invoice_frequency_update"
+"PUT /v2/billing/invoice/{invoiceId}/locale" = "invoice_locale_update"
+"PUT /v2/billing/theme/assignments" = "billing_theme_assignment_update"
+"PUT /v2/billing/theme/{themeId}/article-image-size" = "billing_theme_article_image_size_update"
+"PUT /v2/billing/theme/{themeId}/colors" = "billing_theme_color_update"
+"PUT /v2/billing/theme/{themeId}/decoration" = "billing_theme_decoration_update"
+"PUT /v2/billing/theme/{themeId}/document-types" = "billing_theme_document_type_update"
+"PUT /v2/billing/theme/{themeId}/footer" = "billing_theme_footer_update"
+"PUT /v2/billing/theme/{themeId}/links" = "billing_theme_link_update"
+"PUT /v2/billing/theme/{themeId}/logo" = "billing_theme_logo_update"
+"PUT /v2/billing/theme/{themeId}/margins" = "billing_theme_margin_update"
+"PUT /v2/billing/theme/{themeId}/name" = "billing_theme_name_update"
+"PUT /v2/billing/theme/{themeId}/structure" = "billing_theme_structure_update"
+"PUT /v2/billing/theme/{themeId}/table" = "billing_theme_table_update"
+"PUT /v2/billing/theme/{themeId}/typography" = "billing_theme_typography_update"
+"PUT /v2/catalog/product/{productId}" = "catalog_product_update"
+"PUT /v2/opportunity/{id}" = "opportunity_update"
+"PUT /v3/purchaseRegister/{id}" = "purchase_register_item_update"

@@ -1,0 +1,82 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "estimates.write"
+  ],
+  "input": {
+    "id": 1,
+    "auth_mode": "email",
+    "related": [
+      {
+        "type": "company",
+        "id": 12,
+        "last_name": "Doe",
+        "first_name": "John",
+        "email": "john.doe@exemple.test",
+        "phone_number": "+33123456789"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/estimates/1/esign",
+    "query": {},
+    "body_json": {
+      "auth_mode": "email",
+      "related": [
+        {
+          "type": "company",
+          "id": 12,
+          "last_name": "Doe",
+          "first_name": "John",
+          "email": "john.doe@exemple.test",
+          "phone_number": "+33123456789"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": 12,
+      "auth_mode": "email",
+      "status": "pending",
+      "cosigners": [
+        {
+          "id": 12,
+          "last_name": "Doe",
+          "first_name": "John",
+          "email": "john.doe@exemple.test",
+          "phone_number": "+33123456789",
+          "status": "pending",
+          "signature_url": "https://yousign.app/signatures/azerty",
+          "public_link": "https://www.sellsy.com/s/azerty"
+        }
+      ]
+    }
+  },
+  "output": {
+    "id": 12,
+    "auth_mode": "email",
+    "status": "pending",
+    "cosigners": [
+      {
+        "id": 12,
+        "last_name": "Doe",
+        "first_name": "John",
+        "email": "john.doe@exemple.test",
+        "phone_number": "+33123456789",
+        "status": "pending",
+        "signature_url": "https://yousign.app/signatures/azerty",
+        "public_link": "https://www.sellsy.com/s/azerty"
+      }
+    ]
+  }
+}

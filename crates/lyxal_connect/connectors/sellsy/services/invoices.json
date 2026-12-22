@@ -1,0 +1,4019 @@
+{
+  "operations": [
+    {
+      "id": "invoice_list",
+      "effect": "read",
+      "scopes": [
+        "invoices.read"
+      ],
+      "labels": {
+        "fr": "Lister les factures",
+        "en": "Invoices List"
+      },
+      "input": {
+        "fields": {
+          "direction": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "field": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 4096
+                      }
+                    },
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^[A-Za-z0-9\\.\\[\\]_-]+$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "embed": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "id",
+                    "number",
+                    "created",
+                    "date",
+                    "amount",
+                    "due_date"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "invoices"
+        ],
+        "query": {
+          "direction": "input.direction",
+          "limit": "input.limit",
+          "field[]": "input.field",
+          "embed[]": "input.embed",
+          "order": "input.order"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "offset",
+        "next": "/pagination/offset"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "invoices"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    },
+    {
+      "id": "invoice_create",
+      "effect": "write",
+      "scopes": [
+        "invoices.write"
+      ],
+      "labels": {
+        "fr": "Créer une facture",
+        "en": "Create invoice"
+      },
+      "input": {
+        "fields": {
+          "embed": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "field": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 4096
+                      }
+                    },
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^[A-Za-z0-9\\.\\[\\]_-]+$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "verify": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "due_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "payment_terms": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "created": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "subject": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "currency": {
+            "pipeline": [
+              {
+                "rule": "currency_code"
+              }
+            ]
+          },
+          "discount": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "percent",
+                                "amount"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "related": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "id": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "type": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "company",
+                                      "individual",
+                                      "opportunity",
+                                      "contact"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "public_link": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "enabled": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "public_link_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "assigned_staff_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "owner_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "order_reference": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ]
+          },
+          "service_dates": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "start": {
+                        "pipeline": [
+                          {
+                            "rule": "date_string"
+                          }
+                        ]
+                      },
+                      "end": {
+                        "pipeline": [
+                          {
+                            "rule": "date_string"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "invoicing_address_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "delivery_address_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "issuer_address_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "note": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 65535
+                }
+              }
+            ]
+          },
+          "shipping_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "nullable": true
+          },
+          "shipping_volume": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "shipping_weight": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "unit": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "g",
+                                "kg",
+                                "oz",
+                                "lb"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "company_reference": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "company_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 250
+                }
+              }
+            ]
+          },
+          "bank_account_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "payment_method_ids": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "eco_tax_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "check_label_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "layout_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "lang_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "vat_mode": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "debit",
+                    "collection"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "vat_mention": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "analytic_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 13
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "sale_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "product",
+                    "service",
+                    "mixed"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "einvoicing_electronic_address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "use_ecotax": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "decimal_number": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "unit_price": {
+                        "pipeline": [
+                          {
+                            "rule": "integer",
+                            "options": {
+                              "min_value": 0,
+                              "max_value": 9
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "quantity": {
+                        "pipeline": [
+                          {
+                            "rule": "integer",
+                            "options": {
+                              "min_value": 0,
+                              "max_value": 9
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "main": {
+                        "pipeline": [
+                          {
+                            "rule": "integer",
+                            "options": {
+                              "min_value": 0,
+                              "max_value": 9
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "number_format": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "currency_position": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "both",
+                                "left",
+                                "right",
+                                "none"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "decimal_separator": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                ".",
+                                ","
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "thousands_separator": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                " ",
+                                ".",
+                                ","
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "save_related_preferences": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "parent": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "rate_category_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "rows": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "settings": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "custom_fields": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "invoices"
+        ],
+        "query": {
+          "embed[]": "input.embed",
+          "field[]": "input.field",
+          "verify": "input.verify"
+        },
+        "body": {
+          "json": {
+            "number": "input.number",
+            "date": "input.date",
+            "due_date": "input.due_date",
+            "payment_terms": "input.payment_terms",
+            "created": "input.created",
+            "subject": "input.subject",
+            "currency": "input.currency",
+            "discount": "input.discount",
+            "related": "input.related",
+            "public_link": "input.public_link",
+            "public_link_enabled": "input.public_link_enabled",
+            "assigned_staff_id": "input.assigned_staff_id",
+            "owner_id": "input.owner_id",
+            "order_reference": "input.order_reference",
+            "service_dates": "input.service_dates",
+            "invoicing_address_id": "input.invoicing_address_id",
+            "delivery_address_id": "input.delivery_address_id",
+            "issuer_address_id": "input.issuer_address_id",
+            "note": "input.note",
+            "shipping_date": "input.shipping_date",
+            "shipping_volume": "input.shipping_volume",
+            "shipping_weight": "input.shipping_weight",
+            "company_reference": "input.company_reference",
+            "company_name": "input.company_name",
+            "bank_account_id": "input.bank_account_id",
+            "payment_method_ids": "input.payment_method_ids",
+            "eco_tax_id": "input.eco_tax_id",
+            "check_label_id": "input.check_label_id",
+            "layout_id": "input.layout_id",
+            "lang_id": "input.lang_id",
+            "vat_mode": "input.vat_mode",
+            "vat_mention": "input.vat_mention",
+            "analytic_code": "input.analytic_code",
+            "sale_type": "input.sale_type",
+            "einvoicing_electronic_address": "input.einvoicing_electronic_address",
+            "use_ecotax": "input.use_ecotax",
+            "decimal_number": "input.decimal_number",
+            "number_format": "input.number_format",
+            "save_related_preferences": "input.save_related_preferences",
+            "parent": "input.parent",
+            "rate_category_id": "input.rate_category_id",
+            "rows": "input.rows",
+            "settings": "input.settings",
+            "custom_fields": "input.custom_fields"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    },
+    {
+      "id": "invoice_compute",
+      "effect": "read",
+      "scopes": [
+        "invoices.read"
+      ],
+      "labels": {
+        "fr": "Calculer une facture sans l'enregistrer",
+        "en": "Compute an invoice"
+      },
+      "input": {
+        "fields": {
+          "number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "due_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "payment_terms": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "created": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "subject": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "currency": {
+            "pipeline": [
+              {
+                "rule": "currency_code"
+              }
+            ]
+          },
+          "discount": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "percent",
+                                "amount"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "related": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "id": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "type": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "company",
+                                      "individual",
+                                      "opportunity",
+                                      "contact"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "public_link": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "enabled": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "public_link_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "assigned_staff_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "owner_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "order_reference": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ]
+          },
+          "service_dates": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "start": {
+                        "pipeline": [
+                          {
+                            "rule": "date_string"
+                          }
+                        ]
+                      },
+                      "end": {
+                        "pipeline": [
+                          {
+                            "rule": "date_string"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "invoicing_address_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "delivery_address_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "issuer_address_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "note": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 65535
+                }
+              }
+            ]
+          },
+          "shipping_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "nullable": true
+          },
+          "shipping_volume": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "shipping_weight": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "unit": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "g",
+                                "kg",
+                                "oz",
+                                "lb"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "company_reference": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "company_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 250
+                }
+              }
+            ]
+          },
+          "bank_account_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "payment_method_ids": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "eco_tax_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "check_label_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "layout_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "lang_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "vat_mode": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "debit",
+                    "collection"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "vat_mention": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "analytic_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 13
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "sale_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "product",
+                    "service",
+                    "mixed"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "einvoicing_electronic_address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "use_ecotax": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "decimal_number": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "unit_price": {
+                        "pipeline": [
+                          {
+                            "rule": "integer",
+                            "options": {
+                              "min_value": 0,
+                              "max_value": 9
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "quantity": {
+                        "pipeline": [
+                          {
+                            "rule": "integer",
+                            "options": {
+                              "min_value": 0,
+                              "max_value": 9
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "main": {
+                        "pipeline": [
+                          {
+                            "rule": "integer",
+                            "options": {
+                              "min_value": 0,
+                              "max_value": 9
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "number_format": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "currency_position": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "both",
+                                "left",
+                                "right",
+                                "none"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "decimal_separator": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                ".",
+                                ","
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "thousands_separator": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                " ",
+                                ".",
+                                ","
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "save_related_preferences": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "parent": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "rate_category_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "rows": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "settings": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "custom_fields": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "invoices",
+          "compute"
+        ],
+        "body": {
+          "json": {
+            "number": "input.number",
+            "date": "input.date",
+            "due_date": "input.due_date",
+            "payment_terms": "input.payment_terms",
+            "created": "input.created",
+            "subject": "input.subject",
+            "currency": "input.currency",
+            "discount": "input.discount",
+            "related": "input.related",
+            "public_link": "input.public_link",
+            "public_link_enabled": "input.public_link_enabled",
+            "assigned_staff_id": "input.assigned_staff_id",
+            "owner_id": "input.owner_id",
+            "order_reference": "input.order_reference",
+            "service_dates": "input.service_dates",
+            "invoicing_address_id": "input.invoicing_address_id",
+            "delivery_address_id": "input.delivery_address_id",
+            "issuer_address_id": "input.issuer_address_id",
+            "note": "input.note",
+            "shipping_date": "input.shipping_date",
+            "shipping_volume": "input.shipping_volume",
+            "shipping_weight": "input.shipping_weight",
+            "company_reference": "input.company_reference",
+            "company_name": "input.company_name",
+            "bank_account_id": "input.bank_account_id",
+            "payment_method_ids": "input.payment_method_ids",
+            "eco_tax_id": "input.eco_tax_id",
+            "check_label_id": "input.check_label_id",
+            "layout_id": "input.layout_id",
+            "lang_id": "input.lang_id",
+            "vat_mode": "input.vat_mode",
+            "vat_mention": "input.vat_mention",
+            "analytic_code": "input.analytic_code",
+            "sale_type": "input.sale_type",
+            "einvoicing_electronic_address": "input.einvoicing_electronic_address",
+            "use_ecotax": "input.use_ecotax",
+            "decimal_number": "input.decimal_number",
+            "number_format": "input.number_format",
+            "save_related_preferences": "input.save_related_preferences",
+            "parent": "input.parent",
+            "rate_category_id": "input.rate_category_id",
+            "rows": "input.rows",
+            "settings": "input.settings",
+            "custom_fields": "input.custom_fields",
+            "id": "input.id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    },
+    {
+      "id": "invoice_export",
+      "effect": "write",
+      "scopes": [
+        "invoices.read"
+      ],
+      "labels": {
+        "fr": "Exporter les factures",
+        "en": "Export invoices"
+      },
+      "input": {
+        "fields": {
+          "direction": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "embed": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "id",
+                    "number",
+                    "created",
+                    "date",
+                    "amount",
+                    "due_date"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "filters": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "created": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "start": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "iso8601",
+                                        "options": {
+                                          "allow_fractional_seconds": true
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "end": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "iso8601",
+                                        "options": {
+                                          "allow_fractional_seconds": true
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "updated": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "start": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "iso8601",
+                                        "options": {
+                                          "allow_fractional_seconds": true
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "end": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "iso8601",
+                                        "options": {
+                                          "allow_fractional_seconds": true
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "owners": {
+                        "pipeline": [
+                          {
+                            "rule": "array_integers"
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      },
+                      "date": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "start": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "date_string"
+                                      }
+                                    ]
+                                  },
+                                  "end": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "date_string"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "related_objects": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "type": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "company",
+                                                  "individual",
+                                                  "opportunity"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "id": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "integer"
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "contacts": {
+                        "pipeline": [
+                          {
+                            "rule": "array_integers"
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      },
+                      "assigned_staff_ids": {
+                        "pipeline": [
+                          {
+                            "rule": "array_integers"
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      },
+                      "status": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "draft",
+                                      "due",
+                                      "payinprogress",
+                                      "paid",
+                                      "late",
+                                      "cancelled"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "lifecycle_status": {
+                        "pipeline": [
+                          {
+                            "rule": "array_integers"
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum_any",
+                                  "options": {
+                                    "allowed_values": [
+                                      200,
+                                      201,
+                                      202,
+                                      203,
+                                      204,
+                                      205,
+                                      206,
+                                      207,
+                                      208,
+                                      209,
+                                      210,
+                                      211,
+                                      212,
+                                      213,
+                                      214,
+                                      220,
+                                      221,
+                                      224,
+                                      227,
+                                      501,
+                                      900,
+                                      1000
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "number": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "currency": {
+                        "pipeline": [
+                          {
+                            "rule": "currency_code"
+                          }
+                        ]
+                      },
+                      "credit_note_id": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "favourite_filter": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "is_deposit": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "is_progress_invoice": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "invoices",
+          "export"
+        ],
+        "query": {
+          "direction": "input.direction",
+          "embed[]": "input.embed",
+          "order": "input.order"
+        },
+        "body": {
+          "json": {
+            "filters": "input.filters"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    },
+    {
+      "id": "invoice_favourite_filter_list",
+      "effect": "read",
+      "scopes": [
+        "invoices.read"
+      ],
+      "labels": {
+        "fr": "Lister les filtres favoris des factures",
+        "en": "List invoices favourite filters"
+      },
+      "input": {
+        "fields": {
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "name",
+                    "id"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "direction": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "field": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 4096
+                      }
+                    },
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^[A-Za-z0-9\\.\\[\\]_-]+$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "invoices",
+          "favourite-filters"
+        ],
+        "query": {
+          "order": "input.order",
+          "direction": "input.direction",
+          "limit": "input.limit",
+          "field[]": "input.field"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "offset",
+        "next": "/pagination/offset"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "favourite_filters"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    },
+    {
+      "id": "invoice_search",
+      "effect": "read",
+      "scopes": [
+        "invoices.read"
+      ],
+      "labels": {
+        "fr": "Rechercher des factures",
+        "en": "Search invoices"
+      },
+      "input": {
+        "fields": {
+          "direction": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "field": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 4096
+                      }
+                    },
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^[A-Za-z0-9\\.\\[\\]_-]+$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "embed": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "id",
+                    "number",
+                    "created",
+                    "date",
+                    "amount",
+                    "due_date"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "filters": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "created": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "start": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "iso8601",
+                                        "options": {
+                                          "allow_fractional_seconds": true
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "end": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "iso8601",
+                                        "options": {
+                                          "allow_fractional_seconds": true
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "updated": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "start": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "iso8601",
+                                        "options": {
+                                          "allow_fractional_seconds": true
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "end": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "iso8601",
+                                        "options": {
+                                          "allow_fractional_seconds": true
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "owners": {
+                        "pipeline": [
+                          {
+                            "rule": "array_integers"
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      },
+                      "date": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "start": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "date_string"
+                                      }
+                                    ]
+                                  },
+                                  "end": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "date_string"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "related_objects": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "type": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "company",
+                                                  "individual",
+                                                  "opportunity"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "id": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "integer"
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "contacts": {
+                        "pipeline": [
+                          {
+                            "rule": "array_integers"
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      },
+                      "assigned_staff_ids": {
+                        "pipeline": [
+                          {
+                            "rule": "array_integers"
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      },
+                      "status": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "draft",
+                                      "due",
+                                      "payinprogress",
+                                      "paid",
+                                      "late",
+                                      "cancelled"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "lifecycle_status": {
+                        "pipeline": [
+                          {
+                            "rule": "array_integers"
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum_any",
+                                  "options": {
+                                    "allowed_values": [
+                                      200,
+                                      201,
+                                      202,
+                                      203,
+                                      204,
+                                      205,
+                                      206,
+                                      207,
+                                      208,
+                                      209,
+                                      210,
+                                      211,
+                                      212,
+                                      213,
+                                      214,
+                                      220,
+                                      221,
+                                      224,
+                                      227,
+                                      501,
+                                      900,
+                                      1000
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "number": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "currency": {
+                        "pipeline": [
+                          {
+                            "rule": "currency_code"
+                          }
+                        ]
+                      },
+                      "credit_note_id": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "favourite_filter": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "is_deposit": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "is_progress_invoice": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "invoices",
+          "search"
+        ],
+        "query": {
+          "direction": "input.direction",
+          "limit": "input.limit",
+          "field[]": "input.field",
+          "embed[]": "input.embed",
+          "order": "input.order"
+        },
+        "body": {
+          "json": {
+            "filters": "input.filters"
+          }
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "offset",
+        "next": "/pagination/offset"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "search"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    },
+    {
+      "id": "invoice_file_list",
+      "effect": "read",
+      "scopes": [
+        "invoices.read",
+        "files.read"
+      ],
+      "labels": {
+        "fr": "Lister les dossiers et fichiers d'une facture",
+        "en": "List directories and files of an invoice"
+      },
+      "input": {
+        "fields": {
+          "document_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "invoices",
+          "input.document_id",
+          "files"
+        ]
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "files"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    },
+    {
+      "id": "invoice_payment_link",
+      "effect": "write",
+      "scopes": [
+        "invoices.write",
+        "payments.write"
+      ],
+      "labels": {
+        "fr": "Associer un paiement à une facture",
+        "en": "Link payment to invoice"
+      },
+      "input": {
+        "fields": {
+          "document_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "payment_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "invoices",
+          "input.document_id",
+          "payments",
+          "input.payment_id"
+        ],
+        "body": {
+          "json": {
+            "amount": "input.amount"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    },
+    {
+      "id": "invoice_payment_delete",
+      "effect": "write",
+      "scopes": [
+        "invoices.write",
+        "payments.write"
+      ],
+      "labels": {
+        "fr": "Dissocier un paiement d'une facture",
+        "en": "Unlink payment from invoice"
+      },
+      "input": {
+        "fields": {
+          "document_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "payment_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "invoices",
+          "input.document_id",
+          "payments",
+          "input.payment_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    },
+    {
+      "id": "invoice_get",
+      "effect": "read",
+      "scopes": [
+        "invoices.read"
+      ],
+      "labels": {
+        "fr": "Lire une facture",
+        "en": "Get invoice"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "embed": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "invoices",
+          "input.id"
+        ],
+        "query": {
+          "embed[]": "input.embed"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    },
+    {
+      "id": "invoice_update",
+      "effect": "write",
+      "scopes": [
+        "invoices.write"
+      ],
+      "labels": {
+        "fr": "Modifier une facture",
+        "en": "Update invoice"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "embed": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "verify": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "save_related_preferences": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "rows": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "settings": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "custom_fields": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "invoices",
+          "input.id"
+        ],
+        "query": {
+          "embed[]": "input.embed",
+          "verify": "input.verify"
+        },
+        "body": {
+          "json": {
+            "save_related_preferences": "input.save_related_preferences",
+            "rows": "input.rows",
+            "settings": "input.settings",
+            "custom_fields": "input.custom_fields"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    },
+    {
+      "id": "invoice_credit_note_list",
+      "effect": "read",
+      "scopes": [
+        "credit-notes.read",
+        "invoices.read"
+      ],
+      "labels": {
+        "fr": "Lister les avoirs liés à une facture",
+        "en": "Get credit notes linked to invoice"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "direction": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "field": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 4096
+                      }
+                    },
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^[A-Za-z0-9\\.\\[\\]_-]+$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "invoices",
+          "input.id",
+          "credit-notes"
+        ],
+        "query": {
+          "direction": "input.direction",
+          "limit": "input.limit",
+          "field[]": "input.field"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "offset",
+        "next": "/pagination/offset"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "credit_notes"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    },
+    {
+      "id": "invoice_custom_field_list",
+      "effect": "read",
+      "scopes": [
+        "invoices.read",
+        "custom-fields.read"
+      ],
+      "labels": {
+        "fr": "Lister les champs personnalisés d'une facture",
+        "en": "Invoice custom fields List"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "direction": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "field": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 4096
+                      }
+                    },
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^[A-Za-z0-9\\.\\[\\]_-]+$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "invoices",
+          "input.id",
+          "custom-fields"
+        ],
+        "query": {
+          "direction": "input.direction",
+          "limit": "input.limit",
+          "field[]": "input.field"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "offset",
+        "next": "/pagination/offset"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "custom_fields"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    },
+    {
+      "id": "invoice_custom_field_update",
+      "effect": "write",
+      "scopes": [
+        "invoices.write",
+        "custom-fields.write"
+      ],
+      "labels": {
+        "fr": "Modifier les champs personnalisés d'une facture",
+        "en": "Update Invoice custom fields"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "verify": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "invoices",
+          "input.id",
+          "custom-fields"
+        ],
+        "query": {
+          "verify": "input.verify"
+        },
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    },
+    {
+      "id": "invoice_payment_list",
+      "effect": "read",
+      "scopes": [
+        "invoices.read",
+        "payments.read"
+      ],
+      "labels": {
+        "fr": "Lister les paiements d'une facture",
+        "en": "Invoice payments list"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "paid_at",
+                    "id"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "direction": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "invoices",
+          "input.id",
+          "payments"
+        ],
+        "query": {
+          "order": "input.order",
+          "direction": "input.direction"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "payments"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    },
+    {
+      "id": "invoice_share_update",
+      "effect": "write",
+      "scopes": [
+        "invoices.write"
+      ],
+      "labels": {
+        "fr": "Modifier le partage d'une facture",
+        "en": "Update invoice sharing"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "staff_ids": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "group_ids": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "invoices",
+          "input.id",
+          "share"
+        ],
+        "body": {
+          "json": {
+            "staff_ids": "input.staff_ids",
+            "group_ids": "input.group_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    },
+    {
+      "id": "invoice_smart_tag_list",
+      "effect": "read",
+      "scopes": [
+        "invoices.read",
+        "smart-tags.read"
+      ],
+      "labels": {
+        "fr": "Lister les smart tags d'une facture",
+        "en": "Invoice smart-tags list"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "invoices",
+          "input.id",
+          "smart-tags"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    },
+    {
+      "id": "invoice_smart_tag_link",
+      "effect": "write",
+      "scopes": [
+        "invoices.write",
+        "smart-tags.write"
+      ],
+      "labels": {
+        "fr": "Associer des smart tags à une facture",
+        "en": "Link smart tags to invoice"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "invoices",
+          "input.id",
+          "smart-tags"
+        ],
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    },
+    {
+      "id": "invoice_validate",
+      "effect": "write",
+      "scopes": [
+        "invoices.write"
+      ],
+      "labels": {
+        "fr": "Valider une facture",
+        "en": "Validate Invoice"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "einvoicing_electronic_address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "einvoicing_flow": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "einvoicing",
+                    "ereporting"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "invoices",
+          "input.id",
+          "validate"
+        ],
+        "body": {
+          "json": {
+            "date": "input.date",
+            "einvoicing_electronic_address": "input.einvoicing_electronic_address",
+            "einvoicing_flow": "input.einvoicing_flow"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    },
+    {
+      "id": "invoice_credit_note_link",
+      "effect": "write",
+      "scopes": [
+        "credit-notes.write",
+        "invoices.write"
+      ],
+      "labels": {
+        "fr": "Associer un avoir à une facture",
+        "en": "Link a credit note to an invoice"
+      },
+      "input": {
+        "fields": {
+          "invoice_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "credit_note_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "invoices",
+          "input.invoice_id",
+          "credit-notes",
+          "input.credit_note_id"
+        ],
+        "body": {
+          "json": {
+            "amount": "input.amount"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    },
+    {
+      "id": "invoice_credit_note_delete",
+      "effect": "write",
+      "scopes": [
+        "credit-notes.write",
+        "invoices.write"
+      ],
+      "labels": {
+        "fr": "Dissocier un avoir d'une facture",
+        "en": "Unlink a credit note from an invoice"
+      },
+      "input": {
+        "fields": {
+          "invoice_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "credit_note_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "invoices",
+          "input.invoice_id",
+          "credit-notes",
+          "input.credit_note_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    },
+    {
+      "id": "invoice_discount_incl_tax_link",
+      "effect": "write",
+      "scopes": [
+        "discount-incl-taxes.read",
+        "invoices.write"
+      ],
+      "labels": {
+        "fr": "Associer une remise TTC à une facture",
+        "en": "Link discount including taxes to invoice"
+      },
+      "input": {
+        "fields": {
+          "invoice_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "discount_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "quantity": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "invoices",
+          "input.invoice_id",
+          "discount-incl-taxes",
+          "input.discount_id"
+        ],
+        "body": {
+          "json": {
+            "quantity": "input.quantity",
+            "amount": "input.amount"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    },
+    {
+      "id": "invoice_discount_incl_tax_delete",
+      "effect": "write",
+      "scopes": [
+        "discount-incl-taxes.read",
+        "invoices.write"
+      ],
+      "labels": {
+        "fr": "Dissocier une remise TTC d'une facture",
+        "en": "Unlink a discount including taxes from an invoice"
+      },
+      "input": {
+        "fields": {
+          "invoice_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "discount_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "invoices",
+          "input.invoice_id",
+          "discount-incl-taxes",
+          "input.discount_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    }
+  ]
+}

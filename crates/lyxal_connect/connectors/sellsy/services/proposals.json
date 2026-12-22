@@ -1,0 +1,721 @@
+{
+  "operations": [
+    {
+      "id": "proposal_document_get",
+      "effect": "read",
+      "scopes": [
+        "proposals.read"
+      ],
+      "labels": {
+        "fr": "Lire un document de proposition commerciale",
+        "en": "Get proposal document"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "field": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 4096
+                      }
+                    },
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^[A-Za-z0-9\\.\\[\\]_-]+$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "embed": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "file"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "proposals",
+          "documents",
+          "input.id"
+        ],
+        "query": {
+          "field[]": "input.field",
+          "embed[]": "input.embed"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    },
+    {
+      "id": "proposal_document_esign_get",
+      "effect": "read",
+      "scopes": [
+        "proposals.write"
+      ],
+      "labels": {
+        "fr": "Lire la signature électronique d'un document de proposition commerciale",
+        "en": "Get esign for proposal document"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "proposals",
+          "documents",
+          "input.id",
+          "esign"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    },
+    {
+      "id": "proposal_document_esign_create",
+      "effect": "write",
+      "scopes": [
+        "proposals.write"
+      ],
+      "labels": {
+        "fr": "Lancer la signature électronique d'un document de proposition commerciale",
+        "en": "Create esign for proposal document"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "proposals",
+          "documents",
+          "input.id",
+          "esign"
+        ],
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    },
+    {
+      "id": "proposal_document_esign_delete",
+      "effect": "write",
+      "scopes": [
+        "proposals.write"
+      ],
+      "labels": {
+        "fr": "Annuler la signature électronique d'un document de proposition commerciale",
+        "en": "Cancel esign for proposal document"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "proposals",
+          "documents",
+          "input.id",
+          "esign"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    },
+    {
+      "id": "proposal_model_list",
+      "effect": "read",
+      "scopes": [
+        "proposals.read"
+      ],
+      "labels": {
+        "fr": "Lister les modèles de proposition commerciale",
+        "en": "List proposal models"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "field": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 4096
+                      }
+                    },
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^[A-Za-z0-9\\.\\[\\]_-]+$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "proposals",
+          "models"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "field[]": "input.field"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "offset",
+        "next": "/pagination/offset"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "models"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    },
+    {
+      "id": "proposal_model_search",
+      "effect": "read",
+      "scopes": [
+        "proposals.read"
+      ],
+      "labels": {
+        "fr": "Rechercher des modèles de proposition commerciale",
+        "en": "Search proposal models"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "field": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 4096
+                      }
+                    },
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^[A-Za-z0-9\\.\\[\\]_-]+$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "filters": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "opportunity",
+                                      "document",
+                                      "item",
+                                      "ticket"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "is_archived": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "proposals",
+          "models",
+          "search"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "field[]": "input.field"
+        },
+        "body": {
+          "json": {
+            "filters": "input.filters"
+          }
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "offset",
+        "next": "/pagination/offset"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "search"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    },
+    {
+      "id": "proposal_model_get",
+      "effect": "read",
+      "scopes": [
+        "proposals.read"
+      ],
+      "labels": {
+        "fr": "Lire un modèle de proposition commerciale",
+        "en": "Get proposal model"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "field": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 4096
+                      }
+                    },
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^[A-Za-z0-9\\.\\[\\]_-]+$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "proposals",
+          "models",
+          "input.id"
+        ],
+        "query": {
+          "field[]": "input.field"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    },
+    {
+      "id": "proposal_model_generate_document",
+      "effect": "write",
+      "scopes": [
+        "proposals.write"
+      ],
+      "labels": {
+        "fr": "Générer un document de proposition commerciale",
+        "en": "Generate a proposal document"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "field": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 4096
+                      }
+                    },
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^[A-Za-z0-9\\.\\[\\]_-]+$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "related": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 2
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "id": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "type": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "company",
+                                      "individual",
+                                      "opportunity",
+                                      "document",
+                                      "item",
+                                      "rental",
+                                      "ticket"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "proposals",
+          "models",
+          "input.id",
+          "generate-document"
+        ],
+        "query": {
+          "field[]": "input.field"
+        },
+        "body": {
+          "json": {
+            "number": "input.number",
+            "related": "input.related"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "billing_id": "exemple",
+    "emails": [
+      "client@example.com"
+    ],
+    "subject": "Your invoice #INV-2024-001",
+    "content": "<p>Please find attached your invoice.</p>",
+    "in_copy": true
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/billing/exemple/send-by-email",
+    "query": {},
+    "body_json": {
+      "emails": [
+        "client@example.com"
+      ],
+      "subject": "Your invoice #INV-2024-001",
+      "content": "<p>Please find attached your invoice.</p>",
+      "inCopy": true
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {}
+  },
+  "output": {}
+}

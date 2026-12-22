@@ -1,0 +1,423 @@
+{
+  "operations": [
+    {
+      "id": "expense_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les dépenses",
+        "en": "Get all Expenses"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "orderby": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "last_update_date",
+                    "id"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "creation_date_before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "creation_date_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "updated_before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "updated_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "date_before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "date_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "is_paid": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "true",
+                    "false"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "include_refused": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "true",
+                    "false"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v2",
+          "expenses"
+        ],
+        "query": {
+          "orderby": "input.orderby",
+          "creation_date_before": "input.creation_date_before",
+          "creation_date_after": "input.creation_date_after",
+          "updated_before": "input.updated_before",
+          "updated_after": "input.updated_after",
+          "date_before": "input.date_before",
+          "date_after": "input.date_after",
+          "is_paid": "input.is_paid",
+          "include_refused": "input.include_refused"
+        },
+        "headers": {
+          "page": "input.page"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "expense_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une dépense",
+        "en": "Create an Expense"
+      },
+      "input": {
+        "fields": {
+          "supplier_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "workforce_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "supplier_thirdparty_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "pre_tax_amount": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "taxes": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "tax_rate": {
+                              "pipeline": [
+                                {
+                                  "rule": "number"
+                                }
+                              ]
+                            },
+                            "accounting_code": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "amount": {
+                              "pipeline": [
+                                {
+                                  "rule": "number"
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v2",
+          "expenses"
+        ],
+        "body": {
+          "json": {
+            "supplier_id": "input.supplier_id",
+            "workforce_id": "input.workforce_id",
+            "supplier_thirdparty_code": "input.supplier_thirdparty_code",
+            "title": "input.title",
+            "project_id": "input.project_id",
+            "date": "input.date",
+            "pre_tax_amount": "input.pre_tax_amount",
+            "taxes": "input.taxes"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "expense_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une dépense",
+        "en": "Get a specific Expense"
+      },
+      "input": {
+        "fields": {
+          "expense_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v2",
+          "expenses",
+          "input.expense_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "expense_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une dépense",
+        "en": "Update an Expense"
+      },
+      "input": {
+        "fields": {
+          "expense_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "workforce_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "api",
+          "v2",
+          "expenses",
+          "input.expense_id"
+        ],
+        "body": {
+          "json": {
+            "title": "input.title",
+            "project_id": "input.project_id",
+            "workforce_id": "input.workforce_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

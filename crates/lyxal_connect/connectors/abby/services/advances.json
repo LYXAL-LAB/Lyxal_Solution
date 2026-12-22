@@ -1,0 +1,789 @@
+{
+  "operations": [
+    {
+      "id": "advance_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un acompte",
+        "en": "Get an advance by ID"
+      },
+      "input": {
+        "fields": {
+          "advance_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "billing",
+          "advance",
+          "input.advance_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "advance_online_payment_activate",
+      "effect": "write",
+      "labels": {
+        "fr": "Activer le paiement en ligne d'un acompte finalisé",
+        "en": "Activate online payment on a finalized advance"
+      },
+      "input": {
+        "fields": {
+          "advance_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v2",
+          "billing",
+          "advance",
+          "input.advance_id",
+          "activate-online-payment"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "advance_amount_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier le montant et le mode d'un acompte",
+        "en": "Update advance amount and mode"
+      },
+      "input": {
+        "fields": {
+          "advance_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "percentage": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "mode": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "AMOUNT",
+                    "PERCENTAGE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v2",
+          "billing",
+          "advance",
+          "input.advance_id",
+          "amount"
+        ],
+        "body": {
+          "json": {
+            "amount": "input.amount",
+            "percentage": "input.percentage",
+            "mode": "input.mode"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "advance_asset_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un avoir depuis un acompte",
+        "en": "Create asset from advance"
+      },
+      "input": {
+        "fields": {
+          "advance_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "billing",
+          "advance",
+          "input.advance_id",
+          "asset"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "advance_cancel",
+      "effect": "write",
+      "labels": {
+        "fr": "Annuler un acompte",
+        "en": "Cancel an advance"
+      },
+      "input": {
+        "fields": {
+          "advance_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "want_archive_after_cancellation": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "billing",
+          "advance",
+          "input.advance_id",
+          "cancel"
+        ],
+        "body": {
+          "json": {
+            "wantArchiveAfterCancellation": "input.want_archive_after_cancellation"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "advance_general_information_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier les informations générales d'un acompte",
+        "en": "Update advance general informations"
+      },
+      "input": {
+        "fields": {
+          "advance_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "header_note": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "footer_note": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "general_terms_and_conditions_of_sale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "mention_mediator": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "payment_methods": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "transfer",
+                          "direct_debit",
+                          "credit_card",
+                          "cheque",
+                          "universal_employment_service_cheque",
+                          "cash",
+                          "paypal",
+                          "stripe",
+                          "other"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "other_payment_method": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "vat_mention": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "not_subject",
+                    "second_hand_good",
+                    "art_object",
+                    "collection_antique",
+                    "travel_agency",
+                    "vat_not_applicable",
+                    "vat_not_applicable_2",
+                    "vat_exemption",
+                    "vat_exemption_eu_sale",
+                    "vat_exemption_eu_service",
+                    "vat_construction",
+                    "vat_psychologist",
+                    "vat_psychologist_2",
+                    "vat_reverse_charge",
+                    "vat_reverse_charge_2",
+                    "vat_reverse_charge_3",
+                    "vat_reverse_charge_4",
+                    "vat_reduced_rate",
+                    "vat_reduced_rate_2",
+                    "vat_article_261c_cgi",
+                    "vat_exemption_294_cgi",
+                    "cibs_franchise_in_base",
+                    "cibs_health_regulated_professions",
+                    "cibs_health_therapists",
+                    "cibs_health_medical_biology",
+                    "cibs_health_dental_prostheses",
+                    "cibs_education_private_lessons",
+                    "cibs_education_continuing_training",
+                    "cibs_education_training_related",
+                    "cibs_education_apprenticeship",
+                    "cibs_education_school",
+                    "cibs_education_university",
+                    "cibs_education_agricultural",
+                    "cibs_education_related_services",
+                    "cibs_finance_insurance",
+                    "cibs_finance_credit",
+                    "cibs_finance_credit_brokerage",
+                    "cibs_finance_guarantees",
+                    "cibs_finance_payments",
+                    "cibs_finance_currencies",
+                    "cibs_finance_securities",
+                    "cibs_finance_fund_management",
+                    "cibs_finance_gold",
+                    "cibs_finance_stamps",
+                    "cibs_international_service_outside_france",
+                    "cibs_international_intangible_service_outside_eu",
+                    "cibs_international_eu_goods_delivery",
+                    "cibs_international_export",
+                    "cibs_international_drom_delivery",
+                    "cibs_margin_second_hand_good",
+                    "cibs_margin_art_object",
+                    "cibs_margin_collection_antique",
+                    "cibs_margin_travel_agency",
+                    "cibs_reverse_charge_eu_service",
+                    "cibs_reverse_charge_eu_service_directive",
+                    "cibs_reverse_charge_construction",
+                    "cibs_reduced_rate_housing_works",
+                    "cibs_reduced_rate_home_help"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "late_penalty": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "three_time_legal_rate",
+                                "bce_director_rate_plus_ten_points",
+                                "other"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "otherValue": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "lump_sum_compensation": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "forty_euros",
+                                "other"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "otherValue": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "discount_advance_payment": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "none",
+                                "other"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "otherValue": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "is_online_payment_activated": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "reminder": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "inCopy": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "frequency": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "on_due_date",
+                                "every_week"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "numberOfRemindersToSend": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "active": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "recipients": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v2",
+          "billing",
+          "advance",
+          "input.advance_id",
+          "general-informations"
+        ],
+        "body": {
+          "json": {
+            "headerNote": "input.header_note",
+            "footerNote": "input.footer_note",
+            "generalTermsAndConditionsOfSale": "input.general_terms_and_conditions_of_sale",
+            "mentionMediator": "input.mention_mediator",
+            "paymentMethods": "input.payment_methods",
+            "otherPaymentMethod": "input.other_payment_method",
+            "vatMention": "input.vat_mention",
+            "latePenalty": "input.late_penalty",
+            "lumpSumCompensation": "input.lump_sum_compensation",
+            "discountAdvancePayment": "input.discount_advance_payment",
+            "isOnlinePaymentActivated": "input.is_online_payment_activated",
+            "reminder": "input.reminder"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "advance_timeline_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier les dates d'un acompte",
+        "en": "Update advance timeline"
+      },
+      "input": {
+        "fields": {
+          "advance_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "emitted_at": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 4102444800
+                }
+              }
+            ]
+          },
+          "payment_delay": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "at_reception",
+                    "end_of_month",
+                    "seven_days",
+                    "ten_days",
+                    "fifteen_days",
+                    "thirty_days",
+                    "thirty_days_end_of_month",
+                    "forty_five_days",
+                    "forty_five_days_end_of_month",
+                    "sixty_days",
+                    "sixty_days_end_of_month",
+                    "ninety_days",
+                    "ninety_days_end_of_month",
+                    "one_hundred_and_twenty_days",
+                    "other"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "custom_due_date": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 4102444800
+                }
+              }
+            ]
+          },
+          "delivery_date": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 4102444800
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v2",
+          "billing",
+          "advance",
+          "input.advance_id",
+          "timeline"
+        ],
+        "body": {
+          "json": {
+            "emittedAt": "input.emitted_at",
+            "paymentDelay": "input.payment_delay",
+            "customDueDate": "input.custom_due_date",
+            "deliveryDate": "input.delivery_date"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    }
+  ]
+}

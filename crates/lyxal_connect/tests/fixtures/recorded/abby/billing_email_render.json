@@ -1,0 +1,30 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "billing_id": "exemple",
+    "email_type": "invoice_simple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/billing/exemple/email/invoice_simple/render",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "subject": "Reminder for invoice F-2025-12235",
+      "content": "Please pay my invoice F-2025-12235 with the amount of 10,00 €"
+    }
+  },
+  "output": {
+    "subject": "Reminder for invoice F-2025-12235",
+    "content": "Please pay my invoice F-2025-12235 with the amount of 10,00 €"
+  }
+}

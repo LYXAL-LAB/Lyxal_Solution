@@ -1,0 +1,63 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "invoices.write"
+  ],
+  "input": {
+    "parent": {},
+    "percent": 30
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/deposit-invoices/prepare",
+    "query": {},
+    "body_json": {
+      "parent": {},
+      "percent": 30
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "parent": {
+        "type": "estimate",
+        "id": 1
+      },
+      "rows": [
+        {
+          "type": "deposit",
+          "amount": {
+            "type": "amount",
+            "value": "25.20"
+          },
+          "tax_id": 12,
+          "description": "Aluminium rail 4x3m"
+        }
+      ]
+    }
+  },
+  "output": {
+    "parent": {
+      "type": "estimate",
+      "id": 1
+    },
+    "rows": [
+      {
+        "type": "deposit",
+        "amount": {
+          "type": "amount",
+          "value": "25.20"
+        },
+        "tax_id": 12,
+        "description": "Aluminium rail 4x3m"
+      }
+    ]
+  }
+}

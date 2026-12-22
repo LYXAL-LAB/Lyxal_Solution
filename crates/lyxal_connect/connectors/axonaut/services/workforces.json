@@ -1,0 +1,211 @@
+{
+  "operations": [
+    {
+      "id": "absence_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les absences des collaborateurs",
+        "en": "Get the Absences of the Workforces"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "date_from": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "date_to": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "workforce_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "pending",
+                    "approved",
+                    "rejected",
+                    "all"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v2",
+          "absences"
+        ],
+        "query": {
+          "date_from": "input.date_from",
+          "date_to": "input.date_to",
+          "workforce_id": "input.workforce_id",
+          "status": "input.status"
+        },
+        "headers": {
+          "page": "input.page"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "workforce_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les collaborateurs",
+        "en": "Get all Workforces"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v2",
+          "workforces"
+        ],
+        "headers": {
+          "page": "input.page"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "workforce_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un collaborateur",
+        "en": "Get a specific Workforce"
+      },
+      "input": {
+        "fields": {
+          "workforce_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v2",
+          "workforces",
+          "input.workforce_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "workforce_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier le coût horaire moyen d'un collaborateur",
+        "en": "Update the average hourly cost of a Workforce"
+      },
+      "input": {
+        "fields": {
+          "workforce_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "average_hourly_cost": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true,
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "api",
+          "v2",
+          "workforces",
+          "input.workforce_id"
+        ],
+        "body": {
+          "json": {
+            "average_hourly_cost": "input.average_hourly_cost"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

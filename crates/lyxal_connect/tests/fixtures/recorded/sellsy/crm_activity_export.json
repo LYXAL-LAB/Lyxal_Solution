@@ -1,0 +1,94 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "activities.read"
+  ],
+  "input": {
+    "order": "date",
+    "output_format": "csv",
+    "charset": "UTF-8",
+    "filters": {
+      "events": [
+        "email.sent",
+        "annotation.created"
+      ],
+      "authors": [
+        5,
+        15
+      ],
+      "event.labels": [
+        5,
+        15
+      ],
+      "task.labels": [
+        5,
+        15
+      ],
+      "phonecall.statuses": [
+        "busy",
+        "wrongnumber"
+      ],
+      "phonecall.sources": [
+        "incoming",
+        "outcoming"
+      ],
+      "phonecall.labels": [
+        5,
+        15
+      ]
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/activities/crm/export",
+    "query": {
+      "order": "date"
+    },
+    "body_json": {
+      "output_format": "csv",
+      "charset": "UTF-8",
+      "filters": {
+        "events": [
+          "email.sent",
+          "annotation.created"
+        ],
+        "authors": [
+          5,
+          15
+        ],
+        "event.labels": [
+          5,
+          15
+        ],
+        "task.labels": [
+          5,
+          15
+        ],
+        "phonecall.statuses": [
+          "busy",
+          "wrongnumber"
+        ],
+        "phonecall.sources": [
+          "incoming",
+          "outcoming"
+        ],
+        "phonecall.labels": [
+          5,
+          15
+        ]
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 202,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {}
+  },
+  "output": {}
+}

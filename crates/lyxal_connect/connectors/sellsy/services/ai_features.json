@@ -1,0 +1,63 @@
+{
+  "operations": [
+    {
+      "id": "ai_extract",
+      "effect": "write",
+      "scopes": [
+        "ai.use"
+      ],
+      "labels": {
+        "fr": "Extraire des données d'un texte par l'IA",
+        "en": "Extract data from a text with AI"
+      },
+      "input": {
+        "fields": {
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "email_signature"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "ai",
+          "extraction"
+        ],
+        "body": {
+          "json": {
+            "type": "input.type",
+            "text": "input.text"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    }
+  ]
+}

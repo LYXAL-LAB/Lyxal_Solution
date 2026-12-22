@@ -1,0 +1,231 @@
+{
+  "operations": [
+    {
+      "id": "supplier_delivery_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les livraisons fournisseurs",
+        "en": "Get all Suppliers deliveries"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v2",
+          "supplier-deliveries"
+        ],
+        "headers": {
+          "page": "input.page"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "supplier_delivery_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une livraison fournisseur",
+        "en": "Get a specific supplier delivery"
+      },
+      "input": {
+        "fields": {
+          "supplier_delivery_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v2",
+          "supplier-deliveries",
+          "input.supplier_delivery_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "supplier_delivery_receipt_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Enregistrer la réception de marchandises d'une livraison fournisseur",
+        "en": "Receive merchandise for a specific supplier delivery"
+      },
+      "input": {
+        "fields": {
+          "supplier_delivery_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "receipt_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "products": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "product_id": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "quantity": {
+                              "pipeline": [
+                                {
+                                  "rule": "number"
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v2",
+          "supplier-deliveries",
+          "input.supplier_delivery_id",
+          "receipt"
+        ],
+        "body": {
+          "json": {
+            "receipt_date": "input.receipt_date",
+            "products": "input.products"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "supplier_delivery_receipt_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une réception de marchandises d'une livraison fournisseur",
+        "en": "Delete a merchandise receipt from a specific supplier delivery"
+      },
+      "input": {
+        "fields": {
+          "supplier_delivery_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "supplier_delivery_receipt_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "api",
+          "v2",
+          "supplier-deliveries",
+          "input.supplier_delivery_id",
+          "receipt",
+          "input.supplier_delivery_receipt_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

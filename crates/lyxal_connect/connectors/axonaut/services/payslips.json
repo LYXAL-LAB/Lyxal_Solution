@@ -1,0 +1,38 @@
+{
+  "operations": [
+    {
+      "id": "payslip_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les bulletins de paie",
+        "en": "Get all Payslips"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v2",
+          "payslips"
+        ],
+        "headers": {
+          "page": "input.page"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

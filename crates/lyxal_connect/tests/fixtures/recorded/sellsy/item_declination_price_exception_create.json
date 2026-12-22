@@ -1,0 +1,57 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "items.write"
+  ],
+  "input": {
+    "id": 1,
+    "declination_id": 1,
+    "related": {
+      "type": "company",
+      "id": 1234
+    },
+    "amount": "19.99"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/items/1/declinations/1/price-exceptions",
+    "query": {},
+    "body_json": {
+      "related": {
+        "type": "company",
+        "id": 1234
+      },
+      "amount": "19.99"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": 145,
+      "item_id": 6657,
+      "declination_id": 421,
+      "related": {
+        "type": "company",
+        "id": 1234
+      },
+      "amount": "19.99"
+    }
+  },
+  "output": {
+    "id": 145,
+    "item_id": 6657,
+    "declination_id": 421,
+    "related": {
+      "type": "company",
+      "id": 1234
+    },
+    "amount": "19.99"
+  }
+}

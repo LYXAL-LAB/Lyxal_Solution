@@ -1,0 +1,1389 @@
+{
+  "operations": [
+    {
+      "id": "email_authenticate_get",
+      "effect": "read",
+      "scopes": [
+        "emails.settings"
+      ],
+      "labels": {
+        "fr": "Lire les données DNS du domaine d'envoi des courriels",
+        "en": "Get email's domain DNS data"
+      },
+      "input": {
+        "fields": {
+          "email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "email",
+          "authenticate"
+        ],
+        "query": {
+          "email": "input.email"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    },
+    {
+      "id": "email_domain_validate",
+      "effect": "write",
+      "scopes": [
+        "emails.settings"
+      ],
+      "labels": {
+        "fr": "Valider le DNS du domaine d'envoi des courriels",
+        "en": "Validate email's DNS"
+      },
+      "input": {
+        "fields": {
+          "domain": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "email",
+          "domain",
+          "validate"
+        ],
+        "body": {
+          "json": {
+            "domain": "input.domain"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    },
+    {
+      "id": "email_send",
+      "effect": "write",
+      "scopes": [
+        "emails.write"
+      ],
+      "labels": {
+        "fr": "Envoyer un courriel",
+        "en": "Send Email"
+      },
+      "input": {
+        "fields": {
+          "subject": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "content": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "to": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "email": {
+                              "pipeline": [
+                                {
+                                  "rule": "email",
+                                  "options": {
+                                    "max_length": 254
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "related": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_objects",
+                                  "options": {
+                                    "allow_empty_objects": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "id": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "integer"
+                                                  }
+                                                ],
+                                                "required": true
+                                              },
+                                              "type": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "enum",
+                                                    "options": {
+                                                      "allowed": [
+                                                        "company",
+                                                        "contact",
+                                                        "client",
+                                                        "supplier",
+                                                        "prospect",
+                                                        "individual",
+                                                        "estimate",
+                                                        "invoice",
+                                                        "delivery",
+                                                        "order",
+                                                        "creditnote",
+                                                        "proforma",
+                                                        "opportunity",
+                                                        "purInvoice",
+                                                        "purCreditNote",
+                                                        "purOrder",
+                                                        "purDelivery",
+                                                        "staff",
+                                                        "proposal"
+                                                      ],
+                                                      "case_sensitive": true
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "cc": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "email": {
+                              "pipeline": [
+                                {
+                                  "rule": "email",
+                                  "options": {
+                                    "max_length": 254
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "related": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_objects",
+                                  "options": {
+                                    "allow_empty_objects": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "id": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "integer"
+                                                  }
+                                                ],
+                                                "required": true
+                                              },
+                                              "type": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "enum",
+                                                    "options": {
+                                                      "allowed": [
+                                                        "company",
+                                                        "contact",
+                                                        "client",
+                                                        "supplier",
+                                                        "prospect",
+                                                        "individual",
+                                                        "estimate",
+                                                        "invoice",
+                                                        "delivery",
+                                                        "order",
+                                                        "creditnote",
+                                                        "proforma",
+                                                        "opportunity",
+                                                        "purInvoice",
+                                                        "purCreditNote",
+                                                        "purOrder",
+                                                        "purDelivery",
+                                                        "staff",
+                                                        "proposal"
+                                                      ],
+                                                      "case_sensitive": true
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "bcc": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "email": {
+                              "pipeline": [
+                                {
+                                  "rule": "email",
+                                  "options": {
+                                    "max_length": 254
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "related": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_objects",
+                                  "options": {
+                                    "allow_empty_objects": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "id": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "integer"
+                                                  }
+                                                ],
+                                                "required": true
+                                              },
+                                              "type": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "enum",
+                                                    "options": {
+                                                      "allowed": [
+                                                        "company",
+                                                        "contact",
+                                                        "client",
+                                                        "supplier",
+                                                        "prospect",
+                                                        "individual",
+                                                        "estimate",
+                                                        "invoice",
+                                                        "delivery",
+                                                        "order",
+                                                        "creditnote",
+                                                        "proforma",
+                                                        "opportunity",
+                                                        "purInvoice",
+                                                        "purCreditNote",
+                                                        "purOrder",
+                                                        "purDelivery",
+                                                        "staff",
+                                                        "proposal"
+                                                      ],
+                                                      "case_sensitive": true
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "related": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "id": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "type": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "company",
+                                      "contact",
+                                      "client",
+                                      "supplier",
+                                      "prospect",
+                                      "individual",
+                                      "estimate",
+                                      "invoice",
+                                      "delivery",
+                                      "order",
+                                      "creditnote",
+                                      "proforma",
+                                      "opportunity",
+                                      "purInvoice",
+                                      "purCreditNote",
+                                      "purOrder",
+                                      "purDelivery",
+                                      "staff",
+                                      "proposal"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "in_reply_to_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "attachments": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "email_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "sending_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "reply-all",
+                    "reply",
+                    "forward"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "scheduled_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "exclude_payment_footer": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "email",
+          "send"
+        ],
+        "body": {
+          "json": {
+            "subject": "input.subject",
+            "content": "input.content",
+            "to": "input.to",
+            "cc": "input.cc",
+            "bcc": "input.bcc",
+            "related": "input.related",
+            "in_reply_to_id": "input.in_reply_to_id",
+            "attachments": "input.attachments",
+            "email_id": "input.email_id",
+            "sending_type": "input.sending_type",
+            "scheduled_at": "input.scheduled_at",
+            "exclude_payment_footer": "input.exclude_payment_footer"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    },
+    {
+      "id": "email_system_template_render",
+      "effect": "read",
+      "scopes": [
+        "emails.write"
+      ],
+      "labels": {
+        "fr": "Lire un modèle de courriel du système avec son contenu",
+        "en": "Get system email template with content"
+      },
+      "input": {
+        "fields": {
+          "context": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "document",
+                    "proposal",
+                    "manual_document_reminder",
+                    "gocardless_mandate_request"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "related": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "type": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "opportunity",
+                                      "estimate",
+                                      "invoice",
+                                      "delivery",
+                                      "order",
+                                      "creditnote",
+                                      "proforma",
+                                      "model",
+                                      "purOrder",
+                                      "purDelivery",
+                                      "purInvoice",
+                                      "purCreditNote",
+                                      "ticket",
+                                      "project",
+                                      "proposal"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            },
+                            "id": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "contact": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "prospect",
+                                "client",
+                                "supplier",
+                                "thirdcontact",
+                                "contact",
+                                "company",
+                                "individual",
+                                "opportunity",
+                                "estimate",
+                                "invoice",
+                                "delivery",
+                                "order",
+                                "creditnote",
+                                "proforma",
+                                "model",
+                                "purOrder",
+                                "purDelivery",
+                                "purInvoice",
+                                "purCreditNote",
+                                "proposal"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "email",
+          "system-templates",
+          "input.context"
+        ],
+        "body": {
+          "json": {
+            "related": "input.related",
+            "contact": "input.contact"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    },
+    {
+      "id": "email_template_list",
+      "effect": "read",
+      "scopes": [
+        "emails.write"
+      ],
+      "labels": {
+        "fr": "Lister les modèles de courriel",
+        "en": "Get list of your email templates"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "email",
+          "templates"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    },
+    {
+      "id": "email_template_tag_list",
+      "effect": "read",
+      "scopes": [
+        "custom-fields.read"
+      ],
+      "labels": {
+        "fr": "Lister les balises des modèles de courriel",
+        "en": "Get available tags for email templates"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "email",
+          "templates",
+          "tags"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    },
+    {
+      "id": "email_template_get",
+      "effect": "read",
+      "scopes": [
+        "emails.read"
+      ],
+      "labels": {
+        "fr": "Lire un modèle de courriel",
+        "en": "Get email template"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "email",
+          "templates",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    },
+    {
+      "id": "email_template_render",
+      "effect": "read",
+      "scopes": [
+        "emails.write"
+      ],
+      "labels": {
+        "fr": "Lire un modèle de courriel avec son contexte",
+        "en": "Get your email template with context"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "related": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "type": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "opportunity",
+                                      "estimate",
+                                      "invoice",
+                                      "delivery",
+                                      "order",
+                                      "creditnote",
+                                      "proforma",
+                                      "model",
+                                      "purOrder",
+                                      "purDelivery",
+                                      "purInvoice",
+                                      "purCreditNote",
+                                      "ticket",
+                                      "project",
+                                      "proposal"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            },
+                            "id": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "contact": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "prospect",
+                                "client",
+                                "supplier",
+                                "thirdcontact",
+                                "contact",
+                                "company",
+                                "individual",
+                                "opportunity",
+                                "estimate",
+                                "invoice",
+                                "delivery",
+                                "order",
+                                "creditnote",
+                                "proforma",
+                                "model",
+                                "purOrder",
+                                "purDelivery",
+                                "purInvoice",
+                                "purCreditNote",
+                                "proposal"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "email",
+          "templates",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "related": "input.related",
+            "contact": "input.contact"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    },
+    {
+      "id": "email_thread_get",
+      "effect": "read",
+      "scopes": [
+        "emails.read"
+      ],
+      "labels": {
+        "fr": "Lire un fil de courriels",
+        "en": "Get Emails Thread"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "emails",
+          "threads",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    },
+    {
+      "id": "email_get",
+      "effect": "read",
+      "scopes": [
+        "emails.read"
+      ],
+      "labels": {
+        "fr": "Lire un courriel",
+        "en": "Get Email"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "emails",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    },
+    {
+      "id": "setting_email_get",
+      "effect": "read",
+      "scopes": [
+        "emails.settings"
+      ],
+      "labels": {
+        "fr": "Lire les réglages des courriels",
+        "en": "Get email settings"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "settings",
+          "email"
+        ]
+      },
+      "output": {
+        "pointer": "/cc_emails",
+        "key": "email"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    },
+    {
+      "id": "setting_email_update",
+      "effect": "write",
+      "scopes": [
+        "emails.settings"
+      ],
+      "labels": {
+        "fr": "Modifier les réglages des courriels",
+        "en": "Update email settings"
+      },
+      "input": {
+        "fields": {
+          "signature": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "private_mode": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "add_sender_to_email": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "automatically_attach_document": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "cc_emails": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "email",
+                      "options": {
+                        "max_length": 254
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "settings",
+          "email"
+        ],
+        "body": {
+          "json": {
+            "signature": "input.signature",
+            "private_mode": "input.private_mode",
+            "add_sender_to_email": "input.add_sender_to_email",
+            "automatically_attach_document": "input.automatically_attach_document",
+            "cc_emails": "input.cc_emails"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    },
+    {
+      "id": "setting_email_tag_list",
+      "effect": "read",
+      "scopes": [
+        "emails.settings"
+      ],
+      "labels": {
+        "fr": "Lister les balises de la signature des courriels",
+        "en": "Get available tags for email signature settings"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "settings",
+          "email",
+          "tags"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    }
+  ]
+}

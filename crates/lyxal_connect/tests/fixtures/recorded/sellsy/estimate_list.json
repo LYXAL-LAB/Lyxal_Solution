@@ -1,0 +1,88 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "estimates.read"
+  ],
+  "input": {
+    "order": "id"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/estimates",
+    "query": {
+      "order": "id"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "pagination": {
+        "limit": 25,
+        "total": 152,
+        "count": 25,
+        "offset": "exemple"
+      },
+      "data": [
+        {
+          "_embed": {
+            "company": {},
+            "individual": {},
+            "contact": {},
+            "opportunities": [],
+            "invoicing_address": {},
+            "delivery_address": {},
+            "issuer_address": {},
+            "currency": {},
+            "acl": {},
+            "payment_method_ids": {},
+            "fiscal_year": {},
+            "settings": {},
+            "smart_tags": {},
+            "rate_category": {},
+            "proposals": 2,
+            "proposals_ids": [
+              12,
+              31
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "estimates": [
+      {
+        "_embed": {
+          "company": {},
+          "individual": {},
+          "contact": {},
+          "opportunities": [],
+          "invoicing_address": {},
+          "delivery_address": {},
+          "issuer_address": {},
+          "currency": {},
+          "acl": {},
+          "payment_method_ids": {},
+          "fiscal_year": {},
+          "settings": {},
+          "smart_tags": {},
+          "rate_category": {},
+          "proposals": 2,
+          "proposals_ids": [
+            12,
+            31
+          ]
+        }
+      }
+    ]
+  },
+  "next": {
+    "offset": "exemple"
+  }
+}

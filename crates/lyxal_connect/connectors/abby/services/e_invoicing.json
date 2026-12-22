@@ -1,0 +1,226 @@
+{
+  "operations": [
+    {
+      "id": "received_invoice_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les factures électroniques reçues des fournisseurs",
+        "en": "List the supplier e-invoices received"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "document_type": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "INVOICE",
+                          "CORRECTED_INVOICE",
+                          "ASSET"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "date_from": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "date_to": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "RECEIVED",
+                    "TO_PAY",
+                    "LATE",
+                    "PAID",
+                    "REFUSED",
+                    "DISPUTED"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "e-invoicing",
+          "income-flow"
+        ],
+        "query": {
+          "page": "input.page",
+          "limit": "input.limit",
+          "documentType": "input.document_type",
+          "dateFrom": "input.date_from",
+          "dateTo": "input.date_to",
+          "search": "input.search",
+          "status": "input.status"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "page",
+        "next": "/nextPage",
+        "has_more": "/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/docs",
+        "key": "income_flow"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "received_invoice_pdf_download",
+      "effect": "read",
+      "labels": {
+        "fr": "Télécharger le PDF d'une facture électronique reçue",
+        "en": "Download the PDF of a received e-invoice"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "e-invoicing",
+          "income-flow",
+          "input.id",
+          "pdf"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "received_invoice_xml_download",
+      "effect": "read",
+      "labels": {
+        "fr": "Télécharger le XML d'une facture électronique reçue",
+        "en": "Download the XML of a received e-invoice"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "e-invoicing",
+          "income-flow",
+          "input.id",
+          "xml"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    }
+  ]
+}

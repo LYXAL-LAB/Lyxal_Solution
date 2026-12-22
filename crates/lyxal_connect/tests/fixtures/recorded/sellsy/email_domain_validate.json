@@ -1,0 +1,71 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "emails.settings"
+  ],
+  "input": {
+    "domain": "domain.com"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/email/domain/validate",
+    "query": {},
+    "body_json": {
+      "domain": "domain.com"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "valid": false,
+      "domain": "exemple",
+      "validation_results": {
+        "mail_cname": {
+          "valid": false,
+          "reason": "exemple"
+        },
+        "dkim1": {
+          "valid": false,
+          "reason": "exemple"
+        },
+        "dkim2": {
+          "valid": false,
+          "reason": "exemple"
+        },
+        "spf": {
+          "valid": false,
+          "reason": "exemple"
+        }
+      }
+    }
+  },
+  "output": {
+    "valid": false,
+    "domain": "exemple",
+    "validation_results": {
+      "mail_cname": {
+        "valid": false,
+        "reason": "exemple"
+      },
+      "dkim1": {
+        "valid": false,
+        "reason": "exemple"
+      },
+      "dkim2": {
+        "valid": false,
+        "reason": "exemple"
+      },
+      "spf": {
+        "valid": false,
+        "reason": "exemple"
+      }
+    }
+  }
+}

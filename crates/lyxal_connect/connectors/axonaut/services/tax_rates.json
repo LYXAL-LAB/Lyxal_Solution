@@ -1,0 +1,38 @@
+{
+  "operations": [
+    {
+      "id": "tax_rate_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les taux de taxe",
+        "en": "Get all Tax Rates"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v2",
+          "tax-rates"
+        ],
+        "headers": {
+          "page": "input.page"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

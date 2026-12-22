@@ -87,6 +87,8 @@ SURREAL_TYPES = {"string": ["string"], "int": ["int"], "number": ["decimal", "fl
 MAX_STRING = 4096
 MAX_ARRAY = 1000
 MAX_SERIALIZED = 65536
+# Texte qui se lit comme un nombre (valeur d'une liste déclarée pour un type numérique)
+NUMERIC_TEXT = re.compile(r"^-?\d+(?:\.\d+)?$")
 # Portées offertes d'un moyen OAuth (offered_scopes), au plus (contrôle des paquets)
 MAX_OFFERED_SCOPES = 500
 UUID_PATTERN = "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
@@ -2093,6 +2095,10 @@ class Context:
         # nombre ou objet selon sa définition) : tout type JSON admis, au lieu d'un objet ou d'une
         # liste bornés par leur taille sérialisée
         self.untyped_values = False
+        # Objets à clés libres ([inputs] free_objects, lot C4, Axonaut : champs personnalisés dont
+        # la description ne déclare qu'un nom d'exemple) : bornés par leur taille sérialisée
+        self.free_objects: set[str] = set()
+        self.free_objects_used: set[str] = set()
         # Profondeur des objets décrits champ par champ dans les entrées ([inputs] max_depth,
         # au plus MAX_DEPTH : bornée pour tenir la taille d'un paquet, Google)
         self.max_depth = MAX_DEPTH
@@ -2195,6 +2201,11 @@ def pipeline(ctx: Context, schema: dict, name: str, where: str, depth: int = 0) 
     enum = [v for v in schema.get("enum") or [] if v is not None]
     if schema.get("enum") is not None and None in schema["enum"]:
         nullable = True
+    if enum and kind in ("integer", "number") and all(isinstance(v, str) and not NUMERIC_TEXT.match(v) for v in enum):
+        # Libellés donnés pour valeurs d'un nombre (lot C4, Axonaut : « 1: Debit ») : la liste ne
+        # décrit pas les valeurs admises, le type déclaré seul est contrôlé
+        ctx.note("inputs", f"{where} : liste de libellés déclarée pour un {'entier' if kind == 'integer' else 'nombre'}, non reprise (type seul contrôlé)")
+        enum = []
     if enum and all(isinstance(v, str) for v in enum):
         return [{"rule": "enum", "options": {"allowed": enum, "case_sensitive": True}}], nullable
     if enum:
@@ -2234,6 +2245,10 @@ def pipeline(ctx: Context, schema: dict, name: str, where: str, depth: int = 0) 
                 {"rule": "each", "options": {"pipeline": item_steps}}], nullable
     if kind == "object":
         properties = schema.get("properties") or {}
+        if name in ctx.free_objects:
+            ctx.free_objects_used.add(name)
+            ctx.note("inputs", f"{where} : objet à clés libres, taille sérialisée bornée (réglages [inputs] free_objects)")
+            return [{"rule": "is_object"}, {"rule": "max_serialized_length", "options": {"max_length": MAX_SERIALIZED}}], nullable
         if properties and depth < ctx.max_depth:
             fields = {}
             required = ctx.spec.required(schema)
@@ -2706,10 +2721,15 @@ class Generator:
             except re.error as error:
                 raise GenerateError(f"[inputs.patterns] {name} : motif invalide ({error})") from None
         self.patterns_used: set[str] = set()
+        self.brackets_used: set[str] = set()
         untyped = (settings.get("inputs") or {}).get("untyped_values", False)
         if not isinstance(untyped, bool):
             raise GenerateError("[inputs] untyped_values : booléen attendu")
         self.ctx.untyped_values = untyped
+        free_objects = (settings.get("inputs") or {}).get("free_objects", [])
+        if not isinstance(free_objects, list) or not all(isinstance(n, str) and n for n in free_objects):
+            raise GenerateError("[inputs] free_objects : liste de noms de propriétés attendue")
+        self.ctx.free_objects = set(free_objects)
         for key, text in document.get("x-lyxal-notes", []):
             self.ctx.note(key, text)
         self.names_by_key: dict[str, str] = {}
@@ -3386,6 +3406,11 @@ class Generator:
         query_omitted = {str(q) for q in (self.settings.get("inputs") or {}).get("query_omitted", [])}
         integers = {str(n) for n in (self.settings.get("inputs") or {}).get("integers", [])}
         deep_object = bool((self.settings.get("inputs") or {}).get("deep_object"))
+        # Listes de requête à crochets ([inputs] bracket_lists, lot C4 : field[] et embed[] de
+        # Sellsy) : paramètre liste déclaré sous son nom nu, que le fournisseur lit en `nom[]`
+        bracket_lists = (self.settings.get("inputs") or {}).get("bracket_lists", [])
+        if not isinstance(bracket_lists, list) or not all(isinstance(n, str) and n for n in bracket_lists):
+            raise GenerateError("[inputs] bracket_lists : liste de noms de paramètres attendue")
         comma_lists = bool((self.settings.get("inputs") or {}).get("comma_lists"))
         form_objects = bool((self.settings.get("inputs") or {}).get("form_objects"))
         model = {"query": {}, "headers": {}, "path": {}, "body": {}, "body_kind": None, "fixed_headers": fixed, "comma_lists": set()}
@@ -3471,8 +3496,14 @@ class Generator:
             fields[field_name] = entry
             binding = f"input.{field_name}"
             if where == "query":
-                query[original] = binding
-                model["query"][original] = field_name
+                key = original
+                if original in bracket_lists:
+                    if resolved.get("type") != "array":
+                        raise GenerateError(f"[inputs] bracket_lists {original} : paramètre {where_label} qui n'est pas une liste")
+                    key = f"{original}[]"
+                    self.brackets_used.add(original)
+                query[key] = binding
+                model["query"][key] = field_name
             elif where == "header":
                 headers[lower] = binding
                 model["headers"][lower] = field_name
@@ -3921,6 +3952,15 @@ class Generator:
         unknown_patterns = sorted(set(self.input_patterns) - self.patterns_used)
         if unknown_patterns:
             raise GenerateError(f"[inputs.patterns] : paramètres inconnus : {', '.join(unknown_patterns)}")
+        declared_brackets = (self.settings.get("inputs") or {}).get("bracket_lists", [])
+        unknown_brackets = sorted(set(declared_brackets) - self.brackets_used)
+        if unknown_brackets:
+            raise GenerateError(f"[inputs] bracket_lists : paramètres inconnus : {', '.join(unknown_brackets)}")
+        if declared_brackets:
+            self.ctx.note("inputs", "listes de requête écrites à crochets (réglages [inputs] bracket_lists) : " + ", ".join(f"{n}[]" for n in sorted(declared_brackets)))
+        unknown_free = sorted(self.ctx.free_objects - self.ctx.free_objects_used)
+        if unknown_free:
+            raise GenerateError(f"[inputs] free_objects : propriétés objets inconnues : {', '.join(unknown_free)}")
         for section, configured, used in (("[inputs.keep_marked]", self.keep_marked, self.keep_used),
                                           ("[inputs.odata_bind]", self.odata_bind, self.bind_used)):
             unknown = sorted(set(configured) - used)
@@ -4028,6 +4068,16 @@ class Generator:
                            (o.method == "delete" or re.search(r"pay|refund|transfer|charge|virement|paiement|remboursement|payout",
                                                               o.path + " " + (o.operation_id or ""), re.I)
                             or ((o.rpc or o.graphql) and re.search(r"delete|remove|destroy|purge", o.key, re.I))))
+        # Écritures sensibles que ni la méthode ni le chemin ne désignent ([writes] sensitive, lot
+        # C4 : création d'une facture, envoi d'un document au client) : nommées par les réglages
+        declared = self.settings.get("writes", {}).get("sensitive") or []
+        if not isinstance(declared, list) or not all(isinstance(n, str) for n in declared):
+            raise GenerateError("[writes] sensitive : liste de noms d'opérations attendue")
+        writes = {names[o.key] for o in operations if o.effect == "write"}
+        for entry in declared:
+            if entry not in writes:
+                raise GenerateError(f"[writes] sensitive : {entry} n'est pas une écriture générée")
+        sensitive = sorted(set(sensitive) | set(declared))
         if sensitive:
             self.ctx.note("sensitive", "écritures sensibles (portées distinctes, désactivables, idempotence) : " + ", ".join(sensitive))
         polling = []

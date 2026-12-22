@@ -1,0 +1,33 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "staffs.read"
+  ],
+  "input": {
+    "order": "name"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/groups",
+    "query": {
+      "order": "name"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "error": {
+        "context": "rate_limited"
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

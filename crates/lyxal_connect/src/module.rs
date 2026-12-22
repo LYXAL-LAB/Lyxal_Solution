@@ -169,6 +169,15 @@ pub const WEBSTAT: EmbeddedPackage = embedded!("webstat");
 /// Connecteur de la Base de données nationale des bâtiments du CSTB (API BDNB Open : tables par
 /// groupe de bâtiments, référentiels, métadonnées ; sans compte).
 pub const BDNB: EmbeddedPackage = embedded!("bdnb");
+/// Connecteur Axonaut (API v2 : sociétés, devis, commandes, factures, dépenses, projets,
+/// tickets ; clé d'API dans l'en-tête userApiKey).
+pub const AXONAUT: EmbeddedPackage = embedded!("axonaut");
+/// Connecteur Sellsy (API v2 : sociétés, devis, commandes, factures, avoirs, paiements,
+/// abonnements, comptabilité ; OAuth 2.0 avec PKCE ou connexion d'application).
+pub const SELLSY: EmbeddedPackage = embedded!("sellsy");
+/// Connecteur Abby (API publique : devis, factures, acomptes, avoirs, catalogue, contacts, livres
+/// des recettes et des achats, factures électroniques reçues ; clé d'API en Bearer).
+pub const ABBY: EmbeddedPackage = embedded!("abby");
 /// Webhook entrant générique (réception seule).
 pub const WEBHOOK: EmbeddedPackage = embedded!("webhook");
 
@@ -220,6 +229,9 @@ pub const RELEASE_CONNECTORS: &[EmbeddedPackage] = &[
     INSEE_METADONNEES,
     WEBSTAT,
     BDNB,
+    AXONAUT,
+    SELLSY,
+    ABBY,
 ];
 
 /// Module `lyxal_connect`.

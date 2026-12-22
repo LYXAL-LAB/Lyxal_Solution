@@ -573,7 +573,13 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   requête `style: deepObject` déplié, membres simples d'un objet en `nom[membre]`, liste en
   `nom[]` ; `form_objects` (lot C3, Melodi) : paramètre de requête objet de style `form` éclaté,
   une entrée et un paramètre de requête par membre simple déclaré, au nom du membre, un membre
-  non déclaré n'étant jamais une entrée ; un schéma `type: date`, inconnu d'OpenAPI, est lu comme un texte
+  non déclaré n'étant jamais une entrée ; `bracket_lists` (lot C4, Sellsy) : liste de requête que la
+  description déclare `nom` et que le service lit sous `nom[]`, écrite à crochets, l'entrée gardant
+  le nom simple, un paramètre inconnu ou qui n'est pas une liste étant refusé ; `free_objects` (lot
+  C4, Axonaut) : propriétés objets à clés libres (champs personnalisés dont la description ne
+  déclare qu'un nom d'exemple), bornées par leur taille sérialisée, un nom inconnu étant refusé ;
+  une liste de libellés déclarée pour un entier ou un nombre, dont aucune valeur ne se lit comme
+  un nombre (« 1: Debit »), n'est pas reprise : type seul contrôlé, noté dans le rapport ; un schéma `type: date`, inconnu d'OpenAPI, est lu comme un texte
   au format date), `[body] form_encoder` (`"form_brackets"` : corps de formulaire encodé à crochets par
   Rust, objets et listes gardés : Stripe), `[pagination]`, `[errors]` (style et pointeur du code, par défaut ou par opération), `[output]`
   (`operations` : sortie propre d'une opération ; `list_keys` : seules clés de liste projetées
@@ -588,7 +594,8 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   `oauth2_client_credentials` (portée `.default`, aucune portée contrôlée à l'appel) ; chemin
   absent de la table : aucune portée exigée ; empreinte de la table notée dans `coverage.md`),
   `[scopes]` (et `scopes_any` : portées d'une même exigence données comme des
-  alternatives, une seule exigée), `[writes] idempotency_header`, `[rate_limit]`, `[test]`, `[whoami]`, `keep`
+  alternatives, une seule exigée), `[writes] idempotency_header` et `sensitive` (lot C4 : noms d'écritures que ni la méthode ni le
+  chemin ne désignent, ajoutés au point à relire `sensitive` ; nom inconnu ou lecture refusés), `[rate_limit]`, `[test]`, `[whoami]`, `keep`
   (opérations écrites à la main, gardées telles quelles), `[headers]` (en-têtes littéraux ajoutés
   à chaque opération : version de l'API, type accepté ; jamais un en-tête réservé ni une
   liaison), `[effects]` (`"MÉTHODE /chemin" = "read"` ou `"write"` : effet imposé, ex. lecture
@@ -830,6 +837,9 @@ téléchargement).
 | [`insee_metadonnees`](connectors/insee_metadonnees/) | 4 services (généré ; non recopiée, aucune licence) | aucune | 99 : générées ; 6 exclues (réponses décrites par des schémas extérieurs non publiés) | Code officiel géographique et ses filiations à une date ; JSON demandé (`accept`) ; essai : liste des régions |
 | [`webstat`](connectors/webstat/) | `catalog`, `datasets` (généré ; non recopiée, « Copyright Opendatasoft ») | Clé d'API (paramètre `apikey`) | 7 : générées ; 9 exclues (exports) | Portail Opendatasoft de la Banque de France : mêmes réglages que `bodacc` ; essai : liste des jeux de données |
 | [`bdnb`](connectors/bdnb/) | `tables`, `buildings`, `metadata`, `autocomplete` (généré ; non recopiée, aucune licence) | aucune | 53 : générées ; 22 exclues (tuiles, géocodage à clé, tables dépréciées, tables de plus de 64 colonnes) | Tables PostgREST : filtres « opérateur.valeur » en texte (`[inputs] plain`), pages par `limit` et `offset` ; essai : table des fournisseurs |
+| [`axonaut`](connectors/axonaut/) | 36 services (généré ; non recopiée, aucune licence) | Clé d'API, en-tête `userApiKey` | 136 : générées | Page par l'en-tête `page` ; PDF en binaire ; champs personnalisés à clés libres (`[inputs] free_objects`) ; essai `me_get` sans la clé rendue ; pas de « qui suis-je » |
+| [`sellsy`](connectors/sellsy/) | 53 services (généré ; non recopiée, aucune licence) | OAuth 2.0 PKCE ; application `client_credentials` | 429 : 428 générées, `staff_whoami` propre ; 21 exclues (dépréciées, `/batch`, envois `multipart/form-data`) | Pagination par recherche de position (`offset`) ; listes à crochets (`[inputs] bracket_lists`) ; lectures en `POST` (`[effects]`) ; compte extérieur = collaborateur du jeton ; corps de la demande de jeton à confirmer aux essais réels |
+| [`abby`](connectors/abby/) | 20 services (généré ; non recopiée, aucune licence) | Clé d'API en `Bearer` | 147 : générées ; 19 exclues (dépréciées, webhook qui rend son secret, routes doublées, téléversements par adresse signée) | Enveloppe `{ docs, hasNextPage, nextPage }` (`cursor_param` avec `has_more`) ; erreurs au pointeur `/type` ; essai `company_me_get` ; pas de « qui suis-je » |
 | [`webhook`](connectors/webhook/) | aucun | aucune (réception seule) | aucune | Webhook entrant générique : déclencheurs `received` (HMAC-SHA256 horodaté) et `received_token` (jeton partagé) ; point d'arrivée de l'organisation, sans connexion |
 
 Déclencheurs de webhooks (§14) : `slack` → `events` (webhook d'application, signature `v0`,

@@ -1,0 +1,33 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "activities.read"
+  ],
+  "input": {
+    "order": "due_date"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/activities/search",
+    "query": {
+      "order": "due_date"
+    },
+    "body_json": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "error": {
+        "context": "not_found"
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

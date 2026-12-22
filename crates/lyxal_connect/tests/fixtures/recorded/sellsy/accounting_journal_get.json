@@ -1,0 +1,144 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "accounting-entry.read"
+  ],
+  "input": {
+    "type": "sells"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/accounting-journal/sells",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "pagination": {
+        "limit": 25,
+        "total": 152,
+        "count": 25,
+        "offset": "exemple"
+      },
+      "data": [
+        {
+          "id": 6657,
+          "related": [
+            {}
+          ],
+          "analytic_code": "exemple",
+          "amount": {
+            "direction": "debit",
+            "value": "123.22"
+          },
+          "code": {
+            "label": "Sales Income",
+            "value": "4000"
+          },
+          "type": "SALES",
+          "date": "2026-01-15",
+          "label": "Invoice n°FACT-20210811-00362 - Acme Corporation",
+          "recorded": false,
+          "accounting_type": 1,
+          "analytic_plan": 1,
+          "auxiliary_code": "0EX11C",
+          "document": {
+            "type": "invoice",
+            "id": 6657,
+            "number": "INV-20210810-00331",
+            "due_date": "Due date of document",
+            "subject": null,
+            "public_link": "https://exemple.test/a",
+            "service_start_date": "2026-01-15",
+            "service_end_date": "2026-01-15",
+            "currency": "€",
+            "external_reference": "EXT-INV-20210810-00331"
+          },
+          "documents": [
+            {}
+          ],
+          "companies": [
+            {}
+          ],
+          "individuals": [
+            {}
+          ]
+        }
+      ],
+      "aggregations": {
+        "credit_debit": {
+          "debit": "123.234",
+          "credit": "123.234"
+        }
+      }
+    }
+  },
+  "output": {
+    "pagination": {
+      "limit": 25,
+      "total": 152,
+      "count": 25,
+      "offset": "exemple"
+    },
+    "data": [
+      {
+        "id": 6657,
+        "related": [
+          {}
+        ],
+        "analytic_code": "exemple",
+        "amount": {
+          "direction": "debit",
+          "value": "123.22"
+        },
+        "code": {
+          "label": "Sales Income",
+          "value": "4000"
+        },
+        "type": "SALES",
+        "date": "2026-01-15",
+        "label": "Invoice n°FACT-20210811-00362 - Acme Corporation",
+        "recorded": false,
+        "accounting_type": 1,
+        "analytic_plan": 1,
+        "auxiliary_code": "0EX11C",
+        "document": {
+          "type": "invoice",
+          "id": 6657,
+          "number": "INV-20210810-00331",
+          "due_date": "Due date of document",
+          "subject": null,
+          "public_link": "https://exemple.test/a",
+          "service_start_date": "2026-01-15",
+          "service_end_date": "2026-01-15",
+          "currency": "€",
+          "external_reference": "EXT-INV-20210810-00331"
+        },
+        "documents": [
+          {}
+        ],
+        "companies": [
+          {}
+        ],
+        "individuals": [
+          {}
+        ]
+      }
+    ],
+    "aggregations": {
+      "credit_debit": {
+        "debit": "123.234",
+        "credit": "123.234"
+      }
+    }
+  },
+  "next": {
+    "offset": "exemple"
+  }
+}

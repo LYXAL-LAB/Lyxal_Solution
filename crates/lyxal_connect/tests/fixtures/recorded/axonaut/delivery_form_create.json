@@ -1,0 +1,145 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "invoice_id": 289,
+    "quotation_id": 84,
+    "contract_id": 48,
+    "title": "my delivery"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v2/delivery-forms",
+    "query": {},
+    "body_json": {
+      "invoice_id": 289,
+      "quotation_id": 84,
+      "contract_id": 48,
+      "title": "my delivery"
+    },
+    "headers": {
+      "userapikey": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": 55,
+      "delivery_form_date": "2022-05-28T18:05:35+02:00",
+      "title": "my delivery",
+      "file_name": "delivery_note_mycompany",
+      "comment": "string",
+      "address": [
+        {
+          "delivery_address_company_name": "mycompany",
+          "delivery_address_contact_name": "Jean DUPONT",
+          "delivery_address_street": "1 rue de la gare",
+          "delivery_address_town": "Toulouse",
+          "delivery_address_zip_code": "31000",
+          "delivery_address_country": "France"
+        }
+      ],
+      "products": [
+        {
+          "id": 55,
+          "name": "foo",
+          "product_code": "P001",
+          "description": "exemple",
+          "price": 26.3,
+          "price_with_tax": 30.3,
+          "tax_rate": 5.5,
+          "accounting_code": "706100",
+          "type": "Goods",
+          "category": "Foo",
+          "job_costing": 9.6,
+          "tax_deee": 1.15,
+          "eco_participation": 0.99,
+          "location": "2nd floor",
+          "unit": "kg",
+          "disabled": true,
+          "internal_id": "REF#6654",
+          "stock": 5.6,
+          "stock_threshold": 10.6,
+          "weighted_average_cost": 26.3,
+          "custom_fields": {
+            "myCustomField": 1
+          }
+        }
+      ],
+      "delivery_form_lines": [
+        {
+          "id": 142,
+          "product_id": 15,
+          "name": "line name",
+          "details": "line details",
+          "quantity": 2
+        }
+      ],
+      "company_id": 25,
+      "contract_id": 48,
+      "invoice_id": 289,
+      "project_id": 13
+    }
+  },
+  "output": {
+    "id": 55,
+    "delivery_form_date": "2022-05-28T18:05:35+02:00",
+    "title": "my delivery",
+    "file_name": "delivery_note_mycompany",
+    "comment": "string",
+    "address": [
+      {
+        "delivery_address_company_name": "mycompany",
+        "delivery_address_contact_name": "Jean DUPONT",
+        "delivery_address_street": "1 rue de la gare",
+        "delivery_address_town": "Toulouse",
+        "delivery_address_zip_code": "31000",
+        "delivery_address_country": "France"
+      }
+    ],
+    "products": [
+      {
+        "id": 55,
+        "name": "foo",
+        "product_code": "P001",
+        "description": "exemple",
+        "price": 26.3,
+        "price_with_tax": 30.3,
+        "tax_rate": 5.5,
+        "accounting_code": "706100",
+        "type": "Goods",
+        "category": "Foo",
+        "job_costing": 9.6,
+        "tax_deee": 1.15,
+        "eco_participation": 0.99,
+        "location": "2nd floor",
+        "unit": "kg",
+        "disabled": true,
+        "internal_id": "REF#6654",
+        "stock": 5.6,
+        "stock_threshold": 10.6,
+        "weighted_average_cost": 26.3,
+        "custom_fields": {
+          "myCustomField": 1
+        }
+      }
+    ],
+    "delivery_form_lines": [
+      {
+        "id": 142,
+        "product_id": 15,
+        "name": "line name",
+        "details": "line details",
+        "quantity": 2
+      }
+    ],
+    "company_id": 25,
+    "contract_id": 48,
+    "invoice_id": 289,
+    "project_id": 13
+  }
+}

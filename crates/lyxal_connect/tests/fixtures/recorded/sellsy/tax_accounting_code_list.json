@@ -1,0 +1,88 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "taxes.read"
+  ],
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v2/taxes/accounting-codes",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "pagination": {
+        "limit": 25,
+        "total": 152,
+        "count": 25,
+        "offset": "exemple"
+      },
+      "data": [
+        {
+          "id": 6,
+          "rate": 20,
+          "label": "Product TVA",
+          "debit_vat": {
+            "collected_vat": {
+              "id": 23,
+              "code": "445680"
+            },
+            "deductible_vat": {
+              "id": 12,
+              "code": "445680"
+            }
+          },
+          "collection_vat": {
+            "collected_vat": {
+              "id": 12,
+              "code": "445680"
+            },
+            "deductible_vat": {
+              "id": 7,
+              "code": "445680"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "accounting_codes": [
+      {
+        "id": 6,
+        "rate": 20,
+        "label": "Product TVA",
+        "debit_vat": {
+          "collected_vat": {
+            "id": 23,
+            "code": "445680"
+          },
+          "deductible_vat": {
+            "id": 12,
+            "code": "445680"
+          }
+        },
+        "collection_vat": {
+          "collected_vat": {
+            "id": 12,
+            "code": "445680"
+          },
+          "deductible_vat": {
+            "id": 7,
+            "code": "445680"
+          }
+        }
+      }
+    ]
+  },
+  "next": {
+    "offset": "exemple"
+  }
+}

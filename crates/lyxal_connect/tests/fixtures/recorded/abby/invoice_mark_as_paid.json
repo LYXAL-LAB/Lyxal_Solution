@@ -1,0 +1,40 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "invoice_id": "exemple",
+    "payments": [
+      {
+        "amount": 2,
+        "receivedAt": "exemple",
+        "method": "transfer"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/accounting-billing/invoice/exemple/reconciliate",
+    "query": {},
+    "body_json": {
+      "payments": [
+        {
+          "amount": 2,
+          "receivedAt": "exemple",
+          "method": "transfer"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {}
+  },
+  "output": {}
+}

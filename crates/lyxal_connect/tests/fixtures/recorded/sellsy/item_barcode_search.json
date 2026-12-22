@@ -1,0 +1,65 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "items.read"
+  ],
+  "input": {
+    "order": "id",
+    "filters": {
+      "code": "1234567890123",
+      "item_id": 12345,
+      "declination_id": 12345
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/items/barcodes/search",
+    "query": {
+      "order": "id"
+    },
+    "body_json": {
+      "filters": {
+        "code": "1234567890123",
+        "item_id": 12345,
+        "declination_id": 12345
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "pagination": {
+        "limit": 25,
+        "total": 152,
+        "count": 25,
+        "offset": "exemple"
+      },
+      "data": [
+        {
+          "id": 12345,
+          "code": "1234567890123",
+          "label": "ABC123456"
+        }
+      ]
+    }
+  },
+  "output": {
+    "search": [
+      {
+        "id": 12345,
+        "code": "1234567890123",
+        "label": "ABC123456"
+      }
+    ]
+  },
+  "next": {
+    "offset": "exemple"
+  }
+}

@@ -1360,6 +1360,102 @@ class LotC2Complements(unittest.TestCase):
             workspace.close()
 
 
+class LotC4(unittest.TestCase):
+    """Réglages ajoutés au lot C4 : [writes] sensitive (écritures sensibles nommées, que ni la
+    méthode ni le chemin ne désignent : création d'une facture), [inputs] bracket_lists
+    (liste de requête lue par le fournisseur en `nom[]` : field[] et embed[] de Sellsy) et
+    [inputs] free_objects (objet à clés libres : champs personnalisés d'Axonaut) ; libellés
+    listés pour un nombre non repris comme une énumération (« 1: Debit » d'Axonaut)."""
+
+    def test_bracket_lists_are_declared_and_replayed_with_brackets(self):
+        spec = copy.deepcopy(MINIMAL)
+        spec["paths"]["/v1/widgets"]["get"]["parameters"].append(
+            {"name": "embed", "in": "query", "schema": {"type": "array", "items": {"type": "string", "enum": ["owner", "acl"]}}})
+        settings = SETTINGS.replace("[test]", '[inputs]\nbracket_lists = ["embed"]\n\n[test]')
+        workspace = Workspace(spec, settings)
+        try:
+            self.assertEqual(workspace.run(), 0)
+            operation = workspace.operations()["widget_list"]
+            self.assertEqual(operation["http"]["query"]["embed[]"], "input.embed")
+            self.assertNotIn("embed", operation["http"]["query"])
+            self.assertIn("embed", operation["input"]["fields"])
+            self.assertEqual(workspace.run("--check"), 0)
+        finally:
+            workspace.close()
+
+    def test_bracket_lists_refuse_unknown_and_scalar_parameters(self):
+        spec = copy.deepcopy(MINIMAL)
+        spec["paths"]["/v1/widgets"]["get"]["parameters"].append({"name": "order", "in": "query", "schema": {"type": "string"}})
+        for name in ("order", "inconnu"):
+            settings = SETTINGS.replace("[test]", f'[inputs]\nbracket_lists = ["{name}"]\n\n[test]')
+            workspace = Workspace(spec, settings)
+            try:
+                self.assertNotEqual(workspace.run(), 0)
+            finally:
+                workspace.close()
+
+    def test_free_objects_are_bounded_by_size_and_unknown_names_refused(self):
+        spec = copy.deepcopy(MINIMAL)
+        body = spec["paths"]["/v1/widgets"]["post"]["requestBody"]["content"]["application/json"]["schema"]
+        body["properties"]["custom_fields"] = {"type": "object", "properties": {"customFieldName": {}}, "example": {"couleur": 1}}
+        closed = Workspace(spec, SETTINGS)
+        try:
+            self.assertEqual(closed.run(), 0)
+            steps = closed.operations()["widget_create"]["input"]["fields"]["custom_fields"]["pipeline"]
+            self.assertEqual(steps[1]["options"]["schema"]["unknown_keys"], "reject")
+        finally:
+            closed.close()
+        workspace = Workspace(spec, SETTINGS.replace("[test]", '[inputs]\nfree_objects = ["custom_fields"]\n\n[test]'))
+        try:
+            self.assertEqual(workspace.run(), 0)
+            steps = workspace.operations()["widget_create"]["input"]["fields"]["custom_fields"]["pipeline"]
+            self.assertEqual([step["rule"] for step in steps], ["is_object", "max_serialized_length"])
+            self.assertEqual(workspace.run("--check"), 0)
+        finally:
+            workspace.close()
+        unknown = Workspace(spec, SETTINGS.replace("[test]", '[inputs]\nfree_objects = ["inconnu"]\n\n[test]'))
+        try:
+            self.assertNotEqual(unknown.run(), 0)
+        finally:
+            unknown.close()
+
+    def test_labels_listed_for_a_number_are_not_an_enumeration(self):
+        spec = copy.deepcopy(MINIMAL)
+        body = spec["paths"]["/v1/widgets"]["post"]["requestBody"]["content"]["application/json"]["schema"]
+        body["properties"]["nature"] = {"type": "integer", "enum": ["1: Debit", "2: Transfer"], "example": 2}
+        body["properties"]["rank"] = {"type": "integer", "enum": ["1", "2"]}
+        workspace = Workspace(spec, SETTINGS)
+        try:
+            self.assertEqual(workspace.run(), 0)
+            fields = workspace.operations()["widget_create"]["input"]["fields"]
+            self.assertEqual(fields["nature"]["pipeline"], [{"rule": "integer"}])
+            self.assertEqual(fields["rank"]["pipeline"][0]["rule"], "enum")
+            coverage = (workspace.directory / "coverage.md").read_text(encoding="utf-8")
+            self.assertIn("liste de libellés déclarée pour un entier", coverage)
+        finally:
+            workspace.close()
+
+    def test_named_writes_are_reported_as_sensitive(self):
+        settings = SETTINGS.replace("[test]", '[writes]\nsensitive = ["widget_create"]\n\n[test]')
+        workspace = Workspace(copy.deepcopy(MINIMAL), settings)
+        try:
+            self.assertEqual(workspace.run(), 0)
+            coverage = (workspace.directory / "coverage.md").read_text(encoding="utf-8")
+            line = next(l for l in coverage.splitlines() if "`sensitive`" in l)
+            self.assertIn("widget_create", line)
+        finally:
+            workspace.close()
+
+    def test_unknown_or_read_operations_are_refused(self):
+        for name in ("widget_list", "inconnue"):
+            settings = SETTINGS.replace("[test]", f'[writes]\nsensitive = ["{name}"]\n\n[test]')
+            workspace = Workspace(copy.deepcopy(MINIMAL), settings)
+            try:
+                self.assertNotEqual(workspace.run(), 0)
+            finally:
+                workspace.close()
+
+
 class Repository(unittest.TestCase):
     def test_test_openapi_is_reproduced(self):
         self.assertEqual(generate.main([str(TEST_OPENAPI), "--check"]), 0)

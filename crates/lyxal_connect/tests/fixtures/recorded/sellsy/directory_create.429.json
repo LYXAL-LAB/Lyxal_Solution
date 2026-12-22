@@ -1,0 +1,43 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "files.write"
+  ],
+  "input": {
+    "name": "exemple",
+    "parent": {
+      "type": "company",
+      "id": 1
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/directories",
+    "query": {},
+    "body_json": {
+      "name": "exemple",
+      "parent": {
+        "type": "company",
+        "id": 1
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "error": {
+        "context": "rate_limited"
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

@@ -1,0 +1,50 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "orders.read"
+  ],
+  "input": {
+    "order": "id"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/orders/favourite-filters",
+    "query": {
+      "order": "id"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "pagination": {
+        "limit": 25,
+        "total": 152,
+        "count": 25,
+        "offset": "exemple"
+      },
+      "data": [
+        {
+          "type": "Created this year",
+          "id": 1
+        }
+      ]
+    }
+  },
+  "output": {
+    "favourite_filters": [
+      {
+        "type": "Created this year",
+        "id": 1
+      }
+    ]
+  },
+  "next": {
+    "offset": "exemple"
+  }
+}

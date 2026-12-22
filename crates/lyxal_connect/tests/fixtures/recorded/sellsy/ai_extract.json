@@ -1,0 +1,39 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "ai.use"
+  ],
+  "input": {
+    "type": "email_signature",
+    "text": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/ai/extraction",
+    "query": {},
+    "body_json": {
+      "type": "email_signature",
+      "text": "exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "phone": "+33 6 12 34 56 78",
+      "company": "ACME",
+      "title": "Sales Director"
+    }
+  },
+  "output": {
+    "phone": "+33 6 12 34 56 78",
+    "company": "ACME",
+    "title": "Sales Director"
+  }
+}

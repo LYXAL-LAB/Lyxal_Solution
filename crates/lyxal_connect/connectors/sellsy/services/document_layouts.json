@@ -1,0 +1,54 @@
+{
+  "operations": [
+    {
+      "id": "document_layout_list",
+      "effect": "read",
+      "scopes": [
+        "document-layouts.read"
+      ],
+      "labels": {
+        "fr": "Lister les mises en page de document",
+        "en": "Get all document layouts"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "document-layouts"
+        ],
+        "query": {
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "offset",
+        "next": "/pagination/offset"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "document_layouts"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    }
+  ]
+}

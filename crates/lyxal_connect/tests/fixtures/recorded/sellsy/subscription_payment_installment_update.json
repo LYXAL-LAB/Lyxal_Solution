@@ -1,0 +1,92 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "subscriptions.write"
+  ],
+  "input": {
+    "payment_installment_id": 1,
+    "date": "2026-05-14"
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/v2/subscriptions/payment-installments/1",
+    "query": {},
+    "body_json": {
+      "date": "2026-05-14"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": 2,
+      "status": "generated",
+      "subscription_id": 23,
+      "date": "2023-01-01",
+      "sending": {
+        "mode": "manual"
+      },
+      "model": {
+        "type": "model",
+        "id": 5
+      },
+      "related": [
+        {
+          "id": 234,
+          "type": "company"
+        }
+      ],
+      "document": {
+        "type": "invoice",
+        "id": 56,
+        "status": "paid",
+        "number": "FA-2024-00012",
+        "lifecycle_status": {
+          "status": 212,
+          "label": "Encaissée"
+        },
+        "amounts": {
+          "total_incl_tax": "249.80"
+        }
+      }
+    }
+  },
+  "output": {
+    "id": 2,
+    "status": "generated",
+    "subscription_id": 23,
+    "date": "2023-01-01",
+    "sending": {
+      "mode": "manual"
+    },
+    "model": {
+      "type": "model",
+      "id": 5
+    },
+    "related": [
+      {
+        "id": 234,
+        "type": "company"
+      }
+    ],
+    "document": {
+      "type": "invoice",
+      "id": 56,
+      "status": "paid",
+      "number": "FA-2024-00012",
+      "lifecycle_status": {
+        "status": 212,
+        "label": "Encaissée"
+      },
+      "amounts": {
+        "total_incl_tax": "249.80"
+      }
+    }
+  }
+}

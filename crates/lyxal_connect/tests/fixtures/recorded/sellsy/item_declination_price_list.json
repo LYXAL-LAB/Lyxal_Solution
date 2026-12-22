@@ -1,0 +1,51 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "items.read"
+  ],
+  "input": {
+    "id": 1,
+    "declination_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/items/1/declinations/1/prices",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "pagination": {
+        "limit": 25,
+        "total": 152,
+        "count": 25,
+        "offset": "exemple"
+      },
+      "data": [
+        {
+          "rate_category_id": 6657,
+          "amount_excl_tax": "19.99",
+          "amount_incl_tax": "24.99"
+        }
+      ]
+    }
+  },
+  "output": {
+    "prices": [
+      {
+        "rate_category_id": 6657,
+        "amount_excl_tax": "19.99",
+        "amount_incl_tax": "24.99"
+      }
+    ]
+  },
+  "next": {
+    "offset": "exemple"
+  }
+}

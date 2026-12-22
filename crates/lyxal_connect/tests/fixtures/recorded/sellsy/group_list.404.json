@@ -1,0 +1,31 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "staffs.read"
+  ],
+  "input": {
+    "order": "name"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/groups",
+    "query": {
+      "order": "name"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "error": {
+        "context": "not_found"
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

@@ -1,0 +1,91 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "order_by": "name",
+    "order_direction": "ASC",
+    "page": 1,
+    "limit": 50
+  },
+  "request": {
+    "method": "GET",
+    "path": "/contacts",
+    "query": {
+      "page": "1",
+      "limit": "50",
+      "orderBy": "name",
+      "orderDirection": "ASC"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "countWithoutFilters": 2,
+      "totalDocs": 2,
+      "limit": 2,
+      "totalPages": 2,
+      "hasNextPage": true,
+      "hasPrevPage": false,
+      "nextPage": 2,
+      "page": 2,
+      "prevPage": 2,
+      "docs": [
+        {
+          "archivedAt": 1617187200,
+          "createdAt": 1617187200,
+          "test": false,
+          "defaultContact": true,
+          "emails": [
+            "john@example.com",
+            "john.doe@exemple.test"
+          ],
+          "hasBillings": true,
+          "id": "123e4567-e89b-12d3-a456-426614174000",
+          "fullname": "John Doe",
+          "organization": {
+            "id": "123e4567-e89b-12d3-a456-426614174000",
+            "name": "Acme Corp",
+            "archivedAt": 1617187200
+          },
+          "tiersPrestation": {
+            "state": "synced"
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "contacts": [
+      {
+        "archivedAt": 1617187200,
+        "createdAt": 1617187200,
+        "test": false,
+        "defaultContact": true,
+        "emails": [
+          "john@example.com",
+          "john.doe@exemple.test"
+        ],
+        "hasBillings": true,
+        "id": "123e4567-e89b-12d3-a456-426614174000",
+        "fullname": "John Doe",
+        "organization": {
+          "id": "123e4567-e89b-12d3-a456-426614174000",
+          "name": "Acme Corp",
+          "archivedAt": 1617187200
+        },
+        "tiersPrestation": {
+          "state": "synced"
+        }
+      }
+    ]
+  },
+  "next": {
+    "page": "2"
+  }
+}

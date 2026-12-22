@@ -1,0 +1,51 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "value_date": "2026-01-15T10:00:00Z",
+    "payment_method_used": 1,
+    "amount": 2,
+    "third_party_id": "exemple",
+    "label": "exemple",
+    "entries": [
+      {
+        "isPersonal": false,
+        "amount": 2
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v3/purchaseRegister",
+    "query": {},
+    "body_json": {
+      "valueDate": "2026-01-15T10:00:00Z",
+      "paymentMethodUsed": 1,
+      "amount": 2,
+      "thirdPartyId": "exemple",
+      "label": "exemple",
+      "entries": [
+        {
+          "isPersonal": false,
+          "amount": 2
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "type": "rate_limited"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

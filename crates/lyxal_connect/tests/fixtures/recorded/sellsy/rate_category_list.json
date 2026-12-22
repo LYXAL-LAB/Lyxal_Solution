@@ -1,0 +1,94 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "rate-categories.read"
+  ],
+  "input": {
+    "order": "id"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/rate-categories",
+    "query": {
+      "order": "id"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "pagination": {
+        "limit": 25,
+        "total": 152,
+        "count": 25,
+        "offset": "exemple"
+      },
+      "data": [
+        {
+          "id": 6657,
+          "label": "Tarif HT",
+          "includes_taxes": true,
+          "currency": "EUR",
+          "tax_id": 3822666,
+          "is_default": false,
+          "accounting": {
+            "accounting_code_id": 1160745,
+            "discount_accounting_code_id": 1160745
+          },
+          "default_layouts": {
+            "estimates": {},
+            "invoices": {},
+            "credit_notes": {},
+            "models": {},
+            "deliveries": {},
+            "orders": {},
+            "proformas": {}
+          },
+          "price": {},
+          "is_einvoicing_compliant": false,
+          "_embed": {
+            "currency": {}
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "rate_categories": [
+      {
+        "id": 6657,
+        "label": "Tarif HT",
+        "includes_taxes": true,
+        "currency": "EUR",
+        "tax_id": 3822666,
+        "is_default": false,
+        "accounting": {
+          "accounting_code_id": 1160745,
+          "discount_accounting_code_id": 1160745
+        },
+        "default_layouts": {
+          "estimates": {},
+          "invoices": {},
+          "credit_notes": {},
+          "models": {},
+          "deliveries": {},
+          "orders": {},
+          "proformas": {}
+        },
+        "price": {},
+        "is_einvoicing_compliant": false,
+        "_embed": {
+          "currency": {}
+        }
+      }
+    ]
+  },
+  "next": {
+    "offset": "exemple"
+  }
+}

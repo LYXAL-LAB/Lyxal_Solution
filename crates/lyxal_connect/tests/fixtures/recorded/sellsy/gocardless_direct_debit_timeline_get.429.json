@@ -1,0 +1,31 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "payments.read"
+  ],
+  "input": {
+    "id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/gocardless/directdebit/1/timeline",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "error": {
+        "context": "rate_limited"
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

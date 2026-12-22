@@ -1,0 +1,31 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "emails.settings"
+  ],
+  "input": {
+    "email": "john.doe@exemple.test"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/email/authenticate",
+    "query": {
+      "email": "john.doe@exemple.test"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "error": {
+        "context": "not_found"
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

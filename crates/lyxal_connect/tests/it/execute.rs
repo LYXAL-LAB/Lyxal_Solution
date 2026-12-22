@@ -21,14 +21,14 @@ use lyxal_connect::models::{
 use lyxal_connect::{
     CallbackRequest, ClientParts, ConnectClient, ConnectStore, Connections, ConnectorRunner,
     DefinitionInstaller, EmbeddedPackage, Endpoints, ExecuteRequest, OAuthFlow, RunnerKey,
-    StartRequest, StaticCredentials, TokenSettings, TokenSource, ANNUAIRE_ADMINISTRATION,
-    API_CARTO, API_GEO, BDNB, BOAMP, BODACC, BREVO, DATA_ADEME, DATA_ECONOMIE, DATA_LAPOSTE,
-    DROPBOX, DROPCONTACT, GEOPLATEFORME, GITHUB, GOOGLE, HTTP, HUBSPOT, INFO_FINANCIERE,
-    INSEE_MELODI, INSEE_METADONNEES, INSEE_SERIES, INSEE_SIRENE, JOURNAL_OFFICIEL, JOURS_FERIES,
-    JUDILIBRE, LA_BONNE_ALTERNANCE, LEGIFRANCE, LUCCA, MICROSOFT, MON_ENTREPRISE, NOTION,
-    OPEN_URSSAF, PAYFIT, PENNYLANE, QONTO, RECHERCHE_ENTREPRISES, RNB, SHOPIFY, SLACK, STRIPE,
-    TEST_DISCOVERY, TEST_ECHO, TEST_GRAPHQL, TEST_OPENAPI, TEST_SHOP, TEST_STONE, WEBSTAT,
-    WHATSAPP, YOUSIGN,
+    StartRequest, StaticCredentials, TokenSettings, TokenSource, ABBY, ANNUAIRE_ADMINISTRATION,
+    API_CARTO, API_GEO, AXONAUT, BDNB, BOAMP, BODACC, BREVO, DATA_ADEME, DATA_ECONOMIE,
+    DATA_LAPOSTE, DROPBOX, DROPCONTACT, GEOPLATEFORME, GITHUB, GOOGLE, HTTP, HUBSPOT,
+    INFO_FINANCIERE, INSEE_MELODI, INSEE_METADONNEES, INSEE_SERIES, INSEE_SIRENE, JOURNAL_OFFICIEL,
+    JOURS_FERIES, JUDILIBRE, LA_BONNE_ALTERNANCE, LEGIFRANCE, LUCCA, MICROSOFT, MON_ENTREPRISE,
+    NOTION, OPEN_URSSAF, PAYFIT, PENNYLANE, QONTO, RECHERCHE_ENTREPRISES, RNB, SELLSY, SHOPIFY,
+    SLACK, STRIPE, TEST_DISCOVERY, TEST_ECHO, TEST_GRAPHQL, TEST_OPENAPI, TEST_SHOP, TEST_STONE,
+    WEBSTAT, WHATSAPP, YOUSIGN,
 };
 use lyxal_crypto::{EncryptionKey, KeyId, ResolvedKey, SecretBytes, SecretString};
 use lyxal_outbound::{HttpSettings, OutboundClient, RetryPolicy, StaticResolver};
@@ -137,6 +137,10 @@ const HOSTS: &[&str] = &[
     "oauth.piste.gouv.fr",
     "webstat.banque-france.fr",
     "api.bdnb.io",
+    "axonaut.com",
+    "api.sellsy.com",
+    "login.sellsy.com",
+    "api.abby.fr",
 ];
 
 /// Banc d'exécution : base, connecteurs installés (release), coffre-fort, faux fournisseur,
@@ -1432,6 +1436,7 @@ const REPLAY_GROUPS: &[&[&str]] = &[
         "webstat",
         "bdnb",
     ],
+    &["axonaut", "sellsy", "abby"],
     &[
         "http",
         "test_shop",
@@ -1487,6 +1492,9 @@ fn package(id: &str) -> EmbeddedPackage {
         "insee_metadonnees" => INSEE_METADONNEES,
         "webstat" => WEBSTAT,
         "bdnb" => BDNB,
+        "axonaut" => AXONAUT,
+        "sellsy" => SELLSY,
+        "abby" => ABBY,
         "test_shop" => TEST_SHOP,
         "test_openapi" => TEST_OPENAPI,
         "test_graphql" => TEST_GRAPHQL,
@@ -1579,8 +1587,13 @@ async fn recorded_cases_lot_c3() {
 }
 
 #[tokio::test]
-async fn recorded_cases_v1_and_test_connectors() {
+async fn recorded_cases_lot_c4() {
     replay_group(13).await;
+}
+
+#[tokio::test]
+async fn recorded_cases_v1_and_test_connectors() {
+    replay_group(14).await;
 }
 
 /// Rejoue les cas enregistrés des connecteurs du groupe `index` de `REPLAY_GROUPS`.

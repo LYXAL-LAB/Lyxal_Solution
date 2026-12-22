@@ -1,0 +1,49 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "invoice_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/accounting-billing/exemple/payments",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "id": "exemple",
+        "amount": 2,
+        "paymentMethod": "transfer",
+        "otherMethod": "exemple",
+        "receivedAt": 2,
+        "transactionId": "exemple",
+        "regulations": {
+          "commission": 2,
+          "lossOfValueChangeRate": 2
+        }
+      }
+    ]
+  },
+  "output": [
+    {
+      "id": "exemple",
+      "amount": 2,
+      "paymentMethod": "transfer",
+      "otherMethod": "exemple",
+      "receivedAt": 2,
+      "transactionId": "exemple",
+      "regulations": {
+        "commission": 2,
+        "lossOfValueChangeRate": 2
+      }
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "custom-fields.read"
+  ],
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v2/email/templates/tags",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "key": "%{account.name}%",
+        "description": "Current account name",
+        "group": "tag",
+        "category": "opportunity",
+        "name": "Account name"
+      }
+    ]
+  },
+  "output": [
+    {
+      "key": "%{account.name}%",
+      "description": "Current account name",
+      "group": "tag",
+      "category": "opportunity",
+      "name": "Account name"
+    }
+  ]
+}

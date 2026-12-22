@@ -1,0 +1,78 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "search.read"
+  ],
+  "input": {
+    "q": "John"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/search",
+    "query": {
+      "q": "John"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "pagination": {
+        "limit": 25,
+        "total": 152,
+        "count": 25,
+        "offset": "exemple"
+      },
+      "data": [
+        {}
+      ],
+      "aggregations": {
+        "count_by_type": {
+          "company": [
+            1
+          ],
+          "individual": [
+            1
+          ],
+          "contact": [
+            1
+          ],
+          "opportunity": [
+            1
+          ],
+          "purchase": [
+            1
+          ],
+          "item": [
+            1
+          ],
+          "declination": [
+            1
+          ],
+          "document": [
+            1
+          ],
+          "staff": [
+            1
+          ],
+          "ticket": [
+            1
+          ],
+          "redactor": [
+            1
+          ]
+        }
+      }
+    }
+  },
+  "output": {
+    "search": [
+      {}
+    ]
+  }
+}

@@ -1,0 +1,307 @@
+{
+  "operations": [
+    {
+      "id": "discount_incl_tax_list",
+      "effect": "read",
+      "scopes": [
+        "discount-incl-taxes.read"
+      ],
+      "labels": {
+        "fr": "Lister les remises TTC",
+        "en": "Get list of discounts including taxes"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "discount-incl-taxes"
+        ]
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "discount_incl_taxes"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    },
+    {
+      "id": "discount_incl_tax_create",
+      "effect": "write",
+      "scopes": [
+        "discount-incl-taxes.write"
+      ],
+      "labels": {
+        "fr": "Créer une remise TTC",
+        "en": "Create a discount including taxes"
+      },
+      "input": {
+        "fields": {
+          "reference": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 250
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 250
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "unit_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "accounting_code_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "discount-incl-taxes"
+        ],
+        "body": {
+          "json": {
+            "reference": "input.reference",
+            "name": "input.name",
+            "description": "input.description",
+            "unit_id": "input.unit_id",
+            "amount": "input.amount",
+            "accounting_code_id": "input.accounting_code_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    },
+    {
+      "id": "discount_incl_tax_get",
+      "effect": "read",
+      "scopes": [
+        "discount-incl-taxes.read"
+      ],
+      "labels": {
+        "fr": "Lire une remise TTC",
+        "en": "Get a discount including taxes"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "discount-incl-taxes",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    },
+    {
+      "id": "discount_incl_tax_update",
+      "effect": "write",
+      "scopes": [
+        "discount-incl-taxes.write"
+      ],
+      "labels": {
+        "fr": "Modifier une remise TTC",
+        "en": "Update a discount including taxes"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "reference": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 250
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 250
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "unit_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "accounting_code_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "discount-incl-taxes",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "reference": "input.reference",
+            "name": "input.name",
+            "description": "input.description",
+            "unit_id": "input.unit_id",
+            "amount": "input.amount",
+            "accounting_code_id": "input.accounting_code_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    },
+    {
+      "id": "discount_incl_tax_delete",
+      "effect": "write",
+      "scopes": [
+        "discount-incl-taxes.write"
+      ],
+      "labels": {
+        "fr": "Supprimer une remise TTC",
+        "en": "Delete a discount including taxes"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "discount-incl-taxes",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    }
+  ]
+}

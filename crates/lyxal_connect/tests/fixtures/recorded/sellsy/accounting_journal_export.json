@@ -1,0 +1,32 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "accounting-entry.read"
+  ],
+  "input": {
+    "type": "sells",
+    "output_format": "csv",
+    "charset": "UTF-8"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/accounting-journal/sells/export",
+    "query": {},
+    "body_json": {
+      "output_format": "csv",
+      "charset": "UTF-8"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 202,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {}
+  },
+  "output": {}
+}

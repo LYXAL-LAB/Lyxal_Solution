@@ -1,0 +1,46 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "billing_id": "exemple",
+    "lines": [
+      {
+        "unitPrice": 1500,
+        "quantity": 2,
+        "quantityUnit": "unit",
+        "designation": "Premium Widget",
+        "type": "sale_of_goods",
+        "vatCode": "FR_2000"
+      }
+    ]
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/v2/billing/exemple/lines",
+    "query": {},
+    "body_json": {
+      "lines": [
+        {
+          "unitPrice": 1500,
+          "quantity": 2,
+          "quantityUnit": "unit",
+          "designation": "Premium Widget",
+          "type": "sale_of_goods",
+          "vatCode": "FR_2000"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {}
+  },
+  "output": {}
+}

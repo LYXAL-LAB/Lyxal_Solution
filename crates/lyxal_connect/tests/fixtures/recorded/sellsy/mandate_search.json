@@ -1,0 +1,68 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "payments.read"
+  ],
+  "input": {
+    "filters": {}
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/mandates/search",
+    "query": {},
+    "body_json": {
+      "filters": {}
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "pagination": {
+        "limit": 25,
+        "total": 152,
+        "count": 25,
+        "offset": "exemple"
+      },
+      "data": [
+        {
+          "id": 7,
+          "related": [
+            {}
+          ],
+          "identifier": "RD111P62DF7CN3",
+          "status": "pending_submission",
+          "is_default": true,
+          "reference": "reference",
+          "next_possible_charge_date": "2023-01-30",
+          "bank_account_last_2_digits": "06"
+        }
+      ]
+    }
+  },
+  "output": {
+    "search": [
+      {
+        "id": 7,
+        "related": [
+          {}
+        ],
+        "identifier": "RD111P62DF7CN3",
+        "status": "pending_submission",
+        "is_default": true,
+        "reference": "reference",
+        "next_possible_charge_date": "2023-01-30",
+        "bank_account_last_2_digits": "06"
+      }
+    ]
+  },
+  "next": {
+    "offset": "exemple"
+  }
+}

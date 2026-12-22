@@ -1,0 +1,71 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "orders.read",
+    "payments.read"
+  ],
+  "input": {
+    "id": 1,
+    "order": "paid_at"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/orders/1/payments",
+    "query": {
+      "order": "paid_at"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "pagination": {
+        "limit": 25,
+        "total": 152,
+        "count": 25,
+        "offset": "exemple"
+      },
+      "data": [
+        {
+          "id": 1,
+          "number": "reference",
+          "paid_at": "1970-01-01T00:00:00+00:00",
+          "status": "pending",
+          "payment_method_id": 1,
+          "type": "credit",
+          "amount": {
+            "value": "15.26",
+            "currency": "EUR"
+          },
+          "related": [
+            {}
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "payments": [
+      {
+        "id": 1,
+        "number": "reference",
+        "paid_at": "1970-01-01T00:00:00+00:00",
+        "status": "pending",
+        "payment_method_id": 1,
+        "type": "credit",
+        "amount": {
+          "value": "15.26",
+          "currency": "EUR"
+        },
+        "related": [
+          {}
+        ]
+      }
+    ]
+  }
+}

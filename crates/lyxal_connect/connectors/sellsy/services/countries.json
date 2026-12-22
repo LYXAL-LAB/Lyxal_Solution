@@ -1,0 +1,51 @@
+{
+  "operations": [
+    {
+      "id": "country_list",
+      "effect": "read",
+      "scopes": [
+        "accounts.read"
+      ],
+      "labels": {
+        "fr": "Lister les pays",
+        "en": "Get countries list"
+      },
+      "input": {
+        "fields": {
+          "language": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr",
+                    "en"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "countries"
+        ],
+        "query": {
+          "language": "input.language"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "countries"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    }
+  ]
+}

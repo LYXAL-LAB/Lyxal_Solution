@@ -1,0 +1,324 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "orders.write"
+  ],
+  "input": {
+    "id": 1,
+    "staff_ids": [
+      1,
+      2
+    ],
+    "group_ids": [
+      3
+    ]
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/v2/orders/1/share",
+    "query": {},
+    "body_json": {
+      "staff_ids": [
+        1,
+        2
+      ],
+      "group_ids": [
+        3
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": 3875,
+      "number": "ORD-2022-01-02-002",
+      "status": "paid",
+      "order_status": "wait",
+      "date": "2022-01-02",
+      "due_date": "2022-02-02",
+      "created": "2020-01-01T00:00:00+01:00",
+      "subject": "exemple",
+      "amounts": {
+        "total_raw_excl_tax": "60",
+        "total_after_discount_excl_tax": "50",
+        "total_packaging": "15.96",
+        "total_shipping": "13.90",
+        "total_excl_tax": "79.86",
+        "total_incl_tax": "95.83"
+      },
+      "currency": "EUR",
+      "taxes": [
+        {
+          "label": "Tax label",
+          "id": 7,
+          "rate": "20.000000000",
+          "amount": "150.99"
+        }
+      ],
+      "discount": {
+        "percent": "12.00",
+        "amount": "111.97",
+        "type": "amount"
+      },
+      "is_taxes_inc": false,
+      "deposit": {},
+      "related": [
+        {
+          "id": 234,
+          "type": "company"
+        }
+      ],
+      "public_link": {
+        "enabled": false,
+        "url": "exemple"
+      },
+      "payment_conditions_acceptance": {
+        "enabled": false
+      },
+      "owner": {},
+      "fiscal_year_id": 1,
+      "pdf_link": "https://exemple.test/a",
+      "decimal_number": {
+        "unit_price": 1,
+        "quantity": 1,
+        "main": 1
+      },
+      "use_ecotax": false,
+      "number_format": {
+        "currency_position": "both",
+        "decimal_separator": ".",
+        "thousands_separator": " "
+      },
+      "assigned_staff_id": 2,
+      "invoicing_address_id": 777,
+      "delivery_address_id": 777,
+      "issuer_address_id": 1,
+      "parent": {
+        "id": 1,
+        "type": "estimate"
+      },
+      "contact_id": 1,
+      "rate_category_id": 777,
+      "service_dates": {
+        "start": "2023-01-01",
+        "end": "2023-01-31"
+      },
+      "note": "This order is very important<br />",
+      "_embed": {
+        "payment_terms": {
+          "computed_instalment_plan": [
+            {}
+          ]
+        },
+        "acl": {
+          "can_be_updated": true,
+          "can_be_deleted": true
+        },
+        "owner": {
+          "phone_number": "+33100000000",
+          "mobile_number": "+33600000000",
+          "fax_number": "+33500000000",
+          "groups": [
+            {}
+          ],
+          "civility": "mrs",
+          "created": "1970-01-01T00:00:00+00:00",
+          "profile": 3443,
+          "team": {
+            "id": -1,
+            "name": "Commercial"
+          },
+          "job": {
+            "id": -1,
+            "name": "Office manager"
+          },
+          "timezone": "Europe/Paris",
+          "language": "fr"
+        },
+        "fiscal_year": {},
+        "currency": {},
+        "smart_tags": {},
+        "invoicing_address": {},
+        "delivery_address": {},
+        "issuer_address": {},
+        "settings": {},
+        "payment_method_ids": {},
+        "file": {},
+        "rate_category": {},
+        "proposals": 2,
+        "proposals_ids": [
+          12,
+          31
+        ]
+      },
+      "shipping_date": "2024-01-31",
+      "company_reference": "exemple",
+      "company_name": "exemple",
+      "bank_account_id": 1,
+      "eco_tax_id": 1,
+      "sale_type": "product",
+      "check_label_id": 1,
+      "layout_id": 1,
+      "lang_id": 1,
+      "vat_mode": "debit",
+      "vat_mention": "mention",
+      "shipping_weight": {
+        "unit": "g",
+        "value": "100.50"
+      },
+      "shipping_volume": "exemple",
+      "rows": [
+        {}
+      ]
+    }
+  },
+  "output": {
+    "id": 3875,
+    "number": "ORD-2022-01-02-002",
+    "status": "paid",
+    "order_status": "wait",
+    "date": "2022-01-02",
+    "due_date": "2022-02-02",
+    "created": "2020-01-01T00:00:00+01:00",
+    "subject": "exemple",
+    "amounts": {
+      "total_raw_excl_tax": "60",
+      "total_after_discount_excl_tax": "50",
+      "total_packaging": "15.96",
+      "total_shipping": "13.90",
+      "total_excl_tax": "79.86",
+      "total_incl_tax": "95.83"
+    },
+    "currency": "EUR",
+    "taxes": [
+      {
+        "label": "Tax label",
+        "id": 7,
+        "rate": "20.000000000",
+        "amount": "150.99"
+      }
+    ],
+    "discount": {
+      "percent": "12.00",
+      "amount": "111.97",
+      "type": "amount"
+    },
+    "is_taxes_inc": false,
+    "deposit": {},
+    "related": [
+      {
+        "id": 234,
+        "type": "company"
+      }
+    ],
+    "public_link": {
+      "enabled": false,
+      "url": "exemple"
+    },
+    "payment_conditions_acceptance": {
+      "enabled": false
+    },
+    "owner": {},
+    "fiscal_year_id": 1,
+    "pdf_link": "https://exemple.test/a",
+    "decimal_number": {
+      "unit_price": 1,
+      "quantity": 1,
+      "main": 1
+    },
+    "use_ecotax": false,
+    "number_format": {
+      "currency_position": "both",
+      "decimal_separator": ".",
+      "thousands_separator": " "
+    },
+    "assigned_staff_id": 2,
+    "invoicing_address_id": 777,
+    "delivery_address_id": 777,
+    "issuer_address_id": 1,
+    "parent": {
+      "id": 1,
+      "type": "estimate"
+    },
+    "contact_id": 1,
+    "rate_category_id": 777,
+    "service_dates": {
+      "start": "2023-01-01",
+      "end": "2023-01-31"
+    },
+    "note": "This order is very important<br />",
+    "_embed": {
+      "payment_terms": {
+        "computed_instalment_plan": [
+          {}
+        ]
+      },
+      "acl": {
+        "can_be_updated": true,
+        "can_be_deleted": true
+      },
+      "owner": {
+        "phone_number": "+33100000000",
+        "mobile_number": "+33600000000",
+        "fax_number": "+33500000000",
+        "groups": [
+          {}
+        ],
+        "civility": "mrs",
+        "created": "1970-01-01T00:00:00+00:00",
+        "profile": 3443,
+        "team": {
+          "id": -1,
+          "name": "Commercial"
+        },
+        "job": {
+          "id": -1,
+          "name": "Office manager"
+        },
+        "timezone": "Europe/Paris",
+        "language": "fr"
+      },
+      "fiscal_year": {},
+      "currency": {},
+      "smart_tags": {},
+      "invoicing_address": {},
+      "delivery_address": {},
+      "issuer_address": {},
+      "settings": {},
+      "payment_method_ids": {},
+      "file": {},
+      "rate_category": {},
+      "proposals": 2,
+      "proposals_ids": [
+        12,
+        31
+      ]
+    },
+    "shipping_date": "2024-01-31",
+    "company_reference": "exemple",
+    "company_name": "exemple",
+    "bank_account_id": 1,
+    "eco_tax_id": 1,
+    "sale_type": "product",
+    "check_label_id": 1,
+    "layout_id": 1,
+    "lang_id": 1,
+    "vat_mode": "debit",
+    "vat_mention": "mention",
+    "shipping_weight": {
+      "unit": "g",
+      "value": "100.50"
+    },
+    "shipping_volume": "exemple",
+    "rows": [
+      {}
+    ]
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "taxes.read"
+  ],
+  "input": {
+    "order": "id"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/taxes",
+    "query": {
+      "order": "id"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "pagination": {
+        "limit": 25,
+        "total": 152,
+        "count": 25,
+        "offset": "exemple"
+      },
+      "data": [
+        {
+          "id": 6657,
+          "rate": 20,
+          "label": "Product TVA",
+          "is_active": true,
+          "is_ecotax": true,
+          "category": "S",
+          "vatex": "VATEX-EU-AE",
+          "is_einvoicing_compliant": true,
+          "system_label": "Intracom",
+          "_embed": {
+            "acl": {},
+            "translations": [],
+            "non_compliant_usage": {},
+            "legal_mention": {
+              "value": "<p>Exonération de TVA, article 262 ter I du CGI</p>",
+              "translations": []
+            }
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "taxes": [
+      {
+        "id": 6657,
+        "rate": 20,
+        "label": "Product TVA",
+        "is_active": true,
+        "is_ecotax": true,
+        "category": "S",
+        "vatex": "VATEX-EU-AE",
+        "is_einvoicing_compliant": true,
+        "system_label": "Intracom",
+        "_embed": {
+          "acl": {},
+          "translations": [],
+          "non_compliant_usage": {},
+          "legal_mention": {
+            "value": "<p>Exonération de TVA, article 262 ter I du CGI</p>",
+            "translations": []
+          }
+        }
+      }
+    ]
+  },
+  "next": {
+    "offset": "exemple"
+  }
+}

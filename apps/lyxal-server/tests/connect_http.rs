@@ -712,7 +712,7 @@ async fn connectors_are_hosted_and_served_through_http() {
             "connect-webhook-renew"
         ]
     );
-    // Connecteurs de la V1 et des lots B, C1 et C2 enregistrés au catalogue par le hook (release), aucun installé
+    // Connecteurs de la V1 et des lots B et C1 à C4 enregistrés au catalogue par le hook (release), aucun installé
     let mut response = client
         .query("RETURN array::sort((SELECT VALUE connector FROM connect_package WHERE origin = 'release'));")
         .await
@@ -721,9 +721,11 @@ async fn connectors_are_hosted_and_served_through_http() {
     assert_eq!(
         connectors,
         vec![
+            "abby",
             "annuaire_administration",
             "api_carto",
             "api_geo",
+            "axonaut",
             "bdnb",
             "boamp",
             "bodacc",
@@ -758,6 +760,7 @@ async fn connectors_are_hosted_and_served_through_http() {
             "qonto",
             "recherche_entreprises",
             "rnb",
+            "sellsy",
             "shopify",
             "slack",
             "stripe",

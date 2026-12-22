@@ -1,0 +1,45 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "firstname": "John",
+    "lastname": "Doe",
+    "phone": "+1234567890",
+    "job_title": "Software Engineer",
+    "emails": [
+      "john.doe@example.com",
+      "john.doe@exemple.test"
+    ],
+    "notes": "Prefers email communication"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/contact",
+    "query": {},
+    "body_json": {
+      "firstname": "John",
+      "lastname": "Doe",
+      "phone": "+1234567890",
+      "jobTitle": "Software Engineer",
+      "emails": [
+        "john.doe@example.com",
+        "john.doe@exemple.test"
+      ],
+      "notes": "Prefers email communication"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "type": "not_found"
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

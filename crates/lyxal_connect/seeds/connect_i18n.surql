@@ -12,8 +12,8 @@
 -- jours_feries, bodacc, boamp, journal_officiel, annuaire_administration, open_urssaf,
 -- data_economie, info_financiere, data_ademe, data_laposte, mon_entreprise, rnb) et du lot C3
 -- (comptes gratuits : la_bonne_alternance, judilibre, legifrance, insee_melodi, insee_series,
--- insee_metadonnees, webstat, bdnb) : nom,
--- description, déclencheurs. Les libellés d'un connecteur publié à chaud sont
+-- insee_metadonnees, webstat, bdnb) et du lot C4 (facturation électronique : axonaut, sellsy, abby) :
+-- nom, description, déclencheurs. Les libellés d'un connecteur publié à chaud sont
 -- des clés de cet espace, ajoutées par lyxal_i18n (CONNECTORS.md).
 
 IF !record::exists(i18n_namespace:connect) THEN (
@@ -1435,4 +1435,64 @@ IF !record::exists(i18n_translation:["connect.bdnb.description", "fr", "installa
 ) END;
 IF !record::exists(i18n_translation:["connect.bdnb.description", "en", "installation"]) THEN (
     CREATE i18n_translation:["connect.bdnb.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.bdnb.description⟩, locale: i18n_locale:⟨en⟩, text: "French building data by building group (energy performance, land files, property values, co-ownerships, risks, urban planning) from the CSTB BDNB, Open API without an account.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Référentiel national des bâtiments (rnb-api.beta.gouv.fr) : bâtiments par identifiant RNB, adresse, parcelle, point ou forme, changements, OGC API Features"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.axonaut.name⟩) THEN (
+    CREATE i18n_key:⟨connect.axonaut.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "axonaut.name", full_key: "connect.axonaut.name", description: "Nom du connecteur axonaut", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.axonaut.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.axonaut.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.axonaut.name⟩, locale: i18n_locale:⟨fr⟩, text: "Axonaut", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Axonaut"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.axonaut.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.axonaut.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.axonaut.name⟩, locale: i18n_locale:⟨en⟩, text: "Axonaut", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Axonaut"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.axonaut.description⟩) THEN (
+    CREATE i18n_key:⟨connect.axonaut.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "axonaut.description", full_key: "connect.axonaut.description", description: "Description du connecteur axonaut", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.axonaut.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.axonaut.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.axonaut.description⟩, locale: i18n_locale:⟨fr⟩, text: "Sociétés, contacts, opportunités, devis, commandes, factures, paiements, dépenses, fournisseurs, projets, tickets et temps passés du logiciel de gestion Axonaut.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Sociétés, contacts, opportunités, devis, commandes, factures, paiements, dépenses, fournisseurs, projets, tickets et temps passés du logiciel de gestion Axonaut."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.axonaut.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.axonaut.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.axonaut.description⟩, locale: i18n_locale:⟨en⟩, text: "Companies, contacts, opportunities, quotations, orders, invoices, payments, expenses, suppliers, projects, tickets and time tracking of the Axonaut business management software.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Sociétés, contacts, opportunités, devis, commandes, factures, paiements, dépenses, fournisseurs, projets, tickets et temps passés du logiciel de gestion Axonaut."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.sellsy.name⟩) THEN (
+    CREATE i18n_key:⟨connect.sellsy.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "sellsy.name", full_key: "connect.sellsy.name", description: "Nom du connecteur sellsy", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.sellsy.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.sellsy.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.sellsy.name⟩, locale: i18n_locale:⟨fr⟩, text: "Sellsy", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Sellsy"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.sellsy.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.sellsy.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.sellsy.name⟩, locale: i18n_locale:⟨en⟩, text: "Sellsy", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Sellsy"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.sellsy.description⟩) THEN (
+    CREATE i18n_key:⟨connect.sellsy.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "sellsy.description", full_key: "connect.sellsy.description", description: "Description du connecteur sellsy", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.sellsy.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.sellsy.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.sellsy.description⟩, locale: i18n_locale:⟨fr⟩, text: "Sociétés, contacts, opportunités, devis, commandes, factures, avoirs, acomptes, paiements, abonnements, articles et comptabilité du CRM et logiciel de facturation Sellsy.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Sociétés, contacts, opportunités, devis, commandes, factures, avoirs, acomptes, paiements, abonnements, articles et comptabilité du CRM et logiciel de facturation Sellsy."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.sellsy.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.sellsy.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.sellsy.description⟩, locale: i18n_locale:⟨en⟩, text: "Companies, contacts, opportunities, estimates, orders, invoices, credit notes, deposit invoices, payments, subscriptions, items and accounting of the Sellsy CRM and invoicing software.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Sociétés, contacts, opportunités, devis, commandes, factures, avoirs, acomptes, paiements, abonnements, articles et comptabilité du CRM et logiciel de facturation Sellsy."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.abby.name⟩) THEN (
+    CREATE i18n_key:⟨connect.abby.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "abby.name", full_key: "connect.abby.name", description: "Nom du connecteur abby", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.abby.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.abby.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.abby.name⟩, locale: i18n_locale:⟨fr⟩, text: "Abby", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Abby"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.abby.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.abby.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.abby.name⟩, locale: i18n_locale:⟨en⟩, text: "Abby", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Abby"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.abby.description⟩) THEN (
+    CREATE i18n_key:⟨connect.abby.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "abby.description", full_key: "connect.abby.description", description: "Description du connecteur abby", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.abby.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.abby.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.abby.description⟩, locale: i18n_locale:⟨fr⟩, text: "Devis, factures, acomptes, avoirs, catalogue, contacts, organisations, fournisseurs, livres des recettes et des achats et factures électroniques reçues du logiciel de facturation Abby.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Devis, factures, acomptes, avoirs, catalogue, contacts, organisations, fournisseurs, livres des recettes et des achats et factures électroniques reçues du logiciel de facturation Abby."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.abby.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.abby.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.abby.description⟩, locale: i18n_locale:⟨en⟩, text: "Estimates, invoices, advances, credit notes, catalog, contacts, organizations, suppliers, income book, purchase register and received e-invoices of the Abby invoicing software.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Devis, factures, acomptes, avoirs, catalogue, contacts, organisations, fournisseurs, livres des recettes et des achats et factures électroniques reçues du logiciel de facturation Abby."), created_at: time::now(), updated_at: time::now() }
 ) END;

@@ -1,0 +1,67 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "subscriptions.read"
+  ],
+  "input": {
+    "order": "id",
+    "filters": {
+      "ids": [
+        45,
+        47
+      ],
+      "subscription_ids": [
+        23,
+        24
+      ]
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/subscriptions/payment-installments/search",
+    "query": {
+      "order": "id"
+    },
+    "body_json": {
+      "filters": {
+        "ids": [
+          45,
+          47
+        ],
+        "subscription_ids": [
+          23,
+          24
+        ]
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "pagination": {
+        "limit": 25,
+        "total": 152,
+        "count": 25,
+        "offset": "exemple"
+      },
+      "data": [
+        {}
+      ]
+    }
+  },
+  "output": {
+    "search": [
+      {}
+    ]
+  },
+  "next": {
+    "offset": "exemple"
+  }
+}
