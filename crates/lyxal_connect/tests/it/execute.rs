@@ -27,7 +27,7 @@ use lyxal_connect::{
     HUBSPOT, INFO_FINANCIERE, INSEE_MELODI, INSEE_METADONNEES, INSEE_SERIES, INSEE_SIRENE,
     JOURNAL_OFFICIEL, JOURS_FERIES, JUDILIBRE, LA_BONNE_ALTERNANCE, LEGIFRANCE, LUCCA, MICROSOFT,
     MON_ENTREPRISE, NOTION, OPEN_URSSAF, PAYFIT, PENNYLANE, QONTO, RECHERCHE_ENTREPRISES, RNB,
-    SELLSY, SHOPIFY, SLACK, SPENDESK, STRIPE, SUMUP, TALEEZ, TEST_DISCOVERY, TEST_ECHO,
+    SELLSY, SHOPIFY, SLACK, SPENDESK, STRIPE, SUMUP, SWAN, TALEEZ, TEST_DISCOVERY, TEST_ECHO,
     TEST_GRAPHQL, TEST_OPENAPI, TEST_SHOP, TEST_STONE, URSSAF_TIERS_PRESTATION, WEBSTAT, WHATSAPP,
     YOUSIGN,
 };
@@ -150,6 +150,8 @@ const HOSTS: &[&str] = &[
     "api.helloasso.com",
     "auth.helloasso.com",
     "public-api.spendesk.com",
+    "api.swan.io",
+    "oauth.swan.io",
 ];
 
 /// Banc d'exécution : base, connecteurs installés (release), coffre-fort, faux fournisseur,
@@ -1448,6 +1450,7 @@ const REPLAY_GROUPS: &[&[&str]] = &[
     &["axonaut", "sellsy", "abby"],
     &["factorial", "taleez", "urssaf_tiers_prestation"],
     &["sumup", "helloasso", "spendesk"],
+    &["swan"],
     &[
         "http",
         "test_shop",
@@ -1512,6 +1515,7 @@ fn package(id: &str) -> EmbeddedPackage {
         "sumup" => SUMUP,
         "helloasso" => HELLOASSO,
         "spendesk" => SPENDESK,
+        "swan" => SWAN,
         "test_shop" => TEST_SHOP,
         "test_openapi" => TEST_OPENAPI,
         "test_graphql" => TEST_GRAPHQL,
@@ -1619,8 +1623,13 @@ async fn recorded_cases_lot_c6() {
 }
 
 #[tokio::test]
-async fn recorded_cases_v1_and_test_connectors() {
+async fn recorded_cases_lot_c6_bis() {
     replay_group(16).await;
+}
+
+#[tokio::test]
+async fn recorded_cases_v1_and_test_connectors() {
+    replay_group(17).await;
 }
 
 /// Rejoue les cas enregistrés des connecteurs du groupe `index` de `REPLAY_GROUPS`.

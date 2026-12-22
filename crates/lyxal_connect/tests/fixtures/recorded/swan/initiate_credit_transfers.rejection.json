@@ -1,0 +1,60 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {
+    "input": {
+      "consentRedirectUrl": "exemple",
+      "creditTransfers": [
+        {
+          "amount": {
+            "value": "exemple",
+            "currency": "EUR"
+          }
+        }
+      ]
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation InitiateCreditTransfers($input: InitiateCreditTransfersInput!) {\n  initiateCreditTransfers(input: $input) {\n    __typename\n    ... on InitiateCreditTransfersSuccessPayload { payment { id createdAt updatedAt statusInfo { status __typename ... on PaymentConsentPending { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } } standingOrder { id reference label period firstExecutionDate lastExecutionDate createdAt updatedAt account { id } createdBy { id } nextExecutionDate creditTransferMode categoryPurpose } } }\n  }\n}",
+      "variables": {
+        "input": {
+          "consentRedirectUrl": "exemple",
+          "creditTransfers": [
+            {
+              "amount": {
+                "value": "exemple",
+                "currency": "EUR"
+              }
+            }
+          ]
+        }
+      },
+      "operationName": "InitiateCreditTransfers"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "initiateCreditTransfers": {
+          "__typename": "ForbiddenRejection"
+        }
+      }
+    }
+  },
+  "error": "CONNECT_RESPONSE_INVALID"
+}

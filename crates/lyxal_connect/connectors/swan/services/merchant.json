@@ -1,0 +1,3599 @@
+{
+  "operations": [
+    {
+      "id": "cancel_merchant_payment",
+      "effect": "write",
+      "labels": {
+        "fr": "Annuler un paiement encaissé",
+        "en": "Cancel a Merchant Payment"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "merchantPaymentId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "amount": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "value": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "currency": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "currency_code"
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation CancelMerchantPayment($input: CancelMerchantPaymentInput!) {\n  cancelMerchantPayment(input: $input) {\n    __typename\n    ... on CancelMerchantPaymentSuccessPayload { merchantPayment { id statusInfo { status createdAt } amount { currency value } merchantProfile { id accentColor accountId createdAt customerRegion expectedMonthlyMerchantProcessingVolume merchantLogoUrl merchantName merchantPaymentMethods { id } merchantWebsiteUrl paymentFrequency productType requestMerchantProfileUpdate { id } socialNetworkUrl supportWebsiteUrl termsAndConditionsUrl updatedAt } paymentMethod { id createdAt type methodId version updatedAt merchantProfile { id } } label reference externalReference billingAddress { addressLine1 addressLine2 city postalCode state country } updatedAt } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "CancelMerchantPayment"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/cancelMerchantPayment/merchantPayment",
+        "key": "merchant_payment"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "cancel_merchant_payment_method_update_request",
+      "effect": "write",
+      "labels": {
+        "fr": "Annuler une demande de modification d'un moyen d'encaissement",
+        "en": "Cancel a MerchantPaymentMethod update request"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "requestUpdateId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation CancelMerchantPaymentMethodUpdateRequest($input: CancelMerchantPaymentMethodUpdateRequestInput!) {\n  cancelMerchantPaymentMethodUpdateRequest(input: $input) {\n    __typename\n    ... on CancelMerchantPaymentMethodUpdateRequestSuccessPayload { requestUpdateId }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "CancelMerchantPaymentMethodUpdateRequest"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/cancelMerchantPaymentMethodUpdateRequest/requestUpdateId",
+        "key": "request_update_id"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "cancel_merchant_profile_update_request",
+      "effect": "write",
+      "labels": {
+        "fr": "Annuler une demande de modification d'un profil d'encaissement",
+        "en": "Cancel a MerchantProfile update request"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "requestUpdateId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation CancelMerchantProfileUpdateRequest($input: CancelMerchantProfileUpdateRequestInput!) {\n  cancelMerchantProfileUpdateRequest(input: $input) {\n    __typename\n    ... on CancelMerchantProfileUpdateRequestSuccessPayload { requestUpdateId }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "CancelMerchantProfileUpdateRequest"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/cancelMerchantProfileUpdateRequest/requestUpdateId",
+        "key": "request_update_id"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "create_merchant_payment_link",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un lien de paiement",
+        "en": "Create a unique URL for a merchant to collect payment from a customer"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "merchantProfileId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "amount": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "value": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "currency": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "currency_code"
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "redirectUrl": {
+                        "pipeline": [
+                          {
+                            "rule": "url",
+                            "options": {
+                              "max_length": 2048
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "cancelRedirectUrl": {
+                        "pipeline": [
+                          {
+                            "rule": "url",
+                            "options": {
+                              "max_length": 2048
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "billingAddress": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "addressLine1": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "addressLine2": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "city": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "postalCode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "state": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "country": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "expiresAt": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "requestedExecutionAt": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "sequence": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Recurrent",
+                                "OneOff"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "externalReference": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "reference": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "label": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "language": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "de",
+                                "en",
+                                "fr",
+                                "it",
+                                "nl",
+                                "es",
+                                "fi",
+                                "pt"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "customer": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "externalCustomerId": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "name": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "iban": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "iban"
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "paymentMethodIds": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation CreateMerchantPaymentLink($input: CreateMerchantPaymentLinkInput!) {\n  createMerchantPaymentLink(input: $input) {\n    __typename\n    ... on CreateMerchantPaymentLinkSuccessPayload { merchantPaymentLink { id projectId url statusInfo { status } merchantProfile { id accentColor accountId createdAt customerRegion expectedMonthlyMerchantProcessingVolume merchantLogoUrl merchantName merchantPaymentMethods { id } merchantWebsiteUrl paymentFrequency productType requestMerchantProfileUpdate { id } socialNetworkUrl supportWebsiteUrl termsAndConditionsUrl updatedAt } amount { currency value } redirectUrl cancelRedirectUrl sequence billingAddress { addressLine1 addressLine2 city postalCode state country } requestedExecutionAt externalReference reference language label customer { externalCustomerId name iban } paymentMethods { id createdAt type methodId version updatedAt merchantProfile { id } } createdAt } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "CreateMerchantPaymentLink"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/createMerchantPaymentLink/merchantPaymentLink",
+        "key": "merchant_payment_link"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "disable_merchant_payment_method",
+      "effect": "write",
+      "labels": {
+        "fr": "Désactiver un moyen d'encaissement",
+        "en": "Disable a merchant payment method"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "merchantPaymentMethodId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation DisableMerchantPaymentMethod($input: DisableMerchantPaymentMethodInput!) {\n  disableMerchantPaymentMethod(input: $input) {\n    __typename\n    ... on DisableMerchantPaymentMethodSuccessPayload { merchantPaymentMethodId }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "DisableMerchantPaymentMethod"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/disableMerchantPaymentMethod/merchantPaymentMethodId",
+        "key": "merchant_payment_method_id"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "disable_merchant_profile",
+      "effect": "write",
+      "labels": {
+        "fr": "Désactiver un profil d'encaissement",
+        "en": "Disable a merchant profile"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "merchantProfileId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation DisableMerchantProfile($input: DisableMerchantProfileInput!) {\n  disableMerchantProfile(input: $input) {\n    __typename\n    ... on DisableMerchantProfileSuccessPayload { merchantProfile { id accentColor accountId createdAt customerRegion expectedAverageBasket { currency value } expectedMonthlyMerchantProcessingVolume merchantLogoUrl merchantName merchantPaymentMethods { id createdAt type methodId version updatedAt merchantProfile { id } } merchantWebsiteUrl paymentFrequency productType requestMerchantProfileUpdate { createdAt customerRegion expectedMonthlyMerchantProcessingVolume id merchantLogoUrl merchantName merchantProfileId merchantWebsiteUrl paymentFrequency productType socialNetworkUrl status supportWebsiteUrl termsAndConditionsUrl updatedAt } socialNetworkUrl statusInfo { status } supportWebsiteUrl termsAndConditionsUrl updatedAt } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "DisableMerchantProfile"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/disableMerchantProfile/merchantProfile",
+        "key": "merchant_profile"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "initiate_check_merchant_payment",
+      "effect": "write",
+      "labels": {
+        "fr": "Déclarer l'encaissement d'un chèque",
+        "en": "Initiate a check merchant payment"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "amount": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "value": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "currency": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "currency_code"
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "label": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "externalReference": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "reference": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "merchantProfileId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "cmc7": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "rlmcKey": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation InitiateCheckMerchantPayment($input: InitiateCheckMerchantPaymentInput!) {\n  initiateCheckMerchantPayment(input: $input) {\n    __typename\n    ... on InitiateCheckMerchantPaymentSuccessPayload { checkMerchantPayment { id statusInfo { status createdAt } amount { currency value } merchantProfile { id accentColor accountId createdAt customerRegion expectedMonthlyMerchantProcessingVolume merchantLogoUrl merchantName merchantPaymentMethods { id } merchantWebsiteUrl paymentFrequency productType requestMerchantProfileUpdate { id } socialNetworkUrl supportWebsiteUrl termsAndConditionsUrl updatedAt } paymentMethod { id createdAt type methodId version updatedAt merchantProfile { id } } label reference externalReference billingAddress { addressLine1 addressLine2 city postalCode state country } updatedAt } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "InitiateCheckMerchantPayment"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/initiateCheckMerchantPayment/checkMerchantPayment",
+        "key": "check_merchant_payment"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "initiate_merchant_payment_collection",
+      "effect": "write",
+      "labels": {
+        "fr": "Lancer un encaissement par prélèvement interne",
+        "en": "Initiate a merchant payment collection by internal direct debit"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "amount": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "value": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "currency": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "currency_code"
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "label": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "reference": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "externalReference": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "internalDirectDebit": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "mandateId": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "requestedExecutionAt": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "iso8601",
+                                        "options": {
+                                          "allow_fractional_seconds": true
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "sepaDirectDebit": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "mandateId": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "requestedExecutionAt": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "iso8601",
+                                        "options": {
+                                          "allow_fractional_seconds": true
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "idempotencyKey": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation InitiateMerchantPaymentCollection($input: InitiateMerchantPaymentCollectionInput!) {\n  initiateMerchantPaymentCollection(input: $input) {\n    __typename\n    ... on InitiateMerchantPaymentCollectionSuccessPayload { merchantPaymentCollection { id createdAt updatedAt statusInfo { status __typename ... on PaymentConsentPending { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } } standingOrder { id reference label period firstExecutionDate lastExecutionDate createdAt updatedAt account { id } createdBy { id } nextExecutionDate creditTransferMode categoryPurpose } } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "InitiateMerchantPaymentCollection"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/initiateMerchantPaymentCollection/merchantPaymentCollection",
+        "key": "merchant_payment_collection"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "initiate_sepa_direct_debit_merchant_payment",
+      "effect": "write",
+      "labels": {
+        "fr": "Lancer un encaissement par prélèvement SEPA",
+        "en": "Initiate a SEPA direct debit merchant payment"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "mandateId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "amount": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "value": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "currency": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "currency_code"
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "label": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "reference": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "externalReference": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "requestedExecutionAt": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "idempotencyKey": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation InitiateSepaDirectDebitMerchantPayment($input: InitiateSepaDirectDebitMerchantPaymentInput!) {\n  initiateSepaDirectDebitMerchantPayment(input: $input) {\n    __typename\n    ... on InitiateSepaDirectDebitMerchantPaymentSuccessPayload { merchantPayment { id statusInfo { status createdAt } amount { currency value } merchantProfile { id accentColor accountId createdAt customerRegion expectedMonthlyMerchantProcessingVolume merchantLogoUrl merchantName merchantPaymentMethods { id } merchantWebsiteUrl paymentFrequency productType requestMerchantProfileUpdate { id } socialNetworkUrl supportWebsiteUrl termsAndConditionsUrl updatedAt } paymentMethod { id createdAt type methodId version updatedAt merchantProfile { id } } label reference externalReference billingAddress { addressLine1 addressLine2 city postalCode state country } updatedAt } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "InitiateSepaDirectDebitMerchantPayment"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/initiateSepaDirectDebitMerchantPayment/merchantPayment",
+        "key": "merchant_payment"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "request_merchant_payment_methods",
+      "effect": "write",
+      "labels": {
+        "fr": "Demander des moyens d'encaissement pour un profil d'encaissement",
+        "en": "Request merchant payment methods for a merchant profile"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "merchantProfileId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "internalDirectDebitStandard": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "activate": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "internalDirectDebitB2B": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "activate": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "sepaDirectDebitCore": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "activate": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "useSwanSepaCreditorIdentifier": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  },
+                                  "sepaCreditorIdentifier": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "sepaDirectDebitB2B": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "activate": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "useSwanSepaCreditorIdentifier": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  },
+                                  "sepaCreditorIdentifier": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "check": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "activate": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "card": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "activate": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "onlineCard": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "activate": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "inPersonCard": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "activate": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation RequestMerchantPaymentMethods($input: RequestMerchantPaymentMethodsInput!) {\n  requestMerchantPaymentMethods(input: $input) {\n    __typename\n    ... on RequestMerchantPaymentMethodsSuccessPayload { merchantProfile { id accentColor accountId createdAt customerRegion expectedAverageBasket { currency value } expectedMonthlyMerchantProcessingVolume merchantLogoUrl merchantName merchantPaymentMethods { id createdAt type methodId version updatedAt merchantProfile { id } } merchantWebsiteUrl paymentFrequency productType requestMerchantProfileUpdate { createdAt customerRegion expectedMonthlyMerchantProcessingVolume id merchantLogoUrl merchantName merchantProfileId merchantWebsiteUrl paymentFrequency productType socialNetworkUrl status supportWebsiteUrl termsAndConditionsUrl updatedAt } socialNetworkUrl statusInfo { status } supportWebsiteUrl termsAndConditionsUrl updatedAt } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "RequestMerchantPaymentMethods"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/requestMerchantPaymentMethods/merchantProfile",
+        "key": "merchant_profile"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "request_merchant_payment_methods_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Demander la modification de moyens d'encaissement",
+        "en": "Request an update of merchant payment methods"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "paymentMethodId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "sepaDirectDebit": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "useSwanSepaCreditorIdentifier": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  },
+                                  "sepaCreditorIdentifier": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation RequestMerchantPaymentMethodsUpdate($input: RequestMerchantPaymentMethodsUpdateInput!) {\n  requestMerchantPaymentMethodsUpdate(input: $input) {\n    __typename\n    ... on RequestMerchantPaymentMethodsUpdateSuccessPayload { requestId }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "RequestMerchantPaymentMethodsUpdate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/requestMerchantPaymentMethodsUpdate/requestId",
+        "key": "request_id"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "request_merchant_profile",
+      "effect": "write",
+      "labels": {
+        "fr": "Demander un profil d'encaissement pour un titulaire de compte",
+        "en": "Request a merchant profile to a company account holder"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "accentColor": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "accountId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "customerRegion": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Domestic",
+                                "European",
+                                "International"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "expectedAverageBasket": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "value": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "currency": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "currency_code"
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "expectedMonthlyPaymentVolume": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "value": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "currency": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "currency_code"
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "expectedMonthlyMerchantProcessingVolume": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "LessThan5000",
+                                "Between5000And10000",
+                                "Between10000And100000",
+                                "MoreThan100000"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "invoiceExample": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "merchantLogo": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "merchantName": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "merchantWebsiteUrl": {
+                        "pipeline": [
+                          {
+                            "rule": "url",
+                            "options": {
+                              "max_length": 2048
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "paymentFrequency": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "OneOff",
+                                "Recurrent",
+                                "OneOffAndRecurrent"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "productType": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Goods",
+                                "Services",
+                                "VirtualGoods",
+                                "GiftsAndDonations"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "socialNetworkUrl": {
+                        "pipeline": [
+                          {
+                            "rule": "url",
+                            "options": {
+                              "max_length": 2048
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "supportWebsiteUrl": {
+                        "pipeline": [
+                          {
+                            "rule": "url",
+                            "options": {
+                              "max_length": 2048
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "termsAndConditionsUrl": {
+                        "pipeline": [
+                          {
+                            "rule": "url",
+                            "options": {
+                              "max_length": 2048
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "additionalInformation": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "defaultInformation": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "is_object"
+                                            },
+                                            {
+                                              "rule": "object",
+                                              "options": {
+                                                "schema": {
+                                                  "fields": {
+                                                    "type": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "enum",
+                                                          "options": {
+                                                            "allowed": [
+                                                              "NumberOfEmployees",
+                                                              "NumberOfOwners",
+                                                              "NumberOfProperties"
+                                                            ],
+                                                            "case_sensitive": true
+                                                          }
+                                                        }
+                                                      ],
+                                                      "required": true
+                                                    },
+                                                    "value": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ],
+                                                      "required": true
+                                                    }
+                                                  },
+                                                  "unknown_keys": "reject"
+                                                }
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "otherInformation": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "is_object"
+                                            },
+                                            {
+                                              "rule": "object",
+                                              "options": {
+                                                "schema": {
+                                                  "fields": {
+                                                    "description": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ],
+                                                      "required": true
+                                                    },
+                                                    "value": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ],
+                                                      "required": true
+                                                    }
+                                                  },
+                                                  "unknown_keys": "reject"
+                                                }
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation RequestMerchantProfile($input: RequestMerchantProfileInput!) {\n  requestMerchantProfile(input: $input) {\n    __typename\n    ... on RequestMerchantProfileSuccessPayload { merchantProfile { id accentColor accountId createdAt customerRegion expectedAverageBasket { currency value } expectedMonthlyMerchantProcessingVolume merchantLogoUrl merchantName merchantPaymentMethods { id createdAt type methodId version updatedAt merchantProfile { id } } merchantWebsiteUrl paymentFrequency productType requestMerchantProfileUpdate { createdAt customerRegion expectedMonthlyMerchantProcessingVolume id merchantLogoUrl merchantName merchantProfileId merchantWebsiteUrl paymentFrequency productType socialNetworkUrl status supportWebsiteUrl termsAndConditionsUrl updatedAt } socialNetworkUrl statusInfo { status } supportWebsiteUrl termsAndConditionsUrl updatedAt } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "RequestMerchantProfile"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/requestMerchantProfile/merchantProfile",
+        "key": "merchant_profile"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "request_merchant_profile_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Demander la modification d'un profil d'encaissement",
+        "en": "Request an update of a MerchantProfile"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "accentColor": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "customerRegion": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Domestic",
+                                "European",
+                                "International"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "expectedAverageBasket": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "value": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "currency": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "currency_code"
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "expectedMonthlyPaymentVolume": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "value": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "currency": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "currency_code"
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "expectedMonthlyMerchantProcessingVolume": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "LessThan5000",
+                                "Between5000And10000",
+                                "Between10000And100000",
+                                "MoreThan100000"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "invoiceExample": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "merchantLogo": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "merchantName": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "merchantProfileId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "merchantWebsiteUrl": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "paymentFrequency": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "OneOff",
+                                "Recurrent",
+                                "OneOffAndRecurrent"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "productType": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Goods",
+                                "Services",
+                                "VirtualGoods",
+                                "GiftsAndDonations"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "socialNetworkUrl": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "supportWebsiteUrl": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "termsAndConditionsUrl": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "additionalInformation": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "defaultInformation": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "is_object"
+                                            },
+                                            {
+                                              "rule": "object",
+                                              "options": {
+                                                "schema": {
+                                                  "fields": {
+                                                    "type": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "enum",
+                                                          "options": {
+                                                            "allowed": [
+                                                              "NumberOfEmployees",
+                                                              "NumberOfOwners",
+                                                              "NumberOfProperties"
+                                                            ],
+                                                            "case_sensitive": true
+                                                          }
+                                                        }
+                                                      ],
+                                                      "required": true
+                                                    },
+                                                    "value": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ],
+                                                      "required": true
+                                                    }
+                                                  },
+                                                  "unknown_keys": "reject"
+                                                }
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "otherInformation": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "is_object"
+                                            },
+                                            {
+                                              "rule": "object",
+                                              "options": {
+                                                "schema": {
+                                                  "fields": {
+                                                    "description": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ],
+                                                      "required": true
+                                                    },
+                                                    "value": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ],
+                                                      "required": true
+                                                    }
+                                                  },
+                                                  "unknown_keys": "reject"
+                                                }
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation RequestMerchantProfileUpdate($input: RequestMerchantProfileUpdateInput!) {\n  requestMerchantProfileUpdate(input: $input) {\n    __typename\n    ... on RequestMerchantProfileUpdateSuccessPayload { merchantProfile { id accentColor accountId createdAt customerRegion expectedAverageBasket { currency value } expectedMonthlyMerchantProcessingVolume merchantLogoUrl merchantName merchantPaymentMethods { id createdAt type methodId version updatedAt merchantProfile { id } } merchantWebsiteUrl paymentFrequency productType requestMerchantProfileUpdate { createdAt customerRegion expectedMonthlyMerchantProcessingVolume id merchantLogoUrl merchantName merchantProfileId merchantWebsiteUrl paymentFrequency productType socialNetworkUrl status supportWebsiteUrl termsAndConditionsUrl updatedAt } socialNetworkUrl statusInfo { status } supportWebsiteUrl termsAndConditionsUrl updatedAt } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "RequestMerchantProfileUpdate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/requestMerchantProfileUpdate/merchantProfile",
+        "key": "merchant_profile"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "update_merchant_payment_method_rolling_reserve",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier la réserve glissante d'un moyen d'encaissement",
+        "en": "Update the rolling reserve of a merchant payment method"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "merchantPaymentMethodId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "rollingReserve": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "percentage": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "integer",
+                                        "options": {
+                                          "min_value": -2147483648,
+                                          "max_value": 2147483647
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "rollingDays": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "integer",
+                                        "options": {
+                                          "min_value": -2147483648,
+                                          "max_value": 2147483647
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation UpdateMerchantPaymentMethodRollingReserve($input: UpdateMerchantPaymentMethodRollingReserveInput!) {\n  updateMerchantPaymentMethodRollingReserve(input: $input) {\n    __typename\n    ... on UpdateMerchantPaymentMethodRollingReserveSuccessPayload { rollingReserve { percentage rollingDays } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "UpdateMerchantPaymentMethodRollingReserve"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/updateMerchantPaymentMethodRollingReserve/rollingReserve",
+        "key": "rolling_reserve"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "merchant_payment_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un paiement encaissé",
+        "en": "Return a merchant payment by id"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query MerchantPayment($id: ID!) {\n  merchantPayment(id: $id) {\n    id\n    statusInfo { status createdAt }\n    amount { currency value }\n    merchantProfile { id accentColor accountId createdAt customerRegion expectedMonthlyMerchantProcessingVolume merchantLogoUrl merchantName merchantPaymentMethods { id } merchantWebsiteUrl paymentFrequency productType requestMerchantProfileUpdate { id } socialNetworkUrl supportWebsiteUrl termsAndConditionsUrl updatedAt }\n    paymentMethod { id createdAt type methodId version updatedAt merchantProfile { id } }\n    label\n    reference\n    externalReference\n    billingAddress { addressLine1 addressLine2 city postalCode state country }\n    updatedAt\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "MerchantPayment"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/merchantPayment",
+        "key": "merchant_payment"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "merchant_payment_link_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un lien de paiement",
+        "en": "Return a merchant payment link by id"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query MerchantPaymentLink($id: ID!) {\n  merchantPaymentLink(id: $id) {\n    id\n    projectId\n    url\n    statusInfo { status }\n    merchantProfile { id accentColor accountId createdAt customerRegion expectedMonthlyMerchantProcessingVolume merchantLogoUrl merchantName merchantPaymentMethods { id } merchantWebsiteUrl paymentFrequency productType requestMerchantProfileUpdate { id } socialNetworkUrl supportWebsiteUrl termsAndConditionsUrl updatedAt }\n    amount { currency value }\n    redirectUrl\n    cancelRedirectUrl\n    sequence\n    billingAddress { addressLine1 addressLine2 city postalCode state country }\n    requestedExecutionAt\n    externalReference\n    reference\n    language\n    label\n    customer { externalCustomerId name iban }\n    paymentMethods { id createdAt type methodId version updatedAt merchantProfile { id } }\n    createdAt\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "MerchantPaymentLink"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/merchantPaymentLink",
+        "key": "merchant_payment_link"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "merchant_payment_method_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un moyen d'encaissement",
+        "en": "Returns a merchant payment method by id"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query MerchantPaymentMethod($id: ID!) {\n  merchantPaymentMethod(id: $id) {\n    id\n    createdAt\n    type\n    methodId\n    statusInfo { status }\n    version\n    updatedAt\n    rollingReserve { percentage rollingDays }\n    merchantProfile { id accentColor accountId createdAt customerRegion expectedMonthlyMerchantProcessingVolume merchantLogoUrl merchantName merchantPaymentMethods { id } merchantWebsiteUrl paymentFrequency productType requestMerchantProfileUpdate { id } socialNetworkUrl supportWebsiteUrl termsAndConditionsUrl updatedAt }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "MerchantPaymentMethod"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/merchantPaymentMethod",
+        "key": "merchant_payment_method"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "merchant_payment_method_update_request_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une demande de modification d'un moyen d'encaissement",
+        "en": "Returns a merchant payment method update request by id"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query MerchantPaymentMethodUpdateRequest($id: ID!) {\n  merchantPaymentMethodUpdateRequest(id: $id) {\n    id\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "MerchantPaymentMethodUpdateRequest"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/merchantPaymentMethodUpdateRequest",
+        "key": "merchant_payment_method_update_request"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "merchant_payment_method_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les moyens d'encaissement",
+        "en": "Returns the list of merchant payment methods"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          },
+          "filters": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "status": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "PendingReview",
+                                      "Enabled",
+                                      "Rejected",
+                                      "Disabled",
+                                      "Suspended",
+                                      "WaitingForInformation"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "InternalDirectDebitStandard",
+                                      "InternalDirectDebitB2b",
+                                      "SepaDirectDebitCore",
+                                      "SepaDirectDebitB2b",
+                                      "Check",
+                                      "Card",
+                                      "InPersonCard",
+                                      "OnlineCard"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "isAfterUpdatedAt": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "isBeforeUpdatedAt": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "merchantProfileId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "accountId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query MerchantPaymentMethods($first: Int, $after: String, $filters: MerchantPaymentMethodFiltersInput) {\n  merchantPaymentMethods(first: $first, after: $after, filters: $filters) {\n    pageInfo { hasNextPage hasPreviousPage startCursor endCursor }\n    edges { node { id createdAt type methodId statusInfo { status } version updatedAt rollingReserve { percentage rollingDays } merchantProfile { id accentColor accountId createdAt customerRegion expectedMonthlyMerchantProcessingVolume merchantLogoUrl merchantName merchantPaymentMethods { id } merchantWebsiteUrl paymentFrequency productType requestMerchantProfileUpdate { id } socialNetworkUrl supportWebsiteUrl termsAndConditionsUrl updatedAt } } cursor }\n    totalCount\n  }\n}",
+            "variables": {
+              "first": "input.first",
+              "filters": "input.filters"
+            },
+            "operation_name": "MerchantPaymentMethods"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/merchantPaymentMethods/pageInfo/endCursor",
+        "has_more": "/data/merchantPaymentMethods/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/merchantPaymentMethods/edges",
+        "key": "merchant_payment_methods"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "merchant_payment_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les paiements encaissés",
+        "en": "Returns the list of merchant payments"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "field": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "label",
+                                "createdAt",
+                                "externalReference",
+                                "status",
+                                "amount"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "direction": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Asc",
+                                "Desc"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "filters": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "amountGreaterThan": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "amountSmallerThan": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "isAfterCreatedAt": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "isBeforeCreatedAt": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "paymentMethod": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "InternalDirectDebitStandard",
+                                      "InternalDirectDebitB2b",
+                                      "SepaDirectDebitCore",
+                                      "SepaDirectDebitB2b",
+                                      "Check",
+                                      "Card",
+                                      "InPersonCard",
+                                      "OnlineCard"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "status": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "Initiated",
+                                      "Authorized",
+                                      "Captured",
+                                      "Rejected",
+                                      "Canceled",
+                                      "Disputed",
+                                      "PartiallyDisputed"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "search": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "accountId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query MerchantPayments($first: Int, $after: String, $orderBy: MerchantPaymentOrderByInput, $filters: MerchantPaymentFiltersInput) {\n  merchantPayments(first: $first, after: $after, orderBy: $orderBy, filters: $filters) {\n    pageInfo { hasNextPage hasPreviousPage startCursor endCursor }\n    edges { node { id statusInfo { status createdAt } amount { currency value } merchantProfile { id accentColor accountId createdAt customerRegion expectedMonthlyMerchantProcessingVolume merchantLogoUrl merchantName merchantPaymentMethods { id } merchantWebsiteUrl paymentFrequency productType requestMerchantProfileUpdate { id } socialNetworkUrl supportWebsiteUrl termsAndConditionsUrl updatedAt } paymentMethod { id createdAt type methodId version updatedAt merchantProfile { id } } label reference externalReference billingAddress { addressLine1 addressLine2 city postalCode state country } updatedAt } cursor }\n    totalCount\n  }\n}",
+            "variables": {
+              "first": "input.first",
+              "orderBy": "input.order_by",
+              "filters": "input.filters"
+            },
+            "operation_name": "MerchantPayments"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/merchantPayments/pageInfo/endCursor",
+        "has_more": "/data/merchantPayments/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/merchantPayments/edges",
+        "key": "merchant_payments"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "merchant_profile_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un profil d'encaissement",
+        "en": "Returns a merchant profile by id"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query MerchantProfile($id: ID!) {\n  merchantProfile(id: $id) {\n    id\n    accentColor\n    accountId\n    createdAt\n    customerRegion\n    expectedAverageBasket { currency value }\n    expectedMonthlyMerchantProcessingVolume\n    merchantLogoUrl\n    merchantName\n    merchantPaymentMethods { id createdAt type methodId version updatedAt merchantProfile { id } }\n    merchantWebsiteUrl\n    paymentFrequency\n    productType\n    requestMerchantProfileUpdate { createdAt customerRegion expectedMonthlyMerchantProcessingVolume id merchantLogoUrl merchantName merchantProfileId merchantWebsiteUrl paymentFrequency productType socialNetworkUrl status supportWebsiteUrl termsAndConditionsUrl updatedAt }\n    socialNetworkUrl\n    statusInfo { status }\n    supportWebsiteUrl\n    termsAndConditionsUrl\n    updatedAt\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "MerchantProfile"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/merchantProfile",
+        "key": "merchant_profile"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "merchant_profile_update_request_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une demande de modification d'un profil d'encaissement",
+        "en": "Returns a merchant profile update request by id"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query MerchantProfileUpdateRequest($id: ID!) {\n  merchantProfileUpdateRequest(id: $id) {\n    createdAt\n    customerRegion\n    expectedAverageBasket { currency value }\n    expectedMonthlyMerchantProcessingVolume\n    id\n    merchantLogoUrl\n    merchantName\n    merchantProfileId\n    merchantWebsiteUrl\n    paymentFrequency\n    productType\n    socialNetworkUrl\n    status\n    supportWebsiteUrl\n    termsAndConditionsUrl\n    updatedAt\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "MerchantProfileUpdateRequest"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/merchantProfileUpdateRequest",
+        "key": "merchant_profile_update_request"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "merchant_profile_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les profils d'encaissement",
+        "en": "Returns merchant profiles"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "field": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "createdAt",
+                                "updatedAt"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "direction": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Asc",
+                                "Desc"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "filters": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "status": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "PendingReview",
+                                      "Enabled",
+                                      "Rejected",
+                                      "Suspended",
+                                      "Disabled"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query MerchantProfiles($first: Int, $after: String, $orderBy: MerchantProfileOrderByInput, $filters: MerchantProfileFiltersInput) {\n  merchantProfiles(first: $first, after: $after, orderBy: $orderBy, filters: $filters) {\n    pageInfo { hasNextPage hasPreviousPage startCursor endCursor }\n    edges { node { id accentColor accountId createdAt customerRegion expectedAverageBasket { currency value } expectedMonthlyMerchantProcessingVolume merchantLogoUrl merchantName merchantPaymentMethods { id createdAt type methodId version updatedAt merchantProfile { id } } merchantWebsiteUrl paymentFrequency productType requestMerchantProfileUpdate { createdAt customerRegion expectedMonthlyMerchantProcessingVolume id merchantLogoUrl merchantName merchantProfileId merchantWebsiteUrl paymentFrequency productType socialNetworkUrl status supportWebsiteUrl termsAndConditionsUrl updatedAt } socialNetworkUrl statusInfo { status } supportWebsiteUrl termsAndConditionsUrl updatedAt } cursor }\n    totalCount\n  }\n}",
+            "variables": {
+              "first": "input.first",
+              "orderBy": "input.order_by",
+              "filters": "input.filters"
+            },
+            "operation_name": "MerchantProfiles"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/merchantProfiles/pageInfo/endCursor",
+        "has_more": "/data/merchantProfiles/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/merchantProfiles/edges",
+        "key": "merchant_profiles"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    }
+  ]
+}

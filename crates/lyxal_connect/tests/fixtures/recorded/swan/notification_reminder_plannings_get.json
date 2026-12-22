@@ -1,0 +1,54 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query NotificationReminderPlannings {\n  notificationReminderPlannings {\n    activatePhysicalCardReminders { timeUnit timeValue }\n    createdAt\n    updatedAt\n  }\n}",
+      "variables": {},
+      "operationName": "NotificationReminderPlannings"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "notificationReminderPlannings": {
+          "activatePhysicalCardReminders": [
+            {
+              "timeUnit": "days",
+              "timeValue": 1
+            }
+          ],
+          "createdAt": "2026-01-15T10:00:00Z",
+          "updatedAt": "2026-01-15T10:00:00Z"
+        }
+      }
+    }
+  },
+  "output": {
+    "notification_reminder_plannings": {
+      "activatePhysicalCardReminders": [
+        {
+          "timeUnit": "days",
+          "timeValue": 1
+        }
+      ],
+      "createdAt": "2026-01-15T10:00:00Z",
+      "updatedAt": "2026-01-15T10:00:00Z"
+    }
+  }
+}

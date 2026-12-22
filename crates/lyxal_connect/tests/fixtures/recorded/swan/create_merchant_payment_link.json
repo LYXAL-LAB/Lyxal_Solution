@@ -1,0 +1,203 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {
+    "input": {
+      "merchantProfileId": "exemple",
+      "amount": {
+        "value": "exemple",
+        "currency": "EUR"
+      },
+      "paymentMethodIds": [
+        "exemple"
+      ]
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation CreateMerchantPaymentLink($input: CreateMerchantPaymentLinkInput!) {\n  createMerchantPaymentLink(input: $input) {\n    __typename\n    ... on CreateMerchantPaymentLinkSuccessPayload { merchantPaymentLink { id projectId url statusInfo { status } merchantProfile { id accentColor accountId createdAt customerRegion expectedMonthlyMerchantProcessingVolume merchantLogoUrl merchantName merchantPaymentMethods { id } merchantWebsiteUrl paymentFrequency productType requestMerchantProfileUpdate { id } socialNetworkUrl supportWebsiteUrl termsAndConditionsUrl updatedAt } amount { currency value } redirectUrl cancelRedirectUrl sequence billingAddress { addressLine1 addressLine2 city postalCode state country } requestedExecutionAt externalReference reference language label customer { externalCustomerId name iban } paymentMethods { id createdAt type methodId version updatedAt merchantProfile { id } } createdAt } }\n  }\n}",
+      "variables": {
+        "input": {
+          "merchantProfileId": "exemple",
+          "amount": {
+            "value": "exemple",
+            "currency": "EUR"
+          },
+          "paymentMethodIds": [
+            "exemple"
+          ]
+        }
+      },
+      "operationName": "CreateMerchantPaymentLink"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "createMerchantPaymentLink": {
+          "__typename": "CreateMerchantPaymentLinkSuccessPayload",
+          "merchantPaymentLink": {
+            "id": "exemple",
+            "projectId": "id-1",
+            "url": "exemple",
+            "statusInfo": {
+              "status": "Active"
+            },
+            "merchantProfile": {
+              "id": "id-1",
+              "accentColor": "exemple",
+              "accountId": "id-1",
+              "createdAt": "2026-01-15T10:00:00Z",
+              "customerRegion": "Domestic",
+              "expectedMonthlyMerchantProcessingVolume": "LessThan5000",
+              "merchantLogoUrl": "exemple",
+              "merchantName": "exemple",
+              "merchantPaymentMethods": [
+                {
+                  "id": "id-1"
+                }
+              ],
+              "merchantWebsiteUrl": "exemple",
+              "paymentFrequency": "OneOff",
+              "productType": "Goods",
+              "requestMerchantProfileUpdate": {
+                "id": "id-1"
+              },
+              "socialNetworkUrl": "exemple",
+              "supportWebsiteUrl": "exemple",
+              "termsAndConditionsUrl": "exemple",
+              "updatedAt": "2026-01-15T10:00:00Z"
+            },
+            "amount": {
+              "currency": "exemple",
+              "value": "exemple"
+            },
+            "redirectUrl": "exemple",
+            "cancelRedirectUrl": "exemple",
+            "sequence": "Recurrent",
+            "billingAddress": {
+              "addressLine1": "exemple",
+              "addressLine2": "exemple",
+              "city": "exemple",
+              "postalCode": "exemple",
+              "state": "exemple",
+              "country": "exemple"
+            },
+            "requestedExecutionAt": "2026-01-15T10:00:00Z",
+            "externalReference": "exemple",
+            "reference": "exemple",
+            "language": "exemple",
+            "label": "exemple",
+            "customer": {
+              "externalCustomerId": "exemple",
+              "name": "exemple",
+              "iban": "exemple"
+            },
+            "paymentMethods": [
+              {
+                "id": "id-1",
+                "createdAt": "2026-01-15",
+                "type": "InternalDirectDebitStandard",
+                "methodId": "id-1",
+                "version": 1,
+                "updatedAt": "2026-01-15",
+                "merchantProfile": {
+                  "id": "id-1"
+                }
+              }
+            ],
+            "createdAt": "2026-01-15T10:00:00Z"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "merchant_payment_link": {
+      "id": "exemple",
+      "projectId": "id-1",
+      "url": "exemple",
+      "statusInfo": {
+        "status": "Active"
+      },
+      "merchantProfile": {
+        "id": "id-1",
+        "accentColor": "exemple",
+        "accountId": "id-1",
+        "createdAt": "2026-01-15T10:00:00Z",
+        "customerRegion": "Domestic",
+        "expectedMonthlyMerchantProcessingVolume": "LessThan5000",
+        "merchantLogoUrl": "exemple",
+        "merchantName": "exemple",
+        "merchantPaymentMethods": [
+          {
+            "id": "id-1"
+          }
+        ],
+        "merchantWebsiteUrl": "exemple",
+        "paymentFrequency": "OneOff",
+        "productType": "Goods",
+        "requestMerchantProfileUpdate": {
+          "id": "id-1"
+        },
+        "socialNetworkUrl": "exemple",
+        "supportWebsiteUrl": "exemple",
+        "termsAndConditionsUrl": "exemple",
+        "updatedAt": "2026-01-15T10:00:00Z"
+      },
+      "amount": {
+        "currency": "exemple",
+        "value": "exemple"
+      },
+      "redirectUrl": "exemple",
+      "cancelRedirectUrl": "exemple",
+      "sequence": "Recurrent",
+      "billingAddress": {
+        "addressLine1": "exemple",
+        "addressLine2": "exemple",
+        "city": "exemple",
+        "postalCode": "exemple",
+        "state": "exemple",
+        "country": "exemple"
+      },
+      "requestedExecutionAt": "2026-01-15T10:00:00Z",
+      "externalReference": "exemple",
+      "reference": "exemple",
+      "language": "exemple",
+      "label": "exemple",
+      "customer": {
+        "externalCustomerId": "exemple",
+        "name": "exemple",
+        "iban": "exemple"
+      },
+      "paymentMethods": [
+        {
+          "id": "id-1",
+          "createdAt": "2026-01-15",
+          "type": "InternalDirectDebitStandard",
+          "methodId": "id-1",
+          "version": 1,
+          "updatedAt": "2026-01-15",
+          "merchantProfile": {
+            "id": "id-1"
+          }
+        }
+      ],
+      "createdAt": "2026-01-15T10:00:00Z"
+    }
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query IbanValidation($input: IbanValidationInput) {\n  ibanValidation(input: $input) {\n    __typename\n    ... on ValidIban { iban accountNumber checksum bank { name branch nationalId bic } reachability { sepaCreditTransferInst sepaDirectDebitCore sepaDirectDebitB2b sepaCreditTransfer } }\n    ... on InvalidIban { iban code message }\n  }\n}",
+      "variables": {},
+      "operationName": "IbanValidation"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "ibanValidation": {
+          "__typename": "ValidIban",
+          "iban": "exemple",
+          "accountNumber": "exemple",
+          "checksum": "exemple",
+          "bank": {
+            "name": "exemple",
+            "branch": "exemple",
+            "nationalId": "exemple",
+            "bic": "exemple"
+          },
+          "reachability": {
+            "sepaCreditTransferInst": false,
+            "sepaDirectDebitCore": false,
+            "sepaDirectDebitB2b": false,
+            "sepaCreditTransfer": false
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "iban_validation": {
+      "__typename": "ValidIban",
+      "iban": "exemple",
+      "accountNumber": "exemple",
+      "checksum": "exemple",
+      "bank": {
+        "name": "exemple",
+        "branch": "exemple",
+        "nationalId": "exemple",
+        "bic": "exemple"
+      },
+      "reachability": {
+        "sepaCreditTransferInst": false,
+        "sepaDirectDebitCore": false,
+        "sepaDirectDebitB2b": false,
+        "sepaCreditTransfer": false
+      }
+    }
+  }
+}

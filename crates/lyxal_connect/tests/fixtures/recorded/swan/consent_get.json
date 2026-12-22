@@ -1,0 +1,120 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {
+    "id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query Consent($id: ID!) {\n  consent(id: $id) {\n    id\n    requireSCA\n    status\n    createdAt\n    updatedAt\n    startedAt\n    expiredAt\n    purpose\n    consentUrl\n    redirectUrl\n    userId\n    user { id mobilePhoneNumber firstName lastName birthLastName allFirstNames fullName birthDate nationalityCCA3 birthCity birthCountry preferredNotificationChannel status createdAt updatedAt preferredLastName joinedAt verifiedEmails }\n    challenge\n    acceptedAt\n    refusedAt\n    canceledAt\n  }\n}",
+      "variables": {
+        "id": "exemple"
+      },
+      "operationName": "Consent"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "consent": {
+          "id": "id-1",
+          "requireSCA": false,
+          "status": "Accepted",
+          "createdAt": "2026-01-15T10:00:00Z",
+          "updatedAt": "2026-01-15T10:00:00Z",
+          "startedAt": "2026-01-15T10:00:00Z",
+          "expiredAt": "2026-01-15T10:00:00Z",
+          "purpose": "RequestCreditLimit",
+          "consentUrl": "exemple",
+          "redirectUrl": "exemple",
+          "userId": "exemple",
+          "user": {
+            "id": "id-1",
+            "mobilePhoneNumber": "exemple",
+            "firstName": "exemple",
+            "lastName": "exemple",
+            "birthLastName": "exemple",
+            "allFirstNames": [
+              "exemple"
+            ],
+            "fullName": "exemple",
+            "birthDate": "2026-01-15",
+            "nationalityCCA3": "exemple",
+            "birthCity": "exemple",
+            "birthCountry": "exemple",
+            "preferredNotificationChannel": "App",
+            "status": "Active",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "updatedAt": "2026-01-15T10:00:00Z",
+            "preferredLastName": "exemple",
+            "joinedAt": "2026-01-15T10:00:00Z",
+            "verifiedEmails": [
+              "exemple"
+            ]
+          },
+          "challenge": "exemple",
+          "acceptedAt": "2026-01-15T10:00:00Z",
+          "refusedAt": "2026-01-15T10:00:00Z",
+          "canceledAt": "2026-01-15T10:00:00Z"
+        }
+      }
+    }
+  },
+  "output": {
+    "consent": {
+      "id": "id-1",
+      "requireSCA": false,
+      "status": "Accepted",
+      "createdAt": "2026-01-15T10:00:00Z",
+      "updatedAt": "2026-01-15T10:00:00Z",
+      "startedAt": "2026-01-15T10:00:00Z",
+      "expiredAt": "2026-01-15T10:00:00Z",
+      "purpose": "RequestCreditLimit",
+      "consentUrl": "exemple",
+      "redirectUrl": "exemple",
+      "userId": "exemple",
+      "user": {
+        "id": "id-1",
+        "mobilePhoneNumber": "exemple",
+        "firstName": "exemple",
+        "lastName": "exemple",
+        "birthLastName": "exemple",
+        "allFirstNames": [
+          "exemple"
+        ],
+        "fullName": "exemple",
+        "birthDate": "2026-01-15",
+        "nationalityCCA3": "exemple",
+        "birthCity": "exemple",
+        "birthCountry": "exemple",
+        "preferredNotificationChannel": "App",
+        "status": "Active",
+        "createdAt": "2026-01-15T10:00:00Z",
+        "updatedAt": "2026-01-15T10:00:00Z",
+        "preferredLastName": "exemple",
+        "joinedAt": "2026-01-15T10:00:00Z",
+        "verifiedEmails": [
+          "exemple"
+        ]
+      },
+      "challenge": "exemple",
+      "acceptedAt": "2026-01-15T10:00:00Z",
+      "refusedAt": "2026-01-15T10:00:00Z",
+      "canceledAt": "2026-01-15T10:00:00Z"
+    }
+  }
+}

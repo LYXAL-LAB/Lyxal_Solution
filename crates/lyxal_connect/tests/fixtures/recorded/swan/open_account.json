@@ -1,0 +1,193 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {
+    "input": {
+      "accountHolderId": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation OpenAccount($input: OpenAccountInput!) {\n  openAccount(input: $input) {\n    __typename\n    ... on OpenAccountSuccessPayload { account { id number name holder { id verificationStatus createdDate updatedDate pricingPolicy { id } } cashAccountType country paymentLevel currency statusInfo { status } partnershipStatusInfo { status } createdAt updatedAt requiredConsentToFetchNewTransactions language legalRepresentativeMembership { id email user { id } legalRepresentative canViewAccount canManageBeneficiaries canInitiatePayments canManageAccountMembership canManageCards accountId account { id } createdAt updatedAt version taxIdentificationNumber acceptedIdentificationLevels hasRequiredIdentificationLevel disabledAt language accountCountry accountHolderType } paymentAccountType upgradedAt bankDetails settings { allowBulkCreditTransfersWithoutBeneficiaryVerification } BIC IBAN blockSDD creditLimitSettings { id currentCycle { id } createdAt updatedAt } } }\n  }\n}",
+      "variables": {
+        "input": {
+          "accountHolderId": "exemple"
+        }
+      },
+      "operationName": "OpenAccount"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "openAccount": {
+          "__typename": "OpenAccountSuccessPayload",
+          "account": {
+            "id": "id-1",
+            "number": "exemple",
+            "name": "exemple",
+            "holder": {
+              "id": "id-1",
+              "verificationStatus": "NotStarted",
+              "createdDate": "2026-01-15T10:00:00Z",
+              "updatedDate": "2026-01-15T10:00:00Z",
+              "pricingPolicy": {
+                "id": "id-1"
+              }
+            },
+            "cashAccountType": "Current",
+            "country": "FRA",
+            "paymentLevel": "Limited",
+            "currency": "exemple",
+            "statusInfo": {
+              "status": "Opened"
+            },
+            "partnershipStatusInfo": {
+              "status": "Accepted"
+            },
+            "createdAt": "2026-01-15T10:00:00Z",
+            "updatedAt": "2026-01-15T10:00:00Z",
+            "requiredConsentToFetchNewTransactions": false,
+            "language": "de",
+            "legalRepresentativeMembership": {
+              "id": "id-1",
+              "email": "exemple",
+              "user": {
+                "id": "id-1"
+              },
+              "legalRepresentative": false,
+              "canViewAccount": false,
+              "canManageBeneficiaries": false,
+              "canInitiatePayments": false,
+              "canManageAccountMembership": false,
+              "canManageCards": false,
+              "accountId": "id-1",
+              "account": {
+                "id": "id-1"
+              },
+              "createdAt": "2026-01-15T10:00:00Z",
+              "updatedAt": "2026-01-15T10:00:00Z",
+              "version": "exemple",
+              "taxIdentificationNumber": "exemple",
+              "acceptedIdentificationLevels": [
+                "Expert"
+              ],
+              "hasRequiredIdentificationLevel": false,
+              "disabledAt": "2026-01-15T10:00:00Z",
+              "language": "de",
+              "accountCountry": "FRA",
+              "accountHolderType": "Individual"
+            },
+            "paymentAccountType": "EMoney",
+            "upgradedAt": "2026-01-15T10:00:00Z",
+            "bankDetails": "exemple",
+            "settings": {
+              "allowBulkCreditTransfersWithoutBeneficiaryVerification": false
+            },
+            "BIC": "exemple",
+            "IBAN": "exemple",
+            "blockSDD": false,
+            "creditLimitSettings": {
+              "id": "id-1",
+              "currentCycle": {
+                "id": "id-1"
+              },
+              "createdAt": "2026-01-15T10:00:00Z",
+              "updatedAt": "2026-01-15T10:00:00Z"
+            }
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "account": {
+      "id": "id-1",
+      "number": "exemple",
+      "name": "exemple",
+      "holder": {
+        "id": "id-1",
+        "verificationStatus": "NotStarted",
+        "createdDate": "2026-01-15T10:00:00Z",
+        "updatedDate": "2026-01-15T10:00:00Z",
+        "pricingPolicy": {
+          "id": "id-1"
+        }
+      },
+      "cashAccountType": "Current",
+      "country": "FRA",
+      "paymentLevel": "Limited",
+      "currency": "exemple",
+      "statusInfo": {
+        "status": "Opened"
+      },
+      "partnershipStatusInfo": {
+        "status": "Accepted"
+      },
+      "createdAt": "2026-01-15T10:00:00Z",
+      "updatedAt": "2026-01-15T10:00:00Z",
+      "requiredConsentToFetchNewTransactions": false,
+      "language": "de",
+      "legalRepresentativeMembership": {
+        "id": "id-1",
+        "email": "exemple",
+        "user": {
+          "id": "id-1"
+        },
+        "legalRepresentative": false,
+        "canViewAccount": false,
+        "canManageBeneficiaries": false,
+        "canInitiatePayments": false,
+        "canManageAccountMembership": false,
+        "canManageCards": false,
+        "accountId": "id-1",
+        "account": {
+          "id": "id-1"
+        },
+        "createdAt": "2026-01-15T10:00:00Z",
+        "updatedAt": "2026-01-15T10:00:00Z",
+        "version": "exemple",
+        "taxIdentificationNumber": "exemple",
+        "acceptedIdentificationLevels": [
+          "Expert"
+        ],
+        "hasRequiredIdentificationLevel": false,
+        "disabledAt": "2026-01-15T10:00:00Z",
+        "language": "de",
+        "accountCountry": "FRA",
+        "accountHolderType": "Individual"
+      },
+      "paymentAccountType": "EMoney",
+      "upgradedAt": "2026-01-15T10:00:00Z",
+      "bankDetails": "exemple",
+      "settings": {
+        "allowBulkCreditTransfersWithoutBeneficiaryVerification": false
+      },
+      "BIC": "exemple",
+      "IBAN": "exemple",
+      "blockSDD": false,
+      "creditLimitSettings": {
+        "id": "id-1",
+        "currentCycle": {
+          "id": "id-1"
+        },
+        "createdAt": "2026-01-15T10:00:00Z",
+        "updatedAt": "2026-01-15T10:00:00Z"
+      }
+    }
+  }
+}

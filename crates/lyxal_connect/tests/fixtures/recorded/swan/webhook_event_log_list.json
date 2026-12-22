@@ -1,0 +1,108 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query WebhookEventLogs($first: Int, $after: String, $filters: WebhookEventLogFiltersInput) {\n  webhookEventLogs(first: $first, after: $after, filters: $filters) {\n    totalCount\n    pageInfo { hasNextPage hasPreviousPage startCursor endCursor }\n    edges { cursor node { id createdAt eventId eventDate eventType resourceId duration requestPayload responsePayload statusCode statusText webhookSubscription { id label endpoint eventTypes createdAt updatedAt } retryCount webhookSubscriptionLabel webhookSubscriptionEndpoint } }\n  }\n}",
+      "variables": {},
+      "operationName": "WebhookEventLogs"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "webhookEventLogs": {
+          "totalCount": 1,
+          "pageInfo": {
+            "hasNextPage": true,
+            "hasPreviousPage": false,
+            "startCursor": "exemple",
+            "endCursor": "exemple"
+          },
+          "edges": [
+            {
+              "cursor": "exemple",
+              "node": {
+                "id": "id-1",
+                "createdAt": "2026-01-15T10:00:00Z",
+                "eventId": "id-1",
+                "eventDate": "2026-01-15T10:00:00Z",
+                "eventType": "exemple",
+                "resourceId": "id-1",
+                "duration": 1,
+                "requestPayload": "exemple",
+                "responsePayload": "exemple",
+                "statusCode": 1,
+                "statusText": "Success",
+                "webhookSubscription": {
+                  "id": "id-1",
+                  "label": "exemple",
+                  "endpoint": "exemple",
+                  "eventTypes": [
+                    "exemple"
+                  ],
+                  "createdAt": "2026-01-15T10:00:00Z",
+                  "updatedAt": "2026-01-15T10:00:00Z"
+                },
+                "retryCount": 1,
+                "webhookSubscriptionLabel": "exemple",
+                "webhookSubscriptionEndpoint": "exemple"
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "output": {
+    "webhook_event_logs": [
+      {
+        "cursor": "exemple",
+        "node": {
+          "id": "id-1",
+          "createdAt": "2026-01-15T10:00:00Z",
+          "eventId": "id-1",
+          "eventDate": "2026-01-15T10:00:00Z",
+          "eventType": "exemple",
+          "resourceId": "id-1",
+          "duration": 1,
+          "requestPayload": "exemple",
+          "responsePayload": "exemple",
+          "statusCode": 1,
+          "statusText": "Success",
+          "webhookSubscription": {
+            "id": "id-1",
+            "label": "exemple",
+            "endpoint": "exemple",
+            "eventTypes": [
+              "exemple"
+            ],
+            "createdAt": "2026-01-15T10:00:00Z",
+            "updatedAt": "2026-01-15T10:00:00Z"
+          },
+          "retryCount": 1,
+          "webhookSubscriptionLabel": "exemple",
+          "webhookSubscriptionEndpoint": "exemple"
+        }
+      }
+    ]
+  },
+  "next": {
+    "after": "exemple"
+  }
+}

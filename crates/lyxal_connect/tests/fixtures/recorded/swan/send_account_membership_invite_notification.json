@@ -1,0 +1,47 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {
+    "input": {
+      "accountMembershipId": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation SendAccountMembershipInviteNotification($input: SendAccountMembershipInviteNotificationInput!) {\n  sendAccountMembershipInviteNotification(input: $input) {\n    __typename\n    ... on SendAccountMembershipInviteNotificationSuccessPayload { notificationRequestId }\n  }\n}",
+      "variables": {
+        "input": {
+          "accountMembershipId": "exemple"
+        }
+      },
+      "operationName": "SendAccountMembershipInviteNotification"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "sendAccountMembershipInviteNotification": {
+          "__typename": "SendAccountMembershipInviteNotificationSuccessPayload",
+          "notificationRequestId": "id-1"
+        }
+      }
+    }
+  },
+  "output": {
+    "notification_request_id": "id-1"
+  }
+}

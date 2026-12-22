@@ -1,0 +1,155 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {
+    "input": {
+      "accountId": "exemple",
+      "creditLimitSettings": {
+        "amount": {
+          "value": "exemple",
+          "currency": "EUR"
+        }
+      },
+      "repaymentSettings": {
+        "repaymentMethod": {
+          "sepaDirectDebitB2B": {
+            "name": "exemple",
+            "IBAN": "FR7630006000011234567890189",
+            "address": {
+              "addressLine1": "exemple",
+              "city": "exemple",
+              "postalCode": "exemple",
+              "country": "exemple"
+            }
+          }
+        }
+      },
+      "cycleLength": {},
+      "consentRedirectUrl": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation RequestCreditLimitSettings($input: RequestCreditLimitSettingsInput!) {\n  requestCreditLimitSettings(input: $input) {\n    __typename\n    ... on RequestCreditLimitSettingsSuccessPayload { creditLimitSettingsRequest { id statusInfo { status } consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } amount { currency value } message createdAt updatedAt } }\n  }\n}",
+      "variables": {
+        "input": {
+          "accountId": "exemple",
+          "creditLimitSettings": {
+            "amount": {
+              "value": "exemple",
+              "currency": "EUR"
+            }
+          },
+          "repaymentSettings": {
+            "repaymentMethod": {
+              "sepaDirectDebitB2B": {
+                "name": "exemple",
+                "IBAN": "FR7630006000011234567890189",
+                "address": {
+                  "addressLine1": "exemple",
+                  "city": "exemple",
+                  "postalCode": "exemple",
+                  "country": "exemple"
+                }
+              }
+            }
+          },
+          "cycleLength": {},
+          "consentRedirectUrl": "exemple"
+        }
+      },
+      "operationName": "RequestCreditLimitSettings"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "requestCreditLimitSettings": {
+          "__typename": "RequestCreditLimitSettingsSuccessPayload",
+          "creditLimitSettingsRequest": {
+            "id": "id-1",
+            "statusInfo": {
+              "status": "ConsentPending"
+            },
+            "consent": {
+              "id": "id-1",
+              "requireSCA": false,
+              "status": "Accepted",
+              "createdAt": "2026-01-15T10:00:00Z",
+              "updatedAt": "2026-01-15T10:00:00Z",
+              "startedAt": "2026-01-15T10:00:00Z",
+              "expiredAt": "2026-01-15T10:00:00Z",
+              "purpose": "RequestCreditLimit",
+              "consentUrl": "exemple",
+              "redirectUrl": "exemple",
+              "userId": "exemple",
+              "user": {
+                "id": "id-1"
+              },
+              "challenge": "exemple",
+              "acceptedAt": "2026-01-15T10:00:00Z",
+              "refusedAt": "2026-01-15T10:00:00Z",
+              "canceledAt": "2026-01-15T10:00:00Z"
+            },
+            "amount": {
+              "currency": "exemple",
+              "value": "exemple"
+            },
+            "message": "exemple",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "updatedAt": "2026-01-15T10:00:00Z"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "credit_limit_settings_request": {
+      "id": "id-1",
+      "statusInfo": {
+        "status": "ConsentPending"
+      },
+      "consent": {
+        "id": "id-1",
+        "requireSCA": false,
+        "status": "Accepted",
+        "createdAt": "2026-01-15T10:00:00Z",
+        "updatedAt": "2026-01-15T10:00:00Z",
+        "startedAt": "2026-01-15T10:00:00Z",
+        "expiredAt": "2026-01-15T10:00:00Z",
+        "purpose": "RequestCreditLimit",
+        "consentUrl": "exemple",
+        "redirectUrl": "exemple",
+        "userId": "exemple",
+        "user": {
+          "id": "id-1"
+        },
+        "challenge": "exemple",
+        "acceptedAt": "2026-01-15T10:00:00Z",
+        "refusedAt": "2026-01-15T10:00:00Z",
+        "canceledAt": "2026-01-15T10:00:00Z"
+      },
+      "amount": {
+        "currency": "exemple",
+        "value": "exemple"
+      },
+      "message": "exemple",
+      "createdAt": "2026-01-15T10:00:00Z",
+      "updatedAt": "2026-01-15T10:00:00Z"
+    }
+  }
+}

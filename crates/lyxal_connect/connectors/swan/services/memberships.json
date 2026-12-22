@@ -1,0 +1,1832 @@
+{
+  "operations": [
+    {
+      "id": "add_account_membership",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter un membre à un compte",
+        "en": "Add a new account membership to an account"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "accountId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "email": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "restrictedTo": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "firstName": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "lastName": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "birthDate": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "date_string"
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "phoneNumber": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "canViewAccount": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "canManageBeneficiaries": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "canInitiatePayments": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "canManageAccountMembership": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "canManageCards": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "consentRedirectUrl": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "residencyAddress": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "addressLine1": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "addressLine2": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "city": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "postalCode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "state": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "country": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "taxIdentificationNumber": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "language": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "de",
+                                "en",
+                                "fr",
+                                "it",
+                                "nl",
+                                "es",
+                                "pt",
+                                "fi"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation AddAccountMembership($input: AddAccountMembershipInput!) {\n  addAccountMembership(input: $input) {\n    __typename\n    ... on AddAccountMembershipSuccessPayload { accountMembership { id email user { id mobilePhoneNumber firstName lastName birthLastName allFirstNames fullName birthDate nationalityCCA3 birthCity birthCountry preferredNotificationChannel status createdAt updatedAt preferredLastName joinedAt verifiedEmails } legalRepresentative canViewAccount canManageBeneficiaries canInitiatePayments canManageAccountMembership canManageCards statusInfo { status __typename ... on AccountMembershipConsentPendingStatusInfo { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } } accountId account { id number name holder { id } cashAccountType country paymentLevel currency createdAt updatedAt requiredConsentToFetchNewTransactions language legalRepresentativeMembership { id } paymentAccountType upgradedAt bankDetails BIC IBAN blockSDD creditLimitSettings { id } } spendingLimits { type period } createdAt updatedAt version residencyAddress { addressLine1 addressLine2 city postalCode state country } taxIdentificationNumber acceptedIdentificationLevels hasRequiredIdentificationLevel disabledAt language accountCountry accountHolderType } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "AddAccountMembership"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/addAccountMembership/accountMembership",
+        "key": "account_membership"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "add_account_memberships",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter plusieurs membres à un compte",
+        "en": "Add several account memberships to an account"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "accountId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "memberships": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "email": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "restrictedTo": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "is_object"
+                                            },
+                                            {
+                                              "rule": "object",
+                                              "options": {
+                                                "schema": {
+                                                  "fields": {
+                                                    "firstName": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ],
+                                                      "required": true
+                                                    },
+                                                    "lastName": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ],
+                                                      "required": true
+                                                    },
+                                                    "birthDate": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "date_string"
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    },
+                                                    "phoneNumber": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    }
+                                                  },
+                                                  "unknown_keys": "reject"
+                                                }
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "canViewAccount": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "boolean"
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "canManageBeneficiaries": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "boolean"
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "canInitiatePayments": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "boolean"
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "canManageAccountMembership": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "boolean"
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "canManageCards": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "boolean"
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "residencyAddress": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "is_object"
+                                            },
+                                            {
+                                              "rule": "object",
+                                              "options": {
+                                                "schema": {
+                                                  "fields": {
+                                                    "addressLine1": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    },
+                                                    "addressLine2": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    },
+                                                    "city": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    },
+                                                    "postalCode": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    },
+                                                    "state": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    },
+                                                    "country": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    }
+                                                  },
+                                                  "unknown_keys": "reject"
+                                                }
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "taxIdentificationNumber": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "language": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "de",
+                                                  "en",
+                                                  "fr",
+                                                  "it",
+                                                  "nl",
+                                                  "es",
+                                                  "pt",
+                                                  "fi"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "consentRedirectUrl": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation AddAccountMemberships($input: AddAccountMembershipsInput!) {\n  addAccountMemberships(input: $input) {\n    __typename\n    ... on AddAccountMembershipsSuccessPayload { accountMemberships { id email user { id mobilePhoneNumber firstName lastName birthLastName allFirstNames fullName birthDate nationalityCCA3 birthCity birthCountry preferredNotificationChannel status createdAt updatedAt preferredLastName joinedAt verifiedEmails } legalRepresentative canViewAccount canManageBeneficiaries canInitiatePayments canManageAccountMembership canManageCards statusInfo { status __typename ... on AccountMembershipConsentPendingStatusInfo { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } } accountId account { id number name holder { id } cashAccountType country paymentLevel currency createdAt updatedAt requiredConsentToFetchNewTransactions language legalRepresentativeMembership { id } paymentAccountType upgradedAt bankDetails BIC IBAN blockSDD creditLimitSettings { id } } spendingLimits { type period } createdAt updatedAt version residencyAddress { addressLine1 addressLine2 city postalCode state country } taxIdentificationNumber acceptedIdentificationLevels hasRequiredIdentificationLevel disabledAt language accountCountry accountHolderType } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "AddAccountMemberships"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/addAccountMemberships/accountMemberships",
+        "key": "account_memberships"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "bind_account_membership",
+      "effect": "write",
+      "labels": {
+        "fr": "Lier un utilisateur à un membre d'un compte",
+        "en": "Bind a user to an account membership"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "accountMembershipId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation BindAccountMembership($input: BindAccountMembershipInput!) {\n  bindAccountMembership(input: $input) {\n    __typename\n    ... on BindAccountMembershipSuccessPayload { accountMembership { id email user { id mobilePhoneNumber firstName lastName birthLastName allFirstNames fullName birthDate nationalityCCA3 birthCity birthCountry preferredNotificationChannel status createdAt updatedAt preferredLastName joinedAt verifiedEmails } legalRepresentative canViewAccount canManageBeneficiaries canInitiatePayments canManageAccountMembership canManageCards statusInfo { status __typename ... on AccountMembershipConsentPendingStatusInfo { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } } accountId account { id number name holder { id } cashAccountType country paymentLevel currency createdAt updatedAt requiredConsentToFetchNewTransactions language legalRepresentativeMembership { id } paymentAccountType upgradedAt bankDetails BIC IBAN blockSDD creditLimitSettings { id } } spendingLimits { type period } createdAt updatedAt version residencyAddress { addressLine1 addressLine2 city postalCode state country } taxIdentificationNumber acceptedIdentificationLevels hasRequiredIdentificationLevel disabledAt language accountCountry accountHolderType } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "BindAccountMembership"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/bindAccountMembership/accountMembership",
+        "key": "account_membership"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "disable_account_membership",
+      "effect": "write",
+      "labels": {
+        "fr": "Désactiver un membre d'un compte",
+        "en": "Disable an account membership"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "accountMembershipId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation DisableAccountMembership($input: DisableAccountMembershipInput) {\n  disableAccountMembership(input: $input) {\n    __typename\n    ... on DisableAccountMembershipSuccessPayload { accountMembership { id email user { id mobilePhoneNumber firstName lastName birthLastName allFirstNames fullName birthDate nationalityCCA3 birthCity birthCountry preferredNotificationChannel status createdAt updatedAt preferredLastName joinedAt verifiedEmails } legalRepresentative canViewAccount canManageBeneficiaries canInitiatePayments canManageAccountMembership canManageCards statusInfo { status __typename ... on AccountMembershipConsentPendingStatusInfo { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } } accountId account { id number name holder { id } cashAccountType country paymentLevel currency createdAt updatedAt requiredConsentToFetchNewTransactions language legalRepresentativeMembership { id } paymentAccountType upgradedAt bankDetails BIC IBAN blockSDD creditLimitSettings { id } } spendingLimits { type period } createdAt updatedAt version residencyAddress { addressLine1 addressLine2 city postalCode state country } taxIdentificationNumber acceptedIdentificationLevels hasRequiredIdentificationLevel disabledAt language accountCountry accountHolderType } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "DisableAccountMembership"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/disableAccountMembership/accountMembership",
+        "key": "account_membership"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "resume_account_membership",
+      "effect": "write",
+      "labels": {
+        "fr": "Réactiver un membre suspendu d'un compte",
+        "en": "Resumes an account membership already suspended"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "accountMembershipId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "consentRedirectUrl": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ResumeAccountMembership($input: ResumeAccountMembershipInput) {\n  resumeAccountMembership(input: $input) {\n    __typename\n    ... on ResumeAccountMembershipSuccessPayload { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id mobilePhoneNumber firstName lastName birthLastName allFirstNames fullName birthDate nationalityCCA3 birthCity birthCountry preferredNotificationChannel status createdAt updatedAt preferredLastName joinedAt verifiedEmails } challenge acceptedAt refusedAt canceledAt } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "ResumeAccountMembership"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/resumeAccountMembership/consent",
+        "key": "consent"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "send_account_membership_invite_notification",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer l'invitation par courriel à un membre d'un compte",
+        "en": "Send an email invitation to an account member that has been added to your account"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "accountMembershipId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "redirectUrl": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation SendAccountMembershipInviteNotification($input: SendAccountMembershipInviteNotificationInput!) {\n  sendAccountMembershipInviteNotification(input: $input) {\n    __typename\n    ... on SendAccountMembershipInviteNotificationSuccessPayload { notificationRequestId }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "SendAccountMembershipInviteNotification"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/sendAccountMembershipInviteNotification/notificationRequestId",
+        "key": "notification_request_id"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "suspend_account_membership",
+      "effect": "write",
+      "labels": {
+        "fr": "Suspendre un membre d'un compte",
+        "en": "Suspends an account membership"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "accountMembershipId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation SuspendAccountMembership($input: SuspendAccountMembershipInput!) {\n  suspendAccountMembership(input: $input) {\n    __typename\n    ... on SuspendAccountMembershipSuccessPayload { accountMembership { id email user { id mobilePhoneNumber firstName lastName birthLastName allFirstNames fullName birthDate nationalityCCA3 birthCity birthCountry preferredNotificationChannel status createdAt updatedAt preferredLastName joinedAt verifiedEmails } legalRepresentative canViewAccount canManageBeneficiaries canInitiatePayments canManageAccountMembership canManageCards statusInfo { status __typename ... on AccountMembershipConsentPendingStatusInfo { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } } accountId account { id number name holder { id } cashAccountType country paymentLevel currency createdAt updatedAt requiredConsentToFetchNewTransactions language legalRepresentativeMembership { id } paymentAccountType upgradedAt bankDetails BIC IBAN blockSDD creditLimitSettings { id } } spendingLimits { type period } createdAt updatedAt version residencyAddress { addressLine1 addressLine2 city postalCode state country } taxIdentificationNumber acceptedIdentificationLevels hasRequiredIdentificationLevel disabledAt language accountCountry accountHolderType } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "SuspendAccountMembership"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/suspendAccountMembership/accountMembership",
+        "key": "account_membership"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "update_account_membership",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un membre d'un compte",
+        "en": "Updates an account membership"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "accountMembershipId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "email": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "restrictedTo": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "firstName": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "lastName": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "birthDate": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "date_string"
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "phoneNumber": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "canViewAccount": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "canManageBeneficiaries": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "canInitiatePayments": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "canManageAccountMembership": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "canManageCards": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "spendingLimit": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "period": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "Monthly",
+                                            "Weekly",
+                                            "Daily",
+                                            "Always"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "amount": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "value": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              },
+                                              "currency": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "currency_code"
+                                                  }
+                                                ],
+                                                "required": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "mode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "rolling": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "is_object"
+                                                  },
+                                                  {
+                                                    "rule": "object",
+                                                    "options": {
+                                                      "schema": {
+                                                        "fields": {
+                                                          "rollingValue": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "integer",
+                                                                "options": {
+                                                                  "min_value": -2147483648,
+                                                                  "max_value": 2147483647
+                                                                }
+                                                              }
+                                                            ],
+                                                            "required": true
+                                                          }
+                                                        },
+                                                        "unknown_keys": "reject"
+                                                      }
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "calendar": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "is_object"
+                                                  },
+                                                  {
+                                                    "rule": "object",
+                                                    "options": {
+                                                      "schema": {
+                                                        "fields": {
+                                                          "daily": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "is_object"
+                                                              },
+                                                              {
+                                                                "rule": "max_serialized_length",
+                                                                "options": {
+                                                                  "max_length": 65536
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          },
+                                                          "weekly": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "is_object"
+                                                              },
+                                                              {
+                                                                "rule": "max_serialized_length",
+                                                                "options": {
+                                                                  "max_length": 65536
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          },
+                                                          "monthly": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "is_object"
+                                                              },
+                                                              {
+                                                                "rule": "max_serialized_length",
+                                                                "options": {
+                                                                  "max_length": 65536
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          }
+                                                        },
+                                                        "unknown_keys": "reject"
+                                                      }
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "consentRedirectUrl": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "residencyAddress": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "addressLine1": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "addressLine2": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "city": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "postalCode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "state": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "country": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "language": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "de",
+                                "en",
+                                "fr",
+                                "it",
+                                "nl",
+                                "es",
+                                "pt",
+                                "fi"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "taxIdentificationNumber": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation UpdateAccountMembership($input: UpdateAccountMembershipInput!) {\n  updateAccountMembership(input: $input) {\n    __typename\n    ... on UpdateAccountMembershipSuccessPayload { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id mobilePhoneNumber firstName lastName birthLastName allFirstNames fullName birthDate nationalityCCA3 birthCity birthCountry preferredNotificationChannel status createdAt updatedAt preferredLastName joinedAt verifiedEmails } challenge acceptedAt refusedAt canceledAt } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "UpdateAccountMembership"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/updateAccountMembership/consent",
+        "key": "consent"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "account_membership_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un membre d'un compte",
+        "en": "Returns an account membership from its id"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query AccountMembership($id: ID!) {\n  accountMembership(id: $id) {\n    id\n    email\n    user { id mobilePhoneNumber firstName lastName birthLastName allFirstNames fullName birthDate nationalityCCA3 birthCity birthCountry preferredNotificationChannel status createdAt updatedAt preferredLastName joinedAt verifiedEmails }\n    legalRepresentative\n    canViewAccount\n    canManageBeneficiaries\n    canInitiatePayments\n    canManageAccountMembership\n    canManageCards\n    statusInfo { status __typename ... on AccountMembershipConsentPendingStatusInfo { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } }\n    accountId\n    account { id number name holder { id } cashAccountType country paymentLevel currency createdAt updatedAt requiredConsentToFetchNewTransactions language legalRepresentativeMembership { id } paymentAccountType upgradedAt bankDetails BIC IBAN blockSDD creditLimitSettings { id } }\n    spendingLimits { type period }\n    createdAt\n    updatedAt\n    version\n    residencyAddress { addressLine1 addressLine2 city postalCode state country }\n    taxIdentificationNumber\n    acceptedIdentificationLevels\n    hasRequiredIdentificationLevel\n    disabledAt\n    language\n    accountCountry\n    accountHolderType\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "AccountMembership"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/accountMembership",
+        "key": "account_membership"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "account_membership_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les membres des comptes",
+        "en": "Returns the list of account memberships"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "filters": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "canManageCards": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "canInitiatePayments": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "canManageAccountMembership": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "canManageBeneficiaries": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "canViewAccount": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "status": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "ConsentPending",
+                                      "InvitationSent",
+                                      "BindingUserError",
+                                      "Enabled",
+                                      "Suspended",
+                                      "Disabled"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "email": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "firstName": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "lastName": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "search": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "accountId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "field": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "createdAt",
+                                "updatedAt"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "direction": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Asc",
+                                "Desc"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query AccountMemberships($first: Int, $before: String, $after: String, $filters: AccountMembershipsFilterInput, $orderBy: AccountMembershipOrderByInput) {\n  accountMemberships(first: $first, before: $before, after: $after, filters: $filters, orderBy: $orderBy) {\n    totalCount\n    pageInfo { hasNextPage hasPreviousPage startCursor endCursor }\n    edges { cursor node { id email user { id mobilePhoneNumber firstName lastName birthLastName allFirstNames fullName birthDate nationalityCCA3 birthCity birthCountry preferredNotificationChannel status createdAt updatedAt preferredLastName joinedAt verifiedEmails } legalRepresentative canViewAccount canManageBeneficiaries canInitiatePayments canManageAccountMembership canManageCards statusInfo { status __typename ... on AccountMembershipConsentPendingStatusInfo { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } } accountId account { id number name holder { id } cashAccountType country paymentLevel currency createdAt updatedAt requiredConsentToFetchNewTransactions language legalRepresentativeMembership { id } paymentAccountType upgradedAt bankDetails BIC IBAN blockSDD creditLimitSettings { id } } spendingLimits { type period } createdAt updatedAt version residencyAddress { addressLine1 addressLine2 city postalCode state country } taxIdentificationNumber acceptedIdentificationLevels hasRequiredIdentificationLevel disabledAt language accountCountry accountHolderType } }\n  }\n}",
+            "variables": {
+              "first": "input.first",
+              "before": "input.before",
+              "filters": "input.filters",
+              "orderBy": "input.order_by"
+            },
+            "operation_name": "AccountMemberships"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/accountMemberships/pageInfo/endCursor",
+        "has_more": "/data/accountMemberships/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/accountMemberships/edges",
+        "key": "account_memberships"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    }
+  ]
+}

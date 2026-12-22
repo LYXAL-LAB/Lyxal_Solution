@@ -243,6 +243,26 @@ n'est construit à l'exécution. Méthode `POST`, corps JSON `{ query, variables
 
 Une mutation déclare en plus `"errors": { "style": "graphql_errors", "user_errors": "/data/productCreate/userErrors" }`.
 
+**Résultat en union d'une mutation** (Swan : un succès, ou un rejet typé `… Rejection` rendu dans
+un `200` sans `errors`). Aucun style d'erreur ne lit le membre rendu d'une union. Le document ne
+sélectionne donc que le membre de succès, et la sortie pointe **un champ du succès** :
+
+```json
+{
+  "id": "close_account", "effect": "write",
+  "http": { "method": "POST", "path": ["graphql"], "body": { "graphql": {
+    "query": "mutation CloseAccount($input: CloseAccountInput!) { closeAccount(input: $input) { __typename ... on CloseAccountSuccessPayload { consent { id status consentUrl } } } }",
+    "variables": { "input": "input.input" } } } },
+  "output": { "pointer": "/data/closeAccount/consent", "key": "consent" },
+  "errors": { "style": "graphql_errors" }
+}
+```
+
+Un rejet rend `{ "data": { "closeAccount": { "__typename": "AccountNotFoundRejection" } } }` : le
+pointeur est sans valeur, l'appelant reçoit `CONNECT_RESPONSE_INVALID` (détail `status: 200`),
+jamais un succès. Le motif du rejet n'est pas rendu (ROADMAP, « Points soumis au CTO »). Un champ
+de succès **nul** (consentement facultatif d'un remboursement) est une valeur : il est rendu.
+
 **Sortie** (`output`) : la valeur au pointeur JSON `pointer` du corps (défaut : le corps entier ;
 pointeur sans valeur : `CONNECT_RESPONSE_INVALID`), rendue sous la clé `key` si elle est donnée.
 Un corps binaire arrive en `{ size, content_type, content_base64 }` (§9).
@@ -493,6 +513,15 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   endCursor }` et argument `after`, retiré des entrées) ; sortie : éléments d'une connexion, objet
   rendu par une mutation, sinon le champ ; erreurs `graphql_errors` (`user_errors` quand le
   résultat a `userErrors`). Noms : `<champ>_list`, `<champ>_get`, mutation en `snake_case`.
+  **Résultats en union** (lot C6 bis, Swan ; réglages ci-dessous) : avec `[graphql]
+  union_results`, une union est développée par fragments (`__typename`, puis `... on Membre`).
+  Une requête rend l'union entière. Une **mutation** dont l'union réunit un succès et des rejets
+  typés (membres reconnus par `rejections`) ne sélectionne que le succès, et sa sortie pointe le
+  champ du succès (son seul champ, sinon celui que nomme `[graphql.results]`) : un rejet rendu
+  dans un `200`, qui ne porte pas ce champ, donne `CONNECT_RESPONSE_INVALID` au lieu de passer
+  pour un succès (§5.1). Une mutation sans champ de succès unique est signalée au rapport (à
+  régler ou à exclure). Deux fragments d'une même sélection ne gardent un champ de même nom que
+  s'il a la même forme (règle de fusion des champs de GraphQL) : le second est écarté et signalé.
 * **Discovery** : une opération par méthode (noms tirés de l'identifiant : `calendars.events.list`
   → `calendar_event_list`, service = première ressource) ; `{+nom}` remplacé par `flatPath` ;
   paramètres communs de Google non repris (sauf `[discovery] common_parameters`, ex. `fields`) ;
@@ -527,7 +556,15 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   une publication à chaud qui les envoie est refusée (`layout`).
 * **Réglages** (`generate.toml`) : `[graphql]` (`path`, `title`, `version`, `skip_connections` :
   connexions imbriquées jamais sélectionnées dans les documents, `page_size` : valeur par défaut
-  de `first` des connexions de premier niveau), `[stone]` (`title`,
+  de `first` des connexions de premier niveau ; `union_results` : unions développées par
+  fragments, `rejections` : expression régulière des membres de rejet d'une union de mutation,
+  `[graphql.results]` : `"mutation <champ>" = "<champ du succès>"` quand le succès porte plusieurs
+  champs ; `edge_nodes` : nœuds des arêtes d'une connexion sélectionnés comme des objets de
+  premier niveau (connexion sans `nodes`) ; `implementations` : expression régulière des
+  implémentations d'une interface dont les champs propres sont sélectionnés par fragment ;
+  `expand` : types toujours développés au-delà de la profondeur 2 ; `omit_fields` : champs
+  `Type.champ` jamais sélectionnés (secrets) ; `[graphql.scalars]` : scalaire propre au schéma →
+  `string`, `integer`, `number` ou `boolean`, à la place d'une valeur de taille bornée), `[stone]` (`title`,
   `version`), `[connector]` (`id`, `version` initiale, `stability`,
   `categories`, `documentation`, `base_url`, `host_suffixes`, `names_from`, `max_pages`),
   `[source]` (`path`, `url`, `download`, `license` ; `download` : adresse HTTPS du fichier publié,
@@ -852,6 +889,7 @@ téléchargement).
 | [`sumup`](connectors/sumup/) | 10 services (généré ; Apache 2.0, recopiée) | Clé d'API en `Bearer` ; OAuth 2.0 par code | 45 : générées ; 3 exclues (données de carte, session Apple Pay, jeton du marchand) | Ventes par `pagination_token` ; historique des transactions sans pagination déclarée ; portées en alternatives offertes, non exigées ; essai `membership_list` ; pas de « qui suis-je » |
 | [`helloasso`](connectors/helloasso/) | 8 services (généré ; non recopiée, aucune licence) | Application `client_credentials` ; OAuth 2.0 PKCE (partenaire, compte extérieur = association liée) | 32 : générées ; 4 exclues (remboursement à authentification forte, réponses portant la clé de signature) | Listes par pages `pageIndex` comptées depuis 1 ; annuaire rendu entier (`continuationToken` en entrée) ; recherches en `POST` en lecture (`[effects]`) ; essai `organization_category_list` ; pas de « qui suis-je » |
 | [`spendesk`](connectors/spendesk/) | 14 services (généré ; non recopiée, aucune licence) | Application `client_credentials` (clé d'API, Basic) ; OAuth 2.0 PKCE | 107 : générées ; 17 exclues (points de jeton, MCP, webhooks qui rendent leur secret, téléversements par adresse signée, dépréciées) | Listes de la version 2 par curseur avec `has_more` ; listes de la version 1 rendues entières (`meta.pagination.total`) ; en-tête `X-Company-Id` en entrée ; essai `wallet_summary_get` ; pas de « qui suis-je » |
+| [`swan`](connectors/swan/) | 16 services (généré depuis le schéma GraphQL « Partner » de Swan, licence MIT, recopié dans `specs/swan/`) | Jeton de projet (application `client_credentials`, identifiants dans le corps) ; jeton d'utilisateur OAuth 2.0 par code (`openid offline`, sans PKCE) | 165 : générées ; 50 exclues (dépréciées, parcours sans jeton, numéros de carte, secrets des webhooks, téléversements par adresse signée, consentement par signature du serveur, annoncées mais pas servies) | Environnement `live-partner` ou `sandbox-partner` en étiquette d'adresse ; mutations à résultat en union : sortie au champ du succès, rejet typé dans un `200` rendu en `CONNECT_RESPONSE_INVALID` ; adresse de consentement `consentUrl` rendue ; connexions Relay par arêtes ; essai `project_info_get` ; pas de « qui suis-je » |
 | [`webhook`](connectors/webhook/) | aucun | aucune (réception seule) | aucune | Webhook entrant générique : déclencheurs `received` (HMAC-SHA256 horodaté) et `received_token` (jeton partagé) ; point d'arrivée de l'organisation, sans connexion |
 
 Déclencheurs de webhooks (§14) : `slack` → `events` (webhook d'application, signature `v0`,

@@ -1,0 +1,1107 @@
+{
+  "operations": [
+    {
+      "id": "cancel_transaction",
+      "effect": "write",
+      "labels": {
+        "fr": "Annuler un virement à venir",
+        "en": "Cancel an upcoming credit transfer"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "transactionId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation CancelTransaction($input: CancelTransactionInput!) {\n  cancelTransaction(input: $input) {\n    __typename\n    ... on CancelTransactionSuccessPayload { message }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "CancelTransaction"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/cancelTransaction/message",
+        "key": "message"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "generate_transaction_statement",
+      "effect": "write",
+      "labels": {
+        "fr": "Générer l'avis d'opération d'un virement comptabilisé",
+        "en": "Generate a transaction statement for a booked incoming or outgoing Credit Transfer"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "transactionId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "language": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "de",
+                                "en",
+                                "fr",
+                                "it",
+                                "nl",
+                                "es",
+                                "pt",
+                                "fi"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation GenerateTransactionStatement($input: GenerateTransactionStatementInput!) {\n  generateTransactionStatement(input: $input) {\n    __typename\n    ... on GenerateTransactionStatementSuccessPayload { transactionStatement { id account { id number name holder { id } cashAccountType country paymentLevel currency createdAt updatedAt requiredConsentToFetchNewTransactions language legalRepresentativeMembership { id } paymentAccountType upgradedAt bankDetails BIC IBAN blockSDD creditLimitSettings { id } } transaction { id reference paymentMethodIdentifier side type label statusInfo { id } paymentId payment { id } createdAt updatedAt counterparty paymentProduct account { id } externalReference executionDate requestedExecutionAt originTransactionId originTransaction { id } statementCanBeGenerated projectId isCancelable } statusInfo { status } createdAt updatedAt projectId } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "GenerateTransactionStatement"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/generateTransactionStatement/transactionStatement",
+        "key": "transaction_statement"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "refund",
+      "effect": "write",
+      "labels": {
+        "fr": "Rembourser des transactions comptabilisées",
+        "en": "Initiate a refund for a list of booked transactions"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "refundTransactions": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "originTransactionId": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "amount": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "is_object"
+                                            },
+                                            {
+                                              "rule": "object",
+                                              "options": {
+                                                "schema": {
+                                                  "fields": {
+                                                    "value": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ],
+                                                      "required": true
+                                                    },
+                                                    "currency": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "currency_code"
+                                                        }
+                                                      ],
+                                                      "required": true
+                                                    }
+                                                  },
+                                                  "unknown_keys": "reject"
+                                                }
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "reference": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "label": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "executionDate": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "iso8601",
+                                              "options": {
+                                                "allow_fractional_seconds": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "consentRedirectUrl": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation Refund($input: RefundInput!) {\n  refund(input: $input) {\n    __typename\n    ... on RefundSuccessPayload { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id mobilePhoneNumber firstName lastName birthLastName allFirstNames fullName birthDate nationalityCCA3 birthCity birthCountry preferredNotificationChannel status createdAt updatedAt preferredLastName joinedAt verifiedEmails } challenge acceptedAt refusedAt canceledAt } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "Refund"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/refund/consent",
+        "key": "consent"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "return_transaction",
+      "effect": "write",
+      "labels": {
+        "fr": "Rembourser un prélèvement SEPA Core débité et comptabilisé",
+        "en": "Initiates a refund on a booked outgoing SEPA Direct Debit Core transaction"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "transactionId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "consentRedirectUrl": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ReturnTransaction($input: ReturnTransactionInput!) {\n  returnTransaction(input: $input) {\n    __typename\n    ... on ReturnTransactionSuccessPayload { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id mobilePhoneNumber firstName lastName birthLastName allFirstNames fullName birthDate nationalityCCA3 birthCity birthCountry preferredNotificationChannel status createdAt updatedAt preferredLastName joinedAt verifiedEmails } challenge acceptedAt refusedAt canceledAt } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "ReturnTransaction"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/returnTransaction/consent",
+        "key": "consent"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "payment_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un paiement",
+        "en": "Returns a payment from its id"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query Payment($id: ID!) {\n  payment(id: $id) {\n    id\n    createdAt\n    updatedAt\n    statusInfo { status __typename ... on PaymentConsentPending { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } }\n    standingOrder { id reference label period firstExecutionDate lastExecutionDate createdAt updatedAt account { id } createdBy { id } nextExecutionDate creditTransferMode categoryPurpose }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "Payment"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/payment",
+        "key": "payment"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "payment_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les paiements",
+        "en": "List of payments"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "field": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "createdAt",
+                                "updatedAt"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "direction": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Asc",
+                                "Desc"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "filters": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "status": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "ConsentPending",
+                                      "Initiated",
+                                      "Rejected"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query Payments($first: Int, $before: String, $after: String, $orderBy: PaymentOrderByInput, $filters: PaymentFiltersInput) {\n  payments(first: $first, before: $before, after: $after, orderBy: $orderBy, filters: $filters) {\n    pageInfo { hasNextPage hasPreviousPage startCursor endCursor }\n    edges { node { id createdAt updatedAt statusInfo { status __typename ... on PaymentConsentPending { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } } standingOrder { id reference label period firstExecutionDate lastExecutionDate createdAt updatedAt account { id } createdBy { id } nextExecutionDate creditTransferMode categoryPurpose } } cursor }\n    totalCount\n  }\n}",
+            "variables": {
+              "first": "input.first",
+              "before": "input.before",
+              "orderBy": "input.order_by",
+              "filters": "input.filters"
+            },
+            "operation_name": "Payments"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/payments/pageInfo/endCursor",
+        "has_more": "/data/payments/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/payments/edges",
+        "key": "payments"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "transaction_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une transaction",
+        "en": "Returns a transaction from its id"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query Transaction($id: ID!) {\n  transaction(id: $id) {\n    id\n    reference\n    paymentMethodIdentifier\n    side\n    type\n    amount { currency value }\n    label\n    statusInfo { id status }\n    paymentId\n    payment { id createdAt updatedAt standingOrder { id } }\n    createdAt\n    updatedAt\n    counterparty\n    paymentProduct\n    account { id number name holder { id } cashAccountType country paymentLevel currency createdAt updatedAt requiredConsentToFetchNewTransactions language legalRepresentativeMembership { id } paymentAccountType upgradedAt bankDetails BIC IBAN blockSDD creditLimitSettings { id } }\n    externalReference\n    executionDate\n    requestedExecutionAt\n    originTransactionId\n    originTransaction { id reference paymentMethodIdentifier side type label statusInfo { id } paymentId payment { id } createdAt updatedAt counterparty paymentProduct account { id } externalReference executionDate requestedExecutionAt originTransactionId originTransaction { id } statementCanBeGenerated projectId isCancelable }\n    statementCanBeGenerated\n    projectId\n    isCancelable\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "Transaction"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/transaction",
+        "key": "transaction"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "transaction_statement_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un avis d'opération",
+        "en": "Returns a transaction statement in PDF for the provided Id"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query TransactionStatement($id: ID!) {\n  transactionStatement(id: $id) {\n    id\n    account { id number name holder { id } cashAccountType country paymentLevel currency createdAt updatedAt requiredConsentToFetchNewTransactions language legalRepresentativeMembership { id } paymentAccountType upgradedAt bankDetails BIC IBAN blockSDD creditLimitSettings { id } }\n    transaction { id reference paymentMethodIdentifier side type label statusInfo { id } paymentId payment { id } createdAt updatedAt counterparty paymentProduct account { id } externalReference executionDate requestedExecutionAt originTransactionId originTransaction { id } statementCanBeGenerated projectId isCancelable }\n    statusInfo { status }\n    createdAt\n    updatedAt\n    projectId\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "TransactionStatement"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/transactionStatement",
+        "key": "transaction_statement"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "transaction_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les transactions du projet",
+        "en": "List of transactions of a project"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "field": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "id",
+                                "createdAt",
+                                "updatedAt",
+                                "executionDate"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "direction": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Asc",
+                                "Desc"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "filters": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "status": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "Booked",
+                                      "Deferred",
+                                      "Rejected",
+                                      "Pending",
+                                      "Canceled",
+                                      "Upcoming",
+                                      "Released",
+                                      "Settled"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "paymentProduct": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "SEPACreditTransfer",
+                                      "SEPADirectDebit",
+                                      "Card",
+                                      "Fees",
+                                      "InternalDirectDebit",
+                                      "Check",
+                                      "InternationalCreditTransfer",
+                                      "InPersonCard",
+                                      "OnlineCard"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "isAfterUpdatedAt": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "isBeforeUpdatedAt": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "search": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "InternalCreditTransferOut",
+                                      "InternalCreditTransferOutReturn",
+                                      "InternalCreditTransferOutRecall",
+                                      "InternalCreditTransferIn",
+                                      "InternalCreditTransferInReturn",
+                                      "InternalCreditTransferInRecall",
+                                      "SepaCreditTransferOut",
+                                      "SepaInstantCreditTransferOut",
+                                      "SepaInstantCreditTransferIn",
+                                      "SepaCreditTransferOutReturn",
+                                      "SepaInstantCreditTransferOutRecall",
+                                      "SepaInstantCreditTransferInRecall",
+                                      "SepaCreditTransferOutRecall",
+                                      "SepaCreditTransferIn",
+                                      "SepaCreditTransferInReturn",
+                                      "SepaCreditTransferInRecall",
+                                      "FeesOut",
+                                      "FeesIn",
+                                      "SepaDirectDebitIn",
+                                      "SepaDirectDebitInReturn",
+                                      "SepaDirectDebitInReversal",
+                                      "SepaDirectDebitOut",
+                                      "SepaDirectDebitOutReturn",
+                                      "SepaDirectDebitOutReversal",
+                                      "CardOutAuthorization",
+                                      "CardOutDebit",
+                                      "CardOutDebitReversal",
+                                      "CardOutCredit",
+                                      "CardOutCreditReversal",
+                                      "InternalDirectDebitIn",
+                                      "InternalDirectDebitInReturn",
+                                      "InternalDirectDebitOut",
+                                      "InternalDirectDebitOutReturn",
+                                      "CheckIn",
+                                      "CheckInReturn",
+                                      "InternationalCreditTransferIn",
+                                      "InternationalCreditTransferOut",
+                                      "InternationalCreditTransferInReturn",
+                                      "InternationalCreditTransferOutReturn",
+                                      "CardInCredit",
+                                      "CardInChargeback",
+                                      "CardInChargebackReversal"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "includeRejectedWithFallback": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "amount": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "isAboveAmount": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "isBelowAmount": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "isAfterExecutionDate": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "isBeforeExecutionDate": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query Transactions($first: Int, $after: String, $orderBy: TransactionsOrderByInput, $filters: TransactionsFiltersInput) {\n  transactions(first: $first, after: $after, orderBy: $orderBy, filters: $filters) {\n    pageInfo { hasNextPage hasPreviousPage startCursor endCursor }\n    totalCount\n    edges { node { id reference paymentMethodIdentifier side type amount { currency value } label statusInfo { id status } paymentId payment { id createdAt updatedAt standingOrder { id } } createdAt updatedAt counterparty paymentProduct account { id number name holder { id } cashAccountType country paymentLevel currency createdAt updatedAt requiredConsentToFetchNewTransactions language legalRepresentativeMembership { id } paymentAccountType upgradedAt bankDetails BIC IBAN blockSDD creditLimitSettings { id } } externalReference executionDate requestedExecutionAt originTransactionId originTransaction { id reference paymentMethodIdentifier side type label statusInfo { id } paymentId payment { id } createdAt updatedAt counterparty paymentProduct account { id } externalReference executionDate requestedExecutionAt originTransactionId originTransaction { id } statementCanBeGenerated projectId isCancelable } statementCanBeGenerated projectId isCancelable } cursor }\n  }\n}",
+            "variables": {
+              "first": "input.first",
+              "orderBy": "input.order_by",
+              "filters": "input.filters"
+            },
+            "operation_name": "Transactions"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/transactions/pageInfo/endCursor",
+        "has_more": "/data/transactions/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/transactions/edges",
+        "key": "transactions"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    }
+  ]
+}

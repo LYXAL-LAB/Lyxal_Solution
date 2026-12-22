@@ -1,0 +1,47 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {
+    "input": {
+      "merchantPaymentMethodId": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation DisableMerchantPaymentMethod($input: DisableMerchantPaymentMethodInput!) {\n  disableMerchantPaymentMethod(input: $input) {\n    __typename\n    ... on DisableMerchantPaymentMethodSuccessPayload { merchantPaymentMethodId }\n  }\n}",
+      "variables": {
+        "input": {
+          "merchantPaymentMethodId": "exemple"
+        }
+      },
+      "operationName": "DisableMerchantPaymentMethod"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "disableMerchantPaymentMethod": {
+          "__typename": "DisableMerchantPaymentMethodSuccessPayload",
+          "merchantPaymentMethodId": "id-1"
+        }
+      }
+    }
+  },
+  "output": {
+    "merchant_payment_method_id": "id-1"
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {
+    "input": {
+      "id": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation DeleteSupportingDocument($input: DeleteSupportingDocumentInput!) {\n  deleteSupportingDocument(input: $input) {\n    __typename\n    ... on DeleteSupportingDocumentSuccessPayload { id }\n  }\n}",
+      "variables": {
+        "input": {
+          "id": "exemple"
+        }
+      },
+      "operationName": "DeleteSupportingDocument"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "errors": [
+        {
+          "message": "Erreur d'essai",
+          "extensions": {
+            "code": "NOT_FOUND"
+          }
+        }
+      ]
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

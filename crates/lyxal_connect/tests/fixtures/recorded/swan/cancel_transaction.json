@@ -1,0 +1,47 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {
+    "input": {
+      "transactionId": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation CancelTransaction($input: CancelTransactionInput!) {\n  cancelTransaction(input: $input) {\n    __typename\n    ... on CancelTransactionSuccessPayload { message }\n  }\n}",
+      "variables": {
+        "input": {
+          "transactionId": "exemple"
+        }
+      },
+      "operationName": "CancelTransaction"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "cancelTransaction": {
+          "__typename": "CancelTransactionSuccessPayload",
+          "message": "exemple"
+        }
+      }
+    }
+  },
+  "output": {
+    "message": "exemple"
+  }
+}

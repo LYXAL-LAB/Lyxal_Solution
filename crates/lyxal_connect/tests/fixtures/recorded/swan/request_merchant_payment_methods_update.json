@@ -1,0 +1,49 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {
+    "input": {
+      "paymentMethodId": "exemple",
+      "sepaDirectDebit": {}
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation RequestMerchantPaymentMethodsUpdate($input: RequestMerchantPaymentMethodsUpdateInput!) {\n  requestMerchantPaymentMethodsUpdate(input: $input) {\n    __typename\n    ... on RequestMerchantPaymentMethodsUpdateSuccessPayload { requestId }\n  }\n}",
+      "variables": {
+        "input": {
+          "paymentMethodId": "exemple",
+          "sepaDirectDebit": {}
+        }
+      },
+      "operationName": "RequestMerchantPaymentMethodsUpdate"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "requestMerchantPaymentMethodsUpdate": {
+          "__typename": "RequestMerchantPaymentMethodsUpdateSuccessPayload",
+          "requestId": "exemple"
+        }
+      }
+    }
+  },
+  "output": {
+    "request_id": "exemple"
+  }
+}

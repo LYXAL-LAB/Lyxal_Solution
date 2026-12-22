@@ -1,0 +1,53 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {
+    "input": {
+      "accountHolderId": "exemple",
+      "hasAdverseMedia": false,
+      "hasFrozenAssets": false,
+      "isPoliticallyExposed": false
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation UpdateAccountHolderRiskInfo($input: UpdateAccountHolderRiskInfoInput!) {\n  updateAccountHolderRiskInfo(input: $input) {\n    __typename\n    ... on UpdateAccountHolderRiskInfoSuccessPayload { accountHolderId }\n  }\n}",
+      "variables": {
+        "input": {
+          "accountHolderId": "exemple",
+          "hasAdverseMedia": false,
+          "hasFrozenAssets": false,
+          "isPoliticallyExposed": false
+        }
+      },
+      "operationName": "UpdateAccountHolderRiskInfo"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "updateAccountHolderRiskInfo": {
+          "__typename": "UpdateAccountHolderRiskInfoSuccessPayload",
+          "accountHolderId": "id-1"
+        }
+      }
+    }
+  },
+  "output": {
+    "account_holder_id": "id-1"
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {
+    "input": {
+      "accountId": "exemple",
+      "reason": {
+        "type": "ClosingRequested"
+      },
+      "consentRedirectUrl": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation CloseAccount($input: CloseAccountInput!) {\n  closeAccount(input: $input) {\n    __typename\n    ... on CloseAccountSuccessPayload { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id mobilePhoneNumber firstName lastName birthLastName allFirstNames fullName birthDate nationalityCCA3 birthCity birthCountry preferredNotificationChannel status createdAt updatedAt preferredLastName joinedAt verifiedEmails } challenge acceptedAt refusedAt canceledAt } }\n  }\n}",
+      "variables": {
+        "input": {
+          "accountId": "exemple",
+          "reason": {
+            "type": "ClosingRequested"
+          },
+          "consentRedirectUrl": "exemple"
+        }
+      },
+      "operationName": "CloseAccount"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "closeAccount": {
+          "__typename": "AccountNotFoundRejection"
+        }
+      }
+    }
+  },
+  "error": "CONNECT_RESPONSE_INVALID"
+}

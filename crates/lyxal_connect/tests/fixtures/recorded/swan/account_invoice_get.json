@@ -1,0 +1,72 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {
+    "invoice_id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query AccountInvoice($invoiceId: ID!) {\n  accountInvoice(invoiceId: $invoiceId) {\n    id\n    accountId\n    name\n    type\n    status\n    amount { currency value }\n    url\n    expiresAt\n    openingDate\n    closingDate\n    createdAt\n    updatedAt\n  }\n}",
+      "variables": {
+        "invoiceId": "exemple"
+      },
+      "operationName": "AccountInvoice"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "accountInvoice": {
+          "id": "id-1",
+          "accountId": "id-1",
+          "name": "exemple",
+          "type": "Invoice",
+          "status": "Failed",
+          "amount": {
+            "currency": "exemple",
+            "value": "exemple"
+          },
+          "url": "exemple",
+          "expiresAt": "2026-01-15T10:00:00Z",
+          "openingDate": "2026-01-15T10:00:00Z",
+          "closingDate": "2026-01-15T10:00:00Z",
+          "createdAt": "2026-01-15T10:00:00Z",
+          "updatedAt": "2026-01-15T10:00:00Z"
+        }
+      }
+    }
+  },
+  "output": {
+    "account_invoice": {
+      "id": "id-1",
+      "accountId": "id-1",
+      "name": "exemple",
+      "type": "Invoice",
+      "status": "Failed",
+      "amount": {
+        "currency": "exemple",
+        "value": "exemple"
+      },
+      "url": "exemple",
+      "expiresAt": "2026-01-15T10:00:00Z",
+      "openingDate": "2026-01-15T10:00:00Z",
+      "closingDate": "2026-01-15T10:00:00Z",
+      "createdAt": "2026-01-15T10:00:00Z",
+      "updatedAt": "2026-01-15T10:00:00Z"
+    }
+  }
+}

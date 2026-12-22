@@ -2008,7 +2008,7 @@ PKCE), `spendesk` (107 dans 14 services, `oauth2_client_credentials` et `oauth2_
 Reportés (raisons une à une dans la ROADMAP, « Compléments du lot C6 ») : Bridge (moyen combiné),
 Fintecture (signature HTTP des requêtes), Alma (préfixe propre de l'en-tête d'autorisation,
 description de trois opérations), Treezor (certificat client), Swan (schéma GraphQL public, non
-relu à ce lot), Powens, Mangopay, Stancer, PayPlug, Lemonway, HiPay, Lyra, Monext, Shine et
+relu à ce lot : livré au lot C6 bis, §8.1 duodecies), Powens, Mangopay, Stancer, PayPlug, Lemonway, HiPay, Lyra, Monext, Shine et
 Agicap (aucune description lisible par machine servie sans compte). Décisions hors plan,
 validées par le CTO le 2026-12-22 (délégation) :
 
@@ -2035,6 +2035,74 @@ validées par le CTO le 2026-12-22 (délégation) :
 
 Aucun réglage du générateur, format déclaré, moyen d'authentification, table, fonction publique,
 code d'erreur ni primitive nouveaux. Détail et décisions : README, « Connecteurs du lot C6 ».
+
+### 8.1 duodecies. Lot C6 bis : banque, Swan (validé par le CTO le 2026-12-22, délégation)
+
+Suite du lot C6 pour le seul service reporté dont la description est publique et sous licence
+permissive. Le lot reste dans la chaîne existante : schéma GraphQL lu sans compte, chaîne G2 du
+générateur, moyens d'authentification déjà offerts (`oauth2_client_credentials`, `oauth2_code`),
+aucune table, fonction publique, code d'erreur, droit, format déclaré, règle du Core, primitive
+cryptographique ni dépendance nouveaux. Aucun compte n'est créé et aucune API n'est appelée avec
+une clé : les essais réels viennent à l'étape finale (§9).
+
+* **Périmètre** : un connecteur, `swan`, depuis le schéma SDL de l'API Partner (dépôt public
+  `swan-io/swan-partner-frontend`, licence MIT vérifiée, schéma recopié avec sa licence dans
+  `specs/swan/`). Limites d'un paquet respectées (3 000 opérations, 64 services).
+* **Authentification** : jeton de projet (`client_credentials`) et jeton d'utilisateur (code
+  d'autorisation), avec les moyens existants ; environnements « live » et « sandbox » par une
+  étiquette d'adresse (segment de chemin).
+* **Unions de rejet** : un rejet typé rendu dans un `200` ne doit pas passer pour un succès. Le
+  format déclaré ne lit pas le membre rendu d'une union : aucun format n'est inventé ; la sortie
+  d'une mutation pointe un champ que seul le succès porte, et le besoin d'un style qui lise le
+  rejet est soumis au CTO (ROADMAP).
+* **Consentement par redirection** : une mutation est gardée seulement si sa réponse rend
+  l'adresse `consentUrl` à l'appelant ; elle est marquée sensible.
+* **Argent et secrets** : virements, prélèvements, cartes, mandats, clôtures et suppressions
+  marqués sensibles ; ce qui rend ou porte un secret (numéros et code de carte, secret de
+  webhook, jetons) exclu avec sa raison. Exemples des cas sans donnée personnelle, IBAN
+  documentaire seulement.
+* **Générateur** : réglages nouveaux permis s'ils sont nécessaires, avec essais pytest, la
+  génération des connecteurs dont la description est au dépôt restant identique.
+* **Méthode et socle** : ceux du lot C6 (§8.1 undecies) ; cas rejoués par
+  `recorded_cases_lot_c6_bis` ; `tests/connectors/swan.test.surql`. La table « Possibilités
+  SurrealDB évaluées » est sans objet (aucun schéma changé).
+
+**Exécution.** `swan` livré : 165 opérations dans 16 services (58 lectures, 107 écritures dont 96
+sensibles), 50 exclues avec leur raison, `oauth2_client_credentials` et `oauth2_code` sans PKCE.
+Décisions hors plan, validées par le CTO le 2026-12-22 (délégation) :
+
+* Environnement : étiquette d'adresse `environment` (`live-partner`, `sandbox-partner`) dans
+  l'adresse de base `https://api.swan.io/{environment}` ; le bac à sable n'est pas reporté.
+* Moyens : identifiants du client dans le corps, PKCE non demandé (non documenté), portées
+  `openid offline` par défaut et `idverified` offerte, aucune portée par opération ; en-tête
+  d'incarnation `x-swan-user-id` non repris (reporté).
+* Unions de mutation (104) : seul le membre de succès est sélectionné, la sortie pointe son
+  champ ; un rejet donne `CONNECT_RESPONSE_INVALID`, sans son motif. Succès à plusieurs champs
+  (14) : champ choisi par `[graphql.results]`, les autres non rendus. Champ de succès nul (9) :
+  rendu, c'est un succès. `updateAccountSettings` (deux succès sans champ commun) exclue.
+* Consentement : 48 mutations rendent `consentUrl`, directement ou par l'état de l'objet rendu
+  (fragments des implémentations en attente de consentement) ; toutes sensibles ;
+  `grantConsentWithServerSignature` exclue.
+* Exclusions : parcours sans jeton (15), « Internal Beta » (4), « Coming soon » (9),
+  `verifyBeneficiary`, téléversements par adresse signée (4), numéros et code des cartes (4),
+  webhooks à secret en entrée (3), dépréciées (8).
+* Champs jamais sélectionnés : secrets d'un abonnement de webhook et d'une intention de
+  paiement, données de provisionnement d'une carte, identifiant déprécié ; champs de même nom et
+  d'autre forme entre fragments écartés par le générateur (règle de fusion de GraphQL).
+* Listes : arêtes `{ cursor, node }` (Swan n'a pas `nodes`), connexions imbriquées non
+  sélectionnées ; listes sans requête racine reportées.
+* Entrées : scalaires du schéma en texte, pays en texte ordinaire (codes alpha-3).
+* Débit : 5 appels par seconde par connexion, par prudence (non publié). Webhooks : réception
+  reportée (secret partagé `x-swan-secret`).
+* Générateur : `[graphql] union_results`, `rejections`, `edge_nodes`, `implementations`,
+  `expand`, `omit_fields`, `[graphql.results]`, `[graphql.scalars]`, fusion des champs entre
+  fragments, étiquette d'adresse du chemin résolue dans les cas (`[cases] config`) ; essais dans `scripts/connect/tests/test_graphql.py` ; génération des seize
+  connecteurs dont la description est au dépôt identique.
+* Trois cas écrits à la main (deux rejets, un champ de succès nul) ; glossaire : section
+  `[banque]`.
+
+Aucun format déclaré, moyen d'authentification, table, fonction publique, code d'erreur ni
+primitive nouveaux. Détail et décisions : README, « Connecteurs du lot C6 bis ».
 
 ### 8.2. Lots C (≈ 15 connecteurs par lot)
 

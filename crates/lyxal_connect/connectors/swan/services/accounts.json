@@ -1,0 +1,1727 @@
+{
+  "operations": [
+    {
+      "id": "add_external_account",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter un compte externe à un titulaire de compte",
+        "en": "Add an external account to an account holder"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "accountHolderId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "externalId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "cashAccountType": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Current",
+                                "CashPayment",
+                                "Charges",
+                                "CashIncome",
+                                "Commission",
+                                "ClearingParticipantSettlementAccount",
+                                "LimitedLiquiditySavingsAccount",
+                                "Loan",
+                                "MarginalLending",
+                                "MoneyMarket",
+                                "NonResidentExternal",
+                                "Overdraft",
+                                "OverNightDeposit",
+                                "OtherAccount",
+                                "Settlement",
+                                "Salary",
+                                "Savings",
+                                "Tax",
+                                "TransactingAccount",
+                                "CashTrading"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "BIC": {
+                        "pipeline": [
+                          {
+                            "rule": "bic"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "IBAN": {
+                        "pipeline": [
+                          {
+                            "rule": "iban"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "currency": {
+                        "pipeline": [
+                          {
+                            "rule": "currency_code"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "holderName": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "country": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "originalCreatedAt": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "usage": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Private",
+                                "Association",
+                                "Organization",
+                                "Unknown"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "source": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "balances": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "amount": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "is_object"
+                                            },
+                                            {
+                                              "rule": "object",
+                                              "options": {
+                                                "schema": {
+                                                  "fields": {
+                                                    "value": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ],
+                                                      "required": true
+                                                    },
+                                                    "currency": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "currency_code"
+                                                        }
+                                                      ],
+                                                      "required": true
+                                                    }
+                                                  },
+                                                  "unknown_keys": "reject"
+                                                }
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "type": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "ClosingBooked",
+                                                  "PreviouslyClosedBooked",
+                                                  "InterimAvailable",
+                                                  "Expected",
+                                                  "ValueDate",
+                                                  "Other"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "lastChangedAt": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "iso8601",
+                                              "options": {
+                                                "allow_fractional_seconds": true
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation AddExternalAccount($input: AddExternalAccountInput!) {\n  addExternalAccount(input: $input) {\n    __typename\n    ... on AddExternalAccountSuccessPayload { externalAccount { id externalId name cashAccountType BIC IBAN currency holderName country originalCreatedAt createdAt updatedAt source { type name } institution { id name country } usage accountHolder { id verificationStatus createdDate updatedDate pricingPolicy { id } } } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "AddExternalAccount"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/addExternalAccount/externalAccount",
+        "key": "external_account"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "add_or_update_external_account_balance",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter ou modifier le solde d'un compte externe",
+        "en": "Add an external balance to an external account"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "externalAccountId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "amount": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "value": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "currency": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "currency_code"
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "ClosingBooked",
+                                "PreviouslyClosedBooked",
+                                "InterimAvailable",
+                                "Expected",
+                                "ValueDate",
+                                "Other"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "lastChangedAt": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation AddOrUpdateExternalAccountBalance($input: AddOrUpdateExternalAccountBalanceInput!) {\n  addOrUpdateExternalAccountBalance(input: $input) {\n    __typename\n    ... on AddOrUpdateExternalAccountBalanceSuccessPayload { externalAccountBalance { id amount { currency value } type lastChangedAt } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "AddOrUpdateExternalAccountBalance"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/addOrUpdateExternalAccountBalance/externalAccountBalance",
+        "key": "external_account_balance"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "add_virtual_iban_entry",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter un IBAN virtuel à un compte",
+        "en": "Add a new Virtual IBAN"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "accountId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation AddVirtualIbanEntry($input: AddVirtualIbanInput) {\n  addVirtualIbanEntry(input: $input) {\n    __typename\n    ... on AddVirtualIbanEntrySuccessPayload { virtualIbanEntry { id IBAN BIC label status blockSDD bankDetails } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "AddVirtualIbanEntry"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/addVirtualIbanEntry/virtualIbanEntry",
+        "key": "virtual_iban_entry"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "allow_sdd",
+      "effect": "write",
+      "labels": {
+        "fr": "Accepter les prélèvements SEPA reçus sur un compte",
+        "en": "Allows to receive Sepa Direct Debit on an account"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "accountId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation AllowSdd($input: AllowSddInput!) {\n  allowSdd(input: $input) {\n    __typename\n    ... on AllowSddSuccessPayload { account { id number name holder { id verificationStatus createdDate updatedDate pricingPolicy { id } } cashAccountType country paymentLevel currency statusInfo { status } partnershipStatusInfo { status } createdAt updatedAt requiredConsentToFetchNewTransactions language legalRepresentativeMembership { id email user { id } legalRepresentative canViewAccount canManageBeneficiaries canInitiatePayments canManageAccountMembership canManageCards accountId account { id } createdAt updatedAt version taxIdentificationNumber acceptedIdentificationLevels hasRequiredIdentificationLevel disabledAt language accountCountry accountHolderType } paymentAccountType upgradedAt bankDetails settings { allowBulkCreditTransfersWithoutBeneficiaryVerification } BIC IBAN blockSDD creditLimitSettings { id currentCycle { id } createdAt updatedAt } } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "AllowSdd"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/allowSdd/account",
+        "key": "account"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "allow_sdd_virtual_iban_entry",
+      "effect": "write",
+      "labels": {
+        "fr": "Accepter les prélèvements SEPA reçus sur un IBAN virtuel",
+        "en": "Allows to receive Sepa Direct Debit on a Virtual IBAN"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "ibanEntryId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation AllowSddVirtualIbanEntry($input: AllowSddVirtualIbanEntryInput!) {\n  allowSddVirtualIbanEntry(input: $input) {\n    __typename\n    ... on AllowSddVirtualIbanEntrySuccessPayload { virtualIbanEntry { id IBAN BIC label status blockSDD bankDetails } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "AllowSddVirtualIbanEntry"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/allowSddVirtualIbanEntry/virtualIbanEntry",
+        "key": "virtual_iban_entry"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "cancel_virtual_iban_entry",
+      "effect": "write",
+      "labels": {
+        "fr": "Annuler un IBAN virtuel",
+        "en": "Cancels a Virtual IBAN"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "virtualIbanEntryId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation CancelVirtualIbanEntry($input: CancelVirtualIbanEntryInput!) {\n  cancelVirtualIbanEntry(input: $input) {\n    __typename\n    ... on CancelVirtualIbanEntrySuccessPayload { virtualIbanEntry { id IBAN BIC label status blockSDD bankDetails } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "CancelVirtualIbanEntry"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/cancelVirtualIbanEntry/virtualIbanEntry",
+        "key": "virtual_iban_entry"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "close_account",
+      "effect": "write",
+      "labels": {
+        "fr": "Clôturer un compte",
+        "en": "Closes an account"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "accountId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "reason": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "type": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "ClosingRequested"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "message": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "consentRedirectUrl": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation CloseAccount($input: CloseAccountInput!) {\n  closeAccount(input: $input) {\n    __typename\n    ... on CloseAccountSuccessPayload { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id mobilePhoneNumber firstName lastName birthLastName allFirstNames fullName birthDate nationalityCCA3 birthCity birthCountry preferredNotificationChannel status createdAt updatedAt preferredLastName joinedAt verifiedEmails } challenge acceptedAt refusedAt canceledAt } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "CloseAccount"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/closeAccount/consent",
+        "key": "consent"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "deny_sdd",
+      "effect": "write",
+      "labels": {
+        "fr": "Refuser les prélèvements SEPA reçus sur un compte",
+        "en": "Allows to refuse all Sepa Direct Debit received on an account"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "accountId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation DenySdd($input: DenySddInput) {\n  denySdd(input: $input) {\n    __typename\n    ... on DenySddSuccessPayload { account { id number name holder { id verificationStatus createdDate updatedDate pricingPolicy { id } } cashAccountType country paymentLevel currency statusInfo { status } partnershipStatusInfo { status } createdAt updatedAt requiredConsentToFetchNewTransactions language legalRepresentativeMembership { id email user { id } legalRepresentative canViewAccount canManageBeneficiaries canInitiatePayments canManageAccountMembership canManageCards accountId account { id } createdAt updatedAt version taxIdentificationNumber acceptedIdentificationLevels hasRequiredIdentificationLevel disabledAt language accountCountry accountHolderType } paymentAccountType upgradedAt bankDetails settings { allowBulkCreditTransfersWithoutBeneficiaryVerification } BIC IBAN blockSDD creditLimitSettings { id currentCycle { id } createdAt updatedAt } } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "DenySdd"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/denySdd/account",
+        "key": "account"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "deny_sdd_virtual_iban_entry",
+      "effect": "write",
+      "labels": {
+        "fr": "Refuser les prélèvements SEPA reçus sur un IBAN virtuel",
+        "en": "Allows to refuse all Sepa Direct Debit received on a Virtual IBAN"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "ibanEntryId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation DenySddVirtualIbanEntry($input: DenySddVirtualIbanEntryInput!) {\n  denySddVirtualIbanEntry(input: $input) {\n    __typename\n    ... on DenySddVirtualIbanEntrySuccessPayload { virtualIbanEntry { id IBAN BIC label status blockSDD bankDetails } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "DenySddVirtualIbanEntry"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/denySddVirtualIbanEntry/virtualIbanEntry",
+        "key": "virtual_iban_entry"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "generate_account_statement",
+      "effect": "write",
+      "labels": {
+        "fr": "Générer un relevé de compte",
+        "en": "Generate an account statement"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "accountId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "openingDate": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "closingDate": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "language": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "de",
+                                "en",
+                                "fr",
+                                "it",
+                                "nl",
+                                "es",
+                                "pt",
+                                "fi"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "statementType": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "PDF",
+                                "CSV"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "format": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "PDF",
+                                "CSV"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation GenerateAccountStatement($input: GenerateAccountStatementInput!) {\n  generateAccountStatement(input: $input) {\n    id\n    account { id number name holder { id } cashAccountType country paymentLevel currency createdAt updatedAt requiredConsentToFetchNewTransactions language legalRepresentativeMembership { id } paymentAccountType upgradedAt bankDetails BIC IBAN blockSDD creditLimitSettings { id } }\n    openingBalance { currency value }\n    closingBalance { currency value }\n    openingDate\n    closingDate\n    statusInfo { status }\n    period\n    totalCredits { currency value }\n    totalDebits { currency value }\n    feeCredits { currency value }\n    feeDebits { currency value }\n    format\n    createdAt\n    updatedAt\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "GenerateAccountStatement"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/generateAccountStatement",
+        "key": "generate_account_statement"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "open_account",
+      "effect": "write",
+      "labels": {
+        "fr": "Ouvrir un compte supplémentaire",
+        "en": "Open an additional account"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "accountHolderId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "language": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "de",
+                                "en",
+                                "fr",
+                                "it",
+                                "nl",
+                                "es",
+                                "pt",
+                                "fi"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation OpenAccount($input: OpenAccountInput!) {\n  openAccount(input: $input) {\n    __typename\n    ... on OpenAccountSuccessPayload { account { id number name holder { id verificationStatus createdDate updatedDate pricingPolicy { id } } cashAccountType country paymentLevel currency statusInfo { status } partnershipStatusInfo { status } createdAt updatedAt requiredConsentToFetchNewTransactions language legalRepresentativeMembership { id email user { id } legalRepresentative canViewAccount canManageBeneficiaries canInitiatePayments canManageAccountMembership canManageCards accountId account { id } createdAt updatedAt version taxIdentificationNumber acceptedIdentificationLevels hasRequiredIdentificationLevel disabledAt language accountCountry accountHolderType } paymentAccountType upgradedAt bankDetails settings { allowBulkCreditTransfersWithoutBeneficiaryVerification } BIC IBAN blockSDD creditLimitSettings { id currentCycle { id } createdAt updatedAt } } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "OpenAccount"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/openAccount/account",
+        "key": "account"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "update_account",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un compte",
+        "en": "Update an account"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "accountId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "language": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "de",
+                                "en",
+                                "fr",
+                                "it",
+                                "nl",
+                                "es",
+                                "pt",
+                                "fi"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation UpdateAccount($input: UpdateAccountInput!) {\n  updateAccount(input: $input) {\n    __typename\n    ... on UpdateAccountSuccessPayload { account { id number name holder { id verificationStatus createdDate updatedDate pricingPolicy { id } } cashAccountType country paymentLevel currency statusInfo { status } partnershipStatusInfo { status } createdAt updatedAt requiredConsentToFetchNewTransactions language legalRepresentativeMembership { id email user { id } legalRepresentative canViewAccount canManageBeneficiaries canInitiatePayments canManageAccountMembership canManageCards accountId account { id } createdAt updatedAt version taxIdentificationNumber acceptedIdentificationLevels hasRequiredIdentificationLevel disabledAt language accountCountry accountHolderType } paymentAccountType upgradedAt bankDetails settings { allowBulkCreditTransfersWithoutBeneficiaryVerification } BIC IBAN blockSDD creditLimitSettings { id currentCycle { id } createdAt updatedAt } } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "UpdateAccount"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/updateAccount/account",
+        "key": "account"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "account_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un compte",
+        "en": "Returns an account from its id"
+      },
+      "input": {
+        "fields": {
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query Account($accountId: ID!) {\n  account(accountId: $accountId) {\n    id\n    number\n    name\n    holder { id verificationStatus createdDate updatedDate pricingPolicy { id } }\n    cashAccountType\n    country\n    paymentLevel\n    currency\n    statusInfo { status }\n    partnershipStatusInfo { status }\n    createdAt\n    updatedAt\n    requiredConsentToFetchNewTransactions\n    language\n    legalRepresentativeMembership { id email user { id } legalRepresentative canViewAccount canManageBeneficiaries canInitiatePayments canManageAccountMembership canManageCards accountId account { id } createdAt updatedAt version taxIdentificationNumber acceptedIdentificationLevels hasRequiredIdentificationLevel disabledAt language accountCountry accountHolderType }\n    paymentAccountType\n    upgradedAt\n    bankDetails\n    settings { allowBulkCreditTransfersWithoutBeneficiaryVerification }\n    BIC\n    IBAN\n    blockSDD\n    creditLimitSettings { id currentCycle { id } createdAt updatedAt }\n  }\n}",
+            "variables": {
+              "accountId": "input.account_id"
+            },
+            "operation_name": "Account"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/account",
+        "key": "account"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "account_invoice_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une facture de frais d'un compte",
+        "en": "Returns an account invoice from its id"
+      },
+      "input": {
+        "fields": {
+          "invoice_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query AccountInvoice($invoiceId: ID!) {\n  accountInvoice(invoiceId: $invoiceId) {\n    id\n    accountId\n    name\n    type\n    status\n    amount { currency value }\n    url\n    expiresAt\n    openingDate\n    closingDate\n    createdAt\n    updatedAt\n  }\n}",
+            "variables": {
+              "invoiceId": "input.invoice_id"
+            },
+            "operation_name": "AccountInvoice"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/accountInvoice",
+        "key": "account_invoice"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "account_statement_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un relevé de compte",
+        "en": "Returns an account statement by id"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query AccountStatement($id: ID!) {\n  accountStatement(id: $id) {\n    id\n    account { id number name holder { id } cashAccountType country paymentLevel currency createdAt updatedAt requiredConsentToFetchNewTransactions language legalRepresentativeMembership { id } paymentAccountType upgradedAt bankDetails BIC IBAN blockSDD creditLimitSettings { id } }\n    openingBalance { currency value }\n    closingBalance { currency value }\n    openingDate\n    closingDate\n    statusInfo { status }\n    period\n    totalCredits { currency value }\n    totalDebits { currency value }\n    feeCredits { currency value }\n    feeDebits { currency value }\n    format\n    createdAt\n    updatedAt\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "AccountStatement"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/accountStatement",
+        "key": "account_statement"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "account_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les comptes",
+        "en": "Returns the list of accounts"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "filters": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "status": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "Opened",
+                                      "Suspended",
+                                      "Closing",
+                                      "Closed"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "paymentLevels": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "Limited",
+                                      "Unlimited"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "mainIBAN": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "search": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "field": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "createdAt",
+                                "updatedAt"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "direction": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Asc",
+                                "Desc"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query Accounts($first: Int, $before: String, $after: String, $filters: AccountFilterInput, $orderBy: AccountOrderByInput) {\n  accounts(first: $first, before: $before, after: $after, filters: $filters, orderBy: $orderBy) {\n    totalCount\n    pageInfo { hasNextPage hasPreviousPage startCursor endCursor }\n    edges { cursor node { id number name holder { id verificationStatus createdDate updatedDate pricingPolicy { id } } cashAccountType country paymentLevel currency statusInfo { status } partnershipStatusInfo { status } createdAt updatedAt requiredConsentToFetchNewTransactions language legalRepresentativeMembership { id email user { id } legalRepresentative canViewAccount canManageBeneficiaries canInitiatePayments canManageAccountMembership canManageCards accountId account { id } createdAt updatedAt version taxIdentificationNumber acceptedIdentificationLevels hasRequiredIdentificationLevel disabledAt language accountCountry accountHolderType } paymentAccountType upgradedAt bankDetails settings { allowBulkCreditTransfersWithoutBeneficiaryVerification } BIC IBAN blockSDD creditLimitSettings { id currentCycle { id } createdAt updatedAt } } }\n  }\n}",
+            "variables": {
+              "first": "input.first",
+              "before": "input.before",
+              "filters": "input.filters",
+              "orderBy": "input.order_by"
+            },
+            "operation_name": "Accounts"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/accounts/pageInfo/endCursor",
+        "has_more": "/data/accounts/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/accounts/edges",
+        "key": "accounts"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "iban_validation_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Vérifier un IBAN",
+        "en": "Allows to check iban validation"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "iban": {
+                        "pipeline": [
+                          {
+                            "rule": "iban"
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query IbanValidation($input: IbanValidationInput) {\n  ibanValidation(input: $input) {\n    __typename\n    ... on ValidIban { iban accountNumber checksum bank { name branch nationalId bic } reachability { sepaCreditTransferInst sepaDirectDebitCore sepaDirectDebitB2b sepaCreditTransfer } }\n    ... on InvalidIban { iban code message }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "IbanValidation"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/ibanValidation",
+        "key": "iban_validation"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    }
+  ]
+}

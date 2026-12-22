@@ -1,0 +1,44 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {
+    "id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query MerchantPaymentMethodUpdateRequest($id: ID!) {\n  merchantPaymentMethodUpdateRequest(id: $id) {\n    id\n  }\n}",
+      "variables": {
+        "id": "exemple"
+      },
+      "operationName": "MerchantPaymentMethodUpdateRequest"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "merchantPaymentMethodUpdateRequest": {
+          "id": "id-1"
+        }
+      }
+    }
+  },
+  "output": {
+    "merchant_payment_method_update_request": {
+      "id": "id-1"
+    }
+  }
+}

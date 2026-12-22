@@ -1,0 +1,47 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {
+    "input": {
+      "id": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation DeleteSupportingDocument($input: DeleteSupportingDocumentInput!) {\n  deleteSupportingDocument(input: $input) {\n    __typename\n    ... on DeleteSupportingDocumentSuccessPayload { id }\n  }\n}",
+      "variables": {
+        "input": {
+          "id": "exemple"
+        }
+      },
+      "operationName": "DeleteSupportingDocument"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "deleteSupportingDocument": {
+          "__typename": "DeleteSupportingDocumentSuccessPayload",
+          "id": "exemple"
+        }
+      }
+    }
+  },
+  "output": {
+    "id": "exemple"
+  }
+}

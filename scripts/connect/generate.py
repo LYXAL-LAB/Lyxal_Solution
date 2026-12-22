@@ -721,7 +721,8 @@ class GraphqlSdl:
     def add(self, name: str, kind: str, description: str | None, **parts) -> None:
         """Définition ou extension (`extend`) d'un type : champs, valeurs, membres ajoutés."""
         known = self.schema["types"].setdefault(name, {"kind": kind, "name": name, "description": description,
-                                                       "fields": [], "inputFields": [], "enumValues": [], "interfaces": []})
+                                                       "fields": [], "inputFields": [], "enumValues": [], "interfaces": [],
+                                                       "possibleTypes": []})
         if known["kind"] != kind:
             raise GenerateError(f"schéma GraphQL : {name} défini deux fois sous deux genres")
         for key, value in parts.items():
@@ -785,15 +786,16 @@ class GraphqlSdl:
             elif keyword == "union":
                 name = self.name()
                 self.directives()
+                members = []
                 if self.peek()[1] == "=":
                     self.take("=")
                     if self.peek()[1] == "|":
                         self.take("|")
-                    self.name()
+                    members.append(self.name())
                     while self.peek()[1] == "|":
                         self.take("|")
-                        self.name()
-                self.add(name, "UNION", description)
+                        members.append(self.name())
+                self.add(name, "UNION", description, possibleTypes=members)
             elif keyword == "directive":
                 self.take("@")
                 self.name()
@@ -852,6 +854,7 @@ def graphql_introspection(document: dict) -> dict:
             "inputFields": values(node.get("inputFields")),
             "enumValues": [v["name"] for v in node.get("enumValues") or [] if not v.get("isDeprecated")],
             "interfaces": [i.get("name") for i in node.get("interfaces") or []],
+            "possibleTypes": [m.get("name") for m in node.get("possibleTypes") or []] if node.get("kind") == "UNION" else [],
         }
     root = {key: (raw.get(f"{key}Type") or {}).get("name") for key in ("query", "mutation", "subscription")}
     return {**root, "types": types}
@@ -872,6 +875,49 @@ class GraphqlConverter:
         self.unknown_scalars: set[str] = set()
         self.unions: set[str] = set()
         self.connections_skipped: set[str] = set()
+        # Réglages du lot C6 bis (Swan) : résultats en union développés par fragments, nœuds des
+        # arêtes d'une connexion, implémentations d'interface choisies, types toujours
+        # développés, champs jamais sélectionnés
+        self.union_results = bool(self.settings.get("union_results"))
+        self.rejection = self.pattern("rejections")
+        self.implementations = self.pattern("implementations")
+        self.results = self.table("results")
+        self.expand = set(self.names("expand"))
+        self.omit_fields = set(self.names("omit_fields"))
+        self.scalars = self.table("scalars")
+        for name, kind in self.scalars.items():
+            if kind not in ("string", "integer", "number", "boolean"):
+                raise GenerateError(f"[graphql.scalars] {name} : type string, integer, number ou boolean attendu")
+            if self.types.get(name, {}).get("kind") != "SCALAR" or name in GRAPHQL_BUILTIN:
+                raise GenerateError(f"[graphql.scalars] {name} : scalaire propre au schéma attendu")
+        self.excluded = set(settings.get("exclude") or {})
+        self.rejected_results: list[str] = []
+        self.open_results: list[str] = []
+        self.fragments_added: set[str] = set()
+        self.shape_dropped: set[str] = set()
+
+    def pattern(self, key: str):
+        text = self.settings.get(key)
+        if text is None:
+            return None
+        if not isinstance(text, str) or not text:
+            raise GenerateError(f"[graphql] {key} : expression régulière attendue")
+        try:
+            return re.compile(text)
+        except re.error as error:
+            raise GenerateError(f"[graphql] {key} : expression régulière invalide ({error})") from error
+
+    def names(self, key: str) -> list[str]:
+        value = self.settings.get(key) or []
+        if not isinstance(value, list) or not all(isinstance(n, str) and n for n in value):
+            raise GenerateError(f"[graphql] {key} : liste de noms attendue")
+        return value
+
+    def table(self, key: str) -> dict:
+        value = self.settings.get(key) or {}
+        if not isinstance(value, dict) or not all(isinstance(n, str) and n for n in value.values()):
+            raise GenerateError(f"[graphql.{key}] : table de textes attendue")
+        return value
 
     def kind(self, name: str) -> str:
         if name not in self.types:
@@ -920,6 +966,8 @@ class GraphqlConverter:
             return {"type": "string"}
         if name in GRAPHQL_SCALARS:
             return dict(GRAPHQL_SCALARS[name])
+        if name in self.scalars:
+            return {"type": self.scalars[name]}
         if for_input:
             self.unknown_scalars.add(name)
             return {}
@@ -941,7 +989,7 @@ class GraphqlConverter:
         ou `last` sur chacune, et chacune multiplie le coût de la requête)."""
         out = []
         for field in self.types[type_name]["fields"]:
-            if not self.selectable(field):
+            if not self.selectable(field) or f"{type_name}.{field['name']}" in self.omit_fields:
                 continue
             target = graphql_named(field["type"])
             kind = self.kind(target)
@@ -950,16 +998,62 @@ class GraphqlConverter:
             elif kind in ("OBJECT", "INTERFACE") and self.settings.get("skip_connections") and self.is_connection(target):
                 self.connections_skipped.add(target)
             elif kind in ("OBJECT", "INTERFACE"):
-                if depth < 2:
-                    sub = self.selection(target, depth + 1)
+                if depth < 2 or target in self.expand:
+                    sub = self.selection(target, depth + 1) + self.implementation_fragments(target, depth + 1)
                     if sub:
                         out.append((field["name"], sub, field))
-                elif any(f["name"] == "id" and self.kind(graphql_named(f["type"])) == "SCALAR" for f in self.types[target]["fields"]):
+                elif f"{target}.id" not in self.omit_fields and any(f["name"] == "id" and self.kind(graphql_named(f["type"])) == "SCALAR" for f in self.types[target]["fields"]):
                     identifier = next(f for f in self.types[target]["fields"] if f["name"] == "id")
                     out.append((field["name"], [("id", None, identifier)], field))
             else:
                 self.unions.add(f"{type_name}.{field['name']}")
         return out
+
+    def implementation_fragments(self, type_name: str, depth: int) -> list:
+        """Fragments des implémentations choisies d'une interface (`[graphql] implementations`,
+        expression régulière sur le nom du type) : leurs champs propres, après `__typename`.
+        Swan range l'adresse de consentement dans l'implémentation « consentement attendu » de
+        l'état d'un objet (`statusInfo`), que les champs de l'interface ne portent pas."""
+        if self.implementations is None or self.kind(type_name) != "INTERFACE":
+            return []
+        common = {f["name"] for f in self.types[type_name]["fields"]}
+        out = []
+        for name in sorted(self.types):
+            node = self.types[name]
+            if node["kind"] != "OBJECT" or type_name not in (node.get("interfaces") or []) or not self.implementations.search(name):
+                continue
+            own = [entry for entry in self.selection(name, depth) if entry[0] not in common]
+            if own:
+                out.append((f"... on {name}", own, {"type": {"kind": "NAMED", "name": name}}))
+                self.fragments_added.add(name)
+        return [self.typename()] + out if out else []
+
+    @staticmethod
+    def typename() -> tuple:
+        return ("__typename", None, {"type": {"kind": "NAMED", "name": "String"}})
+
+    def member_fragments(self, union: str, members: list[str], depth: int) -> list:
+        """Sélection d'une union : `__typename` puis un fragment par membre (`... on Membre`)."""
+        out = [self.typename()]
+        for name in members:
+            sub = self.selection(name, depth) + self.implementation_fragments(name, depth)
+            if sub:
+                out.append((f"... on {name}", sub, {"type": {"kind": "NAMED", "name": name}}))
+        return out
+
+    def value_selection(self, ref: dict, depth: int, where: str) -> list | None:
+        """Sélection de la valeur d'un champ : rien pour un scalaire, champs d'un objet ou d'une
+        interface, fragments par membre d'une union (`[graphql] union_results`)."""
+        target = graphql_named(ref)
+        kind = self.kind(target)
+        if kind in ("SCALAR", "ENUM"):
+            return None
+        if kind == "UNION":
+            if self.union_results:
+                return self.member_fragments(target, self.types[target].get("possibleTypes") or [], depth)
+            self.unions.add(where)
+            return [self.typename()]
+        return (self.selection(target, depth) + self.implementation_fragments(target, depth)) or [self.typename()]
 
     def render(self, selection: list) -> str:
         parts = []
@@ -983,7 +1077,18 @@ class GraphqlConverter:
                      "Url": "https://exemple.test/a", "Email": "client@exemple.test", "EmailAddress": "client@exemple.test",
                      "UUID": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"}
             return fixed.get(name, "exemple")
-        return {n: (name if n == "__typename" and kind != "UNION" else self.example(f["type"], s)) for n, s, f in selection or []}
+        # Fragments (`... on Type`) : l'exemple est celui du premier, nommé par `__typename`
+        first = next((n for n, _, _ in selection or [] if n.startswith("... on ")), None)
+        out = {}
+        for n, s, f in selection or []:
+            if n.startswith("... on "):
+                if n == first:
+                    out.update(self.example(f["type"], s))
+            elif n == "__typename" and first:
+                out[n] = first[len("... on "):]
+            else:
+                out[n] = name if n == "__typename" and kind != "UNION" else self.example(f["type"], s)
+        return out
 
     def output_schema(self, ref: dict, selection: list | None) -> dict:
         if ref["kind"] == "NON_NULL":
@@ -996,7 +1101,13 @@ class GraphqlConverter:
             return {"type": "string", "enum": list(self.types[name]["enumValues"])}
         if kind == "SCALAR":
             return self.scalar_schema(name, False)
-        return {"type": "object", "properties": {n: self.output_schema(f["type"], s) for n, s, f in selection or []}}
+        properties = {}
+        for n, s, f in selection or []:
+            if n.startswith("... on "):
+                properties.update(self.output_schema(f["type"], s)["properties"])
+            else:
+                properties.setdefault(n, self.output_schema(f["type"], s))
+        return {"type": "object", "properties": properties}
 
     # -- opérations ---------------------------------------------------------
 
@@ -1022,13 +1133,19 @@ class GraphqlConverter:
         kind = self.kind(target)
         connection = self.connection(field) if root == "query" else None
         args = [a for a in field["args"] if not (connection and a["name"] == "after")]
+        result_field = None
         if kind in ("OBJECT", "INTERFACE"):
-            selection = self.selection(target, 1) or [("__typename", None, {"type": {"kind": "NAMED", "name": "String"}})]
+            selection = (self.selection(target, 1) + self.implementation_fragments(target, 1)) or [self.typename()]
+            if connection and connection["items"] == "edges" and self.settings.get("edge_nodes"):
+                selection = [self.edge_nodes(entry) if entry[0] == "edges" else entry for entry in selection]
+        elif kind == "UNION" and self.union_results and root == "mutation":
+            selection, result_field = self.mutation_result(name, target, not field["deprecated"])
         elif kind == "UNION":
-            self.unions.add(f"{root}.{name}")
-            selection = [("__typename", None, {"type": {"kind": "NAMED", "name": "String"}})]
+            selection = self.value_selection(field["type"], 1, f"{root}.{name}")
         else:
             selection = None
+        if selection:
+            selection = self.mergeable(selection, target)
         operation_name = name[0].upper() + name[1:]
         # Argument non nul à valeur par défaut : variable déclarée nullable, pour que l'omettre
         # laisse s'appliquer la valeur par défaut de l'argument (règle « All Variable Usages Are
@@ -1062,10 +1179,12 @@ class GraphqlConverter:
             graphql["output"] = {"pointer": f"/data/{name}", "key": snake(name)}
             # Mutation : l'objet rendu par une enveloppe de résultat (userErrors sélectionné, ou
             # type nommé *Payload) quand il y est seul ; sinon le résultat entier est gardé.
-            objects = [n for n, s, _ in selection or [] if s is not None and n != "userErrors"]
+            objects = [n for n, s, _ in selection or [] if s is not None and n != "userErrors" and not n.startswith("... on ")]
             wrapper = target.endswith("Payload") or any(n == "userErrors" for n, _, _ in selection or [])
             if root == "mutation" and wrapper and len(objects) == 1:
                 graphql["output"] = {"pointer": f"/data/{name}/{objects[0]}", "key": snake(objects[0])}
+            if result_field:
+                graphql["output"] = {"pointer": f"/data/{name}/{result_field}", "key": snake(result_field)}
         errors = {"style": "graphql_errors"}
         if root == "mutation" and selection and any(n == "userErrors" for n, _, _ in selection):
             errors["user_errors"] = f"/data/{name}/userErrors"
@@ -1094,7 +1213,88 @@ class GraphqlConverter:
                 "schema": response, "example": {"data": {name: self.example(field["type"], selection)}}}}}},
         }
 
+    def mergeable(self, selection: list, owner: str, seen: dict | None = None) -> list:
+        """Règle « Field Selection Merging » de la spécification GraphQL : dans un même ensemble
+        de sélection, les fragments (`... on Type`) ne portent un champ de même nom que s'il a
+        la même forme (mêmes listes et non-nullités, même type pour un scalaire ou une
+        énumération), sans quoi le serveur refuse le document. Un champ d'une autre forme que
+        celui d'un fragment précédent est écarté de son fragment (signalé au rapport)."""
+        seen = {} if seen is None else seen
+        out = []
+        for n, s, f in selection:
+            if n.startswith("... on "):
+                sub = self.mergeable(s, n[len("... on "):], seen)
+                if sub:
+                    out.append((n, sub, f))
+                continue
+            if n == "__typename":
+                out.append((n, s, f))
+                continue
+            text = graphql_text(f["type"])
+            shape = (text if s is None else re.sub(r"[A-Za-z_][A-Za-z0-9_]*", "", text), s is None)
+            known = seen.setdefault(n, (shape, {}))
+            if known[0] != shape:
+                self.shape_dropped.add(f"{owner}.{n}")
+                continue
+            if s is None:
+                out.append((n, s, f))
+                continue
+            sub = self.mergeable(s, graphql_named(f["type"]), known[1])
+            if sub:
+                out.append((n, sub, f))
+        return out
+
+    def edge_nodes(self, entry: tuple) -> tuple:
+        """Arêtes d'une connexion (`[graphql] edge_nodes`) : le nœud de chaque arête est
+        sélectionné comme un objet de premier niveau (sans ce réglage : son seul identifiant)."""
+        name, _, field = entry
+        edge = graphql_named(field["type"])
+        sub = []
+        for inner in self.types[edge]["fields"]:
+            if not self.selectable(inner):
+                continue
+            if inner["name"] == "node":
+                sub.append(("node", self.value_selection(inner["type"], 1, f"{edge}.node"), inner))
+            elif self.kind(graphql_named(inner["type"])) in ("SCALAR", "ENUM"):
+                sub.append((inner["name"], None, inner))
+        return (name, sub, field)
+
+    def mutation_result(self, name: str, union: str, reported: bool) -> tuple[list, str | None]:
+        """Mutation dont le résultat est une union de succès et de rejets typés (`[graphql]
+        union_results`, rejets reconnus par `rejections`). Le format déclaré ne lit pas le membre
+        rendu : la sortie pointe le champ du succès (`[graphql.results]`, sinon son seul champ),
+        seul sélectionné ; un rejet, rendu dans un 200 sans ce champ, donne alors
+        `CONNECT_RESPONSE_INVALID` au lieu de passer pour un succès. Sans champ de succès unique,
+        toute l'union est rendue (signalé : à régler ou à exclure)."""
+        members = self.types[union].get("possibleTypes") or []
+        success = [m for m in members if not (self.rejection and self.rejection.search(m))]
+        key = f"mutation {name}"
+        reported = reported and key not in self.excluded and len(success) != len(members)
+        chosen = self.results.get(key)
+        if chosen is None and len(success) == 1:
+            fields = [f for f in self.types[success[0]]["fields"] if self.selectable(f)]
+            if len(fields) == 1:
+                chosen = fields[0]["name"]
+        if chosen is None:
+            if reported:
+                self.open_results.append(name)
+            return self.member_fragments(union, members, 1), None
+        fragments = [self.typename()]
+        for member in success:
+            inner = next((f for f in self.types[member]["fields"] if f["name"] == chosen), None)
+            if inner is None or not self.selectable(inner) or f"{member}.{chosen}" in self.omit_fields:
+                raise GenerateError(f"[graphql.results] {key} : champ {chosen} absent du succès {member}")
+            fragments.append((f"... on {member}", [(chosen, self.value_selection(inner["type"], 1, f"{member}.{chosen}"), inner)],
+                              {"type": {"kind": "NAMED", "name": member}}))
+        if reported:
+            self.rejected_results.append(name)
+        return fragments, chosen
+
     def convert(self) -> dict:
+        mutations = {f"mutation {f['name']}" for f in self.types[self.schema["mutation"]]["fields"]} if self.schema.get("mutation") else set()
+        unknown = sorted(k for k in self.results if k not in mutations)
+        if unknown:
+            raise GenerateError("[graphql.results] : mutation inconnue (clé « mutation <champ> ») : " + ", ".join(unknown))
         endpoint = "/" + str(self.settings.get("path", "graphql")).strip("/")
         paths: dict = {}
         for root in ("query", "mutation", "subscription"):
@@ -1120,6 +1320,25 @@ class GraphqlConverter:
             notes.append(["graphql", f"connexions imbriquées non sélectionnées ([graphql] skip_connections) : {len(self.connections_skipped)} types, à lire par leur propre requête"])
         if self.settings.get("page_size"):
             notes.append(["graphql", f"taille de page par défaut des connexions : first = {int(self.settings['page_size'])} ([graphql] page_size)"])
+        if self.rejected_results:
+            notes.append(["graphql", f"mutations à résultat en union ([graphql] union_results) : {len(self.rejected_results)} dont la sortie pointe le champ du succès, "
+                          "seul sélectionné ; un rejet typé rendu dans un 200 donne CONNECT_RESPONSE_INVALID (le format déclaré ne lit pas le membre rendu : motif du rejet non rendu)"])
+        if self.open_results:
+            notes.append(["graphql", "mutations à résultat en union sans champ de succès unique (union rendue entière : un rejet passerait pour un succès ; "
+                          "à régler par [graphql.results] ou à exclure) : " + ", ".join(sorted(self.open_results))])
+        if self.fragments_added:
+            notes.append(["graphql", "implémentations d'interface sélectionnées par fragment ([graphql] implementations) : " + ", ".join(sorted(self.fragments_added))])
+        if self.shape_dropped:
+            notes.append(["graphql", "champs écartés d'un fragment (même nom et autre forme que dans un fragment de la même sélection, que GraphQL refuse) : "
+                          + ", ".join(sorted(self.shape_dropped))])
+        if self.expand:
+            notes.append(["graphql", "types toujours développés ([graphql] expand) : " + ", ".join(sorted(self.expand))])
+        if self.omit_fields:
+            notes.append(["graphql", "champs jamais sélectionnés ([graphql] omit_fields) : " + ", ".join(sorted(self.omit_fields))])
+        if self.scalars:
+            notes.append(["inputs", "scalaires propres au schéma typés par [graphql.scalars] : " + ", ".join(f"{n} ({k})" for n, k in sorted(self.scalars.items()))])
+        if self.settings.get("edge_nodes"):
+            notes.append(["graphql", "nœuds des arêtes des connexions sélectionnés comme des objets de premier niveau ([graphql] edge_nodes)"])
         return {
             "openapi": "3.0.3",
             "info": {"title": self.settings.get("title", "GraphQL"), "version": self.settings.get("version", "?")},
@@ -3777,6 +3996,10 @@ class Generator:
         """Requête attendue, calculée depuis la spécification et les entrées (sans les fonctions
         déclarées du module)."""
         base_path = urlparse(model.get("base") or self.base).path.rstrip("/")
+        # Étiquette d'adresse dans le chemin de l'adresse de base (environnement de Swan) : la
+        # valeur de la connexion du cas ([cases] config)
+        for label, value in ((self.settings.get("cases") or {}).get("config") or {}).items():
+            base_path = base_path.replace("{" + label + "}", quote(as_text(value), safe="-._~"))
         segments = []
         for kind, text in operation.segments:
             value = values.get(model["path"][text]) if kind == "param" else text

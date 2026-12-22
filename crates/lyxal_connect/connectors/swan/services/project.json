@@ -1,0 +1,66 @@
+{
+  "operations": [
+    {
+      "id": "notification_reminder_plannings_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le calendrier des rappels de notification",
+        "en": "Get notification reminder planning for notifications with reminders"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query NotificationReminderPlannings {\n  notificationReminderPlannings {\n    activatePhysicalCardReminders { timeUnit timeValue }\n    createdAt\n    updatedAt\n  }\n}",
+            "operation_name": "NotificationReminderPlannings"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/notificationReminderPlannings",
+        "key": "notification_reminder_plannings"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "project_info_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les informations du projet",
+        "en": "Returns the project infos you set in the dashboard"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query ProjectInfo {\n  projectInfo {\n    id\n    B2BMembershipIDVerification\n    requireSupportingDocumentsDuringOnboarding\n    requireUbosDuringOnboarding\n    supportingDocumentSettings { collectMode communicationLanguage emailContact }\n    multipleAccountsSettings { canOpenAccount accountCreationLimit }\n    cardProducts { id name projectId status createdAt updatedAt applicableToPhysicalCards cardDesigns { id } defaultCardProduct fundingType cardPackage cardPrintingHub }\n    name\n    type\n    logoUri\n    accentColor\n    customConsentSubdomain\n    oAuthClientId\n    tcuDocumentId\n    webBankingSettings { canOpenAccount canViewAccountDetails canViewAccountStatement canManageVirtualIbans canInitiatePaymentsToNewBeneficiaries canInitiateCreditTransfers canViewPaymentList canOrderVirtualCards canOrderPhysicalCards canUpdateCards canViewMembers canAddNewMembers canCreateMerchantProfile canRequestOnlineCardsPaymentMethod canRequestSepaDirectDebitCorePaymentMethod canRequestSepaDirectDebitB2BPaymentMethod canRequestInternalDirectDebitCorePaymentMethod canRequestInternalDirectDebitB2BPaymentMethod canRequestChecksPaymentMethod canInitiateCheckMerchantPayments canCreateMerchantPaymentLinks }\n    status\n    allowsDesktopAuthentication\n    projectSettingsId\n    expectedMerchantProfileAdditionalInformation\n  }\n}",
+            "operation_name": "ProjectInfo"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/projectInfo",
+        "key": "project_info"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    }
+  ]
+}

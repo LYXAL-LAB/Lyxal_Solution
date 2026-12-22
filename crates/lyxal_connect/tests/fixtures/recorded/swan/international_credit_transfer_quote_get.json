@@ -1,0 +1,76 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {
+    "account_id": "exemple",
+    "target_amount": {
+      "value": "exemple",
+      "currency": "EUR"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query InternationalCreditTransferQuote($accountId: ID!, $route: InternationalCreditTransferRouteInput, $targetAmount: AmountInput!, $language: InternationalCreditTransferDisplayLanguage) {\n  internationalCreditTransferQuote(accountId: $accountId, route: $route, targetAmount: $targetAmount, language: $language) {\n    exchangeRate\n    sourceAmount { currency value }\n    targetAmount { currency value }\n    feesAmount { currency value }\n  }\n}",
+      "variables": {
+        "accountId": "exemple",
+        "targetAmount": {
+          "value": "exemple",
+          "currency": "EUR"
+        }
+      },
+      "operationName": "InternationalCreditTransferQuote"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "internationalCreditTransferQuote": {
+          "exchangeRate": "exemple",
+          "sourceAmount": {
+            "currency": "exemple",
+            "value": "exemple"
+          },
+          "targetAmount": {
+            "currency": "exemple",
+            "value": "exemple"
+          },
+          "feesAmount": {
+            "currency": "exemple",
+            "value": "exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "international_credit_transfer_quote": {
+      "exchangeRate": "exemple",
+      "sourceAmount": {
+        "currency": "exemple",
+        "value": "exemple"
+      },
+      "targetAmount": {
+        "currency": "exemple",
+        "value": "exemple"
+      },
+      "feesAmount": {
+        "currency": "exemple",
+        "value": "exemple"
+      }
+    }
+  }
+}

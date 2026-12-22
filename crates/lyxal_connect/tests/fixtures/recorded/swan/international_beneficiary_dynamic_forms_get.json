@@ -1,0 +1,64 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {
+    "account_id": "exemple",
+    "amount": {
+      "value": "exemple",
+      "currency": "EUR"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query InternationalBeneficiaryDynamicForms($accountId: ID!, $amount: AmountInput!, $language: InternationalCreditTransferDisplayLanguage, $dynamicFields: [InternationalBeneficiaryDetailsInput!]) {\n  internationalBeneficiaryDynamicForms(accountId: $accountId, amount: $amount, language: $language, dynamicFields: $dynamicFields) {\n    schemes { title type remainingFieldsToRefreshCount }\n  }\n}",
+      "variables": {
+        "accountId": "exemple",
+        "amount": {
+          "value": "exemple",
+          "currency": "EUR"
+        }
+      },
+      "operationName": "InternationalBeneficiaryDynamicForms"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "internationalBeneficiaryDynamicForms": {
+          "schemes": [
+            {
+              "title": "exemple",
+              "type": "Aba",
+              "remainingFieldsToRefreshCount": 1
+            }
+          ]
+        }
+      }
+    }
+  },
+  "output": {
+    "international_beneficiary_dynamic_forms": {
+      "schemes": [
+        {
+          "title": "exemple",
+          "type": "Aba",
+          "remainingFieldsToRefreshCount": 1
+        }
+      ]
+    }
+  }
+}

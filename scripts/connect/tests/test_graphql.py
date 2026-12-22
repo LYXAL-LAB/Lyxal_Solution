@@ -339,6 +339,221 @@ class NestedConnections(unittest.TestCase):
             workspace.close()
 
 
+class UnionResults(unittest.TestCase):
+    """Réglages du lot C6 bis (Swan) : résultats en union, arêtes, implémentations, scalaires."""
+
+    SDL = """
+type Query {
+  "List accounts."
+  accounts(first: Int! = 50, after: String): AccountConnection!
+  "Check an IBAN."
+  ibanCheck(iban: Iban!): IbanCheck!
+}
+type Mutation {
+  "Close an account."
+  closeAccount(input: CloseInput!): ClosePayload!
+  "Send money."
+  sendMoney(input: CloseInput!): SendPayload!
+  "Open an account."
+  openAccount(input: CloseInput!): OpenPayload!
+  "Rename an account."
+  renameAccount(input: CloseInput!): RenamePayload!
+}
+scalar Iban
+scalar Amount
+type PageInfo { hasNextPage: Boolean! endCursor: String }
+type AccountConnection { totalCount: Int! pageInfo: PageInfo! edges: [AccountEdge!]! }
+type AccountEdge { cursor: String! node: Account! }
+type Account { id: ID! name: String! secret: String! holder: Holder statusInfo: StatusInfo! }
+type Holder { id: ID! name: String! owner: Owner consent: Consent }
+type Owner { id: ID! name: String! consent: Consent }
+interface StatusInfo { status: String! }
+type Opened implements StatusInfo { status: String! }
+type ConsentPendingInfo implements StatusInfo { status: String! consent: Consent! }
+type Consent { id: ID! consentUrl: String! }
+interface Rejection { message: String! }
+type NotFoundRejection implements Rejection { message: String! id: ID! }
+type ForbiddenRejection implements Rejection { message: String! }
+union ClosePayload = CloseSuccess | NotFoundRejection | ForbiddenRejection
+type CloseSuccess { consent: Consent! }
+union SendPayload = SendSuccess | ForbiddenRejection
+type SendSuccess { payment: Account! consent: Consent }
+union OpenPayload = OpenSuccess | OpenPending | NotFoundRejection
+type OpenSuccess { account: Account! }
+type OpenPending { consent: Consent! }
+union RenamePayload = RenameSuccess
+type RenameSuccess { account: Account! }
+union IbanCheck = ValidIban | InvalidIban
+type ValidIban { iban: String! bank: String detail: Int place: Place }
+type InvalidIban { iban: String! code: String! detail: String place: [Place!] }
+type Place { id: ID! }
+input CloseInput { accountId: ID! amount: Amount iban: Iban }
+"""
+
+    GRAPHQL = """
+[graphql]
+union_results = true
+rejections = "Rejection$"
+edge_nodes = true
+implementations = "ConsentPending"
+expand = ["Consent"]
+omit_fields = ["Account.secret"]
+
+[graphql.scalars]
+Amount = "string"
+
+[graphql.results]
+"mutation sendMoney" = "payment"
+
+[exclude]
+"mutation openAccount" = "deux succès sans champ commun"
+"""
+
+    def workspace(self, graphql: str | None = None) -> Workspace:
+        return Workspace(self.SDL, SETTINGS.replace('operation = "shop_get"', 'operation = "account_list"') + (self.GRAPHQL if graphql is None else graphql))
+
+    def test_union_members_are_read(self):
+        schema = generate.graphql_sdl(self.SDL)
+        self.assertEqual(schema["types"]["ClosePayload"]["possibleTypes"], ["CloseSuccess", "NotFoundRejection", "ForbiddenRejection"])
+        self.assertEqual(schema["types"]["ConsentPendingInfo"]["interfaces"], ["StatusInfo"])
+
+    def test_mutation_output_points_the_success_field(self):
+        workspace = self.workspace()
+        try:
+            self.assertEqual(workspace.run(), 0)
+            operations = workspace.operations()
+            close = operations["close_account"]
+            document = close["http"]["body"]["graphql"]["query"]
+            # Le succès seul est sélectionné : un rejet rend un objet sans le champ pointé
+            self.assertIn("__typename\n    ... on CloseSuccess { consent { id consentUrl } }", document)
+            self.assertNotIn("Rejection", document)
+            self.assertEqual(close["output"]["pointer"], "/data/closeAccount/consent")
+            self.assertEqual(close["errors"], {"style": "graphql_errors"})
+            case = workspace.case("close_account")
+            self.assertEqual(case["response"]["body"]["data"]["closeAccount"]["__typename"], "CloseSuccess")
+            self.assertEqual(case["output"], {"consent": {"id": "id-1", "consentUrl": "exemple"}})
+            # Succès à plusieurs champs : champ nommé par [graphql.results]
+            send = operations["send_money"]
+            self.assertEqual(send["output"]["pointer"], "/data/sendMoney/payment")
+            self.assertIn("... on SendSuccess { payment {", send["http"]["body"]["graphql"]["query"])
+            # Union sans rejet : même règle, sans la note des rejets
+            self.assertEqual(operations["rename_account"]["output"]["pointer"], "/data/renameAccount/account")
+            self.assertNotIn("open_account", operations)
+            coverage = workspace.coverage()
+            self.assertIn("mutations à résultat en union ([graphql] union_results) : 2 dont la sortie pointe le champ du succès", coverage)
+            self.assertNotIn("sans champ de succès unique", coverage)
+        finally:
+            workspace.close()
+
+    def test_success_without_single_field_is_reported(self):
+        workspace = self.workspace(self.GRAPHQL.split("[graphql.results]")[0])
+        try:
+            self.assertEqual(workspace.run(), 0)
+            operations = workspace.operations()
+            self.assertEqual(operations["send_money"]["output"]["pointer"], "/data/sendMoney")
+            self.assertEqual(operations["open_account"]["output"]["pointer"], "/data/openAccount")
+            self.assertIn("... on OpenPending { consent { id consentUrl } }", operations["open_account"]["http"]["body"]["graphql"]["query"])
+            self.assertIn("sans champ de succès unique (union rendue entière : un rejet passerait pour un succès ; "
+                          "à régler par [graphql.results] ou à exclure) : openAccount, sendMoney", workspace.coverage())
+        finally:
+            workspace.close()
+
+    def test_edges_interfaces_expand_and_omitted_fields(self):
+        workspace = self.workspace()
+        try:
+            self.assertEqual(workspace.run(), 0)
+            operations = workspace.operations()
+            listing = operations["account_list"]
+            document = listing["http"]["body"]["graphql"]["query"]
+            self.assertIn("edges { cursor node { id name holder { id name owner { id } consent { id consentUrl } } "
+                          "statusInfo { status __typename ... on ConsentPendingInfo { consent { id consentUrl } } } } }", document)
+            self.assertNotIn("secret", document)
+            self.assertEqual(listing["output"]["pointer"], "/data/accounts/edges")
+            self.assertEqual(listing["pagination"]["next"], "/data/accounts/pageInfo/endCursor")
+            case = workspace.case("account_list")
+            node = case["output"]["accounts"][0]["node"]
+            self.assertEqual(node["statusInfo"]["__typename"], "ConsentPendingInfo")
+            self.assertEqual(node["statusInfo"]["consent"], {"id": "id-1", "consentUrl": "exemple"})
+            # Requête à résultat en union : un fragment par membre, union rendue entière
+            check = operations["iban_check_get"]
+            # Champ de même nom et d'autre forme dans un second fragment (GraphQL le refuse) : écarté
+            self.assertIn("__typename\n    ... on ValidIban { iban bank detail place { id } }\n    ... on InvalidIban { iban code }", check["http"]["body"]["graphql"]["query"])
+            self.assertEqual(check["output"]["pointer"], "/data/ibanCheck")
+            coverage = workspace.coverage()
+            self.assertIn("champs écartés d'un fragment (même nom et autre forme que dans un fragment de la même sélection, que GraphQL refuse) : "
+                          "InvalidIban.detail, InvalidIban.place", coverage)
+            for note in ("implémentations d'interface sélectionnées par fragment ([graphql] implementations) : ConsentPendingInfo",
+                         "types toujours développés ([graphql] expand) : Consent",
+                         "champs jamais sélectionnés ([graphql] omit_fields) : Account.secret",
+                         "nœuds des arêtes des connexions sélectionnés comme des objets de premier niveau ([graphql] edge_nodes)"):
+                self.assertIn(note, coverage)
+        finally:
+            workspace.close()
+
+    def test_omitted_identifier_of_a_deep_object(self):
+        workspace = self.workspace(self.GRAPHQL.replace('omit_fields = ["Account.secret"]', 'omit_fields = ["Account.secret", "Owner.id"]'))
+        try:
+            self.assertEqual(workspace.run(), 0)
+            document = workspace.operations()["account_list"]["http"]["body"]["graphql"]["query"]
+            self.assertIn("holder { id name consent { id consentUrl } }", document)
+            self.assertNotIn("owner", document)
+        finally:
+            workspace.close()
+
+    def test_case_path_resolves_an_address_label(self):
+        # Étiquette d'adresse dans le chemin de l'adresse de base : le cas porte le chemin réel
+        settings = SETTINGS.replace("https://api.essai.lyxal.test", "https://api.essai.lyxal.test/{environment}")
+        workspace = Workspace(self.SDL, settings.replace('operation = "shop_get"', 'operation = "account_list"')
+                              + '\n[cases]\nconfig = { environment = "bac-a-sable" }\n' + self.GRAPHQL)
+        try:
+            self.assertEqual(workspace.run(), 0)
+            case = workspace.case("account_list")
+            self.assertEqual(case["request"]["path"], "/bac-a-sable/graphql")
+            self.assertEqual(case["config"], {"environment": "bac-a-sable"})
+        finally:
+            workspace.close()
+
+    def test_scalars_are_typed(self):
+        workspace = self.workspace()
+        try:
+            self.assertEqual(workspace.run(), 0)
+            fields = workspace.operations()["close_account"]["input"]["fields"]["input"]["pipeline"][1]["options"]["schema"]["fields"]
+            self.assertEqual(fields["amount"]["pipeline"][0]["rule"], "required_string")
+            coverage = workspace.coverage()
+            self.assertIn("scalaires propres au schéma typés par [graphql.scalars] : Amount (string)", coverage)
+            self.assertIn("scalaires GraphQL sans règle connue (taille sérialisée bornée) : Iban", coverage)
+        finally:
+            workspace.close()
+
+    def test_settings_are_checked(self):
+        for graphql in ('[graphql]\nunion_results = true\n[graphql.results]\n"mutation absent" = "x"\n',
+                        '[graphql]\nunion_results = true\n[graphql.results]\n"mutation closeAccount" = "absent"\n',
+                        '[graphql]\nrejections = "("\n',
+                        '[graphql]\nexpand = "Consent"\n',
+                        '[graphql.scalars]\nAmount = "text"\n',
+                        '[graphql.scalars]\nString = "string"\n',
+                        '[graphql.scalars]\nAccount = "string"\n'):
+            workspace = self.workspace(graphql)
+            try:
+                self.assertEqual(workspace.run(), 2, graphql)
+            finally:
+                workspace.close()
+
+    def test_without_the_settings_nothing_changes(self):
+        workspace = self.workspace("")
+        try:
+            self.assertEqual(workspace.run(), 0)
+            operations = workspace.operations()
+            # Union non développée (signalée), arêtes en identifiants, aucun fragment
+            self.assertEqual(operations["close_account"]["http"]["body"]["graphql"]["query"],
+                             "mutation CloseAccount($input: CloseInput!) {\n  closeAccount(input: $input) {\n    __typename\n  }\n}")
+            self.assertEqual(operations["close_account"]["output"]["pointer"], "/data/closeAccount")
+            self.assertNotIn("... on", operations["account_list"]["http"]["body"]["graphql"]["query"])
+            self.assertIn("edges { cursor node { id } }", operations["account_list"]["http"]["body"]["graphql"]["query"])
+        finally:
+            workspace.close()
+
+
 class TestGraphql(unittest.TestCase):
     def test_test_graphql_is_reproduced(self):
         self.assertEqual(generate.main([str(TEST_GRAPHQL), "--check"]), 0)

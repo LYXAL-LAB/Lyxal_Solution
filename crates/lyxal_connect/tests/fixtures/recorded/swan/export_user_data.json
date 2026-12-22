@@ -1,0 +1,43 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {
+    "input": {}
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation ExportUserData($input: ExportUserDataInput!) {\n  exportUserData(input: $input) {\n    __typename\n    ... on ExportDataSuccessPayload { exportId }\n  }\n}",
+      "variables": {
+        "input": {}
+      },
+      "operationName": "ExportUserData"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "exportUserData": {
+          "__typename": "ExportDataSuccessPayload",
+          "exportId": "exemple"
+        }
+      }
+    }
+  },
+  "output": {
+    "export_id": "exemple"
+  }
+}

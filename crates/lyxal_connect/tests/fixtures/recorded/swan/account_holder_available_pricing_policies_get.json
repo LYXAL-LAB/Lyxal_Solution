@@ -1,0 +1,62 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {
+    "account_holder_id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query AccountHolderAvailablePricingPolicies($accountHolderId: ID!) {\n  accountHolderAvailablePricingPolicies(accountHolderId: $accountHolderId) {\n    availablePricingPolicies { id label }\n    currentPricingPolicy { id label }\n  }\n}",
+      "variables": {
+        "accountHolderId": "exemple"
+      },
+      "operationName": "AccountHolderAvailablePricingPolicies"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "accountHolderAvailablePricingPolicies": {
+          "availablePricingPolicies": [
+            {
+              "id": "id-1",
+              "label": "exemple"
+            }
+          ],
+          "currentPricingPolicy": {
+            "id": "id-1",
+            "label": "exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "account_holder_available_pricing_policies": {
+      "availablePricingPolicies": [
+        {
+          "id": "id-1",
+          "label": "exemple"
+        }
+      ],
+      "currentPricingPolicy": {
+        "id": "id-1",
+        "label": "exemple"
+      }
+    }
+  }
+}

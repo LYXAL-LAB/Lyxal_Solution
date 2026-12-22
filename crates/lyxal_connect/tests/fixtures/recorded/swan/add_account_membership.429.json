@@ -1,0 +1,67 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {
+    "input": {
+      "accountId": "exemple",
+      "email": "exemple",
+      "restrictedTo": {
+        "firstName": "exemple",
+        "lastName": "exemple"
+      },
+      "canViewAccount": false,
+      "canManageBeneficiaries": false,
+      "canInitiatePayments": false,
+      "canManageAccountMembership": false
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation AddAccountMembership($input: AddAccountMembershipInput!) {\n  addAccountMembership(input: $input) {\n    __typename\n    ... on AddAccountMembershipSuccessPayload { accountMembership { id email user { id mobilePhoneNumber firstName lastName birthLastName allFirstNames fullName birthDate nationalityCCA3 birthCity birthCountry preferredNotificationChannel status createdAt updatedAt preferredLastName joinedAt verifiedEmails } legalRepresentative canViewAccount canManageBeneficiaries canInitiatePayments canManageAccountMembership canManageCards statusInfo { status __typename ... on AccountMembershipConsentPendingStatusInfo { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } } accountId account { id number name holder { id } cashAccountType country paymentLevel currency createdAt updatedAt requiredConsentToFetchNewTransactions language legalRepresentativeMembership { id } paymentAccountType upgradedAt bankDetails BIC IBAN blockSDD creditLimitSettings { id } } spendingLimits { type period } createdAt updatedAt version residencyAddress { addressLine1 addressLine2 city postalCode state country } taxIdentificationNumber acceptedIdentificationLevels hasRequiredIdentificationLevel disabledAt language accountCountry accountHolderType } }\n  }\n}",
+      "variables": {
+        "input": {
+          "accountId": "exemple",
+          "email": "exemple",
+          "restrictedTo": {
+            "firstName": "exemple",
+            "lastName": "exemple"
+          },
+          "canViewAccount": false,
+          "canManageBeneficiaries": false,
+          "canInitiatePayments": false,
+          "canManageAccountMembership": false
+        }
+      },
+      "operationName": "AddAccountMembership"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "errors": [
+        {
+          "message": "Erreur d'essai",
+          "extensions": {
+            "code": "THROTTLED"
+          }
+        }
+      ]
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

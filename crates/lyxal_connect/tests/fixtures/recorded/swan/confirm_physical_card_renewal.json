@@ -1,0 +1,149 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {
+    "input": {
+      "cardId": "exemple",
+      "address": {
+        "addressLine1": "exemple",
+        "city": "exemple",
+        "postalCode": "exemple",
+        "country": "exemple"
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation ConfirmPhysicalCardRenewal($input: ConfirmPhysicalCardRenewalInput!) {\n  confirmPhysicalCardRenewal(input: $input) {\n    __typename\n    ... on ConfirmPhysicalCardRenewalSuccessPayload { physicalCard { identifier statusInfo { status __typename ... on PhysicalCardConsentPendingStatusInfo { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } } expiryDate offlineSpendingLimit { currency value } cardMaskedNumber customOptions { additionalPrintedLine customCardHolderName chosenShippingProvider } previousPhysicalCards { expiryDate cardMaskedNumber identifier isExpired } } }\n  }\n}",
+      "variables": {
+        "input": {
+          "cardId": "exemple",
+          "address": {
+            "addressLine1": "exemple",
+            "city": "exemple",
+            "postalCode": "exemple",
+            "country": "exemple"
+          }
+        }
+      },
+      "operationName": "ConfirmPhysicalCardRenewal"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "confirmPhysicalCardRenewal": {
+          "__typename": "ConfirmPhysicalCardRenewalSuccessPayload",
+          "physicalCard": {
+            "identifier": "exemple",
+            "statusInfo": {
+              "status": "ConsentPending",
+              "__typename": "PhysicalCardConsentPendingStatusInfo",
+              "consent": {
+                "id": "id-1",
+                "requireSCA": false,
+                "status": "Accepted",
+                "createdAt": "2026-01-15T10:00:00Z",
+                "updatedAt": "2026-01-15T10:00:00Z",
+                "startedAt": "2026-01-15T10:00:00Z",
+                "expiredAt": "2026-01-15T10:00:00Z",
+                "purpose": "RequestCreditLimit",
+                "consentUrl": "exemple",
+                "redirectUrl": "exemple",
+                "userId": "exemple",
+                "user": {
+                  "id": "id-1"
+                },
+                "challenge": "exemple",
+                "acceptedAt": "2026-01-15T10:00:00Z",
+                "refusedAt": "2026-01-15T10:00:00Z",
+                "canceledAt": "2026-01-15T10:00:00Z"
+              }
+            },
+            "expiryDate": "exemple",
+            "offlineSpendingLimit": {
+              "currency": "exemple",
+              "value": "exemple"
+            },
+            "cardMaskedNumber": "exemple",
+            "customOptions": {
+              "additionalPrintedLine": "exemple",
+              "customCardHolderName": "exemple",
+              "chosenShippingProvider": "exemple"
+            },
+            "previousPhysicalCards": [
+              {
+                "expiryDate": "exemple",
+                "cardMaskedNumber": "exemple",
+                "identifier": "exemple",
+                "isExpired": false
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "physical_card": {
+      "identifier": "exemple",
+      "statusInfo": {
+        "status": "ConsentPending",
+        "__typename": "PhysicalCardConsentPendingStatusInfo",
+        "consent": {
+          "id": "id-1",
+          "requireSCA": false,
+          "status": "Accepted",
+          "createdAt": "2026-01-15T10:00:00Z",
+          "updatedAt": "2026-01-15T10:00:00Z",
+          "startedAt": "2026-01-15T10:00:00Z",
+          "expiredAt": "2026-01-15T10:00:00Z",
+          "purpose": "RequestCreditLimit",
+          "consentUrl": "exemple",
+          "redirectUrl": "exemple",
+          "userId": "exemple",
+          "user": {
+            "id": "id-1"
+          },
+          "challenge": "exemple",
+          "acceptedAt": "2026-01-15T10:00:00Z",
+          "refusedAt": "2026-01-15T10:00:00Z",
+          "canceledAt": "2026-01-15T10:00:00Z"
+        }
+      },
+      "expiryDate": "exemple",
+      "offlineSpendingLimit": {
+        "currency": "exemple",
+        "value": "exemple"
+      },
+      "cardMaskedNumber": "exemple",
+      "customOptions": {
+        "additionalPrintedLine": "exemple",
+        "customCardHolderName": "exemple",
+        "chosenShippingProvider": "exemple"
+      },
+      "previousPhysicalCards": [
+        {
+          "expiryDate": "exemple",
+          "cardMaskedNumber": "exemple",
+          "identifier": "exemple",
+          "isExpired": false
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {
+    "input": {
+      "requestUpdateId": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation CancelMerchantPaymentMethodUpdateRequest($input: CancelMerchantPaymentMethodUpdateRequestInput!) {\n  cancelMerchantPaymentMethodUpdateRequest(input: $input) {\n    __typename\n    ... on CancelMerchantPaymentMethodUpdateRequestSuccessPayload { requestUpdateId }\n  }\n}",
+      "variables": {
+        "input": {
+          "requestUpdateId": "exemple"
+        }
+      },
+      "operationName": "CancelMerchantPaymentMethodUpdateRequest"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "cancelMerchantPaymentMethodUpdateRequest": {
+          "__typename": "CancelMerchantPaymentMethodUpdateRequestSuccessPayload",
+          "requestUpdateId": "id-1"
+        }
+      }
+    }
+  },
+  "output": {
+    "request_update_id": "id-1"
+  }
+}

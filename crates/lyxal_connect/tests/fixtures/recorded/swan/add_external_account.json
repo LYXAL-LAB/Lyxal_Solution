@@ -1,0 +1,131 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {
+    "input": {
+      "accountHolderId": "exemple",
+      "externalId": "exemple",
+      "cashAccountType": "Current",
+      "BIC": "BNPAFRPP",
+      "IBAN": "FR7630006000011234567890189",
+      "currency": "EUR",
+      "holderName": "exemple",
+      "country": "exemple",
+      "originalCreatedAt": "2026-01-15T10:00:00Z",
+      "usage": "Private",
+      "source": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation AddExternalAccount($input: AddExternalAccountInput!) {\n  addExternalAccount(input: $input) {\n    __typename\n    ... on AddExternalAccountSuccessPayload { externalAccount { id externalId name cashAccountType BIC IBAN currency holderName country originalCreatedAt createdAt updatedAt source { type name } institution { id name country } usage accountHolder { id verificationStatus createdDate updatedDate pricingPolicy { id } } } }\n  }\n}",
+      "variables": {
+        "input": {
+          "accountHolderId": "exemple",
+          "externalId": "exemple",
+          "cashAccountType": "Current",
+          "BIC": "BNPAFRPP",
+          "IBAN": "FR7630006000011234567890189",
+          "currency": "EUR",
+          "holderName": "exemple",
+          "country": "exemple",
+          "originalCreatedAt": "2026-01-15T10:00:00Z",
+          "usage": "Private",
+          "source": "exemple"
+        }
+      },
+      "operationName": "AddExternalAccount"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "addExternalAccount": {
+          "__typename": "AddExternalAccountSuccessPayload",
+          "externalAccount": {
+            "id": "id-1",
+            "externalId": "exemple",
+            "name": "exemple",
+            "cashAccountType": "Current",
+            "BIC": "exemple",
+            "IBAN": "exemple",
+            "currency": "exemple",
+            "holderName": "exemple",
+            "country": "exemple",
+            "originalCreatedAt": "2026-01-15T10:00:00Z",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "updatedAt": "2026-01-15T10:00:00Z",
+            "source": {
+              "type": "Push",
+              "name": "exemple"
+            },
+            "institution": {
+              "id": "id-1",
+              "name": "exemple",
+              "country": "exemple"
+            },
+            "usage": "Private",
+            "accountHolder": {
+              "id": "id-1",
+              "verificationStatus": "NotStarted",
+              "createdDate": "2026-01-15T10:00:00Z",
+              "updatedDate": "2026-01-15T10:00:00Z",
+              "pricingPolicy": {
+                "id": "id-1"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "external_account": {
+      "id": "id-1",
+      "externalId": "exemple",
+      "name": "exemple",
+      "cashAccountType": "Current",
+      "BIC": "exemple",
+      "IBAN": "exemple",
+      "currency": "exemple",
+      "holderName": "exemple",
+      "country": "exemple",
+      "originalCreatedAt": "2026-01-15T10:00:00Z",
+      "createdAt": "2026-01-15T10:00:00Z",
+      "updatedAt": "2026-01-15T10:00:00Z",
+      "source": {
+        "type": "Push",
+        "name": "exemple"
+      },
+      "institution": {
+        "id": "id-1",
+        "name": "exemple",
+        "country": "exemple"
+      },
+      "usage": "Private",
+      "accountHolder": {
+        "id": "id-1",
+        "verificationStatus": "NotStarted",
+        "createdDate": "2026-01-15T10:00:00Z",
+        "updatedDate": "2026-01-15T10:00:00Z",
+        "pricingPolicy": {
+          "id": "id-1"
+        }
+      }
+    }
+  }
+}

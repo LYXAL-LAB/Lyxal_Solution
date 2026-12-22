@@ -1,0 +1,493 @@
+{
+  "operations": [
+    {
+      "id": "remove_webhook_subscription",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer un abonnement de webhook",
+        "en": "Remove a webhook subscription"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "webhookSubscriptionId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation RemoveWebhookSubscription($input: WebhookSubscriptionIdInput!) {\n  removeWebhookSubscription(input: $input) {\n    __typename\n    ... on RemoveWebhookSubscriptionSuccessPayload { subscriptionRemovedSuccessfully }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "RemoveWebhookSubscription"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/removeWebhookSubscription/subscriptionRemovedSuccessfully",
+        "key": "subscription_removed_successfully"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "replay_webhook_event",
+      "effect": "write",
+      "labels": {
+        "fr": "Rejouer l'appel d'un événement de webhook",
+        "en": "Replays the endpoint call of a previous event"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "webhookEventId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "subscriptionId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ReplayWebhookEvent($input: ReplayWebhookEventInput!) {\n  replayWebhookEvent(input: $input) {\n    __typename\n    ... on ReplayWebhookEventSuccessPayload { webhookEventLogEntryId }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "ReplayWebhookEvent"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/replayWebhookEvent/webhookEventLogEntryId",
+        "key": "webhook_event_log_entry_id"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "webhook_event_log_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une entrée du journal des webhooks",
+        "en": "A single webhook eventLog, queried by its id"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query WebhookEventLog($id: ID!) {\n  webhookEventLog(id: $id) {\n    id\n    createdAt\n    eventId\n    eventDate\n    eventType\n    resourceId\n    duration\n    requestPayload\n    responsePayload\n    statusCode\n    statusText\n    webhookSubscription { id label endpoint eventTypes createdAt updatedAt }\n    retryCount\n    webhookSubscriptionLabel\n    webhookSubscriptionEndpoint\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "WebhookEventLog"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/webhookEventLog",
+        "key": "webhook_event_log"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "webhook_event_log_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les entrées du journal des webhooks",
+        "en": "Get all webhook event logs"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          },
+          "filters": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "statusCode": {
+                        "pipeline": [
+                          {
+                            "rule": "integer",
+                            "options": {
+                              "min_value": -2147483648,
+                              "max_value": 2147483647
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "statusText": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Success",
+                                "Failure"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "startDate": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "endDate": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "eventType": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "eventId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "resourceId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "webhookSubscriptionId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query WebhookEventLogs($first: Int, $after: String, $filters: WebhookEventLogFiltersInput) {\n  webhookEventLogs(first: $first, after: $after, filters: $filters) {\n    totalCount\n    pageInfo { hasNextPage hasPreviousPage startCursor endCursor }\n    edges { cursor node { id createdAt eventId eventDate eventType resourceId duration requestPayload responsePayload statusCode statusText webhookSubscription { id label endpoint eventTypes createdAt updatedAt } retryCount webhookSubscriptionLabel webhookSubscriptionEndpoint } }\n  }\n}",
+            "variables": {
+              "first": "input.first",
+              "filters": "input.filters"
+            },
+            "operation_name": "WebhookEventLogs"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/webhookEventLogs/pageInfo/endCursor",
+        "has_more": "/data/webhookEventLogs/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/webhookEventLogs/edges",
+        "key": "webhook_event_logs"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "webhook_event_type_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les types d'événements des webhooks",
+        "en": "Returns the list of supported webhook event types"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query WebhookEventTypes {\n  webhookEventTypes\n}",
+            "operation_name": "WebhookEventTypes"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/webhookEventTypes",
+        "key": "webhook_event_types"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "webhook_subscription_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un abonnement de webhook",
+        "en": "A webhook subscription, queried by its id"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query WebhookSubscription($id: ID!) {\n  webhookSubscription(id: $id) {\n    id\n    label\n    endpoint\n    eventTypes\n    createdAt\n    updatedAt\n    statusInfo { status }\n    kpi { totalHits errorRate }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "WebhookSubscription"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/webhookSubscription",
+        "key": "webhook_subscription"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "webhook_subscription_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les abonnements de webhook",
+        "en": "Returns the list of webhook subscriptions"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query WebhookSubscriptions($first: Int, $after: String) {\n  webhookSubscriptions(first: $first, after: $after) {\n    totalCount\n    pageInfo { hasNextPage hasPreviousPage startCursor endCursor }\n    edges { cursor node { id label endpoint eventTypes createdAt updatedAt statusInfo { status } kpi { totalHits errorRate } } }\n  }\n}",
+            "variables": {
+              "first": "input.first"
+            },
+            "operation_name": "WebhookSubscriptions"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/webhookSubscriptions/pageInfo/endCursor",
+        "has_more": "/data/webhookSubscriptions/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/webhookSubscriptions/edges",
+        "key": "webhook_subscriptions"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    }
+  ]
+}

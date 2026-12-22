@@ -1,0 +1,49 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {
+    "input": {
+      "id": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation CancelCapitalDepositCase($input: CancelCapitalDepositCaseInput!) {\n  cancelCapitalDepositCase(input: $input) {\n    __typename\n    ... on CancelCapitalDepositCaseSuccessPayload { capitalDepositCase { id shareholders { id onboarding { id } accountId status documents { id } createdAt updatedAt relatedCapitalDepositCase { id } } totalCapitalDepositAmount { currency value } companyName companyOnboarding { id accountName accountCountry acquisitionChannel createdAt email finalizedAt language accountHolder { id } onboardingUrl tcuUrl supportingDocumentCollection { id } updatedAt account { id } legalRepresentativeAcceptedIdentificationLevels } companyAccountId statusInfo { status } documents { id type downloadUrl uploadedAt createdAt updatedAt relatedCapitalDepositCase { id } relatedShareholder { id } } createdAt updatedAt } }\n  }\n}",
+      "variables": {
+        "input": {
+          "id": "exemple"
+        }
+      },
+      "operationName": "CancelCapitalDepositCase"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "errors": [
+        {
+          "message": "Erreur d'essai",
+          "extensions": {
+            "code": "THROTTLED"
+          }
+        }
+      ]
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

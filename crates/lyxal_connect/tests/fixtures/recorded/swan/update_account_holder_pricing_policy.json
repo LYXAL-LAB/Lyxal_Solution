@@ -1,0 +1,55 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {
+    "input": {
+      "accountHolderId": "exemple",
+      "pricingPolicyId": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation UpdateAccountHolderPricingPolicy($input: UpdateAccountHolderPricingPolicyInput!) {\n  updateAccountHolderPricingPolicy(input: $input) {\n    __typename\n    ... on UpdateAccountHolderPricingPolicySuccessPayload { pricingPolicy { id label } }\n  }\n}",
+      "variables": {
+        "input": {
+          "accountHolderId": "exemple",
+          "pricingPolicyId": "exemple"
+        }
+      },
+      "operationName": "UpdateAccountHolderPricingPolicy"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "updateAccountHolderPricingPolicy": {
+          "__typename": "UpdateAccountHolderPricingPolicySuccessPayload",
+          "pricingPolicy": {
+            "id": "id-1",
+            "label": "exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "pricing_policy": {
+      "id": "id-1",
+      "label": "exemple"
+    }
+  }
+}

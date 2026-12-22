@@ -1,0 +1,110 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query User($id: String) {\n  user(id: $id) {\n    id\n    mobilePhoneNumber\n    firstName\n    lastName\n    birthLastName\n    allFirstNames\n    fullName\n    birthDate\n    nationalityCCA3\n    birthCity\n    birthCountry\n    authenticators { os brand model userAgent acceptLanguage }\n    identificationLevels { PVID QES expert }\n    preferredNotificationChannel\n    status\n    createdAt\n    updatedAt\n    preferredLastName\n    joinedAt\n    verifiedEmails\n  }\n}",
+      "variables": {},
+      "operationName": "User"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "user": {
+          "id": "id-1",
+          "mobilePhoneNumber": "exemple",
+          "firstName": "exemple",
+          "lastName": "exemple",
+          "birthLastName": "exemple",
+          "allFirstNames": [
+            "exemple"
+          ],
+          "fullName": "exemple",
+          "birthDate": "2026-01-15",
+          "nationalityCCA3": "exemple",
+          "birthCity": "exemple",
+          "birthCountry": "exemple",
+          "authenticators": [
+            {
+              "os": "exemple",
+              "brand": "exemple",
+              "model": "exemple",
+              "userAgent": "exemple",
+              "acceptLanguage": "exemple"
+            }
+          ],
+          "identificationLevels": {
+            "PVID": false,
+            "QES": false,
+            "expert": false
+          },
+          "preferredNotificationChannel": "App",
+          "status": "Active",
+          "createdAt": "2026-01-15T10:00:00Z",
+          "updatedAt": "2026-01-15T10:00:00Z",
+          "preferredLastName": "exemple",
+          "joinedAt": "2026-01-15T10:00:00Z",
+          "verifiedEmails": [
+            "exemple"
+          ]
+        }
+      }
+    }
+  },
+  "output": {
+    "user": {
+      "id": "id-1",
+      "mobilePhoneNumber": "exemple",
+      "firstName": "exemple",
+      "lastName": "exemple",
+      "birthLastName": "exemple",
+      "allFirstNames": [
+        "exemple"
+      ],
+      "fullName": "exemple",
+      "birthDate": "2026-01-15",
+      "nationalityCCA3": "exemple",
+      "birthCity": "exemple",
+      "birthCountry": "exemple",
+      "authenticators": [
+        {
+          "os": "exemple",
+          "brand": "exemple",
+          "model": "exemple",
+          "userAgent": "exemple",
+          "acceptLanguage": "exemple"
+        }
+      ],
+      "identificationLevels": {
+        "PVID": false,
+        "QES": false,
+        "expert": false
+      },
+      "preferredNotificationChannel": "App",
+      "status": "Active",
+      "createdAt": "2026-01-15T10:00:00Z",
+      "updatedAt": "2026-01-15T10:00:00Z",
+      "preferredLastName": "exemple",
+      "joinedAt": "2026-01-15T10:00:00Z",
+      "verifiedEmails": [
+        "exemple"
+      ]
+    }
+  }
+}

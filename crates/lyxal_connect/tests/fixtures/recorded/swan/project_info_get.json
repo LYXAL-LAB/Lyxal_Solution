@@ -1,0 +1,176 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query ProjectInfo {\n  projectInfo {\n    id\n    B2BMembershipIDVerification\n    requireSupportingDocumentsDuringOnboarding\n    requireUbosDuringOnboarding\n    supportingDocumentSettings { collectMode communicationLanguage emailContact }\n    multipleAccountsSettings { canOpenAccount accountCreationLimit }\n    cardProducts { id name projectId status createdAt updatedAt applicableToPhysicalCards cardDesigns { id } defaultCardProduct fundingType cardPackage cardPrintingHub }\n    name\n    type\n    logoUri\n    accentColor\n    customConsentSubdomain\n    oAuthClientId\n    tcuDocumentId\n    webBankingSettings { canOpenAccount canViewAccountDetails canViewAccountStatement canManageVirtualIbans canInitiatePaymentsToNewBeneficiaries canInitiateCreditTransfers canViewPaymentList canOrderVirtualCards canOrderPhysicalCards canUpdateCards canViewMembers canAddNewMembers canCreateMerchantProfile canRequestOnlineCardsPaymentMethod canRequestSepaDirectDebitCorePaymentMethod canRequestSepaDirectDebitB2BPaymentMethod canRequestInternalDirectDebitCorePaymentMethod canRequestInternalDirectDebitB2BPaymentMethod canRequestChecksPaymentMethod canInitiateCheckMerchantPayments canCreateMerchantPaymentLinks }\n    status\n    allowsDesktopAuthentication\n    projectSettingsId\n    expectedMerchantProfileAdditionalInformation\n  }\n}",
+      "variables": {},
+      "operationName": "ProjectInfo"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "projectInfo": {
+          "id": "id-1",
+          "B2BMembershipIDVerification": false,
+          "requireSupportingDocumentsDuringOnboarding": false,
+          "requireUbosDuringOnboarding": false,
+          "supportingDocumentSettings": {
+            "collectMode": "API",
+            "communicationLanguage": "en",
+            "emailContact": "exemple"
+          },
+          "multipleAccountsSettings": {
+            "canOpenAccount": false,
+            "accountCreationLimit": 1
+          },
+          "cardProducts": [
+            {
+              "id": "id-1",
+              "name": "exemple",
+              "projectId": "id-1",
+              "status": "PendingReview",
+              "createdAt": "2026-01-15T10:00:00Z",
+              "updatedAt": "2026-01-15T10:00:00Z",
+              "applicableToPhysicalCards": false,
+              "cardDesigns": [
+                {
+                  "id": "id-1"
+                }
+              ],
+              "defaultCardProduct": false,
+              "fundingType": "Debit",
+              "cardPackage": "Standard",
+              "cardPrintingHub": "France"
+            }
+          ],
+          "name": "exemple",
+          "type": "Individual",
+          "logoUri": "exemple",
+          "accentColor": "exemple",
+          "customConsentSubdomain": "exemple",
+          "oAuthClientId": "exemple",
+          "tcuDocumentId": "exemple",
+          "webBankingSettings": {
+            "canOpenAccount": false,
+            "canViewAccountDetails": false,
+            "canViewAccountStatement": false,
+            "canManageVirtualIbans": false,
+            "canInitiatePaymentsToNewBeneficiaries": false,
+            "canInitiateCreditTransfers": false,
+            "canViewPaymentList": false,
+            "canOrderVirtualCards": false,
+            "canOrderPhysicalCards": false,
+            "canUpdateCards": false,
+            "canViewMembers": false,
+            "canAddNewMembers": false,
+            "canCreateMerchantProfile": false,
+            "canRequestOnlineCardsPaymentMethod": false,
+            "canRequestSepaDirectDebitCorePaymentMethod": false,
+            "canRequestSepaDirectDebitB2BPaymentMethod": false,
+            "canRequestInternalDirectDebitCorePaymentMethod": false,
+            "canRequestInternalDirectDebitB2BPaymentMethod": false,
+            "canRequestChecksPaymentMethod": false,
+            "canInitiateCheckMerchantPayments": false,
+            "canCreateMerchantPaymentLinks": false
+          },
+          "status": "Initiated",
+          "allowsDesktopAuthentication": false,
+          "projectSettingsId": "id-1",
+          "expectedMerchantProfileAdditionalInformation": [
+            "NumberOfEmployees"
+          ]
+        }
+      }
+    }
+  },
+  "output": {
+    "project_info": {
+      "id": "id-1",
+      "B2BMembershipIDVerification": false,
+      "requireSupportingDocumentsDuringOnboarding": false,
+      "requireUbosDuringOnboarding": false,
+      "supportingDocumentSettings": {
+        "collectMode": "API",
+        "communicationLanguage": "en",
+        "emailContact": "exemple"
+      },
+      "multipleAccountsSettings": {
+        "canOpenAccount": false,
+        "accountCreationLimit": 1
+      },
+      "cardProducts": [
+        {
+          "id": "id-1",
+          "name": "exemple",
+          "projectId": "id-1",
+          "status": "PendingReview",
+          "createdAt": "2026-01-15T10:00:00Z",
+          "updatedAt": "2026-01-15T10:00:00Z",
+          "applicableToPhysicalCards": false,
+          "cardDesigns": [
+            {
+              "id": "id-1"
+            }
+          ],
+          "defaultCardProduct": false,
+          "fundingType": "Debit",
+          "cardPackage": "Standard",
+          "cardPrintingHub": "France"
+        }
+      ],
+      "name": "exemple",
+      "type": "Individual",
+      "logoUri": "exemple",
+      "accentColor": "exemple",
+      "customConsentSubdomain": "exemple",
+      "oAuthClientId": "exemple",
+      "tcuDocumentId": "exemple",
+      "webBankingSettings": {
+        "canOpenAccount": false,
+        "canViewAccountDetails": false,
+        "canViewAccountStatement": false,
+        "canManageVirtualIbans": false,
+        "canInitiatePaymentsToNewBeneficiaries": false,
+        "canInitiateCreditTransfers": false,
+        "canViewPaymentList": false,
+        "canOrderVirtualCards": false,
+        "canOrderPhysicalCards": false,
+        "canUpdateCards": false,
+        "canViewMembers": false,
+        "canAddNewMembers": false,
+        "canCreateMerchantProfile": false,
+        "canRequestOnlineCardsPaymentMethod": false,
+        "canRequestSepaDirectDebitCorePaymentMethod": false,
+        "canRequestSepaDirectDebitB2BPaymentMethod": false,
+        "canRequestInternalDirectDebitCorePaymentMethod": false,
+        "canRequestInternalDirectDebitB2BPaymentMethod": false,
+        "canRequestChecksPaymentMethod": false,
+        "canInitiateCheckMerchantPayments": false,
+        "canCreateMerchantPaymentLinks": false
+      },
+      "status": "Initiated",
+      "allowsDesktopAuthentication": false,
+      "projectSettingsId": "id-1",
+      "expectedMerchantProfileAdditionalInformation": [
+        "NumberOfEmployees"
+      ]
+    }
+  }
+}

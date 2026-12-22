@@ -1,0 +1,47 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {
+    "input": {
+      "exportId": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation GenerateExportDownloadLink($input: GenerateExportDownloadLinkInput!) {\n  generateExportDownloadLink(input: $input) {\n    __typename\n    ... on GenerateExportDownloadLinkSuccessPayload { link }\n  }\n}",
+      "variables": {
+        "input": {
+          "exportId": "exemple"
+        }
+      },
+      "operationName": "GenerateExportDownloadLink"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "generateExportDownloadLink": {
+          "__typename": "GenerateExportDownloadLinkSuccessPayload",
+          "link": "exemple"
+        }
+      }
+    }
+  },
+  "output": {
+    "link": "exemple"
+  }
+}

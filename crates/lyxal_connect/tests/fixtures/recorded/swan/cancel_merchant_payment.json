@@ -1,0 +1,163 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {
+    "input": {
+      "merchantPaymentId": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation CancelMerchantPayment($input: CancelMerchantPaymentInput!) {\n  cancelMerchantPayment(input: $input) {\n    __typename\n    ... on CancelMerchantPaymentSuccessPayload { merchantPayment { id statusInfo { status createdAt } amount { currency value } merchantProfile { id accentColor accountId createdAt customerRegion expectedMonthlyMerchantProcessingVolume merchantLogoUrl merchantName merchantPaymentMethods { id } merchantWebsiteUrl paymentFrequency productType requestMerchantProfileUpdate { id } socialNetworkUrl supportWebsiteUrl termsAndConditionsUrl updatedAt } paymentMethod { id createdAt type methodId version updatedAt merchantProfile { id } } label reference externalReference billingAddress { addressLine1 addressLine2 city postalCode state country } updatedAt } }\n  }\n}",
+      "variables": {
+        "input": {
+          "merchantPaymentId": "exemple"
+        }
+      },
+      "operationName": "CancelMerchantPayment"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "cancelMerchantPayment": {
+          "__typename": "CancelMerchantPaymentSuccessPayload",
+          "merchantPayment": {
+            "id": "id-1",
+            "statusInfo": {
+              "status": "Initiated",
+              "createdAt": "2026-01-15T10:00:00Z"
+            },
+            "amount": {
+              "currency": "exemple",
+              "value": "exemple"
+            },
+            "merchantProfile": {
+              "id": "id-1",
+              "accentColor": "exemple",
+              "accountId": "id-1",
+              "createdAt": "2026-01-15T10:00:00Z",
+              "customerRegion": "Domestic",
+              "expectedMonthlyMerchantProcessingVolume": "LessThan5000",
+              "merchantLogoUrl": "exemple",
+              "merchantName": "exemple",
+              "merchantPaymentMethods": [
+                {
+                  "id": "id-1"
+                }
+              ],
+              "merchantWebsiteUrl": "exemple",
+              "paymentFrequency": "OneOff",
+              "productType": "Goods",
+              "requestMerchantProfileUpdate": {
+                "id": "id-1"
+              },
+              "socialNetworkUrl": "exemple",
+              "supportWebsiteUrl": "exemple",
+              "termsAndConditionsUrl": "exemple",
+              "updatedAt": "2026-01-15T10:00:00Z"
+            },
+            "paymentMethod": {
+              "id": "id-1",
+              "createdAt": "2026-01-15",
+              "type": "InternalDirectDebitStandard",
+              "methodId": "id-1",
+              "version": 1,
+              "updatedAt": "2026-01-15",
+              "merchantProfile": {
+                "id": "id-1"
+              }
+            },
+            "label": "exemple",
+            "reference": "exemple",
+            "externalReference": "exemple",
+            "billingAddress": {
+              "addressLine1": "exemple",
+              "addressLine2": "exemple",
+              "city": "exemple",
+              "postalCode": "exemple",
+              "state": "exemple",
+              "country": "exemple"
+            },
+            "updatedAt": "2026-01-15T10:00:00Z"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "merchant_payment": {
+      "id": "id-1",
+      "statusInfo": {
+        "status": "Initiated",
+        "createdAt": "2026-01-15T10:00:00Z"
+      },
+      "amount": {
+        "currency": "exemple",
+        "value": "exemple"
+      },
+      "merchantProfile": {
+        "id": "id-1",
+        "accentColor": "exemple",
+        "accountId": "id-1",
+        "createdAt": "2026-01-15T10:00:00Z",
+        "customerRegion": "Domestic",
+        "expectedMonthlyMerchantProcessingVolume": "LessThan5000",
+        "merchantLogoUrl": "exemple",
+        "merchantName": "exemple",
+        "merchantPaymentMethods": [
+          {
+            "id": "id-1"
+          }
+        ],
+        "merchantWebsiteUrl": "exemple",
+        "paymentFrequency": "OneOff",
+        "productType": "Goods",
+        "requestMerchantProfileUpdate": {
+          "id": "id-1"
+        },
+        "socialNetworkUrl": "exemple",
+        "supportWebsiteUrl": "exemple",
+        "termsAndConditionsUrl": "exemple",
+        "updatedAt": "2026-01-15T10:00:00Z"
+      },
+      "paymentMethod": {
+        "id": "id-1",
+        "createdAt": "2026-01-15",
+        "type": "InternalDirectDebitStandard",
+        "methodId": "id-1",
+        "version": 1,
+        "updatedAt": "2026-01-15",
+        "merchantProfile": {
+          "id": "id-1"
+        }
+      },
+      "label": "exemple",
+      "reference": "exemple",
+      "externalReference": "exemple",
+      "billingAddress": {
+        "addressLine1": "exemple",
+        "addressLine2": "exemple",
+        "city": "exemple",
+        "postalCode": "exemple",
+        "state": "exemple",
+        "country": "exemple"
+      },
+      "updatedAt": "2026-01-15T10:00:00Z"
+    }
+  }
+}

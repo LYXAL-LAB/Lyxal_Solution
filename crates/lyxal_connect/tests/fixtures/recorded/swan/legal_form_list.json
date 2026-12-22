@@ -1,0 +1,56 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {
+    "country": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query LegalForms($country: CCA3!) {\n  legalForms(country: $country) {\n    code\n    country\n    localName\n    localAbbreviation\n    companyType\n  }\n}",
+      "variables": {
+        "country": "exemple"
+      },
+      "operationName": "LegalForms"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "legalForms": [
+          {
+            "code": "exemple",
+            "country": "exemple",
+            "localName": "exemple",
+            "localAbbreviation": "exemple",
+            "companyType": "Association"
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "legal_forms": [
+      {
+        "code": "exemple",
+        "country": "exemple",
+        "localName": "exemple",
+        "localAbbreviation": "exemple",
+        "companyType": "Association"
+      }
+    ]
+  }
+}

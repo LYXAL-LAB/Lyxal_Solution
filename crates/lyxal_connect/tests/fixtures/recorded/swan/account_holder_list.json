@@ -1,0 +1,122 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query AccountHolders($first: Int, $before: String, $after: String, $filters: AccountHolderFilterInput, $orderBy: AccountHolderOrderByInput) {\n  accountHolders(first: $first, before: $before, after: $after, filters: $filters, orderBy: $orderBy) {\n    totalCount\n    pageInfo { hasNextPage hasPreviousPage startCursor endCursor }\n    edges { cursor node { id verificationStatus verificationStatusInfo { status } info { type name } statusInfo { status } residencyAddress { addressLine1 addressLine2 city postalCode state country } createdDate updatedDate riskInfo { amlRiskLevel amlScore dueDiligenceLevel } pricingPolicy { id label } } }\n  }\n}",
+      "variables": {},
+      "operationName": "AccountHolders"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "accountHolders": {
+          "totalCount": 1,
+          "pageInfo": {
+            "hasNextPage": true,
+            "hasPreviousPage": false,
+            "startCursor": "exemple",
+            "endCursor": "exemple"
+          },
+          "edges": [
+            {
+              "cursor": "exemple",
+              "node": {
+                "id": "id-1",
+                "verificationStatus": "NotStarted",
+                "verificationStatusInfo": {
+                  "status": "NotStarted"
+                },
+                "info": {
+                  "type": "Individual",
+                  "name": "exemple"
+                },
+                "statusInfo": {
+                  "status": "Enabled"
+                },
+                "residencyAddress": {
+                  "addressLine1": "exemple",
+                  "addressLine2": "exemple",
+                  "city": "exemple",
+                  "postalCode": "exemple",
+                  "state": "exemple",
+                  "country": "exemple"
+                },
+                "createdDate": "2026-01-15T10:00:00Z",
+                "updatedDate": "2026-01-15T10:00:00Z",
+                "riskInfo": {
+                  "amlRiskLevel": "Low",
+                  "amlScore": 1,
+                  "dueDiligenceLevel": "Simplified"
+                },
+                "pricingPolicy": {
+                  "id": "id-1",
+                  "label": "exemple"
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "output": {
+    "account_holders": [
+      {
+        "cursor": "exemple",
+        "node": {
+          "id": "id-1",
+          "verificationStatus": "NotStarted",
+          "verificationStatusInfo": {
+            "status": "NotStarted"
+          },
+          "info": {
+            "type": "Individual",
+            "name": "exemple"
+          },
+          "statusInfo": {
+            "status": "Enabled"
+          },
+          "residencyAddress": {
+            "addressLine1": "exemple",
+            "addressLine2": "exemple",
+            "city": "exemple",
+            "postalCode": "exemple",
+            "state": "exemple",
+            "country": "exemple"
+          },
+          "createdDate": "2026-01-15T10:00:00Z",
+          "updatedDate": "2026-01-15T10:00:00Z",
+          "riskInfo": {
+            "amlRiskLevel": "Low",
+            "amlScore": 1,
+            "dueDiligenceLevel": "Simplified"
+          },
+          "pricingPolicy": {
+            "id": "id-1",
+            "label": "exemple"
+          }
+        }
+      }
+    ]
+  },
+  "next": {
+    "after": "exemple"
+  }
+}

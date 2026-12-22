@@ -1,0 +1,145 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {
+    "input": {
+      "sepaBeneficiaries": [
+        {
+          "iban": "FR7630006000011234567890189",
+          "name": "exemple"
+        }
+      ],
+      "accountId": "exemple",
+      "consentRedirectUrl": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation AddTrustedSepaBeneficiaries($input: AddTrustedSepaBeneficiariesInput!) {\n  addTrustedSepaBeneficiaries(input: $input) {\n    __typename\n    ... on AddTrustedSepaBeneficiariesSuccessPayload { trustedBeneficiaries { id createdAt updatedAt name label statusInfo { status __typename ... on TrustedBeneficiaryConsentPendingStatusInfo { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } } } type iban address { addressLine1 addressLine2 city postalCode state country } } }\n  }\n}",
+      "variables": {
+        "input": {
+          "sepaBeneficiaries": [
+            {
+              "iban": "FR7630006000011234567890189",
+              "name": "exemple"
+            }
+          ],
+          "accountId": "exemple",
+          "consentRedirectUrl": "exemple"
+        }
+      },
+      "operationName": "AddTrustedSepaBeneficiaries"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "addTrustedSepaBeneficiaries": {
+          "__typename": "AddTrustedSepaBeneficiariesSuccessPayload",
+          "trustedBeneficiaries": [
+            {
+              "id": "id-1",
+              "createdAt": "2026-01-15T10:00:00Z",
+              "updatedAt": "2026-01-15T10:00:00Z",
+              "name": "exemple",
+              "label": "exemple",
+              "statusInfo": {
+                "status": "Canceled",
+                "__typename": "TrustedBeneficiaryConsentPendingStatusInfo",
+                "consent": {
+                  "id": "id-1",
+                  "requireSCA": false,
+                  "status": "Accepted",
+                  "createdAt": "2026-01-15T10:00:00Z",
+                  "updatedAt": "2026-01-15T10:00:00Z",
+                  "startedAt": "2026-01-15T10:00:00Z",
+                  "expiredAt": "2026-01-15T10:00:00Z",
+                  "purpose": "RequestCreditLimit",
+                  "consentUrl": "exemple",
+                  "redirectUrl": "exemple",
+                  "userId": "exemple",
+                  "user": {
+                    "id": "id-1"
+                  },
+                  "challenge": "exemple",
+                  "acceptedAt": "2026-01-15T10:00:00Z",
+                  "refusedAt": "2026-01-15T10:00:00Z",
+                  "canceledAt": "2026-01-15T10:00:00Z"
+                }
+              },
+              "type": "Internal",
+              "iban": "exemple",
+              "address": {
+                "addressLine1": "exemple",
+                "addressLine2": "exemple",
+                "city": "exemple",
+                "postalCode": "exemple",
+                "state": "exemple",
+                "country": "exemple"
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "output": {
+    "trusted_beneficiaries": [
+      {
+        "id": "id-1",
+        "createdAt": "2026-01-15T10:00:00Z",
+        "updatedAt": "2026-01-15T10:00:00Z",
+        "name": "exemple",
+        "label": "exemple",
+        "statusInfo": {
+          "status": "Canceled",
+          "__typename": "TrustedBeneficiaryConsentPendingStatusInfo",
+          "consent": {
+            "id": "id-1",
+            "requireSCA": false,
+            "status": "Accepted",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "updatedAt": "2026-01-15T10:00:00Z",
+            "startedAt": "2026-01-15T10:00:00Z",
+            "expiredAt": "2026-01-15T10:00:00Z",
+            "purpose": "RequestCreditLimit",
+            "consentUrl": "exemple",
+            "redirectUrl": "exemple",
+            "userId": "exemple",
+            "user": {
+              "id": "id-1"
+            },
+            "challenge": "exemple",
+            "acceptedAt": "2026-01-15T10:00:00Z",
+            "refusedAt": "2026-01-15T10:00:00Z",
+            "canceledAt": "2026-01-15T10:00:00Z"
+          }
+        },
+        "type": "Internal",
+        "iban": "exemple",
+        "address": {
+          "addressLine1": "exemple",
+          "addressLine2": "exemple",
+          "city": "exemple",
+          "postalCode": "exemple",
+          "state": "exemple",
+          "country": "exemple"
+        }
+      }
+    ]
+  }
+}

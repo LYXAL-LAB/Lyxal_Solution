@@ -1,0 +1,64 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {
+    "digital_card_id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query DigitalCard($digitalCardId: ID!) {\n  digitalCard(digitalCardId: $digitalCardId) {\n    projectId\n    cardId\n    id\n    type\n    createdAt\n    updatedAt\n    walletProvider { name id }\n    tokenReferenceId\n  }\n}",
+      "variables": {
+        "digitalCardId": "exemple"
+      },
+      "operationName": "DigitalCard"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "digitalCard": {
+          "projectId": "id-1",
+          "cardId": "id-1",
+          "id": "id-1",
+          "type": "Manual",
+          "createdAt": "2026-01-15T10:00:00Z",
+          "updatedAt": "2026-01-15T10:00:00Z",
+          "walletProvider": {
+            "name": "exemple",
+            "id": "exemple"
+          },
+          "tokenReferenceId": "exemple"
+        }
+      }
+    }
+  },
+  "output": {
+    "digital_card": {
+      "projectId": "id-1",
+      "cardId": "id-1",
+      "id": "id-1",
+      "type": "Manual",
+      "createdAt": "2026-01-15T10:00:00Z",
+      "updatedAt": "2026-01-15T10:00:00Z",
+      "walletProvider": {
+        "name": "exemple",
+        "id": "exemple"
+      },
+      "tokenReferenceId": "exemple"
+    }
+  }
+}

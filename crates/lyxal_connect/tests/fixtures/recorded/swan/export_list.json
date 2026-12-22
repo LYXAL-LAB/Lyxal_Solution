@@ -1,0 +1,72 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query Exports($after: String, $before: String, $filters: ExportFilterInput, $first: Int) {\n  exports(after: $after, before: $before, filters: $filters, first: $first) {\n    totalCount\n    pageInfo { hasNextPage hasPreviousPage startCursor endCursor }\n    edges { cursor node { id type statusInfo { status } createdAt } }\n  }\n}",
+      "variables": {},
+      "operationName": "Exports"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "exports": {
+          "totalCount": 1,
+          "pageInfo": {
+            "hasNextPage": true,
+            "hasPreviousPage": false,
+            "startCursor": "exemple",
+            "endCursor": "exemple"
+          },
+          "edges": [
+            {
+              "cursor": "exemple",
+              "node": {
+                "id": "id-1",
+                "type": "Accounts",
+                "statusInfo": {
+                  "status": "Running"
+                },
+                "createdAt": "2026-01-15T10:00:00Z"
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "output": {
+    "exports": [
+      {
+        "cursor": "exemple",
+        "node": {
+          "id": "id-1",
+          "type": "Accounts",
+          "statusInfo": {
+            "status": "Running"
+          },
+          "createdAt": "2026-01-15T10:00:00Z"
+        }
+      }
+    ]
+  },
+  "next": {
+    "after": "exemple"
+  }
+}

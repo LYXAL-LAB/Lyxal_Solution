@@ -1,0 +1,132 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query Users($after: String, $before: String, $filters: UserFilterInput, $first: Int, $search: String) {\n  users(after: $after, before: $before, filters: $filters, first: $first, search: $search) {\n    totalCount\n    pageInfo { hasNextPage hasPreviousPage startCursor endCursor }\n    edges { cursor node { id mobilePhoneNumber firstName lastName birthLastName allFirstNames fullName birthDate nationalityCCA3 birthCity birthCountry authenticators { os brand model userAgent acceptLanguage } identificationLevels { PVID QES expert } preferredNotificationChannel status createdAt updatedAt preferredLastName joinedAt verifiedEmails } }\n  }\n}",
+      "variables": {},
+      "operationName": "Users"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "users": {
+          "totalCount": 1,
+          "pageInfo": {
+            "hasNextPage": true,
+            "hasPreviousPage": false,
+            "startCursor": "exemple",
+            "endCursor": "exemple"
+          },
+          "edges": [
+            {
+              "cursor": "exemple",
+              "node": {
+                "id": "id-1",
+                "mobilePhoneNumber": "exemple",
+                "firstName": "exemple",
+                "lastName": "exemple",
+                "birthLastName": "exemple",
+                "allFirstNames": [
+                  "exemple"
+                ],
+                "fullName": "exemple",
+                "birthDate": "2026-01-15",
+                "nationalityCCA3": "exemple",
+                "birthCity": "exemple",
+                "birthCountry": "exemple",
+                "authenticators": [
+                  {
+                    "os": "exemple",
+                    "brand": "exemple",
+                    "model": "exemple",
+                    "userAgent": "exemple",
+                    "acceptLanguage": "exemple"
+                  }
+                ],
+                "identificationLevels": {
+                  "PVID": false,
+                  "QES": false,
+                  "expert": false
+                },
+                "preferredNotificationChannel": "App",
+                "status": "Active",
+                "createdAt": "2026-01-15T10:00:00Z",
+                "updatedAt": "2026-01-15T10:00:00Z",
+                "preferredLastName": "exemple",
+                "joinedAt": "2026-01-15T10:00:00Z",
+                "verifiedEmails": [
+                  "exemple"
+                ]
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "output": {
+    "users": [
+      {
+        "cursor": "exemple",
+        "node": {
+          "id": "id-1",
+          "mobilePhoneNumber": "exemple",
+          "firstName": "exemple",
+          "lastName": "exemple",
+          "birthLastName": "exemple",
+          "allFirstNames": [
+            "exemple"
+          ],
+          "fullName": "exemple",
+          "birthDate": "2026-01-15",
+          "nationalityCCA3": "exemple",
+          "birthCity": "exemple",
+          "birthCountry": "exemple",
+          "authenticators": [
+            {
+              "os": "exemple",
+              "brand": "exemple",
+              "model": "exemple",
+              "userAgent": "exemple",
+              "acceptLanguage": "exemple"
+            }
+          ],
+          "identificationLevels": {
+            "PVID": false,
+            "QES": false,
+            "expert": false
+          },
+          "preferredNotificationChannel": "App",
+          "status": "Active",
+          "createdAt": "2026-01-15T10:00:00Z",
+          "updatedAt": "2026-01-15T10:00:00Z",
+          "preferredLastName": "exemple",
+          "joinedAt": "2026-01-15T10:00:00Z",
+          "verifiedEmails": [
+            "exemple"
+          ]
+        }
+      }
+    ]
+  },
+  "next": {
+    "after": "exemple"
+  }
+}

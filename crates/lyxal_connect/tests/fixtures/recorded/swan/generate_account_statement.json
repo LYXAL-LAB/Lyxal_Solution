@@ -1,0 +1,174 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {
+    "input": {
+      "accountId": "exemple",
+      "openingDate": "2026-01-15T10:00:00Z",
+      "closingDate": "2026-01-15T10:00:00Z"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation GenerateAccountStatement($input: GenerateAccountStatementInput!) {\n  generateAccountStatement(input: $input) {\n    id\n    account { id number name holder { id } cashAccountType country paymentLevel currency createdAt updatedAt requiredConsentToFetchNewTransactions language legalRepresentativeMembership { id } paymentAccountType upgradedAt bankDetails BIC IBAN blockSDD creditLimitSettings { id } }\n    openingBalance { currency value }\n    closingBalance { currency value }\n    openingDate\n    closingDate\n    statusInfo { status }\n    period\n    totalCredits { currency value }\n    totalDebits { currency value }\n    feeCredits { currency value }\n    feeDebits { currency value }\n    format\n    createdAt\n    updatedAt\n  }\n}",
+      "variables": {
+        "input": {
+          "accountId": "exemple",
+          "openingDate": "2026-01-15T10:00:00Z",
+          "closingDate": "2026-01-15T10:00:00Z"
+        }
+      },
+      "operationName": "GenerateAccountStatement"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "generateAccountStatement": {
+          "id": "id-1",
+          "account": {
+            "id": "id-1",
+            "number": "exemple",
+            "name": "exemple",
+            "holder": {
+              "id": "id-1"
+            },
+            "cashAccountType": "Current",
+            "country": "FRA",
+            "paymentLevel": "Limited",
+            "currency": "exemple",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "updatedAt": "2026-01-15T10:00:00Z",
+            "requiredConsentToFetchNewTransactions": false,
+            "language": "de",
+            "legalRepresentativeMembership": {
+              "id": "id-1"
+            },
+            "paymentAccountType": "EMoney",
+            "upgradedAt": "2026-01-15T10:00:00Z",
+            "bankDetails": "exemple",
+            "BIC": "exemple",
+            "IBAN": "exemple",
+            "blockSDD": false,
+            "creditLimitSettings": {
+              "id": "id-1"
+            }
+          },
+          "openingBalance": {
+            "currency": "exemple",
+            "value": "exemple"
+          },
+          "closingBalance": {
+            "currency": "exemple",
+            "value": "exemple"
+          },
+          "openingDate": "2026-01-15T10:00:00Z",
+          "closingDate": "2026-01-15T10:00:00Z",
+          "statusInfo": {
+            "status": "Failed"
+          },
+          "period": "Monthly",
+          "totalCredits": {
+            "currency": "exemple",
+            "value": "exemple"
+          },
+          "totalDebits": {
+            "currency": "exemple",
+            "value": "exemple"
+          },
+          "feeCredits": {
+            "currency": "exemple",
+            "value": "exemple"
+          },
+          "feeDebits": {
+            "currency": "exemple",
+            "value": "exemple"
+          },
+          "format": "PDF",
+          "createdAt": "2026-01-15T10:00:00Z",
+          "updatedAt": "2026-01-15T10:00:00Z"
+        }
+      }
+    }
+  },
+  "output": {
+    "generate_account_statement": {
+      "id": "id-1",
+      "account": {
+        "id": "id-1",
+        "number": "exemple",
+        "name": "exemple",
+        "holder": {
+          "id": "id-1"
+        },
+        "cashAccountType": "Current",
+        "country": "FRA",
+        "paymentLevel": "Limited",
+        "currency": "exemple",
+        "createdAt": "2026-01-15T10:00:00Z",
+        "updatedAt": "2026-01-15T10:00:00Z",
+        "requiredConsentToFetchNewTransactions": false,
+        "language": "de",
+        "legalRepresentativeMembership": {
+          "id": "id-1"
+        },
+        "paymentAccountType": "EMoney",
+        "upgradedAt": "2026-01-15T10:00:00Z",
+        "bankDetails": "exemple",
+        "BIC": "exemple",
+        "IBAN": "exemple",
+        "blockSDD": false,
+        "creditLimitSettings": {
+          "id": "id-1"
+        }
+      },
+      "openingBalance": {
+        "currency": "exemple",
+        "value": "exemple"
+      },
+      "closingBalance": {
+        "currency": "exemple",
+        "value": "exemple"
+      },
+      "openingDate": "2026-01-15T10:00:00Z",
+      "closingDate": "2026-01-15T10:00:00Z",
+      "statusInfo": {
+        "status": "Failed"
+      },
+      "period": "Monthly",
+      "totalCredits": {
+        "currency": "exemple",
+        "value": "exemple"
+      },
+      "totalDebits": {
+        "currency": "exemple",
+        "value": "exemple"
+      },
+      "feeCredits": {
+        "currency": "exemple",
+        "value": "exemple"
+      },
+      "feeDebits": {
+        "currency": "exemple",
+        "value": "exemple"
+      },
+      "format": "PDF",
+      "createdAt": "2026-01-15T10:00:00Z",
+      "updatedAt": "2026-01-15T10:00:00Z"
+    }
+  }
+}

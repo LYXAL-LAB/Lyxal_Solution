@@ -1,0 +1,47 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {
+    "input": {
+      "webhookSubscriptionId": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation RemoveWebhookSubscription($input: WebhookSubscriptionIdInput!) {\n  removeWebhookSubscription(input: $input) {\n    __typename\n    ... on RemoveWebhookSubscriptionSuccessPayload { subscriptionRemovedSuccessfully }\n  }\n}",
+      "variables": {
+        "input": {
+          "webhookSubscriptionId": "exemple"
+        }
+      },
+      "operationName": "RemoveWebhookSubscription"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "errors": [
+        {
+          "message": "Erreur d'essai",
+          "extensions": {
+            "code": "NOT_FOUND"
+          }
+        }
+      ]
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

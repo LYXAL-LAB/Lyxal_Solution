@@ -1,0 +1,61 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {
+    "input": {
+      "merchantPaymentMethodId": "exemple",
+      "rollingReserve": {
+        "percentage": 1,
+        "rollingDays": 1
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation UpdateMerchantPaymentMethodRollingReserve($input: UpdateMerchantPaymentMethodRollingReserveInput!) {\n  updateMerchantPaymentMethodRollingReserve(input: $input) {\n    __typename\n    ... on UpdateMerchantPaymentMethodRollingReserveSuccessPayload { rollingReserve { percentage rollingDays } }\n  }\n}",
+      "variables": {
+        "input": {
+          "merchantPaymentMethodId": "exemple",
+          "rollingReserve": {
+            "percentage": 1,
+            "rollingDays": 1
+          }
+        }
+      },
+      "operationName": "UpdateMerchantPaymentMethodRollingReserve"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "updateMerchantPaymentMethodRollingReserve": {
+          "__typename": "UpdateMerchantPaymentMethodRollingReserveSuccessPayload",
+          "rollingReserve": {
+            "percentage": 1,
+            "rollingDays": 1
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "rolling_reserve": {
+      "percentage": 1,
+      "rollingDays": 1
+    }
+  }
+}
