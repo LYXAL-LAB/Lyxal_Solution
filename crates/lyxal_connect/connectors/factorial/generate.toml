@@ -1,0 +1,2031 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur factorial (lot C5 ; plan
+# §8.1 decies). API publique de Factorial (logiciel de gestion des ressources humaines :
+# salariés, contrats, pointage, congés, plannings, notes de frais, recrutement, évaluations,
+# formations, paie, finance, projets), version datée 2026-10-01, générée depuis la description
+# OpenAPI 3.1 servie par Factorial, puis relue (plan §6.3).
+#
+# La description ne porte aucune licence : elle n'est pas recopiée dans le dépôt. Régénérer :
+# télécharger [source] download puis
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/factorial --spec <fichier>
+# (scripts/connect/spec_watch.py --fetch compare son empreinte à celle notée dans coverage.md).
+#
+# Adresse : production seule (api.factorialhr.com, jetons par id.factorialhr.com : description
+# et documentation, « Environments: production and demo »). L'environnement de démonstration
+# (api.eu2.demo.factorial.dev, id.eu2.demo.factorial.dev : autre hôte de l'API et autre hôte des
+# jetons, comptes ouverts par Factorial) est reporté (ROADMAP). La version datée de l'API est
+# dans l'adresse de base : une version nouvelle (une par trimestre, servie un an) est une
+# régénération.
+#
+# Noms : la table [names] a été écrite à la première génération, puis relue :
+# <module>_<ressource>_<action> ; actions POST …/<ressource>/<action> nommées par l'action sans
+# suffixe _create (attendance_shift_clock_in, timeoff_leave_approve), listes de ressources au
+# nom sans « s » final en _list (contract_contract_version_meta_data_list), quatre noms de plus
+# de 64 caractères raccourcis.
+
+[connector]
+id = "factorial"
+version = "0.1.0"
+stability = "beta"
+categories = ["hr"]
+documentation = "https://apidoc.factorialhr.com/"
+base_url = "https://api.factorialhr.com/api/2026-10-01/resources"
+
+[source]
+url = "https://api.factorialhr.com/oas (version 2026-10-01, téléchargée le 2026-12-22, non recopiée)"
+download = "https://api.factorialhr.com/oas"
+suffix = ".json"
+license = "aucune licence déclarée par la description : non recopiée dans le dépôt, lue pour les noms, chemins et schémas"
+
+# OAuth 2.0 de Factorial ID (application créée par un administrateur dans Factorial,
+# « Settings → Advanced configuration → OAuth applications », client confidentiel) : code
+# d'autorisation, identifiants du client dans le corps (client_secret_post : exemples de la
+# documentation), PKCE S256 (demandé par Factorial aux clients publics, accepté d'un client
+# confidentiel : à confirmer aux essais réels), jeton d'accès d'une heure renouvelé par le jeton
+# de renouvellement. resource_owner_type=company : jeton d'entreprise (« Company Token », accès
+# à toute l'entreprise, autorisé par un administrateur) ; le jeton d'utilisateur, limité au
+# groupe de permissions d'un salarié, est reporté (ROADMAP). Portées : une par domaine, lecture
+# et écriture ensemble (documentation, « OAuth Scopes ») ; les portées read et write de la
+# description ne sont pas dans cette liste et ne sont exigées par aucune opération.
+# Clé d'API de l'entreprise (en-tête x-api-key, sans expiration, toutes les portées) : usage
+# interne à l'entreprise (documentation, « Authentication methods »).
+[auth]
+entries = [
+    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://id.factorialhr.com/oauth/authorize", token_url = "https://id.factorialhr.com/api/oauth/token", pkce = "S256", client_auth = "client_secret_post", scope_separator = " ", default_scopes = [], authorize_params = { resource_owner_type = "company" } },
+    { kind = "api_key_header", apply = "api_key_header", header = "x-api-key" },
+]
+
+# Hors du connecteur : abonnements de webhook (lectures, création et modification rendent le
+# secret « challenge » que Factorial renvoie dans l'en-tête x-factorial-wh-challenge de chaque
+# livraison : une opération ne rend jamais de secret ; la réception des webhooks de Factorial,
+# vérifiée par ce secret, est reportée, ROADMAP) ; changement du mode d'affectation d'un projet,
+# que sa description dit déprécié et bientôt retiré
+[exclude]
+"GET /api/2026-10-01/resources/api_public/webhook_subscriptions" = "la réponse porte le secret de vérification des webhooks (challenge) : abonnements tenus par la réception des webhooks, reportée (une opération ne rend jamais de secret)"
+"POST /api/2026-10-01/resources/api_public/webhook_subscriptions" = "la réponse porte le secret de vérification des webhooks (challenge) : abonnements tenus par la réception des webhooks, reportée (une opération ne rend jamais de secret)"
+"GET /api/2026-10-01/resources/api_public/webhook_subscriptions/{id}" = "la réponse porte le secret de vérification des webhooks (challenge) : abonnements tenus par la réception des webhooks, reportée (une opération ne rend jamais de secret)"
+"PUT /api/2026-10-01/resources/api_public/webhook_subscriptions/{id}" = "la réponse porte le secret de vérification des webhooks (challenge) : abonnements tenus par la réception des webhooks, reportée (une opération ne rend jamais de secret)"
+"DELETE /api/2026-10-01/resources/api_public/webhook_subscriptions/{id}" = "abonnements de webhook tenus par la réception des webhooks, reportée (les autres opérations des abonnements rendent leur secret)"
+"POST /api/2026-10-01/resources/project_management/projects/change_assignment" = "dépréciée par sa description (« this endpoint will be removed soon »)"
+
+# Erreurs : codes HTTP (documentation, « Errors » : 400, 401, 403, 404, 422, 429, 5xx) ; la
+# description ne décrit aucun corps d'erreur, et le code lisible par machine d'un 422 n'est rendu
+# que par certaines opérations
+[errors]
+style = "http_status"
+
+# Débit documenté (« Rate limits ») : 200 requêtes POST par minute (429 au-delà) ; débit du
+# connecteur gardé à cette valeur par seconde pour toutes les méthodes
+[rate_limit]
+per_second = 3
+burst = 10
+
+# Entrées : numéros de téléphone et pays sans règle déduite du nom (exemples de la description
+# hors du format E.164 : « 657483987 » ; pays en minuscules : « es », que la règle du Core
+# rendrait en majuscules) ; filtres objets de requête (managed_by_filter des campagnes
+# d'évaluation) dépliés en nom[membre]
+[inputs]
+plain = ["phone", "phone_number", "country"]
+deep_object = true
+
+# Écritures sensibles que ni la méthode ni le chemin ne désignent : fin de contrat d'un salarié et
+# son annulation, mutation vers une autre entité juridique, approbations et refus (circuits
+# d'approbation, heures supplémentaires, absences), dépenses marquées payées ou au montant
+# remboursable modifié, suppressions par lot ou réversibles, corbeille des documents, compteur de
+# congés supprimé avec report
+[writes]
+sensitive = [
+    "employee_employee_terminate",
+    "employee_employee_unterminate",
+    "contract_legal_entity_change_create",
+    "approval_materialized_approvals_flow_approve_resource",
+    "approval_materialized_approvals_flow_reject_resource",
+    "attendance_overtime_request_approve",
+    "attendance_overtime_request_reject",
+    "attendance_review_bulk_destroy",
+    "document_document_move_to_trash_bin",
+    "expense_expensable_bulk_set_to_paid",
+    "expense_expensable_update_reimbursable_amount",
+    "project_management_project_soft_delete",
+    "project_management_project_task_bulk_destroy",
+    "project_management_time_record_bulk_delete",
+    "project_management_time_record_bulk_process",
+    "shift_management_shift_bulk_delete",
+    "task_task_bulk_delete",
+    "timeoff_allowance_delete_with_alt_allowance",
+    "timeoff_leave_approve",
+    "timeoff_leave_approve_all",
+    "timeoff_leave_reject",
+    "timeoff_leave_bulk_delete",
+    "training_session_access_membership_bulk_destroy",
+    "training_training_membership_bulk_destroy",
+    "training_training_bulk_delete",
+    "work_schedule_day_configuration_bulk_cud",
+]
+
+# Essai : identifiants de l'appel (entreprise de la clé ou du jeton ; aucune entrée). Pas de
+# « qui suis-je » : fonction propre à écrire (ROADMAP)
+[test]
+operation = "api_public_credential_list"
+
+[cases]
+auth = "api_key_header"
+
+# Adresses d'exemple de la description sur des domaines réels : valeurs fictives
+[cases.replace]
+"ana@factorial.com" = "ana@exemple.test"
+"juan@factorial.com" = "juan@exemple.test"
+"john@factorial.com" = "john@exemple.test"
+"test@factorial.co" = "essai@exemple.test"
+"employee@company.com" = "salarie@exemple.test"
+"jane.doe@service.com" = "jane.doe@exemple.test"
+"https://anaperez.factorial.com" = "https://anaperez.exemple.test"
+
+# Exemples de la description contraires au type qu'elle déclare (texte écrit en nombre ou en
+# booléen, entier écrit en texte, valeur hors de l'énumération) : corrigés dans les cas, jamais
+# dans le contrôle des entrées
+[cases.input.ats_candidate_create]
+phone_number = "645786980"
+
+[cases.input.ats_candidate_update]
+phone_number = "645786980"
+
+[cases.input.attendance_shift_create]
+half_day = "true"
+
+[cases.input.banking_bank_account_create_manual]
+legal_entity_id = "11"
+
+[cases.input.custom_field_field_create]
+options = ["oui", "non", "peut-être"]
+
+[cases.input.employee_employee_create_with_contract]
+postal_code = "27004"
+social_security_number = "000000000000"
+
+[cases.input.employee_employee_update]
+postal_code = "27004"
+social_security_number = "000000000000"
+phone_number = "657483987"
+contact_number = "657482908"
+
+[cases.input.payroll_employee_identifier_create]
+social_security_number = "000000000"
+tax_id = "000000000"
+
+[cases.input.payroll_employee_identifier_update]
+social_security_number = "000000000"
+tax_id = "000000000"
+
+[cases.input.payroll_supplement_create]
+amount_in_cents = 50000
+
+[cases.input.performance_review_evaluation_replace_reviewer]
+id = "1"
+new_reviewer_access_id = "5"
+
+[cases.input.timeoff_leave_create]
+hours_amount_in_cents = 800
+medical_leave_type = 4
+
+[cases.input.timeoff_leave_update]
+hours_amount_in_cents = 800
+
+[cases.input.training_session_list]
+training_class_ids = ["1"]
+
+[cases.input.payroll_integrations_base_code_list]
+integrations = ["a3innuva"]
+
+[cases.input.finance_journal_entry_create]
+lines = [{ account_id = "9876", debit_amount_cents = 0, credit_amount_cents = 100, external_id = "LINE-001" }, { account_id = "9876", debit_amount_cents = 100, credit_amount_cents = 0, external_id = "LINE-002" }]
+
+[cases.input.performance_review_evaluation_list]
+reviewer_strategies = ["manager"]
+
+[cases.input.task_task_bulk_update]
+tasks = [{ id = "1", name = "My task", content = "Complete your performance review before Friday", due_on = "2024-06-06", assignee_ids = ["1"], status = "todo" }]
+
+[cases.input.time_planning_planned_break_bulk_create]
+planned_breaks = [{ id = "1", start_at = "2020-09-07T06:00:00.000+00:00", end_at = "2020-09-07T15:00:00.000+00:00", duration = 30, break_type = "semi_flexible", break_configuration_id = "1", shift_id = "1" }]
+
+[cases.input.timeoff_allowance_create]
+tenure_periods = [{ period_type = "years", period_length = 1, adjustment_in_cents = 100, max_cap_in_cents = 100, time_worked_based_hours_accrued_in_cents = 100, time_worked_based_per_hours_worked_in_cents = 100, balance_type = "fixed_balance" }]
+range_type = "exact_range"
+
+[cases.input.timeoff_allowance_update]
+tenure_periods = [{ period_type = "years", period_length = 1, adjustment_in_cents = 100, max_cap_in_cents = 100, time_worked_based_hours_accrued_in_cents = 100, time_worked_based_per_hours_worked_in_cents = 100, balance_type = "fixed_balance" }]
+range_type = "exact_range"
+
+# SIRET d'exemple de la description (« FR00123456789 ») refusé par la clé de Luhn du Core
+[cases.input.location_location_create]
+siret = "73282932000074"
+
+[cases.input.location_location_update]
+siret = "73282932000074"
+
+[[services.prefix]]
+prefix = "/api/2026-10-01/resources/api_public/"
+service = "api_public"
+
+[[services.prefix]]
+prefix = "/api/2026-10-01/resources/approvals/"
+service = "approvals"
+
+[[services.prefix]]
+prefix = "/api/2026-10-01/resources/ats/"
+service = "ats"
+
+[[services.prefix]]
+prefix = "/api/2026-10-01/resources/attendance/"
+service = "attendance"
+
+[[services.prefix]]
+prefix = "/api/2026-10-01/resources/banking/"
+service = "banking"
+
+[[services.prefix]]
+prefix = "/api/2026-10-01/resources/bookkeepers_management/"
+service = "bookkeepers_management"
+
+[[services.prefix]]
+prefix = "/api/2026-10-01/resources/companies/"
+service = "companies"
+
+[[services.prefix]]
+prefix = "/api/2026-10-01/resources/compensations/"
+service = "compensations"
+
+[[services.prefix]]
+prefix = "/api/2026-10-01/resources/contracts/"
+service = "contracts"
+
+[[services.prefix]]
+prefix = "/api/2026-10-01/resources/custom_fields/"
+service = "custom_fields"
+
+[[services.prefix]]
+prefix = "/api/2026-10-01/resources/custom_resources/"
+service = "custom_resources"
+
+[[services.prefix]]
+prefix = "/api/2026-10-01/resources/documents/"
+service = "documents"
+
+[[services.prefix]]
+prefix = "/api/2026-10-01/resources/employees/"
+service = "employees"
+
+[[services.prefix]]
+prefix = "/api/2026-10-01/resources/employee_updates/"
+service = "employee_updates"
+
+[[services.prefix]]
+prefix = "/api/2026-10-01/resources/expenses/"
+service = "expenses"
+
+[[services.prefix]]
+prefix = "/api/2026-10-01/resources/finance/"
+service = "finance"
+
+[[services.prefix]]
+prefix = "/api/2026-10-01/resources/holidays/"
+service = "holidays"
+
+[[services.prefix]]
+prefix = "/api/2026-10-01/resources/integrations/"
+service = "integrations"
+
+[[services.prefix]]
+prefix = "/api/2026-10-01/resources/it_management/"
+service = "it_management"
+
+[[services.prefix]]
+prefix = "/api/2026-10-01/resources/job_catalog/"
+service = "job_catalog"
+
+[[services.prefix]]
+prefix = "/api/2026-10-01/resources/locations/"
+service = "locations"
+
+[[services.prefix]]
+prefix = "/api/2026-10-01/resources/marketplace/"
+service = "marketplace"
+
+[[services.prefix]]
+prefix = "/api/2026-10-01/resources/payroll/"
+service = "payroll"
+
+[[services.prefix]]
+prefix = "/api/2026-10-01/resources/payroll_employees/"
+service = "payroll_employees"
+
+[[services.prefix]]
+prefix = "/api/2026-10-01/resources/payroll_integrations_base/"
+service = "payroll_integrations_base"
+
+[[services.prefix]]
+prefix = "/api/2026-10-01/resources/performance/"
+service = "performance"
+
+[[services.prefix]]
+prefix = "/api/2026-10-01/resources/posts/"
+service = "posts"
+
+[[services.prefix]]
+prefix = "/api/2026-10-01/resources/processes/"
+service = "processes"
+
+[[services.prefix]]
+prefix = "/api/2026-10-01/resources/procurement/"
+service = "procurement"
+
+[[services.prefix]]
+prefix = "/api/2026-10-01/resources/project_management/"
+service = "project_management"
+
+[[services.prefix]]
+prefix = "/api/2026-10-01/resources/shift_management/"
+service = "shift_management"
+
+[[services.prefix]]
+prefix = "/api/2026-10-01/resources/tasks/"
+service = "tasks"
+
+[[services.prefix]]
+prefix = "/api/2026-10-01/resources/teams/"
+service = "teams"
+
+[[services.prefix]]
+prefix = "/api/2026-10-01/resources/timeoff/"
+service = "timeoff"
+
+[[services.prefix]]
+prefix = "/api/2026-10-01/resources/time_planning/"
+service = "time_planning"
+
+[[services.prefix]]
+prefix = "/api/2026-10-01/resources/time_settings/"
+service = "time_settings"
+
+[[services.prefix]]
+prefix = "/api/2026-10-01/resources/trainings/"
+service = "trainings"
+
+[[services.prefix]]
+prefix = "/api/2026-10-01/resources/work_schedule/"
+service = "work_schedule"
+
+[services.labels.api_public]
+fr = "Identifiants de l'API"
+en = "API credentials"
+
+[services.labels.approvals]
+fr = "Approbations"
+en = "Approvals"
+
+[services.labels.ats]
+fr = "Recrutement"
+en = "Recruitment"
+
+[services.labels.attendance]
+fr = "Pointage et présence"
+en = "Attendance"
+
+[services.labels.banking]
+fr = "Banque"
+en = "Banking"
+
+[services.labels.bookkeepers_management]
+fr = "Incidents de paie"
+en = "Payroll incidences"
+
+[services.labels.companies]
+fr = "Entités juridiques"
+en = "Legal entities"
+
+[services.labels.compensations]
+fr = "Rémunérations et paie"
+en = "Compensations and payroll"
+
+[services.labels.contracts]
+fr = "Contrats"
+en = "Contracts"
+
+[services.labels.custom_fields]
+fr = "Champs personnalisés"
+en = "Custom fields"
+
+[services.labels.custom_resources]
+fr = "Ressources personnalisées"
+en = "Custom resources"
+
+[services.labels.documents]
+fr = "Documents"
+en = "Documents"
+
+[services.labels.employees]
+fr = "Salariés"
+en = "Employees"
+
+[services.labels.employee_updates]
+fr = "Mouvements du personnel"
+en = "Employee updates"
+
+[services.labels.expenses]
+fr = "Notes de frais"
+en = "Expenses"
+
+[services.labels.finance]
+fr = "Finance et comptabilité"
+en = "Finance and accounting"
+
+[services.labels.holidays]
+fr = "Jours fériés de l'entreprise"
+en = "Company holidays"
+
+[services.labels.integrations]
+fr = "Synchronisations des intégrations"
+en = "Integration sync runs"
+
+[services.labels.it_management]
+fr = "Parc informatique"
+en = "IT management"
+
+[services.labels.job_catalog]
+fr = "Référentiel des emplois"
+en = "Job catalog"
+
+[services.labels.locations]
+fr = "Lieux de travail"
+en = "Locations"
+
+[services.labels.marketplace]
+fr = "Installations de la place de marché"
+en = "Marketplace installations"
+
+[services.labels.payroll]
+fr = "Paie"
+en = "Payroll"
+
+[services.labels.payroll_employees]
+fr = "Données de paie des salariés"
+en = "Employee payroll data"
+
+[services.labels.payroll_integrations_base]
+fr = "Codes des intégrations de paie"
+en = "Payroll integration codes"
+
+[services.labels.performance]
+fr = "Évaluations et performance"
+en = "Performance"
+
+[services.labels.posts]
+fr = "Communication interne"
+en = "Internal communication"
+
+[services.labels.processes]
+fr = "Processus"
+en = "Processes"
+
+[services.labels.procurement]
+fr = "Achats"
+en = "Procurement"
+
+[services.labels.project_management]
+fr = "Gestion de projets"
+en = "Project management"
+
+[services.labels.shift_management]
+fr = "Plannings"
+en = "Shift management"
+
+[services.labels.tasks]
+fr = "Tâches"
+en = "Tasks"
+
+[services.labels.teams]
+fr = "Équipes"
+en = "Teams"
+
+[services.labels.timeoff]
+fr = "Congés et absences"
+en = "Time off"
+
+[services.labels.time_planning]
+fr = "Planification du temps"
+en = "Time planning"
+
+[services.labels.time_settings]
+fr = "Réglages du temps"
+en = "Time settings"
+
+[services.labels.trainings]
+fr = "Formations"
+en = "Trainings"
+
+[services.labels.work_schedule]
+fr = "Horaires de travail"
+en = "Work schedules"
+
+# Pagination par curseur de toutes les listes (documentation, « Pagination ») : paramètre
+# after_id = meta.end_cursor tant que meta.has_next_page est vrai ; 100 éléments par page, par
+# défaut et au plus. La description ne déclare ni after_id ni limit : la pagination est donc
+# écrite pour chaque liste dont la réponse porte meta (toutes les listes de la description)
+[pagination.operations]
+api_public_credential_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+api_public_webhook_subscription_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+ats_answer_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+ats_application_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+ats_application_phase_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+ats_candidate_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+ats_candidate_source_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+ats_evaluation_form_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+ats_feedback_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+ats_hiring_stage_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+ats_job_posting_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+ats_message_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+ats_question_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+ats_rejection_reason_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+attendance_break_configuration_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+attendance_edit_timesheet_request_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+attendance_estimated_time_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+attendance_open_shift_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+attendance_overtime_request_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+attendance_review_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+attendance_shift_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+attendance_worked_time_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+banking_bank_account_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+banking_card_payment_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+banking_transaction_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+bookkeepers_management_incidence_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+company_legal_entity_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+compensation_additional_compensation_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+compensation_concept_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+compensation_cycle_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+compensation_employees_compensation_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+compensation_payroll_result_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+compensation_payroll_run_employees_compensation_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+compensation_payroll_run_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+contract_compensation_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+contract_contract_activity_period_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+contract_contract_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+contract_contract_template_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+contract_contract_version_history_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+contract_contract_version_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+contract_contract_version_meta_data_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+contract_french_contract_type_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+contract_german_contract_type_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+contract_materialized_template_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+contract_portuguese_contract_type_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+contract_reference_contract_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+contract_spanish_contract_type_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+contract_spanish_education_level_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+contract_spanish_professional_category_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+contract_spanish_working_day_type_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+contract_taxonomy_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+custom_field_field_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+custom_field_option_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+custom_field_resource_field_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+custom_field_value_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+custom_resource_resource_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+custom_resource_schema_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+custom_resource_value_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+document_document_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+document_folder_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+employee_employee_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+employee_update_absence_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+employee_update_contract_change_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+employee_update_new_hire_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+employee_update_personal_change_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+employee_update_summary_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+employee_update_termination_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+expense_expensable_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+expense_expense_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+expense_mileage_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+expense_per_diem_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+finance_account_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+finance_accounting_setting_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+finance_budget_option_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+finance_category_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+finance_contact_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+finance_cost_center_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+finance_cost_center_membership_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+finance_financial_document_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+finance_journal_entry_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+finance_journal_line_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+finance_ledger_account_resource_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+finance_tax_rate_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+finance_tax_type_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+holiday_company_holiday_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+integration_sync_run_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+integration_syncable_state_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+integration_syncable_sync_run_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+it_management_asset_category_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+it_management_it_asset_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+it_management_it_asset_model_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+job_catalog_level_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+job_catalog_node_attribute_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+job_catalog_role_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+job_catalog_tree_node_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+location_location_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+location_work_area_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+marketplace_installation_setting_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+payroll_employee_german_employee_data_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+payroll_employee_identifier_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+payroll_family_situation_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+payroll_integrations_base_code_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+payroll_supplement_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+performance_agreement_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+performance_company_employee_score_scale_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+performance_employee_score_scale_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+performance_review_evaluation_answer_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+performance_review_evaluation_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+performance_review_evaluation_score_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+performance_review_owner_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+performance_review_process_custom_template_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+performance_review_process_estimated_target_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+performance_review_process_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+performance_review_process_target_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+performance_review_questionnaire_by_strategy_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+performance_review_visibility_setting_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+performance_target_manager_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+post_comment_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+post_group_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+post_post_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+process_process_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+procurement_po_field_value_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+procurement_po_line_item_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+procurement_po_template_field_definition_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+procurement_po_template_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+procurement_po_template_version_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+procurement_purchase_order_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+procurement_purchase_request_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+procurement_type_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+project_management_budget_strategy_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+project_management_expense_record_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+project_management_exportable_expense_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+project_management_imputable_project_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+project_management_planned_record_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+project_management_project_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+project_management_project_task_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+project_management_project_worker_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+project_management_rate_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+project_management_subproject_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+project_management_time_record_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+shift_management_shift_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+task_task_file_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+task_task_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+team_membership_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+team_team_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+time_planning_planned_break_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+time_planning_planning_version_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+time_setting_break_configuration_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+time_setting_split_custom_time_range_category_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+timeoff_allowance_incidence_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+timeoff_allowance_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+timeoff_allowance_stat_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+timeoff_blocked_period_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+timeoff_french_leave_day_count_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+timeoff_leave_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+timeoff_leave_type_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+timeoff_policy_assignment_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+timeoff_policy_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+timeoff_policy_timeline_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+training_category_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+training_session_access_membership_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+training_session_attendance_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+training_session_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+training_training_class_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+training_training_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+training_training_membership_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+work_schedule_day_configuration_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+work_schedule_overlap_period_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+work_schedule_schedule_list = { style = "cursor_param", param = "after_id", next = "/meta/end_cursor", has_more = "/meta/has_next_page" }
+
+[labels_fr]
+api_public_credential_list = "Lister les identifiants de l'API"
+api_public_webhook_subscription_create = "Créer un abonnement de webhook"
+api_public_webhook_subscription_delete = "Supprimer un abonnement de webhook"
+api_public_webhook_subscription_get = "Lire un abonnement de webhook"
+api_public_webhook_subscription_list = "Lister les abonnements de webhook"
+api_public_webhook_subscription_update = "Modifier un abonnement de webhook"
+approval_materialized_approvals_flow_approve_resource = "Approuver l'étape en attente du circuit d'approbation d'une ressource"
+approval_materialized_approvals_flow_reject_resource = "Refuser l'étape en attente du circuit d'approbation d'une ressource"
+ats_answer_create = "Créer une réponse de candidature"
+ats_answer_get = "Lire une réponse de candidature"
+ats_answer_list = "Lister les réponses de candidature"
+ats_application_apply = "Déposer une candidature à une offre d'emploi"
+ats_application_create = "Créer une candidature"
+ats_application_delete = "Supprimer une candidature"
+ats_application_get = "Lire une candidature"
+ats_application_list = "Lister les candidatures"
+ats_application_move_to_phase = "Déplacer une candidature vers une phase"
+ats_application_phase_get = "Lire une phase de candidature"
+ats_application_phase_list = "Lister les phases de candidature"
+ats_application_update = "Modifier une candidature"
+ats_candidate_create = "Créer un candidat"
+ats_candidate_delete = "Supprimer un candidat"
+ats_candidate_get = "Lire un candidat"
+ats_candidate_list = "Lister les candidats"
+ats_candidate_source_get = "Lire une source de candidats"
+ats_candidate_source_list = "Lister les sources de candidats"
+ats_candidate_update = "Modifier un candidat"
+ats_evaluation_form_get = "Lire une grille d'évaluation"
+ats_evaluation_form_list = "Lister les grilles d'évaluation"
+ats_evaluation_form_save_as_template = "Enregistrer une grille d'évaluation comme modèle"
+ats_feedback_create = "Créer un avis sur une candidature"
+ats_feedback_delete = "Supprimer un avis sur une candidature"
+ats_feedback_get = "Lire un avis sur une candidature"
+ats_feedback_list = "Lister les avis sur les candidatures"
+ats_feedback_update = "Modifier un avis sur une candidature"
+ats_hiring_stage_get = "Lire une étape de recrutement"
+ats_hiring_stage_list = "Lister les étapes de recrutement"
+ats_job_posting_create = "Créer une offre d'emploi"
+ats_job_posting_delete = "Supprimer une offre d'emploi"
+ats_job_posting_duplicate = "Dupliquer une offre d'emploi"
+ats_job_posting_get = "Lire une offre d'emploi"
+ats_job_posting_list = "Lister les offres d'emploi"
+ats_job_posting_update = "Modifier une offre d'emploi"
+ats_message_get = "Lire un message de recrutement"
+ats_message_list = "Lister les messages de recrutement"
+ats_question_create = "Créer une question de candidature"
+ats_question_delete = "Supprimer une question de candidature"
+ats_question_get = "Lire une question de candidature"
+ats_question_list = "Lister les questions de candidature"
+ats_question_update = "Modifier une question de candidature"
+ats_rejection_reason_get = "Lire un motif de refus"
+ats_rejection_reason_list = "Lister les motifs de refus"
+attendance_break_configuration_create = "Créer un réglage de pause"
+attendance_break_configuration_get = "Lire un réglage de pause"
+attendance_break_configuration_list = "Lister les réglages de pause"
+attendance_break_configuration_update = "Modifier un réglage de pause"
+attendance_edit_timesheet_request_create = "Créer une demande de modification de feuille de temps"
+attendance_edit_timesheet_request_delete = "Supprimer une demande de modification de feuille de temps"
+attendance_edit_timesheet_request_get = "Lire une demande de modification de feuille de temps"
+attendance_edit_timesheet_request_list = "Lister les demandes de modification de feuille de temps"
+attendance_edit_timesheet_request_update = "Modifier une demande de modification de feuille de temps"
+attendance_estimated_time_list = "Lister les temps prévus"
+attendance_open_shift_list = "Lister les pointages en cours"
+attendance_overtime_request_approve = "Approuver une demande d'heures supplémentaires"
+attendance_overtime_request_create = "Créer une demande d'heures supplémentaires"
+attendance_overtime_request_delete = "Supprimer une demande d'heures supplémentaires"
+attendance_overtime_request_get = "Lire une demande d'heures supplémentaires"
+attendance_overtime_request_list = "Lister les demandes d'heures supplémentaires"
+attendance_overtime_request_reject = "Refuser une demande d'heures supplémentaires"
+attendance_overtime_request_update = "Modifier une demande d'heures supplémentaires"
+attendance_review_bulk_create = "Créer des validations de feuille de temps par lot"
+attendance_review_bulk_destroy = "Supprimer des validations de feuille de temps par lot"
+attendance_review_list = "Lister les validations de feuille de temps"
+attendance_shift_autofill = "Remplir automatiquement les pointages d'une période"
+attendance_shift_break_end = "Terminer la pause d'un pointage"
+attendance_shift_break_start = "Commencer une pause dans un pointage"
+attendance_shift_clock_in = "Pointer l'arrivée d'un salarié"
+attendance_shift_clock_out = "Pointer le départ d'un salarié"
+attendance_shift_create = "Créer un pointage"
+attendance_shift_delete = "Supprimer un pointage"
+attendance_shift_get = "Lire un pointage"
+attendance_shift_list = "Lister les pointages"
+attendance_shift_toggle_clock = "Pointer l'arrivée ou le départ d'un salarié"
+attendance_shift_update = "Modifier un pointage"
+attendance_worked_time_get = "Lire un temps travaillé"
+attendance_worked_time_list = "Lister les temps travaillés"
+banking_bank_account_create_manual = "Créer un compte bancaire saisi à la main"
+banking_bank_account_get = "Lire un compte bancaire"
+banking_bank_account_list = "Lister les comptes bancaires"
+banking_card_payment_get = "Lire un paiement par carte"
+banking_card_payment_list = "Lister les paiements par carte"
+banking_transaction_get = "Lire une opération bancaire"
+banking_transaction_list = "Lister les opérations bancaires"
+bookkeepers_management_incidence_get = "Lire un incident de paie"
+bookkeepers_management_incidence_list = "Lister les incidents de paie"
+bookkeepers_management_incidence_update = "Modifier un incident de paie"
+company_legal_entity_create = "Créer une entité juridique"
+company_legal_entity_get = "Lire une entité juridique"
+company_legal_entity_list = "Lister les entités juridiques"
+compensation_additional_compensation_create = "Créer une rémunération complémentaire"
+compensation_additional_compensation_delete = "Supprimer une rémunération complémentaire"
+compensation_additional_compensation_get = "Lire une rémunération complémentaire"
+compensation_additional_compensation_list = "Lister les rémunérations complémentaires"
+compensation_additional_compensation_update = "Modifier une rémunération complémentaire"
+compensation_concept_create = "Créer une rubrique de rémunération"
+compensation_concept_get = "Lire une rubrique de rémunération"
+compensation_concept_list = "Lister les rubriques de rémunération"
+compensation_concept_update = "Modifier une rubrique de rémunération"
+compensation_cycle_get = "Lire un cycle de paie"
+compensation_cycle_list = "Lister les cycles de paie"
+compensation_employees_compensation_create = "Créer une rémunération d'un salarié"
+compensation_employees_compensation_delete = "Supprimer une rémunération d'un salarié"
+compensation_employees_compensation_get = "Lire une rémunération d'un salarié"
+compensation_employees_compensation_list = "Lister les rémunérations des salariés"
+compensation_employees_compensation_update = "Modifier une rémunération d'un salarié"
+compensation_payroll_result_bulk_create = "Créer des résultats de paie par lot"
+compensation_payroll_result_get = "Lire un résultat de paie"
+compensation_payroll_result_list = "Lister les résultats de paie"
+compensation_payroll_run_employees_compensation_get = "Lire une rémunération d'un salarié dans une campagne de paie"
+compensation_payroll_run_employees_compensation_list = "Lister les rémunérations des salariés dans les campagnes de paie"
+compensation_payroll_run_get = "Lire une campagne de paie"
+compensation_payroll_run_list = "Lister les campagnes de paie"
+contract_compensation_create = "Créer une rémunération de contrat"
+contract_compensation_delete = "Supprimer une rémunération de contrat"
+contract_compensation_get = "Lire une rémunération de contrat"
+contract_compensation_list = "Lister les rémunérations de contrat"
+contract_compensation_update = "Modifier une rémunération de contrat"
+contract_contract_activity_period_list = "Lister les périodes d'activité d'un contrat"
+contract_contract_get = "Lire un contrat"
+contract_contract_list = "Lister les contrats"
+contract_contract_template_get = "Lire un modèle de contrat"
+contract_contract_template_list = "Lister les modèles de contrat"
+contract_contract_version_create = "Créer une version de contrat"
+contract_contract_version_delete = "Supprimer une version de contrat"
+contract_contract_version_get = "Lire une version de contrat"
+contract_contract_version_history_get = "Lire un historique de version de contrat"
+contract_contract_version_history_list = "Lister les historiques des versions de contrat"
+contract_contract_version_list = "Lister les versions de contrat"
+contract_contract_version_meta_data_list = "Lister les métadonnées des versions de contrat"
+contract_contract_version_update = "Modifier une version de contrat"
+contract_french_contract_type_get = "Lire un type de contrat français"
+contract_french_contract_type_list = "Lister les types de contrat français"
+contract_german_contract_type_get = "Lire un type de contrat allemand"
+contract_german_contract_type_list = "Lister les types de contrat allemands"
+contract_legal_entity_change_create = "Muter un salarié vers une autre entité juridique"
+contract_materialized_template_list = "Lister les modèles de contrat appliqués"
+contract_portuguese_contract_type_get = "Lire un type de contrat portugais"
+contract_portuguese_contract_type_list = "Lister les types de contrat portugais"
+contract_reference_contract_list = "Lister les contrats de référence"
+contract_spanish_contract_type_create = "Créer un type de contrat espagnol"
+contract_spanish_contract_type_get = "Lire un type de contrat espagnol"
+contract_spanish_contract_type_list = "Lister les types de contrat espagnols"
+contract_spanish_education_level_create = "Créer un niveau d'études espagnol"
+contract_spanish_education_level_get = "Lire un niveau d'études espagnol"
+contract_spanish_education_level_list = "Lister les niveaux d'études espagnols"
+contract_spanish_professional_category_create = "Créer une catégorie professionnelle espagnole"
+contract_spanish_professional_category_get = "Lire une catégorie professionnelle espagnole"
+contract_spanish_professional_category_list = "Lister les catégories professionnelles espagnoles"
+contract_spanish_working_day_type_create = "Créer un type de journée de travail espagnol"
+contract_spanish_working_day_type_get = "Lire un type de journée de travail espagnol"
+contract_spanish_working_day_type_list = "Lister les types de journée de travail espagnols"
+contract_taxonomy_get = "Lire une taxonomie de contrat"
+contract_taxonomy_list = "Lister les taxonomies de contrat"
+custom_field_field_create = "Créer un champ personnalisé"
+custom_field_field_delete = "Supprimer un champ personnalisé"
+custom_field_field_get = "Lire un champ personnalisé"
+custom_field_field_list = "Lister les champs personnalisés"
+custom_field_option_create = "Créer une option de champ personnalisé"
+custom_field_option_get = "Lire une option de champ personnalisé"
+custom_field_option_list = "Lister les options de champ personnalisé"
+custom_field_resource_field_create = "Créer un champ personnalisé d'une ressource"
+custom_field_resource_field_get = "Lire un champ personnalisé d'une ressource"
+custom_field_resource_field_list = "Lister les champs personnalisés des ressources"
+custom_field_value_create = "Créer une valeur de champ personnalisé"
+custom_field_value_get = "Lire une valeur de champ personnalisé"
+custom_field_value_list = "Lister les valeurs de champ personnalisé"
+custom_field_value_update = "Modifier une valeur de champ personnalisé"
+custom_resource_resource_get = "Lire une ressource personnalisée"
+custom_resource_resource_list = "Lister les ressources personnalisées"
+custom_resource_schema_create = "Créer un schéma de ressource personnalisée"
+custom_resource_schema_get = "Lire un schéma de ressource personnalisée"
+custom_resource_schema_list = "Lister les schémas de ressource personnalisée"
+custom_resource_value_create = "Créer une valeur de ressource personnalisée"
+custom_resource_value_get = "Lire une valeur de ressource personnalisée"
+custom_resource_value_list = "Lister les valeurs de ressource personnalisée"
+document_document_delete = "Supprimer un document"
+document_document_get = "Lire un document"
+document_document_list = "Lister les documents"
+document_document_move_to_trash_bin = "Mettre des documents à la corbeille"
+document_document_restore_from_trash_bin = "Restaurer des documents de la corbeille"
+document_document_update = "Modifier un document"
+document_download_url_bulk_create = "Créer des adresses temporaires de téléchargement de documents"
+document_folder_create = "Créer un dossier"
+document_folder_get = "Lire un dossier"
+document_folder_list = "Lister les dossiers"
+document_folder_update = "Modifier un dossier"
+employee_employee_create_with_contract = "Créer un salarié avec son contrat"
+employee_employee_get = "Lire un salarié"
+employee_employee_invite = "Inviter un salarié"
+employee_employee_list = "Lister les salariés"
+employee_employee_set_regular_access_start_date = "Fixer la date de début d'accès d'un salarié"
+employee_employee_terminate = "Mettre fin au contrat d'un salarié"
+employee_employee_unterminate = "Annuler la fin de contrat d'un salarié"
+employee_employee_update = "Modifier un salarié"
+employee_update_absence_get = "Lire une absence signalée à la paie"
+employee_update_absence_list = "Lister les absences signalées à la paie"
+employee_update_contract_change_get = "Lire un changement de contrat"
+employee_update_contract_change_list = "Lister les changements de contrat"
+employee_update_new_hire_get = "Lire une nouvelle embauche"
+employee_update_new_hire_list = "Lister les nouvelles embauches"
+employee_update_personal_change_get = "Lire un changement de données personnelles"
+employee_update_personal_change_list = "Lister les changements de données personnelles"
+employee_update_summary_get = "Lire un résumé des mouvements du personnel"
+employee_update_summary_list = "Lister les résumés des mouvements du personnel"
+employee_update_termination_get = "Lire une fin de contrat"
+employee_update_termination_list = "Lister les fins de contrat"
+expense_expensable_bulk_set_to_paid = "Marquer des dépenses remboursables comme payées"
+expense_expensable_get = "Lire une dépense remboursable"
+expense_expensable_list = "Lister les dépenses remboursables"
+expense_expensable_update_reimbursable_amount = "Modifier le montant remboursable d'une dépense"
+expense_expense_get = "Lire une note de frais"
+expense_expense_list = "Lister les notes de frais"
+expense_mileage_get = "Lire une indemnité kilométrique"
+expense_mileage_list = "Lister les indemnités kilométriques"
+expense_per_diem_get = "Lire une indemnité journalière de déplacement"
+expense_per_diem_list = "Lister les indemnités journalières de déplacement"
+finance_account_create = "Créer un compte comptable"
+finance_account_get = "Lire un compte comptable"
+finance_account_list = "Lister les comptes comptables"
+finance_account_update = "Modifier un compte comptable"
+finance_accounting_setting_get = "Lire un réglage comptable"
+finance_accounting_setting_list = "Lister les réglages comptables"
+finance_accounting_setting_upsert = "Créer ou modifier un réglage comptable"
+finance_budget_option_get = "Lire une option de budget"
+finance_budget_option_list = "Lister les options de budget"
+finance_category_get = "Lire une catégorie de dépense"
+finance_category_list = "Lister les catégories de dépense"
+finance_contact_create = "Créer un contact financier"
+finance_contact_get = "Lire un contact financier"
+finance_contact_list = "Lister les contacts financiers"
+finance_contact_update = "Modifier un contact financier"
+finance_cost_center_create = "Créer un centre de coûts"
+finance_cost_center_delete = "Supprimer un centre de coûts"
+finance_cost_center_edit = "Modifier un centre de coûts par son action d'édition"
+finance_cost_center_get = "Lire un centre de coûts"
+finance_cost_center_list = "Lister les centres de coûts"
+finance_cost_center_membership_bulk_create_update = "Créer ou modifier des affectations aux centres de coûts par lot"
+finance_cost_center_membership_list = "Lister les affectations aux centres de coûts"
+finance_financial_document_get = "Lire un document financier"
+finance_financial_document_list = "Lister les documents financiers"
+finance_financial_document_update = "Modifier un document financier"
+finance_journal_entry_create = "Créer une écriture comptable"
+finance_journal_entry_get = "Lire une écriture comptable"
+finance_journal_entry_list = "Lister les écritures comptables"
+finance_journal_line_get = "Lire une ligne d'écriture comptable"
+finance_journal_line_list = "Lister les lignes d'écriture comptable"
+finance_ledger_account_resource_get = "Lire une ressource liée à un compte comptable"
+finance_ledger_account_resource_list = "Lister les ressources liées aux comptes comptables"
+finance_ledger_account_resource_upsert = "Créer ou modifier une ressource liée à un compte comptable"
+finance_tax_rate_create = "Créer un taux de taxe"
+finance_tax_rate_get = "Lire un taux de taxe"
+finance_tax_rate_list = "Lister les taux de taxe"
+finance_tax_rate_update = "Modifier un taux de taxe"
+finance_tax_type_create = "Créer un type de taxe"
+finance_tax_type_get = "Lire un type de taxe"
+finance_tax_type_list = "Lister les types de taxe"
+finance_tax_type_update = "Modifier un type de taxe"
+holiday_company_holiday_get = "Lire un jour férié de l'entreprise"
+holiday_company_holiday_list = "Lister les jours fériés de l'entreprise"
+integration_sync_run_create = "Créer une synchronisation"
+integration_sync_run_get = "Lire une synchronisation"
+integration_sync_run_list = "Lister les synchronisations"
+integration_syncable_state_get = "Lire un état de synchronisation d'un élément"
+integration_syncable_state_list = "Lister les états de synchronisation des éléments"
+integration_syncable_sync_run_bulk_upsert = "Créer ou modifier des éléments synchronisés par lot"
+integration_syncable_sync_run_get = "Lire un élément synchronisé"
+integration_syncable_sync_run_list = "Lister les éléments synchronisés"
+integration_syncable_sync_run_update = "Modifier un élément synchronisé"
+it_management_asset_category_get = "Lire une catégorie de matériel"
+it_management_asset_category_list = "Lister les catégories de matériel"
+it_management_it_asset_create = "Créer un matériel informatique"
+it_management_it_asset_delete = "Supprimer un matériel informatique"
+it_management_it_asset_get = "Lire un matériel informatique"
+it_management_it_asset_list = "Lister les matériels informatiques"
+it_management_it_asset_model_create = "Créer un modèle de matériel informatique"
+it_management_it_asset_model_get = "Lire un modèle de matériel informatique"
+it_management_it_asset_model_list = "Lister les modèles de matériel informatique"
+it_management_it_asset_model_update = "Modifier un modèle de matériel informatique"
+it_management_it_asset_update = "Modifier un matériel informatique"
+job_catalog_level_get = "Lire un niveau d'emploi"
+job_catalog_level_list = "Lister les niveaux d'emploi"
+job_catalog_node_attribute_list = "Lister les attributs des nœuds du référentiel des emplois"
+job_catalog_role_get = "Lire un emploi du référentiel"
+job_catalog_role_list = "Lister les emplois du référentiel"
+job_catalog_tree_node_list = "Lister les nœuds du référentiel des emplois"
+location_location_create = "Créer un lieu de travail"
+location_location_delete = "Supprimer un lieu de travail"
+location_location_get = "Lire un lieu de travail"
+location_location_list = "Lister les lieux de travail"
+location_location_update = "Modifier un lieu de travail"
+location_work_area_archive = "Archiver une zone de travail"
+location_work_area_create = "Créer une zone de travail"
+location_work_area_get = "Lire une zone de travail"
+location_work_area_list = "Lister les zones de travail"
+location_work_area_unarchive = "Désarchiver une zone de travail"
+location_work_area_update = "Modifier une zone de travail"
+marketplace_installation_create = "Créer une installation d'application"
+marketplace_installation_setting_list = "Lister les réglages d'installation d'application"
+payroll_employee_german_employee_data_create = "Créer une fiche de paie allemande d'un salarié"
+payroll_employee_german_employee_data_get = "Lire une fiche de paie allemande d'un salarié"
+payroll_employee_german_employee_data_list = "Lister les fiches de paie allemandes des salariés"
+payroll_employee_german_employee_data_update = "Modifier une fiche de paie allemande d'un salarié"
+payroll_employee_identifier_create = "Créer un identifiant de paie d'un salarié"
+payroll_employee_identifier_delete = "Supprimer un identifiant de paie d'un salarié"
+payroll_employee_identifier_get = "Lire un identifiant de paie d'un salarié"
+payroll_employee_identifier_list = "Lister les identifiants de paie des salariés"
+payroll_employee_identifier_update = "Modifier un identifiant de paie d'un salarié"
+payroll_family_situation_create = "Créer une situation familiale"
+payroll_family_situation_list = "Lister les situations familiales"
+payroll_family_situation_update = "Modifier une situation familiale"
+payroll_integrations_base_code_create = "Créer un code d'intégration de paie"
+payroll_integrations_base_code_delete = "Supprimer un code d'intégration de paie"
+payroll_integrations_base_code_list = "Lister les codes d'intégration de paie"
+payroll_integrations_base_code_update = "Modifier un code d'intégration de paie"
+payroll_policy_period_change_status = "Changer l'état d'une période de paie"
+payroll_supplement_create = "Créer un élément variable de paie"
+payroll_supplement_delete = "Supprimer un élément variable de paie"
+payroll_supplement_get = "Lire un élément variable de paie"
+payroll_supplement_list = "Lister les éléments variables de paie"
+payroll_supplement_update = "Modifier un élément variable de paie"
+performance_agreement_bulk_initiate = "Ouvrir des plans d'action par lot"
+performance_agreement_get = "Lire un plan d'action"
+performance_agreement_initiate = "Ouvrir un plan d'action"
+performance_agreement_list = "Lister les plans d'action"
+performance_company_employee_score_scale_get = "Lire une échelle de notation de l'entreprise"
+performance_company_employee_score_scale_list = "Lister les échelles de notation de l'entreprise"
+performance_company_employee_score_scale_set = "Fixer l'échelle de notation de l'entreprise"
+performance_employee_score_scale_get = "Lire une échelle de notation des salariés"
+performance_employee_score_scale_list = "Lister les échelles de notation des salariés"
+performance_review_evaluation_answer_list = "Lister les réponses d'évaluation"
+performance_review_evaluation_get = "Lire une évaluation"
+performance_review_evaluation_list = "Lister les évaluations"
+performance_review_evaluation_replace_reviewer = "Remplacer l'évaluateur d'une évaluation"
+performance_review_evaluation_score_get = "Lire une note d'évaluation"
+performance_review_evaluation_score_list = "Lister les notes d'évaluation"
+performance_review_owner_bulk_create = "Créer des responsables de campagne d'évaluation par lot"
+performance_review_owner_delete = "Supprimer un responsable de campagne d'évaluation"
+performance_review_owner_list = "Lister les responsables de campagne d'évaluation"
+performance_review_process_create = "Créer une campagne d'évaluation"
+performance_review_process_create_from_template = "Créer une campagne d'évaluation depuis un modèle"
+performance_review_process_custom_template_get = "Lire un modèle personnalisé de campagne d'évaluation"
+performance_review_process_custom_template_list = "Lister les modèles personnalisés de campagne d'évaluation"
+performance_review_process_delete = "Supprimer une campagne d'évaluation"
+performance_review_process_duplicate = "Dupliquer une campagne d'évaluation"
+performance_review_process_estimated_target_list = "Lister les participants prévus des campagnes d'évaluation"
+performance_review_process_get = "Lire une campagne d'évaluation"
+performance_review_process_list = "Lister les campagnes d'évaluation"
+performance_review_process_remind_in_bulk = "Relancer les évaluateurs d'une campagne d'évaluation"
+performance_review_process_remove_schedule = "Retirer la planification d'une campagne d'évaluation"
+performance_review_process_reopen = "Rouvrir une campagne d'évaluation"
+performance_review_process_schedule = "Planifier une campagne d'évaluation"
+performance_review_process_start = "Démarrer une campagne d'évaluation"
+performance_review_process_stop = "Arrêter une campagne d'évaluation"
+performance_review_process_target_add_peers = "Ajouter des pairs à un participant d'une campagne d'évaluation"
+performance_review_process_target_bulk_create = "Créer des participants d'une campagne d'évaluation par lot"
+performance_review_process_target_delete = "Supprimer un participant d'une campagne d'évaluation"
+performance_review_process_target_get = "Lire un participant d'une campagne d'évaluation"
+performance_review_process_target_list = "Lister les participants des campagnes d'évaluation"
+performance_review_process_target_remove_peer_evaluations = "Retirer les évaluations par les pairs d'un participant"
+performance_review_process_toggle_archive = "Archiver ou désarchiver une campagne d'évaluation"
+performance_review_process_update_agreements_configuration = "Modifier le réglage des plans d'action d'une campagne d'évaluation"
+performance_review_process_update_basic_info = "Modifier les informations générales d'une campagne d'évaluation"
+performance_review_process_update_competencies_configuration = "Modifier le réglage de l'évaluation des compétences d'une campagne d'évaluation"
+performance_review_process_update_deadline = "Modifier l'échéance d'une campagne d'évaluation"
+performance_review_process_update_reviewer_strategies = "Modifier les types d'évaluateurs d'une campagne d'évaluation"
+performance_review_process_update_schedule = "Modifier la planification d'une campagne d'évaluation"
+performance_review_process_update_score_configuration = "Modifier le réglage de la notation des salariés d'une campagne d'évaluation"
+performance_review_process_update_target_strategy = "Modifier le choix des participants d'une campagne d'évaluation"
+performance_review_questionnaire_by_strategy_get = "Lire un questionnaire d'évaluation par type d'évaluateur"
+performance_review_questionnaire_by_strategy_list = "Lister les questionnaires d'évaluation par type d'évaluateur"
+performance_review_questionnaire_update_default_rating_scale = "Modifier l'échelle de notation par défaut d'un questionnaire d'évaluation"
+performance_review_questionnaire_update_for_strategy = "Modifier le questionnaire d'évaluation d'un type d'évaluateur"
+performance_review_visibility_setting_list = "Lister les réglages de visibilité des campagnes d'évaluation"
+performance_review_visibility_setting_update = "Modifier un réglage de visibilité d'une campagne d'évaluation"
+performance_target_manager_get = "Lire un manager d'un salarié évalué"
+performance_target_manager_list = "Lister les managers des salariés évalués"
+post_comment_create = "Créer un commentaire de publication"
+post_comment_delete = "Supprimer un commentaire de publication"
+post_comment_get = "Lire un commentaire de publication"
+post_comment_list = "Lister les commentaires de publication"
+post_comment_update = "Modifier un commentaire de publication"
+post_group_archive = "Archiver un groupe de publication"
+post_group_create = "Créer un groupe de publication"
+post_group_delete = "Supprimer un groupe de publication"
+post_group_get = "Lire un groupe de publication"
+post_group_list = "Lister les groupes de publication"
+post_group_update = "Modifier un groupe de publication"
+post_post_create = "Créer une publication"
+post_post_delete = "Supprimer une publication"
+post_post_get = "Lire une publication"
+post_post_list = "Lister les publications"
+post_post_update = "Modifier une publication"
+process_materialized_process_create = "Créer un processus en cours"
+process_process_get = "Lire un processus"
+process_process_list = "Lister les processus"
+procurement_po_field_value_get = "Lire une valeur de champ de bon de commande"
+procurement_po_field_value_list = "Lister les valeurs de champ de bon de commande"
+procurement_po_line_item_get = "Lire une ligne de bon de commande"
+procurement_po_line_item_list = "Lister les lignes de bon de commande"
+procurement_po_template_field_definition_get = "Lire une définition de champ de modèle de bon de commande"
+procurement_po_template_field_definition_list = "Lister les définitions de champ de modèle de bon de commande"
+procurement_po_template_get = "Lire un modèle de bon de commande"
+procurement_po_template_list = "Lister les modèles de bon de commande"
+procurement_po_template_version_get = "Lire une version de modèle de bon de commande"
+procurement_po_template_version_list = "Lister les versions de modèle de bon de commande"
+procurement_purchase_order_create = "Créer un bon de commande"
+procurement_purchase_order_get = "Lire un bon de commande"
+procurement_purchase_order_list = "Lister les bons de commande"
+procurement_purchase_order_update = "Modifier un bon de commande"
+procurement_purchase_request_get = "Lire une demande d'achat"
+procurement_purchase_request_list = "Lister les demandes d'achat"
+procurement_type_get = "Lire un type d'achat"
+procurement_type_list = "Lister les types d'achat"
+project_management_budget_strategy_create = "Créer une stratégie de budget"
+project_management_budget_strategy_delete = "Supprimer une stratégie de budget"
+project_management_budget_strategy_get = "Lire une stratégie de budget"
+project_management_budget_strategy_list = "Lister les stratégies de budget"
+project_management_budget_strategy_update = "Modifier une stratégie de budget"
+project_management_expense_record_get = "Lire une dépense de projet"
+project_management_expense_record_list = "Lister les dépenses de projet"
+project_management_exportable_expense_list = "Lister les dépenses de projet à exporter"
+project_management_imputable_project_get = "Lire un projet imputable"
+project_management_imputable_project_list = "Lister les projets imputables"
+project_management_planned_record_bulk_create = "Créer des temps planifiés sur les projets par lot"
+project_management_planned_record_delete = "Supprimer un temps planifié sur un projet"
+project_management_planned_record_get = "Lire un temps planifié sur un projet"
+project_management_planned_record_list = "Lister les temps planifiés sur les projets"
+project_management_planned_record_update = "Modifier un temps planifié sur un projet"
+project_management_project_activate = "Activer un projet"
+project_management_project_change_assignment = "Changer le mode d'affectation d'un projet"
+project_management_project_change_status = "Changer l'état d'un projet"
+project_management_project_close = "Clôturer un projet"
+project_management_project_create = "Créer un projet"
+project_management_project_get = "Lire un projet"
+project_management_project_list = "Lister les projets"
+project_management_project_soft_delete = "Supprimer un projet (suppression réversible)"
+project_management_project_task_bulk_destroy = "Supprimer des tâches de projet par lot"
+project_management_project_task_bulk_duplicate = "Dupliquer des tâches de projet par lot"
+project_management_project_task_get = "Lire une tâche de projet"
+project_management_project_task_list = "Lister les tâches de projet"
+project_management_project_update = "Modifier un projet"
+project_management_project_worker_bulk_assign = "Affecter des intervenants à un projet par lot"
+project_management_project_worker_bulk_create = "Créer des intervenants de projet par lot"
+project_management_project_worker_create = "Créer un intervenant de projet"
+project_management_project_worker_get = "Lire un intervenant de projet"
+project_management_project_worker_list = "Lister les intervenants de projet"
+project_management_project_worker_unassign = "Retirer un intervenant d'un projet"
+project_management_rate_get = "Lire un taux horaire de projet"
+project_management_rate_list = "Lister les taux horaires de projet"
+project_management_subproject_create = "Créer un sous-projet"
+project_management_subproject_delete = "Supprimer un sous-projet"
+project_management_subproject_get = "Lire un sous-projet"
+project_management_subproject_list = "Lister les sous-projets"
+project_management_subproject_rename = "Renommer un sous-projet"
+project_management_subproject_update = "Modifier un sous-projet"
+project_management_time_record_bulk_delete = "Supprimer des temps passés sur les projets par lot"
+project_management_time_record_bulk_process = "Créer, modifier et supprimer des temps passés sur les projets par lot"
+project_management_time_record_create = "Créer un temps passé sur un projet"
+project_management_time_record_delete = "Supprimer un temps passé sur un projet"
+project_management_time_record_get = "Lire un temps passé sur un projet"
+project_management_time_record_list = "Lister les temps passés sur les projets"
+project_management_time_record_update_observations = "Modifier les observations d'un temps passé sur un projet"
+project_management_time_record_update_project_worker = "Changer l'intervenant d'un temps passé sur un projet"
+shift_management_shift_bulk_create = "Créer des créneaux de planning par lot"
+shift_management_shift_bulk_delete = "Supprimer des créneaux de planning par lot"
+shift_management_shift_create = "Créer un créneau de planning"
+shift_management_shift_delete = "Supprimer un créneau de planning"
+shift_management_shift_get = "Lire un créneau de planning"
+shift_management_shift_list = "Lister les créneaux de planning"
+task_task_bulk_create = "Créer des tâches par lot"
+task_task_bulk_delete = "Supprimer des tâches par lot"
+task_task_bulk_update = "Modifier des tâches par lot"
+task_task_copy = "Copier une tâche"
+task_task_create = "Créer une tâche"
+task_task_create_comment = "Ajouter un commentaire à une tâche"
+task_task_delete = "Supprimer une tâche"
+task_task_file_delete = "Supprimer un fichier de tâche"
+task_task_file_get = "Lire un fichier de tâche"
+task_task_file_list = "Lister les fichiers de tâche"
+task_task_get = "Lire une tâche"
+task_task_list = "Lister les tâches"
+task_task_update = "Modifier une tâche"
+team_membership_create = "Créer une appartenance à une équipe"
+team_membership_delete = "Supprimer une appartenance à une équipe"
+team_membership_get = "Lire une appartenance à une équipe"
+team_membership_list = "Lister les appartenances aux équipes"
+team_membership_move = "Déplacer un membre vers une autre équipe"
+team_membership_update = "Modifier une appartenance à une équipe"
+team_team_create = "Créer une équipe"
+team_team_delete = "Supprimer une équipe"
+team_team_get = "Lire une équipe"
+team_team_list = "Lister les équipes"
+team_team_move = "Déplacer une équipe dans l'organigramme"
+team_team_update = "Modifier une équipe"
+time_planning_planned_break_bulk_create = "Créer des pauses planifiées par lot"
+time_planning_planned_break_get = "Lire une pause planifiée"
+time_planning_planned_break_list = "Lister les pauses planifiées"
+time_planning_planning_version_bulk_create = "Créer des versions de planning par lot"
+time_planning_planning_version_create = "Créer une version de planning"
+time_planning_planning_version_delete = "Supprimer une version de planning"
+time_planning_planning_version_list = "Lister les versions de planning"
+time_planning_planning_version_update = "Modifier une version de planning"
+time_setting_break_configuration_create = "Créer un réglage de pause"
+time_setting_break_configuration_get = "Lire un réglage de pause"
+time_setting_break_configuration_list = "Lister les réglages de pause"
+time_setting_break_configuration_update = "Modifier un réglage de pause"
+time_setting_split_custom_time_range_category_get = "Lire une catégorie de plage horaire personnalisée"
+time_setting_split_custom_time_range_category_list = "Lister les catégories de plage horaire personnalisée"
+timeoff_allowance_create = "Créer un compteur de congés"
+timeoff_allowance_delete = "Supprimer un compteur de congés"
+timeoff_allowance_delete_with_alt_allowance = "Supprimer un compteur de congés en reportant ses ajustements sur un autre"
+timeoff_allowance_get = "Lire un compteur de congés"
+timeoff_allowance_incidence_create = "Créer un ajustement de compteur de congés"
+timeoff_allowance_incidence_delete = "Supprimer un ajustement de compteur de congés"
+timeoff_allowance_incidence_get = "Lire un ajustement de compteur de congés"
+timeoff_allowance_incidence_list = "Lister les ajustements de compteur de congés"
+timeoff_allowance_incidence_update = "Modifier un ajustement de compteur de congés"
+timeoff_allowance_list = "Lister les compteurs de congés"
+timeoff_allowance_stat_get = "Lire un solde de compteur de congés"
+timeoff_allowance_stat_list = "Lister les soldes des compteurs de congés"
+timeoff_allowance_update = "Modifier un compteur de congés"
+timeoff_blocked_period_create = "Créer une période bloquée"
+timeoff_blocked_period_delete = "Supprimer une période bloquée"
+timeoff_blocked_period_get = "Lire une période bloquée"
+timeoff_blocked_period_list = "Lister les périodes bloquées"
+timeoff_blocked_period_update = "Modifier une période bloquée"
+timeoff_french_leave_day_count_list = "Lister les décomptes français de jours de congé"
+timeoff_leave_approve = "Approuver une absence"
+timeoff_leave_approve_all = "Approuver directement une absence"
+timeoff_leave_bulk_delete = "Supprimer des absences par lot"
+timeoff_leave_create = "Créer une absence"
+timeoff_leave_delete = "Supprimer une absence"
+timeoff_leave_get = "Lire une absence"
+timeoff_leave_list = "Lister les absences"
+timeoff_leave_reject = "Refuser une absence"
+timeoff_leave_type_create = "Créer un type d'absence"
+timeoff_leave_type_get = "Lire un type d'absence"
+timeoff_leave_type_list = "Lister les types d'absence"
+timeoff_leave_type_update = "Modifier un type d'absence"
+timeoff_leave_update = "Modifier une absence"
+timeoff_policy_assignment_create = "Créer une affectation à une politique de congés"
+timeoff_policy_assignment_delete = "Supprimer une affectation à une politique de congés"
+timeoff_policy_assignment_get = "Lire une affectation à une politique de congés"
+timeoff_policy_assignment_list = "Lister les affectations aux politiques de congés"
+timeoff_policy_assignment_update = "Modifier une affectation à une politique de congés"
+timeoff_policy_create = "Créer une politique de congés"
+timeoff_policy_delete = "Supprimer une politique de congés"
+timeoff_policy_get = "Lire une politique de congés"
+timeoff_policy_list = "Lister les politiques de congés"
+timeoff_policy_timeline_list = "Lister les chronologies des politiques de congés"
+timeoff_policy_update = "Modifier une politique de congés"
+training_category_create = "Créer une catégorie de formation"
+training_category_delete = "Supprimer une catégorie de formation"
+training_category_get = "Lire une catégorie de formation"
+training_category_list = "Lister les catégories de formation"
+training_session_access_membership_bulk_create = "Créer des inscriptions aux sessions de formation par lot"
+training_session_access_membership_bulk_destroy = "Supprimer des inscriptions aux sessions de formation par lot"
+training_session_access_membership_get = "Lire une inscription à une session de formation"
+training_session_access_membership_list = "Lister les inscriptions aux sessions de formation"
+training_session_attendance_bulk_update = "Modifier des présences aux sessions de formation par lot"
+training_session_attendance_get = "Lire une présence à une session de formation"
+training_session_attendance_list = "Lister les présences aux sessions de formation"
+training_session_create = "Créer une session de formation"
+training_session_delete = "Supprimer une session de formation"
+training_session_get = "Lire une session de formation"
+training_session_list = "Lister les sessions de formation"
+training_session_update = "Modifier une session de formation"
+training_training_bulk_delete = "Supprimer des formations par lot"
+training_training_bulk_update_catalog = "Modifier la présence au catalogue de formations par lot"
+training_training_class_create = "Créer un groupe de formation"
+training_training_class_delete = "Supprimer un groupe de formation"
+training_training_class_get = "Lire un groupe de formation"
+training_training_class_list = "Lister les groupes de formation"
+training_training_class_update = "Modifier un groupe de formation"
+training_training_create = "Créer une formation"
+training_training_delete = "Supprimer une formation"
+training_training_get = "Lire une formation"
+training_training_list = "Lister les formations"
+training_training_membership_bulk_create = "Créer des inscriptions aux formations par lot"
+training_training_membership_bulk_destroy = "Supprimer des inscriptions aux formations par lot"
+training_training_membership_get = "Lire une inscription à une formation"
+training_training_membership_list = "Lister les inscriptions aux formations"
+training_training_membership_update = "Modifier une inscription à une formation"
+training_training_update = "Modifier une formation"
+training_training_update_status = "Modifier l'état d'une formation"
+work_schedule_day_configuration_bulk_cud = "Créer, modifier et supprimer des réglages de journée d'horaire par lot"
+work_schedule_day_configuration_get = "Lire un réglage de journée d'horaire"
+work_schedule_day_configuration_list = "Lister les réglages de journée d'horaire"
+work_schedule_overlap_period_create = "Créer une période de chevauchement d'horaires"
+work_schedule_overlap_period_delete = "Supprimer une période de chevauchement d'horaires"
+work_schedule_overlap_period_get = "Lire une période de chevauchement d'horaires"
+work_schedule_overlap_period_list = "Lister les périodes de chevauchement d'horaires"
+work_schedule_overlap_period_update = "Modifier une période de chevauchement d'horaires"
+work_schedule_schedule_create = "Créer un horaire de travail"
+work_schedule_schedule_get = "Lire un horaire de travail"
+work_schedule_schedule_list = "Lister les horaires de travail"
+work_schedule_schedule_toggle_archive = "Archiver ou désarchiver un horaire de travail"
+work_schedule_schedule_update = "Modifier un horaire de travail"
+
+# Libellés anglais relus : résumés de la description fautifs (« Bulk cuds a Day configuration »)
+[labels_en]
+approval_materialized_approvals_flow_approve_resource = "Approve the pending step of a resource's approval flow"
+approval_materialized_approvals_flow_reject_resource = "Reject the pending step of a resource's approval flow"
+ats_application_apply = "Apply to a job posting"
+ats_application_move_to_phase = "Move an application to a phase"
+ats_evaluation_form_save_as_template = "Save an evaluation form as a template"
+ats_job_posting_duplicate = "Duplicate a job posting"
+attendance_overtime_request_approve = "Approve an overtime request"
+attendance_overtime_request_reject = "Reject an overtime request"
+attendance_review_bulk_create = "Bulk create attendance reviews"
+attendance_review_bulk_destroy = "Bulk delete attendance reviews"
+attendance_shift_autofill = "Autofill shifts for a period"
+attendance_shift_break_end = "End the break of a shift"
+attendance_shift_break_start = "Start a break in a shift"
+attendance_shift_clock_in = "Clock in an employee"
+attendance_shift_clock_out = "Clock out an employee"
+attendance_shift_toggle_clock = "Clock an employee in or out"
+banking_bank_account_create_manual = "Create a manual bank account"
+compensation_payroll_result_bulk_create = "Bulk create payroll results"
+contract_contract_activity_period_list = "List the activity periods of a contract"
+contract_legal_entity_change_create = "Move an employee to another legal entity"
+document_document_move_to_trash_bin = "Move documents to the trash bin"
+document_document_restore_from_trash_bin = "Restore documents from the trash bin"
+document_download_url_bulk_create = "Create temporary download URLs for documents"
+employee_employee_create_with_contract = "Create an employee with a contract"
+employee_employee_invite = "Invite an employee"
+employee_employee_set_regular_access_start_date = "Set the regular access start date of an employee"
+employee_employee_terminate = "Terminate an employee"
+employee_employee_unterminate = "Unterminate an employee"
+expense_expensable_bulk_set_to_paid = "Mark expensables as paid in bulk"
+expense_expensable_update_reimbursable_amount = "Update the reimbursable amount of an expensable"
+finance_accounting_setting_upsert = "Create or update an accounting setting"
+finance_cost_center_edit = "Edit a cost center"
+finance_cost_center_membership_bulk_create_update = "Bulk create or update cost center memberships"
+finance_ledger_account_resource_upsert = "Create or update a ledger account resource"
+integration_syncable_sync_run_bulk_upsert = "Bulk create or update syncable sync runs"
+location_work_area_archive = "Archive a work area"
+location_work_area_unarchive = "Unarchive a work area"
+payroll_policy_period_change_status = "Change the status of a policy period"
+performance_agreement_bulk_initiate = "Bulk initiate action plans"
+performance_agreement_initiate = "Initiate an action plan"
+performance_company_employee_score_scale_set = "Set the company employee score scale"
+performance_review_evaluation_replace_reviewer = "Replace the reviewer of a review evaluation"
+performance_review_owner_bulk_create = "Bulk create review owners"
+performance_review_process_create_from_template = "Create a review process from a template"
+performance_review_process_duplicate = "Duplicate a review process"
+performance_review_process_remind_in_bulk = "Remind the reviewers of a review process"
+performance_review_process_remove_schedule = "Remove the schedule of a review process"
+performance_review_process_reopen = "Reopen a review process"
+performance_review_process_schedule = "Schedule a review process"
+performance_review_process_start = "Start a review process"
+performance_review_process_stop = "Stop a review process"
+performance_review_process_target_add_peers = "Add peers to a review process target"
+performance_review_process_target_bulk_create = "Bulk create review process targets"
+performance_review_process_target_remove_peer_evaluations = "Remove the peer evaluations of a review process target"
+performance_review_process_toggle_archive = "Archive or unarchive a review process"
+performance_review_process_update_agreements_configuration = "Update the action plans configuration of a review process"
+performance_review_process_update_basic_info = "Update the basic information of a review process"
+performance_review_process_update_competencies_configuration = "Update the competencies assessments configuration of a review process"
+performance_review_process_update_deadline = "Update the deadline of a review process"
+performance_review_process_update_reviewer_strategies = "Update the reviewer strategies of a review process"
+performance_review_process_update_schedule = "Update the schedule of a review process"
+performance_review_process_update_score_configuration = "Update the employee score configuration of a review process"
+performance_review_process_update_target_strategy = "Update the target strategy of a review process"
+performance_review_questionnaire_update_default_rating_scale = "Update the default rating scale of a review questionnaire"
+performance_review_questionnaire_update_for_strategy = "Update the review questionnaire of a reviewer strategy"
+post_group_archive = "Archive a post group"
+project_management_planned_record_bulk_create = "Bulk create planned records"
+project_management_project_activate = "Activate a project"
+project_management_project_change_assignment = "Change the assignment of a project"
+project_management_project_change_status = "Change the status of a project"
+project_management_project_close = "Close a project"
+project_management_project_soft_delete = "Soft delete a project"
+project_management_project_task_bulk_destroy = "Bulk delete project tasks"
+project_management_project_task_bulk_duplicate = "Bulk duplicate project tasks"
+project_management_project_worker_bulk_assign = "Bulk assign project workers"
+project_management_project_worker_bulk_create = "Bulk create project workers"
+project_management_project_worker_unassign = "Unassign a project worker"
+project_management_subproject_rename = "Rename a subproject"
+project_management_time_record_bulk_delete = "Bulk delete time records"
+project_management_time_record_bulk_process = "Bulk process time records"
+project_management_time_record_update_observations = "Update the observations of a time record"
+project_management_time_record_update_project_worker = "Update the project worker of a time record"
+shift_management_shift_bulk_create = "Bulk create planned shifts"
+shift_management_shift_bulk_delete = "Bulk delete planned shifts"
+task_task_bulk_create = "Bulk create tasks"
+task_task_bulk_delete = "Bulk delete tasks"
+task_task_bulk_update = "Bulk update tasks"
+task_task_copy = "Copy a task"
+task_task_create_comment = "Add a comment to a task"
+team_membership_move = "Move a membership to another team"
+team_team_move = "Move a team"
+time_planning_planned_break_bulk_create = "Bulk create planned breaks"
+time_planning_planning_version_bulk_create = "Bulk create planning versions"
+timeoff_allowance_delete_with_alt_allowance = "Delete an allowance and move its incidences to another allowance"
+timeoff_leave_approve = "Approve a leave"
+timeoff_leave_approve_all = "Approve a leave directly"
+timeoff_leave_bulk_delete = "Bulk delete leaves"
+timeoff_leave_reject = "Reject a leave"
+training_session_access_membership_bulk_create = "Bulk create session access memberships"
+training_session_access_membership_bulk_destroy = "Bulk delete session access memberships"
+training_session_attendance_bulk_update = "Bulk update session attendances"
+training_session_create = "Create a training session"
+training_session_update = "Update a training session"
+training_training_bulk_delete = "Bulk delete trainings"
+training_training_bulk_update_catalog = "Bulk update the catalog status of trainings"
+training_training_membership_bulk_create = "Bulk create training memberships"
+training_training_membership_bulk_destroy = "Bulk delete training memberships"
+training_training_update_status = "Update the status of a training"
+work_schedule_day_configuration_bulk_cud = "Bulk create, update and delete day configurations"
+work_schedule_schedule_toggle_archive = "Archive or unarchive a work schedule"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /api/2026-10-01/resources/ats/applications/{id}" = "ats_application_delete"
+"DELETE /api/2026-10-01/resources/ats/candidates/{id}" = "ats_candidate_delete"
+"DELETE /api/2026-10-01/resources/ats/feedbacks/{id}" = "ats_feedback_delete"
+"DELETE /api/2026-10-01/resources/ats/job_postings/{id}" = "ats_job_posting_delete"
+"DELETE /api/2026-10-01/resources/ats/questions/{id}" = "ats_question_delete"
+"DELETE /api/2026-10-01/resources/attendance/edit_timesheet_requests/{id}" = "attendance_edit_timesheet_request_delete"
+"DELETE /api/2026-10-01/resources/attendance/overtime_requests/{id}" = "attendance_overtime_request_delete"
+"DELETE /api/2026-10-01/resources/attendance/shifts/{id}" = "attendance_shift_delete"
+"DELETE /api/2026-10-01/resources/compensations/additional_compensations/{id}" = "compensation_additional_compensation_delete"
+"DELETE /api/2026-10-01/resources/compensations/employees_compensations/{id}" = "compensation_employees_compensation_delete"
+"DELETE /api/2026-10-01/resources/contracts/compensations/{id}" = "contract_compensation_delete"
+"DELETE /api/2026-10-01/resources/contracts/contract_versions/{id}" = "contract_contract_version_delete"
+"DELETE /api/2026-10-01/resources/custom_fields/fields/{id}" = "custom_field_field_delete"
+"DELETE /api/2026-10-01/resources/documents/documents/{id}" = "document_document_delete"
+"DELETE /api/2026-10-01/resources/finance/cost_centers/{id}" = "finance_cost_center_delete"
+"DELETE /api/2026-10-01/resources/it_management/it_assets/{id}" = "it_management_it_asset_delete"
+"DELETE /api/2026-10-01/resources/locations/locations/{id}" = "location_location_delete"
+"DELETE /api/2026-10-01/resources/payroll/supplements/{id}" = "payroll_supplement_delete"
+"DELETE /api/2026-10-01/resources/payroll_employees/identifiers/{id}" = "payroll_employee_identifier_delete"
+"DELETE /api/2026-10-01/resources/payroll_integrations_base/codes/{id}" = "payroll_integrations_base_code_delete"
+"DELETE /api/2026-10-01/resources/performance/review_owners/{id}" = "performance_review_owner_delete"
+"DELETE /api/2026-10-01/resources/performance/review_process_targets/{id}" = "performance_review_process_target_delete"
+"DELETE /api/2026-10-01/resources/performance/review_processes/{id}" = "performance_review_process_delete"
+"DELETE /api/2026-10-01/resources/posts/comments/{id}" = "post_comment_delete"
+"DELETE /api/2026-10-01/resources/posts/groups/{id}" = "post_group_delete"
+"DELETE /api/2026-10-01/resources/posts/posts/{id}" = "post_post_delete"
+"DELETE /api/2026-10-01/resources/project_management/budget_strategies/{id}" = "project_management_budget_strategy_delete"
+"DELETE /api/2026-10-01/resources/project_management/planned_records/{id}" = "project_management_planned_record_delete"
+"DELETE /api/2026-10-01/resources/project_management/subprojects/{id}" = "project_management_subproject_delete"
+"DELETE /api/2026-10-01/resources/project_management/time_records/{id}" = "project_management_time_record_delete"
+"DELETE /api/2026-10-01/resources/shift_management/shifts/{id}" = "shift_management_shift_delete"
+"DELETE /api/2026-10-01/resources/tasks/task_files/{id}" = "task_task_file_delete"
+"DELETE /api/2026-10-01/resources/tasks/tasks/{id}" = "task_task_delete"
+"DELETE /api/2026-10-01/resources/teams/memberships/{id}" = "team_membership_delete"
+"DELETE /api/2026-10-01/resources/teams/teams/{id}" = "team_team_delete"
+"DELETE /api/2026-10-01/resources/time_planning/planning_versions/{id}" = "time_planning_planning_version_delete"
+"DELETE /api/2026-10-01/resources/timeoff/allowance_incidences/{id}" = "timeoff_allowance_incidence_delete"
+"DELETE /api/2026-10-01/resources/timeoff/allowances/{id}" = "timeoff_allowance_delete"
+"DELETE /api/2026-10-01/resources/timeoff/blocked_periods/{id}" = "timeoff_blocked_period_delete"
+"DELETE /api/2026-10-01/resources/timeoff/leaves/{id}" = "timeoff_leave_delete"
+"DELETE /api/2026-10-01/resources/timeoff/policies/{id}" = "timeoff_policy_delete"
+"DELETE /api/2026-10-01/resources/timeoff/policy_assignments/{id}" = "timeoff_policy_assignment_delete"
+"DELETE /api/2026-10-01/resources/trainings/categories/{id}" = "training_category_delete"
+"DELETE /api/2026-10-01/resources/trainings/sessions/{id}" = "training_session_delete"
+"DELETE /api/2026-10-01/resources/trainings/training_classes/{id}" = "training_training_class_delete"
+"DELETE /api/2026-10-01/resources/trainings/trainings/{id}" = "training_training_delete"
+"DELETE /api/2026-10-01/resources/work_schedule/overlap_periods/{id}" = "work_schedule_overlap_period_delete"
+"GET /api/2026-10-01/resources/api_public/credentials" = "api_public_credential_list"
+"GET /api/2026-10-01/resources/ats/answers" = "ats_answer_list"
+"GET /api/2026-10-01/resources/ats/answers/{id}" = "ats_answer_get"
+"GET /api/2026-10-01/resources/ats/application_phases" = "ats_application_phase_list"
+"GET /api/2026-10-01/resources/ats/application_phases/{id}" = "ats_application_phase_get"
+"GET /api/2026-10-01/resources/ats/applications" = "ats_application_list"
+"GET /api/2026-10-01/resources/ats/applications/{id}" = "ats_application_get"
+"GET /api/2026-10-01/resources/ats/candidate_sources" = "ats_candidate_source_list"
+"GET /api/2026-10-01/resources/ats/candidate_sources/{id}" = "ats_candidate_source_get"
+"GET /api/2026-10-01/resources/ats/candidates" = "ats_candidate_list"
+"GET /api/2026-10-01/resources/ats/candidates/{id}" = "ats_candidate_get"
+"GET /api/2026-10-01/resources/ats/evaluation_forms" = "ats_evaluation_form_list"
+"GET /api/2026-10-01/resources/ats/evaluation_forms/{id}" = "ats_evaluation_form_get"
+"GET /api/2026-10-01/resources/ats/feedbacks" = "ats_feedback_list"
+"GET /api/2026-10-01/resources/ats/feedbacks/{id}" = "ats_feedback_get"
+"GET /api/2026-10-01/resources/ats/hiring_stages" = "ats_hiring_stage_list"
+"GET /api/2026-10-01/resources/ats/hiring_stages/{id}" = "ats_hiring_stage_get"
+"GET /api/2026-10-01/resources/ats/job_postings" = "ats_job_posting_list"
+"GET /api/2026-10-01/resources/ats/job_postings/{id}" = "ats_job_posting_get"
+"GET /api/2026-10-01/resources/ats/messages" = "ats_message_list"
+"GET /api/2026-10-01/resources/ats/messages/{id}" = "ats_message_get"
+"GET /api/2026-10-01/resources/ats/questions" = "ats_question_list"
+"GET /api/2026-10-01/resources/ats/questions/{id}" = "ats_question_get"
+"GET /api/2026-10-01/resources/ats/rejection_reasons" = "ats_rejection_reason_list"
+"GET /api/2026-10-01/resources/ats/rejection_reasons/{id}" = "ats_rejection_reason_get"
+"GET /api/2026-10-01/resources/attendance/break_configurations" = "attendance_break_configuration_list"
+"GET /api/2026-10-01/resources/attendance/break_configurations/{id}" = "attendance_break_configuration_get"
+"GET /api/2026-10-01/resources/attendance/edit_timesheet_requests" = "attendance_edit_timesheet_request_list"
+"GET /api/2026-10-01/resources/attendance/edit_timesheet_requests/{id}" = "attendance_edit_timesheet_request_get"
+"GET /api/2026-10-01/resources/attendance/estimated_times" = "attendance_estimated_time_list"
+"GET /api/2026-10-01/resources/attendance/open_shifts" = "attendance_open_shift_list"
+"GET /api/2026-10-01/resources/attendance/overtime_requests" = "attendance_overtime_request_list"
+"GET /api/2026-10-01/resources/attendance/overtime_requests/{id}" = "attendance_overtime_request_get"
+"GET /api/2026-10-01/resources/attendance/reviews" = "attendance_review_list"
+"GET /api/2026-10-01/resources/attendance/shifts" = "attendance_shift_list"
+"GET /api/2026-10-01/resources/attendance/shifts/{id}" = "attendance_shift_get"
+"GET /api/2026-10-01/resources/attendance/worked_times" = "attendance_worked_time_list"
+"GET /api/2026-10-01/resources/attendance/worked_times/{id}" = "attendance_worked_time_get"
+"GET /api/2026-10-01/resources/banking/bank_accounts" = "banking_bank_account_list"
+"GET /api/2026-10-01/resources/banking/bank_accounts/{id}" = "banking_bank_account_get"
+"GET /api/2026-10-01/resources/banking/card_payments" = "banking_card_payment_list"
+"GET /api/2026-10-01/resources/banking/card_payments/{id}" = "banking_card_payment_get"
+"GET /api/2026-10-01/resources/banking/transactions" = "banking_transaction_list"
+"GET /api/2026-10-01/resources/banking/transactions/{id}" = "banking_transaction_get"
+"GET /api/2026-10-01/resources/bookkeepers_management/incidences" = "bookkeepers_management_incidence_list"
+"GET /api/2026-10-01/resources/bookkeepers_management/incidences/{id}" = "bookkeepers_management_incidence_get"
+"GET /api/2026-10-01/resources/companies/legal_entities" = "company_legal_entity_list"
+"GET /api/2026-10-01/resources/companies/legal_entities/{id}" = "company_legal_entity_get"
+"GET /api/2026-10-01/resources/compensations/additional_compensations" = "compensation_additional_compensation_list"
+"GET /api/2026-10-01/resources/compensations/additional_compensations/{id}" = "compensation_additional_compensation_get"
+"GET /api/2026-10-01/resources/compensations/concepts" = "compensation_concept_list"
+"GET /api/2026-10-01/resources/compensations/concepts/{id}" = "compensation_concept_get"
+"GET /api/2026-10-01/resources/compensations/cycles" = "compensation_cycle_list"
+"GET /api/2026-10-01/resources/compensations/cycles/{id}" = "compensation_cycle_get"
+"GET /api/2026-10-01/resources/compensations/employees_compensations" = "compensation_employees_compensation_list"
+"GET /api/2026-10-01/resources/compensations/employees_compensations/{id}" = "compensation_employees_compensation_get"
+"GET /api/2026-10-01/resources/compensations/payroll_results" = "compensation_payroll_result_list"
+"GET /api/2026-10-01/resources/compensations/payroll_results/{id}" = "compensation_payroll_result_get"
+"GET /api/2026-10-01/resources/compensations/payroll_run_employees_compensations" = "compensation_payroll_run_employees_compensation_list"
+"GET /api/2026-10-01/resources/compensations/payroll_run_employees_compensations/{id}" = "compensation_payroll_run_employees_compensation_get"
+"GET /api/2026-10-01/resources/compensations/payroll_runs" = "compensation_payroll_run_list"
+"GET /api/2026-10-01/resources/compensations/payroll_runs/{id}" = "compensation_payroll_run_get"
+"GET /api/2026-10-01/resources/contracts/compensations" = "contract_compensation_list"
+"GET /api/2026-10-01/resources/contracts/compensations/{id}" = "contract_compensation_get"
+"GET /api/2026-10-01/resources/contracts/contract_activity_periods" = "contract_contract_activity_period_list"
+"GET /api/2026-10-01/resources/contracts/contract_templates" = "contract_contract_template_list"
+"GET /api/2026-10-01/resources/contracts/contract_templates/{id}" = "contract_contract_template_get"
+"GET /api/2026-10-01/resources/contracts/contract_version_histories" = "contract_contract_version_history_list"
+"GET /api/2026-10-01/resources/contracts/contract_version_histories/{id}" = "contract_contract_version_history_get"
+"GET /api/2026-10-01/resources/contracts/contract_version_meta_data" = "contract_contract_version_meta_data_list"
+"GET /api/2026-10-01/resources/contracts/contract_versions" = "contract_contract_version_list"
+"GET /api/2026-10-01/resources/contracts/contract_versions/{id}" = "contract_contract_version_get"
+"GET /api/2026-10-01/resources/contracts/contracts" = "contract_contract_list"
+"GET /api/2026-10-01/resources/contracts/contracts/{id}" = "contract_contract_get"
+"GET /api/2026-10-01/resources/contracts/french_contract_types" = "contract_french_contract_type_list"
+"GET /api/2026-10-01/resources/contracts/french_contract_types/{id}" = "contract_french_contract_type_get"
+"GET /api/2026-10-01/resources/contracts/german_contract_types" = "contract_german_contract_type_list"
+"GET /api/2026-10-01/resources/contracts/german_contract_types/{id}" = "contract_german_contract_type_get"
+"GET /api/2026-10-01/resources/contracts/materialized_templates" = "contract_materialized_template_list"
+"GET /api/2026-10-01/resources/contracts/portuguese_contract_types" = "contract_portuguese_contract_type_list"
+"GET /api/2026-10-01/resources/contracts/portuguese_contract_types/{id}" = "contract_portuguese_contract_type_get"
+"GET /api/2026-10-01/resources/contracts/reference_contracts" = "contract_reference_contract_list"
+"GET /api/2026-10-01/resources/contracts/spanish_contract_types" = "contract_spanish_contract_type_list"
+"GET /api/2026-10-01/resources/contracts/spanish_contract_types/{id}" = "contract_spanish_contract_type_get"
+"GET /api/2026-10-01/resources/contracts/spanish_education_levels" = "contract_spanish_education_level_list"
+"GET /api/2026-10-01/resources/contracts/spanish_education_levels/{id}" = "contract_spanish_education_level_get"
+"GET /api/2026-10-01/resources/contracts/spanish_professional_categories" = "contract_spanish_professional_category_list"
+"GET /api/2026-10-01/resources/contracts/spanish_professional_categories/{id}" = "contract_spanish_professional_category_get"
+"GET /api/2026-10-01/resources/contracts/spanish_working_day_types" = "contract_spanish_working_day_type_list"
+"GET /api/2026-10-01/resources/contracts/spanish_working_day_types/{id}" = "contract_spanish_working_day_type_get"
+"GET /api/2026-10-01/resources/contracts/taxonomies" = "contract_taxonomy_list"
+"GET /api/2026-10-01/resources/contracts/taxonomies/{id}" = "contract_taxonomy_get"
+"GET /api/2026-10-01/resources/custom_fields/fields" = "custom_field_field_list"
+"GET /api/2026-10-01/resources/custom_fields/fields/{id}" = "custom_field_field_get"
+"GET /api/2026-10-01/resources/custom_fields/options" = "custom_field_option_list"
+"GET /api/2026-10-01/resources/custom_fields/options/{id}" = "custom_field_option_get"
+"GET /api/2026-10-01/resources/custom_fields/resource_fields" = "custom_field_resource_field_list"
+"GET /api/2026-10-01/resources/custom_fields/resource_fields/{id}" = "custom_field_resource_field_get"
+"GET /api/2026-10-01/resources/custom_fields/values" = "custom_field_value_list"
+"GET /api/2026-10-01/resources/custom_fields/values/{id}" = "custom_field_value_get"
+"GET /api/2026-10-01/resources/custom_resources/resources" = "custom_resource_resource_list"
+"GET /api/2026-10-01/resources/custom_resources/resources/{id}" = "custom_resource_resource_get"
+"GET /api/2026-10-01/resources/custom_resources/schemas" = "custom_resource_schema_list"
+"GET /api/2026-10-01/resources/custom_resources/schemas/{id}" = "custom_resource_schema_get"
+"GET /api/2026-10-01/resources/custom_resources/values" = "custom_resource_value_list"
+"GET /api/2026-10-01/resources/custom_resources/values/{id}" = "custom_resource_value_get"
+"GET /api/2026-10-01/resources/documents/documents" = "document_document_list"
+"GET /api/2026-10-01/resources/documents/documents/{id}" = "document_document_get"
+"GET /api/2026-10-01/resources/documents/folders" = "document_folder_list"
+"GET /api/2026-10-01/resources/documents/folders/{id}" = "document_folder_get"
+"GET /api/2026-10-01/resources/employee_updates/absences" = "employee_update_absence_list"
+"GET /api/2026-10-01/resources/employee_updates/absences/{id}" = "employee_update_absence_get"
+"GET /api/2026-10-01/resources/employee_updates/contract_changes" = "employee_update_contract_change_list"
+"GET /api/2026-10-01/resources/employee_updates/contract_changes/{id}" = "employee_update_contract_change_get"
+"GET /api/2026-10-01/resources/employee_updates/new_hires" = "employee_update_new_hire_list"
+"GET /api/2026-10-01/resources/employee_updates/new_hires/{id}" = "employee_update_new_hire_get"
+"GET /api/2026-10-01/resources/employee_updates/personal_changes" = "employee_update_personal_change_list"
+"GET /api/2026-10-01/resources/employee_updates/personal_changes/{id}" = "employee_update_personal_change_get"
+"GET /api/2026-10-01/resources/employee_updates/summaries" = "employee_update_summary_list"
+"GET /api/2026-10-01/resources/employee_updates/summaries/{id}" = "employee_update_summary_get"
+"GET /api/2026-10-01/resources/employee_updates/terminations" = "employee_update_termination_list"
+"GET /api/2026-10-01/resources/employee_updates/terminations/{id}" = "employee_update_termination_get"
+"GET /api/2026-10-01/resources/employees/employees" = "employee_employee_list"
+"GET /api/2026-10-01/resources/employees/employees/{id}" = "employee_employee_get"
+"GET /api/2026-10-01/resources/expenses/expensables" = "expense_expensable_list"
+"GET /api/2026-10-01/resources/expenses/expensables/{id}" = "expense_expensable_get"
+"GET /api/2026-10-01/resources/expenses/expenses" = "expense_expense_list"
+"GET /api/2026-10-01/resources/expenses/expenses/{id}" = "expense_expense_get"
+"GET /api/2026-10-01/resources/expenses/mileages" = "expense_mileage_list"
+"GET /api/2026-10-01/resources/expenses/mileages/{id}" = "expense_mileage_get"
+"GET /api/2026-10-01/resources/expenses/per_diems" = "expense_per_diem_list"
+"GET /api/2026-10-01/resources/expenses/per_diems/{id}" = "expense_per_diem_get"
+"GET /api/2026-10-01/resources/finance/accounting_settings" = "finance_accounting_setting_list"
+"GET /api/2026-10-01/resources/finance/accounting_settings/{id}" = "finance_accounting_setting_get"
+"GET /api/2026-10-01/resources/finance/accounts" = "finance_account_list"
+"GET /api/2026-10-01/resources/finance/accounts/{id}" = "finance_account_get"
+"GET /api/2026-10-01/resources/finance/budget_options" = "finance_budget_option_list"
+"GET /api/2026-10-01/resources/finance/budget_options/{id}" = "finance_budget_option_get"
+"GET /api/2026-10-01/resources/finance/categories" = "finance_category_list"
+"GET /api/2026-10-01/resources/finance/categories/{id}" = "finance_category_get"
+"GET /api/2026-10-01/resources/finance/contacts" = "finance_contact_list"
+"GET /api/2026-10-01/resources/finance/contacts/{id}" = "finance_contact_get"
+"GET /api/2026-10-01/resources/finance/cost_center_memberships" = "finance_cost_center_membership_list"
+"GET /api/2026-10-01/resources/finance/cost_centers" = "finance_cost_center_list"
+"GET /api/2026-10-01/resources/finance/cost_centers/{id}" = "finance_cost_center_get"
+"GET /api/2026-10-01/resources/finance/financial_documents" = "finance_financial_document_list"
+"GET /api/2026-10-01/resources/finance/financial_documents/{id}" = "finance_financial_document_get"
+"GET /api/2026-10-01/resources/finance/journal_entries" = "finance_journal_entry_list"
+"GET /api/2026-10-01/resources/finance/journal_entries/{id}" = "finance_journal_entry_get"
+"GET /api/2026-10-01/resources/finance/journal_lines" = "finance_journal_line_list"
+"GET /api/2026-10-01/resources/finance/journal_lines/{id}" = "finance_journal_line_get"
+"GET /api/2026-10-01/resources/finance/ledger_account_resources" = "finance_ledger_account_resource_list"
+"GET /api/2026-10-01/resources/finance/ledger_account_resources/{id}" = "finance_ledger_account_resource_get"
+"GET /api/2026-10-01/resources/finance/tax_rates" = "finance_tax_rate_list"
+"GET /api/2026-10-01/resources/finance/tax_rates/{id}" = "finance_tax_rate_get"
+"GET /api/2026-10-01/resources/finance/tax_types" = "finance_tax_type_list"
+"GET /api/2026-10-01/resources/finance/tax_types/{id}" = "finance_tax_type_get"
+"GET /api/2026-10-01/resources/holidays/company_holidays" = "holiday_company_holiday_list"
+"GET /api/2026-10-01/resources/holidays/company_holidays/{id}" = "holiday_company_holiday_get"
+"GET /api/2026-10-01/resources/integrations/sync_runs" = "integration_sync_run_list"
+"GET /api/2026-10-01/resources/integrations/sync_runs/{id}" = "integration_sync_run_get"
+"GET /api/2026-10-01/resources/integrations/syncable_states" = "integration_syncable_state_list"
+"GET /api/2026-10-01/resources/integrations/syncable_states/{id}" = "integration_syncable_state_get"
+"GET /api/2026-10-01/resources/integrations/syncable_sync_runs" = "integration_syncable_sync_run_list"
+"GET /api/2026-10-01/resources/integrations/syncable_sync_runs/{id}" = "integration_syncable_sync_run_get"
+"GET /api/2026-10-01/resources/it_management/asset_categories" = "it_management_asset_category_list"
+"GET /api/2026-10-01/resources/it_management/asset_categories/{id}" = "it_management_asset_category_get"
+"GET /api/2026-10-01/resources/it_management/it_asset_models" = "it_management_it_asset_model_list"
+"GET /api/2026-10-01/resources/it_management/it_asset_models/{id}" = "it_management_it_asset_model_get"
+"GET /api/2026-10-01/resources/it_management/it_assets" = "it_management_it_asset_list"
+"GET /api/2026-10-01/resources/it_management/it_assets/{id}" = "it_management_it_asset_get"
+"GET /api/2026-10-01/resources/job_catalog/levels" = "job_catalog_level_list"
+"GET /api/2026-10-01/resources/job_catalog/levels/{id}" = "job_catalog_level_get"
+"GET /api/2026-10-01/resources/job_catalog/node_attributes" = "job_catalog_node_attribute_list"
+"GET /api/2026-10-01/resources/job_catalog/roles" = "job_catalog_role_list"
+"GET /api/2026-10-01/resources/job_catalog/roles/{id}" = "job_catalog_role_get"
+"GET /api/2026-10-01/resources/job_catalog/tree_nodes" = "job_catalog_tree_node_list"
+"GET /api/2026-10-01/resources/locations/locations" = "location_location_list"
+"GET /api/2026-10-01/resources/locations/locations/{id}" = "location_location_get"
+"GET /api/2026-10-01/resources/locations/work_areas" = "location_work_area_list"
+"GET /api/2026-10-01/resources/locations/work_areas/{id}" = "location_work_area_get"
+"GET /api/2026-10-01/resources/marketplace/installation_settings" = "marketplace_installation_setting_list"
+"GET /api/2026-10-01/resources/payroll/family_situations" = "payroll_family_situation_list"
+"GET /api/2026-10-01/resources/payroll/supplements" = "payroll_supplement_list"
+"GET /api/2026-10-01/resources/payroll/supplements/{id}" = "payroll_supplement_get"
+"GET /api/2026-10-01/resources/payroll_employees/german_employee_data" = "payroll_employee_german_employee_data_list"
+"GET /api/2026-10-01/resources/payroll_employees/german_employee_data/{id}" = "payroll_employee_german_employee_data_get"
+"GET /api/2026-10-01/resources/payroll_employees/identifiers" = "payroll_employee_identifier_list"
+"GET /api/2026-10-01/resources/payroll_employees/identifiers/{id}" = "payroll_employee_identifier_get"
+"GET /api/2026-10-01/resources/payroll_integrations_base/codes" = "payroll_integrations_base_code_list"
+"GET /api/2026-10-01/resources/performance/agreements" = "performance_agreement_list"
+"GET /api/2026-10-01/resources/performance/agreements/{id}" = "performance_agreement_get"
+"GET /api/2026-10-01/resources/performance/company_employee_score_scales" = "performance_company_employee_score_scale_list"
+"GET /api/2026-10-01/resources/performance/company_employee_score_scales/{id}" = "performance_company_employee_score_scale_get"
+"GET /api/2026-10-01/resources/performance/employee_score_scales" = "performance_employee_score_scale_list"
+"GET /api/2026-10-01/resources/performance/employee_score_scales/{id}" = "performance_employee_score_scale_get"
+"GET /api/2026-10-01/resources/performance/review_evaluation_answers" = "performance_review_evaluation_answer_list"
+"GET /api/2026-10-01/resources/performance/review_evaluation_scores" = "performance_review_evaluation_score_list"
+"GET /api/2026-10-01/resources/performance/review_evaluation_scores/{id}" = "performance_review_evaluation_score_get"
+"GET /api/2026-10-01/resources/performance/review_evaluations" = "performance_review_evaluation_list"
+"GET /api/2026-10-01/resources/performance/review_evaluations/{id}" = "performance_review_evaluation_get"
+"GET /api/2026-10-01/resources/performance/review_owners" = "performance_review_owner_list"
+"GET /api/2026-10-01/resources/performance/review_process_custom_templates" = "performance_review_process_custom_template_list"
+"GET /api/2026-10-01/resources/performance/review_process_custom_templates/{id}" = "performance_review_process_custom_template_get"
+"GET /api/2026-10-01/resources/performance/review_process_estimated_targets" = "performance_review_process_estimated_target_list"
+"GET /api/2026-10-01/resources/performance/review_process_targets" = "performance_review_process_target_list"
+"GET /api/2026-10-01/resources/performance/review_process_targets/{id}" = "performance_review_process_target_get"
+"GET /api/2026-10-01/resources/performance/review_processes" = "performance_review_process_list"
+"GET /api/2026-10-01/resources/performance/review_processes/{id}" = "performance_review_process_get"
+"GET /api/2026-10-01/resources/performance/review_questionnaire_by_strategies" = "performance_review_questionnaire_by_strategy_list"
+"GET /api/2026-10-01/resources/performance/review_questionnaire_by_strategies/{id}" = "performance_review_questionnaire_by_strategy_get"
+"GET /api/2026-10-01/resources/performance/review_visibility_settings" = "performance_review_visibility_setting_list"
+"GET /api/2026-10-01/resources/performance/target_managers" = "performance_target_manager_list"
+"GET /api/2026-10-01/resources/performance/target_managers/{id}" = "performance_target_manager_get"
+"GET /api/2026-10-01/resources/posts/comments" = "post_comment_list"
+"GET /api/2026-10-01/resources/posts/comments/{id}" = "post_comment_get"
+"GET /api/2026-10-01/resources/posts/groups" = "post_group_list"
+"GET /api/2026-10-01/resources/posts/groups/{id}" = "post_group_get"
+"GET /api/2026-10-01/resources/posts/posts" = "post_post_list"
+"GET /api/2026-10-01/resources/posts/posts/{id}" = "post_post_get"
+"GET /api/2026-10-01/resources/processes/processes" = "process_process_list"
+"GET /api/2026-10-01/resources/processes/processes/{id}" = "process_process_get"
+"GET /api/2026-10-01/resources/procurement/po_field_values" = "procurement_po_field_value_list"
+"GET /api/2026-10-01/resources/procurement/po_field_values/{id}" = "procurement_po_field_value_get"
+"GET /api/2026-10-01/resources/procurement/po_line_items" = "procurement_po_line_item_list"
+"GET /api/2026-10-01/resources/procurement/po_line_items/{id}" = "procurement_po_line_item_get"
+"GET /api/2026-10-01/resources/procurement/po_template_field_definitions" = "procurement_po_template_field_definition_list"
+"GET /api/2026-10-01/resources/procurement/po_template_field_definitions/{id}" = "procurement_po_template_field_definition_get"
+"GET /api/2026-10-01/resources/procurement/po_template_versions" = "procurement_po_template_version_list"
+"GET /api/2026-10-01/resources/procurement/po_template_versions/{id}" = "procurement_po_template_version_get"
+"GET /api/2026-10-01/resources/procurement/po_templates" = "procurement_po_template_list"
+"GET /api/2026-10-01/resources/procurement/po_templates/{id}" = "procurement_po_template_get"
+"GET /api/2026-10-01/resources/procurement/purchase_orders" = "procurement_purchase_order_list"
+"GET /api/2026-10-01/resources/procurement/purchase_orders/{id}" = "procurement_purchase_order_get"
+"GET /api/2026-10-01/resources/procurement/purchase_requests" = "procurement_purchase_request_list"
+"GET /api/2026-10-01/resources/procurement/purchase_requests/{id}" = "procurement_purchase_request_get"
+"GET /api/2026-10-01/resources/procurement/types" = "procurement_type_list"
+"GET /api/2026-10-01/resources/procurement/types/{id}" = "procurement_type_get"
+"GET /api/2026-10-01/resources/project_management/budget_strategies" = "project_management_budget_strategy_list"
+"GET /api/2026-10-01/resources/project_management/budget_strategies/{id}" = "project_management_budget_strategy_get"
+"GET /api/2026-10-01/resources/project_management/expense_records" = "project_management_expense_record_list"
+"GET /api/2026-10-01/resources/project_management/expense_records/{id}" = "project_management_expense_record_get"
+"GET /api/2026-10-01/resources/project_management/exportable_expenses" = "project_management_exportable_expense_list"
+"GET /api/2026-10-01/resources/project_management/imputable_projects" = "project_management_imputable_project_list"
+"GET /api/2026-10-01/resources/project_management/imputable_projects/{id}" = "project_management_imputable_project_get"
+"GET /api/2026-10-01/resources/project_management/planned_records" = "project_management_planned_record_list"
+"GET /api/2026-10-01/resources/project_management/planned_records/{id}" = "project_management_planned_record_get"
+"GET /api/2026-10-01/resources/project_management/project_tasks" = "project_management_project_task_list"
+"GET /api/2026-10-01/resources/project_management/project_tasks/{id}" = "project_management_project_task_get"
+"GET /api/2026-10-01/resources/project_management/project_workers" = "project_management_project_worker_list"
+"GET /api/2026-10-01/resources/project_management/project_workers/{id}" = "project_management_project_worker_get"
+"GET /api/2026-10-01/resources/project_management/projects" = "project_management_project_list"
+"GET /api/2026-10-01/resources/project_management/projects/{id}" = "project_management_project_get"
+"GET /api/2026-10-01/resources/project_management/rates" = "project_management_rate_list"
+"GET /api/2026-10-01/resources/project_management/rates/{id}" = "project_management_rate_get"
+"GET /api/2026-10-01/resources/project_management/subprojects" = "project_management_subproject_list"
+"GET /api/2026-10-01/resources/project_management/subprojects/{id}" = "project_management_subproject_get"
+"GET /api/2026-10-01/resources/project_management/time_records" = "project_management_time_record_list"
+"GET /api/2026-10-01/resources/project_management/time_records/{id}" = "project_management_time_record_get"
+"GET /api/2026-10-01/resources/shift_management/shifts" = "shift_management_shift_list"
+"GET /api/2026-10-01/resources/shift_management/shifts/{id}" = "shift_management_shift_get"
+"GET /api/2026-10-01/resources/tasks/task_files" = "task_task_file_list"
+"GET /api/2026-10-01/resources/tasks/task_files/{id}" = "task_task_file_get"
+"GET /api/2026-10-01/resources/tasks/tasks" = "task_task_list"
+"GET /api/2026-10-01/resources/tasks/tasks/{id}" = "task_task_get"
+"GET /api/2026-10-01/resources/teams/memberships" = "team_membership_list"
+"GET /api/2026-10-01/resources/teams/memberships/{id}" = "team_membership_get"
+"GET /api/2026-10-01/resources/teams/teams" = "team_team_list"
+"GET /api/2026-10-01/resources/teams/teams/{id}" = "team_team_get"
+"GET /api/2026-10-01/resources/time_planning/planned_breaks" = "time_planning_planned_break_list"
+"GET /api/2026-10-01/resources/time_planning/planned_breaks/{id}" = "time_planning_planned_break_get"
+"GET /api/2026-10-01/resources/time_planning/planning_versions" = "time_planning_planning_version_list"
+"GET /api/2026-10-01/resources/time_settings/break_configurations" = "time_setting_break_configuration_list"
+"GET /api/2026-10-01/resources/time_settings/break_configurations/{id}" = "time_setting_break_configuration_get"
+"GET /api/2026-10-01/resources/time_settings/split_custom_time_range_categories" = "time_setting_split_custom_time_range_category_list"
+"GET /api/2026-10-01/resources/time_settings/split_custom_time_range_categories/{id}" = "time_setting_split_custom_time_range_category_get"
+"GET /api/2026-10-01/resources/timeoff/allowance_incidences" = "timeoff_allowance_incidence_list"
+"GET /api/2026-10-01/resources/timeoff/allowance_incidences/{id}" = "timeoff_allowance_incidence_get"
+"GET /api/2026-10-01/resources/timeoff/allowance_stats" = "timeoff_allowance_stat_list"
+"GET /api/2026-10-01/resources/timeoff/allowance_stats/{id}" = "timeoff_allowance_stat_get"
+"GET /api/2026-10-01/resources/timeoff/allowances" = "timeoff_allowance_list"
+"GET /api/2026-10-01/resources/timeoff/allowances/{id}" = "timeoff_allowance_get"
+"GET /api/2026-10-01/resources/timeoff/blocked_periods" = "timeoff_blocked_period_list"
+"GET /api/2026-10-01/resources/timeoff/blocked_periods/{id}" = "timeoff_blocked_period_get"
+"GET /api/2026-10-01/resources/timeoff/french_leave_day_counts" = "timeoff_french_leave_day_count_list"
+"GET /api/2026-10-01/resources/timeoff/leave_types" = "timeoff_leave_type_list"
+"GET /api/2026-10-01/resources/timeoff/leave_types/{id}" = "timeoff_leave_type_get"
+"GET /api/2026-10-01/resources/timeoff/leaves" = "timeoff_leave_list"
+"GET /api/2026-10-01/resources/timeoff/leaves/{id}" = "timeoff_leave_get"
+"GET /api/2026-10-01/resources/timeoff/policies" = "timeoff_policy_list"
+"GET /api/2026-10-01/resources/timeoff/policies/{id}" = "timeoff_policy_get"
+"GET /api/2026-10-01/resources/timeoff/policy_assignments" = "timeoff_policy_assignment_list"
+"GET /api/2026-10-01/resources/timeoff/policy_assignments/{id}" = "timeoff_policy_assignment_get"
+"GET /api/2026-10-01/resources/timeoff/policy_timelines" = "timeoff_policy_timeline_list"
+"GET /api/2026-10-01/resources/trainings/categories" = "training_category_list"
+"GET /api/2026-10-01/resources/trainings/categories/{id}" = "training_category_get"
+"GET /api/2026-10-01/resources/trainings/session_access_memberships" = "training_session_access_membership_list"
+"GET /api/2026-10-01/resources/trainings/session_access_memberships/{id}" = "training_session_access_membership_get"
+"GET /api/2026-10-01/resources/trainings/session_attendances" = "training_session_attendance_list"
+"GET /api/2026-10-01/resources/trainings/session_attendances/{id}" = "training_session_attendance_get"
+"GET /api/2026-10-01/resources/trainings/sessions" = "training_session_list"
+"GET /api/2026-10-01/resources/trainings/sessions/{id}" = "training_session_get"
+"GET /api/2026-10-01/resources/trainings/training_classes" = "training_training_class_list"
+"GET /api/2026-10-01/resources/trainings/training_classes/{id}" = "training_training_class_get"
+"GET /api/2026-10-01/resources/trainings/training_memberships" = "training_training_membership_list"
+"GET /api/2026-10-01/resources/trainings/training_memberships/{id}" = "training_training_membership_get"
+"GET /api/2026-10-01/resources/trainings/trainings" = "training_training_list"
+"GET /api/2026-10-01/resources/trainings/trainings/{id}" = "training_training_get"
+"GET /api/2026-10-01/resources/work_schedule/day_configurations" = "work_schedule_day_configuration_list"
+"GET /api/2026-10-01/resources/work_schedule/day_configurations/{id}" = "work_schedule_day_configuration_get"
+"GET /api/2026-10-01/resources/work_schedule/overlap_periods" = "work_schedule_overlap_period_list"
+"GET /api/2026-10-01/resources/work_schedule/overlap_periods/{id}" = "work_schedule_overlap_period_get"
+"GET /api/2026-10-01/resources/work_schedule/schedules" = "work_schedule_schedule_list"
+"GET /api/2026-10-01/resources/work_schedule/schedules/{id}" = "work_schedule_schedule_get"
+"POST /api/2026-10-01/resources/approvals/materialized_approvals_flows/approve_resource" = "approval_materialized_approvals_flow_approve_resource"
+"POST /api/2026-10-01/resources/approvals/materialized_approvals_flows/reject_resource" = "approval_materialized_approvals_flow_reject_resource"
+"POST /api/2026-10-01/resources/ats/answers" = "ats_answer_create"
+"POST /api/2026-10-01/resources/ats/applications" = "ats_application_create"
+"POST /api/2026-10-01/resources/ats/applications/apply" = "ats_application_apply"
+"POST /api/2026-10-01/resources/ats/applications/move_to_phase" = "ats_application_move_to_phase"
+"POST /api/2026-10-01/resources/ats/candidates" = "ats_candidate_create"
+"POST /api/2026-10-01/resources/ats/evaluation_forms/save_as_template" = "ats_evaluation_form_save_as_template"
+"POST /api/2026-10-01/resources/ats/feedbacks" = "ats_feedback_create"
+"POST /api/2026-10-01/resources/ats/job_postings" = "ats_job_posting_create"
+"POST /api/2026-10-01/resources/ats/job_postings/duplicate" = "ats_job_posting_duplicate"
+"POST /api/2026-10-01/resources/ats/questions" = "ats_question_create"
+"POST /api/2026-10-01/resources/attendance/break_configurations" = "attendance_break_configuration_create"
+"POST /api/2026-10-01/resources/attendance/edit_timesheet_requests" = "attendance_edit_timesheet_request_create"
+"POST /api/2026-10-01/resources/attendance/overtime_requests" = "attendance_overtime_request_create"
+"POST /api/2026-10-01/resources/attendance/overtime_requests/approve" = "attendance_overtime_request_approve"
+"POST /api/2026-10-01/resources/attendance/overtime_requests/reject" = "attendance_overtime_request_reject"
+"POST /api/2026-10-01/resources/attendance/reviews/bulk_create" = "attendance_review_bulk_create"
+"POST /api/2026-10-01/resources/attendance/reviews/bulk_destroy" = "attendance_review_bulk_destroy"
+"POST /api/2026-10-01/resources/attendance/shifts" = "attendance_shift_create"
+"POST /api/2026-10-01/resources/attendance/shifts/autofill" = "attendance_shift_autofill"
+"POST /api/2026-10-01/resources/attendance/shifts/break_end" = "attendance_shift_break_end"
+"POST /api/2026-10-01/resources/attendance/shifts/break_start" = "attendance_shift_break_start"
+"POST /api/2026-10-01/resources/attendance/shifts/clock_in" = "attendance_shift_clock_in"
+"POST /api/2026-10-01/resources/attendance/shifts/clock_out" = "attendance_shift_clock_out"
+"POST /api/2026-10-01/resources/attendance/shifts/toggle_clock" = "attendance_shift_toggle_clock"
+"POST /api/2026-10-01/resources/banking/bank_accounts/create_manual" = "banking_bank_account_create_manual"
+"POST /api/2026-10-01/resources/companies/legal_entities" = "company_legal_entity_create"
+"POST /api/2026-10-01/resources/compensations/additional_compensations" = "compensation_additional_compensation_create"
+"POST /api/2026-10-01/resources/compensations/concepts" = "compensation_concept_create"
+"POST /api/2026-10-01/resources/compensations/employees_compensations" = "compensation_employees_compensation_create"
+"POST /api/2026-10-01/resources/compensations/payroll_results/bulk_create" = "compensation_payroll_result_bulk_create"
+"POST /api/2026-10-01/resources/contracts/compensations" = "contract_compensation_create"
+"POST /api/2026-10-01/resources/contracts/contract_versions" = "contract_contract_version_create"
+"POST /api/2026-10-01/resources/contracts/legal_entity_changes" = "contract_legal_entity_change_create"
+"POST /api/2026-10-01/resources/contracts/spanish_contract_types" = "contract_spanish_contract_type_create"
+"POST /api/2026-10-01/resources/contracts/spanish_education_levels" = "contract_spanish_education_level_create"
+"POST /api/2026-10-01/resources/contracts/spanish_professional_categories" = "contract_spanish_professional_category_create"
+"POST /api/2026-10-01/resources/contracts/spanish_working_day_types" = "contract_spanish_working_day_type_create"
+"POST /api/2026-10-01/resources/custom_fields/fields" = "custom_field_field_create"
+"POST /api/2026-10-01/resources/custom_fields/options" = "custom_field_option_create"
+"POST /api/2026-10-01/resources/custom_fields/resource_fields" = "custom_field_resource_field_create"
+"POST /api/2026-10-01/resources/custom_fields/values" = "custom_field_value_create"
+"POST /api/2026-10-01/resources/custom_resources/schemas" = "custom_resource_schema_create"
+"POST /api/2026-10-01/resources/custom_resources/values" = "custom_resource_value_create"
+"POST /api/2026-10-01/resources/documents/documents/move_to_trash_bin" = "document_document_move_to_trash_bin"
+"POST /api/2026-10-01/resources/documents/documents/restore_from_trash_bin" = "document_document_restore_from_trash_bin"
+"POST /api/2026-10-01/resources/documents/download_urls/bulk_create" = "document_download_url_bulk_create"
+"POST /api/2026-10-01/resources/documents/folders" = "document_folder_create"
+"POST /api/2026-10-01/resources/employees/employees/create_with_contract" = "employee_employee_create_with_contract"
+"POST /api/2026-10-01/resources/employees/employees/invite" = "employee_employee_invite"
+"POST /api/2026-10-01/resources/employees/employees/set_regular_access_start_date" = "employee_employee_set_regular_access_start_date"
+"POST /api/2026-10-01/resources/employees/employees/terminate" = "employee_employee_terminate"
+"POST /api/2026-10-01/resources/employees/employees/unterminate" = "employee_employee_unterminate"
+"POST /api/2026-10-01/resources/expenses/expensables/bulk_set_to_paid" = "expense_expensable_bulk_set_to_paid"
+"POST /api/2026-10-01/resources/expenses/expensables/update_reimbursable_amount" = "expense_expensable_update_reimbursable_amount"
+"POST /api/2026-10-01/resources/finance/accounting_settings/upsert" = "finance_accounting_setting_upsert"
+"POST /api/2026-10-01/resources/finance/accounts" = "finance_account_create"
+"POST /api/2026-10-01/resources/finance/contacts" = "finance_contact_create"
+"POST /api/2026-10-01/resources/finance/cost_center_memberships/bulk_create_update" = "finance_cost_center_membership_bulk_create_update"
+"POST /api/2026-10-01/resources/finance/cost_centers" = "finance_cost_center_create"
+"POST /api/2026-10-01/resources/finance/cost_centers/edit" = "finance_cost_center_edit"
+"POST /api/2026-10-01/resources/finance/journal_entries" = "finance_journal_entry_create"
+"POST /api/2026-10-01/resources/finance/ledger_account_resources/upsert" = "finance_ledger_account_resource_upsert"
+"POST /api/2026-10-01/resources/finance/tax_rates" = "finance_tax_rate_create"
+"POST /api/2026-10-01/resources/finance/tax_types" = "finance_tax_type_create"
+"POST /api/2026-10-01/resources/integrations/sync_runs" = "integration_sync_run_create"
+"POST /api/2026-10-01/resources/integrations/syncable_sync_runs/bulk_upsert" = "integration_syncable_sync_run_bulk_upsert"
+"POST /api/2026-10-01/resources/it_management/it_asset_models" = "it_management_it_asset_model_create"
+"POST /api/2026-10-01/resources/it_management/it_assets" = "it_management_it_asset_create"
+"POST /api/2026-10-01/resources/locations/locations" = "location_location_create"
+"POST /api/2026-10-01/resources/locations/work_areas" = "location_work_area_create"
+"POST /api/2026-10-01/resources/locations/work_areas/archive" = "location_work_area_archive"
+"POST /api/2026-10-01/resources/locations/work_areas/unarchive" = "location_work_area_unarchive"
+"POST /api/2026-10-01/resources/marketplace/installations" = "marketplace_installation_create"
+"POST /api/2026-10-01/resources/payroll/family_situations" = "payroll_family_situation_create"
+"POST /api/2026-10-01/resources/payroll/policy_periods/change_status" = "payroll_policy_period_change_status"
+"POST /api/2026-10-01/resources/payroll/supplements" = "payroll_supplement_create"
+"POST /api/2026-10-01/resources/payroll_employees/german_employee_data" = "payroll_employee_german_employee_data_create"
+"POST /api/2026-10-01/resources/payroll_employees/identifiers" = "payroll_employee_identifier_create"
+"POST /api/2026-10-01/resources/payroll_integrations_base/codes" = "payroll_integrations_base_code_create"
+"POST /api/2026-10-01/resources/performance/agreements/bulk_initiate" = "performance_agreement_bulk_initiate"
+"POST /api/2026-10-01/resources/performance/agreements/initiate" = "performance_agreement_initiate"
+"POST /api/2026-10-01/resources/performance/company_employee_score_scales/set" = "performance_company_employee_score_scale_set"
+"POST /api/2026-10-01/resources/performance/review_evaluations/replace_reviewer" = "performance_review_evaluation_replace_reviewer"
+"POST /api/2026-10-01/resources/performance/review_owners/bulk_create" = "performance_review_owner_bulk_create"
+"POST /api/2026-10-01/resources/performance/review_process_targets/add_peers" = "performance_review_process_target_add_peers"
+"POST /api/2026-10-01/resources/performance/review_process_targets/bulk_create" = "performance_review_process_target_bulk_create"
+"POST /api/2026-10-01/resources/performance/review_process_targets/remove_peer_evaluations" = "performance_review_process_target_remove_peer_evaluations"
+"POST /api/2026-10-01/resources/performance/review_processes" = "performance_review_process_create"
+"POST /api/2026-10-01/resources/performance/review_processes/create_from_template" = "performance_review_process_create_from_template"
+"POST /api/2026-10-01/resources/performance/review_processes/duplicate" = "performance_review_process_duplicate"
+"POST /api/2026-10-01/resources/performance/review_processes/remind_in_bulk" = "performance_review_process_remind_in_bulk"
+"POST /api/2026-10-01/resources/performance/review_processes/remove_schedule" = "performance_review_process_remove_schedule"
+"POST /api/2026-10-01/resources/performance/review_processes/reopen" = "performance_review_process_reopen"
+"POST /api/2026-10-01/resources/performance/review_processes/schedule" = "performance_review_process_schedule"
+"POST /api/2026-10-01/resources/performance/review_processes/start" = "performance_review_process_start"
+"POST /api/2026-10-01/resources/performance/review_processes/stop" = "performance_review_process_stop"
+"POST /api/2026-10-01/resources/performance/review_processes/toggle_archive" = "performance_review_process_toggle_archive"
+"POST /api/2026-10-01/resources/performance/review_processes/update_agreements_configuration" = "performance_review_process_update_agreements_configuration"
+"POST /api/2026-10-01/resources/performance/review_processes/update_basic_info" = "performance_review_process_update_basic_info"
+"POST /api/2026-10-01/resources/performance/review_processes/update_competencies_assessments_configuration" = "performance_review_process_update_competencies_configuration"
+"POST /api/2026-10-01/resources/performance/review_processes/update_deadline" = "performance_review_process_update_deadline"
+"POST /api/2026-10-01/resources/performance/review_processes/update_employee_score_configuration" = "performance_review_process_update_score_configuration"
+"POST /api/2026-10-01/resources/performance/review_processes/update_reviewer_strategies" = "performance_review_process_update_reviewer_strategies"
+"POST /api/2026-10-01/resources/performance/review_processes/update_schedule" = "performance_review_process_update_schedule"
+"POST /api/2026-10-01/resources/performance/review_processes/update_target_strategy" = "performance_review_process_update_target_strategy"
+"POST /api/2026-10-01/resources/performance/review_questionnaire_by_strategies/update_default_rating_scale" = "performance_review_questionnaire_update_default_rating_scale"
+"POST /api/2026-10-01/resources/performance/review_questionnaire_by_strategies/update_questionnaire_for_strategy" = "performance_review_questionnaire_update_for_strategy"
+"POST /api/2026-10-01/resources/posts/comments" = "post_comment_create"
+"POST /api/2026-10-01/resources/posts/groups" = "post_group_create"
+"POST /api/2026-10-01/resources/posts/groups/archive" = "post_group_archive"
+"POST /api/2026-10-01/resources/posts/posts" = "post_post_create"
+"POST /api/2026-10-01/resources/processes/materialized_processes" = "process_materialized_process_create"
+"POST /api/2026-10-01/resources/procurement/purchase_orders" = "procurement_purchase_order_create"
+"POST /api/2026-10-01/resources/project_management/budget_strategies" = "project_management_budget_strategy_create"
+"POST /api/2026-10-01/resources/project_management/planned_records/bulk_create" = "project_management_planned_record_bulk_create"
+"POST /api/2026-10-01/resources/project_management/project_tasks/bulk_destroy" = "project_management_project_task_bulk_destroy"
+"POST /api/2026-10-01/resources/project_management/project_tasks/bulk_duplicate" = "project_management_project_task_bulk_duplicate"
+"POST /api/2026-10-01/resources/project_management/project_workers" = "project_management_project_worker_create"
+"POST /api/2026-10-01/resources/project_management/project_workers/bulk_assign" = "project_management_project_worker_bulk_assign"
+"POST /api/2026-10-01/resources/project_management/project_workers/bulk_create" = "project_management_project_worker_bulk_create"
+"POST /api/2026-10-01/resources/project_management/project_workers/unassign" = "project_management_project_worker_unassign"
+"POST /api/2026-10-01/resources/project_management/projects" = "project_management_project_create"
+"POST /api/2026-10-01/resources/project_management/projects/activate" = "project_management_project_activate"
+"POST /api/2026-10-01/resources/project_management/projects/change_status" = "project_management_project_change_status"
+"POST /api/2026-10-01/resources/project_management/projects/close" = "project_management_project_close"
+"POST /api/2026-10-01/resources/project_management/projects/soft_delete" = "project_management_project_soft_delete"
+"POST /api/2026-10-01/resources/project_management/subprojects" = "project_management_subproject_create"
+"POST /api/2026-10-01/resources/project_management/subprojects/rename" = "project_management_subproject_rename"
+"POST /api/2026-10-01/resources/project_management/time_records" = "project_management_time_record_create"
+"POST /api/2026-10-01/resources/project_management/time_records/bulk_delete" = "project_management_time_record_bulk_delete"
+"POST /api/2026-10-01/resources/project_management/time_records/bulk_process" = "project_management_time_record_bulk_process"
+"POST /api/2026-10-01/resources/project_management/time_records/update_observations" = "project_management_time_record_update_observations"
+"POST /api/2026-10-01/resources/project_management/time_records/update_project_worker" = "project_management_time_record_update_project_worker"
+"POST /api/2026-10-01/resources/shift_management/shifts" = "shift_management_shift_create"
+"POST /api/2026-10-01/resources/shift_management/shifts/bulk_create" = "shift_management_shift_bulk_create"
+"POST /api/2026-10-01/resources/shift_management/shifts/bulk_delete" = "shift_management_shift_bulk_delete"
+"POST /api/2026-10-01/resources/tasks/tasks" = "task_task_create"
+"POST /api/2026-10-01/resources/tasks/tasks/bulk_create" = "task_task_bulk_create"
+"POST /api/2026-10-01/resources/tasks/tasks/bulk_delete" = "task_task_bulk_delete"
+"POST /api/2026-10-01/resources/tasks/tasks/bulk_update" = "task_task_bulk_update"
+"POST /api/2026-10-01/resources/tasks/tasks/copy" = "task_task_copy"
+"POST /api/2026-10-01/resources/tasks/tasks/create_comment" = "task_task_create_comment"
+"POST /api/2026-10-01/resources/teams/memberships" = "team_membership_create"
+"POST /api/2026-10-01/resources/teams/memberships/move" = "team_membership_move"
+"POST /api/2026-10-01/resources/teams/teams" = "team_team_create"
+"POST /api/2026-10-01/resources/teams/teams/move" = "team_team_move"
+"POST /api/2026-10-01/resources/time_planning/planned_breaks/bulk_create" = "time_planning_planned_break_bulk_create"
+"POST /api/2026-10-01/resources/time_planning/planning_versions" = "time_planning_planning_version_create"
+"POST /api/2026-10-01/resources/time_planning/planning_versions/bulk_create" = "time_planning_planning_version_bulk_create"
+"POST /api/2026-10-01/resources/time_settings/break_configurations" = "time_setting_break_configuration_create"
+"POST /api/2026-10-01/resources/timeoff/allowance_incidences" = "timeoff_allowance_incidence_create"
+"POST /api/2026-10-01/resources/timeoff/allowances" = "timeoff_allowance_create"
+"POST /api/2026-10-01/resources/timeoff/allowances/delete_with_alt_allowance" = "timeoff_allowance_delete_with_alt_allowance"
+"POST /api/2026-10-01/resources/timeoff/blocked_periods" = "timeoff_blocked_period_create"
+"POST /api/2026-10-01/resources/timeoff/leave_types" = "timeoff_leave_type_create"
+"POST /api/2026-10-01/resources/timeoff/leaves" = "timeoff_leave_create"
+"POST /api/2026-10-01/resources/timeoff/leaves/approve" = "timeoff_leave_approve"
+"POST /api/2026-10-01/resources/timeoff/leaves/approve_all" = "timeoff_leave_approve_all"
+"POST /api/2026-10-01/resources/timeoff/leaves/bulk_delete" = "timeoff_leave_bulk_delete"
+"POST /api/2026-10-01/resources/timeoff/leaves/reject" = "timeoff_leave_reject"
+"POST /api/2026-10-01/resources/timeoff/policies" = "timeoff_policy_create"
+"POST /api/2026-10-01/resources/timeoff/policy_assignments" = "timeoff_policy_assignment_create"
+"POST /api/2026-10-01/resources/trainings/categories" = "training_category_create"
+"POST /api/2026-10-01/resources/trainings/session_access_memberships/bulk_create" = "training_session_access_membership_bulk_create"
+"POST /api/2026-10-01/resources/trainings/session_access_memberships/bulk_destroy" = "training_session_access_membership_bulk_destroy"
+"POST /api/2026-10-01/resources/trainings/session_attendances/bulk_update" = "training_session_attendance_bulk_update"
+"POST /api/2026-10-01/resources/trainings/sessions" = "training_session_create"
+"POST /api/2026-10-01/resources/trainings/training_classes" = "training_training_class_create"
+"POST /api/2026-10-01/resources/trainings/training_memberships/bulk_create" = "training_training_membership_bulk_create"
+"POST /api/2026-10-01/resources/trainings/training_memberships/bulk_destroy" = "training_training_membership_bulk_destroy"
+"POST /api/2026-10-01/resources/trainings/trainings" = "training_training_create"
+"POST /api/2026-10-01/resources/trainings/trainings/bulk_delete" = "training_training_bulk_delete"
+"POST /api/2026-10-01/resources/trainings/trainings/bulk_update_catalog" = "training_training_bulk_update_catalog"
+"POST /api/2026-10-01/resources/trainings/trainings/update_status" = "training_training_update_status"
+"POST /api/2026-10-01/resources/work_schedule/day_configurations/bulk_cud" = "work_schedule_day_configuration_bulk_cud"
+"POST /api/2026-10-01/resources/work_schedule/overlap_periods" = "work_schedule_overlap_period_create"
+"POST /api/2026-10-01/resources/work_schedule/schedules" = "work_schedule_schedule_create"
+"POST /api/2026-10-01/resources/work_schedule/schedules/toggle_archive" = "work_schedule_schedule_toggle_archive"
+"PUT /api/2026-10-01/resources/ats/applications/{id}" = "ats_application_update"
+"PUT /api/2026-10-01/resources/ats/candidates/{id}" = "ats_candidate_update"
+"PUT /api/2026-10-01/resources/ats/feedbacks/{id}" = "ats_feedback_update"
+"PUT /api/2026-10-01/resources/ats/job_postings/{id}" = "ats_job_posting_update"
+"PUT /api/2026-10-01/resources/ats/questions/{id}" = "ats_question_update"
+"PUT /api/2026-10-01/resources/attendance/break_configurations/{id}" = "attendance_break_configuration_update"
+"PUT /api/2026-10-01/resources/attendance/edit_timesheet_requests/{id}" = "attendance_edit_timesheet_request_update"
+"PUT /api/2026-10-01/resources/attendance/overtime_requests/{id}" = "attendance_overtime_request_update"
+"PUT /api/2026-10-01/resources/attendance/shifts/{id}" = "attendance_shift_update"
+"PUT /api/2026-10-01/resources/bookkeepers_management/incidences/{id}" = "bookkeepers_management_incidence_update"
+"PUT /api/2026-10-01/resources/compensations/additional_compensations/{id}" = "compensation_additional_compensation_update"
+"PUT /api/2026-10-01/resources/compensations/concepts/{id}" = "compensation_concept_update"
+"PUT /api/2026-10-01/resources/compensations/employees_compensations/{id}" = "compensation_employees_compensation_update"
+"PUT /api/2026-10-01/resources/contracts/compensations/{id}" = "contract_compensation_update"
+"PUT /api/2026-10-01/resources/contracts/contract_versions/{id}" = "contract_contract_version_update"
+"PUT /api/2026-10-01/resources/custom_fields/values/{id}" = "custom_field_value_update"
+"PUT /api/2026-10-01/resources/documents/documents/{id}" = "document_document_update"
+"PUT /api/2026-10-01/resources/documents/folders/{id}" = "document_folder_update"
+"PUT /api/2026-10-01/resources/employees/employees/{id}" = "employee_employee_update"
+"PUT /api/2026-10-01/resources/finance/accounts/{id}" = "finance_account_update"
+"PUT /api/2026-10-01/resources/finance/contacts/{id}" = "finance_contact_update"
+"PUT /api/2026-10-01/resources/finance/financial_documents/{id}" = "finance_financial_document_update"
+"PUT /api/2026-10-01/resources/finance/tax_rates/{id}" = "finance_tax_rate_update"
+"PUT /api/2026-10-01/resources/finance/tax_types/{id}" = "finance_tax_type_update"
+"PUT /api/2026-10-01/resources/integrations/syncable_sync_runs/{id}" = "integration_syncable_sync_run_update"
+"PUT /api/2026-10-01/resources/it_management/it_asset_models/{id}" = "it_management_it_asset_model_update"
+"PUT /api/2026-10-01/resources/it_management/it_assets/{id}" = "it_management_it_asset_update"
+"PUT /api/2026-10-01/resources/locations/locations/{id}" = "location_location_update"
+"PUT /api/2026-10-01/resources/locations/work_areas/{id}" = "location_work_area_update"
+"PUT /api/2026-10-01/resources/payroll/family_situations/{id}" = "payroll_family_situation_update"
+"PUT /api/2026-10-01/resources/payroll/supplements/{id}" = "payroll_supplement_update"
+"PUT /api/2026-10-01/resources/payroll_employees/german_employee_data/{id}" = "payroll_employee_german_employee_data_update"
+"PUT /api/2026-10-01/resources/payroll_employees/identifiers/{id}" = "payroll_employee_identifier_update"
+"PUT /api/2026-10-01/resources/payroll_integrations_base/codes/{id}" = "payroll_integrations_base_code_update"
+"PUT /api/2026-10-01/resources/performance/review_visibility_settings/{id}" = "performance_review_visibility_setting_update"
+"PUT /api/2026-10-01/resources/posts/comments/{id}" = "post_comment_update"
+"PUT /api/2026-10-01/resources/posts/groups/{id}" = "post_group_update"
+"PUT /api/2026-10-01/resources/posts/posts/{id}" = "post_post_update"
+"PUT /api/2026-10-01/resources/procurement/purchase_orders/{id}" = "procurement_purchase_order_update"
+"PUT /api/2026-10-01/resources/project_management/budget_strategies/{id}" = "project_management_budget_strategy_update"
+"PUT /api/2026-10-01/resources/project_management/planned_records/{id}" = "project_management_planned_record_update"
+"PUT /api/2026-10-01/resources/project_management/projects/{id}" = "project_management_project_update"
+"PUT /api/2026-10-01/resources/project_management/subprojects/{id}" = "project_management_subproject_update"
+"PUT /api/2026-10-01/resources/tasks/tasks/{id}" = "task_task_update"
+"PUT /api/2026-10-01/resources/teams/memberships/{id}" = "team_membership_update"
+"PUT /api/2026-10-01/resources/teams/teams/{id}" = "team_team_update"
+"PUT /api/2026-10-01/resources/time_planning/planning_versions/{id}" = "time_planning_planning_version_update"
+"PUT /api/2026-10-01/resources/time_settings/break_configurations/{id}" = "time_setting_break_configuration_update"
+"PUT /api/2026-10-01/resources/timeoff/allowance_incidences/{id}" = "timeoff_allowance_incidence_update"
+"PUT /api/2026-10-01/resources/timeoff/allowances/{id}" = "timeoff_allowance_update"
+"PUT /api/2026-10-01/resources/timeoff/blocked_periods/{id}" = "timeoff_blocked_period_update"
+"PUT /api/2026-10-01/resources/timeoff/leave_types/{id}" = "timeoff_leave_type_update"
+"PUT /api/2026-10-01/resources/timeoff/leaves/{id}" = "timeoff_leave_update"
+"PUT /api/2026-10-01/resources/timeoff/policies/{id}" = "timeoff_policy_update"
+"PUT /api/2026-10-01/resources/timeoff/policy_assignments/{id}" = "timeoff_policy_assignment_update"
+"PUT /api/2026-10-01/resources/trainings/sessions/{id}" = "training_session_update"
+"PUT /api/2026-10-01/resources/trainings/training_classes/{id}" = "training_training_class_update"
+"PUT /api/2026-10-01/resources/trainings/training_memberships/{id}" = "training_training_membership_update"
+"PUT /api/2026-10-01/resources/trainings/trainings/{id}" = "training_training_update"
+"PUT /api/2026-10-01/resources/work_schedule/overlap_periods/{id}" = "work_schedule_overlap_period_update"
+"PUT /api/2026-10-01/resources/work_schedule/schedules/{id}" = "work_schedule_schedule_update"

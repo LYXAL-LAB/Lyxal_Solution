@@ -1,0 +1,174 @@
+{
+  "operations": [
+    {
+      "id": "holiday_company_holiday_list",
+      "effect": "read",
+      "scopes": [
+        "company_holidays"
+      ],
+      "labels": {
+        "fr": "Lister les jours fériés de l'entreprise",
+        "en": "Reads all Company holidays"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "location_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "team_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "employee_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "start_at": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "end_at": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "holidays",
+          "company_holidays"
+        ],
+        "query": {
+          "ids[]": "input.ids",
+          "location_ids[]": "input.location_ids",
+          "team_ids[]": "input.team_ids",
+          "employee_ids[]": "input.employee_ids",
+          "start_at": "input.start_at",
+          "end_at": "input.end_at"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "company_holidays"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "holiday_company_holiday_get",
+      "effect": "read",
+      "scopes": [
+        "company_holidays"
+      ],
+      "labels": {
+        "fr": "Lire un jour férié de l'entreprise",
+        "en": "Reads a single Company holiday"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "holidays",
+          "company_holidays",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

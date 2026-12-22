@@ -1,0 +1,58 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "contract_id": "1"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/2026-10-01/resources/contracts/contract_activity_periods",
+    "query": {
+      "contract_id": "1"
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "1_2024-07-17",
+          "contract_id": "1",
+          "employee_id": "1",
+          "type": "activity",
+          "activity_period_starts_on": "2024-07-17",
+          "activity_period_ends_on": "2024-12-31"
+        }
+      ],
+      "meta": {
+        "start_cursor": "exemple",
+        "end_cursor": "exemple",
+        "has_previous_page": false,
+        "has_next_page": true,
+        "limit": 1,
+        "total": 1
+      }
+    }
+  },
+  "output": {
+    "contract_activity_periods": [
+      {
+        "id": "1_2024-07-17",
+        "contract_id": "1",
+        "employee_id": "1",
+        "type": "activity",
+        "activity_period_starts_on": "2024-07-17",
+        "activity_period_ends_on": "2024-12-31"
+      }
+    ]
+  },
+  "next": {
+    "after_id": "exemple"
+  }
+}

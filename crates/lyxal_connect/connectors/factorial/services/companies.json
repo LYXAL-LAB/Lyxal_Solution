@@ -1,0 +1,297 @@
+{
+  "operations": [
+    {
+      "id": "company_legal_entity_list",
+      "effect": "read",
+      "scopes": [
+        "company_legal_entities"
+      ],
+      "labels": {
+        "fr": "Lister les entités juridiques",
+        "en": "Reads all Legal entities"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "employees_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "companies_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "country_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "companies",
+          "legal_entities"
+        ],
+        "query": {
+          "ids[]": "input.ids",
+          "employees_ids[]": "input.employees_ids",
+          "companies_ids[]": "input.companies_ids",
+          "country_ids[]": "input.country_ids"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "legal_entities"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "company_legal_entity_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une entité juridique",
+        "en": "Creates a Legal entity"
+      },
+      "input": {
+        "fields": {
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "country": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "legal_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "currency": {
+            "pipeline": [
+              {
+                "rule": "currency_code"
+              }
+            ],
+            "required": true
+          },
+          "tin": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "city": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "state": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "postal_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "address_line1": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "address_line2": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "companies",
+          "legal_entities"
+        ],
+        "body": {
+          "json": {
+            "company_id": "input.company_id",
+            "country": "input.country",
+            "legal_name": "input.legal_name",
+            "currency": "input.currency",
+            "tin": "input.tin",
+            "city": "input.city",
+            "state": "input.state",
+            "postal_code": "input.postal_code",
+            "address_line_1": "input.address_line1",
+            "address_line_2": "input.address_line2"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "company_legal_entity_get",
+      "effect": "read",
+      "scopes": [
+        "company_legal_entities"
+      ],
+      "labels": {
+        "fr": "Lire une entité juridique",
+        "en": "Reads a single Legal entity"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "companies",
+          "legal_entities",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

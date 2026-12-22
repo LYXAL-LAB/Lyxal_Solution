@@ -1,0 +1,106 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "ids": [
+      "1",
+      "2",
+      "3"
+    ],
+    "employee_ids": [
+      "1",
+      "2",
+      "3"
+    ],
+    "shift_id": "1",
+    "pending": true,
+    "start_on": "2022-01-01",
+    "end_on": "2022-01-01"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/2026-10-01/resources/attendance/edit_timesheet_requests",
+    "query": {
+      "ids[]": [
+        "1",
+        "2",
+        "3"
+      ],
+      "employee_ids[]": [
+        "1",
+        "2",
+        "3"
+      ],
+      "shift_id": "1",
+      "pending": "true",
+      "start_on": "2022-01-01",
+      "end_on": "2022-01-01"
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "1",
+          "approved": false,
+          "request_type": "update_shift",
+          "employee_id": "1",
+          "workable": true,
+          "clock_in": "08:30",
+          "clock_out": "10:30",
+          "location_type": "office",
+          "reason": "Looks good!",
+          "attendance_shift_id": "1",
+          "time_settings_break_configuration_id": "1",
+          "observations": "Employee arrived late due to traffic",
+          "date": "2023-10-01",
+          "reference_date": "2023-10-01",
+          "workplace_id": "1",
+          "clock_in_work_area_id": "1",
+          "clock_out_work_area_id": "1"
+        }
+      ],
+      "meta": {
+        "start_cursor": "exemple",
+        "end_cursor": "exemple",
+        "has_previous_page": false,
+        "has_next_page": true,
+        "limit": 1,
+        "total": 1
+      }
+    }
+  },
+  "output": {
+    "edit_timesheet_requests": [
+      {
+        "id": "1",
+        "approved": false,
+        "request_type": "update_shift",
+        "employee_id": "1",
+        "workable": true,
+        "clock_in": "08:30",
+        "clock_out": "10:30",
+        "location_type": "office",
+        "reason": "Looks good!",
+        "attendance_shift_id": "1",
+        "time_settings_break_configuration_id": "1",
+        "observations": "Employee arrived late due to traffic",
+        "date": "2023-10-01",
+        "reference_date": "2023-10-01",
+        "workplace_id": "1",
+        "clock_in_work_area_id": "1",
+        "clock_out_work_area_id": "1"
+      }
+    ]
+  },
+  "next": {
+    "after_id": "exemple"
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "ids": [
+      "1",
+      "2",
+      "3"
+    ],
+    "lead": true,
+    "team_ids": [
+      "3",
+      "5",
+      "7"
+    ],
+    "employee_ids": [
+      "10",
+      "12",
+      "13"
+    ],
+    "with_source_attribution": false
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/2026-10-01/resources/teams/memberships",
+    "query": {
+      "ids[]": [
+        "1",
+        "2",
+        "3"
+      ],
+      "lead": "true",
+      "team_ids[]": [
+        "3",
+        "5",
+        "7"
+      ],
+      "employee_ids[]": [
+        "10",
+        "12",
+        "13"
+      ],
+      "with_source_attribution": "false"
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

@@ -1,0 +1,114 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "ids": [
+      "1",
+      "2",
+      "3"
+    ],
+    "company_id": "123",
+    "project_id": "456",
+    "resource_ids": [
+      "789",
+      "jobcatalog_treelevel-13"
+    ],
+    "resource_kind": "project_worker",
+    "reference_rate_id": "42",
+    "role_or_level": "Senior Engineer",
+    "employee_name": "John Doe",
+    "quote_id": "99",
+    "only_active": true,
+    "without_project": false,
+    "without_quote": false,
+    "record_type": "ProjectManagement::Project"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/2026-10-01/resources/project_management/rates",
+    "query": {
+      "ids[]": [
+        "1",
+        "2",
+        "3"
+      ],
+      "company_id": "123",
+      "project_id": "456",
+      "resource_ids[]": [
+        "789",
+        "jobcatalog_treelevel-13"
+      ],
+      "resource_kind": "project_worker",
+      "reference_rate_id": "42",
+      "role_or_level": "Senior Engineer",
+      "employee_name": "John Doe",
+      "quote_id": "99",
+      "only_active": "true",
+      "without_project": "false",
+      "without_quote": "false",
+      "record_type": "ProjectManagement::Project"
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "314159",
+          "company_id": "1",
+          "project_id": "1234",
+          "quote_id": "exemple",
+          "reference_rate_id": "exemple",
+          "resource_id": "271828",
+          "resource_kind": "project_worker",
+          "starts_on": "2025-01-01T00:00:00.000Z",
+          "ends_on": "exemple",
+          "charging_cost_cents": 5000,
+          "billing_rate_cents": 6000,
+          "markup_percentage_cents": 10000,
+          "margin_percentage_cents": 1667,
+          "currency": "EUR",
+          "unlinked": false
+        }
+      ],
+      "meta": {
+        "start_cursor": "exemple",
+        "end_cursor": "exemple",
+        "has_previous_page": false,
+        "has_next_page": true,
+        "limit": 1,
+        "total": 1
+      }
+    }
+  },
+  "output": {
+    "rates": [
+      {
+        "id": "314159",
+        "company_id": "1",
+        "project_id": "1234",
+        "quote_id": "exemple",
+        "reference_rate_id": "exemple",
+        "resource_id": "271828",
+        "resource_kind": "project_worker",
+        "starts_on": "2025-01-01T00:00:00.000Z",
+        "ends_on": "exemple",
+        "charging_cost_cents": 5000,
+        "billing_rate_cents": 6000,
+        "markup_percentage_cents": 10000,
+        "margin_percentage_cents": 1667,
+        "currency": "EUR",
+        "unlinked": false
+      }
+    ]
+  },
+  "next": {
+    "after_id": "exemple"
+  }
+}

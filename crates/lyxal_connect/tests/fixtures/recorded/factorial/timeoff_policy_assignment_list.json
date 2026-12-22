@@ -1,0 +1,76 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "ids": [
+      "1",
+      "2"
+    ],
+    "employee_ids": [
+      "1",
+      "2"
+    ],
+    "timeoff_policy_ids": [
+      "1",
+      "2"
+    ]
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/2026-10-01/resources/timeoff/policy_assignments",
+    "query": {
+      "ids[]": [
+        "1",
+        "2"
+      ],
+      "employee_ids[]": [
+        "1",
+        "2"
+      ],
+      "timeoff_policy_ids[]": [
+        "1",
+        "2"
+      ]
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "1",
+          "timeoff_policy_id": "1",
+          "employee_id": "1",
+          "effective_at": "2024-01-01"
+        }
+      ],
+      "meta": {
+        "start_cursor": "exemple",
+        "end_cursor": "exemple",
+        "has_previous_page": false,
+        "has_next_page": true,
+        "limit": 1,
+        "total": 1
+      }
+    }
+  },
+  "output": {
+    "policy_assignments": [
+      {
+        "id": "1",
+        "timeoff_policy_id": "1",
+        "employee_id": "1",
+        "effective_at": "2024-01-01"
+      }
+    ]
+  },
+  "next": {
+    "after_id": "exemple"
+  }
+}

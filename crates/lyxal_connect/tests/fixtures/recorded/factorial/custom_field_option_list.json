@@ -1,0 +1,70 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "ids": [
+      "1",
+      "2"
+    ],
+    "field_ids": [
+      "3",
+      "4"
+    ]
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/2026-10-01/resources/custom_fields/options",
+    "query": {
+      "ids[]": [
+        "1",
+        "2"
+      ],
+      "field_ids[]": [
+        "3",
+        "4"
+      ]
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "1",
+          "label": "T-shirt size",
+          "value": "L",
+          "is_active": true,
+          "field_id": "2"
+        }
+      ],
+      "meta": {
+        "start_cursor": "exemple",
+        "end_cursor": "exemple",
+        "has_previous_page": false,
+        "has_next_page": true,
+        "limit": 1,
+        "total": 1
+      }
+    }
+  },
+  "output": {
+    "options": [
+      {
+        "id": "1",
+        "label": "T-shirt size",
+        "value": "L",
+        "is_active": true,
+        "field_id": "2"
+      }
+    ]
+  },
+  "next": {
+    "after_id": "exemple"
+  }
+}

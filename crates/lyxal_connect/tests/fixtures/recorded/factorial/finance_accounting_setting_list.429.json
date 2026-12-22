@@ -1,0 +1,41 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "ids": [
+      "1234"
+    ],
+    "legal_entity_ids": [
+      "101"
+    ],
+    "updated_from": "2025-01-01"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/2026-10-01/resources/finance/accounting_settings",
+    "query": {
+      "ids[]": [
+        "1234"
+      ],
+      "legal_entity_ids[]": [
+        "101"
+      ],
+      "updated_from": "2025-01-01"
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

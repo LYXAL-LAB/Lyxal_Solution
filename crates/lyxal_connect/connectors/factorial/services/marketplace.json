@@ -1,0 +1,125 @@
+{
+  "operations": [
+    {
+      "id": "marketplace_installation_setting_list",
+      "effect": "read",
+      "scopes": [
+        "marketplace"
+      ],
+      "labels": {
+        "fr": "Lister les réglages d'installation d'application",
+        "en": "Reads all Installation settings"
+      },
+      "input": {
+        "fields": {
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "integration_uuid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "marketplace",
+          "installation_settings"
+        ],
+        "query": {
+          "company_id": "input.company_id",
+          "integration_uuid": "input.integration_uuid"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "installation_settings"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "marketplace_installation_create",
+      "effect": "write",
+      "scopes": [
+        "marketplace"
+      ],
+      "labels": {
+        "fr": "Créer une installation d'application",
+        "en": "Creates an Installation"
+      },
+      "input": {
+        "fields": {
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "integration_uuid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "marketplace",
+          "installations"
+        ],
+        "body": {
+          "json": {
+            "company_id": "input.company_id",
+            "integration_uuid": "input.integration_uuid"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

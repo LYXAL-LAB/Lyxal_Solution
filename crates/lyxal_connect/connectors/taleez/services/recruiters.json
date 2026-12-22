@@ -1,0 +1,56 @@
+{
+  "operations": [
+    {
+      "id": "recruiter_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les recruteurs de l'entreprise",
+        "en": "List all recruiters in your company"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "recruiters"
+        ],
+        "query": {
+          "page": "input.page",
+          "pageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size",
+        "start": 0,
+        "has_more": "/hasMore"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/list",
+        "key": "recruiters"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

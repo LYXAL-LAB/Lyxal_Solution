@@ -1,0 +1,61 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "employee_id": "exemple",
+    "memberships": [
+      {
+        "cost_center_id": "exemple",
+        "start_date": "exemple",
+        "percentage": 2
+      }
+    ],
+    "company_id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/2026-10-01/resources/finance/cost_center_memberships/bulk_create_update",
+    "query": {},
+    "body_json": {
+      "employee_id": "exemple",
+      "memberships": [
+        {
+          "cost_center_id": "exemple",
+          "start_date": "exemple",
+          "percentage": 2
+        }
+      ],
+      "company_id": "exemple"
+    },
+    "headers": {
+      "x-api-key": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "id": "1",
+        "employee_id": "1",
+        "cost_center_id": "1",
+        "start_date": "2020-01-01",
+        "end_date": "2020-12-31",
+        "percentage": 0.5
+      }
+    ]
+  },
+  "output": [
+    {
+      "id": "1",
+      "employee_id": "1",
+      "cost_center_id": "1",
+      "start_date": "2020-01-01",
+      "end_date": "2020-12-31",
+      "percentage": 0.5
+    }
+  ]
+}

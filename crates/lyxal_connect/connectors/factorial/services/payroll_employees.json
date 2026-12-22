@@ -1,0 +1,1021 @@
+{
+  "operations": [
+    {
+      "id": "payroll_employee_german_employee_data_list",
+      "effect": "read",
+      "scopes": [
+        "payroll"
+      ],
+      "labels": {
+        "fr": "Lister les fiches de paie allemandes des salariés",
+        "en": "Reads all German employee data"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "employee_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "payroll_employees",
+          "german_employee_data"
+        ],
+        "query": {
+          "ids[]": "input.ids",
+          "employee_ids[]": "input.employee_ids"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "german_employee_data"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "payroll_employee_german_employee_data_create",
+      "effect": "write",
+      "scopes": [
+        "payroll"
+      ],
+      "labels": {
+        "fr": "Créer une fiche de paie allemande d'un salarié",
+        "en": "Creates a German employee datum"
+      },
+      "input": {
+        "fields": {
+          "employee_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "birth_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "country_of_birth": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "place_of_birth": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "work_permit_expiration_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "residency_permit_expiration_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "certificate_of_study_expiration_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "health_insurer_company_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "contribution_class_health_insurance": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "contribution_class_unemployment_insurance": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "contribution_class_pension_insurance": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "contribution_class_nursing_insurance": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "additional_contribution_to_nursing_insurance": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "tax_class": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "requested_annual_allowance": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "factor": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "annual_tax_allowance": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "monthly_tax_allowance": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "child_tax_allowance": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "denomination": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "spouses_denomination": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "personnel_leasing": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "highest_level_of_professional_training": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "highest_level_of_education": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "payroll_employees",
+          "german_employee_data"
+        ],
+        "body": {
+          "json": {
+            "employee_id": "input.employee_id",
+            "birth_name": "input.birth_name",
+            "country_of_birth": "input.country_of_birth",
+            "place_of_birth": "input.place_of_birth",
+            "work_permit_expiration_date": "input.work_permit_expiration_date",
+            "residency_permit_expiration_date": "input.residency_permit_expiration_date",
+            "certificate_of_study_expiration_date": "input.certificate_of_study_expiration_date",
+            "health_insurer_company_number": "input.health_insurer_company_number",
+            "contribution_class_health_insurance": "input.contribution_class_health_insurance",
+            "contribution_class_unemployment_insurance": "input.contribution_class_unemployment_insurance",
+            "contribution_class_pension_insurance": "input.contribution_class_pension_insurance",
+            "contribution_class_nursing_insurance": "input.contribution_class_nursing_insurance",
+            "additional_contribution_to_nursing_insurance": "input.additional_contribution_to_nursing_insurance",
+            "tax_class": "input.tax_class",
+            "requested_annual_allowance": "input.requested_annual_allowance",
+            "factor": "input.factor",
+            "annual_tax_allowance": "input.annual_tax_allowance",
+            "monthly_tax_allowance": "input.monthly_tax_allowance",
+            "child_tax_allowance": "input.child_tax_allowance",
+            "denomination": "input.denomination",
+            "spouses_denomination": "input.spouses_denomination",
+            "personnel_leasing": "input.personnel_leasing",
+            "highest_level_of_professional_training": "input.highest_level_of_professional_training",
+            "highest_level_of_education": "input.highest_level_of_education"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "payroll_employee_german_employee_data_get",
+      "effect": "read",
+      "scopes": [
+        "payroll"
+      ],
+      "labels": {
+        "fr": "Lire une fiche de paie allemande d'un salarié",
+        "en": "Reads a single German employee datum"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "payroll_employees",
+          "german_employee_data",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "payroll_employee_german_employee_data_update",
+      "effect": "write",
+      "scopes": [
+        "payroll"
+      ],
+      "labels": {
+        "fr": "Modifier une fiche de paie allemande d'un salarié",
+        "en": "Updates a German employee datum"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "body_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "birth_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "country_of_birth": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "place_of_birth": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "work_permit_expiration_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "residency_permit_expiration_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "certificate_of_study_expiration_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "health_insurer_company_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "contribution_class_health_insurance": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "contribution_class_unemployment_insurance": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "contribution_class_pension_insurance": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "contribution_class_nursing_insurance": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "additional_contribution_to_nursing_insurance": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "tax_class": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "requested_annual_allowance": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "factor": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "annual_tax_allowance": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "monthly_tax_allowance": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "child_tax_allowance": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "denomination": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "spouses_denomination": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "personnel_leasing": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "highest_level_of_professional_training": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "highest_level_of_education": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "payroll_employees",
+          "german_employee_data",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "id": "input.body_id",
+            "birth_name": "input.birth_name",
+            "country_of_birth": "input.country_of_birth",
+            "place_of_birth": "input.place_of_birth",
+            "work_permit_expiration_date": "input.work_permit_expiration_date",
+            "residency_permit_expiration_date": "input.residency_permit_expiration_date",
+            "certificate_of_study_expiration_date": "input.certificate_of_study_expiration_date",
+            "health_insurer_company_number": "input.health_insurer_company_number",
+            "contribution_class_health_insurance": "input.contribution_class_health_insurance",
+            "contribution_class_unemployment_insurance": "input.contribution_class_unemployment_insurance",
+            "contribution_class_pension_insurance": "input.contribution_class_pension_insurance",
+            "contribution_class_nursing_insurance": "input.contribution_class_nursing_insurance",
+            "additional_contribution_to_nursing_insurance": "input.additional_contribution_to_nursing_insurance",
+            "tax_class": "input.tax_class",
+            "requested_annual_allowance": "input.requested_annual_allowance",
+            "factor": "input.factor",
+            "annual_tax_allowance": "input.annual_tax_allowance",
+            "monthly_tax_allowance": "input.monthly_tax_allowance",
+            "child_tax_allowance": "input.child_tax_allowance",
+            "denomination": "input.denomination",
+            "spouses_denomination": "input.spouses_denomination",
+            "personnel_leasing": "input.personnel_leasing",
+            "highest_level_of_professional_training": "input.highest_level_of_professional_training",
+            "highest_level_of_education": "input.highest_level_of_education"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "payroll_employee_identifier_list",
+      "effect": "read",
+      "scopes": [
+        "payroll"
+      ],
+      "labels": {
+        "fr": "Lister les identifiants de paie des salariés",
+        "en": "Reads all Identifiers"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "employees_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "legal_entities_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "country": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "pt",
+                    "de",
+                    "it"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "payroll_employees",
+          "identifiers"
+        ],
+        "query": {
+          "ids[]": "input.ids",
+          "employees_ids[]": "input.employees_ids",
+          "legal_entities_ids[]": "input.legal_entities_ids",
+          "country": "input.country"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "identifiers"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "payroll_employee_identifier_create",
+      "effect": "write",
+      "scopes": [
+        "payroll"
+      ],
+      "labels": {
+        "fr": "Créer un identifiant de paie d'un salarié",
+        "en": "Creates an Identifier"
+      },
+      "input": {
+        "fields": {
+          "employee_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "social_security_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tax_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "country": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "pt",
+                    "de",
+                    "it"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "payroll_employees",
+          "identifiers"
+        ],
+        "body": {
+          "json": {
+            "employee_id": "input.employee_id",
+            "social_security_number": "input.social_security_number",
+            "tax_id": "input.tax_id",
+            "country": "input.country"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "payroll_employee_identifier_get",
+      "effect": "read",
+      "scopes": [
+        "payroll"
+      ],
+      "labels": {
+        "fr": "Lire un identifiant de paie d'un salarié",
+        "en": "Reads a single Identifier"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "payroll_employees",
+          "identifiers",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "payroll_employee_identifier_update",
+      "effect": "write",
+      "scopes": [
+        "payroll"
+      ],
+      "labels": {
+        "fr": "Modifier un identifiant de paie d'un salarié",
+        "en": "Updates an Identifier"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "body_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "social_security_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tax_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "country": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "pt",
+                    "de",
+                    "it"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "payroll_employees",
+          "identifiers",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "id": "input.body_id",
+            "social_security_number": "input.social_security_number",
+            "tax_id": "input.tax_id",
+            "country": "input.country"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "payroll_employee_identifier_delete",
+      "effect": "write",
+      "scopes": [
+        "payroll"
+      ],
+      "labels": {
+        "fr": "Supprimer un identifiant de paie d'un salarié",
+        "en": "Deletes an Identifier"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "payroll_employees",
+          "identifiers",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

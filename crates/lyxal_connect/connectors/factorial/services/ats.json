@@ -1,0 +1,4153 @@
+{
+  "operations": [
+    {
+      "id": "ats_answer_list",
+      "effect": "read",
+      "scopes": [
+        "recruitment"
+      ],
+      "labels": {
+        "fr": "Lister les réponses de candidature",
+        "en": "Reads all Answers"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "ats_application_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ats",
+          "answers"
+        ],
+        "query": {
+          "ids[]": "input.ids",
+          "ats_application_ids[]": "input.ats_application_ids"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "answers"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ats_answer_create",
+      "effect": "write",
+      "scopes": [
+        "recruitment"
+      ],
+      "labels": {
+        "fr": "Créer une réponse de candidature",
+        "en": "Creates an Answer"
+      },
+      "input": {
+        "fields": {
+          "ats_question_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "ats_application_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "value": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "original_question_label": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "original_question_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "text",
+                    "long_text",
+                    "single_choice",
+                    "multiple_choice"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "ats",
+          "answers"
+        ],
+        "body": {
+          "json": {
+            "ats_question_id": "input.ats_question_id",
+            "ats_application_id": "input.ats_application_id",
+            "value": "input.value",
+            "original_question_label": "input.original_question_label",
+            "original_question_type": "input.original_question_type"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ats_answer_get",
+      "effect": "read",
+      "scopes": [
+        "recruitment"
+      ],
+      "labels": {
+        "fr": "Lire une réponse de candidature",
+        "en": "Reads a single Answer"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ats",
+          "answers",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ats_application_phase_list",
+      "effect": "read",
+      "scopes": [
+        "recruitment"
+      ],
+      "labels": {
+        "fr": "Lister les phases de candidature",
+        "en": "Reads all Application phases"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "ats_job_posting_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ats",
+          "application_phases"
+        ],
+        "query": {
+          "ids[]": "input.ids",
+          "ats_job_posting_ids[]": "input.ats_job_posting_ids"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "application_phases"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ats_application_phase_get",
+      "effect": "read",
+      "scopes": [
+        "recruitment"
+      ],
+      "labels": {
+        "fr": "Lire une phase de candidature",
+        "en": "Reads a single Application phase"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ats",
+          "application_phases",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ats_application_list",
+      "effect": "read",
+      "scopes": [
+        "recruitment"
+      ],
+      "labels": {
+        "fr": "Lister les candidatures",
+        "en": "Reads all Applications"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "ats_job_posting_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "qualified": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "ats_application_phase_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "ats_candidate_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "ats_rejection_reason_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "ats_tags_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ats",
+          "applications"
+        ],
+        "query": {
+          "ids[]": "input.ids",
+          "ats_job_posting_id": "input.ats_job_posting_id",
+          "qualified": "input.qualified",
+          "ats_application_phase_id": "input.ats_application_phase_id",
+          "ats_candidate_ids[]": "input.ats_candidate_ids",
+          "ats_rejection_reason_ids[]": "input.ats_rejection_reason_ids",
+          "search": "input.search",
+          "ats_tags_ids[]": "input.ats_tags_ids"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "applications"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ats_application_create",
+      "effect": "write",
+      "scopes": [
+        "recruitment"
+      ],
+      "labels": {
+        "fr": "Créer une candidature",
+        "en": "Creates an Application"
+      },
+      "input": {
+        "fields": {
+          "author_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "author_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "company",
+                    "access",
+                    "user"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "phone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "ats_candidate_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "ats_job_posting_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "ats_application_phase_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "consent_to_talent_pool": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "cover_letter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "source": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "medium": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "answers": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "ats_question_id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "value": {
+                              "pipeline": [
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "ats",
+          "applications"
+        ],
+        "body": {
+          "json": {
+            "author_id": "input.author_id",
+            "author_type": "input.author_type",
+            "phone": "input.phone",
+            "ats_candidate_id": "input.ats_candidate_id",
+            "ats_job_posting_id": "input.ats_job_posting_id",
+            "ats_application_phase_id": "input.ats_application_phase_id",
+            "consent_to_talent_pool": "input.consent_to_talent_pool",
+            "cover_letter": "input.cover_letter",
+            "source": "input.source",
+            "medium": "input.medium",
+            "answers": "input.answers"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ats_application_apply",
+      "effect": "write",
+      "scopes": [
+        "recruitment"
+      ],
+      "labels": {
+        "fr": "Déposer une candidature à une offre d'emploi",
+        "en": "Apply to a job posting"
+      },
+      "input": {
+        "fields": {
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "first_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "last_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "ats_job_posting_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "phone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "source": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "medium": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "cover_letter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "gender": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "consent_to_talent_pool": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "answers": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "ats_question_id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "value": {
+                              "pipeline": [
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "ats",
+          "applications",
+          "apply"
+        ],
+        "body": {
+          "json": {
+            "company_id": "input.company_id",
+            "first_name": "input.first_name",
+            "last_name": "input.last_name",
+            "ats_job_posting_id": "input.ats_job_posting_id",
+            "email": "input.email",
+            "phone": "input.phone",
+            "source": "input.source",
+            "medium": "input.medium",
+            "cover_letter": "input.cover_letter",
+            "gender": "input.gender",
+            "consent_to_talent_pool": "input.consent_to_talent_pool",
+            "answers": "input.answers"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ats_application_move_to_phase",
+      "effect": "write",
+      "scopes": [
+        "recruitment"
+      ],
+      "labels": {
+        "fr": "Déplacer une candidature vers une phase",
+        "en": "Move an application to a phase"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "ats_application_phase_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "ats",
+          "applications",
+          "move_to_phase"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "ats_application_phase_id": "input.ats_application_phase_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ats_application_get",
+      "effect": "read",
+      "scopes": [
+        "recruitment"
+      ],
+      "labels": {
+        "fr": "Lire une candidature",
+        "en": "Reads a single Application"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ats",
+          "applications",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ats_application_update",
+      "effect": "write",
+      "scopes": [
+        "recruitment"
+      ],
+      "labels": {
+        "fr": "Modifier une candidature",
+        "en": "Updates an Application"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "author_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "author_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "company",
+                    "access",
+                    "user"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "body_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "qualified": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "ats_application_phase_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "disqualified_reason": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "phone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "ats_rejection_reason_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "source": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "source_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "ats",
+          "applications",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "author_id": "input.author_id",
+            "author_type": "input.author_type",
+            "id": "input.body_id",
+            "qualified": "input.qualified",
+            "ats_application_phase_id": "input.ats_application_phase_id",
+            "disqualified_reason": "input.disqualified_reason",
+            "phone": "input.phone",
+            "ats_rejection_reason_id": "input.ats_rejection_reason_id",
+            "source": "input.source",
+            "source_id": "input.source_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ats_application_delete",
+      "effect": "write",
+      "scopes": [
+        "recruitment"
+      ],
+      "labels": {
+        "fr": "Supprimer une candidature",
+        "en": "Deletes an Application"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "ats",
+          "applications",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ats_candidate_source_list",
+      "effect": "read",
+      "scopes": [
+        "recruitment"
+      ],
+      "labels": {
+        "fr": "Lister les sources de candidats",
+        "en": "Reads all Candidate sources"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ats",
+          "candidate_sources"
+        ],
+        "query": {
+          "ids[]": "input.ids"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "candidate_sources"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ats_candidate_source_get",
+      "effect": "read",
+      "scopes": [
+        "recruitment"
+      ],
+      "labels": {
+        "fr": "Lire une source de candidats",
+        "en": "Reads a single Candidate source"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ats",
+          "candidate_sources",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ats_candidate_list",
+      "effect": "read",
+      "scopes": [
+        "recruitment"
+      ],
+      "labels": {
+        "fr": "Lister les candidats",
+        "en": "Reads all Candidates"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "emails": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "team_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "location_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "source": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "remote": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "job_posting_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "minimum_average_rating": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "talent_pool": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ats",
+          "candidates"
+        ],
+        "query": {
+          "ids[]": "input.ids",
+          "emails[]": "input.emails",
+          "team_ids[]": "input.team_ids",
+          "location_ids[]": "input.location_ids",
+          "source[]": "input.source",
+          "remote": "input.remote",
+          "job_posting_ids[]": "input.job_posting_ids",
+          "minimum_average_rating": "input.minimum_average_rating",
+          "active": "input.active",
+          "talent_pool": "input.talent_pool",
+          "archived": "input.archived"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "candidates"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ats_candidate_create",
+      "effect": "write",
+      "scopes": [
+        "recruitment"
+      ],
+      "labels": {
+        "fr": "Créer un candidat",
+        "en": "Creates a Candidate"
+      },
+      "input": {
+        "fields": {
+          "first_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "last_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "talent_pool": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "consent_given_at": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "source": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "medium": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "phone_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "personal_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "gender": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "ats",
+          "candidates"
+        ],
+        "body": {
+          "json": {
+            "first_name": "input.first_name",
+            "last_name": "input.last_name",
+            "email": "input.email",
+            "company_id": "input.company_id",
+            "talent_pool": "input.talent_pool",
+            "consent_given_at": "input.consent_given_at",
+            "source": "input.source",
+            "medium": "input.medium",
+            "phone_number": "input.phone_number",
+            "personal_url": "input.personal_url",
+            "gender": "input.gender"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ats_candidate_get",
+      "effect": "read",
+      "scopes": [
+        "recruitment"
+      ],
+      "labels": {
+        "fr": "Lire un candidat",
+        "en": "Reads a single Candidate"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ats",
+          "candidates",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ats_candidate_update",
+      "effect": "write",
+      "scopes": [
+        "recruitment"
+      ],
+      "labels": {
+        "fr": "Modifier un candidat",
+        "en": "Updates a Candidate"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "body_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "first_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "last_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "talent_pool": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "consent_given_at": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "phone_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "personal_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "ats",
+          "candidates",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "id": "input.body_id",
+            "email": "input.email",
+            "first_name": "input.first_name",
+            "last_name": "input.last_name",
+            "talent_pool": "input.talent_pool",
+            "consent_given_at": "input.consent_given_at",
+            "phone_number": "input.phone_number",
+            "personal_url": "input.personal_url"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ats_candidate_delete",
+      "effect": "write",
+      "scopes": [
+        "recruitment"
+      ],
+      "labels": {
+        "fr": "Supprimer un candidat",
+        "en": "Deletes a Candidate"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "ats",
+          "candidates",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ats_evaluation_form_list",
+      "effect": "read",
+      "scopes": [
+        "recruitment"
+      ],
+      "labels": {
+        "fr": "Lister les grilles d'évaluation",
+        "en": "Reads all Evaluation forms"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "ats_job_posting_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "template": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ats",
+          "evaluation_forms"
+        ],
+        "query": {
+          "ids[]": "input.ids",
+          "ats_job_posting_ids[]": "input.ats_job_posting_ids",
+          "template": "input.template"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "evaluation_forms"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ats_evaluation_form_save_as_template",
+      "effect": "write",
+      "scopes": [
+        "recruitment"
+      ],
+      "labels": {
+        "fr": "Enregistrer une grille d'évaluation comme modèle",
+        "en": "Save an evaluation form as a template"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "ats",
+          "evaluation_forms",
+          "save_as_template"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ats_evaluation_form_get",
+      "effect": "read",
+      "scopes": [
+        "recruitment"
+      ],
+      "labels": {
+        "fr": "Lire une grille d'évaluation",
+        "en": "Reads a single Evaluation form"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ats",
+          "evaluation_forms",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ats_feedback_list",
+      "effect": "read",
+      "scopes": [
+        "recruitment"
+      ],
+      "labels": {
+        "fr": "Lister les avis sur les candidatures",
+        "en": "Reads all Feedbacks"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "ats_application_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "ats_candidate_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ats",
+          "feedbacks"
+        ],
+        "query": {
+          "ids[]": "input.ids",
+          "ats_application_ids[]": "input.ats_application_ids",
+          "ats_candidate_id": "input.ats_candidate_id"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "feedbacks"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ats_feedback_create",
+      "effect": "write",
+      "scopes": [
+        "recruitment"
+      ],
+      "labels": {
+        "fr": "Créer un avis sur une candidature",
+        "en": "Creates a Feedback"
+      },
+      "input": {
+        "fields": {
+          "ats_candidate_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "rating": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "ats_application_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "ats_application_phase_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "mention_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "ats_evaluation_forms_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "ats",
+          "feedbacks"
+        ],
+        "body": {
+          "json": {
+            "ats_candidate_id": "input.ats_candidate_id",
+            "rating": "input.rating",
+            "ats_application_id": "input.ats_application_id",
+            "ats_application_phase_id": "input.ats_application_phase_id",
+            "description": "input.description",
+            "mention_ids": "input.mention_ids",
+            "ats_evaluation_forms_id": "input.ats_evaluation_forms_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ats_feedback_get",
+      "effect": "read",
+      "scopes": [
+        "recruitment"
+      ],
+      "labels": {
+        "fr": "Lire un avis sur une candidature",
+        "en": "Reads a single Feedback"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ats",
+          "feedbacks",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ats_feedback_update",
+      "effect": "write",
+      "scopes": [
+        "recruitment"
+      ],
+      "labels": {
+        "fr": "Modifier un avis sur une candidature",
+        "en": "Updates a Feedback"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "body_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "rating": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "ats_application_phase_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "ats",
+          "feedbacks",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "id": "input.body_id",
+            "rating": "input.rating",
+            "description": "input.description",
+            "ats_application_phase_id": "input.ats_application_phase_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ats_feedback_delete",
+      "effect": "write",
+      "scopes": [
+        "recruitment"
+      ],
+      "labels": {
+        "fr": "Supprimer un avis sur une candidature",
+        "en": "Deletes a Feedback"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "ats",
+          "feedbacks",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ats_hiring_stage_list",
+      "effect": "read",
+      "scopes": [
+        "recruitment"
+      ],
+      "labels": {
+        "fr": "Lister les étapes de recrutement",
+        "en": "Reads all Hiring stages"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "ats_application_phase_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ats",
+          "hiring_stages"
+        ],
+        "query": {
+          "ids[]": "input.ids",
+          "ats_application_phase_id": "input.ats_application_phase_id"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "hiring_stages"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ats_hiring_stage_get",
+      "effect": "read",
+      "scopes": [
+        "recruitment"
+      ],
+      "labels": {
+        "fr": "Lire une étape de recrutement",
+        "en": "Reads a single Hiring stage"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ats",
+          "hiring_stages",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ats_job_posting_list",
+      "effect": "read",
+      "scopes": [
+        "recruitment"
+      ],
+      "labels": {
+        "fr": "Lister les offres d'emploi",
+        "en": "Reads all Job postings"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "draft",
+                    "published",
+                    "unlisted",
+                    "archived",
+                    "cancelled",
+                    "deleted"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "location_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "legal_entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ats",
+          "job_postings"
+        ],
+        "query": {
+          "ids[]": "input.ids",
+          "status": "input.status",
+          "team_id": "input.team_id",
+          "location_id": "input.location_id",
+          "legal_entity_id": "input.legal_entity_id"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "job_postings"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ats_job_posting_create",
+      "effect": "write",
+      "scopes": [
+        "recruitment"
+      ],
+      "labels": {
+        "fr": "Créer une offre d'emploi",
+        "en": "Creates a Job posting"
+      },
+      "input": {
+        "fields": {
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "contract_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "indefinite",
+                    "temporary",
+                    "intern",
+                    "training",
+                    "freelance",
+                    "vendor_contractor",
+                    "volunteer",
+                    "per_hour",
+                    "other",
+                    "alternant",
+                    "interim",
+                    "minijob",
+                    "werkstudent",
+                    "apprenticeship",
+                    "pj",
+                    "clt",
+                    "jovem_aprendiz",
+                    "a_termo_incerto",
+                    "a_termo_certo",
+                    "de_curta_duracao",
+                    "de_muita_curta_duracao",
+                    "promessa_de_trabalho",
+                    "a_tempo_parcial",
+                    "com_pluralidade_de_empregadores",
+                    "teletrabalho",
+                    "pre_reforma",
+                    "recibos_verdes",
+                    "estagio",
+                    "sem_termo",
+                    "apprentissage",
+                    "fixed_discontinued",
+                    "apprendistato"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "category": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "administration_and_secretariat",
+                    "design_and_architecture",
+                    "education_and_social_policy",
+                    "engineering",
+                    "finance",
+                    "hr",
+                    "it",
+                    "legal",
+                    "management_and_consulting",
+                    "marketing_and_communication",
+                    "nursing_and_therapy",
+                    "physicians",
+                    "public_sector",
+                    "purchasing_materials_administration_and_logistics",
+                    "sales",
+                    "sciences_and_research",
+                    "service_industry_and_manufacturing",
+                    "sports_art_and_creative_jobs",
+                    "other"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "workplace_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "onsite",
+                    "remote",
+                    "hybrid"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "draft",
+                    "published",
+                    "unlisted",
+                    "archived",
+                    "cancelled",
+                    "deleted"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "schedule_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "full_time",
+                    "part_time"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "location_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "salary_format": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fixed_amount",
+                    "range"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "salary_from_amount_in_cents": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "salary_to_amount_in_cents": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "cv_requirement": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "mandatory",
+                    "optional",
+                    "do_not_ask"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "cover_letter_requirement": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "mandatory",
+                    "optional",
+                    "do_not_ask"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "phone_requirement": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "mandatory",
+                    "optional",
+                    "do_not_ask"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "photo_requirement": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "mandatory",
+                    "optional",
+                    "do_not_ask"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "personal_url_requirement": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "mandatory",
+                    "optional",
+                    "do_not_ask"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "salary_period": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "annual",
+                    "monthly",
+                    "daily"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "ats",
+          "job_postings"
+        ],
+        "body": {
+          "json": {
+            "title": "input.title",
+            "description": "input.description",
+            "contract_type": "input.contract_type",
+            "category": "input.category",
+            "workplace_type": "input.workplace_type",
+            "status": "input.status",
+            "schedule_type": "input.schedule_type",
+            "team_id": "input.team_id",
+            "location_id": "input.location_id",
+            "salary_format": "input.salary_format",
+            "salary_from_amount_in_cents": "input.salary_from_amount_in_cents",
+            "salary_to_amount_in_cents": "input.salary_to_amount_in_cents",
+            "cv_requirement": "input.cv_requirement",
+            "cover_letter_requirement": "input.cover_letter_requirement",
+            "phone_requirement": "input.phone_requirement",
+            "photo_requirement": "input.photo_requirement",
+            "personal_url_requirement": "input.personal_url_requirement",
+            "salary_period": "input.salary_period"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ats_job_posting_duplicate",
+      "effect": "write",
+      "scopes": [
+        "recruitment"
+      ],
+      "labels": {
+        "fr": "Dupliquer une offre d'emploi",
+        "en": "Duplicate a job posting"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "ats",
+          "job_postings",
+          "duplicate"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ats_job_posting_get",
+      "effect": "read",
+      "scopes": [
+        "recruitment"
+      ],
+      "labels": {
+        "fr": "Lire une offre d'emploi",
+        "en": "Reads a single Job posting"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ats",
+          "job_postings",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ats_job_posting_update",
+      "effect": "write",
+      "scopes": [
+        "recruitment"
+      ],
+      "labels": {
+        "fr": "Modifier une offre d'emploi",
+        "en": "Updates a Job posting"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "body_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "contract_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "indefinite",
+                    "temporary",
+                    "intern",
+                    "training",
+                    "freelance",
+                    "vendor_contractor",
+                    "volunteer",
+                    "per_hour",
+                    "other",
+                    "alternant",
+                    "interim",
+                    "minijob",
+                    "werkstudent",
+                    "apprenticeship",
+                    "pj",
+                    "clt",
+                    "jovem_aprendiz",
+                    "a_termo_incerto",
+                    "a_termo_certo",
+                    "de_curta_duracao",
+                    "de_muita_curta_duracao",
+                    "promessa_de_trabalho",
+                    "a_tempo_parcial",
+                    "com_pluralidade_de_empregadores",
+                    "teletrabalho",
+                    "pre_reforma",
+                    "recibos_verdes",
+                    "estagio",
+                    "sem_termo",
+                    "apprentissage",
+                    "fixed_discontinued",
+                    "apprendistato"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "category": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "administration_and_secretariat",
+                    "design_and_architecture",
+                    "education_and_social_policy",
+                    "engineering",
+                    "finance",
+                    "hr",
+                    "it",
+                    "legal",
+                    "management_and_consulting",
+                    "marketing_and_communication",
+                    "nursing_and_therapy",
+                    "physicians",
+                    "public_sector",
+                    "purchasing_materials_administration_and_logistics",
+                    "sales",
+                    "sciences_and_research",
+                    "service_industry_and_manufacturing",
+                    "sports_art_and_creative_jobs",
+                    "other"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "workplace_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "onsite",
+                    "remote",
+                    "hybrid"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "draft",
+                    "published",
+                    "unlisted",
+                    "archived",
+                    "cancelled",
+                    "deleted"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "schedule_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "full_time",
+                    "part_time"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "location_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "salary_format": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fixed_amount",
+                    "range"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "salary_from_amount_in_cents": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "salary_to_amount_in_cents": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "cv_requirement": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "mandatory",
+                    "optional",
+                    "do_not_ask"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "cover_letter_requirement": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "mandatory",
+                    "optional",
+                    "do_not_ask"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "phone_requirement": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "mandatory",
+                    "optional",
+                    "do_not_ask"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "photo_requirement": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "mandatory",
+                    "optional",
+                    "do_not_ask"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "personal_url_requirement": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "mandatory",
+                    "optional",
+                    "do_not_ask"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "salary_period": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "annual",
+                    "monthly",
+                    "daily"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "ats",
+          "job_postings",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "id": "input.body_id",
+            "title": "input.title",
+            "description": "input.description",
+            "contract_type": "input.contract_type",
+            "category": "input.category",
+            "workplace_type": "input.workplace_type",
+            "status": "input.status",
+            "schedule_type": "input.schedule_type",
+            "team_id": "input.team_id",
+            "location_id": "input.location_id",
+            "salary_format": "input.salary_format",
+            "salary_from_amount_in_cents": "input.salary_from_amount_in_cents",
+            "salary_to_amount_in_cents": "input.salary_to_amount_in_cents",
+            "cv_requirement": "input.cv_requirement",
+            "cover_letter_requirement": "input.cover_letter_requirement",
+            "phone_requirement": "input.phone_requirement",
+            "photo_requirement": "input.photo_requirement",
+            "personal_url_requirement": "input.personal_url_requirement",
+            "salary_period": "input.salary_period"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ats_job_posting_delete",
+      "effect": "write",
+      "scopes": [
+        "recruitment"
+      ],
+      "labels": {
+        "fr": "Supprimer une offre d'emploi",
+        "en": "Deletes a Job posting"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "ats",
+          "job_postings",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ats_message_list",
+      "effect": "read",
+      "scopes": [
+        "recruitment"
+      ],
+      "labels": {
+        "fr": "Lister les messages de recrutement",
+        "en": "Reads all Messages"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "ats_conversation_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "ats_conversation_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "last_per_conversation": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ats",
+          "messages"
+        ],
+        "query": {
+          "id": "input.id",
+          "ids[]": "input.ids",
+          "ats_conversation_id": "input.ats_conversation_id",
+          "ats_conversation_ids[]": "input.ats_conversation_ids",
+          "last_per_conversation": "input.last_per_conversation"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "messages"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ats_message_get",
+      "effect": "read",
+      "scopes": [
+        "recruitment"
+      ],
+      "labels": {
+        "fr": "Lire un message de recrutement",
+        "en": "Reads a single Message"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ats",
+          "messages",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ats_question_list",
+      "effect": "read",
+      "scopes": [
+        "recruitment"
+      ],
+      "labels": {
+        "fr": "Lister les questions de candidature",
+        "en": "Reads all Questions"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "ats_job_posting_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ats",
+          "questions"
+        ],
+        "query": {
+          "ids[]": "input.ids",
+          "ats_job_posting_ids[]": "input.ats_job_posting_ids"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "questions"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ats_question_create",
+      "effect": "write",
+      "scopes": [
+        "recruitment"
+      ],
+      "labels": {
+        "fr": "Créer une question de candidature",
+        "en": "Creates a Question"
+      },
+      "input": {
+        "fields": {
+          "ats_job_posting_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "label": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "position": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "mandatory": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "question_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "text",
+                    "long_text",
+                    "single_choice",
+                    "multiple_choice",
+                    "file"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "auto_disqualify": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "options": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "text": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "disqualifies": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "ats",
+          "questions"
+        ],
+        "body": {
+          "json": {
+            "ats_job_posting_id": "input.ats_job_posting_id",
+            "company_id": "input.company_id",
+            "label": "input.label",
+            "position": "input.position",
+            "mandatory": "input.mandatory",
+            "question_type": "input.question_type",
+            "auto_disqualify": "input.auto_disqualify",
+            "options": "input.options"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ats_question_get",
+      "effect": "read",
+      "scopes": [
+        "recruitment"
+      ],
+      "labels": {
+        "fr": "Lire une question de candidature",
+        "en": "Reads a single Question"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ats",
+          "questions",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ats_question_update",
+      "effect": "write",
+      "scopes": [
+        "recruitment"
+      ],
+      "labels": {
+        "fr": "Modifier une question de candidature",
+        "en": "Updates a Question"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "body_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "label": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "position": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "mandatory": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "auto_disqualify": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "options": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "text": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "disqualifies": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "ats",
+          "questions",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "id": "input.body_id",
+            "label": "input.label",
+            "position": "input.position",
+            "mandatory": "input.mandatory",
+            "auto_disqualify": "input.auto_disqualify",
+            "options": "input.options"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ats_question_delete",
+      "effect": "write",
+      "scopes": [
+        "recruitment"
+      ],
+      "labels": {
+        "fr": "Supprimer une question de candidature",
+        "en": "Deletes a Question"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "ats",
+          "questions",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ats_rejection_reason_list",
+      "effect": "read",
+      "scopes": [
+        "recruitment"
+      ],
+      "labels": {
+        "fr": "Lister les motifs de refus",
+        "en": "Reads all Rejection reasons"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "ats_application_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ats",
+          "rejection_reasons"
+        ],
+        "query": {
+          "ids[]": "input.ids",
+          "ats_application_ids[]": "input.ats_application_ids"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "rejection_reasons"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ats_rejection_reason_get",
+      "effect": "read",
+      "scopes": [
+        "recruitment"
+      ],
+      "labels": {
+        "fr": "Lire un motif de refus",
+        "en": "Reads a single Rejection reason"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ats",
+          "rejection_reasons",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

@@ -1271,6 +1271,72 @@ autres connecteurs (`--check` rejoué sur tous les connecteurs générés) :
 | Suivi | `spec_watch.py --fetch` demande `--max-bytes` (description de 45 Mio, 32 Mio permis par défaut) |
 | Version | `0.1.1` (régénération sur la `0.1.0` de la V1) |
 
+## Connecteurs du lot C5 : social et paie
+
+Trois connecteurs **générés** par `scripts/connect/generate.py` depuis une description publique,
+lue sans compte, relus (points de `coverage.md` cochés), en version `0.1.0`. Aucun compte n'a été
+créé et aucune API appelée avec une clé : les essais réels viennent à l'étape finale. Un cas
+enregistré par opération (plus un `404` et un `429` par service), rejoué par
+`tests/it/execute.rs` (`recorded_cases_lot_c5`, groupe propre) ; données et opérations déclarées
+jouées par `tests/connectors/<id>.test.surql`. Libellés français et anglais écrits à la relecture
+(glossaire, section `[rh]`) ; noms et descriptions dans `seeds/connect_i18n.surql`. Aucune des
+trois descriptions ne porte de licence : aucune n'est recopiée (`[source] download` et empreinte
+dans `coverage.md`). Chaque connecteur a une opération d'essai appelable sans entrée ; aucun n'a
+de « qui suis-je ».
+
+| Connecteur | Description | Authentification | Opérations | Points propres |
+| :--- | :--- | :--- | :--- | :--- |
+| `factorial` | OpenAPI 3.1 de l'API publique (`api.factorialhr.com/oas`, version datée 2026-10-01) | OAuth 2.0 par code avec PKCE S256 (`id.factorialhr.com`, jeton d'entreprise `resource_owner_type=company`, client authentifié dans le corps), ou clé d'API de l'entreprise, en-tête `x-api-key` | 602 dans 38 services (un par module : salariés, contrats, absences, pointage, plannings, paie, rémunération, recrutement, formations, évaluations, dépenses, finance, banque, projets, tâches, documents…) ; 13 exclues (5 opérations des abonnements de webhook, dont les réponses portent le secret `challenge` ; 7 envois `multipart/form-data` ; 1 dépréciée) | Catégorie `hr` ; version de l'API dans l'adresse de base (`/api/2026-10-01/resources`) ; toutes les listes paginées par le curseur `after_id` = `meta.end_cursor` tant que `meta.has_next_page` (`[pagination.operations]` : la description ne déclare pas le paramètre) ; erreurs par code HTTP ; portées par domaine déclarées par opération ; débit de 3 appels par seconde (200 `POST` par minute documentés) ; essai `api_public_credential_list` ; 87 écritures sensibles (suppressions, paie, et 26 nommées : fin de contrat et son annulation, mutation d'entité juridique, approbations et refus, dépenses marquées payées, suppressions par lot) ; téléphones et pays en texte libre (`[inputs] plain`), filtres objets dépliés (`[inputs] deep_object`) ; adresses d'exemple sur des domaines réels remplacées |
+| `taleez` | OpenAPI 3.1 de l'API (`api.taleez.com/openapi.json`, version 0.84.1) | clé secrète de l'entreprise, en-tête `X-taleez-api-secret` | 38 dans 11 services (offres d'emploi, candidats, candidatures, viviers, événements, recruteurs, unités, bureaux, propriétés) ; 3 exclues (2 envois de document `multipart/form-data`, 1 dépréciée) | Catégorie `hr` ; chemins sous `/0`, dans l'adresse de base ; listes `{ hasMore, list }` par pages comptées depuis 0 (`page_number`, taille `pageSize`) ; erreurs par code HTTP ; débit d'un appel par seconde (100 par minute documentés) ; essai `job_list` ; téléphone en texte libre ; noms relus (`candidate_pool_add`, `job_application_create`, `candidate_property_value_update`) ; adresses d'exemple remplacées |
+| `urssaf_tiers_prestation` | Swagger 2.0 de l'API Tiers de prestation de l'Urssaf (version 1.29.1), publiée par api.gouv.fr (`betagouv/api_gouv_swaggers`) | connexion d'application OAuth 2.0 `client_credentials` (point de jeton `api.urssaf.fr/api/oauth/v1/token`, portée `homeplus.tiersprestations`), après habilitation de l'Urssaf | 3 dans 2 services : inscription d'un particulier, transmission de demandes de paiement, recherche des demandes ; aucune exclue | Catégories `hr` et `public_data` ; adresse `https://api.urssaf.fr/atp/v1/tiersPrestations` ; recherche en `POST` reprise comme une lecture (`[effects]`) ; erreurs lues dans la liste `[{ code, message, description }]` (pointeur `/0/code`) ; inscription et demande de paiement sensibles ; numéro de voie contrôlé par un motif récrit sans anticipation (`[inputs.body_patterns]`) ; dates laissées en texte (exemples en date et heure) ; essai : recherche sans critère ; débit non documenté |
+
+Générateur (CONNECTORS.md §11) : `[inputs.body_patterns]` (`<champ> = "^…$"` : motif d'un champ de
+corps, à tout niveau, qui remplace celui de la description ; mêmes contrôles que
+`[inputs.patterns]` : ancré, compilé, sans anticipation ni référence arrière ; un champ jamais
+rencontré avec un motif arrête la génération) ; des valeurs admises déclarées sur un tableau au
+lieu de ses éléments (« `type: array`, `enum: [a, b]`, `items: { type: string }` » : filtres de
+Factorial) sont lues comme celles des éléments, et le rapport le note (une énumération de
+tableaux reste celle du tableau) ; sortie des connecteurs dont la description est dans le dépôt
+inchangée. Aucun format déclaré nouveau.
+
+Points **à confirmer aux essais réels** : Factorial — PKCE accepté d'un client confidentiel,
+`after_id` et `meta` sur chaque liste (la description ne déclare pas le paramètre), débit des
+lectures ; Taleez — permissions de la clé secrète par opération, corps des erreurs (non décrit) ;
+Urssaf — adresse de l'API (la description ne déclare pas d'hôte : point de jeton et chemin
+`x-basePathProxy` réunis), identifiants du client dans le corps de la demande de jeton, réponse
+de la recherche sans critère (essai), bac à sable.
+
+Services prévus au lot C5 **reportés** (ROADMAP, « Compléments du lot C5 ») : Urssaf Tierce
+déclaration — Pajemploi (la description publique ne déclare que des adresses d'autorisation
+internes à l'Urssaf), Cesu et auto-entrepreneur (descriptions servies par `portailapi.urssaf.fr`,
+injoignable, à un compte habilité) ; Silae, Welcome to the Jungle, Combo, Edenred, Expensya, N2F,
+Skello, Swile (aucune description lisible par machine servie sans compte) ; API DSN et API DPAE
+(plan propre, moyen « session »).
+
+## Décisions prises au lot C5, absentes du plan (validées par le CTO le 2026-12-22, délégation)
+
+| Point | Décision |
+| :--- | :--- |
+| Périmètre | Trois connecteurs livrés sur treize services visés : les autres sont reportés avec leur raison plutôt que décrits de mémoire |
+| Urssaf, source | Le portail `portailapi.urssaf.fr` est injoignable : la description lue est la copie publiée par api.gouv.fr (`betagouv/api_gouv_swaggers`), sans licence, non recopiée |
+| Urssaf, adresse | La description de Tiers de prestation ne déclare pas d'hôte : l'adresse réunit l'hôte de son point de jeton (`api.urssaf.fr`) et son chemin public (`x-basePathProxy`). Aucune adresse n'est devinée au-delà ; à confirmer aux essais réels. Bac à sable non déclaré : reporté |
+| Urssaf, Pajemploi | Non fait. La description publique (12 opérations) ne déclare que des flux OAuth par code et implicite à des adresses internes à l'Urssaf (`provider.urssaf.recouv`) : ni le moyen ni les adresses publiques d'autorisation ne sont connus sans le portail |
+| Urssaf, un connecteur par API | `urssaf_tiers_prestation`, et non un connecteur `urssaf` : chaque API de l'Urssaf a sa propre habilitation, sa portée et son chemin |
+| Urssaf, essai | La seule lecture (`demande_paiement_search`, en `POST`) sert d'essai, appelée sans critère |
+| Motif d'un champ de corps | `[inputs.body_patterns]`, réglage nouveau du générateur : le numéro de voie de l'Urssaf porte un motif à anticipation (`(?!^0$)`), que SurrealDB refuse ; `[inputs.patterns]` ne vise que les paramètres |
+| Factorial, version | La version datée de l'API (`2026-10-01`) est dans l'adresse de base : une version nouvelle est une régénération |
+| Factorial, pagination | Écrite pour chaque liste dont la réponse porte `meta` (`[pagination.operations]`, table tenue par un script de relecture) : la description ne déclare pas `after_id` |
+| Factorial, authentification | Jeton d'entreprise (`resource_owner_type=company`) par défaut ; jeton d'utilisateur et environnement de démonstration (autres hôtes) reportés |
+| Factorial, webhooks | Les cinq opérations des abonnements sont exclues : leurs réponses portent le secret `challenge` (une opération ne rend jamais de secret ; précédent de Lucca, Yousign et Abby). Réception vérifiée par l'en-tête `x-factorial-wh-challenge` : reportée |
+| Factorial, envois de fichier | Sept opérations `multipart/form-data` exclues (documents, pièces de tâche, messages de recrutement) |
+| Taleez, clé | Clé secrète seule : la clé publique (`X-taleez-api-key`), faite pour un navigateur, ne couvre que cinq lectures que la clé secrète couvre aussi |
+| Valeurs admises d'un tableau | Factorial déclare 19 filtres ou champs de liste « `type: array`, `enum: […]` » : le générateur lisait la liste comme celle du tableau entier et aurait refusé toute valeur ; il la lit comme celle des éléments (règle `each` du Core), noté dans le rapport |
+| Exemples de la description | Exemples contraires au type déclaré corrigés dans les cas (`[cases.input]`), jamais dans le contrôle des entrées : Factorial (textes écrits en nombre ou en booléen, entiers écrits en texte, valeur hors de l'énumération, SIRET refusé par la clé de Luhn, numéros de sécurité sociale remplacés par des zéros : 23 opérations) ; Urssaf (civilité écrite entre guillemets, montants écrits en texte, textes à espace finale) ; adresses d'exemple sur des domaines réels remplacées (`[cases.replace]`) |
+| Noms | Tables `[names]` écrites à la relecture dès la première génération (`<module>_<ressource>_<action>` pour Factorial) : les noms sont stables à partir de `0.1.0` |
+| Catégories | Aucune catégorie nouvelle : `hr`, et `public_data` pour l'Urssaf |
+| Glossaire | Section `[rh]` ajoutée à `scripts/connect/glossaire.toml` |
+| Primitives | Aucune ajoutée au Core, à `lyxal_crypto` ni à `lyxal_outbound` ; aucun moyen d'authentification, format déclaré, table, fonction publique ni code d'erreur nouveau |
+
 ## Connecteurs du lot C4 : facturation électronique
 
 Trois connecteurs **générés** par `scripts/connect/generate.py` depuis la description publiée par

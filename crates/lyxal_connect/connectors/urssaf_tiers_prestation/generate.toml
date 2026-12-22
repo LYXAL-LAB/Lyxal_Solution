@@ -1,0 +1,108 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur urssaf_tiers_prestation
+# (lot C5 ; plan §8.1 decies). API Tiers de prestation de l'Urssaf (avance immédiate de crédit
+# d'impôt des services à la personne : inscription d'un particulier par un organisme de services
+# à la personne habilité, demandes de paiement, suivi des demandes), générée depuis la
+# description Swagger 2.0 de l'Urssaf publiée par api.gouv.fr (dépôt
+# betagouv/api_gouv_swaggers), puis relue (plan §6.3).
+#
+# La description ne porte aucune licence, le dépôt qui la publie non plus : elle n'est pas
+# recopiée dans le dépôt. Régénérer : télécharger [source] download puis
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/urssaf_tiers_prestation --spec <fichier>
+# (scripts/connect/spec_watch.py --fetch compare son empreinte à celle notée dans coverage.md).
+#
+# Adresse : la description ne déclare pas d'hôte ; elle donne le point de jeton
+# https://api.urssaf.fr/api/oauth/v1/token et le chemin public de l'API
+# (x-basePathProxy : /atp/v1/tiersPrestations), réunis en
+# https://api.urssaf.fr/atp/v1/tiersPrestations — À CONFIRMER AUX ESSAIS RÉELS, avec
+# l'habilitation de l'Urssaf. Le bac à sable de l'Urssaf n'est pas déclaré par la description :
+# reporté.
+
+[connector]
+id = "urssaf_tiers_prestation"
+version = "0.1.0"
+stability = "beta"
+categories = ["hr", "public_data"]
+documentation = "https://portailapi.urssaf.fr/"
+base_url = "https://api.urssaf.fr/atp/v1/tiersPrestations"
+
+[source]
+url = "https://raw.githubusercontent.com/betagouv/api_gouv_swaggers/main/swaggers/api-tiers-de-prestation.json (version 1.29.1, lue le 2026-12-22, non recopiée)"
+download = "https://raw.githubusercontent.com/betagouv/api_gouv_swaggers/main/swaggers/api-tiers-de-prestation.json"
+license = "aucune licence déclarée par la description ni par le dépôt qui la publie : non recopiée dans le dépôt, lue pour les noms, chemins et schémas"
+
+# Connexion d'application OAuth 2.0 client_credentials (description : « Oauth2 Client
+# Credentials », point de jeton déclaré) : identifiant et secret remis par l'Urssaf à
+# l'organisme habilité, portée homeplus.tiersprestations (seule portée déclarée, exigée de
+# chaque opération). Identifiants envoyés dans le corps de la demande de jeton : à confirmer aux
+# essais réels.
+[auth]
+entries = [
+    { kind = "oauth2_client_credentials", apply = "bearer", token_url = "https://api.urssaf.fr/api/oauth/v1/token", client_auth = "client_secret_post", default_scopes = ["homeplus.tiersprestations"] },
+]
+
+[services.labels.demande_de_paiement]
+fr = "Demandes de paiement"
+en = "Payment requests"
+
+[services.labels.particulier]
+fr = "Particuliers"
+en = "Individual clients"
+
+# Erreurs 400 et 500 : liste [{ code, message, description }] ; code de la première erreur
+[errors]
+style = "json_pointer"
+code = "/0/code"
+
+# Recherche des demandes de paiement par POST : lecture
+[effects]
+"POST /demandePaiement/rechercher" = "read"
+
+# Inscription d'un particulier (identité, adresse et coordonnées bancaires transmises à
+# l'Urssaf) : écriture sensible, comme la demande de paiement
+[writes]
+sensitive = ["particulier_create", "demande_paiement_create"]
+
+# Numéro de voie : motif de la description écrit avec une anticipation (« pas le seul chiffre
+# 0 »), refusée par SurrealDB ; même contrôle sans anticipation
+[inputs.body_patterns]
+numeroVoie = "^(?:[1-9][0-9]{0,19}|0[0-9]{1,19})$"
+
+# Essai : recherche des demandes de paiement sans critère (seule lecture de l'API ; la
+# description dit qu'une recherche sans critère « n'est pas effectuée » : réponse à confirmer aux
+# essais réels). Pas de « qui suis-je »
+[test]
+operation = "demande_paiement_search"
+
+[cases]
+auth = "oauth2_client_credentials"
+
+# Exemple de la civilité écrit entre guillemets dans la description (« "1" »), contraire à son
+# énumération
+[cases.input.particulier_create]
+civilite = "1"
+
+# Montants et quantités d'exemple écrits en texte dans la description, contraires au type
+# nombre qu'elle déclare ; compléments d'exemple écrits avec une espace finale, que le contrôle
+# des entrées retire
+[cases.input.demande_paiement_create]
+body = [{ idTiersFacturation = "1081230", idClient = "11000000000104", dateNaissanceClient = "1986-11-30T00:00:00Z", numFactureTiers = "11000000000104", dateFacture = "2019-12-01T00:00:00Z", dateDebutEmploi = "2019-11-01T00:00:00Z", dateFinEmploi = "2019-11-30T00:00:00Z", mntAcompte = 100, dateVersementAcompte = "2019-11-25T00:00:00Z", mntFactureTTC = 2000, mntFactureHT = 1800, inputPrestations = [{ codeActivite = "01", codeNature = "ENF", quantite = 1.75, unite = "HEURE", mntUnitaireTTC = 20, mntPrestationTTC = 120, mntPrestationHT = 100, mntPrestationTVA = 20, dateDebutEmploi = "2019-11-01T00:00:00Z", dateFinEmploi = "2019-11-30T00:00:00Z", complement1 = "Complément 1", complement2 = "Complément 2" }] }]
+
+# Adresse d'exemple de la description sur un domaine réel : valeur fictive
+[cases.replace]
+"jeanne.durand@contact.fr" = "jeanne.durand@exemple.test"
+
+[labels_fr]
+demande_paiement_create = "Transmettre des demandes de paiement"
+demande_paiement_search = "Rechercher des demandes de paiement par identifiant ou par période de facturation"
+particulier_create = "Inscrire un particulier client"
+
+[labels_en]
+demande_paiement_create = "Submit payment requests"
+demande_paiement_search = "Search payment requests by identifier or invoicing period"
+particulier_create = "Register an individual client"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"POST /demandePaiement" = "demande_paiement_create"
+"POST /demandePaiement/rechercher" = "demande_paiement_search"
+"POST /particulier" = "particulier_create"

@@ -1,0 +1,49 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "page_size": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/0/units",
+    "query": {
+      "pageSize": "1"
+    },
+    "headers": {
+      "x-taleez-api-secret": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "hasMore": true,
+      "list": [
+        {
+          "id": 1337,
+          "dateCreation": 1460545188,
+          "internalName": "My subsidiary",
+          "publicName": "My subsidiary",
+          "main": true
+        }
+      ]
+    }
+  },
+  "output": {
+    "units": [
+      {
+        "id": 1337,
+        "dateCreation": 1460545188,
+        "internalName": "My subsidiary",
+        "publicName": "My subsidiary",
+        "main": true
+      }
+    ]
+  },
+  "next": {
+    "page": 1
+  }
+}

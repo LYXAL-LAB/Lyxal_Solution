@@ -178,6 +178,16 @@ pub const SELLSY: EmbeddedPackage = embedded!("sellsy");
 /// Connecteur Abby (API publique : devis, factures, acomptes, avoirs, catalogue, contacts, livres
 /// des recettes et des achats, factures électroniques reçues ; clé d'API en Bearer).
 pub const ABBY: EmbeddedPackage = embedded!("abby");
+/// Connecteur Factorial (API 2026-10-01 : salariés, contrats, absences, temps de travail, paie,
+/// recrutement, dépenses, finance, projets ; OAuth 2.0 avec PKCE ou clé d'API dans l'en-tête
+/// x-api-key).
+pub const FACTORIAL: EmbeddedPackage = embedded!("factorial");
+/// Connecteur Taleez (recrutement : offres d'emploi, candidats, candidatures, viviers ; clé
+/// secrète dans l'en-tête X-taleez-api-secret).
+pub const TALEEZ: EmbeddedPackage = embedded!("taleez");
+/// Connecteur de l'API Tiers de prestation de l'Urssaf (avance immédiate de crédit d'impôt des
+/// services à la personne : particuliers, demandes de paiement ; connexion d'application).
+pub const URSSAF_TIERS_PRESTATION: EmbeddedPackage = embedded!("urssaf_tiers_prestation");
 /// Webhook entrant générique (réception seule).
 pub const WEBHOOK: EmbeddedPackage = embedded!("webhook");
 
@@ -232,6 +242,9 @@ pub const RELEASE_CONNECTORS: &[EmbeddedPackage] = &[
     AXONAUT,
     SELLSY,
     ABBY,
+    FACTORIAL,
+    TALEEZ,
+    URSSAF_TIERS_PRESTATION,
 ];
 
 /// Module `lyxal_connect`.

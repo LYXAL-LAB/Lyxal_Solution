@@ -1,0 +1,114 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "ids": [
+      "123",
+      "456"
+    ],
+    "start_date": "2025-01-01",
+    "end_date": "2025-01-01",
+    "expense_ids": [
+      "123",
+      "456"
+    ],
+    "project_ids": [
+      "123",
+      "456"
+    ],
+    "subproject_ids": [
+      "123",
+      "456"
+    ],
+    "updated_after": "2025-01-01",
+    "employee_user_name_like": "John Doe",
+    "project_worker_ids": [
+      "123",
+      "456"
+    ]
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/2026-10-01/resources/project_management/expense_records",
+    "query": {
+      "ids[]": [
+        "123",
+        "456"
+      ],
+      "start_date": "2025-01-01",
+      "end_date": "2025-01-01",
+      "expense_ids[]": [
+        "123",
+        "456"
+      ],
+      "project_ids[]": [
+        "123",
+        "456"
+      ],
+      "subproject_ids[]": [
+        "123",
+        "456"
+      ],
+      "updated_after": "2025-01-01",
+      "employee_user_name_like": "John Doe",
+      "project_worker_ids[]": [
+        "123",
+        "456"
+      ]
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "exemple",
+          "project_worker_id": "exemple",
+          "expense_id": "exemple",
+          "subproject_id": "exemple",
+          "original_amount_currency": "EUR",
+          "original_amount_cents": 1,
+          "legal_entity_amount_currency": "EUR",
+          "legal_entity_amount_cents": "exemple",
+          "effective_on": "exemple",
+          "exchange_rate": 2,
+          "status": "exemple"
+        }
+      ],
+      "meta": {
+        "start_cursor": "exemple",
+        "end_cursor": "exemple",
+        "has_previous_page": false,
+        "has_next_page": true,
+        "limit": 1,
+        "total": 1
+      }
+    }
+  },
+  "output": {
+    "expense_records": [
+      {
+        "id": "exemple",
+        "project_worker_id": "exemple",
+        "expense_id": "exemple",
+        "subproject_id": "exemple",
+        "original_amount_currency": "EUR",
+        "original_amount_cents": 1,
+        "legal_entity_amount_currency": "EUR",
+        "legal_entity_amount_cents": "exemple",
+        "effective_on": "exemple",
+        "exchange_rate": 2,
+        "status": "exemple"
+      }
+    ]
+  },
+  "next": {
+    "after_id": "exemple"
+  }
+}

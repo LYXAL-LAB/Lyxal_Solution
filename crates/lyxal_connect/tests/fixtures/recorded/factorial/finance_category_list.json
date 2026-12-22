@@ -1,0 +1,90 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "ids": [
+      "1"
+    ],
+    "company_ids": [
+      "1"
+    ],
+    "parent_category_ids": [
+      "2"
+    ],
+    "category_level": "all",
+    "type": "expense",
+    "statuses": [
+      "enabled"
+    ],
+    "search": "accommodation"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/2026-10-01/resources/finance/categories",
+    "query": {
+      "ids[]": [
+        "1"
+      ],
+      "company_ids[]": [
+        "1"
+      ],
+      "parent_category_ids[]": [
+        "2"
+      ],
+      "category_level": "all",
+      "type": "expense",
+      "statuses[]": [
+        "enabled"
+      ],
+      "search": "accommodation"
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "1",
+          "label": "Accommodation Expenses",
+          "default_label": "Alojamiento",
+          "parent_category_id": "2",
+          "identifier": "accommodation",
+          "visible": true,
+          "enabled": true,
+          "position": 1
+        }
+      ],
+      "meta": {
+        "start_cursor": "exemple",
+        "end_cursor": "exemple",
+        "has_previous_page": false,
+        "has_next_page": true,
+        "limit": 1,
+        "total": 1
+      }
+    }
+  },
+  "output": {
+    "categories": [
+      {
+        "id": "1",
+        "label": "Accommodation Expenses",
+        "default_label": "Alojamiento",
+        "parent_category_id": "2",
+        "identifier": "accommodation",
+        "visible": true,
+        "enabled": true,
+        "position": 1
+      }
+    ]
+  },
+  "next": {
+    "after_id": "exemple"
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "active": false
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/2026-10-01/resources/time_settings/break_configurations",
+    "query": {
+      "active": "false"
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "exemple",
+          "name": "exemple",
+          "paid": false,
+          "archived": false
+        }
+      ],
+      "meta": {
+        "start_cursor": "exemple",
+        "end_cursor": "exemple",
+        "has_previous_page": false,
+        "has_next_page": true,
+        "limit": 1,
+        "total": 1
+      }
+    }
+  },
+  "output": {
+    "break_configurations": [
+      {
+        "id": "exemple",
+        "name": "exemple",
+        "paid": false,
+        "archived": false
+      }
+    ]
+  },
+  "next": {
+    "after_id": "exemple"
+  }
+}

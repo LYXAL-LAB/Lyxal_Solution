@@ -1,0 +1,649 @@
+{
+  "operations": [
+    {
+      "id": "employee_update_absence_list",
+      "effect": "read",
+      "scopes": [
+        "employee_updates"
+      ],
+      "labels": {
+        "fr": "Lister les absences signalées à la paie",
+        "en": "Reads all Absences"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "employee_updates",
+          "absences"
+        ],
+        "query": {
+          "ids[]": "input.ids"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "absences"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "employee_update_absence_get",
+      "effect": "read",
+      "scopes": [
+        "employee_updates"
+      ],
+      "labels": {
+        "fr": "Lire une absence signalée à la paie",
+        "en": "Reads a single Absence"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "employee_updates",
+          "absences",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "employee_update_contract_change_list",
+      "effect": "read",
+      "scopes": [
+        "employee_updates"
+      ],
+      "labels": {
+        "fr": "Lister les changements de contrat",
+        "en": "Reads all Contract changes"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "employee_updates",
+          "contract_changes"
+        ],
+        "query": {
+          "ids[]": "input.ids"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "contract_changes"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "employee_update_contract_change_get",
+      "effect": "read",
+      "scopes": [
+        "employee_updates"
+      ],
+      "labels": {
+        "fr": "Lire un changement de contrat",
+        "en": "Reads a single Contract change"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "employee_updates",
+          "contract_changes",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "employee_update_new_hire_list",
+      "effect": "read",
+      "scopes": [
+        "employee_updates"
+      ],
+      "labels": {
+        "fr": "Lister les nouvelles embauches",
+        "en": "Reads all New hires"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "employee_updates",
+          "new_hires"
+        ],
+        "query": {
+          "ids[]": "input.ids"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "new_hires"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "employee_update_new_hire_get",
+      "effect": "read",
+      "scopes": [
+        "employee_updates"
+      ],
+      "labels": {
+        "fr": "Lire une nouvelle embauche",
+        "en": "Reads a single New hire"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "employee_updates",
+          "new_hires",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "employee_update_personal_change_list",
+      "effect": "read",
+      "scopes": [
+        "employee_updates"
+      ],
+      "labels": {
+        "fr": "Lister les changements de données personnelles",
+        "en": "Reads all Personal changes"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "employee_updates",
+          "personal_changes"
+        ],
+        "query": {
+          "ids[]": "input.ids"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "personal_changes"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "employee_update_personal_change_get",
+      "effect": "read",
+      "scopes": [
+        "employee_updates"
+      ],
+      "labels": {
+        "fr": "Lire un changement de données personnelles",
+        "en": "Reads a single Personal change"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "employee_updates",
+          "personal_changes",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "employee_update_summary_list",
+      "effect": "read",
+      "scopes": [
+        "employee_updates"
+      ],
+      "labels": {
+        "fr": "Lister les résumés des mouvements du personnel",
+        "en": "Reads all Summaries"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "employee_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "legal_entities_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "starts_on": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "ends_on": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "employee_updates",
+          "summaries"
+        ],
+        "query": {
+          "ids[]": "input.ids",
+          "employee_ids[]": "input.employee_ids",
+          "legal_entities_ids[]": "input.legal_entities_ids",
+          "type[]": "input.type",
+          "starts_on": "input.starts_on",
+          "ends_on": "input.ends_on"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "summaries"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "employee_update_summary_get",
+      "effect": "read",
+      "scopes": [
+        "employee_updates"
+      ],
+      "labels": {
+        "fr": "Lire un résumé des mouvements du personnel",
+        "en": "Reads a single Summary"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "employee_updates",
+          "summaries",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "employee_update_termination_list",
+      "effect": "read",
+      "scopes": [
+        "employee_updates"
+      ],
+      "labels": {
+        "fr": "Lister les fins de contrat",
+        "en": "Reads all Terminations"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "employee_updates",
+          "terminations"
+        ],
+        "query": {
+          "ids[]": "input.ids"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "terminations"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "employee_update_termination_get",
+      "effect": "read",
+      "scopes": [
+        "employee_updates"
+      ],
+      "labels": {
+        "fr": "Lire une fin de contrat",
+        "en": "Reads a single Termination"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "employee_updates",
+          "terminations",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

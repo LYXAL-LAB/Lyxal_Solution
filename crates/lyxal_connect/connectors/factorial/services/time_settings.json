@@ -1,0 +1,359 @@
+{
+  "operations": [
+    {
+      "id": "time_setting_break_configuration_list",
+      "effect": "read",
+      "scopes": [
+        "time_tracking"
+      ],
+      "labels": {
+        "fr": "Lister les réglages de pause",
+        "en": "Reads all Break configurations"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "time_settings",
+          "break_configurations"
+        ],
+        "query": {
+          "ids[]": "input.ids",
+          "active": "input.active"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "break_configurations"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "time_setting_break_configuration_create",
+      "effect": "write",
+      "scopes": [
+        "time_tracking"
+      ],
+      "labels": {
+        "fr": "Créer un réglage de pause",
+        "en": "Creates a Break configuration"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "paid": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "time_settings",
+          "break_configurations"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "paid": "input.paid"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "time_setting_break_configuration_get",
+      "effect": "read",
+      "scopes": [
+        "time_tracking"
+      ],
+      "labels": {
+        "fr": "Lire un réglage de pause",
+        "en": "Reads a single Break configuration"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "time_settings",
+          "break_configurations",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "time_setting_break_configuration_update",
+      "effect": "write",
+      "scopes": [
+        "time_tracking"
+      ],
+      "labels": {
+        "fr": "Modifier un réglage de pause",
+        "en": "Updates a Break configuration"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "body_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "paid": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "time_settings",
+          "break_configurations",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "id": "input.body_id",
+            "name": "input.name",
+            "paid": "input.paid",
+            "archived": "input.archived"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "time_setting_split_custom_time_range_category_list",
+      "effect": "read",
+      "scopes": [
+        "time_tracking"
+      ],
+      "labels": {
+        "fr": "Lister les catégories de plage horaire personnalisée",
+        "en": "Reads all Split custom time range categories"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "time_settings",
+          "split_custom_time_range_categories"
+        ],
+        "query": {
+          "ids[]": "input.ids",
+          "company_id": "input.company_id",
+          "active": "input.active"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "split_custom_time_range_categories"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "time_setting_split_custom_time_range_category_get",
+      "effect": "read",
+      "scopes": [
+        "time_tracking"
+      ],
+      "labels": {
+        "fr": "Lire une catégorie de plage horaire personnalisée",
+        "en": "Reads a single Split custom time range category"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "time_settings",
+          "split_custom_time_range_categories",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

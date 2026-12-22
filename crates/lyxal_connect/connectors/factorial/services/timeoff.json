@@ -1,0 +1,4574 @@
+{
+  "operations": [
+    {
+      "id": "timeoff_allowance_incidence_list",
+      "effect": "read",
+      "scopes": [
+        "time_off"
+      ],
+      "labels": {
+        "fr": "Lister les ajustements de compteur de congés",
+        "en": "Reads all Allowance incidences"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "employee_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "timeoff_allowance_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "timeoff",
+          "allowance_incidences"
+        ],
+        "query": {
+          "ids[]": "input.ids",
+          "employee_ids[]": "input.employee_ids",
+          "timeoff_allowance_ids[]": "input.timeoff_allowance_ids"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "allowance_incidences"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "timeoff_allowance_incidence_create",
+      "effect": "write",
+      "scopes": [
+        "time_off"
+      ],
+      "labels": {
+        "fr": "Créer un ajustement de compteur de congés",
+        "en": "Creates an Allowance incidence"
+      },
+      "input": {
+        "fields": {
+          "employee_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "timeoff_allowance_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "days_in_cents": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "effective_on": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "target_balance": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "available",
+                    "accrued"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "skip_notifications": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "timeoff",
+          "allowance_incidences"
+        ],
+        "body": {
+          "json": {
+            "employee_id": "input.employee_id",
+            "timeoff_allowance_id": "input.timeoff_allowance_id",
+            "days_in_cents": "input.days_in_cents",
+            "description": "input.description",
+            "effective_on": "input.effective_on",
+            "target_balance": "input.target_balance",
+            "_skip_notifications": "input.skip_notifications"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "timeoff_allowance_incidence_get",
+      "effect": "read",
+      "scopes": [
+        "time_off"
+      ],
+      "labels": {
+        "fr": "Lire un ajustement de compteur de congés",
+        "en": "Reads a single Allowance incidence"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "timeoff",
+          "allowance_incidences",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "timeoff_allowance_incidence_update",
+      "effect": "write",
+      "scopes": [
+        "time_off"
+      ],
+      "labels": {
+        "fr": "Modifier un ajustement de compteur de congés",
+        "en": "Updates an Allowance incidence"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "body_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "days_in_cents": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "timeoff_allowance_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "effective_on": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "target_balance": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "available",
+                    "accrued"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "timeoff",
+          "allowance_incidences",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "id": "input.body_id",
+            "days_in_cents": "input.days_in_cents",
+            "timeoff_allowance_id": "input.timeoff_allowance_id",
+            "description": "input.description",
+            "effective_on": "input.effective_on",
+            "target_balance": "input.target_balance"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "timeoff_allowance_incidence_delete",
+      "effect": "write",
+      "scopes": [
+        "time_off"
+      ],
+      "labels": {
+        "fr": "Supprimer un ajustement de compteur de congés",
+        "en": "Deletes an Allowance incidence"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "timeoff",
+          "allowance_incidences",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "timeoff_allowance_stat_list",
+      "effect": "read",
+      "scopes": [
+        "time_off"
+      ],
+      "labels": {
+        "fr": "Lister les soldes des compteurs de congés",
+        "en": "Reads all Allowance stats"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "employee_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "allowance_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "reference_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "simulate_policy_change_to_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "timeoff",
+          "allowance_stats"
+        ],
+        "query": {
+          "ids[]": "input.ids",
+          "employee_ids[]": "input.employee_ids",
+          "allowance_ids[]": "input.allowance_ids",
+          "reference_date": "input.reference_date",
+          "simulate_policy_change_to_id": "input.simulate_policy_change_to_id"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "allowance_stats"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "timeoff_allowance_stat_get",
+      "effect": "read",
+      "scopes": [
+        "time_off"
+      ],
+      "labels": {
+        "fr": "Lire un solde de compteur de congés",
+        "en": "Reads a single Allowance stat"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "timeoff",
+          "allowance_stats",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "timeoff_allowance_list",
+      "effect": "read",
+      "scopes": [
+        "time_off"
+      ],
+      "labels": {
+        "fr": "Lister les compteurs de congés",
+        "en": "Reads all Allowances"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "timeoff_policy_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "by_overtime": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "timeoff",
+          "allowances"
+        ],
+        "query": {
+          "ids[]": "input.ids",
+          "timeoff_policy_id": "input.timeoff_policy_id",
+          "by_overtime": "input.by_overtime"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "allowances"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "timeoff_allowance_create",
+      "effect": "write",
+      "scopes": [
+        "time_off"
+      ],
+      "labels": {
+        "fr": "Créer un compteur de congés",
+        "en": "Creates an Allowance"
+      },
+      "input": {
+        "fields": {
+          "accrued_denominator_in_cents": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "accrued_factor_in_cents": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "accrued_units_availability": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "current_cycle",
+                    "next_cycle"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "allowance_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "days",
+                    "hours"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "available_days": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "all_days",
+                    "generated_days",
+                    "generated_days_monthly",
+                    "generated_days_monthly_first_day",
+                    "monthly_fifteenth",
+                    "mensiversary",
+                    "bimonthly_first_and_fifteenth",
+                    "bimonthly_fifteenth_and_last"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "carry_over_units_in_cents": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "count_holiday_as_workable": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "cycle_length": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "cycle_start": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "jan",
+                    "feb",
+                    "mar",
+                    "apr",
+                    "may",
+                    "jun",
+                    "jul",
+                    "aug",
+                    "sep",
+                    "oct",
+                    "nov",
+                    "dec",
+                    "employee_hired_date"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "days_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "working_days",
+                    "natural_days",
+                    "natural_days_only_range",
+                    "french_calendar_days",
+                    "french_ouvres"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "expire_in_months": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "frequency": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "monthly_flexible",
+                    "yearly",
+                    "lifetime"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "holiday_allowance_in_cents": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "leave_type_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "maximum_amount_in_cents": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "negative_counter_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "negative_counter_disabled",
+                    "negative_counter_enabled"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "position": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "proration_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "proration_enabled",
+                    "proration_disabled"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "pto_proratio_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "range_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "exact_range",
+                    "extra_non_working_days_at_end"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "rounding": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "half_day",
+                    "decimals",
+                    "quarters",
+                    "round_up"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "source_units": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "base_units",
+                    "overtime_units",
+                    "by_worked_time"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "tenure_period_transition": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "beginning_of_cycle",
+                    "end_of_cycle",
+                    "after_milestone"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "tenure_periods_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "tenure_periods": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "adjustment_in_cents": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "balance_type": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "fixed_balance",
+                                      "time_worked_based"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "max_cap_in_cents": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "period_length": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "period_type": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "months",
+                                      "years"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "temp_id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "time_worked_based_hours_accrued_in_cents": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "time_worked_based_per_hours_worked_in_cents": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "timeoff_policy_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "unlimited_accrued_hours": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "unlimited_carry_over": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "unlimited_carry_over_expiration": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "unlimited_holidays": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "timeoff",
+          "allowances"
+        ],
+        "body": {
+          "json": {
+            "accrued_denominator_in_cents": "input.accrued_denominator_in_cents",
+            "accrued_factor_in_cents": "input.accrued_factor_in_cents",
+            "accrued_units_availability": "input.accrued_units_availability",
+            "allowance_type": "input.allowance_type",
+            "available_days": "input.available_days",
+            "carry_over_units_in_cents": "input.carry_over_units_in_cents",
+            "count_holiday_as_workable": "input.count_holiday_as_workable",
+            "cycle_length": "input.cycle_length",
+            "cycle_start": "input.cycle_start",
+            "days_type": "input.days_type",
+            "expire_in_months": "input.expire_in_months",
+            "frequency": "input.frequency",
+            "holiday_allowance_in_cents": "input.holiday_allowance_in_cents",
+            "leave_type_ids": "input.leave_type_ids",
+            "maximum_amount_in_cents": "input.maximum_amount_in_cents",
+            "name": "input.name",
+            "negative_counter_type": "input.negative_counter_type",
+            "position": "input.position",
+            "proration_type": "input.proration_type",
+            "pto_proratio_enabled": "input.pto_proratio_enabled",
+            "range_type": "input.range_type",
+            "rounding": "input.rounding",
+            "source_units": "input.source_units",
+            "tenure_period_transition": "input.tenure_period_transition",
+            "tenure_periods_enabled": "input.tenure_periods_enabled",
+            "tenure_periods": "input.tenure_periods",
+            "timeoff_policy_id": "input.timeoff_policy_id",
+            "unlimited_accrued_hours": "input.unlimited_accrued_hours",
+            "unlimited_carry_over": "input.unlimited_carry_over",
+            "unlimited_carry_over_expiration": "input.unlimited_carry_over_expiration",
+            "unlimited_holidays": "input.unlimited_holidays"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "timeoff_allowance_delete_with_alt_allowance",
+      "effect": "write",
+      "scopes": [
+        "time_off"
+      ],
+      "labels": {
+        "fr": "Supprimer un compteur de congés en reportant ses ajustements sur un autre",
+        "en": "Delete an allowance and move its incidences to another allowance"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "alt_allowance_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "timeoff",
+          "allowances",
+          "delete_with_alt_allowance"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "alt_allowance_id": "input.alt_allowance_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "timeoff_allowance_get",
+      "effect": "read",
+      "scopes": [
+        "time_off"
+      ],
+      "labels": {
+        "fr": "Lire un compteur de congés",
+        "en": "Reads a single Allowance"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "timeoff",
+          "allowances",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "timeoff_allowance_update",
+      "effect": "write",
+      "scopes": [
+        "time_off"
+      ],
+      "labels": {
+        "fr": "Modifier un compteur de congés",
+        "en": "Updates an Allowance"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "body_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "accrued_denominator_in_cents": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "accrued_factor_in_cents": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "available_days": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "all_days",
+                    "generated_days",
+                    "generated_days_monthly",
+                    "generated_days_monthly_first_day",
+                    "monthly_fifteenth",
+                    "mensiversary",
+                    "bimonthly_first_and_fifteenth",
+                    "bimonthly_fifteenth_and_last"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "carry_over_units_in_cents": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "count_holiday_as_workable": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "days_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "working_days",
+                    "natural_days",
+                    "natural_days_only_range",
+                    "french_calendar_days",
+                    "french_ouvres"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "expire_in_months": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "frequency": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "monthly_flexible",
+                    "yearly",
+                    "lifetime"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "holiday_allowance_in_cents": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "leave_type_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "maximum_amount_in_cents": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "negative_counter_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "negative_counter_disabled",
+                    "negative_counter_enabled"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "position": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "proration_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "proration_enabled",
+                    "proration_disabled"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "pto_proratio_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "range_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "exact_range",
+                    "extra_non_working_days_at_end"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "rounding": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "half_day",
+                    "decimals",
+                    "quarters",
+                    "round_up"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "tenure_period_transition": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "beginning_of_cycle",
+                    "end_of_cycle",
+                    "after_milestone"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "tenure_periods_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "tenure_periods": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "adjustment_in_cents": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "balance_type": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "fixed_balance",
+                                      "time_worked_based"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            },
+                            "max_cap_in_cents": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "period_length": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "period_type": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "months",
+                                      "years"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            },
+                            "temp_id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "time_worked_based_hours_accrued_in_cents": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "time_worked_based_per_hours_worked_in_cents": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "_destroy": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "unlimited_accrued_hours": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "unlimited_carry_over": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "unlimited_carry_over_expiration": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "unlimited_holidays": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "timeoff",
+          "allowances",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "id": "input.body_id",
+            "accrued_denominator_in_cents": "input.accrued_denominator_in_cents",
+            "accrued_factor_in_cents": "input.accrued_factor_in_cents",
+            "available_days": "input.available_days",
+            "carry_over_units_in_cents": "input.carry_over_units_in_cents",
+            "count_holiday_as_workable": "input.count_holiday_as_workable",
+            "days_type": "input.days_type",
+            "expire_in_months": "input.expire_in_months",
+            "frequency": "input.frequency",
+            "holiday_allowance_in_cents": "input.holiday_allowance_in_cents",
+            "leave_type_ids": "input.leave_type_ids",
+            "maximum_amount_in_cents": "input.maximum_amount_in_cents",
+            "name": "input.name",
+            "negative_counter_type": "input.negative_counter_type",
+            "position": "input.position",
+            "proration_type": "input.proration_type",
+            "pto_proratio_enabled": "input.pto_proratio_enabled",
+            "range_type": "input.range_type",
+            "rounding": "input.rounding",
+            "tenure_period_transition": "input.tenure_period_transition",
+            "tenure_periods_enabled": "input.tenure_periods_enabled",
+            "tenure_periods": "input.tenure_periods",
+            "unlimited_accrued_hours": "input.unlimited_accrued_hours",
+            "unlimited_carry_over": "input.unlimited_carry_over",
+            "unlimited_carry_over_expiration": "input.unlimited_carry_over_expiration",
+            "unlimited_holidays": "input.unlimited_holidays"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "timeoff_allowance_delete",
+      "effect": "write",
+      "scopes": [
+        "time_off"
+      ],
+      "labels": {
+        "fr": "Supprimer un compteur de congés",
+        "en": "Deletes an Allowance"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "timeoff",
+          "allowances",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "timeoff_blocked_period_list",
+      "effect": "read",
+      "scopes": [
+        "time_off"
+      ],
+      "labels": {
+        "fr": "Lister les périodes bloquées",
+        "en": "Reads all Blocked periods"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "company_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "timeoff",
+          "blocked_periods"
+        ],
+        "query": {
+          "ids[]": "input.ids",
+          "company_ids[]": "input.company_ids"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "blocked_periods"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "timeoff_blocked_period_create",
+      "effect": "write",
+      "scopes": [
+        "time_off"
+      ],
+      "labels": {
+        "fr": "Créer une période bloquée",
+        "en": "Creates a Blocked period"
+      },
+      "input": {
+        "fields": {
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "leave_type_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "timeoff",
+          "blocked_periods"
+        ],
+        "body": {
+          "json": {
+            "company_id": "input.company_id",
+            "name": "input.name",
+            "leave_type_ids": "input.leave_type_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "timeoff_blocked_period_get",
+      "effect": "read",
+      "scopes": [
+        "time_off"
+      ],
+      "labels": {
+        "fr": "Lire une période bloquée",
+        "en": "Reads a single Blocked period"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "timeoff",
+          "blocked_periods",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "timeoff_blocked_period_update",
+      "effect": "write",
+      "scopes": [
+        "time_off"
+      ],
+      "labels": {
+        "fr": "Modifier une période bloquée",
+        "en": "Updates a Blocked period"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "body_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "leave_type_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "time_periods_attributes": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "_destroy": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "period_type": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "duration": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "duration_unit": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "start_on": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "finish_on": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "strategy": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "members": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "team_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "location_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "legal_entity_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "timeoff",
+          "blocked_periods",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "id": "input.body_id",
+            "name": "input.name",
+            "leave_type_ids": "input.leave_type_ids",
+            "time_periods_attributes": "input.time_periods_attributes",
+            "strategy": "input.strategy",
+            "members": "input.members",
+            "query": "input.query",
+            "team_ids": "input.team_ids",
+            "location_ids": "input.location_ids",
+            "legal_entity_ids": "input.legal_entity_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "timeoff_blocked_period_delete",
+      "effect": "write",
+      "scopes": [
+        "time_off"
+      ],
+      "labels": {
+        "fr": "Supprimer une période bloquée",
+        "en": "Deletes a Blocked period"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "timeoff",
+          "blocked_periods",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "timeoff_french_leave_day_count_list",
+      "effect": "read",
+      "scopes": [
+        "time_off"
+      ],
+      "labels": {
+        "fr": "Lister les décomptes français de jours de congé",
+        "en": "Reads all French leave day counts"
+      },
+      "input": {
+        "fields": {
+          "leave_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "employee_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "from": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "to": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_deleted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "timeoff",
+          "french_leave_day_counts"
+        ],
+        "query": {
+          "leave_ids[]": "input.leave_ids",
+          "employee_ids[]": "input.employee_ids",
+          "from": "input.from",
+          "to": "input.to",
+          "include_deleted": "input.include_deleted"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "french_leave_day_counts"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "timeoff_leave_type_list",
+      "effect": "read",
+      "scopes": [
+        "time_off"
+      ],
+      "labels": {
+        "fr": "Lister les types d'absence",
+        "en": "Reads all Leave types"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "company_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "payable": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "identifier": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "employee_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "reference_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "leave_type_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "allow_endless": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "timeoff",
+          "leave_types"
+        ],
+        "query": {
+          "ids[]": "input.ids",
+          "company_ids[]": "input.company_ids",
+          "active": "input.active",
+          "payable": "input.payable",
+          "identifier": "input.identifier",
+          "employee_id": "input.employee_id",
+          "reference_date": "input.reference_date",
+          "leave_type_id": "input.leave_type_id",
+          "allow_endless": "input.allow_endless"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "leave_types"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "timeoff_leave_type_create",
+      "effect": "write",
+      "scopes": [
+        "time_off"
+      ],
+      "labels": {
+        "fr": "Créer un type d'absence",
+        "en": "Creates a Leave type"
+      },
+      "input": {
+        "fields": {
+          "accrues": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "approval_required": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "identifier": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "attachment": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "color": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "visibility": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "workable": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "payable": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "is_attachment_mandatory": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "half_days_units_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "max_days_in_cents": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "min_days_in_cents": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "editable": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "allow_endless": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "restricted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "details_required": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "timeoff",
+          "leave_types"
+        ],
+        "body": {
+          "json": {
+            "accrues": "input.accrues",
+            "approval_required": "input.approval_required",
+            "identifier": "input.identifier",
+            "attachment": "input.attachment",
+            "color": "input.color",
+            "name": "input.name",
+            "visibility": "input.visibility",
+            "workable": "input.workable",
+            "payable": "input.payable",
+            "is_attachment_mandatory": "input.is_attachment_mandatory",
+            "half_days_units_enabled": "input.half_days_units_enabled",
+            "max_days_in_cents": "input.max_days_in_cents",
+            "min_days_in_cents": "input.min_days_in_cents",
+            "company_id": "input.company_id",
+            "editable": "input.editable",
+            "allow_endless": "input.allow_endless",
+            "restricted": "input.restricted",
+            "description": "input.description",
+            "details_required": "input.details_required"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "timeoff_leave_type_get",
+      "effect": "read",
+      "scopes": [
+        "time_off"
+      ],
+      "labels": {
+        "fr": "Lire un type d'absence",
+        "en": "Reads a single Leave type"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "timeoff",
+          "leave_types",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "timeoff_leave_type_update",
+      "effect": "write",
+      "scopes": [
+        "time_off"
+      ],
+      "labels": {
+        "fr": "Modifier un type d'absence",
+        "en": "Updates a Leave type"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "body_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "accrues": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "approval_required": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "identifier": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "attachment": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "color": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "visibility": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "workable": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "payable": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "is_attachment_mandatory": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "half_days_units_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "max_days_in_cents": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "min_days_in_cents": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "allow_endless": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "restricted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "details_required": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "timeoff",
+          "leave_types",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "id": "input.body_id",
+            "accrues": "input.accrues",
+            "approval_required": "input.approval_required",
+            "identifier": "input.identifier",
+            "attachment": "input.attachment",
+            "color": "input.color",
+            "name": "input.name",
+            "visibility": "input.visibility",
+            "workable": "input.workable",
+            "payable": "input.payable",
+            "is_attachment_mandatory": "input.is_attachment_mandatory",
+            "half_days_units_enabled": "input.half_days_units_enabled",
+            "max_days_in_cents": "input.max_days_in_cents",
+            "min_days_in_cents": "input.min_days_in_cents",
+            "active": "input.active",
+            "allow_endless": "input.allow_endless",
+            "restricted": "input.restricted",
+            "description": "input.description",
+            "details_required": "input.details_required"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "timeoff_leave_list",
+      "effect": "read",
+      "scopes": [
+        "time_off"
+      ],
+      "labels": {
+        "fr": "Lister les absences",
+        "en": "Reads all Leaves"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "employee_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "leave_type_id": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "to": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "from": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "only_active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_deleted_leaves": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "approved": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_pending": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_leave_type": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_duration": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_duration_by_day": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "type_is_workable": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "type_is_payable": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "forced_finish_on": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "timeoff",
+          "leaves"
+        ],
+        "query": {
+          "ids[]": "input.ids",
+          "employee_ids[]": "input.employee_ids",
+          "leave_type_id[]": "input.leave_type_id",
+          "to": "input.to",
+          "from": "input.from",
+          "only_active": "input.only_active",
+          "include_deleted_leaves": "input.include_deleted_leaves",
+          "approved": "input.approved",
+          "include_pending": "input.include_pending",
+          "include_leave_type": "input.include_leave_type",
+          "include_duration": "input.include_duration",
+          "include_duration_by_day": "input.include_duration_by_day",
+          "type_is_workable": "input.type_is_workable",
+          "type_is_payable": "input.type_is_payable",
+          "forced_finish_on": "input.forced_finish_on"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "leaves"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "timeoff_leave_create",
+      "effect": "write",
+      "scopes": [
+        "time_off"
+      ],
+      "labels": {
+        "fr": "Créer une absence",
+        "en": "Creates a Leave"
+      },
+      "input": {
+        "fields": {
+          "employee_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "leave_type_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "start_on": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "finish_on": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "half_day": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "start_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "hours_amount_in_cents": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "medical_leave_type": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "effective_on": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "medical_discharge_reason": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "colegiate_number": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "has_previous_relapse": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "relapse_leave_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "relapse_on": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "accident_on": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "paternity_birth_on": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "timeoff",
+          "leaves"
+        ],
+        "body": {
+          "json": {
+            "employee_id": "input.employee_id",
+            "leave_type_id": "input.leave_type_id",
+            "description": "input.description",
+            "start_on": "input.start_on",
+            "finish_on": "input.finish_on",
+            "half_day": "input.half_day",
+            "start_time": "input.start_time",
+            "hours_amount_in_cents": "input.hours_amount_in_cents",
+            "medical_leave_type": "input.medical_leave_type",
+            "effective_on": "input.effective_on",
+            "medical_discharge_reason": "input.medical_discharge_reason",
+            "colegiate_number": "input.colegiate_number",
+            "has_previous_relapse": "input.has_previous_relapse",
+            "relapse_leave_id": "input.relapse_leave_id",
+            "relapse_on": "input.relapse_on",
+            "accident_on": "input.accident_on",
+            "paternity_birth_on": "input.paternity_birth_on"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "timeoff_leave_approve",
+      "effect": "write",
+      "scopes": [
+        "time_off"
+      ],
+      "labels": {
+        "fr": "Approuver une absence",
+        "en": "Approve a leave"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "timeoff",
+          "leaves",
+          "approve"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "timeoff_leave_approve_all",
+      "effect": "write",
+      "scopes": [
+        "time_off"
+      ],
+      "labels": {
+        "fr": "Approuver directement une absence",
+        "en": "Approve a leave directly"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "timeoff",
+          "leaves",
+          "approve_all"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "timeoff_leave_bulk_delete",
+      "effect": "write",
+      "scopes": [
+        "time_off"
+      ],
+      "labels": {
+        "fr": "Supprimer des absences par lot",
+        "en": "Bulk delete leaves"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "timeoff",
+          "leaves",
+          "bulk_delete"
+        ],
+        "body": {
+          "json": {
+            "ids": "input.ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "timeoff_leave_reject",
+      "effect": "write",
+      "scopes": [
+        "time_off"
+      ],
+      "labels": {
+        "fr": "Refuser une absence",
+        "en": "Reject a leave"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "reason": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "timeoff",
+          "leaves",
+          "reject"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "reason": "input.reason"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "timeoff_leave_get",
+      "effect": "read",
+      "scopes": [
+        "time_off"
+      ],
+      "labels": {
+        "fr": "Lire une absence",
+        "en": "Reads a single Leave"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "timeoff",
+          "leaves",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "timeoff_leave_update",
+      "effect": "write",
+      "scopes": [
+        "time_off"
+      ],
+      "labels": {
+        "fr": "Modifier une absence",
+        "en": "Updates a Leave"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "body_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "employee_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "leave_type_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "start_on": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "finish_on": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "half_day": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "start_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "hours_amount_in_cents": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "approved": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "skip_notifications": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "skip_validations": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "skip_medical_leave": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "timeoff",
+          "leaves",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "id": "input.body_id",
+            "employee_id": "input.employee_id",
+            "leave_type_id": "input.leave_type_id",
+            "description": "input.description",
+            "start_on": "input.start_on",
+            "finish_on": "input.finish_on",
+            "half_day": "input.half_day",
+            "start_time": "input.start_time",
+            "hours_amount_in_cents": "input.hours_amount_in_cents",
+            "approved": "input.approved",
+            "skip_notifications": "input.skip_notifications",
+            "skip_validations": "input.skip_validations",
+            "skip_medical_leave": "input.skip_medical_leave"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "timeoff_leave_delete",
+      "effect": "write",
+      "scopes": [
+        "time_off"
+      ],
+      "labels": {
+        "fr": "Supprimer une absence",
+        "en": "Deletes a Leave"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "timeoff",
+          "leaves",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "timeoff_policy_list",
+      "effect": "read",
+      "scopes": [
+        "time_off"
+      ],
+      "labels": {
+        "fr": "Lister les politiques de congés",
+        "en": "Reads all Policies"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "company_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "timeoff",
+          "policies"
+        ],
+        "query": {
+          "ids[]": "input.ids",
+          "company_ids[]": "input.company_ids"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "policies"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "timeoff_policy_create",
+      "effect": "write",
+      "scopes": [
+        "time_off"
+      ],
+      "labels": {
+        "fr": "Créer une politique de congés",
+        "en": "Creates a Policy"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "main": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "based_on_policy_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "timeoff",
+          "policies"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "main": "input.main",
+            "description": "input.description",
+            "company_id": "input.company_id",
+            "based_on_policy_id": "input.based_on_policy_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "timeoff_policy_get",
+      "effect": "read",
+      "scopes": [
+        "time_off"
+      ],
+      "labels": {
+        "fr": "Lire une politique de congés",
+        "en": "Reads a single Policy"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "timeoff",
+          "policies",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "timeoff_policy_update",
+      "effect": "write",
+      "scopes": [
+        "time_off"
+      ],
+      "labels": {
+        "fr": "Modifier une politique de congés",
+        "en": "Updates a Policy"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "body_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "main": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "timeoff",
+          "policies",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "id": "input.body_id",
+            "name": "input.name",
+            "description": "input.description",
+            "main": "input.main"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "timeoff_policy_delete",
+      "effect": "write",
+      "scopes": [
+        "time_off"
+      ],
+      "labels": {
+        "fr": "Supprimer une politique de congés",
+        "en": "Deletes a Policy"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "timeoff",
+          "policies",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "timeoff_policy_assignment_list",
+      "effect": "read",
+      "scopes": [
+        "time_off"
+      ],
+      "labels": {
+        "fr": "Lister les affectations aux politiques de congés",
+        "en": "Reads all Policy assignments"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "employee_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "timeoff_policy_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "timeoff",
+          "policy_assignments"
+        ],
+        "query": {
+          "ids[]": "input.ids",
+          "employee_ids[]": "input.employee_ids",
+          "timeoff_policy_ids[]": "input.timeoff_policy_ids"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "policy_assignments"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "timeoff_policy_assignment_create",
+      "effect": "write",
+      "scopes": [
+        "time_off"
+      ],
+      "labels": {
+        "fr": "Créer une affectation à une politique de congés",
+        "en": "Creates a Policy assignment"
+      },
+      "input": {
+        "fields": {
+          "timeoff_policy_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "employee_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "effective_at": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "timeoff",
+          "policy_assignments"
+        ],
+        "body": {
+          "json": {
+            "timeoff_policy_id": "input.timeoff_policy_id",
+            "employee_id": "input.employee_id",
+            "effective_at": "input.effective_at"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "timeoff_policy_assignment_get",
+      "effect": "read",
+      "scopes": [
+        "time_off"
+      ],
+      "labels": {
+        "fr": "Lire une affectation à une politique de congés",
+        "en": "Reads a single Policy assignment"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "timeoff",
+          "policy_assignments",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "timeoff_policy_assignment_update",
+      "effect": "write",
+      "scopes": [
+        "time_off"
+      ],
+      "labels": {
+        "fr": "Modifier une affectation à une politique de congés",
+        "en": "Updates a Policy assignment"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "body_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "timeoff_policy_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "effective_at": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "timeoff",
+          "policy_assignments",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "id": "input.body_id",
+            "timeoff_policy_id": "input.timeoff_policy_id",
+            "effective_at": "input.effective_at"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "timeoff_policy_assignment_delete",
+      "effect": "write",
+      "scopes": [
+        "time_off"
+      ],
+      "labels": {
+        "fr": "Supprimer une affectation à une politique de congés",
+        "en": "Deletes a Policy assignment"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "timeoff",
+          "policy_assignments",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "timeoff_policy_timeline_list",
+      "effect": "read",
+      "scopes": [
+        "time_off"
+      ],
+      "labels": {
+        "fr": "Lister les chronologies des politiques de congés",
+        "en": "Reads all Policy timelines"
+      },
+      "input": {
+        "fields": {
+          "employee_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "reference_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "timeoff",
+          "policy_timelines"
+        ],
+        "query": {
+          "employee_id": "input.employee_id",
+          "reference_date": "input.reference_date"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "policy_timelines"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

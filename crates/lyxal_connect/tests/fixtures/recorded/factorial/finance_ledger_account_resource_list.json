@@ -1,0 +1,88 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "ids": [
+      "135"
+    ],
+    "resource_ids": [
+      "155"
+    ],
+    "resource_type": "taxtype",
+    "legal_entity_ids": [
+      "13"
+    ],
+    "updated_from": "2021-01-01",
+    "finance_account_ids": [
+      "15"
+    ]
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/2026-10-01/resources/finance/ledger_account_resources",
+    "query": {
+      "ids[]": [
+        "135"
+      ],
+      "resource_ids[]": [
+        "155"
+      ],
+      "resource_type": "taxtype",
+      "legal_entity_ids[]": [
+        "13"
+      ],
+      "updated_from": "2021-01-01",
+      "finance_account_ids[]": [
+        "15"
+      ]
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "135",
+          "resource_type": "taxtype",
+          "resource_id": "155",
+          "account_id": "15",
+          "balance_type": "debit",
+          "updated_at": "2021-01-01T00:00:00.000Z",
+          "external_id": "ext_123",
+          "legal_entity_id": "13"
+        }
+      ],
+      "meta": {
+        "start_cursor": "exemple",
+        "end_cursor": "exemple",
+        "has_previous_page": false,
+        "has_next_page": true,
+        "limit": 1,
+        "total": 1
+      }
+    }
+  },
+  "output": {
+    "ledger_account_resources": [
+      {
+        "id": "135",
+        "resource_type": "taxtype",
+        "resource_id": "155",
+        "account_id": "15",
+        "balance_type": "debit",
+        "updated_at": "2021-01-01T00:00:00.000Z",
+        "external_id": "ext_123",
+        "legal_entity_id": "13"
+      }
+    ]
+  },
+  "next": {
+    "after_id": "exemple"
+  }
+}

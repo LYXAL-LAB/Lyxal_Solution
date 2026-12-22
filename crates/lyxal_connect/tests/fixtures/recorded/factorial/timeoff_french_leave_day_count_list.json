@@ -1,0 +1,70 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "leave_ids": [
+      "1",
+      "2"
+    ],
+    "employee_ids": [
+      "42"
+    ],
+    "from": "2026-01-01",
+    "to": "2026-01-31",
+    "include_deleted": false
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/2026-10-01/resources/timeoff/french_leave_day_counts",
+    "query": {
+      "leave_ids[]": [
+        "1",
+        "2"
+      ],
+      "employee_ids[]": [
+        "42"
+      ],
+      "from": "2026-01-01",
+      "to": "2026-01-31",
+      "include_deleted": "false"
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "leave_id": "1",
+          "amount": 5.0,
+          "unit": "days"
+        }
+      ],
+      "meta": {
+        "start_cursor": "exemple",
+        "end_cursor": "exemple",
+        "has_previous_page": false,
+        "has_next_page": true,
+        "limit": 1,
+        "total": 1
+      }
+    }
+  },
+  "output": {
+    "french_leave_day_counts": [
+      {
+        "leave_id": "1",
+        "amount": 5.0,
+        "unit": "days"
+      }
+    ]
+  },
+  "next": {
+    "after_id": "exemple"
+  }
+}

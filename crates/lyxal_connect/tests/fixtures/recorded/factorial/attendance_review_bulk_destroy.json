@@ -1,0 +1,55 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "employee_ids": [
+      "1",
+      "2",
+      "3"
+    ],
+    "start_on": "2025-01-01",
+    "end_on": "2025-01-02"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/2026-10-01/resources/attendance/reviews/bulk_destroy",
+    "query": {},
+    "body_json": {
+      "employee_ids": [
+        "1",
+        "2",
+        "3"
+      ],
+      "start_on": "2025-01-01",
+      "end_on": "2025-01-02"
+    },
+    "headers": {
+      "x-api-key": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "id": "exemple",
+        "employee_id": "1",
+        "date": "2025-01-01",
+        "reviewed_at": "2025-01-02T00:00:00Z",
+        "author_id": "1"
+      }
+    ]
+  },
+  "output": [
+    {
+      "id": "exemple",
+      "employee_id": "1",
+      "date": "2025-01-01",
+      "reviewed_at": "2025-01-02T00:00:00Z",
+      "author_id": "1"
+    }
+  ]
+}

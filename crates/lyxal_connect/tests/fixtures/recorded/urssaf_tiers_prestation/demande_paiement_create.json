@@ -1,0 +1,113 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "body": [
+      {
+        "idTiersFacturation": "1081230",
+        "idClient": "11000000000104",
+        "dateNaissanceClient": "1986-11-30T00:00:00Z",
+        "numFactureTiers": "11000000000104",
+        "dateFacture": "2019-12-01T00:00:00Z",
+        "dateDebutEmploi": "2019-11-01T00:00:00Z",
+        "dateFinEmploi": "2019-11-30T00:00:00Z",
+        "mntAcompte": 100,
+        "dateVersementAcompte": "2019-11-25T00:00:00Z",
+        "mntFactureTTC": 2000,
+        "mntFactureHT": 1800,
+        "inputPrestations": [
+          {
+            "codeActivite": "01",
+            "codeNature": "ENF",
+            "quantite": 1.75,
+            "unite": "HEURE",
+            "mntUnitaireTTC": 20,
+            "mntPrestationTTC": 120,
+            "mntPrestationHT": 100,
+            "mntPrestationTVA": 20,
+            "dateDebutEmploi": "2019-11-01T00:00:00Z",
+            "dateFinEmploi": "2019-11-30T00:00:00Z",
+            "complement1": "Complément 1",
+            "complement2": "Complément 2"
+          }
+        ]
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/atp/v1/tiersPrestations/demandePaiement",
+    "query": {},
+    "body_json": [
+      {
+        "idTiersFacturation": "1081230",
+        "idClient": "11000000000104",
+        "dateNaissanceClient": "1986-11-30T00:00:00Z",
+        "numFactureTiers": "11000000000104",
+        "dateFacture": "2019-12-01T00:00:00Z",
+        "dateDebutEmploi": "2019-11-01T00:00:00Z",
+        "dateFinEmploi": "2019-11-30T00:00:00Z",
+        "mntAcompte": 100,
+        "dateVersementAcompte": "2019-11-25T00:00:00Z",
+        "mntFactureTTC": 2000,
+        "mntFactureHT": 1800,
+        "inputPrestations": [
+          {
+            "codeActivite": "01",
+            "codeNature": "ENF",
+            "quantite": 1.75,
+            "unite": "HEURE",
+            "mntUnitaireTTC": 20,
+            "mntPrestationTTC": 120,
+            "mntPrestationHT": 100,
+            "mntPrestationTVA": 20,
+            "dateDebutEmploi": "2019-11-01T00:00:00Z",
+            "dateFinEmploi": "2019-11-30T00:00:00Z",
+            "complement1": "Complément 1",
+            "complement2": "Complément 2"
+          }
+        ]
+      }
+    ],
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "idClient": "11000000000104",
+        "idDemandePaiement": "11000000000104",
+        "numFactureTiers": "11000000000104",
+        "statut": "10",
+        "errors": [
+          {
+            "code": "PARAM_INVALIDE",
+            "message": "Requête incorrecte",
+            "description": "Le format du champ numDemandeExterne est incorrect"
+          }
+        ]
+      }
+    ]
+  },
+  "output": [
+    {
+      "idClient": "11000000000104",
+      "idDemandePaiement": "11000000000104",
+      "numFactureTiers": "11000000000104",
+      "statut": "10",
+      "errors": [
+        {
+          "code": "PARAM_INVALIDE",
+          "message": "Requête incorrecte",
+          "description": "Le format du champ numDemandeExterne est incorrect"
+        }
+      ]
+    }
+  ]
+}

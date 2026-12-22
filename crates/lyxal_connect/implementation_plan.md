@@ -1897,6 +1897,74 @@ description contraires au type qu'elle déclare sont corrigés dans les cas (`[c
 Aucun format déclaré, moyen d'authentification, table, fonction publique, code d'erreur ni
 primitive nouveaux. Détail et décisions : README, « Connecteurs du lot C4 ».
 
+### 8.1 decies. Lot C5 : social et paie (validé par le CTO le 2026-12-22, délégation)
+
+Quatrième lot du programme France (`ROADMAP.md`, « Programme France », point 3). Le lot reste dans
+la chaîne existante : descriptions publiques lues sans compte, générateur `generate.py`, moyens
+d'authentification déjà offerts (clé en en-tête, `oauth2_code` avec PKCE,
+`oauth2_client_credentials`), aucune table, fonction publique, code d'erreur, droit, règle du
+Core, primitive cryptographique ni dépendance nouveaux. Aucun compte n'est créé et aucune API
+n'est appelée avec une clé : les essais réels viennent à l'étape finale (§9).
+
+* **Périmètre visé** : Urssaf Tierce déclaration (auto-entrepreneur, Cesu, Pajemploi) et Tiers de
+  prestation, Silae, Factorial, Welcome to the Jungle, Combo, Edenred, Expensya, N2F, Skello,
+  Swile, Taleez.
+* **Hors du lot, par règle** : API DSN et API DPAE (plan propre : moyen « session », corps
+  compressé, décision de produit). Un nouveau moyen d'authentification, un format déclaré ou une
+  primitive de `lyxal_outbound` ou de `lyxal_crypto` ne se décide pas ici : un service qui en
+  demande un est reporté à la ROADMAP avec le besoin exact.
+* **Méthode** (celle des lots C1 à C4) : une description recopiée seulement sous licence qui le
+  permet, avec sa licence ; sinon `[source] download` et empreinte dans `coverage.md`. Réglages
+  `connectors/<id>/generate.toml`, libellés français et anglais écrits à la relecture (glossaire
+  `scripts/connect/glossaire.toml`), cases de `coverage.md` cochées après relecture, un cas
+  enregistré par opération plus un `404` et un `429` par service, rejoués par
+  `recorded_cases_lot_c5` ; `tests/connectors/<id>.test.surql`. Les écritures qui engagent
+  l'entreprise ou une personne (fin de contrat, approbation, paie, paiement, inscription d'un
+  particulier, demande de paiement) sont marquées sensibles ; les données personnelles et les
+  jetons d'exemple des descriptions sont remplacés dans les cas.
+* **Report plutôt que doute** : un portail injoignable ou sans description lisible par machine
+  sans compte reporte le connecteur à la ROADMAP avec la raison exacte ; aucune description n'est
+  écrite de mémoire et aucune adresse de production n'est devinée. Une règle que la description
+  officielle ne donne pas est notée comme point à confirmer aux essais réels.
+* **Socle** : `src/module.rs` (`EmbeddedPackage`, `RELEASE_CONNECTORS`), `src/lib.rs`, liste des
+  connecteurs de `apps/lyxal-server`, noms et descriptions dans `seeds/connect_i18n.surql`. La
+  table « Possibilités SurrealDB évaluées » est sans objet (aucun schéma changé).
+* **Décisions hors plan** : la plus petite possible, notée ici (« Exécution ») et dans le README
+  (« Décisions prises au lot C5, absentes du plan »).
+
+**Exécution.** Trois connecteurs livrés : `factorial` (602 opérations dans 38 services,
+`oauth2_code` avec PKCE et clé d'API dans l'en-tête `x-api-key`), `taleez` (38, clé secrète dans
+l'en-tête `X-taleez-api-secret`), `urssaf_tiers_prestation` (3, `oauth2_client_credentials`).
+Reportés (raisons une à une dans la ROADMAP, « Compléments du lot C5 ») : Urssaf Tierce
+déclaration Pajemploi (la description publique ne déclare que des adresses d'autorisation
+internes à l'Urssaf), Cesu et auto-entrepreneur (descriptions servies par le portail de
+l'Urssaf, injoignable, à un compte habilité), Silae, Welcome to the Jungle, Combo, Edenred,
+Expensya, N2F, Skello et Swile (aucune description lisible par machine servie sans compte).
+Décisions hors plan, validées par le CTO le 2026-12-22 (délégation) :
+
+* Urssaf : description lue dans la copie publiée par api.gouv.fr (`betagouv/api_gouv_swaggers`,
+  sans licence, non recopiée), le portail de l'Urssaf étant injoignable ; un connecteur par API
+  (habilitation, portée et chemin propres) ; la description de Tiers de prestation ne déclarant
+  pas d'hôte, l'adresse réunit l'hôte de son point de jeton et son chemin public
+  (`x-basePathProxy`), à confirmer aux essais réels ; la recherche, seule lecture, sert d'essai.
+* Générateur, un réglage nouveau, sans effet sur les connecteurs existants :
+  `[inputs.body_patterns]` (motif d'un champ de corps qui remplace celui de la description ;
+  mêmes contrôles que `[inputs.patterns]`), pour le numéro de voie de l'Urssaf, dont le motif à
+  anticipation est refusé par SurrealDB. Des valeurs admises déclarées sur un tableau au lieu de
+  ses éléments (filtres de liste de Factorial) sont lues comme celles des éléments ; les
+  connecteurs dont la description est dans le dépôt sont générés à l'identique.
+* Exemples des descriptions contraires au type qu'elles déclarent : corrigés dans les cas
+  (`[cases.input]`), jamais dans le contrôle des entrées.
+* Factorial : version datée de l'API dans l'adresse de base ; pagination par curseur écrite pour
+  chaque liste (`[pagination.operations]`), la description ne déclarant pas `after_id` ; jeton
+  d'entreprise par défaut ; opérations des abonnements de webhook exclues (leurs réponses
+  portent le secret de vérification) et envois `multipart/form-data` exclus.
+* Taleez : clé secrète seule (la clé publique, faite pour un navigateur, n'est pas offerte).
+* Glossaire : section `[rh]`.
+
+Aucun format déclaré, moyen d'authentification, table, fonction publique, code d'erreur ni
+primitive nouveaux. Détail et décisions : README, « Connecteurs du lot C5 ».
+
 ### 8.2. Lots C (≈ 15 connecteurs par lot)
 
 Ordre : **intérêt pour la France, puis demande** (inventaire, colonne « Lot »). Un connecteur de

@@ -1,0 +1,112 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "ids": [
+      "1",
+      "2",
+      "3"
+    ],
+    "author_ids": [
+      "1",
+      "2",
+      "3"
+    ],
+    "search": "Q1 2024"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/2026-10-01/resources/performance/review_process_custom_templates",
+    "query": {
+      "ids[]": [
+        "1",
+        "2",
+        "3"
+      ],
+      "author_ids[]": [
+        "1",
+        "2",
+        "3"
+      ],
+      "search": "Q1 2024"
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "1",
+          "author_id": "1",
+          "company_id": "1",
+          "name": "Performance Review - Q1 2024",
+          "description": "Quarterly 360 review process",
+          "template_description": "This template evaluates the performance of employees",
+          "target_strategy": {
+            "arguments": [],
+            "strategy": "all_employees"
+          },
+          "reviewer_strategies": [
+            "self",
+            "manager"
+          ],
+          "agreements_enabled": true,
+          "employee_potential_score_enabled": true,
+          "competencies_assessments_enabled": false,
+          "visibility_settings": {
+            "early_access_to_answers_for_managers": true,
+            "restrict_answers_visibility_to_reportees": false,
+            "anonymous_peer_evaluation_for_target": false
+          },
+          "created_at": "2025-01-01T00:00:00.000Z"
+        }
+      ],
+      "meta": {
+        "start_cursor": "exemple",
+        "end_cursor": "exemple",
+        "has_previous_page": false,
+        "has_next_page": true,
+        "limit": 1,
+        "total": 1
+      }
+    }
+  },
+  "output": {
+    "review_process_custom_templates": [
+      {
+        "id": "1",
+        "author_id": "1",
+        "company_id": "1",
+        "name": "Performance Review - Q1 2024",
+        "description": "Quarterly 360 review process",
+        "template_description": "This template evaluates the performance of employees",
+        "target_strategy": {
+          "arguments": [],
+          "strategy": "all_employees"
+        },
+        "reviewer_strategies": [
+          "self",
+          "manager"
+        ],
+        "agreements_enabled": true,
+        "employee_potential_score_enabled": true,
+        "competencies_assessments_enabled": false,
+        "visibility_settings": {
+          "early_access_to_answers_for_managers": true,
+          "restrict_answers_visibility_to_reportees": false,
+          "anonymous_peer_evaluation_for_target": false
+        },
+        "created_at": "2025-01-01T00:00:00.000Z"
+      }
+    ]
+  },
+  "next": {
+    "after_id": "exemple"
+  }
+}

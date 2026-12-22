@@ -141,8 +141,8 @@ V1, PR V1-4 : Microsoft complet » ; plan §8.1 quinquies) ; restent pour Micros
 Lots de ≈ 15 connecteurs, par intérêt pour la France puis par demande (inventaire, colonne
 « Lot ») : C1 réalisé en partie (README, « Connecteurs du lot C1 ») ; C2 réalisé (README,
 « Connecteurs du lot C2 ») ; C3 réalisé en partie (README, « Connecteurs du lot C3 ») ; C4
-réalisé en partie (README, « Connecteurs du lot C4 ») ; C3 bis et C5 à C7 quater programme
-France ci-dessous ; C8 à C29 intérêt fort ;
+réalisé en partie (README, « Connecteurs du lot C4 ») ; C5 réalisé en partie (README,
+« Connecteurs du lot C5 ») ; C3 bis et C6 à C7 quater programme France ci-dessous ; C8 à C29 intérêt fort ;
 C30 à C122 moyen ; C123 à C153 faible ; puis la longue traîne à la demande. Compléments du lot
 C1 :
 
@@ -250,6 +250,50 @@ Compléments du lot C4 :
   `docs.ipaidthat.io` sans hôte ; `app.ipaidthat.io/inv/api/v2/docs/` en 404) ; API servies aux
   clients et partenaires. À reprendre avec un accès partenaire.
 
+Compléments du lot C5 :
+
+* Urssaf, Tierce déclaration Pajemploi (reporté) : la copie publique de la description
+  (`betagouv/api_gouv_swaggers`, `api-pajemploi.json`, Swagger 2.0, 12 opérations, hôte
+  `api.urssaf.fr`, chemin `/tiersdecl/v1/paje`, portée `tiersdecl.paje`, sans licence) ne déclare
+  que des flux OAuth 2.0 par code et implicite à des adresses internes à l'Urssaf
+  (`provider.urssaf.recouv`). Le moyen réel (connexion d'application ou accord du particulier) et
+  ses adresses publiques ne sont pas connus sans le portail : à reprendre avec l'habilitation.
+* Urssaf, Tierce déclaration Cesu et auto-entrepreneur (reportés) : descriptions servies par
+  `portailapi.urssaf.fr` (injoignable le 2026-12-22) à un compte habilité ; aucune copie publique.
+* Urssaf, Tiers de prestation : adresse de l'API (hôte du point de jeton et chemin
+  `x-basePathProxy` réunis), identifiants du client dans le corps de la demande de jeton et
+  réponse de la recherche sans critère à confirmer aux essais réels ; bac à sable (étiquette
+  d'adresse `environment`) quand son adresse sera lue sur le portail ; suivi des demandes de
+  paiement par interrogation ; débit non documenté.
+* Factorial : réception des webhooks (secret `challenge` renvoyé dans l'en-tête
+  `x-factorial-wh-challenge` de chaque livraison : point d'arrivée à secret saisi, ou abonnement
+  tenu en Rust ; 5 opérations des abonnements exclues d'ici là) ; envois de fichier
+  `multipart/form-data` (7 opérations : documents, pièces de tâche, messages de recrutement) ;
+  jeton d'utilisateur (sans `resource_owner_type=company`) ; environnement de démonstration
+  (`api.eu2.demo.factorial.dev` et `id.eu2.demo.factorial.dev` : autre hôte de l'API et des
+  jetons) ; « qui suis-je » (fonction propre sur `GET /api_public/credentials`) ; interrogation
+  par date de modification (16 listes à filtre `updated_from` ou voisin) ; PKCE d'un client
+  confidentiel et débit des lectures à confirmer aux essais réels ; version datée suivante de
+  l'API (une par trimestre) par régénération.
+* Taleez : envois de document (`multipart/form-data`, 2 opérations) ; réception des webhooks
+  (documentation `help.taleez.com/webhooks`, vérification non décrite par la description) ; clé
+  publique non offerte ; corps des erreurs et permissions par opération à confirmer aux essais
+  réels.
+* Silae (reporté) : documentation `silae-api.document360.io` derrière une connexion ; aucune
+  description servie sans compte ; API réservée aux partenaires (souscription à un produit).
+* Welcome to the Jungle, Welcome Kit (reporté) : documentation en pages
+  (`developers.welcomekit.co`), jeton demandé par formulaire ; aucune description lisible par
+  machine.
+* Edenred (reporté) : portail `developer.edenred.com` injoignable le 2026-12-22 ; catalogue
+  d'API à accès sur demande, descriptions servies à un compte partenaire.
+* Swile (reporté) : aucune description publique de l'API du produit français ; la seule
+  description servie sans compte est celle d'une passerelle pour le Brésil, hors cible.
+* Combo, Skello (reportés) : aucun portail de développeur public trouvé (`developers.combohr.com`
+  et `developers.skello.io` injoignables le 2026-12-22) ; API servies aux partenaires.
+* Expensya, N2F (reportés) : aucune description lisible par machine servie sans compte
+  (`developers.expensya.com` injoignable le 2026-12-22 ; `api.n2f.com` répond 403).
+* API DSN et API DPAE : plan propre (moyen « session », corps compressé), inchangé.
+
 ### Programme France
 
 Établi par la revue du 2026-12-21 (inventaire, « Services français ») : les lots regroupent les
@@ -277,12 +321,16 @@ d'instruction non publiés sauf mention contraire).
    essais réels du lot : comptes d'essai Axonaut, Sellsy (application OAuth) et Abby (offre avec
    accès à l'API). L'annuaire du
    PPF reste hors cible (réservé aux plateformes agréées) : il est lu par la plateforme agréée.
-3. **C5 — social et paie** : URSSAF Tierce déclaration (auto-entrepreneur, Cesu, Pajemploi) et
-   Tiers de prestation (avance immédiate), Silae, Factorial, Welcome to the Jungle, Combo,
-   Edenred, Expensya, N2F, Skello, Swile, Taleez. Prérequis : habilitation URSSAF (souscription
-   sur `portailapi.urssaf.fr`, `habilitation-api@urssaf.fr`, CGU de l'API ; OAuth 2.0
-   `client_credentials`, déjà offert). À demander : souscription aux API URSSAF par l'entreprise
-   ou le tiers déclarant ; accès partenaires des éditeurs (Silae, Edenred, Swile).
+3. **C5 — social et paie** : réalisé en partie (README, « Connecteurs du lot C5 » : Factorial,
+   Taleez, Urssaf Tiers de prestation). Reste, listé ci-dessus (« Compléments du lot C5 ») :
+   Urssaf Tierce déclaration (Pajemploi, Cesu, auto-entrepreneur : descriptions et adresses
+   d'autorisation par le portail, compte habilité), Silae, Welcome to the Jungle, Combo, Edenred,
+   Expensya, N2F, Skello, Swile (descriptions non publiées : accès partenaire). À demander :
+   habilitation Urssaf (souscription sur `portailapi.urssaf.fr`, `habilitation-api@urssaf.fr`,
+   CGU de l'API) par l'entreprise ou le tiers déclarant ; accès partenaires des éditeurs (Silae,
+   Edenred, Swile) ; pour les essais réels du lot : compte d'essai Factorial (application OAuth
+   et clé d'API), compte Taleez avec accès à l'API, identifiants Urssaf de l'organisme de
+   services à la personne.
    **API DSN et API DPAE** (net-entreprises, MSA, URSSAF ; retours Agirc-Arrco, prévoyance,
    CNAM) : plan propre. Elles sont en HTTP (guide v6.9), mais demandent un jeton de session
    obtenu par un corps XML (`POST /authentifier/1.0/`, en-tête `Authorization: DSNLogin
@@ -352,6 +400,15 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
   2026-12-02) ; aujourd'hui une nouvelle connexion.
 
 ## Points soumis au CTO
+
+* Décisions prises au lot C5, absentes du plan (README, « Décisions prises au lot C5 ») : trois
+  connecteurs livrés sur treize services visés, les autres reportés avec leur raison ; réglage
+  nouveau du générateur `[inputs.body_patterns]`, valeurs admises déclarées sur un tableau lues
+  comme celles de ses éléments ; Urssaf lu depuis la copie d'api.gouv.fr, un
+  connecteur par API, adresse de Tiers de prestation réunie depuis la description et à
+  confirmer, Pajemploi reporté (adresses d'autorisation internes seules déclarées) ; Factorial à
+  version datée dans l'adresse, pagination écrite par liste, abonnements de webhook exclus ;
+  Taleez par clé secrète seule.
 
 * Décisions prises au lot C4, absentes du plan (README, « Décisions prises au lot C4 ») : trois
   connecteurs livrés sur quatorze services visés, les autres reportés avec leur raison ; réglages

@@ -1,0 +1,78 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "employee_ids": [
+      "1",
+      "2",
+      "3"
+    ]
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/2026-10-01/resources/attendance/open_shifts",
+    "query": {
+      "employee_ids[]": [
+        "1",
+        "2",
+        "3"
+      ]
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "1",
+          "employee_id": "1",
+          "date": "2024-06-06",
+          "reference_date": "2024-06-06",
+          "clock_in": "2000-01-01T02:35:25.000Z",
+          "clock_out": "exemple",
+          "status": "opened",
+          "workable": true,
+          "automatic_clock_in": false,
+          "location_type": "work_from_home",
+          "workplace_id": "1",
+          "time_settings_break_configuration_id": "1"
+        }
+      ],
+      "meta": {
+        "start_cursor": "exemple",
+        "end_cursor": "exemple",
+        "has_previous_page": false,
+        "has_next_page": true,
+        "limit": 1,
+        "total": 1
+      }
+    }
+  },
+  "output": {
+    "open_shifts": [
+      {
+        "id": "1",
+        "employee_id": "1",
+        "date": "2024-06-06",
+        "reference_date": "2024-06-06",
+        "clock_in": "2000-01-01T02:35:25.000Z",
+        "clock_out": "exemple",
+        "status": "opened",
+        "workable": true,
+        "automatic_clock_in": false,
+        "location_type": "work_from_home",
+        "workplace_id": "1",
+        "time_settings_break_configuration_id": "1"
+      }
+    ]
+  },
+  "next": {
+    "after_id": "exemple"
+  }
+}

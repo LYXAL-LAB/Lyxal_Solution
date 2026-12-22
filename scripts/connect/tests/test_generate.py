@@ -1335,6 +1335,65 @@ class LotC2Complements(unittest.TestCase):
         finally:
             workspace.close()
 
+    def test_enum_declared_on_an_array_is_the_enum_of_its_items(self):
+        # « type: array, enum: [a, b], items: { type: string } » (lot C5, filtres de Factorial) :
+        # la liste de valeurs est celle des éléments ; une énumération de tableaux reste celle du
+        # tableau
+        spec = copy.deepcopy(MINIMAL)
+        spec["paths"]["/v1/widgets"]["get"]["parameters"] += [
+            {"name": "states", "in": "query", "example": ["draft"],
+             "schema": {"type": "array", "enum": ["draft", "published"], "items": {"type": "string"}}},
+            {"name": "pairs", "in": "query", "schema": {"type": "array", "enum": [["a", "b"]], "items": {"type": "string"}}},
+        ]
+        workspace = Workspace(spec, SETTINGS)
+        try:
+            self.assertEqual(workspace.run(), 0)
+            fields = workspace.operations()["widget_list"]["input"]["fields"]
+            self.assertEqual(fields["states"]["pipeline"], [
+                {"rule": "array_of_strings", "options": {"allow_empty": True}},
+                {"rule": "array_length", "options": {"max_length": fields["states"]["pipeline"][1]["options"]["max_length"]}},
+                {"rule": "each", "options": {"pipeline": [{"rule": "enum", "options": {"allowed": ["draft", "published"], "case_sensitive": True}}]}},
+            ])
+            self.assertEqual(fields["pairs"]["pipeline"], [{"rule": "enum_any", "options": {"allowed_values": [["a", "b"]]}}])
+            case = json.loads((workspace.cases / "widget_list.json").read_text(encoding="utf-8"))
+            self.assertEqual(case["input"]["states"], ["draft"])
+            coverage = (workspace.directory / "coverage.md").read_text(encoding="utf-8")
+            self.assertIn("widget_list.states : valeurs admises déclarées sur le tableau, lues comme celles de ses éléments", coverage)
+        finally:
+            workspace.close()
+
+    def test_body_patterns_replace_the_pattern_of_a_body_field(self):
+        # Champ de corps au motif écrit avec une anticipation, refusée par SurrealDB (lot C5 :
+        # numéro de voie de l'Urssaf) : motif des réglages à sa place, à tout niveau du corps ;
+        # sans le réglage, le motif de la description est gardé et signalé à relire
+        spec = copy.deepcopy(MINIMAL)
+        properties = spec["paths"]["/v1/widgets"]["post"]["requestBody"]["content"]["application/json"]["schema"]["properties"]
+        properties["numero"] = {"type": "string", "pattern": "^(?!^0$)([0-9]){0,20}$"}
+        properties["adresse"] = {"type": "object", "properties": {"numero": {"type": "string", "pattern": "^(?!^0$)([0-9]){0,20}$"}}}
+        motif = "^(?:[1-9][0-9]{0,19}|0[0-9]{1,19})$"
+        for setting, expected in ((f"[inputs.body_patterns]\nnumero = '{motif}'\n\n", motif), ("", "^(?!^0$)([0-9]){0,20}$")):
+            workspace = Workspace(spec, SETTINGS.replace("[test]", setting + "[test]"))
+            try:
+                self.assertEqual(workspace.run(), 0)
+                fields = workspace.operations()["widget_create"]["input"]["fields"]
+                self.assertEqual(fields["numero"]["pipeline"][-1], {"rule": "regex", "options": {"pattern": expected}})
+                nested = fields["adresse"]["pipeline"][-1]["options"]["schema"]["fields"]["numero"]
+                self.assertEqual(nested["pipeline"][-1], {"rule": "regex", "options": {"pattern": expected}})
+                coverage = (workspace.directory / "coverage.md").read_text(encoding="utf-8")
+                self.assertEqual("widget_create.numero : motif remplacé par les réglages ([inputs.body_patterns])" in coverage, bool(setting))
+                self.assertEqual("widget_create.numero : motif à relire" in coverage, not setting)
+            finally:
+                workspace.close()
+        for wrong in ("[inputs.body_patterns]\ninconnu = '^a$'",      # champ jamais rencontré
+                      "[inputs.body_patterns]\nname = '^a$'",         # champ sans motif dans la description
+                      "[inputs.body_patterns]\nnumero = '^(?!x)a$'",  # anticipation
+                      "[inputs.body_patterns]\nnumero = '[0-9]+'"):   # motif non ancré
+            workspace = Workspace(spec, SETTINGS.replace("[test]", wrong + "\n\n[test]"))
+            try:
+                self.assertNotEqual(workspace.run(), 0, wrong)
+            finally:
+                workspace.close()
+
     def test_trailing_slash_is_kept_when_asked(self):
         # Chemins de Django REST Framework (RNB) : barre oblique finale gardée par [paths]
         # trailing_slash, pour les seuls chemins qui la portent ; sans le réglage, sortie inchangée

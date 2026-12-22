@@ -1,0 +1,78 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "ids": [
+      "1",
+      "2"
+    ],
+    "ats_job_posting_ids": [
+      "1",
+      "2"
+    ]
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/2026-10-01/resources/ats/application_phases",
+    "query": {
+      "ids[]": [
+        "1",
+        "2"
+      ],
+      "ats_job_posting_ids[]": [
+        "1",
+        "2"
+      ]
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "1",
+          "ats_job_posting_id": "1",
+          "name": "In review",
+          "position": 1,
+          "editable": true,
+          "phase_type": "Screening",
+          "applications_count": 1,
+          "active_applications_count": 1,
+          "ats_hiring_stage_id": "1"
+        }
+      ],
+      "meta": {
+        "start_cursor": "exemple",
+        "end_cursor": "exemple",
+        "has_previous_page": false,
+        "has_next_page": true,
+        "limit": 1,
+        "total": 1
+      }
+    }
+  },
+  "output": {
+    "application_phases": [
+      {
+        "id": "1",
+        "ats_job_posting_id": "1",
+        "name": "In review",
+        "position": 1,
+        "editable": true,
+        "phase_type": "Screening",
+        "applications_count": 1,
+        "active_applications_count": 1,
+        "ats_hiring_stage_id": "1"
+      }
+    ]
+  },
+  "next": {
+    "after_id": "exemple"
+  }
+}

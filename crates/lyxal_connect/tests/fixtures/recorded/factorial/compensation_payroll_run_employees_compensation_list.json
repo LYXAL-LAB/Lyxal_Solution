@@ -1,0 +1,94 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "ids": [
+      "1"
+    ],
+    "payroll_run_ids": [
+      "1"
+    ],
+    "payroll_run_employee_ids": [
+      "1"
+    ],
+    "payroll_concept_ids": [
+      "1"
+    ],
+    "result_type": "compensation",
+    "legal_entity_ids": [
+      "1"
+    ]
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/2026-10-01/resources/compensations/payroll_run_employees_compensations",
+    "query": {
+      "ids[]": [
+        "1"
+      ],
+      "payroll_run_ids[]": [
+        "1"
+      ],
+      "payroll_run_employee_ids[]": [
+        "1"
+      ],
+      "payroll_concept_ids[]": [
+        "1"
+      ],
+      "result_type": "compensation",
+      "legal_entity_ids[]": [
+        "1"
+      ]
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "1",
+          "payroll_run_employee_id": "1",
+          "payroll_concept_id": "1",
+          "payroll_run_id": "1",
+          "result_type": "compensation",
+          "amount_strategy_type": "compensations_fixed_amount_strategy",
+          "created_at": "2026-01-01T08:00:00.000Z",
+          "updated_at": "2026-01-01T08:00:00.000Z",
+          "amount": 12300
+        }
+      ],
+      "meta": {
+        "start_cursor": "exemple",
+        "end_cursor": "exemple",
+        "has_previous_page": false,
+        "has_next_page": true,
+        "limit": 1,
+        "total": 1
+      }
+    }
+  },
+  "output": {
+    "payroll_run_employees_compensations": [
+      {
+        "id": "1",
+        "payroll_run_employee_id": "1",
+        "payroll_concept_id": "1",
+        "payroll_run_id": "1",
+        "result_type": "compensation",
+        "amount_strategy_type": "compensations_fixed_amount_strategy",
+        "created_at": "2026-01-01T08:00:00.000Z",
+        "updated_at": "2026-01-01T08:00:00.000Z",
+        "amount": 12300
+      }
+    ]
+  },
+  "next": {
+    "after_id": "exemple"
+  }
+}

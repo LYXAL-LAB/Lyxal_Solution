@@ -1,0 +1,84 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "ids": [
+      "56"
+    ],
+    "location_ids": [
+      "1"
+    ],
+    "team_ids": [
+      "3"
+    ],
+    "employee_ids": [
+      "1"
+    ],
+    "start_at": "2024-12-01",
+    "end_at": "2024-12-31"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/2026-10-01/resources/holidays/company_holidays",
+    "query": {
+      "ids[]": [
+        "56"
+      ],
+      "location_ids[]": [
+        "1"
+      ],
+      "team_ids[]": [
+        "3"
+      ],
+      "employee_ids[]": [
+        "1"
+      ],
+      "start_at": "2024-12-01",
+      "end_at": "2024-12-31"
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "56",
+          "location_id": "1",
+          "summary": "Christmas Day",
+          "description": "Christmas Day",
+          "date": "2024-12-25",
+          "half_day": "beginning_of_day"
+        }
+      ],
+      "meta": {
+        "start_cursor": "exemple",
+        "end_cursor": "exemple",
+        "has_previous_page": false,
+        "has_next_page": true,
+        "limit": 1,
+        "total": 1
+      }
+    }
+  },
+  "output": {
+    "company_holidays": [
+      {
+        "id": "56",
+        "location_id": "1",
+        "summary": "Christmas Day",
+        "description": "Christmas Day",
+        "date": "2024-12-25",
+        "half_day": "beginning_of_day"
+      }
+    ]
+  },
+  "next": {
+    "after_id": "exemple"
+  }
+}

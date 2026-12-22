@@ -1,0 +1,51 @@
+{
+  "id": "urssaf_tiers_prestation",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.urssaf_tiers_prestation.name",
+    "description": "connect.urssaf_tiers_prestation.description"
+  },
+  "categories": [
+    "hr",
+    "public_data"
+  ],
+  "stability": "beta",
+  "documentation": "https://portailapi.urssaf.fr/",
+  "hosts": {
+    "exact": [
+      "api.urssaf.fr"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.urssaf.fr/atp/v1/tiersPrestations",
+  "auth": [
+    {
+      "kind": "oauth2_client_credentials",
+      "apply": "bearer",
+      "token_url": "https://api.urssaf.fr/api/oauth/v1/token",
+      "client_auth": "client_secret_post",
+      "default_scopes": [
+        "homeplus.tiersprestations"
+      ]
+    }
+  ],
+  "test": {
+    "operation": "demande_paiement_search"
+  },
+  "services": [
+    {
+      "id": "demande_de_paiement",
+      "labels": {
+        "fr": "Demandes de paiement",
+        "en": "Payment requests"
+      }
+    },
+    {
+      "id": "particulier",
+      "labels": {
+        "fr": "Particuliers",
+        "en": "Individual clients"
+      }
+    }
+  ]
+}

@@ -1,0 +1,140 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "ids": [
+      "1",
+      "2",
+      "3"
+    ],
+    "process_ids": [
+      "1",
+      "2",
+      "3"
+    ],
+    "target_ids": [
+      "1-3",
+      "1-4",
+      "1-5"
+    ]
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/2026-10-01/resources/performance/agreements",
+    "query": {
+      "ids[]": [
+        "1",
+        "2",
+        "3"
+      ],
+      "process_ids[]": [
+        "1",
+        "2",
+        "3"
+      ],
+      "target_ids[]": [
+        "1-3",
+        "1-4",
+        "1-5"
+      ]
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "1",
+          "process_id": "1",
+          "target_id": "1-3",
+          "signer_id": "5",
+          "reviewer_id": "3",
+          "manager_signed_at": "2024-01-01T00:00:00Z",
+          "target_signed_at": "2024-01-01T00:00:00Z",
+          "agreement_signed_at": "2024-01-01T00:00:00Z",
+          "last_modified_at": "2024-01-01T00:00:00Z",
+          "status": "signed",
+          "locked": true,
+          "conclusions": {
+            "text": "The employee is doing well.",
+            "last_updated_at": "2024-01-01T00:00:00Z"
+          },
+          "self_evaluation_id": "1",
+          "manager_evaluation_id": "2",
+          "self_comments": [
+            {
+              "question_uuid": "z69c9b4d-0aa6-4ada-89d5-5fdcb04c1327",
+              "author_access_id": 8,
+              "text": "I am a team player.",
+              "updated_at": "2024-01-01T00:00:00Z"
+            }
+          ],
+          "manager_comments": [
+            {
+              "question_uuid": "a347a2fd-1a0a-4eee-b6c8-f74be63624fb",
+              "author_access_id": 5,
+              "text": "The employee is doing well.",
+              "updated_at": "2024-01-01T00:00:00Z"
+            }
+          ]
+        }
+      ],
+      "meta": {
+        "start_cursor": "exemple",
+        "end_cursor": "exemple",
+        "has_previous_page": false,
+        "has_next_page": true,
+        "limit": 1,
+        "total": 1
+      }
+    }
+  },
+  "output": {
+    "agreements": [
+      {
+        "id": "1",
+        "process_id": "1",
+        "target_id": "1-3",
+        "signer_id": "5",
+        "reviewer_id": "3",
+        "manager_signed_at": "2024-01-01T00:00:00Z",
+        "target_signed_at": "2024-01-01T00:00:00Z",
+        "agreement_signed_at": "2024-01-01T00:00:00Z",
+        "last_modified_at": "2024-01-01T00:00:00Z",
+        "status": "signed",
+        "locked": true,
+        "conclusions": {
+          "text": "The employee is doing well.",
+          "last_updated_at": "2024-01-01T00:00:00Z"
+        },
+        "self_evaluation_id": "1",
+        "manager_evaluation_id": "2",
+        "self_comments": [
+          {
+            "question_uuid": "z69c9b4d-0aa6-4ada-89d5-5fdcb04c1327",
+            "author_access_id": 8,
+            "text": "I am a team player.",
+            "updated_at": "2024-01-01T00:00:00Z"
+          }
+        ],
+        "manager_comments": [
+          {
+            "question_uuid": "a347a2fd-1a0a-4eee-b6c8-f74be63624fb",
+            "author_access_id": 5,
+            "text": "The employee is doing well.",
+            "updated_at": "2024-01-01T00:00:00Z"
+          }
+        ]
+      }
+    ]
+  },
+  "next": {
+    "after_id": "exemple"
+  }
+}

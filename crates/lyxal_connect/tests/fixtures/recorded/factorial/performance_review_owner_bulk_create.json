@@ -1,0 +1,49 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "review_process_id": "1",
+    "owner_access_ids": [
+      "1",
+      "2",
+      "3"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/2026-10-01/resources/performance/review_owners/bulk_create",
+    "query": {},
+    "body_json": {
+      "review_process_id": "1",
+      "owner_access_ids": [
+        "1",
+        "2",
+        "3"
+      ]
+    },
+    "headers": {
+      "x-api-key": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "id": "1",
+        "access_id": "2",
+        "performance_review_process_id": "1"
+      }
+    ]
+  },
+  "output": [
+    {
+      "id": "1",
+      "access_id": "2",
+      "performance_review_process_id": "1"
+    }
+  ]
+}

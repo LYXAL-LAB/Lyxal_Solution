@@ -1,0 +1,130 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "ids": [
+      "1",
+      "2"
+    ],
+    "company_ids": [
+      "1",
+      "2"
+    ],
+    "active": true,
+    "payable": false,
+    "identifier": [
+      "holiday"
+    ],
+    "employee_id": "1",
+    "reference_date": "2024-08-22",
+    "leave_type_id": "1",
+    "allow_endless": true
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/2026-10-01/resources/timeoff/leave_types",
+    "query": {
+      "ids[]": [
+        "1",
+        "2"
+      ],
+      "company_ids[]": [
+        "1",
+        "2"
+      ],
+      "active": "true",
+      "payable": "false",
+      "identifier": [
+        "holiday"
+      ],
+      "employee_id": "1",
+      "reference_date": "2024-08-22",
+      "leave_type_id": "1",
+      "allow_endless": "true"
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "1",
+          "name": "Annual Leave",
+          "translated_name": "Congé Annuel",
+          "identifier": "annual_leave",
+          "color": "red",
+          "active": true,
+          "editable": false,
+          "approval_required": true,
+          "accrues": true,
+          "attachment": true,
+          "allow_endless": false,
+          "restricted": false,
+          "visibility": true,
+          "workable": false,
+          "payable": true,
+          "company_id": "1",
+          "is_attachment_mandatory": false,
+          "allowance_ids": [
+            "1",
+            "2"
+          ],
+          "half_days_units_enabled": true,
+          "max_days_in_cents": 5000,
+          "min_days_in_cents": 1000,
+          "description": "This leave type is for annual holidays.",
+          "details_required": false
+        }
+      ],
+      "meta": {
+        "start_cursor": "exemple",
+        "end_cursor": "exemple",
+        "has_previous_page": false,
+        "has_next_page": true,
+        "limit": 1,
+        "total": 1
+      }
+    }
+  },
+  "output": {
+    "leave_types": [
+      {
+        "id": "1",
+        "name": "Annual Leave",
+        "translated_name": "Congé Annuel",
+        "identifier": "annual_leave",
+        "color": "red",
+        "active": true,
+        "editable": false,
+        "approval_required": true,
+        "accrues": true,
+        "attachment": true,
+        "allow_endless": false,
+        "restricted": false,
+        "visibility": true,
+        "workable": false,
+        "payable": true,
+        "company_id": "1",
+        "is_attachment_mandatory": false,
+        "allowance_ids": [
+          "1",
+          "2"
+        ],
+        "half_days_units_enabled": true,
+        "max_days_in_cents": 5000,
+        "min_days_in_cents": 1000,
+        "description": "This leave type is for annual holidays.",
+        "details_required": false
+      }
+    ]
+  },
+  "next": {
+    "after_id": "exemple"
+  }
+}

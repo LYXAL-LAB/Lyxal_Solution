@@ -1,0 +1,72 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "active": true,
+    "employee_id": "15",
+    "ids": [
+      "10",
+      "12",
+      "13"
+    ],
+    "name": "Payslips"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/2026-10-01/resources/documents/folders",
+    "query": {
+      "active": "true",
+      "employee_id": "15",
+      "ids[]": [
+        "10",
+        "12",
+        "13"
+      ],
+      "name": "Payslips"
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "active": true,
+          "company_id": "1",
+          "id": "10",
+          "name": "Payslips",
+          "parent_folder_id": "23",
+          "space": "exemple"
+        }
+      ],
+      "meta": {
+        "start_cursor": "exemple",
+        "end_cursor": "exemple",
+        "has_previous_page": false,
+        "has_next_page": true,
+        "limit": 1,
+        "total": 1
+      }
+    }
+  },
+  "output": {
+    "folders": [
+      {
+        "active": true,
+        "company_id": "1",
+        "id": "10",
+        "name": "Payslips",
+        "parent_folder_id": "23",
+        "space": "exemple"
+      }
+    ]
+  },
+  "next": {
+    "after_id": "exemple"
+  }
+}

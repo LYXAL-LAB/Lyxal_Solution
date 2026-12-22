@@ -1,0 +1,104 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "ids": [
+      "92732",
+      "2"
+    ],
+    "project_ids": [
+      "314159",
+      "33"
+    ],
+    "subproject_ids": [
+      "5",
+      "6"
+    ],
+    "employee_ids": [
+      "21",
+      "22"
+    ],
+    "assigned": true,
+    "project_active": true,
+    "employee_name": "John D",
+    "include_inputed_minutes": true,
+    "include_cost": true,
+    "updated_after": "1993-08-23"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/2026-10-01/resources/project_management/project_workers",
+    "query": {
+      "ids[]": [
+        "92732",
+        "2"
+      ],
+      "project_ids[]": [
+        "314159",
+        "33"
+      ],
+      "subproject_ids[]": [
+        "5",
+        "6"
+      ],
+      "employee_ids[]": [
+        "21",
+        "22"
+      ],
+      "assigned": "true",
+      "project_active": "true",
+      "employee_name": "John D",
+      "include_inputed_minutes": "true",
+      "include_cost": "true",
+      "updated_after": "1993-08-23"
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "92732",
+          "project_id": "314159",
+          "employee_id": "21",
+          "assigned": true,
+          "inputed_minutes": 100,
+          "labor_cost_cents": 100,
+          "company_labor_cost_cents": 100,
+          "spending_cost_cents": 100
+        }
+      ],
+      "meta": {
+        "start_cursor": "exemple",
+        "end_cursor": "exemple",
+        "has_previous_page": false,
+        "has_next_page": true,
+        "limit": 1,
+        "total": 1
+      }
+    }
+  },
+  "output": {
+    "project_workers": [
+      {
+        "id": "92732",
+        "project_id": "314159",
+        "employee_id": "21",
+        "assigned": true,
+        "inputed_minutes": 100,
+        "labor_cost_cents": 100,
+        "company_labor_cost_cents": 100,
+        "spending_cost_cents": 100
+      }
+    ]
+  },
+  "next": {
+    "after_id": "exemple"
+  }
+}

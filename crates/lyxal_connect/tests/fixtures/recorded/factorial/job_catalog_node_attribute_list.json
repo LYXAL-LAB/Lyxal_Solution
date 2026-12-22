@@ -1,0 +1,74 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "node_uuid": "jobcatalog_treelevel-331",
+    "attribute_types": [
+      "competency",
+      "salary_range"
+    ]
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/2026-10-01/resources/job_catalog/node_attributes",
+    "query": {
+      "node_uuid": "jobcatalog_treelevel-331",
+      "attribute_types[]": [
+        "competency",
+        "salary_range"
+      ]
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "1",
+          "type": "competency",
+          "attribute_id": 1,
+          "value_competency": "{\"name\":\"Design Fundamentals\",\"description\":\"Core visual principles\",\"level\":{\"id\":1,\"name\":\"Level 1\",\"description\":\"Understands basics\"}}",
+          "value_it_management_asset": "{\"type_name\":\"headset\",\"brand\":\"Apple\",\"name\":\"AirPods Pro\"}",
+          "value_salary_range": [
+            "{\"currency\":\"EUR\",\"periodicity\":\"yearly\",\"min\":18000,\"max\":25000,\"workplaces\":[{\"id\":1,\"name\":\"Barcelona HQ\"}]}",
+            "{\"currency\":\"EUR\",\"periodicity\":\"yearly\",\"gross\":2000000,\"workplaces\":[{\"id\":1,\"name\":\"Barcelona HQ\"}]}"
+          ],
+          "value_working_conditions": "{\"name\":\"Retail Agreement\",\"description\":\"Standard UK contract\",\"conditions\":[{\"key\":\"max_weekly_hours\",\"value\":\"4000\"},{\"key\":\"bank_holidays_treatment\",\"value\":\"non_workable\"}]}"
+        }
+      ],
+      "meta": {
+        "start_cursor": "exemple",
+        "end_cursor": "exemple",
+        "has_previous_page": false,
+        "has_next_page": true,
+        "limit": 1,
+        "total": 1
+      }
+    }
+  },
+  "output": {
+    "node_attributes": [
+      {
+        "id": "1",
+        "type": "competency",
+        "attribute_id": 1,
+        "value_competency": "{\"name\":\"Design Fundamentals\",\"description\":\"Core visual principles\",\"level\":{\"id\":1,\"name\":\"Level 1\",\"description\":\"Understands basics\"}}",
+        "value_it_management_asset": "{\"type_name\":\"headset\",\"brand\":\"Apple\",\"name\":\"AirPods Pro\"}",
+        "value_salary_range": [
+          "{\"currency\":\"EUR\",\"periodicity\":\"yearly\",\"min\":18000,\"max\":25000,\"workplaces\":[{\"id\":1,\"name\":\"Barcelona HQ\"}]}",
+          "{\"currency\":\"EUR\",\"periodicity\":\"yearly\",\"gross\":2000000,\"workplaces\":[{\"id\":1,\"name\":\"Barcelona HQ\"}]}"
+        ],
+        "value_working_conditions": "{\"name\":\"Retail Agreement\",\"description\":\"Standard UK contract\",\"conditions\":[{\"key\":\"max_weekly_hours\",\"value\":\"4000\"},{\"key\":\"bank_holidays_treatment\",\"value\":\"non_workable\"}]}"
+      }
+    ]
+  },
+  "next": {
+    "after_id": "exemple"
+  }
+}

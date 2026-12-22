@@ -1,0 +1,72 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "ids": [
+      "1"
+    ],
+    "employee_ids": [
+      "1"
+    ],
+    "effective_at": "2021-01-01T00:00:00Z",
+    "include_inactive": false,
+    "include_archived": false
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/2026-10-01/resources/finance/budget_options",
+    "query": {
+      "ids[]": [
+        "1"
+      ],
+      "employee_ids[]": [
+        "1"
+      ],
+      "effective_at": "2021-01-01T00:00:00Z",
+      "include_inactive": "false",
+      "include_archived": "false"
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "1",
+          "name": "Marketing Budget",
+          "description": "Budget for marketing activities",
+          "currency": "EUR",
+          "legal_entity_id": "11"
+        }
+      ],
+      "meta": {
+        "start_cursor": "exemple",
+        "end_cursor": "exemple",
+        "has_previous_page": false,
+        "has_next_page": true,
+        "limit": 1,
+        "total": 1
+      }
+    }
+  },
+  "output": {
+    "budget_options": [
+      {
+        "id": "1",
+        "name": "Marketing Budget",
+        "description": "Budget for marketing activities",
+        "currency": "EUR",
+        "legal_entity_id": "11"
+      }
+    ]
+  },
+  "next": {
+    "after_id": "exemple"
+  }
+}

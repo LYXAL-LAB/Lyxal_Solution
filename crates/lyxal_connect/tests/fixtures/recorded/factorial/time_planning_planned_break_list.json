@@ -1,0 +1,102 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "ids": [
+      "exemple"
+    ],
+    "paid": false,
+    "default_shift_ids": [
+      "exemple"
+    ],
+    "shift_ids": [
+      "exemple"
+    ],
+    "day_configuration_ids": [
+      "exemple"
+    ],
+    "shift_configuration_ids": [
+      "exemple"
+    ],
+    "active_break_configuration": false
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/2026-10-01/resources/time_planning/planned_breaks",
+    "query": {
+      "ids[]": [
+        "exemple"
+      ],
+      "paid": "false",
+      "default_shift_ids[]": [
+        "exemple"
+      ],
+      "shift_ids[]": [
+        "exemple"
+      ],
+      "day_configuration_ids[]": [
+        "exemple"
+      ],
+      "shift_configuration_ids[]": [
+        "exemple"
+      ],
+      "active_break_configuration": "false"
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "1",
+          "start_at": "2020-09-07T06:00:00.000+00:00",
+          "end_at": "2020-09-07T15:00:00.000+00:00",
+          "duration": 30,
+          "break_type": "flexible",
+          "break_configuration_id": "1",
+          "break_configuration_name": "Rest",
+          "break_configuration_paid": true,
+          "default_shift_id": "exemple",
+          "shift_configuration_id": "exemple",
+          "shift_id": "1",
+          "day_configuration_id": "exemple"
+        }
+      ],
+      "meta": {
+        "start_cursor": "exemple",
+        "end_cursor": "exemple",
+        "has_previous_page": false,
+        "has_next_page": true,
+        "limit": 1,
+        "total": 1
+      }
+    }
+  },
+  "output": {
+    "planned_breaks": [
+      {
+        "id": "1",
+        "start_at": "2020-09-07T06:00:00.000+00:00",
+        "end_at": "2020-09-07T15:00:00.000+00:00",
+        "duration": 30,
+        "break_type": "flexible",
+        "break_configuration_id": "1",
+        "break_configuration_name": "Rest",
+        "break_configuration_paid": true,
+        "default_shift_id": "exemple",
+        "shift_configuration_id": "exemple",
+        "shift_id": "1",
+        "day_configuration_id": "exemple"
+      }
+    ]
+  },
+  "next": {
+    "after_id": "exemple"
+  }
+}

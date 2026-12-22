@@ -1,0 +1,70 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "ids": [
+      "1"
+    ],
+    "time_settings_break_configuration_ids": [
+      "1"
+    ],
+    "attendance_employees_setting_id": "1"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/2026-10-01/resources/attendance/break_configurations",
+    "query": {
+      "ids[]": [
+        "1"
+      ],
+      "time_settings_break_configuration_ids[]": [
+        "1"
+      ],
+      "attendance_employees_setting_id": "1"
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "exemple",
+          "attendance_employees_setting_id": "exemple",
+          "time_settings_break_configuration_id": "exemple",
+          "enabled": false,
+          "name": "exemple",
+          "paid": false
+        }
+      ],
+      "meta": {
+        "start_cursor": "exemple",
+        "end_cursor": "exemple",
+        "has_previous_page": false,
+        "has_next_page": true,
+        "limit": 1,
+        "total": 1
+      }
+    }
+  },
+  "output": {
+    "break_configurations": [
+      {
+        "id": "exemple",
+        "attendance_employees_setting_id": "exemple",
+        "time_settings_break_configuration_id": "exemple",
+        "enabled": false,
+        "name": "exemple",
+        "paid": false
+      }
+    ]
+  },
+  "next": {
+    "after_id": "exemple"
+  }
+}

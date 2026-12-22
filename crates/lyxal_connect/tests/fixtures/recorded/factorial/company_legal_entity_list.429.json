@@ -1,0 +1,57 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "ids": [
+      "754",
+      "98"
+    ],
+    "employees_ids": [
+      "1",
+      "2",
+      "3"
+    ],
+    "companies_ids": [
+      "1"
+    ],
+    "country_ids": [
+      "es"
+    ]
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/2026-10-01/resources/companies/legal_entities",
+    "query": {
+      "ids[]": [
+        "754",
+        "98"
+      ],
+      "employees_ids[]": [
+        "1",
+        "2",
+        "3"
+      ],
+      "companies_ids[]": [
+        "1"
+      ],
+      "country_ids[]": [
+        "es"
+      ]
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

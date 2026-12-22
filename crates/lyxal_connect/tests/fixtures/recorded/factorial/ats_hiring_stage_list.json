@@ -1,0 +1,64 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "ids": [
+      "1",
+      "2"
+    ],
+    "ats_application_phase_id": "1"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/2026-10-01/resources/ats/hiring_stages",
+    "query": {
+      "ids[]": [
+        "1",
+        "2"
+      ],
+      "ats_application_phase_id": "1"
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "1",
+          "name": "hired",
+          "label": "Hired",
+          "company_id": "1",
+          "position": 1
+        }
+      ],
+      "meta": {
+        "start_cursor": "exemple",
+        "end_cursor": "exemple",
+        "has_previous_page": false,
+        "has_next_page": true,
+        "limit": 1,
+        "total": 1
+      }
+    }
+  },
+  "output": {
+    "hiring_stages": [
+      {
+        "id": "1",
+        "name": "hired",
+        "label": "Hired",
+        "company_id": "1",
+        "position": 1
+      }
+    ]
+  },
+  "next": {
+    "after_id": "exemple"
+  }
+}

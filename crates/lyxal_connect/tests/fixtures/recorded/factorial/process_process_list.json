@@ -1,0 +1,68 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "ids": [
+      "1",
+      "2"
+    ],
+    "categories": [
+      "onboarding"
+    ],
+    "name": "warehouse"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/2026-10-01/resources/processes/processes",
+    "query": {
+      "ids[]": [
+        "1",
+        "2"
+      ],
+      "categories[]": [
+        "onboarding"
+      ],
+      "name": "warehouse"
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "1",
+          "name": "Onboarding warehouse staff",
+          "description": "Steps every warehouse hire goes through in their first month.",
+          "category": "onboarding"
+        }
+      ],
+      "meta": {
+        "start_cursor": "exemple",
+        "end_cursor": "exemple",
+        "has_previous_page": false,
+        "has_next_page": true,
+        "limit": 1,
+        "total": 1
+      }
+    }
+  },
+  "output": {
+    "processes": [
+      {
+        "id": "1",
+        "name": "Onboarding warehouse staff",
+        "description": "Steps every warehouse hire goes through in their first month.",
+        "category": "onboarding"
+      }
+    ]
+  },
+  "next": {
+    "after_id": "exemple"
+  }
+}

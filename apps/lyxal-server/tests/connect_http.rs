@@ -712,7 +712,7 @@ async fn connectors_are_hosted_and_served_through_http() {
             "connect-webhook-renew"
         ]
     );
-    // Connecteurs de la V1 et des lots B et C1 à C4 enregistrés au catalogue par le hook (release), aucun installé
+    // Connecteurs de la V1 et des lots B et C1 à C5 enregistrés au catalogue par le hook (release), aucun installé
     let mut response = client
         .query("RETURN array::sort((SELECT VALUE connector FROM connect_package WHERE origin = 'release'));")
         .await
@@ -735,6 +735,7 @@ async fn connectors_are_hosted_and_served_through_http() {
             "data_laposte",
             "dropbox",
             "dropcontact",
+            "factorial",
             "geoplateforme",
             "github",
             "google",
@@ -764,6 +765,8 @@ async fn connectors_are_hosted_and_served_through_http() {
             "shopify",
             "slack",
             "stripe",
+            "taleez",
+            "urssaf_tiers_prestation",
             "webhook",
             "webstat",
             "whatsapp",

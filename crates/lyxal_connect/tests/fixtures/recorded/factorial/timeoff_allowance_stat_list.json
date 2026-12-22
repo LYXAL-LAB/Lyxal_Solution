@@ -1,0 +1,154 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "employee_ids": [
+      "1"
+    ],
+    "allowance_ids": [
+      "1",
+      "2"
+    ],
+    "reference_date": "2023-10-01",
+    "simulate_policy_change_to_id": "1"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/2026-10-01/resources/timeoff/allowance_stats",
+    "query": {
+      "employee_ids[]": [
+        "1"
+      ],
+      "allowance_ids[]": [
+        "1",
+        "2"
+      ],
+      "reference_date": "2023-10-01",
+      "simulate_policy_change_to_id": "1"
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "1/2/2023-10-01",
+          "allowance_id": "10",
+          "employee_id": "42",
+          "year": 2025,
+          "cycles": [
+            {
+              "id": "10/2025-01-01/2025-12-31",
+              "start_at": "2025-01-01",
+              "end_at": "2025-12-31",
+              "regular_start_at": "2025-01-01",
+              "regular_end_at": "2025-12-31",
+              "allowance_id": 10
+            }
+          ],
+          "cycle_carry_overs": [
+            {
+              "from_cycle_ending_on": "2024-12-31",
+              "expire_in_months": 3,
+              "non_expire": false,
+              "total": "5.0",
+              "used": [
+                {
+                  "date": "2024-06-15",
+                  "amount": "1.0"
+                }
+              ],
+              "accumulated": "5.0",
+              "expired": "0.0",
+              "taken": "2.0"
+            }
+          ],
+          "accumulated_carry_over": "3.5",
+          "available_days": "8.0",
+          "total_accrued_units": "15.0",
+          "total": "19.0",
+          "incidences": "1.0",
+          "accrued_incidences": "0.5",
+          "available_incidences": "0.5",
+          "max_balance_cap": "25.0",
+          "policy_allowance": "20.0",
+          "prorated_allowance_days": "18.5",
+          "total_in_decimal": "20.0",
+          "used_carry_over": "1.5",
+          "used_days": "7.0",
+          "used_units_until_reference_date": "6.5",
+          "outstanding_units": "2.0"
+        }
+      ],
+      "meta": {
+        "start_cursor": "exemple",
+        "end_cursor": "exemple",
+        "has_previous_page": false,
+        "has_next_page": true,
+        "limit": 1,
+        "total": 1
+      }
+    }
+  },
+  "output": {
+    "allowance_stats": [
+      {
+        "id": "1/2/2023-10-01",
+        "allowance_id": "10",
+        "employee_id": "42",
+        "year": 2025,
+        "cycles": [
+          {
+            "id": "10/2025-01-01/2025-12-31",
+            "start_at": "2025-01-01",
+            "end_at": "2025-12-31",
+            "regular_start_at": "2025-01-01",
+            "regular_end_at": "2025-12-31",
+            "allowance_id": 10
+          }
+        ],
+        "cycle_carry_overs": [
+          {
+            "from_cycle_ending_on": "2024-12-31",
+            "expire_in_months": 3,
+            "non_expire": false,
+            "total": "5.0",
+            "used": [
+              {
+                "date": "2024-06-15",
+                "amount": "1.0"
+              }
+            ],
+            "accumulated": "5.0",
+            "expired": "0.0",
+            "taken": "2.0"
+          }
+        ],
+        "accumulated_carry_over": "3.5",
+        "available_days": "8.0",
+        "total_accrued_units": "15.0",
+        "total": "19.0",
+        "incidences": "1.0",
+        "accrued_incidences": "0.5",
+        "available_incidences": "0.5",
+        "max_balance_cap": "25.0",
+        "policy_allowance": "20.0",
+        "prorated_allowance_days": "18.5",
+        "total_in_decimal": "20.0",
+        "used_carry_over": "1.5",
+        "used_days": "7.0",
+        "used_units_until_reference_date": "6.5",
+        "outstanding_units": "2.0"
+      }
+    ]
+  },
+  "next": {
+    "after_id": "exemple"
+  }
+}

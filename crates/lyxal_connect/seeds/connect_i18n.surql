@@ -12,8 +12,8 @@
 -- jours_feries, bodacc, boamp, journal_officiel, annuaire_administration, open_urssaf,
 -- data_economie, info_financiere, data_ademe, data_laposte, mon_entreprise, rnb) et du lot C3
 -- (comptes gratuits : la_bonne_alternance, judilibre, legifrance, insee_melodi, insee_series,
--- insee_metadonnees, webstat, bdnb) et du lot C4 (facturation électronique : axonaut, sellsy, abby) :
--- nom, description, déclencheurs. Les libellés d'un connecteur publié à chaud sont
+-- insee_metadonnees, webstat, bdnb) et du lot C4 (facturation électronique : axonaut, sellsy, abby) et du
+-- lot C5 (social et paie : factorial, taleez, urssaf_tiers_prestation) : nom, description, déclencheurs. Les libellés d'un connecteur publié à chaud sont
 -- des clés de cet espace, ajoutées par lyxal_i18n (CONNECTORS.md).
 
 IF !record::exists(i18n_namespace:connect) THEN (
@@ -1495,4 +1495,64 @@ IF !record::exists(i18n_translation:["connect.abby.description", "fr", "installa
 ) END;
 IF !record::exists(i18n_translation:["connect.abby.description", "en", "installation"]) THEN (
     CREATE i18n_translation:["connect.abby.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.abby.description⟩, locale: i18n_locale:⟨en⟩, text: "Estimates, invoices, advances, credit notes, catalog, contacts, organizations, suppliers, income book, purchase register and received e-invoices of the Abby invoicing software.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Devis, factures, acomptes, avoirs, catalogue, contacts, organisations, fournisseurs, livres des recettes et des achats et factures électroniques reçues du logiciel de facturation Abby."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.factorial.name⟩) THEN (
+    CREATE i18n_key:⟨connect.factorial.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "factorial.name", full_key: "connect.factorial.name", description: "Nom du connecteur factorial", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.factorial.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.factorial.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.factorial.name⟩, locale: i18n_locale:⟨fr⟩, text: "Factorial", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Factorial"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.factorial.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.factorial.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.factorial.name⟩, locale: i18n_locale:⟨en⟩, text: "Factorial", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Factorial"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.factorial.description⟩) THEN (
+    CREATE i18n_key:⟨connect.factorial.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "factorial.description", full_key: "connect.factorial.description", description: "Description du connecteur factorial", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.factorial.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.factorial.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.factorial.description⟩, locale: i18n_locale:⟨fr⟩, text: "Salariés, contrats, absences, temps de travail, plannings, paie, recrutement, formations, évaluations, dépenses, finance et projets du logiciel de ressources humaines Factorial.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Salariés, contrats, absences, temps de travail, plannings, paie, recrutement, formations, évaluations, dépenses, finance et projets du logiciel de ressources humaines Factorial."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.factorial.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.factorial.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.factorial.description⟩, locale: i18n_locale:⟨en⟩, text: "Employees, contracts, time off, attendance, shifts, payroll, recruiting, trainings, performance reviews, expenses, finance and projects of the Factorial HR software.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Salariés, contrats, absences, temps de travail, plannings, paie, recrutement, formations, évaluations, dépenses, finance et projets du logiciel de ressources humaines Factorial."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.taleez.name⟩) THEN (
+    CREATE i18n_key:⟨connect.taleez.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "taleez.name", full_key: "connect.taleez.name", description: "Nom du connecteur taleez", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.taleez.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.taleez.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.taleez.name⟩, locale: i18n_locale:⟨fr⟩, text: "Taleez", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Taleez"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.taleez.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.taleez.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.taleez.name⟩, locale: i18n_locale:⟨en⟩, text: "Taleez", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Taleez"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.taleez.description⟩) THEN (
+    CREATE i18n_key:⟨connect.taleez.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "taleez.description", full_key: "connect.taleez.description", description: "Description du connecteur taleez", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.taleez.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.taleez.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.taleez.description⟩, locale: i18n_locale:⟨fr⟩, text: "Offres d'emploi, candidats, candidatures, viviers, événements, recruteurs, unités et bureaux du logiciel de recrutement Taleez.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Offres d'emploi, candidats, candidatures, viviers, événements, recruteurs, unités et bureaux du logiciel de recrutement Taleez."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.taleez.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.taleez.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.taleez.description⟩, locale: i18n_locale:⟨en⟩, text: "Jobs, candidates, applications, pools, events, recruiters, units and offices of the Taleez recruiting software.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Offres d'emploi, candidats, candidatures, viviers, événements, recruteurs, unités et bureaux du logiciel de recrutement Taleez."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.urssaf_tiers_prestation.name⟩) THEN (
+    CREATE i18n_key:⟨connect.urssaf_tiers_prestation.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "urssaf_tiers_prestation.name", full_key: "connect.urssaf_tiers_prestation.name", description: "Nom du connecteur urssaf_tiers_prestation", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.urssaf_tiers_prestation.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.urssaf_tiers_prestation.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.urssaf_tiers_prestation.name⟩, locale: i18n_locale:⟨fr⟩, text: "Urssaf — Tiers de prestation", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Urssaf — Tiers de prestation"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.urssaf_tiers_prestation.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.urssaf_tiers_prestation.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.urssaf_tiers_prestation.name⟩, locale: i18n_locale:⟨en⟩, text: "Urssaf — Tiers de prestation", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Urssaf — Tiers de prestation"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.urssaf_tiers_prestation.description⟩) THEN (
+    CREATE i18n_key:⟨connect.urssaf_tiers_prestation.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "urssaf_tiers_prestation.description", full_key: "connect.urssaf_tiers_prestation.description", description: "Description du connecteur urssaf_tiers_prestation", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.urssaf_tiers_prestation.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.urssaf_tiers_prestation.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.urssaf_tiers_prestation.description⟩, locale: i18n_locale:⟨fr⟩, text: "Avance immédiate de crédit d'impôt des services à la personne : inscription des particuliers, demandes de paiement et suivi des demandes par l'API Tiers de prestation de l'Urssaf.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Avance immédiate de crédit d'impôt des services à la personne : inscription des particuliers, demandes de paiement et suivi des demandes par l'API Tiers de prestation de l'Urssaf."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.urssaf_tiers_prestation.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.urssaf_tiers_prestation.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.urssaf_tiers_prestation.description⟩, locale: i18n_locale:⟨en⟩, text: "Immediate tax credit advance for personal services: registration of individual clients, payment requests and their follow-up through the Urssaf Tiers de prestation API.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Avance immédiate de crédit d'impôt des services à la personne : inscription des particuliers, demandes de paiement et suivi des demandes par l'API Tiers de prestation de l'Urssaf."), created_at: time::now(), updated_at: time::now() }
 ) END;
