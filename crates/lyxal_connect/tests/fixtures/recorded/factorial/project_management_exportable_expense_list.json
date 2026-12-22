@@ -1,0 +1,78 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "start_date": "2025-01-01",
+    "end_date": "2025-01-31",
+    "project_ids": [
+      "1"
+    ]
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/2026-10-01/resources/project_management/exportable_expenses",
+    "query": {
+      "start_date": "2025-01-01",
+      "end_date": "2025-01-31",
+      "project_ids[]": [
+        "1"
+      ]
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "1",
+          "date": "2025-01-01",
+          "project_name": "Project name",
+          "subproject_name": "Subproject name",
+          "employee_name": "Bob The Boss",
+          "preferred_name": "Bob",
+          "amount": "100.0",
+          "currency": "EUR",
+          "expense_category": "Meals",
+          "expense_subcategory": "Lunch",
+          "expense_status": "approved",
+          "expense_link": "https://app.factorialhr.com/expenses/list/expenses/1"
+        }
+      ],
+      "meta": {
+        "start_cursor": "exemple",
+        "end_cursor": "exemple",
+        "has_previous_page": false,
+        "has_next_page": true,
+        "limit": 1,
+        "total": 1
+      }
+    }
+  },
+  "output": {
+    "exportable_expenses": [
+      {
+        "id": "1",
+        "date": "2025-01-01",
+        "project_name": "Project name",
+        "subproject_name": "Subproject name",
+        "employee_name": "Bob The Boss",
+        "preferred_name": "Bob",
+        "amount": "100.0",
+        "currency": "EUR",
+        "expense_category": "Meals",
+        "expense_subcategory": "Lunch",
+        "expense_status": "approved",
+        "expense_link": "https://app.factorialhr.com/expenses/list/expenses/1"
+      }
+    ]
+  },
+  "next": {
+    "after_id": "exemple"
+  }
+}

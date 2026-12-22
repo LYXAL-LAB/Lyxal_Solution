@@ -1,0 +1,60 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "ids": [
+      "1"
+    ],
+    "company_id": "1",
+    "contract_version_type": "es"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/2026-10-01/resources/contracts/contract_templates",
+    "query": {
+      "ids[]": [
+        "1"
+      ],
+      "company_id": "1",
+      "contract_version_type": "es"
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "1",
+          "company_id": "1",
+          "contract_version_type": "es"
+        }
+      ],
+      "meta": {
+        "start_cursor": "exemple",
+        "end_cursor": "exemple",
+        "has_previous_page": false,
+        "has_next_page": true,
+        "limit": 1,
+        "total": 1
+      }
+    }
+  },
+  "output": {
+    "contract_templates": [
+      {
+        "id": "1",
+        "company_id": "1",
+        "contract_version_type": "es"
+      }
+    ]
+  },
+  "next": {
+    "after_id": "exemple"
+  }
+}

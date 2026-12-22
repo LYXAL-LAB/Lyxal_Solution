@@ -1850,6 +1850,9 @@ class Spec:
         # Propriétés lues comme un texte ordinaire, sans règle d'identifiant déduite du nom
         # ([inputs] plain : « siret_address », adresse d'un établissement et non un SIRET)
         self.plain_names: frozenset[str] = frozenset()
+        # Motifs des champs de corps des réglages ([inputs.body_patterns]) et noms où ils ont servi
+        self.body_patterns: dict[str, str] = {}
+        self.body_patterns_used: set[str] = set()
 
     def skipped(self, node) -> bool:
         """Propriété non reprise en entrée : lecture seule, ou marquée par une extension de
@@ -2091,6 +2094,8 @@ class Context:
         # tel champ seulement
         self.empty_strings = False
         self.in_body = False
+        # Vrai pendant la lecture d'un champ de corps, à tout niveau ([inputs.body_patterns])
+        self.body_field = False
         # Valeur sans type déclaré ([inputs] untyped_values, Lucca : valeur d'un attribut, texte,
         # nombre ou objet selon sa définition) : tout type JSON admis, au lieu d'un objet ou d'une
         # liste bornés par leur taille sérialisée
@@ -2156,6 +2161,12 @@ def string_pipeline(ctx: Context, schema: dict, name: str, where: str) -> list[d
             options = {"min_length": max(1, int(low or 1)), "max_length": max(1, min(int(high or MAX_STRING), 1_000_000))}
             steps = [{"rule": "required_string", "options": options}]
     pattern = schema.get("pattern")
+    if isinstance(pattern, str) and ctx.body_field and ctx.spec and name in ctx.spec.body_patterns:
+        # Motif des réglages ([inputs.body_patterns]) à la place de celui d'un champ de corps
+        # (lot C5 : numéro de voie de l'Urssaf, écrit avec une anticipation que SurrealDB refuse)
+        pattern = ctx.spec.body_patterns[name]
+        ctx.spec.body_patterns_used.add(name)
+        ctx.note("inputs", f"{where} : motif remplacé par les réglages ([inputs.body_patterns])")
     if isinstance(pattern, str) and not any(s["rule"] == "regex" for s in steps):
         trimmed = trimmed_pattern(pattern)
         if trimmed:
@@ -2205,6 +2216,16 @@ def pipeline(ctx: Context, schema: dict, name: str, where: str, depth: int = 0) 
         # Libellés donnés pour valeurs d'un nombre (lot C4, Axonaut : « 1: Debit ») : la liste ne
         # décrit pas les valeurs admises, le type déclaré seul est contrôlé
         ctx.note("inputs", f"{where} : liste de libellés déclarée pour un {'entier' if kind == 'integer' else 'nombre'}, non reprise (type seul contrôlé)")
+        enum = []
+    if enum and kind == "array" and not any(isinstance(v, list) for v in enum):
+        # Valeurs admises déclarées sur le tableau au lieu de ses éléments (lot C5, filtres de
+        # Factorial : « type: array, enum: [a, b], items: { type: string } ») : aucune n'est un
+        # tableau, la liste est celle des éléments
+        items = schema.get("items") if isinstance(schema.get("items"), dict) else {}
+        if "$ref" not in items and not items.get("enum"):
+            schema = {**schema, "items": {**items, "enum": schema["enum"]}}
+        schema = {k: v for k, v in schema.items() if k != "enum"}
+        ctx.note("inputs", f"{where} : valeurs admises déclarées sur le tableau, lues comme celles de ses éléments")
         enum = []
     if enum and all(isinstance(v, str) for v in enum):
         return [{"rule": "enum", "options": {"allowed": enum, "case_sensitive": True}}], nullable
@@ -2707,20 +2728,12 @@ class Generator:
         # Motif ancré (la règle regex de lyxal_core cherche le motif dans la valeur), compilé, sans
         # anticipation ni référence arrière (refusées par les expressions de SurrealDB) ; un
         # paramètre jamais rencontré en texte arrête la génération
-        self.input_patterns: dict[str, str] = inputs_settings.get("patterns", {})
-        if not isinstance(self.input_patterns, dict) or not all(
-                isinstance(k, str) and k and isinstance(v, str) for k, v in self.input_patterns.items()):
-            raise GenerateError("[inputs.patterns] : { <paramètre> = \"^<motif>$\" } attendu")
-        for name, motif in self.input_patterns.items():
-            if not (motif.startswith("^") and motif.endswith("$") and not motif.endswith("\\$")):
-                raise GenerateError(f"[inputs.patterns] {name} : motif ancré ^…$ attendu")
-            if re.search(r"\(\?[=!<]|\\[1-9]|\\k<", motif):
-                raise GenerateError(f"[inputs.patterns] {name} : anticipation ou référence arrière refusées par SurrealDB")
-            try:
-                re.compile(motif)
-            except re.error as error:
-                raise GenerateError(f"[inputs.patterns] {name} : motif invalide ({error})") from None
+        self.input_patterns: dict[str, str] = self.checked_patterns(inputs_settings.get("patterns", {}), "[inputs.patterns]")
         self.patterns_used: set[str] = set()
+        # Motif d'un champ de corps (à tout niveau, par son nom dans la description) qui remplace
+        # celui de la spécification ([inputs.body_patterns], lot C5) : mêmes contrôles ; un champ
+        # jamais rencontré avec un motif arrête la génération
+        self.spec.body_patterns = self.checked_patterns(inputs_settings.get("body_patterns", {}), "[inputs.body_patterns]")
         self.brackets_used: set[str] = set()
         untyped = (settings.get("inputs") or {}).get("untyped_values", False)
         if not isinstance(untyped, bool):
@@ -3074,6 +3087,23 @@ class Generator:
         # Route RPC (Stone) : le dernier segment est un verbe, la clé est le champ de la liste
         key = snake(literal[-1]) if literal and not operation.rpc else snake(chosen)
         return {"pointer": "/" + chosen.replace("~", "~0").replace("/", "~1"), "key": key}
+
+    @staticmethod
+    def checked_patterns(patterns, table: str) -> dict[str, str]:
+        """Motifs des réglages : ancrés (la règle regex de lyxal_core cherche le motif dans la
+        valeur), compilés, sans anticipation ni référence arrière (refusées par SurrealDB)."""
+        if not isinstance(patterns, dict) or not all(isinstance(k, str) and k and isinstance(v, str) for k, v in patterns.items()):
+            raise GenerateError(f"{table} : {{ <paramètre> = \"^<motif>$\" }} attendu")
+        for name, motif in patterns.items():
+            if not (motif.startswith("^") and motif.endswith("$") and not motif.endswith("\\$")):
+                raise GenerateError(f"{table} {name} : motif ancré ^…$ attendu")
+            if re.search(r"\(\?[=!<]|\\[1-9]|\\k<", motif):
+                raise GenerateError(f"{table} {name} : anticipation ou référence arrière refusées par SurrealDB")
+            try:
+                re.compile(motif)
+            except re.error as error:
+                raise GenerateError(f"{table} {name} : motif invalide ({error})") from None
+        return patterns
 
     def pagination(self, name: str, operation: Operation, inputs: dict, output: dict | None) -> dict | None:
         settings = self.settings.get("pagination", {})
@@ -3567,8 +3597,9 @@ class Generator:
                         self.keep_used.add(operation.key)
                     else:
                         self.ctx.in_body = operation.effect == "write" and key not in required
+                        self.ctx.body_field = True
                         steps, nullable = pipeline(self.ctx, sub, key, f"{where_label}.{field_name}")
-                        self.ctx.in_body = False
+                        self.ctx.in_body = self.ctx.body_field = False
                     entry = {"pipeline": steps}
                     if key in required:
                         entry["required"] = True
@@ -3952,6 +3983,9 @@ class Generator:
         unknown_patterns = sorted(set(self.input_patterns) - self.patterns_used)
         if unknown_patterns:
             raise GenerateError(f"[inputs.patterns] : paramètres inconnus : {', '.join(unknown_patterns)}")
+        unknown_patterns = sorted(set(self.spec.body_patterns) - self.spec.body_patterns_used)
+        if unknown_patterns:
+            raise GenerateError(f"[inputs.body_patterns] : champs inconnus : {', '.join(unknown_patterns)}")
         declared_brackets = (self.settings.get("inputs") or {}).get("bracket_lists", [])
         unknown_brackets = sorted(set(declared_brackets) - self.brackets_used)
         if unknown_brackets:

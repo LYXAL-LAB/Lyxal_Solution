@@ -1,0 +1,87 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "civilite": "1",
+    "nom_naissance": "Durand",
+    "nom_usage": "Martin",
+    "prenoms": "Eric-Antoine Derc'hen Jean alain",
+    "date_naissance": "1980-03-29T00:00:00.000Z",
+    "lieu_naissance": {
+      "codePaysNaissance": "99100",
+      "departementNaissance": "069"
+    },
+    "numero_telephone_portable": "0605040302",
+    "adresse_mail": "jeanne.durand@exemple.test",
+    "adresse_postale": {
+      "numeroVoie": "8",
+      "lettreVoie": "B",
+      "codeTypeVoie": "R",
+      "libelleVoie": "du Soleil",
+      "complement": "Batiment A",
+      "lieuDit": "Le Beyssat",
+      "libelleCommune": "LYON 01",
+      "codeCommune": "69101",
+      "codePostal": "69001",
+      "codePays": "99100"
+    },
+    "coordonnee_bancaire": {
+      "bic": "BNAPFRPPXXX",
+      "iban": "FR7630006000011234567890189",
+      "titulaire": "Mme Jeanne Martin"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/atp/v1/tiersPrestations/particulier",
+    "query": {},
+    "body_json": {
+      "civilite": "1",
+      "nomNaissance": "Durand",
+      "nomUsage": "Martin",
+      "prenoms": "Eric-Antoine Derc'hen Jean alain",
+      "dateNaissance": "1980-03-29T00:00:00.000Z",
+      "lieuNaissance": {
+        "codePaysNaissance": "99100",
+        "departementNaissance": "069"
+      },
+      "numeroTelephonePortable": "0605040302",
+      "adresseMail": "jeanne.durand@exemple.test",
+      "adressePostale": {
+        "numeroVoie": "8",
+        "lettreVoie": "B",
+        "codeTypeVoie": "R",
+        "libelleVoie": "du Soleil",
+        "complement": "Batiment A",
+        "lieuDit": "Le Beyssat",
+        "libelleCommune": "LYON 01",
+        "codeCommune": "69101",
+        "codePostal": "69001",
+        "codePays": "99100"
+      },
+      "coordonneeBancaire": {
+        "bic": "BNAPFRPPXXX",
+        "iban": "FR7630006000011234567890189",
+        "titulaire": "Mme Jeanne Martin"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "0": {
+        "code": "rate_limited"
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

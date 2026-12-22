@@ -1,0 +1,86 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "ids": [
+      "314"
+    ],
+    "project_ids": [
+      "11"
+    ],
+    "name": "Subproject name",
+    "include_inputed_minutes": true,
+    "include_cost": true,
+    "updated_after": "1993-08-23"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/2026-10-01/resources/project_management/subprojects",
+    "query": {
+      "ids[]": [
+        "314"
+      ],
+      "project_ids[]": [
+        "11"
+      ],
+      "name": "Subproject name",
+      "include_inputed_minutes": "true",
+      "include_cost": "true",
+      "updated_after": "1993-08-23"
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "314",
+          "name": "Subproject name",
+          "project_id": "11",
+          "inputed_minutes": 0,
+          "labor_cost_cents": 540000,
+          "description": "Subproject description",
+          "status": "active",
+          "code": "SUB123",
+          "start_date": "2025-01-01",
+          "due_date": "2025-12-31",
+          "is_billable": true
+        }
+      ],
+      "meta": {
+        "start_cursor": "exemple",
+        "end_cursor": "exemple",
+        "has_previous_page": false,
+        "has_next_page": true,
+        "limit": 1,
+        "total": 1
+      }
+    }
+  },
+  "output": {
+    "subprojects": [
+      {
+        "id": "314",
+        "name": "Subproject name",
+        "project_id": "11",
+        "inputed_minutes": 0,
+        "labor_cost_cents": 540000,
+        "description": "Subproject description",
+        "status": "active",
+        "code": "SUB123",
+        "start_date": "2025-01-01",
+        "due_date": "2025-12-31",
+        "is_billable": true
+      }
+    ]
+  },
+  "next": {
+    "after_id": "exemple"
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "body": [
+      {
+        "idTiersFacturation": "1081230",
+        "idClient": "11000000000104",
+        "dateNaissanceClient": "1986-11-30T00:00:00Z",
+        "numFactureTiers": "11000000000104",
+        "dateFacture": "2019-12-01T00:00:00Z",
+        "dateDebutEmploi": "2019-11-01T00:00:00Z",
+        "dateFinEmploi": "2019-11-30T00:00:00Z",
+        "mntAcompte": 100,
+        "dateVersementAcompte": "2019-11-25T00:00:00Z",
+        "mntFactureTTC": 2000,
+        "mntFactureHT": 1800,
+        "inputPrestations": [
+          {
+            "codeActivite": "01",
+            "codeNature": "ENF",
+            "quantite": 1.75,
+            "unite": "HEURE",
+            "mntUnitaireTTC": 20,
+            "mntPrestationTTC": 120,
+            "mntPrestationHT": 100,
+            "mntPrestationTVA": 20,
+            "dateDebutEmploi": "2019-11-01T00:00:00Z",
+            "dateFinEmploi": "2019-11-30T00:00:00Z",
+            "complement1": "Complément 1",
+            "complement2": "Complément 2"
+          }
+        ]
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/atp/v1/tiersPrestations/demandePaiement",
+    "query": {},
+    "body_json": [
+      {
+        "idTiersFacturation": "1081230",
+        "idClient": "11000000000104",
+        "dateNaissanceClient": "1986-11-30T00:00:00Z",
+        "numFactureTiers": "11000000000104",
+        "dateFacture": "2019-12-01T00:00:00Z",
+        "dateDebutEmploi": "2019-11-01T00:00:00Z",
+        "dateFinEmploi": "2019-11-30T00:00:00Z",
+        "mntAcompte": 100,
+        "dateVersementAcompte": "2019-11-25T00:00:00Z",
+        "mntFactureTTC": 2000,
+        "mntFactureHT": 1800,
+        "inputPrestations": [
+          {
+            "codeActivite": "01",
+            "codeNature": "ENF",
+            "quantite": 1.75,
+            "unite": "HEURE",
+            "mntUnitaireTTC": 20,
+            "mntPrestationTTC": 120,
+            "mntPrestationHT": 100,
+            "mntPrestationTVA": 20,
+            "dateDebutEmploi": "2019-11-01T00:00:00Z",
+            "dateFinEmploi": "2019-11-30T00:00:00Z",
+            "complement1": "Complément 1",
+            "complement2": "Complément 2"
+          }
+        ]
+      }
+    ],
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "0": {
+        "code": "not_found"
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

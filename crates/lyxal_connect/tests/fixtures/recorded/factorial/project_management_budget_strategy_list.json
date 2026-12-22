@@ -1,0 +1,84 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "ids": [
+      "1234",
+      "5678"
+    ],
+    "project_ids": [
+      "1234",
+      "5678"
+    ],
+    "subproject_ids": [
+      "5678"
+    ],
+    "without_subproject": false
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/2026-10-01/resources/project_management/budget_strategies",
+    "query": {
+      "ids[]": [
+        "1234",
+        "5678"
+      ],
+      "project_ids[]": [
+        "1234",
+        "5678"
+      ],
+      "subproject_ids[]": [
+        "5678"
+      ],
+      "without_subproject": "false"
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "1234",
+          "budget_type": "total_budget",
+          "planned_cents": 100000,
+          "planned_minutes": 6000,
+          "fee_amount_cents": 5000,
+          "project_id": "1234",
+          "subproject_id": "5678",
+          "delegated": false
+        }
+      ],
+      "meta": {
+        "start_cursor": "exemple",
+        "end_cursor": "exemple",
+        "has_previous_page": false,
+        "has_next_page": true,
+        "limit": 1,
+        "total": 1
+      }
+    }
+  },
+  "output": {
+    "budget_strategies": [
+      {
+        "id": "1234",
+        "budget_type": "total_budget",
+        "planned_cents": 100000,
+        "planned_minutes": 6000,
+        "fee_amount_cents": 5000,
+        "project_id": "1234",
+        "subproject_id": "5678",
+        "delegated": false
+      }
+    ]
+  },
+  "next": {
+    "after_id": "exemple"
+  }
+}

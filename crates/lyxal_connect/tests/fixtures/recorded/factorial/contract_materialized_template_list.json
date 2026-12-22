@@ -1,0 +1,98 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "company_id": "1",
+    "legal_entity_ids": [
+      "1"
+    ],
+    "countries": [
+      "es"
+    ],
+    "template_type": "legal_entity",
+    "field_ids": [
+      "contract_type"
+    ],
+    "include_archived": false
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/2026-10-01/resources/contracts/materialized_templates",
+    "query": {
+      "company_id": "1",
+      "legal_entity_ids[]": [
+        "1"
+      ],
+      "countries[]": [
+        "es"
+      ],
+      "template_type": "legal_entity",
+      "field_ids[]": [
+        "contract_type"
+      ],
+      "include_archived": "false"
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "1-legal_entity-42-es",
+          "company_id": "1",
+          "legal_entity_id": "1",
+          "country_code": "es",
+          "template_type": "legal_entity",
+          "template": [
+            {
+              "id": "exemple",
+              "field_id": "exemple",
+              "label": "exemple",
+              "field_type": "boolean",
+              "edit_mode": "not_editable",
+              "dependencies": []
+            }
+          ]
+        }
+      ],
+      "meta": {
+        "start_cursor": "exemple",
+        "end_cursor": "exemple",
+        "has_previous_page": false,
+        "has_next_page": true,
+        "limit": 1,
+        "total": 1
+      }
+    }
+  },
+  "output": {
+    "materialized_templates": [
+      {
+        "id": "1-legal_entity-42-es",
+        "company_id": "1",
+        "legal_entity_id": "1",
+        "country_code": "es",
+        "template_type": "legal_entity",
+        "template": [
+          {
+            "id": "exemple",
+            "field_id": "exemple",
+            "label": "exemple",
+            "field_type": "boolean",
+            "edit_mode": "not_editable",
+            "dependencies": []
+          }
+        ]
+      }
+    ]
+  },
+  "next": {
+    "after_id": "exemple"
+  }
+}

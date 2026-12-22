@@ -1,0 +1,67 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "ids": [
+      "1"
+    ],
+    "without_ids": [
+      "3"
+    ],
+    "employee_ids": [
+      "1"
+    ],
+    "location_ids": [
+      "3"
+    ],
+    "start_at": "2020-01-01",
+    "end_at": "2020-12-31",
+    "only_published": false,
+    "only_states": [
+      "draft",
+      "published"
+    ],
+    "split_overnight_shifts": false
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/2026-10-01/resources/shift_management/shifts",
+    "query": {
+      "ids[]": [
+        "1"
+      ],
+      "without_ids[]": [
+        "3"
+      ],
+      "employee_ids[]": [
+        "1"
+      ],
+      "location_ids[]": [
+        "3"
+      ],
+      "start_at": "2020-01-01",
+      "end_at": "2020-12-31",
+      "only_published": "false",
+      "only_states[]": [
+        "draft",
+        "published"
+      ],
+      "split_overnight_shifts": "false"
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

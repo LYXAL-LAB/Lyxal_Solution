@@ -1,0 +1,116 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "ids": [
+      "1_2024-07-01"
+    ],
+    "start_on": "2024-07-01",
+    "end_on": "2024-07-07",
+    "employee_ids": [
+      "1"
+    ],
+    "include_time_range_category": false,
+    "include_non_attendable_employees": false
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/2026-10-01/resources/attendance/worked_times",
+    "query": {
+      "ids[]": [
+        "1_2024-07-01"
+      ],
+      "start_on": "2024-07-01",
+      "end_on": "2024-07-07",
+      "employee_ids[]": [
+        "1"
+      ],
+      "include_time_range_category": "false",
+      "include_non_attendable_employees": "false"
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "employee_id": "exemple",
+          "date": "exemple",
+          "company_id": "exemple",
+          "tracked_minutes": 1,
+          "multiplied_minutes": 1,
+          "pending_minutes": 1,
+          "minutes": 1,
+          "time_unit": "minute",
+          "worked_time_blocks": [
+            {
+              "minutes": 1,
+              "time_type": "regular",
+              "extra_hour": false,
+              "complementary_hour": false,
+              "raw_minutes_in_cents": 1,
+              "equivalent_minutes_in_cents": 1,
+              "pool_type": "balance",
+              "date": "exemple",
+              "approved": false,
+              "workable": false,
+              "in_schedule": false,
+              "employee_id": "exemple"
+            }
+          ],
+          "day_type": "saturday",
+          "id": "1_2024-07-01"
+        }
+      ],
+      "meta": {
+        "start_cursor": "exemple",
+        "end_cursor": "exemple",
+        "has_previous_page": false,
+        "has_next_page": true,
+        "limit": 1,
+        "total": 1
+      }
+    }
+  },
+  "output": {
+    "worked_times": [
+      {
+        "employee_id": "exemple",
+        "date": "exemple",
+        "company_id": "exemple",
+        "tracked_minutes": 1,
+        "multiplied_minutes": 1,
+        "pending_minutes": 1,
+        "minutes": 1,
+        "time_unit": "minute",
+        "worked_time_blocks": [
+          {
+            "minutes": 1,
+            "time_type": "regular",
+            "extra_hour": false,
+            "complementary_hour": false,
+            "raw_minutes_in_cents": 1,
+            "equivalent_minutes_in_cents": 1,
+            "pool_type": "balance",
+            "date": "exemple",
+            "approved": false,
+            "workable": false,
+            "in_schedule": false,
+            "employee_id": "exemple"
+          }
+        ],
+        "day_type": "saturday",
+        "id": "1_2024-07-01"
+      }
+    ]
+  },
+  "next": {
+    "after_id": "exemple"
+  }
+}

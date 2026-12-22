@@ -1,0 +1,130 @@
+{
+  "operations": [
+    {
+      "id": "approval_materialized_approvals_flow_approve_resource",
+      "effect": "write",
+      "scopes": [
+        "approvals"
+      ],
+      "labels": {
+        "fr": "Approuver l'étape en attente du circuit d'approbation d'une ressource",
+        "en": "Approve the pending step of a resource's approval flow"
+      },
+      "input": {
+        "fields": {
+          "resource_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "resource_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "approvals",
+          "materialized_approvals_flows",
+          "approve_resource"
+        ],
+        "body": {
+          "json": {
+            "resource_id": "input.resource_id",
+            "resource_type": "input.resource_type"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "approval_materialized_approvals_flow_reject_resource",
+      "effect": "write",
+      "scopes": [
+        "approvals"
+      ],
+      "labels": {
+        "fr": "Refuser l'étape en attente du circuit d'approbation d'une ressource",
+        "en": "Reject the pending step of a resource's approval flow"
+      },
+      "input": {
+        "fields": {
+          "resource_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "resource_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "reason": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "approvals",
+          "materialized_approvals_flows",
+          "reject_resource"
+        ],
+        "body": {
+          "json": {
+            "resource_id": "input.resource_id",
+            "resource_type": "input.resource_type",
+            "reason": "input.reason"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

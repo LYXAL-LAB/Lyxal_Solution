@@ -1,0 +1,57 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "employee_id": "6",
+    "timeoff_allowance_id": "1",
+    "days_in_cents": 100,
+    "description": "Working on a bank holiday a different day",
+    "effective_on": "2024-01-05",
+    "target_balance": "accrued"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/2026-10-01/resources/timeoff/allowance_incidences",
+    "query": {},
+    "body_json": {
+      "employee_id": "6",
+      "timeoff_allowance_id": "1",
+      "days_in_cents": 100,
+      "description": "Working on a bank holiday a different day",
+      "effective_on": "2024-01-05",
+      "target_balance": "accrued"
+    },
+    "headers": {
+      "x-api-key": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "1",
+      "employee_id": "1",
+      "description": "Added because working on a holiday",
+      "days_in_cents": 100,
+      "timeoff_allowance_id": "2",
+      "effective_on": "2024-01-02",
+      "target_balance": "accrued",
+      "created_at": 1723623354,
+      "updated_at": 1723623354
+    }
+  },
+  "output": {
+    "id": "1",
+    "employee_id": "1",
+    "description": "Added because working on a holiday",
+    "days_in_cents": 100,
+    "timeoff_allowance_id": "2",
+    "effective_on": "2024-01-02",
+    "target_balance": "accrued",
+    "created_at": 1723623354,
+    "updated_at": 1723623354
+  }
+}

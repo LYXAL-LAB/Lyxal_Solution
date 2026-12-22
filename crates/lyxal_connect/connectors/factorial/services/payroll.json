@@ -1,0 +1,801 @@
+{
+  "operations": [
+    {
+      "id": "payroll_family_situation_list",
+      "effect": "read",
+      "scopes": [
+        "payroll"
+      ],
+      "labels": {
+        "fr": "Lister les situations familiales",
+        "en": "Reads all Family situations"
+      },
+      "input": {
+        "fields": {
+          "employee_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "payroll",
+          "family_situations"
+        ],
+        "query": {
+          "employee_ids[]": "input.employee_ids"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "family_situations"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "payroll_family_situation_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une situation familiale",
+        "en": "Creates a Family situation"
+      },
+      "input": {
+        "fields": {
+          "employee_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "civil_status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "single",
+                    "cohabitating",
+                    "divorced",
+                    "married",
+                    "civil_partnership",
+                    "separated",
+                    "widow",
+                    "not_applicable",
+                    "unknown"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "number_of_dependants": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "payroll",
+          "family_situations"
+        ],
+        "body": {
+          "json": {
+            "employee_id": "input.employee_id",
+            "civil_status": "input.civil_status",
+            "number_of_dependants": "input.number_of_dependants"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "payroll_family_situation_update",
+      "effect": "write",
+      "scopes": [
+        "payroll"
+      ],
+      "labels": {
+        "fr": "Modifier une situation familiale",
+        "en": "Updates a Family situation"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "body_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "employee_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "civil_status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "single",
+                    "cohabitating",
+                    "divorced",
+                    "married",
+                    "unknown",
+                    "civil_partnership",
+                    "separated",
+                    "widow",
+                    "not_applicable"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "number_of_dependants": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "payroll",
+          "family_situations",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "id": "input.body_id",
+            "employee_id": "input.employee_id",
+            "civil_status": "input.civil_status",
+            "number_of_dependants": "input.number_of_dependants"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "payroll_policy_period_change_status",
+      "effect": "write",
+      "scopes": [
+        "payroll"
+      ],
+      "labels": {
+        "fr": "Changer l'état d'une période de paie",
+        "en": "Change the status of a policy period"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "preparation",
+                    "supplements_definition",
+                    "under_review",
+                    "payroll_calculation",
+                    "payment_processing",
+                    "paid"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "notify_employee": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "employee_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "payroll",
+          "policy_periods",
+          "change_status"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "status": "input.status",
+            "notify_employee": "input.notify_employee",
+            "employee_ids": "input.employee_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "payroll_supplement_list",
+      "effect": "read",
+      "scopes": [
+        "payroll_supplements"
+      ],
+      "labels": {
+        "fr": "Lister les éléments variables de paie",
+        "en": "Reads all Supplements"
+      },
+      "input": {
+        "fields": {
+          "from": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "to": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "employee_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "policy_period_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "compensation_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "legal_entity_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "payroll",
+          "supplements"
+        ],
+        "query": {
+          "from": "input.from",
+          "to": "input.to",
+          "employee_ids[]": "input.employee_ids",
+          "policy_period_ids[]": "input.policy_period_ids",
+          "compensation_id": "input.compensation_id",
+          "ids[]": "input.ids",
+          "legal_entity_ids[]": "input.legal_entity_ids"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "supplements"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "payroll_supplement_create",
+      "effect": "write",
+      "scopes": [
+        "payroll_supplements"
+      ],
+      "labels": {
+        "fr": "Créer un élément variable de paie",
+        "en": "Creates a Supplement"
+      },
+      "input": {
+        "fields": {
+          "amount_in_cents": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "employee_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "effective_on": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "contracts_taxonomy_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "contracts_compensation_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "payroll_policy_period_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "unit": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "worked_days": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "payroll",
+          "supplements"
+        ],
+        "body": {
+          "json": {
+            "amount_in_cents": "input.amount_in_cents",
+            "employee_id": "input.employee_id",
+            "effective_on": "input.effective_on",
+            "contracts_taxonomy_id": "input.contracts_taxonomy_id",
+            "contracts_compensation_id": "input.contracts_compensation_id",
+            "payroll_policy_period_id": "input.payroll_policy_period_id",
+            "unit": "input.unit",
+            "worked_days": "input.worked_days"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "payroll_supplement_get",
+      "effect": "read",
+      "scopes": [
+        "payroll_supplements"
+      ],
+      "labels": {
+        "fr": "Lire un élément variable de paie",
+        "en": "Reads a single Supplement"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "payroll",
+          "supplements",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "payroll_supplement_update",
+      "effect": "write",
+      "scopes": [
+        "payroll_supplements"
+      ],
+      "labels": {
+        "fr": "Modifier un élément variable de paie",
+        "en": "Updates a Supplement"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "body_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "employee_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "contracts_compensation_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "contracts_taxonomy_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "amount_in_cents": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "effective_on": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "unit": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "payroll_policy_period_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "payroll",
+          "supplements",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "id": "input.body_id",
+            "employee_id": "input.employee_id",
+            "contracts_compensation_id": "input.contracts_compensation_id",
+            "contracts_taxonomy_id": "input.contracts_taxonomy_id",
+            "amount_in_cents": "input.amount_in_cents",
+            "effective_on": "input.effective_on",
+            "unit": "input.unit",
+            "payroll_policy_period_id": "input.payroll_policy_period_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "payroll_supplement_delete",
+      "effect": "write",
+      "scopes": [
+        "payroll_supplements"
+      ],
+      "labels": {
+        "fr": "Supprimer un élément variable de paie",
+        "en": "Deletes a Supplement"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "payroll",
+          "supplements",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

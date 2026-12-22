@@ -1,0 +1,3193 @@
+{
+  "operations": [
+    {
+      "id": "attendance_break_configuration_list",
+      "effect": "read",
+      "scopes": [
+        "time_tracking"
+      ],
+      "labels": {
+        "fr": "Lister les réglages de pause",
+        "en": "Reads all Break configurations"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "time_settings_break_configuration_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "attendance_employees_setting_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "attendance",
+          "break_configurations"
+        ],
+        "query": {
+          "ids[]": "input.ids",
+          "time_settings_break_configuration_ids[]": "input.time_settings_break_configuration_ids",
+          "attendance_employees_setting_id": "input.attendance_employees_setting_id",
+          "enabled": "input.enabled"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "break_configurations"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "attendance_break_configuration_create",
+      "effect": "write",
+      "scopes": [
+        "time_tracking"
+      ],
+      "labels": {
+        "fr": "Créer un réglage de pause",
+        "en": "Creates a Break configuration"
+      },
+      "input": {
+        "fields": {
+          "time_settings_break_configuration_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "attendance_employees_setting_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "attendance",
+          "break_configurations"
+        ],
+        "body": {
+          "json": {
+            "time_settings_break_configuration_id": "input.time_settings_break_configuration_id",
+            "attendance_employees_setting_id": "input.attendance_employees_setting_id",
+            "enabled": "input.enabled"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "attendance_break_configuration_get",
+      "effect": "read",
+      "scopes": [
+        "time_tracking"
+      ],
+      "labels": {
+        "fr": "Lire un réglage de pause",
+        "en": "Reads a single Break configuration"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "attendance",
+          "break_configurations",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "attendance_break_configuration_update",
+      "effect": "write",
+      "scopes": [
+        "time_tracking"
+      ],
+      "labels": {
+        "fr": "Modifier un réglage de pause",
+        "en": "Updates a Break configuration"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "body_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "attendance",
+          "break_configurations",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "id": "input.body_id",
+            "enabled": "input.enabled"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "attendance_edit_timesheet_request_list",
+      "effect": "read",
+      "scopes": [
+        "time_tracking"
+      ],
+      "labels": {
+        "fr": "Lister les demandes de modification de feuille de temps",
+        "en": "Reads all Edit timesheet requests"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "employee_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "shift_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "pending": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "start_on": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "end_on": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "attendance",
+          "edit_timesheet_requests"
+        ],
+        "query": {
+          "ids[]": "input.ids",
+          "employee_ids[]": "input.employee_ids",
+          "shift_id": "input.shift_id",
+          "pending": "input.pending",
+          "start_on": "input.start_on",
+          "end_on": "input.end_on"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "edit_timesheet_requests"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "attendance_edit_timesheet_request_create",
+      "effect": "write",
+      "scopes": [
+        "time_tracking"
+      ],
+      "labels": {
+        "fr": "Créer une demande de modification de feuille de temps",
+        "en": "Creates an Edit timesheet request"
+      },
+      "input": {
+        "fields": {
+          "employee_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "request_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "create_shift",
+                    "delete_shift",
+                    "update_shift"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "reason": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "clock_in": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "clock_out": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "workable": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "attendance_shift_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "reference_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "time_settings_break_configuration_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "location_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "office",
+                    "business_trip",
+                    "work_from_home"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "observations": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "workplace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "clock_in_work_area_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "clock_out_work_area_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "attendance",
+          "edit_timesheet_requests"
+        ],
+        "body": {
+          "json": {
+            "employee_id": "input.employee_id",
+            "request_type": "input.request_type",
+            "reason": "input.reason",
+            "date": "input.date",
+            "clock_in": "input.clock_in",
+            "clock_out": "input.clock_out",
+            "workable": "input.workable",
+            "attendance_shift_id": "input.attendance_shift_id",
+            "reference_date": "input.reference_date",
+            "time_settings_break_configuration_id": "input.time_settings_break_configuration_id",
+            "location_type": "input.location_type",
+            "observations": "input.observations",
+            "workplace_id": "input.workplace_id",
+            "clock_in_work_area_id": "input.clock_in_work_area_id",
+            "clock_out_work_area_id": "input.clock_out_work_area_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "attendance_edit_timesheet_request_get",
+      "effect": "read",
+      "scopes": [
+        "time_tracking"
+      ],
+      "labels": {
+        "fr": "Lire une demande de modification de feuille de temps",
+        "en": "Reads all Edit timesheet requests"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "attendance",
+          "edit_timesheet_requests",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "attendance_edit_timesheet_request_update",
+      "effect": "write",
+      "scopes": [
+        "time_tracking"
+      ],
+      "labels": {
+        "fr": "Modifier une demande de modification de feuille de temps",
+        "en": "Updates an Edit timesheet request"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "attendance_shift_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "clock_in": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "clock_out": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "reference_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "employee_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "body_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "location_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "office",
+                    "business_trip",
+                    "work_from_home"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "observations": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "reason": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "time_settings_break_configuration_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "workplace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "clock_in_work_area_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "clock_out_work_area_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "attendance",
+          "edit_timesheet_requests",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "attendance_shift_id": "input.attendance_shift_id",
+            "clock_in": "input.clock_in",
+            "clock_out": "input.clock_out",
+            "date": "input.date",
+            "reference_date": "input.reference_date",
+            "employee_id": "input.employee_id",
+            "id": "input.body_id",
+            "location_type": "input.location_type",
+            "observations": "input.observations",
+            "reason": "input.reason",
+            "time_settings_break_configuration_id": "input.time_settings_break_configuration_id",
+            "workplace_id": "input.workplace_id",
+            "clock_in_work_area_id": "input.clock_in_work_area_id",
+            "clock_out_work_area_id": "input.clock_out_work_area_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "attendance_edit_timesheet_request_delete",
+      "effect": "write",
+      "scopes": [
+        "time_tracking"
+      ],
+      "labels": {
+        "fr": "Supprimer une demande de modification de feuille de temps",
+        "en": "Deletes an Edit timesheet request"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "attendance",
+          "edit_timesheet_requests",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "attendance_estimated_time_list",
+      "effect": "read",
+      "scopes": [
+        "time_tracking"
+      ],
+      "labels": {
+        "fr": "Lister les temps prévus",
+        "en": "Reads all Estimated times"
+      },
+      "input": {
+        "fields": {
+          "start_on": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "end_on": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "employee_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "attendance",
+          "estimated_times"
+        ],
+        "query": {
+          "start_on": "input.start_on",
+          "end_on": "input.end_on",
+          "employee_ids[]": "input.employee_ids"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "estimated_times"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "attendance_open_shift_list",
+      "effect": "read",
+      "scopes": [
+        "time_tracking"
+      ],
+      "labels": {
+        "fr": "Lister les pointages en cours",
+        "en": "Reads all Open shifts"
+      },
+      "input": {
+        "fields": {
+          "employee_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "attendance",
+          "open_shifts"
+        ],
+        "query": {
+          "employee_ids[]": "input.employee_ids"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "open_shifts"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "attendance_overtime_request_list",
+      "effect": "read",
+      "scopes": [
+        "time_tracking"
+      ],
+      "labels": {
+        "fr": "Lister les demandes d'heures supplémentaires",
+        "en": "Reads all Overtime requests"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "employee_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "start_on": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "end_on": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "pending",
+                    "approved",
+                    "rejected",
+                    "none"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "include_approval_flow": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "attendance",
+          "overtime_requests"
+        ],
+        "query": {
+          "ids[]": "input.ids",
+          "employee_ids[]": "input.employee_ids",
+          "start_on": "input.start_on",
+          "end_on": "input.end_on",
+          "status": "input.status",
+          "include_approval_flow": "input.include_approval_flow"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "overtime_requests"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "attendance_overtime_request_create",
+      "effect": "write",
+      "scopes": [
+        "time_tracking"
+      ],
+      "labels": {
+        "fr": "Créer une demande d'heures supplémentaires",
+        "en": "Creates an Overtime request"
+      },
+      "input": {
+        "fields": {
+          "date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "hours_amount": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "employee_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "author_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "attendance",
+          "overtime_requests"
+        ],
+        "body": {
+          "json": {
+            "date": "input.date",
+            "description": "input.description",
+            "hours_amount": "input.hours_amount",
+            "employee_id": "input.employee_id",
+            "author_id": "input.author_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "attendance_overtime_request_approve",
+      "effect": "write",
+      "scopes": [
+        "time_tracking"
+      ],
+      "labels": {
+        "fr": "Approuver une demande d'heures supplémentaires",
+        "en": "Approve an overtime request"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "reason": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "approver_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "attendance",
+          "overtime_requests",
+          "approve"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "reason": "input.reason",
+            "approver_id": "input.approver_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "attendance_overtime_request_reject",
+      "effect": "write",
+      "scopes": [
+        "time_tracking"
+      ],
+      "labels": {
+        "fr": "Refuser une demande d'heures supplémentaires",
+        "en": "Reject an overtime request"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "reason": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "approver_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "attendance",
+          "overtime_requests",
+          "reject"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "reason": "input.reason",
+            "approver_id": "input.approver_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "attendance_overtime_request_get",
+      "effect": "read",
+      "scopes": [
+        "time_tracking"
+      ],
+      "labels": {
+        "fr": "Lire une demande d'heures supplémentaires",
+        "en": "Reads a single Overtime request"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "attendance",
+          "overtime_requests",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "attendance_overtime_request_update",
+      "effect": "write",
+      "scopes": [
+        "time_tracking"
+      ],
+      "labels": {
+        "fr": "Modifier une demande d'heures supplémentaires",
+        "en": "Updates an Overtime request"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "body_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "hours_amount": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "reason": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "attendance",
+          "overtime_requests",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "id": "input.body_id",
+            "date": "input.date",
+            "description": "input.description",
+            "hours_amount": "input.hours_amount",
+            "reason": "input.reason"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "attendance_overtime_request_delete",
+      "effect": "write",
+      "scopes": [
+        "time_tracking"
+      ],
+      "labels": {
+        "fr": "Supprimer une demande d'heures supplémentaires",
+        "en": "Deletes an Overtime request"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "attendance",
+          "overtime_requests",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "attendance_review_list",
+      "effect": "read",
+      "scopes": [
+        "time_tracking"
+      ],
+      "labels": {
+        "fr": "Lister les validations de feuille de temps",
+        "en": "Reads all Reviews"
+      },
+      "input": {
+        "fields": {
+          "employee_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "start_on": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "end_on": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "reviewed_at": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "attendance",
+          "reviews"
+        ],
+        "query": {
+          "employee_ids[]": "input.employee_ids",
+          "start_on": "input.start_on",
+          "end_on": "input.end_on",
+          "reviewed_at": "input.reviewed_at"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "reviews"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "attendance_review_bulk_create",
+      "effect": "write",
+      "scopes": [
+        "time_tracking"
+      ],
+      "labels": {
+        "fr": "Créer des validations de feuille de temps par lot",
+        "en": "Bulk create attendance reviews"
+      },
+      "input": {
+        "fields": {
+          "employee_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "start_on": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "end_on": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "reviewed_by": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "attendance",
+          "reviews",
+          "bulk_create"
+        ],
+        "body": {
+          "json": {
+            "employee_ids": "input.employee_ids",
+            "start_on": "input.start_on",
+            "end_on": "input.end_on",
+            "reviewed_by": "input.reviewed_by"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "attendance_review_bulk_destroy",
+      "effect": "write",
+      "scopes": [
+        "time_tracking"
+      ],
+      "labels": {
+        "fr": "Supprimer des validations de feuille de temps par lot",
+        "en": "Bulk delete attendance reviews"
+      },
+      "input": {
+        "fields": {
+          "employee_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "start_on": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "end_on": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "attendance",
+          "reviews",
+          "bulk_destroy"
+        ],
+        "body": {
+          "json": {
+            "employee_ids": "input.employee_ids",
+            "start_on": "input.start_on",
+            "end_on": "input.end_on"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "attendance_shift_list",
+      "effect": "read",
+      "scopes": [
+        "time_tracking"
+      ],
+      "labels": {
+        "fr": "Lister les pointages",
+        "en": "Reads all Shifts"
+      },
+      "input": {
+        "fields": {
+          "employee_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "start_on": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "end_on": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "half_day": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "workable": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "latest_shift": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "sort_created_at_asc": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "breaks_with_time_configuration": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "last_working_shift": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "updated_at": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "attendance",
+          "shifts"
+        ],
+        "query": {
+          "employee_ids[]": "input.employee_ids",
+          "start_on": "input.start_on",
+          "end_on": "input.end_on",
+          "ids[]": "input.ids",
+          "half_day": "input.half_day",
+          "workable": "input.workable",
+          "latest_shift": "input.latest_shift",
+          "sort_created_at_asc": "input.sort_created_at_asc",
+          "breaks_with_time_configuration": "input.breaks_with_time_configuration",
+          "last_working_shift": "input.last_working_shift",
+          "updated_at": "input.updated_at"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "shifts"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "attendance_shift_create",
+      "effect": "write",
+      "scopes": [
+        "time_tracking"
+      ],
+      "labels": {
+        "fr": "Créer un pointage",
+        "en": "Creates a shift"
+      },
+      "input": {
+        "fields": {
+          "employee_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "reference_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "day": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "clock_in": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "clock_out": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "observations": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "half_day": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "workable": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "location_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "office",
+                    "business_trip",
+                    "work_from_home"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "source": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "desktop",
+                    "mobile",
+                    "face_recognition",
+                    "qr_code",
+                    "mobile_geolocation",
+                    "shared_device",
+                    "api",
+                    "system",
+                    "desktop_via_one_assistant",
+                    "mobile_via_one_assistant",
+                    "mobile_geolocation_via_one_assistant",
+                    "whatsapp_via_one_assistant",
+                    "whatsapp",
+                    "slack",
+                    "teams",
+                    "one_assistant"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "time_settings_break_configuration_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "workplace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "project_worker_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "attendance",
+          "shifts"
+        ],
+        "body": {
+          "json": {
+            "employee_id": "input.employee_id",
+            "date": "input.date",
+            "reference_date": "input.reference_date",
+            "day": "input.day",
+            "clock_in": "input.clock_in",
+            "clock_out": "input.clock_out",
+            "observations": "input.observations",
+            "half_day": "input.half_day",
+            "workable": "input.workable",
+            "location_type": "input.location_type",
+            "source": "input.source",
+            "time_settings_break_configuration_id": "input.time_settings_break_configuration_id",
+            "workplace_id": "input.workplace_id",
+            "project_worker_id": "input.project_worker_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "attendance_shift_autofill",
+      "effect": "write",
+      "scopes": [
+        "time_tracking"
+      ],
+      "labels": {
+        "fr": "Remplir automatiquement les pointages d'une période",
+        "en": "Autofill shifts for a period"
+      },
+      "input": {
+        "fields": {
+          "employee_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "start_on": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "end_on": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "source": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "attendance",
+          "shifts",
+          "autofill"
+        ],
+        "body": {
+          "json": {
+            "employee_ids": "input.employee_ids",
+            "start_on": "input.start_on",
+            "end_on": "input.end_on",
+            "source": "input.source"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "attendance_shift_break_end",
+      "effect": "write",
+      "scopes": [
+        "time_tracking"
+      ],
+      "labels": {
+        "fr": "Terminer la pause d'un pointage",
+        "en": "End the break of a shift"
+      },
+      "input": {
+        "fields": {
+          "employee_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "now": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "observations": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "project_worker_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "subproject_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "attendance",
+          "shifts",
+          "break_end"
+        ],
+        "body": {
+          "json": {
+            "employee_id": "input.employee_id",
+            "now": "input.now",
+            "observations": "input.observations",
+            "project_worker_id": "input.project_worker_id",
+            "subproject_id": "input.subproject_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "attendance_shift_break_start",
+      "effect": "write",
+      "scopes": [
+        "time_tracking"
+      ],
+      "labels": {
+        "fr": "Commencer une pause dans un pointage",
+        "en": "Start a break in a shift"
+      },
+      "input": {
+        "fields": {
+          "employee_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "now": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "observations": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "time_settings_break_configuration_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "attendance",
+          "shifts",
+          "break_start"
+        ],
+        "body": {
+          "json": {
+            "employee_id": "input.employee_id",
+            "now": "input.now",
+            "observations": "input.observations",
+            "time_settings_break_configuration_id": "input.time_settings_break_configuration_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "attendance_shift_clock_in",
+      "effect": "write",
+      "scopes": [
+        "time_tracking"
+      ],
+      "labels": {
+        "fr": "Pointer l'arrivée d'un salarié",
+        "en": "Clock in an employee"
+      },
+      "input": {
+        "fields": {
+          "employee_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "now": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "latitude": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "longitude": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "accuracy": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "observations": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "location_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "office",
+                    "business_trip",
+                    "work_from_home"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "workplace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "time_settings_break_configuration_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "project_worker_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "subproject_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "attendance",
+          "shifts",
+          "clock_in"
+        ],
+        "body": {
+          "json": {
+            "employee_id": "input.employee_id",
+            "now": "input.now",
+            "latitude": "input.latitude",
+            "longitude": "input.longitude",
+            "accuracy": "input.accuracy",
+            "observations": "input.observations",
+            "location_type": "input.location_type",
+            "workplace_id": "input.workplace_id",
+            "time_settings_break_configuration_id": "input.time_settings_break_configuration_id",
+            "project_worker_id": "input.project_worker_id",
+            "subproject_id": "input.subproject_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "attendance_shift_clock_out",
+      "effect": "write",
+      "scopes": [
+        "time_tracking"
+      ],
+      "labels": {
+        "fr": "Pointer le départ d'un salarié",
+        "en": "Clock out an employee"
+      },
+      "input": {
+        "fields": {
+          "employee_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "now": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "latitude": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "longitude": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "accuracy": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "observations": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "attendance",
+          "shifts",
+          "clock_out"
+        ],
+        "body": {
+          "json": {
+            "employee_id": "input.employee_id",
+            "now": "input.now",
+            "latitude": "input.latitude",
+            "longitude": "input.longitude",
+            "accuracy": "input.accuracy",
+            "observations": "input.observations"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "attendance_shift_toggle_clock",
+      "effect": "write",
+      "scopes": [
+        "time_tracking"
+      ],
+      "labels": {
+        "fr": "Pointer l'arrivée ou le départ d'un salarié",
+        "en": "Clock an employee in or out"
+      },
+      "input": {
+        "fields": {
+          "employee_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "clock_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "location_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "office",
+                    "business_trip",
+                    "work_from_home"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "observations": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "time_settings_break_configuration_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "attendance",
+          "shifts",
+          "toggle_clock"
+        ],
+        "body": {
+          "json": {
+            "employee_id": "input.employee_id",
+            "clock_time": "input.clock_time",
+            "location_type": "input.location_type",
+            "observations": "input.observations",
+            "time_settings_break_configuration_id": "input.time_settings_break_configuration_id",
+            "project_id": "input.project_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "attendance_shift_get",
+      "effect": "read",
+      "scopes": [
+        "time_tracking"
+      ],
+      "labels": {
+        "fr": "Lire un pointage",
+        "en": "Reads a single Shift"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "attendance",
+          "shifts",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "attendance_shift_update",
+      "effect": "write",
+      "scopes": [
+        "time_tracking"
+      ],
+      "labels": {
+        "fr": "Modifier un pointage",
+        "en": "Updates a Shift"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "body_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "clock_in": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "clock_out": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "reference_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "observations": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "location_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "office",
+                    "business_trip",
+                    "work_from_home"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "workplace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "time_settings_break_configuration_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "attendance",
+          "shifts",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "id": "input.body_id",
+            "clock_in": "input.clock_in",
+            "clock_out": "input.clock_out",
+            "date": "input.date",
+            "reference_date": "input.reference_date",
+            "observations": "input.observations",
+            "location_type": "input.location_type",
+            "workplace_id": "input.workplace_id",
+            "time_settings_break_configuration_id": "input.time_settings_break_configuration_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "attendance_shift_delete",
+      "effect": "write",
+      "scopes": [
+        "time_tracking"
+      ],
+      "labels": {
+        "fr": "Supprimer un pointage",
+        "en": "Deletes a Shift"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "attendance",
+          "shifts",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "attendance_worked_time_list",
+      "effect": "read",
+      "scopes": [
+        "time_tracking"
+      ],
+      "labels": {
+        "fr": "Lister les temps travaillés",
+        "en": "Reads all Worked times"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "start_on": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "end_on": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "employee_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "include_time_range_category": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "include_non_attendable_employees": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "attendance",
+          "worked_times"
+        ],
+        "query": {
+          "ids[]": "input.ids",
+          "start_on": "input.start_on",
+          "end_on": "input.end_on",
+          "employee_ids[]": "input.employee_ids",
+          "include_time_range_category": "input.include_time_range_category",
+          "include_non_attendable_employees": "input.include_non_attendable_employees"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "worked_times"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "attendance_worked_time_get",
+      "effect": "read",
+      "scopes": [
+        "time_tracking"
+      ],
+      "labels": {
+        "fr": "Lire un temps travaillé",
+        "en": "Reads a single Worked time"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "attendance",
+          "worked_times",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

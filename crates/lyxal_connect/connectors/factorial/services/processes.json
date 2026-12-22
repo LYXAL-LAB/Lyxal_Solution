@@ -1,0 +1,215 @@
+{
+  "operations": [
+    {
+      "id": "process_materialized_process_create",
+      "effect": "write",
+      "scopes": [
+        "processes"
+      ],
+      "labels": {
+        "fr": "Créer un processus en cours",
+        "en": "Creates a Materialized process"
+      },
+      "input": {
+        "fields": {
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "process_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "employee_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "processes",
+          "materialized_processes"
+        ],
+        "body": {
+          "json": {
+            "company_id": "input.company_id",
+            "process_id": "input.process_id",
+            "employee_id": "input.employee_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "process_process_list",
+      "effect": "read",
+      "scopes": [
+        "processes"
+      ],
+      "labels": {
+        "fr": "Lister les processus",
+        "en": "Reads all Processes"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "categories": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "onboarding",
+                          "offboarding",
+                          "training",
+                          "custom"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "processes",
+          "processes"
+        ],
+        "query": {
+          "ids[]": "input.ids",
+          "categories[]": "input.categories",
+          "name": "input.name"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "processes"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "process_process_get",
+      "effect": "read",
+      "scopes": [
+        "processes"
+      ],
+      "labels": {
+        "fr": "Lire un processus",
+        "en": "Reads a single Process"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "processes",
+          "processes",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

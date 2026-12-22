@@ -1,0 +1,51 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "ids": [
+      "1"
+    ],
+    "contract_version_ids": [
+      "10"
+    ],
+    "employee_ids": [
+      "5"
+    ],
+    "payroll_concept_ids": [
+      "20"
+    ]
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/2026-10-01/resources/compensations/additional_compensations",
+    "query": {
+      "ids[]": [
+        "1"
+      ],
+      "contract_version_ids[]": [
+        "10"
+      ],
+      "employee_ids[]": [
+        "5"
+      ],
+      "payroll_concept_ids[]": [
+        "20"
+      ]
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

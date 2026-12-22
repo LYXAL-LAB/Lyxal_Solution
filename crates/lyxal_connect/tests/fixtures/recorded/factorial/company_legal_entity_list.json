@@ -1,0 +1,98 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "ids": [
+      "754",
+      "98"
+    ],
+    "employees_ids": [
+      "1",
+      "2",
+      "3"
+    ],
+    "companies_ids": [
+      "1"
+    ],
+    "country_ids": [
+      "es"
+    ]
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/2026-10-01/resources/companies/legal_entities",
+    "query": {
+      "ids[]": [
+        "754",
+        "98"
+      ],
+      "employees_ids[]": [
+        "1",
+        "2",
+        "3"
+      ],
+      "companies_ids[]": [
+        "1"
+      ],
+      "country_ids[]": [
+        "es"
+      ]
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "754",
+          "company_id": "1",
+          "country": "es",
+          "legal_name": "Acme Inc.",
+          "currency": "EUR",
+          "tin": "H41192410",
+          "siret": "12345678901234",
+          "city": "Barcelona",
+          "state": "Barcelona",
+          "postal_code": "08005",
+          "address_line_1": "Carrer Mallorca",
+          "address_line_2": "61 2A"
+        }
+      ],
+      "meta": {
+        "start_cursor": "exemple",
+        "end_cursor": "exemple",
+        "has_previous_page": false,
+        "has_next_page": true,
+        "limit": 1,
+        "total": 1
+      }
+    }
+  },
+  "output": {
+    "legal_entities": [
+      {
+        "id": "754",
+        "company_id": "1",
+        "country": "es",
+        "legal_name": "Acme Inc.",
+        "currency": "EUR",
+        "tin": "H41192410",
+        "siret": "12345678901234",
+        "city": "Barcelona",
+        "state": "Barcelona",
+        "postal_code": "08005",
+        "address_line_1": "Carrer Mallorca",
+        "address_line_2": "61 2A"
+      }
+    ]
+  },
+  "next": {
+    "after_id": "exemple"
+  }
+}

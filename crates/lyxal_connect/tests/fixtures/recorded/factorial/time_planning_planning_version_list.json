@@ -1,0 +1,82 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "employee_ids": [
+      "1",
+      "2",
+      "3"
+    ],
+    "for_shifts": true,
+    "only_active": false,
+    "planning_tool": "shift_management",
+    "schedule_ids": [
+      "1",
+      "2",
+      "3"
+    ]
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/2026-10-01/resources/time_planning/planning_versions",
+    "query": {
+      "employee_ids[]": [
+        "1",
+        "2",
+        "3"
+      ],
+      "for_shifts": "true",
+      "only_active": "false",
+      "planning_tool": "shift_management",
+      "schedule_ids[]": [
+        "1",
+        "2",
+        "3"
+      ]
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "1",
+          "effective_at": "2020-09-07",
+          "planning_tool": "shift_management",
+          "number_of_rest_days_in_cents": 200,
+          "employee_id": "1",
+          "work_schedule_schedule_id": "1"
+        }
+      ],
+      "meta": {
+        "start_cursor": "exemple",
+        "end_cursor": "exemple",
+        "has_previous_page": false,
+        "has_next_page": true,
+        "limit": 1,
+        "total": 1
+      }
+    }
+  },
+  "output": {
+    "planning_versions": [
+      {
+        "id": "1",
+        "effective_at": "2020-09-07",
+        "planning_tool": "shift_management",
+        "number_of_rest_days_in_cents": 200,
+        "employee_id": "1",
+        "work_schedule_schedule_id": "1"
+      }
+    ]
+  },
+  "next": {
+    "after_id": "exemple"
+  }
+}

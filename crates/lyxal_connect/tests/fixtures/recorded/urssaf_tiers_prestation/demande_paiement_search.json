@@ -1,0 +1,107 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "date_debut": "2019-11-01T00:00:00Z",
+    "date_fin": "2019-11-30T00:00:00Z"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/atp/v1/tiersPrestations/demandePaiement/rechercher",
+    "query": {},
+    "body_json": {
+      "dateDebut": "2019-11-01T00:00:00Z",
+      "dateFin": "2019-11-30T00:00:00Z"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "errors": [
+        {
+          "code": "PARAM_INVALIDE",
+          "message": "Requête incorrecte",
+          "description": "Le format du champ numDemandeExterne est incorrect"
+        }
+      ],
+      "infoDemandePaiements": [
+        {
+          "idDemandePaiement": "11000000000104",
+          "demandePaiement": {
+            "idTiersFacturation": "1081230",
+            "idClient": "11000000000104",
+            "dateNaissanceClient": "1986-11-30T00:00:00Z",
+            "numFactureTiers": "11000000000104",
+            "dateFacture": "2019-12-01T00:00:00Z",
+            "dateDebutEmploi": "2019-11-01T00:00:00Z",
+            "dateFinEmploi": "2019-11-30T00:00:00Z",
+            "mntAcompte": "100",
+            "dateVersementAcompte": "2019-11-25T00:00:00Z",
+            "mntFactureTTC": "2000",
+            "mntFactureHT": "1800",
+            "inputPrestations": []
+          },
+          "statut": {
+            "code": "1",
+            "libelle": "intégrée"
+          },
+          "infoRejet": {
+            "code": "PREST_ABS",
+            "commentaire": "La prestation n'a pas été honorée."
+          },
+          "infoVirement": {
+            "mntVirement": "2000",
+            "dateVirement": "2019-12-05T00:00:00Z"
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "errors": [
+      {
+        "code": "PARAM_INVALIDE",
+        "message": "Requête incorrecte",
+        "description": "Le format du champ numDemandeExterne est incorrect"
+      }
+    ],
+    "infoDemandePaiements": [
+      {
+        "idDemandePaiement": "11000000000104",
+        "demandePaiement": {
+          "idTiersFacturation": "1081230",
+          "idClient": "11000000000104",
+          "dateNaissanceClient": "1986-11-30T00:00:00Z",
+          "numFactureTiers": "11000000000104",
+          "dateFacture": "2019-12-01T00:00:00Z",
+          "dateDebutEmploi": "2019-11-01T00:00:00Z",
+          "dateFinEmploi": "2019-11-30T00:00:00Z",
+          "mntAcompte": "100",
+          "dateVersementAcompte": "2019-11-25T00:00:00Z",
+          "mntFactureTTC": "2000",
+          "mntFactureHT": "1800",
+          "inputPrestations": []
+        },
+        "statut": {
+          "code": "1",
+          "libelle": "intégrée"
+        },
+        "infoRejet": {
+          "code": "PREST_ABS",
+          "commentaire": "La prestation n'a pas été honorée."
+        },
+        "infoVirement": {
+          "mntVirement": "2000",
+          "dateVirement": "2019-12-05T00:00:00Z"
+        }
+      }
+    ]
+  }
+}

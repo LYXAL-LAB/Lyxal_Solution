@@ -1,0 +1,78 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "training_id": "1",
+    "ids": [
+      "1"
+    ],
+    "search": "Jane",
+    "team_id": "1",
+    "status": "notstarted",
+    "class_id": "1",
+    "employee_id": "20",
+    "due_date": "7"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/2026-10-01/resources/trainings/training_memberships",
+    "query": {
+      "training_id": "1",
+      "ids[]": [
+        "1"
+      ],
+      "search": "Jane",
+      "team_id": "1",
+      "status": "notstarted",
+      "class_id": "1",
+      "employee_id": "20",
+      "due_date": "7"
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "1",
+          "access_id": "20",
+          "employee_id": "20",
+          "training_id": "1",
+          "status": "notstarted",
+          "training_due_date": "2022-01-01",
+          "training_completed_at": "2022-01-01"
+        }
+      ],
+      "meta": {
+        "start_cursor": "exemple",
+        "end_cursor": "exemple",
+        "has_previous_page": false,
+        "has_next_page": true,
+        "limit": 1,
+        "total": 1
+      }
+    }
+  },
+  "output": {
+    "training_memberships": [
+      {
+        "id": "1",
+        "access_id": "20",
+        "employee_id": "20",
+        "training_id": "1",
+        "status": "notstarted",
+        "training_due_date": "2022-01-01",
+        "training_completed_at": "2022-01-01"
+      }
+    ]
+  },
+  "next": {
+    "after_id": "exemple"
+  }
+}

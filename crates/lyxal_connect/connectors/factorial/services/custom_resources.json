@@ -1,0 +1,508 @@
+{
+  "operations": [
+    {
+      "id": "custom_resource_resource_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les ressources personnalisées",
+        "en": "Reads all Resources"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "employee_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "custom_resources",
+          "resources"
+        ],
+        "query": {
+          "ids[]": "input.ids",
+          "employee_ids[]": "input.employee_ids"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "resources"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "custom_resource_resource_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une ressource personnalisée",
+        "en": "Reads a single Resource"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "custom_resources",
+          "resources",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "custom_resource_schema_list",
+      "effect": "read",
+      "scopes": [
+        "custom_fields"
+      ],
+      "labels": {
+        "fr": "Lister les schémas de ressource personnalisée",
+        "en": "Reads all Schemas"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "custom_resources",
+          "schemas"
+        ],
+        "query": {
+          "ids[]": "input.ids"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "schemas"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "custom_resource_schema_create",
+      "effect": "write",
+      "scopes": [
+        "custom_fields"
+      ],
+      "labels": {
+        "fr": "Créer un schéma de ressource personnalisée",
+        "en": "Creates a Schema"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "effective_at_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "hidden": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "position": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "usage_group_slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "custom_resources",
+          "schemas"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "company_id": "input.company_id",
+            "effective_at_id": "input.effective_at_id",
+            "hidden": "input.hidden",
+            "position": "input.position",
+            "usage_group_slug": "input.usage_group_slug"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "custom_resource_schema_get",
+      "effect": "read",
+      "scopes": [
+        "custom_fields"
+      ],
+      "labels": {
+        "fr": "Lire un schéma de ressource personnalisée",
+        "en": "Reads a single Schema"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "custom_resources",
+          "schemas",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "custom_resource_value_list",
+      "effect": "read",
+      "scopes": [
+        "custom_fields"
+      ],
+      "labels": {
+        "fr": "Lister les valeurs de ressource personnalisée",
+        "en": "Reads all Values"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "employee_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "custom_resources",
+          "values"
+        ],
+        "query": {
+          "ids[]": "input.ids",
+          "employee_ids[]": "input.employee_ids"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "values"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "custom_resource_value_create",
+      "effect": "write",
+      "scopes": [
+        "custom_fields"
+      ],
+      "labels": {
+        "fr": "Créer une valeur de ressource personnalisée",
+        "en": "Creates a Value"
+      },
+      "input": {
+        "fields": {
+          "schema_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "employee_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "custom_resource_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "field_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "value": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "custom_resources",
+          "values"
+        ],
+        "body": {
+          "json": {
+            "schema_id": "input.schema_id",
+            "employee_id": "input.employee_id",
+            "custom_resource_id": "input.custom_resource_id",
+            "field_id": "input.field_id",
+            "value": "input.value"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "custom_resource_value_get",
+      "effect": "read",
+      "scopes": [
+        "custom_fields"
+      ],
+      "labels": {
+        "fr": "Lire une valeur de ressource personnalisée",
+        "en": "Reads a single Value"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "custom_resources",
+          "values",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

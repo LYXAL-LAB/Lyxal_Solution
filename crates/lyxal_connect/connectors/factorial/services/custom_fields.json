@@ -1,0 +1,1181 @@
+{
+  "operations": [
+    {
+      "id": "custom_field_field_list",
+      "effect": "read",
+      "scopes": [
+        "custom_fields"
+      ],
+      "labels": {
+        "fr": "Lister les champs personnalisés",
+        "en": "Reads all Fields"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "field_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "text",
+                    "long_text",
+                    "date",
+                    "rating",
+                    "checkbox",
+                    "single_choice",
+                    "multiple_choice",
+                    "money",
+                    "cents"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "label": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "custom_fields",
+          "fields"
+        ],
+        "query": {
+          "ids[]": "input.ids",
+          "field_type": "input.field_type",
+          "label": "input.label",
+          "slug": "input.slug",
+          "company_id": "input.company_id"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "fields"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "custom_field_field_create",
+      "effect": "write",
+      "scopes": [
+        "custom_fields"
+      ],
+      "labels": {
+        "fr": "Créer un champ personnalisé",
+        "en": "Creates a Field"
+      },
+      "input": {
+        "fields": {
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "editable": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "owned",
+                    "reportees",
+                    "team_leader",
+                    "legal_entity",
+                    "everybody"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "visible": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "owned",
+                    "reportees",
+                    "team_leader",
+                    "legal_entity",
+                    "everybody"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "label": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "field_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "text",
+                    "long_text",
+                    "date",
+                    "rating",
+                    "checkbox",
+                    "single_choice",
+                    "multiple_choice",
+                    "money",
+                    "cents"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "min_value": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "max_value": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "required": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "options": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "position": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "custom_fields",
+          "fields"
+        ],
+        "body": {
+          "json": {
+            "company_id": "input.company_id",
+            "editable": "input.editable",
+            "visible": "input.visible",
+            "label": "input.label",
+            "field_type": "input.field_type",
+            "min_value": "input.min_value",
+            "max_value": "input.max_value",
+            "required": "input.required",
+            "options": "input.options",
+            "position": "input.position"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "custom_field_field_get",
+      "effect": "read",
+      "scopes": [
+        "custom_fields"
+      ],
+      "labels": {
+        "fr": "Lire un champ personnalisé",
+        "en": "Reads a single Field"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "custom_fields",
+          "fields",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "custom_field_field_delete",
+      "effect": "write",
+      "scopes": [
+        "custom_fields"
+      ],
+      "labels": {
+        "fr": "Supprimer un champ personnalisé",
+        "en": "Deletes a Field"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "custom_fields",
+          "fields",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "custom_field_option_list",
+      "effect": "read",
+      "scopes": [
+        "custom_fields"
+      ],
+      "labels": {
+        "fr": "Lister les options de champ personnalisé",
+        "en": "Reads all Options"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "field_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "custom_fields",
+          "options"
+        ],
+        "query": {
+          "ids[]": "input.ids",
+          "field_ids[]": "input.field_ids"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "options"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "custom_field_option_create",
+      "effect": "write",
+      "scopes": [
+        "custom_fields"
+      ],
+      "labels": {
+        "fr": "Créer une option de champ personnalisé",
+        "en": "Creates an Option"
+      },
+      "input": {
+        "fields": {
+          "label": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "is_active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "field_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "custom_fields",
+          "options"
+        ],
+        "body": {
+          "json": {
+            "label": "input.label",
+            "is_active": "input.is_active",
+            "field_id": "input.field_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "custom_field_option_get",
+      "effect": "read",
+      "scopes": [
+        "custom_fields"
+      ],
+      "labels": {
+        "fr": "Lire une option de champ personnalisé",
+        "en": "Reads a single Option"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "custom_fields",
+          "options",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "custom_field_resource_field_list",
+      "effect": "read",
+      "scopes": [
+        "custom_fields"
+      ],
+      "labels": {
+        "fr": "Lister les champs personnalisés des ressources",
+        "en": "Reads all Resource fields"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "field_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "schema_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "custom_fields",
+          "resource_fields"
+        ],
+        "query": {
+          "ids[]": "input.ids",
+          "field_ids[]": "input.field_ids",
+          "schema_ids[]": "input.schema_ids"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "resource_fields"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "custom_field_resource_field_create",
+      "effect": "write",
+      "scopes": [
+        "custom_fields"
+      ],
+      "labels": {
+        "fr": "Créer un champ personnalisé d'une ressource",
+        "en": "Creates a Resource field"
+      },
+      "input": {
+        "fields": {
+          "schema_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "label": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "field_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "text",
+                    "long_text",
+                    "date",
+                    "rating",
+                    "checkbox",
+                    "single_choice",
+                    "multiple_choice",
+                    "money",
+                    "cents"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "required": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "max_value": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "min_value": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "position": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "editable": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "owned",
+                    "reportees",
+                    "team_leader",
+                    "legal_entity",
+                    "everybody"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "visible": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "owned",
+                    "reportees",
+                    "team_leader",
+                    "legal_entity",
+                    "everybody"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "options": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "custom_fields",
+          "resource_fields"
+        ],
+        "body": {
+          "json": {
+            "schema_id": "input.schema_id",
+            "company_id": "input.company_id",
+            "label": "input.label",
+            "field_type": "input.field_type",
+            "required": "input.required",
+            "max_value": "input.max_value",
+            "min_value": "input.min_value",
+            "position": "input.position",
+            "editable": "input.editable",
+            "visible": "input.visible",
+            "options": "input.options"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "custom_field_resource_field_get",
+      "effect": "read",
+      "scopes": [
+        "custom_fields"
+      ],
+      "labels": {
+        "fr": "Lire un champ personnalisé d'une ressource",
+        "en": "Reads a single Resource field"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "custom_fields",
+          "resource_fields",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "custom_field_value_list",
+      "effect": "read",
+      "scopes": [
+        "custom_fields"
+      ],
+      "labels": {
+        "fr": "Lister les valeurs de champ personnalisé",
+        "en": "Reads all Values"
+      },
+      "input": {
+        "fields": {
+          "employee_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "identifiers": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "instance_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "value": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "field_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "updated_at_gteq": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "custom_fields",
+          "values"
+        ],
+        "query": {
+          "employee_ids[]": "input.employee_ids",
+          "identifiers[]": "input.identifiers",
+          "ids[]": "input.ids",
+          "instance_id": "input.instance_id",
+          "value": "input.value",
+          "slug": "input.slug",
+          "field_id": "input.field_id",
+          "updated_at_gteq": "input.updated_at_gteq"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "values"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "custom_field_value_create",
+      "effect": "write",
+      "scopes": [
+        "custom_fields"
+      ],
+      "labels": {
+        "fr": "Créer une valeur de champ personnalisé",
+        "en": "Creates a Value"
+      },
+      "input": {
+        "fields": {
+          "field_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "valuable_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "valuable_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "value": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "custom_fields",
+          "values"
+        ],
+        "body": {
+          "json": {
+            "field_id": "input.field_id",
+            "valuable_type": "input.valuable_type",
+            "valuable_id": "input.valuable_id",
+            "value": "input.value"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "custom_field_value_get",
+      "effect": "read",
+      "scopes": [
+        "custom_fields"
+      ],
+      "labels": {
+        "fr": "Lire une valeur de champ personnalisé",
+        "en": "Reads a single Value"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "custom_fields",
+          "values",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "custom_field_value_update",
+      "effect": "write",
+      "scopes": [
+        "custom_fields"
+      ],
+      "labels": {
+        "fr": "Modifier une valeur de champ personnalisé",
+        "en": "Updates a Value"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "body_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "value": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "custom_fields",
+          "values",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "id": "input.body_id",
+            "value": "input.value"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

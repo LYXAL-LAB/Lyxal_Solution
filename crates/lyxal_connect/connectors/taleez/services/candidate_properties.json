@@ -1,0 +1,95 @@
+{
+  "operations": [
+    {
+      "id": "candidate_property_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les propriétés de candidat de l'entreprise",
+        "en": "List available candidate properties in your company"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "with_disabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "candidate-properties"
+        ],
+        "query": {
+          "page": "input.page",
+          "pageSize": "input.page_size",
+          "withDisabled": "input.with_disabled"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size",
+        "start": 0,
+        "has_more": "/hasMore"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/list",
+        "key": "candidate_properties"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "candidate_property_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une propriété de candidat",
+        "en": "Get details of a candidate property"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "candidate-properties",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

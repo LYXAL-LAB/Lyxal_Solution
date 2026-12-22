@@ -1,0 +1,476 @@
+{
+  "operations": [
+    {
+      "id": "particulier_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Inscrire un particulier client",
+        "en": "Register an individual client"
+      },
+      "input": {
+        "fields": {
+          "civilite": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "1",
+                    "2"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "nom_naissance": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[\\pL]+(([\\pL'\\- ])*)+([\\pL])|(^[\\pL])$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "nom_usage": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[\\pL]+(([\\pL'\\- ])*)+([\\pL])|(^[\\pL])$"
+                }
+              }
+            ]
+          },
+          "prenoms": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 256
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[\\pL]+(['\\-]*[\\pL]+)*((\\ ){1}[\\pL]+(['\\-]*[\\pL]+)*)*$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date_naissance": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "lieu_naissance": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "codePaysNaissance": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 5,
+                              "max_length": 5
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[0-9]{5}$"
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "departementNaissance": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 3,
+                              "max_length": 3
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[09][0-9][0-9abAB]$"
+                            }
+                          }
+                        ]
+                      },
+                      "communeNaissance": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "codeCommune": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 3,
+                                          "max_length": 3
+                                        }
+                                      },
+                                      {
+                                        "rule": "regex",
+                                        "options": {
+                                          "pattern": "^[0-9]{3}$"
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "libelleCommune": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 50
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "numero_telephone_portable": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(0|\\+33)[6-7]([0-9]{2}){4}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "adresse_mail": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[-A-Za-z0-9_]+(\\.[-A-Za-z0-9_]+)*@[A-Za-z0-9]+((-|\\.)[A-Za-z0-9]+)*\\.[A-Za-z]+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "adresse_postale": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "numeroVoie": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 20
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^(?:[1-9][0-9]{0,19}|0[0-9]{1,19})$"
+                            }
+                          }
+                        ]
+                      },
+                      "lettreVoie": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 1
+                            }
+                          }
+                        ]
+                      },
+                      "codeTypeVoie": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^([0-9A-Za-z]){0,4}$"
+                            }
+                          }
+                        ]
+                      },
+                      "libelleVoie": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 28
+                            }
+                          }
+                        ]
+                      },
+                      "complement": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 38
+                            }
+                          }
+                        ]
+                      },
+                      "lieuDit": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 38
+                            }
+                          }
+                        ]
+                      },
+                      "libelleCommune": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 50
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "codeCommune": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 5,
+                              "max_length": 5
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[0-9][0-9a-bA-B][0-9]{3}$"
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "codePostal": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 5,
+                              "max_length": 5
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[0-9]{5}$"
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "codePays": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 5,
+                              "max_length": 5
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[0-9]{5}$"
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "coordonnee_bancaire": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "bic": {
+                        "pipeline": [
+                          {
+                            "rule": "bic"
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[a-zA-Z]{6}[0-9a-zA-Z]{2}([0-9a-zA-Z]{3})?$"
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "iban": {
+                        "pipeline": [
+                          {
+                            "rule": "iban"
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[a-zA-Z]{2}[0-9]{2}[a-zA-Z0-9]{4}[0-9]{7}([a-zA-Z0-9]?){0,16}$"
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "titulaire": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 100
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "particulier"
+        ],
+        "body": {
+          "json": {
+            "civilite": "input.civilite",
+            "nomNaissance": "input.nom_naissance",
+            "nomUsage": "input.nom_usage",
+            "prenoms": "input.prenoms",
+            "dateNaissance": "input.date_naissance",
+            "lieuNaissance": "input.lieu_naissance",
+            "numeroTelephonePortable": "input.numero_telephone_portable",
+            "adresseMail": "input.adresse_mail",
+            "adressePostale": "input.adresse_postale",
+            "coordonneeBancaire": "input.coordonnee_bancaire"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/0/code"
+      }
+    }
+  ]
+}

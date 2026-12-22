@@ -1,0 +1,3916 @@
+{
+  "operations": [
+    {
+      "id": "performance_agreement_list",
+      "effect": "read",
+      "scopes": [
+        "performance"
+      ],
+      "labels": {
+        "fr": "Lister les plans d'action",
+        "en": "Reads all Agreements"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "process_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "target_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "performance",
+          "agreements"
+        ],
+        "query": {
+          "ids[]": "input.ids",
+          "process_ids[]": "input.process_ids",
+          "target_ids[]": "input.target_ids"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "agreements"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "performance_agreement_bulk_initiate",
+      "effect": "write",
+      "scopes": [
+        "performance"
+      ],
+      "labels": {
+        "fr": "Ouvrir des plans d'action par lot",
+        "en": "Bulk initiate action plans"
+      },
+      "input": {
+        "fields": {
+          "process_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "performance",
+          "agreements",
+          "bulk_initiate"
+        ],
+        "body": {
+          "json": {
+            "process_id": "input.process_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "performance_agreement_initiate",
+      "effect": "write",
+      "scopes": [
+        "performance"
+      ],
+      "labels": {
+        "fr": "Ouvrir un plan d'action",
+        "en": "Initiate an action plan"
+      },
+      "input": {
+        "fields": {
+          "process_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "target_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "performance",
+          "agreements",
+          "initiate"
+        ],
+        "body": {
+          "json": {
+            "process_id": "input.process_id",
+            "target_id": "input.target_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "performance_agreement_get",
+      "effect": "read",
+      "scopes": [
+        "performance"
+      ],
+      "labels": {
+        "fr": "Lire un plan d'action",
+        "en": "Reads a single Agreement"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "performance",
+          "agreements",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "performance_company_employee_score_scale_list",
+      "effect": "read",
+      "scopes": [
+        "performance"
+      ],
+      "labels": {
+        "fr": "Lister les échelles de notation de l'entreprise",
+        "en": "Reads all Company employee score scales"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "performance",
+          "company_employee_score_scales"
+        ],
+        "query": {
+          "ids[]": "input.ids"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "company_employee_score_scales"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "performance_company_employee_score_scale_set",
+      "effect": "write",
+      "scopes": [
+        "performance"
+      ],
+      "labels": {
+        "fr": "Fixer l'échelle de notation de l'entreprise",
+        "en": "Set the company employee score scale"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "scale_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "performance",
+          "company_employee_score_scales",
+          "set"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "scale_id": "input.scale_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "performance_company_employee_score_scale_get",
+      "effect": "read",
+      "scopes": [
+        "performance"
+      ],
+      "labels": {
+        "fr": "Lire une échelle de notation de l'entreprise",
+        "en": "Reads a single Company employee score scale"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "performance",
+          "company_employee_score_scales",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "performance_employee_score_scale_list",
+      "effect": "read",
+      "scopes": [
+        "performance"
+      ],
+      "labels": {
+        "fr": "Lister les échelles de notation des salariés",
+        "en": "Reads all Employee score scales"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "performance",
+          "employee_score_scales"
+        ],
+        "query": {
+          "ids[]": "input.ids"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "employee_score_scales"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "performance_employee_score_scale_get",
+      "effect": "read",
+      "scopes": [
+        "performance"
+      ],
+      "labels": {
+        "fr": "Lire une échelle de notation des salariés",
+        "en": "Reads a single Employee score scale"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "performance",
+          "employee_score_scales",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "performance_review_evaluation_answer_list",
+      "effect": "read",
+      "scopes": [
+        "performance"
+      ],
+      "labels": {
+        "fr": "Lister les réponses d'évaluation",
+        "en": "Reads all Review evaluation answers"
+      },
+      "input": {
+        "fields": {
+          "performance_review_evaluation_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "performance",
+          "review_evaluation_answers"
+        ],
+        "query": {
+          "performance_review_evaluation_ids[]": "input.performance_review_evaluation_ids"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "review_evaluation_answers"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "performance_review_evaluation_score_list",
+      "effect": "read",
+      "scopes": [
+        "performance"
+      ],
+      "labels": {
+        "fr": "Lister les notes d'évaluation",
+        "en": "Reads all Review evaluation scores"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "review_process_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "review_evaluation_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "target_access_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "reviewer_strategies": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "self",
+                          "manager",
+                          "direct_reports",
+                          "peers"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "review_process_target_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "performance",
+          "review_evaluation_scores"
+        ],
+        "query": {
+          "ids[]": "input.ids",
+          "review_process_ids[]": "input.review_process_ids",
+          "review_evaluation_ids[]": "input.review_evaluation_ids",
+          "target_access_ids[]": "input.target_access_ids",
+          "reviewer_strategies[]": "input.reviewer_strategies",
+          "review_process_target_ids[]": "input.review_process_target_ids"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "review_evaluation_scores"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "performance_review_evaluation_score_get",
+      "effect": "read",
+      "scopes": [
+        "performance"
+      ],
+      "labels": {
+        "fr": "Lire une note d'évaluation",
+        "en": "Reads a single Review evaluation score"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "performance",
+          "review_evaluation_scores",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "performance_review_evaluation_list",
+      "effect": "read",
+      "scopes": [
+        "performance"
+      ],
+      "labels": {
+        "fr": "Lister les évaluations",
+        "en": "Reads all Review evaluations"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "performance_review_process_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "published": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "reviewer_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "reviewer_strategies": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "self",
+                          "manager",
+                          "direct_reports",
+                          "peers"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "target_access_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "review_process_target_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "with_targets_managed_by_filter_manager_employee_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "with_targets_managed_by_filter_only_direct_reports": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "exclude_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "performance",
+          "review_evaluations"
+        ],
+        "query": {
+          "ids[]": "input.ids",
+          "performance_review_process_ids[]": "input.performance_review_process_ids",
+          "published": "input.published",
+          "reviewer_ids[]": "input.reviewer_ids",
+          "reviewer_strategies[]": "input.reviewer_strategies",
+          "target_access_ids[]": "input.target_access_ids",
+          "review_process_target_ids[]": "input.review_process_target_ids",
+          "with_targets_managed_by_filter[manager_employee_id]": "input.with_targets_managed_by_filter_manager_employee_id",
+          "with_targets_managed_by_filter[only_direct_reports]": "input.with_targets_managed_by_filter_only_direct_reports",
+          "exclude_ids[]": "input.exclude_ids"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "review_evaluations"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "performance_review_evaluation_replace_reviewer",
+      "effect": "write",
+      "scopes": [
+        "performance"
+      ],
+      "labels": {
+        "fr": "Remplacer l'évaluateur d'une évaluation",
+        "en": "Replace the reviewer of a review evaluation"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "new_reviewer_access_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "performance",
+          "review_evaluations",
+          "replace_reviewer"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "new_reviewer_access_id": "input.new_reviewer_access_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "performance_review_evaluation_get",
+      "effect": "read",
+      "scopes": [
+        "performance"
+      ],
+      "labels": {
+        "fr": "Lire une évaluation",
+        "en": "Reads a single Review evaluation"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "performance",
+          "review_evaluations",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "performance_review_owner_list",
+      "effect": "read",
+      "scopes": [
+        "performance"
+      ],
+      "labels": {
+        "fr": "Lister les responsables de campagne d'évaluation",
+        "en": "Reads all Review owners"
+      },
+      "input": {
+        "fields": {
+          "performance_review_process_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "performance",
+          "review_owners"
+        ],
+        "query": {
+          "performance_review_process_ids[]": "input.performance_review_process_ids"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "review_owners"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "performance_review_owner_bulk_create",
+      "effect": "write",
+      "scopes": [
+        "performance"
+      ],
+      "labels": {
+        "fr": "Créer des responsables de campagne d'évaluation par lot",
+        "en": "Bulk create review owners"
+      },
+      "input": {
+        "fields": {
+          "review_process_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "owner_access_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "performance",
+          "review_owners",
+          "bulk_create"
+        ],
+        "body": {
+          "json": {
+            "review_process_id": "input.review_process_id",
+            "owner_access_ids": "input.owner_access_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "performance_review_owner_delete",
+      "effect": "write",
+      "scopes": [
+        "performance"
+      ],
+      "labels": {
+        "fr": "Supprimer un responsable de campagne d'évaluation",
+        "en": "Deletes a Review owner"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "performance",
+          "review_owners",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "performance_review_process_custom_template_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les modèles personnalisés de campagne d'évaluation",
+        "en": "Reads all Review process custom templates"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "author_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "performance",
+          "review_process_custom_templates"
+        ],
+        "query": {
+          "ids[]": "input.ids",
+          "author_ids[]": "input.author_ids",
+          "search": "input.search"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "review_process_custom_templates"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "performance_review_process_custom_template_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un modèle personnalisé de campagne d'évaluation",
+        "en": "Reads a single Review process custom template"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "performance",
+          "review_process_custom_templates",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "performance_review_process_estimated_target_list",
+      "effect": "read",
+      "scopes": [
+        "performance"
+      ],
+      "labels": {
+        "fr": "Lister les participants prévus des campagnes d'évaluation",
+        "en": "Reads all Review process estimated targets"
+      },
+      "input": {
+        "fields": {
+          "performance_review_process_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "access_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "performance",
+          "review_process_estimated_targets"
+        ],
+        "query": {
+          "performance_review_process_ids[]": "input.performance_review_process_ids",
+          "access_ids[]": "input.access_ids"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "review_process_estimated_targets"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "performance_review_process_target_list",
+      "effect": "read",
+      "scopes": [
+        "performance"
+      ],
+      "labels": {
+        "fr": "Lister les participants des campagnes d'évaluation",
+        "en": "Reads all Review process targets"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "access_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "only_for_peer_assignment": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "without_manager": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "performance_review_process_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "agreement_completion_status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "canbeinitiated",
+                    "notinitiated",
+                    "haspendingagreement",
+                    "hassignedagreement",
+                    "haspendingesignaturesagreement",
+                    "haspartiallyesignedagreement",
+                    "hasesignedagreement",
+                    "hasdeclinedagreement",
+                    "hasbouncedemailagreement",
+                    "hascancelledagreement",
+                    "haserroragreement",
+                    "hasexpiredagreement"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "pending_peer_evaluations": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "managed_by_filter_manager_employee_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "managed_by_filter_only_direct_reports": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "performance",
+          "review_process_targets"
+        ],
+        "query": {
+          "ids[]": "input.ids",
+          "access_ids[]": "input.access_ids",
+          "only_for_peer_assignment": "input.only_for_peer_assignment",
+          "without_manager": "input.without_manager",
+          "performance_review_process_ids[]": "input.performance_review_process_ids",
+          "agreement_completion_status": "input.agreement_completion_status",
+          "pending_peer_evaluations": "input.pending_peer_evaluations",
+          "managed_by_filter[manager_employee_id]": "input.managed_by_filter_manager_employee_id",
+          "managed_by_filter[only_direct_reports]": "input.managed_by_filter_only_direct_reports"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "review_process_targets"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "performance_review_process_target_add_peers",
+      "effect": "write",
+      "scopes": [
+        "performance"
+      ],
+      "labels": {
+        "fr": "Ajouter des pairs à un participant d'une campagne d'évaluation",
+        "en": "Add peers to a review process target"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "peer_access_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "performance",
+          "review_process_targets",
+          "add_peers"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "peer_access_ids": "input.peer_access_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "performance_review_process_target_bulk_create",
+      "effect": "write",
+      "scopes": [
+        "performance"
+      ],
+      "labels": {
+        "fr": "Créer des participants d'une campagne d'évaluation par lot",
+        "en": "Bulk create review process targets"
+      },
+      "input": {
+        "fields": {
+          "performance_review_process_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "targets_access_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "performance",
+          "review_process_targets",
+          "bulk_create"
+        ],
+        "body": {
+          "json": {
+            "performance_review_process_id": "input.performance_review_process_id",
+            "targets_access_ids": "input.targets_access_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "performance_review_process_target_remove_peer_evaluations",
+      "effect": "write",
+      "scopes": [
+        "performance"
+      ],
+      "labels": {
+        "fr": "Retirer les évaluations par les pairs d'un participant",
+        "en": "Remove the peer evaluations of a review process target"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "evaluation_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "performance",
+          "review_process_targets",
+          "remove_peer_evaluations"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "evaluation_ids": "input.evaluation_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "performance_review_process_target_get",
+      "effect": "read",
+      "scopes": [
+        "performance"
+      ],
+      "labels": {
+        "fr": "Lire un participant d'une campagne d'évaluation",
+        "en": "Reads a single Review process target"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "performance",
+          "review_process_targets",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "performance_review_process_target_delete",
+      "effect": "write",
+      "scopes": [
+        "performance"
+      ],
+      "labels": {
+        "fr": "Supprimer un participant d'une campagne d'évaluation",
+        "en": "Deletes a Review process target"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "performance",
+          "review_process_targets",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "performance_review_process_list",
+      "effect": "read",
+      "scopes": [
+        "performance"
+      ],
+      "labels": {
+        "fr": "Lister les campagnes d'évaluation",
+        "en": "Reads all Review processes"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "performance",
+          "review_processes"
+        ],
+        "query": {
+          "ids[]": "input.ids",
+          "search": "input.search"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "review_processes"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "performance_review_process_create",
+      "effect": "write",
+      "scopes": [
+        "performance"
+      ],
+      "labels": {
+        "fr": "Créer une campagne d'évaluation",
+        "en": "Creates a Review process"
+      },
+      "input": {
+        "fields": {
+          "author_access_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "reviewer_strategies": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "self",
+                          "manager",
+                          "direct_reports",
+                          "peers"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "target_strategy": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "all_employees",
+                    "by_locations",
+                    "by_teams",
+                    "by_employees",
+                    "manual_selection"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "arguments": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "ends_at": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "agreements_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "employee_score_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "employee_potential_score_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "competencies_assessments_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "performance",
+          "review_processes"
+        ],
+        "body": {
+          "json": {
+            "author_access_id": "input.author_access_id",
+            "name": "input.name",
+            "description": "input.description",
+            "reviewer_strategies": "input.reviewer_strategies",
+            "target_strategy": "input.target_strategy",
+            "arguments": "input.arguments",
+            "ends_at": "input.ends_at",
+            "agreements_enabled": "input.agreements_enabled",
+            "employee_score_enabled": "input.employee_score_enabled",
+            "employee_potential_score_enabled": "input.employee_potential_score_enabled",
+            "competencies_assessments_enabled": "input.competencies_assessments_enabled"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "performance_review_process_create_from_template",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une campagne d'évaluation depuis un modèle",
+        "en": "Create a review process from a template"
+      },
+      "input": {
+        "fields": {
+          "author_access_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "template_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "template_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "predefined",
+                    "custom"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "performance",
+          "review_processes",
+          "create_from_template"
+        ],
+        "body": {
+          "json": {
+            "author_access_id": "input.author_access_id",
+            "template_id": "input.template_id",
+            "template_type": "input.template_type",
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "performance_review_process_duplicate",
+      "effect": "write",
+      "scopes": [
+        "performance"
+      ],
+      "labels": {
+        "fr": "Dupliquer une campagne d'évaluation",
+        "en": "Duplicate a review process"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "author_access_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "performance",
+          "review_processes",
+          "duplicate"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "author_access_id": "input.author_access_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "performance_review_process_remind_in_bulk",
+      "effect": "write",
+      "scopes": [
+        "performance"
+      ],
+      "labels": {
+        "fr": "Relancer les évaluateurs d'une campagne d'évaluation",
+        "en": "Remind the reviewers of a review process"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "evaluation_types": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "self",
+                          "manager",
+                          "direct_reports",
+                          "peers"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "performance",
+          "review_processes",
+          "remind_in_bulk"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "evaluation_types": "input.evaluation_types"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "performance_review_process_remove_schedule",
+      "effect": "write",
+      "scopes": [
+        "performance"
+      ],
+      "labels": {
+        "fr": "Retirer la planification d'une campagne d'évaluation",
+        "en": "Remove the schedule of a review process"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "performance",
+          "review_processes",
+          "remove_schedule"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "performance_review_process_reopen",
+      "effect": "write",
+      "scopes": [
+        "performance"
+      ],
+      "labels": {
+        "fr": "Rouvrir une campagne d'évaluation",
+        "en": "Reopen a review process"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "ends_at": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "performance",
+          "review_processes",
+          "reopen"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "ends_at": "input.ends_at"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "performance_review_process_schedule",
+      "effect": "write",
+      "scopes": [
+        "performance"
+      ],
+      "labels": {
+        "fr": "Planifier une campagne d'évaluation",
+        "en": "Schedule a review process"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "starts_at": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "performance",
+          "review_processes",
+          "schedule"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "starts_at": "input.starts_at"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "performance_review_process_start",
+      "effect": "write",
+      "scopes": [
+        "performance"
+      ],
+      "labels": {
+        "fr": "Démarrer une campagne d'évaluation",
+        "en": "Start a review process"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "performance",
+          "review_processes",
+          "start"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "performance_review_process_stop",
+      "effect": "write",
+      "scopes": [
+        "performance"
+      ],
+      "labels": {
+        "fr": "Arrêter une campagne d'évaluation",
+        "en": "Stop a review process"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "performance",
+          "review_processes",
+          "stop"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "performance_review_process_toggle_archive",
+      "effect": "write",
+      "scopes": [
+        "performance"
+      ],
+      "labels": {
+        "fr": "Archiver ou désarchiver une campagne d'évaluation",
+        "en": "Archive or unarchive a review process"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "performance",
+          "review_processes",
+          "toggle_archive"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "performance_review_process_update_agreements_configuration",
+      "effect": "write",
+      "scopes": [
+        "performance"
+      ],
+      "labels": {
+        "fr": "Modifier le réglage des plans d'action d'une campagne d'évaluation",
+        "en": "Update the action plans configuration of a review process"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "performance",
+          "review_processes",
+          "update_agreements_configuration"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "enabled": "input.enabled"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "performance_review_process_update_basic_info",
+      "effect": "write",
+      "scopes": [
+        "performance"
+      ],
+      "labels": {
+        "fr": "Modifier les informations générales d'une campagne d'évaluation",
+        "en": "Update the basic information of a review process"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "performance",
+          "review_processes",
+          "update_basic_info"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "name": "input.name",
+            "description": "input.description"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "performance_review_process_update_competencies_configuration",
+      "effect": "write",
+      "scopes": [
+        "performance"
+      ],
+      "labels": {
+        "fr": "Modifier le réglage de l'évaluation des compétences d'une campagne d'évaluation",
+        "en": "Update the competencies assessments configuration of a review process"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "performance",
+          "review_processes",
+          "update_competencies_assessments_configuration"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "enabled": "input.enabled"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "performance_review_process_update_deadline",
+      "effect": "write",
+      "scopes": [
+        "performance"
+      ],
+      "labels": {
+        "fr": "Modifier l'échéance d'une campagne d'évaluation",
+        "en": "Update the deadline of a review process"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "ends_at": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "performance",
+          "review_processes",
+          "update_deadline"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "ends_at": "input.ends_at"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "performance_review_process_update_score_configuration",
+      "effect": "write",
+      "scopes": [
+        "performance"
+      ],
+      "labels": {
+        "fr": "Modifier le réglage de la notation des salariés d'une campagne d'évaluation",
+        "en": "Update the employee score configuration of a review process"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "performance",
+          "review_processes",
+          "update_employee_score_configuration"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "enabled": "input.enabled"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "performance_review_process_update_reviewer_strategies",
+      "effect": "write",
+      "scopes": [
+        "performance"
+      ],
+      "labels": {
+        "fr": "Modifier les types d'évaluateurs d'une campagne d'évaluation",
+        "en": "Update the reviewer strategies of a review process"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "reviewer_strategies": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "self",
+                          "manager",
+                          "direct_reports",
+                          "peers"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "performance",
+          "review_processes",
+          "update_reviewer_strategies"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "reviewer_strategies": "input.reviewer_strategies"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "performance_review_process_update_schedule",
+      "effect": "write",
+      "scopes": [
+        "performance"
+      ],
+      "labels": {
+        "fr": "Modifier la planification d'une campagne d'évaluation",
+        "en": "Update the schedule of a review process"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "starts_at": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "performance",
+          "review_processes",
+          "update_schedule"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "starts_at": "input.starts_at"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "performance_review_process_update_target_strategy",
+      "effect": "write",
+      "scopes": [
+        "performance"
+      ],
+      "labels": {
+        "fr": "Modifier le choix des participants d'une campagne d'évaluation",
+        "en": "Update the target strategy of a review process"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "target_strategy": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "all_employees",
+                    "by_locations",
+                    "by_teams",
+                    "by_employees",
+                    "manual_selection"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "arguments": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "performance",
+          "review_processes",
+          "update_target_strategy"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "target_strategy": "input.target_strategy",
+            "arguments": "input.arguments"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "performance_review_process_get",
+      "effect": "read",
+      "scopes": [
+        "performance"
+      ],
+      "labels": {
+        "fr": "Lire une campagne d'évaluation",
+        "en": "Reads a single Review process"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "performance",
+          "review_processes",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "performance_review_process_delete",
+      "effect": "write",
+      "scopes": [
+        "performance"
+      ],
+      "labels": {
+        "fr": "Supprimer une campagne d'évaluation",
+        "en": "Deletes a Review process"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "performance",
+          "review_processes",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "performance_review_questionnaire_by_strategy_list",
+      "effect": "read",
+      "scopes": [
+        "performance"
+      ],
+      "labels": {
+        "fr": "Lister les questionnaires d'évaluation par type d'évaluateur",
+        "en": "Reads all Review questionnaire by strategies"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "performance",
+          "review_questionnaire_by_strategies"
+        ],
+        "query": {
+          "ids[]": "input.ids"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "review_questionnaire_by_strategies"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "performance_review_questionnaire_update_default_rating_scale",
+      "effect": "write",
+      "scopes": [
+        "performance"
+      ],
+      "labels": {
+        "fr": "Modifier l'échelle de notation par défaut d'un questionnaire d'évaluation",
+        "en": "Update the default rating scale of a review questionnaire"
+      },
+      "input": {
+        "fields": {
+          "performance_review_process_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "default_rating_scale": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "value": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "text": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "performance",
+          "review_questionnaire_by_strategies",
+          "update_default_rating_scale"
+        ],
+        "body": {
+          "json": {
+            "performance_review_process_id": "input.performance_review_process_id",
+            "default_rating_scale": "input.default_rating_scale"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "performance_review_questionnaire_update_for_strategy",
+      "effect": "write",
+      "scopes": [
+        "performance"
+      ],
+      "labels": {
+        "fr": "Modifier le questionnaire d'évaluation d'un type d'évaluateur",
+        "en": "Update the review questionnaire of a reviewer strategy"
+      },
+      "input": {
+        "fields": {
+          "performance_review_process_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "strategy": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "self",
+                    "manager",
+                    "direct_reports",
+                    "peers"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "questionnaire_content": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "uuid": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "type": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "question",
+                                      "section"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "section_title": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "questions": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_objects",
+                                  "options": {
+                                    "allow_empty_objects": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "uuid": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              },
+                                              "mandatory": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "boolean"
+                                                  }
+                                                ],
+                                                "required": true
+                                              },
+                                              "with_comment": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "boolean"
+                                                  }
+                                                ]
+                                              },
+                                              "title": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              },
+                                              "answer_type": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "enum",
+                                                    "options": {
+                                                      "allowed": [
+                                                        "text",
+                                                        "rating",
+                                                        "number",
+                                                        "multiple_choice"
+                                                      ],
+                                                      "case_sensitive": true
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              },
+                                              "scale": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "array_objects",
+                                                    "options": {
+                                                      "allow_empty_objects": true
+                                                    }
+                                                  },
+                                                  {
+                                                    "rule": "array_length",
+                                                    "options": {
+                                                      "max_length": 1000
+                                                    }
+                                                  },
+                                                  {
+                                                    "rule": "each",
+                                                    "options": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "is_object"
+                                                        },
+                                                        {
+                                                          "rule": "max_serialized_length",
+                                                          "options": {
+                                                            "max_length": 65536
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "max_choices": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "integer"
+                                                  }
+                                                ]
+                                              },
+                                              "choice_options": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "array_of_strings",
+                                                    "options": {
+                                                      "allow_empty": true
+                                                    }
+                                                  },
+                                                  {
+                                                    "rule": "array_length",
+                                                    "options": {
+                                                      "max_length": 1000
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "metadata": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "is_object"
+                                                  },
+                                                  {
+                                                    "rule": "max_serialized_length",
+                                                    "options": {
+                                                      "max_length": 65536
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "description": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "performance",
+          "review_questionnaire_by_strategies",
+          "update_questionnaire_for_strategy"
+        ],
+        "body": {
+          "json": {
+            "performance_review_process_id": "input.performance_review_process_id",
+            "strategy": "input.strategy",
+            "questionnaire_content": "input.questionnaire_content"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "performance_review_questionnaire_by_strategy_get",
+      "effect": "read",
+      "scopes": [
+        "performance"
+      ],
+      "labels": {
+        "fr": "Lire un questionnaire d'évaluation par type d'évaluateur",
+        "en": "Reads a single Review questionnaire by strategy"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "performance",
+          "review_questionnaire_by_strategies",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "performance_review_visibility_setting_list",
+      "effect": "read",
+      "scopes": [
+        "performance"
+      ],
+      "labels": {
+        "fr": "Lister les réglages de visibilité des campagnes d'évaluation",
+        "en": "Reads all Review visibility settings"
+      },
+      "input": {
+        "fields": {
+          "performance_review_process_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "performance",
+          "review_visibility_settings"
+        ],
+        "query": {
+          "performance_review_process_ids[]": "input.performance_review_process_ids"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "review_visibility_settings"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "performance_review_visibility_setting_update",
+      "effect": "write",
+      "scopes": [
+        "performance"
+      ],
+      "labels": {
+        "fr": "Modifier un réglage de visibilité d'une campagne d'évaluation",
+        "en": "Updates a Review visibility setting"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "body_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "performance_review_process_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "restrict_answers_visibility_to_reportees": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "early_access_to_answers_for_managers": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "anonymous_peer_evaluation_for_target": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "performance",
+          "review_visibility_settings",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "id": "input.body_id",
+            "performance_review_process_id": "input.performance_review_process_id",
+            "restrict_answers_visibility_to_reportees": "input.restrict_answers_visibility_to_reportees",
+            "early_access_to_answers_for_managers": "input.early_access_to_answers_for_managers",
+            "anonymous_peer_evaluation_for_target": "input.anonymous_peer_evaluation_for_target"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "performance_target_manager_list",
+      "effect": "read",
+      "scopes": [
+        "performance"
+      ],
+      "labels": {
+        "fr": "Lister les managers des salariés évalués",
+        "en": "Reads all Target managers"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "performance_review_process_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "performance",
+          "target_managers"
+        ],
+        "query": {
+          "ids[]": "input.ids",
+          "performance_review_process_ids[]": "input.performance_review_process_ids"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "target_managers"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "performance_target_manager_get",
+      "effect": "read",
+      "scopes": [
+        "performance"
+      ],
+      "labels": {
+        "fr": "Lire un manager d'un salarié évalué",
+        "en": "Reads a single Target manager"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "performance",
+          "target_managers",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

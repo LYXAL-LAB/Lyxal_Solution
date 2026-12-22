@@ -1,0 +1,662 @@
+{
+  "operations": [
+    {
+      "id": "integration_sync_run_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les synchronisations",
+        "en": "Reads all Sync runs"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "marketplace_integration_uuid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "created_at_gteq": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "integrations",
+          "sync_runs"
+        ],
+        "query": {
+          "ids[]": "input.ids",
+          "marketplace_integration_uuid": "input.marketplace_integration_uuid",
+          "created_at_gteq": "input.created_at_gteq"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "sync_runs"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "integration_sync_run_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une synchronisation",
+        "en": "Creates a Sync run"
+      },
+      "input": {
+        "fields": {
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "marketplace_integration_uuid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "integrations",
+          "sync_runs"
+        ],
+        "body": {
+          "json": {
+            "company_id": "input.company_id",
+            "marketplace_integration_uuid": "input.marketplace_integration_uuid"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "integration_sync_run_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une synchronisation",
+        "en": "Reads a single Sync run"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "integrations",
+          "sync_runs",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "integration_syncable_state_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les états de synchronisation des éléments",
+        "en": "Reads all Syncable states"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "syncable_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "resource_syncable_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "integration_uuid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "integrations",
+          "syncable_states"
+        ],
+        "query": {
+          "ids[]": "input.ids",
+          "syncable_ids[]": "input.syncable_ids",
+          "resource_syncable_type": "input.resource_syncable_type",
+          "integration_uuid": "input.integration_uuid"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "syncable_states"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "integration_syncable_state_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un état de synchronisation d'un élément",
+        "en": "Reads a single Syncable state"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "integrations",
+          "syncable_states",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "integration_syncable_sync_run_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les éléments synchronisés",
+        "en": "Reads all Syncable sync runs"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "sync_run_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "integrations",
+          "syncable_sync_runs"
+        ],
+        "query": {
+          "ids[]": "input.ids",
+          "sync_run_ids[]": "input.sync_run_ids"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "syncable_sync_runs"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "integration_syncable_sync_run_bulk_upsert",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer ou modifier des éléments synchronisés par lot",
+        "en": "Bulk create or update syncable sync runs"
+      },
+      "input": {
+        "fields": {
+          "sync_run_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "items": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "external_identifier": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "syncable_type": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "compensations/compensation",
+                                      "expenses/expense",
+                                      "employee_updates/contract_change",
+                                      "employee_updates/leave",
+                                      "employee_updates/new_hire",
+                                      "employee_updates/personal_change_id",
+                                      "employee_updates/personal_change_name",
+                                      "employee_updates/personal_change_irpf",
+                                      "employee_updates/personal_change_bank",
+                                      "employee_updates/personal_change_gender",
+                                      "employee_updates/personal_change_health_insurance",
+                                      "employee_updates/personal_change_address",
+                                      "employee_updates/personal_change_residence",
+                                      "employee_updates/personal_change_workplace",
+                                      "employee_updates/personal_change_nationality",
+                                      "employee_updates/personal_change_email",
+                                      "employee_updates/personal_change_phone_number",
+                                      "employee_updates/personal_change_permits_and_certificates",
+                                      "employee_updates/personal_change_taxes_and_deductions",
+                                      "employee_updates/personal_change_work_activity",
+                                      "employee_updates/personal_change_birth_name",
+                                      "employee_updates/personal_change_academic_title",
+                                      "employee_updates/personal_change_country_of_birth",
+                                      "employee_updates/personal_change_place_of_birth",
+                                      "employee_updates/termination",
+                                      "employee_updates/worked_time",
+                                      "finance/vendor"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "status": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "running",
+                                      "success",
+                                      "failed",
+                                      "invalid"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "syncable_id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "error_messages": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "integrations",
+          "syncable_sync_runs",
+          "bulk_upsert"
+        ],
+        "body": {
+          "json": {
+            "sync_run_id": "input.sync_run_id",
+            "items": "input.items"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "integration_syncable_sync_run_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un élément synchronisé",
+        "en": "Reads a single Syncable sync run"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "integrations",
+          "syncable_sync_runs",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "integration_syncable_sync_run_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un élément synchronisé",
+        "en": "Updates a Syncable sync run"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "body_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "success",
+                    "failed",
+                    "invalid"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "error_messages": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "integrations",
+          "syncable_sync_runs",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "id": "input.body_id",
+            "status": "input.status",
+            "error_messages": "input.error_messages"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

@@ -579,7 +579,10 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   C4, Axonaut) : propriétés objets à clés libres (champs personnalisés dont la description ne
   déclare qu'un nom d'exemple), bornées par leur taille sérialisée, un nom inconnu étant refusé ;
   une liste de libellés déclarée pour un entier ou un nombre, dont aucune valeur ne se lit comme
-  un nombre (« 1: Debit »), n'est pas reprise : type seul contrôlé, noté dans le rapport ; un schéma `type: date`, inconnu d'OpenAPI, est lu comme un texte
+  un nombre (« 1: Debit »), n'est pas reprise : type seul contrôlé, noté dans le rapport ; des
+  valeurs admises déclarées sur un tableau au lieu de ses éléments (lot C5, Factorial : `type:
+  array` avec `enum` et `items` sans `enum`) sont lues comme celles des éléments (`each`), noté
+  dans le rapport, une énumération de tableaux restant celle du tableau ; un schéma `type: date`, inconnu d'OpenAPI, est lu comme un texte
   au format date), `[body] form_encoder` (`"form_brackets"` : corps de formulaire encodé à crochets par
   Rust, objets et listes gardés : Stripe), `[pagination]`, `[errors]` (style et pointeur du code, par défaut ou par opération), `[output]`
   (`operations` : sortie propre d'une opération ; `list_keys` : seules clés de liste projetées
@@ -620,7 +623,10 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   apparaît ; motif ancré, la règle `regex` du Core cherchant le motif dans la valeur ; compilé,
   sans anticipation ni référence arrière, refusées par SurrealDB ; un paramètre jamais rencontré
   ou qui n'est pas un texte arrête la génération ; noté dans le rapport : codes INSEE et de
-  département de la Corse de l'API Carto, longitudes négatives de la Géoplateforme), `[paths]
+  département de la Corse de l'API Carto, longitudes négatives de la Géoplateforme),
+  `[inputs.body_patterns]` (`<champ> = "^…$"` : même remplacement pour un champ de corps, à tout
+  niveau, nommé comme dans la description et qui y porte un motif ; mêmes contrôles ; numéro de
+  voie de l'Urssaf, écrit avec une anticipation), `[paths]
   trailing_slash` (`true` : barre oblique finale d'un chemin de la description gardée,
   `http.trailing_slash`, et attendue dans les cas ; Django REST Framework, RNB), et en dernier la
   table `[names]`, tenue par le générateur.
@@ -840,6 +846,9 @@ téléchargement).
 | [`axonaut`](connectors/axonaut/) | 36 services (généré ; non recopiée, aucune licence) | Clé d'API, en-tête `userApiKey` | 136 : générées | Page par l'en-tête `page` ; PDF en binaire ; champs personnalisés à clés libres (`[inputs] free_objects`) ; essai `me_get` sans la clé rendue ; pas de « qui suis-je » |
 | [`sellsy`](connectors/sellsy/) | 53 services (généré ; non recopiée, aucune licence) | OAuth 2.0 PKCE ; application `client_credentials` | 429 : 428 générées, `staff_whoami` propre ; 21 exclues (dépréciées, `/batch`, envois `multipart/form-data`) | Pagination par recherche de position (`offset`) ; listes à crochets (`[inputs] bracket_lists`) ; lectures en `POST` (`[effects]`) ; compte extérieur = collaborateur du jeton ; corps de la demande de jeton à confirmer aux essais réels |
 | [`abby`](connectors/abby/) | 20 services (généré ; non recopiée, aucune licence) | Clé d'API en `Bearer` | 147 : générées ; 19 exclues (dépréciées, webhook qui rend son secret, routes doublées, téléversements par adresse signée) | Enveloppe `{ docs, hasNextPage, nextPage }` (`cursor_param` avec `has_more`) ; erreurs au pointeur `/type` ; essai `company_me_get` ; pas de « qui suis-je » |
+| [`factorial`](connectors/factorial/) | 38 services, un par module (généré ; non recopiée, aucune licence) | OAuth 2.0 PKCE (jeton d'entreprise) ; clé d'API, en-tête `x-api-key` | 602 : générées ; 13 exclues (abonnements de webhook qui rendent leur secret, envois `multipart/form-data`, 1 dépréciée) | Version `2026-10-01` dans l'adresse de base ; listes par le curseur `after_id` (`[pagination.operations]`) ; filtres objets dépliés (`[inputs] deep_object`) ; essai `api_public_credential_list` ; pas de « qui suis-je » |
+| [`taleez`](connectors/taleez/) | 11 services (généré ; non recopiée, aucune licence) | Clé secrète, en-tête `X-taleez-api-secret` | 38 : générées ; 3 exclues (envois de document, 1 dépréciée) | Chemins sous `/0` ; listes `{ hasMore, list }` par pages comptées depuis 0 ; essai `job_list` ; pas de « qui suis-je » |
+| [`urssaf_tiers_prestation`](connectors/urssaf_tiers_prestation/) | `particulier`, `demande_de_paiement` (généré depuis Swagger 2.0 ; non recopiée, aucune licence) | Application OAuth 2.0 `client_credentials` (habilitation de l'Urssaf) | 3 : générées | Recherche en `POST` en lecture (`[effects]`) ; erreurs au pointeur `/0/code` ; motif d'un champ de corps récrit (`[inputs.body_patterns]`) ; adresse à confirmer aux essais réels |
 | [`webhook`](connectors/webhook/) | aucun | aucune (réception seule) | aucune | Webhook entrant générique : déclencheurs `received` (HMAC-SHA256 horodaté) et `received_token` (jeton partagé) ; point d'arrivée de l'organisation, sans connexion |
 
 Déclencheurs de webhooks (§14) : `slack` → `events` (webhook d'application, signature `v0`,

@@ -1,0 +1,86 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "ids": [
+      "1",
+      "2",
+      "3"
+    ]
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/2026-10-01/resources/employee_updates/terminations",
+    "query": {
+      "ids[]": [
+        "1",
+        "2",
+        "3"
+      ]
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "1",
+          "status": "to-do",
+          "employee_id": "1",
+          "terminated_on": "2020-01-01",
+          "contract_end_date": "2020-01-01",
+          "termination_reason": "Fired",
+          "termination_observations": "none",
+          "legal_entity_id": "1",
+          "remaining_holidays": [
+            {
+              "name": "Vacaciones restantes",
+              "available_days": "0 días laborables"
+            }
+          ],
+          "termination_reason_type": "company",
+          "termination_type_description": "Baja voluntaria/Dimisión"
+        }
+      ],
+      "meta": {
+        "start_cursor": "exemple",
+        "end_cursor": "exemple",
+        "has_previous_page": false,
+        "has_next_page": true,
+        "limit": 1,
+        "total": 1
+      }
+    }
+  },
+  "output": {
+    "terminations": [
+      {
+        "id": "1",
+        "status": "to-do",
+        "employee_id": "1",
+        "terminated_on": "2020-01-01",
+        "contract_end_date": "2020-01-01",
+        "termination_reason": "Fired",
+        "termination_observations": "none",
+        "legal_entity_id": "1",
+        "remaining_holidays": [
+          {
+            "name": "Vacaciones restantes",
+            "available_days": "0 días laborables"
+          }
+        ],
+        "termination_reason_type": "company",
+        "termination_type_description": "Baja voluntaria/Dimisión"
+      }
+    ]
+  },
+  "next": {
+    "after_id": "exemple"
+  }
+}

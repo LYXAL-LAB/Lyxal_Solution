@@ -1,0 +1,96 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "ids": [
+      "678432"
+    ],
+    "requester_employee_ids": [
+      "20"
+    ],
+    "type_ids": [
+      "12353"
+    ],
+    "status": "pending"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/2026-10-01/resources/procurement/purchase_requests",
+    "query": {
+      "ids[]": [
+        "678432"
+      ],
+      "requester_employee_ids[]": [
+        "20"
+      ],
+      "type_ids[]": [
+        "12353"
+      ],
+      "status": "pending"
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "678432",
+          "description": "Office supplies request",
+          "type_id": "12353",
+          "company_id": "1",
+          "cost": {
+            "cents": 10000,
+            "currency": "EUR"
+          },
+          "date": "2025-01-15",
+          "requester_employee_id": "20",
+          "vendor_id": "9012",
+          "status": "pending",
+          "url": "https://example.com/product",
+          "additional_information": "Urgent delivery required",
+          "rejection_reason": "Budget exceeded",
+          "deadline": "2025-02-15"
+        }
+      ],
+      "meta": {
+        "start_cursor": "exemple",
+        "end_cursor": "exemple",
+        "has_previous_page": false,
+        "has_next_page": true,
+        "limit": 1,
+        "total": 1
+      }
+    }
+  },
+  "output": {
+    "purchase_requests": [
+      {
+        "id": "678432",
+        "description": "Office supplies request",
+        "type_id": "12353",
+        "company_id": "1",
+        "cost": {
+          "cents": 10000,
+          "currency": "EUR"
+        },
+        "date": "2025-01-15",
+        "requester_employee_id": "20",
+        "vendor_id": "9012",
+        "status": "pending",
+        "url": "https://example.com/product",
+        "additional_information": "Urgent delivery required",
+        "rejection_reason": "Budget exceeded",
+        "deadline": "2025-02-15"
+      }
+    ]
+  },
+  "next": {
+    "after_id": "exemple"
+  }
+}

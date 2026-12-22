@@ -1,0 +1,198 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur taleez (lot C5 ; plan
+# §8.1 decies). API de Taleez (logiciel de recrutement : offres d'emploi, candidats,
+# candidatures, viviers, événements, recruteurs, unités et bureaux), générée depuis la
+# description OpenAPI 3.1 servie par Taleez, puis relue (plan §6.3).
+#
+# La description ne porte aucune licence : elle n'est pas recopiée dans le dépôt. Régénérer :
+# télécharger [source] download puis
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/taleez --spec <fichier>
+# (scripts/connect/spec_watch.py --fetch compare son empreinte à celle notée dans coverage.md).
+#
+# Adresse : https://api.taleez.com (description), chemins sous /0 (version de l'API), mis dans
+# l'adresse de base.
+#
+# Noms : la table [names] a été écrite à la première génération, puis relue : ajouts par POST
+# …/{id}/<ressource> nommés par leur action (candidate_pool_add, job_application_create), valeurs
+# des propriétés d'un candidat en candidate_property_value_*, job_status_list.
+
+[connector]
+id = "taleez"
+version = "0.1.0"
+stability = "beta"
+categories = ["hr"]
+documentation = "https://api.taleez.com/swagger-ui/index.html"
+base_url = "https://api.taleez.com/0"
+
+[source]
+url = "https://api.taleez.com/openapi.json (version 0.84.1, téléchargée le 2026-12-22, non recopiée)"
+download = "https://api.taleez.com/openapi.json"
+license = "aucune licence déclarée par la description : non recopiée dans le dépôt, lue pour les noms, chemins et schémas"
+
+# Clé secrète de l'entreprise (créée dans Taleez, réglages « API & Webhooks ») dans l'en-tête
+# X-taleez-api-secret : elle ouvre toute l'API, dans les permissions choisies pour la clé dans
+# Taleez (une permission par opération, non déclarée comme portée). La clé publique
+# (X-taleez-api-key, offres d'emploi publiées seulement, faite pour un navigateur) n'est pas
+# offerte : une seule clé par requête, la clé secrète couvre ses lectures.
+[auth]
+entries = [
+    { kind = "api_key_header", apply = "api_key_header", header = "x-taleez-api-secret" },
+]
+
+[services.labels.candidate_properties]
+fr = "Propriétés des candidats"
+en = "Candidate properties"
+
+[services.labels.candidates]
+fr = "Candidats"
+en = "Candidates"
+
+[services.labels.events]
+fr = "Événements"
+en = "Events"
+
+[services.labels.job_properties]
+fr = "Propriétés des offres d'emploi"
+en = "Job properties"
+
+[services.labels.job_templates]
+fr = "Modèles d'offre d'emploi"
+en = "Job templates"
+
+[services.labels.jobs]
+fr = "Offres d'emploi"
+en = "Jobs"
+
+[services.labels.offices]
+fr = "Bureaux"
+en = "Offices"
+
+[services.labels.pools]
+fr = "Viviers de candidats"
+en = "Candidate pools"
+
+[services.labels.recruiters]
+fr = "Recruteurs"
+en = "Recruiters"
+
+[services.labels.spontaneous]
+fr = "Candidatures spontanées"
+en = "Spontaneous applications"
+
+[services.labels.units]
+fr = "Unités"
+en = "Units"
+
+# Erreurs : codes HTTP ; la description ne décrit que le 400, sans corps (message en clair)
+[errors]
+style = "http_status"
+
+# Listes { hasMore, list } : page comptée depuis 0 (paramètre page), pageSize de 100 par défaut
+# et 1 000 au plus, page suivante tant que hasMore est vrai
+[pagination]
+default = { style = "page_number", param = "page", size = "input.page_size", start = 0, has_more = "/hasMore" }
+
+# Débit documenté (description de l'API) : 100 requêtes par minute
+[rate_limit]
+per_second = 1
+burst = 10
+
+# Numéros de téléphone sans règle déduite du nom (exemple de la description hors du format
+# E.164 : « 0611223344 »)
+[inputs]
+plain = ["phone"]
+
+# Essai : liste des offres d'emploi de l'entreprise (première page, aucune entrée exigée ;
+# permission « job.list » de la clé). Pas de « qui suis-je » : aucune opération ne rend
+# l'entreprise de la clé
+[test]
+operation = "job_list"
+
+[cases]
+auth = "api_key_header"
+
+# Adresses d'exemple de la description sur des domaines réels : valeurs fictives
+[cases.replace]
+"john.doe@gmail.com" = "john.doe@exemple.test"
+"p.lefebvre@provider.com" = "paul.lefebvre@exemple.test"
+"john@doe.com" = "john.doe@exemple.test"
+
+[labels_fr]
+candidate_application_list = "Lister les candidatures d'un candidat"
+candidate_create = "Ajouter un candidat"
+candidate_document_list = "Lister les documents d'un candidat"
+candidate_evaluation_list = "Lister les évaluations d'un candidat"
+candidate_event_list = "Lister les événements d'un candidat"
+candidate_get = "Lire un candidat"
+candidate_job_add = "Associer un candidat à des offres d'emploi"
+candidate_list = "Lister les candidats de l'entreprise"
+candidate_note_create = "Ajouter une note à un candidat"
+candidate_note_list = "Lister les notes d'un candidat"
+candidate_pool_add = "Ajouter un candidat à des viviers"
+candidate_pool_list = "Lister les viviers d'un candidat"
+candidate_property_get = "Lire une propriété de candidat"
+candidate_property_list = "Lister les propriétés de candidat de l'entreprise"
+candidate_property_value_list = "Lister les valeurs des propriétés d'un candidat"
+candidate_property_value_update = "Modifier les valeurs des propriétés d'un candidat"
+candidate_update = "Modifier un candidat"
+event_list = "Lister les événements de l'entreprise"
+job_application_create = "Créer une candidature à une offre d'emploi"
+job_candidate_add = "Ajouter des candidats à une offre d'emploi"
+job_create = "Créer une offre d'emploi"
+job_filter_list = "Compter les offres d'emploi par valeur de filtre"
+job_get = "Lire une offre d'emploi"
+job_list = "Lister les offres d'emploi de l'entreprise"
+job_property_get = "Lire une propriété d'offre d'emploi"
+job_property_list = "Lister les propriétés d'offre d'emploi de l'entreprise"
+job_question_list = "Lister les questions d'une offre d'emploi"
+job_status_list = "Lister l'historique des états d'une offre d'emploi"
+job_step_list = "Lister les étapes de recrutement d'une offre d'emploi"
+job_template_list = "Lister les modèles d'offre d'emploi de l'entreprise"
+office_list = "Lister les bureaux de l'entreprise"
+pool_candidate_add = "Ajouter des candidats à un vivier"
+pool_candidate_list = "Lister les candidats d'un vivier"
+pool_list = "Lister les viviers de l'entreprise"
+recruiter_list = "Lister les recruteurs de l'entreprise"
+spontaneous_application_create = "Créer une candidature spontanée"
+spontaneous_question_list = "Lister les questions du formulaire de candidature spontanée"
+unit_list = "Lister les unités de l'entreprise"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"GET /0/candidate-properties" = "candidate_property_list"
+"GET /0/candidate-properties/{id}" = "candidate_property_get"
+"GET /0/candidates" = "candidate_list"
+"GET /0/candidates/{id}" = "candidate_get"
+"GET /0/candidates/{id}/applications" = "candidate_application_list"
+"GET /0/candidates/{id}/documents" = "candidate_document_list"
+"GET /0/candidates/{id}/evaluations" = "candidate_evaluation_list"
+"GET /0/candidates/{id}/events" = "candidate_event_list"
+"GET /0/candidates/{id}/notes" = "candidate_note_list"
+"GET /0/candidates/{id}/pools" = "candidate_pool_list"
+"GET /0/candidates/{id}/properties" = "candidate_property_value_list"
+"GET /0/events" = "event_list"
+"GET /0/job-properties" = "job_property_list"
+"GET /0/job-properties/{id}" = "job_property_get"
+"GET /0/job-templates" = "job_template_list"
+"GET /0/jobs" = "job_list"
+"GET /0/jobs/filters" = "job_filter_list"
+"GET /0/jobs/{id}" = "job_get"
+"GET /0/jobs/{id}/questions" = "job_question_list"
+"GET /0/jobs/{id}/statuses" = "job_status_list"
+"GET /0/jobs/{id}/steps" = "job_step_list"
+"GET /0/offices" = "office_list"
+"GET /0/pools" = "pool_list"
+"GET /0/pools/{id}/candidates" = "pool_candidate_list"
+"GET /0/recruiters" = "recruiter_list"
+"GET /0/spontaneous/questions" = "spontaneous_question_list"
+"GET /0/units" = "unit_list"
+"POST /0/candidates" = "candidate_create"
+"POST /0/candidates/{id}" = "candidate_update"
+"POST /0/candidates/{id}/jobs" = "candidate_job_add"
+"POST /0/candidates/{id}/notes" = "candidate_note_create"
+"POST /0/candidates/{id}/pools" = "candidate_pool_add"
+"POST /0/candidates/{id}/properties" = "candidate_property_value_update"
+"POST /0/jobs" = "job_create"
+"POST /0/jobs/{id}/applications" = "job_application_create"
+"POST /0/jobs/{id}/candidates" = "job_candidate_add"
+"POST /0/pools/{id}/candidates" = "pool_candidate_add"
+"POST /0/spontaneous/applications" = "spontaneous_application_create"

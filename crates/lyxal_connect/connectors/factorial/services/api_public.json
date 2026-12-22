@@ -1,0 +1,37 @@
+{
+  "operations": [
+    {
+      "id": "api_public_credential_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les identifiants de l'API",
+        "en": "Reads all Credentials"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api_public",
+          "credentials"
+        ]
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "credentials"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

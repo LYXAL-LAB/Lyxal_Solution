@@ -1,0 +1,77 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "sync_run_id": "1",
+    "items": [
+      {
+        "external_identifier": "exemple",
+        "syncable_type": "compensations/compensation",
+        "status": "running"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/2026-10-01/resources/integrations/syncable_sync_runs/bulk_upsert",
+    "query": {},
+    "body_json": {
+      "sync_run_id": "1",
+      "items": [
+        {
+          "external_identifier": "exemple",
+          "syncable_type": "compensations/compensation",
+          "status": "running"
+        }
+      ]
+    },
+    "headers": {
+      "x-api-key": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "id": "1",
+        "status": "failed",
+        "error_messages": [
+          {
+            "key": "sync_api_error",
+            "value": "Api sync error"
+          },
+          {
+            "key": "sync_validation_error",
+            "value": "Missing payroll concept code"
+          }
+        ],
+        "sync_run_id": "1",
+        "syncable_state_id": "1",
+        "company_id": "1"
+      }
+    ]
+  },
+  "output": [
+    {
+      "id": "1",
+      "status": "failed",
+      "error_messages": [
+        {
+          "key": "sync_api_error",
+          "value": "Api sync error"
+        },
+        {
+          "key": "sync_validation_error",
+          "value": "Missing payroll concept code"
+        }
+      ],
+      "sync_run_id": "1",
+      "syncable_state_id": "1",
+      "company_id": "1"
+    }
+  ]
+}

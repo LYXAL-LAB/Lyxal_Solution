@@ -1,0 +1,333 @@
+{
+  "operations": [
+    {
+      "id": "payroll_integrations_base_code_list",
+      "effect": "read",
+      "scopes": [
+        "integrations"
+      ],
+      "labels": {
+        "fr": "Lister les codes d'intégration de paie",
+        "en": "Reads all Codes"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "integrations": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "a3innuva",
+                          "a3nom",
+                          "agenda",
+                          "paierh",
+                          "yeap_paierh",
+                          "silae",
+                          "sage100",
+                          "datev",
+                          "datev_api",
+                          "datev_lug_api",
+                          "datev_lauds",
+                          "team_system",
+                          "zucchetti",
+                          "gispaghe",
+                          "job_sistemi"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "codeable_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "codeable_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "payroll_integrations_base",
+          "codes"
+        ],
+        "query": {
+          "code": "input.code",
+          "integrations[]": "input.integrations",
+          "codeable_id": "input.codeable_id",
+          "codeable_type": "input.codeable_type"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "codes"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "payroll_integrations_base_code_create",
+      "effect": "write",
+      "scopes": [
+        "integrations"
+      ],
+      "labels": {
+        "fr": "Créer un code d'intégration de paie",
+        "en": "Creates a Code"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "codeable_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "codeable_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "integration": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "a3innuva",
+                    "a3nom",
+                    "agenda",
+                    "paierh",
+                    "yeap_paierh",
+                    "silae",
+                    "sage100",
+                    "datev",
+                    "datev_api",
+                    "datev_lug_api",
+                    "datev_lauds",
+                    "team_system",
+                    "zucchetti",
+                    "gispaghe",
+                    "job_sistemi"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "payroll_integrations_base",
+          "codes"
+        ],
+        "body": {
+          "json": {
+            "code": "input.code",
+            "codeable_id": "input.codeable_id",
+            "codeable_type": "input.codeable_type",
+            "integration": "input.integration"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "payroll_integrations_base_code_update",
+      "effect": "write",
+      "scopes": [
+        "integrations"
+      ],
+      "labels": {
+        "fr": "Modifier un code d'intégration de paie",
+        "en": "Updates a Code"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "body_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "payroll_integrations_base",
+          "codes",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "id": "input.body_id",
+            "code": "input.code"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "payroll_integrations_base_code_delete",
+      "effect": "write",
+      "scopes": [
+        "integrations"
+      ],
+      "labels": {
+        "fr": "Supprimer un code d'intégration de paie",
+        "en": "Deletes a Code"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "payroll_integrations_base",
+          "codes",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

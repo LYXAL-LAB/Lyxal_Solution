@@ -1,0 +1,91 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "ids": [
+      "1",
+      "2",
+      "3"
+    ],
+    "access_ids": [
+      "1",
+      "2",
+      "3"
+    ],
+    "emails": [
+      "ana@exemple.test",
+      "john@exemple.test"
+    ],
+    "full_text_name": "Ana Lopez Perez",
+    "updated_at_gteq": "2024-01-01",
+    "legal_entity_ids": [
+      "1",
+      "2"
+    ],
+    "company_identifier": "bb9d281e",
+    "only_active": true,
+    "team_ids": [
+      "1",
+      "2"
+    ],
+    "location_ids": [
+      "1",
+      "2"
+    ],
+    "only_managers": true,
+    "name_starts_with": "Ana"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/2026-10-01/resources/employees/employees",
+    "query": {
+      "ids[]": [
+        "1",
+        "2",
+        "3"
+      ],
+      "access_ids[]": [
+        "1",
+        "2",
+        "3"
+      ],
+      "emails[]": [
+        "ana@exemple.test",
+        "john@exemple.test"
+      ],
+      "full_text_name": "Ana Lopez Perez",
+      "updated_at_gteq": "2024-01-01",
+      "legal_entity_ids[]": [
+        "1",
+        "2"
+      ],
+      "company_identifier": "bb9d281e",
+      "only_active": "true",
+      "team_ids[]": [
+        "1",
+        "2"
+      ],
+      "location_ids[]": [
+        "1",
+        "2"
+      ],
+      "only_managers": "true",
+      "name_starts_with": "Ana"
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

@@ -1,0 +1,122 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "ids": [
+      "1"
+    ],
+    "training_ids": [
+      "1"
+    ],
+    "search": "Session 1",
+    "start_after": "2024-01-05T00:00:00.000Z",
+    "start_before": "2025-06-05T00:00:00.000Z",
+    "employee_id": "20",
+    "training_class_ids": [
+      "1"
+    ],
+    "next": false,
+    "modality": "inperson",
+    "starts_at": [
+      "2025-02-04T10:31:48.000Z"
+    ],
+    "active": true
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/2026-10-01/resources/trainings/sessions",
+    "query": {
+      "ids[]": [
+        "1"
+      ],
+      "training_ids[]": [
+        "1"
+      ],
+      "search": "Session 1",
+      "start_after": "2024-01-05T00:00:00.000Z",
+      "start_before": "2025-06-05T00:00:00.000Z",
+      "employee_id": "20",
+      "training_class_ids[]": [
+        "1"
+      ],
+      "next": "false",
+      "modality": "inperson",
+      "starts_at[]": [
+        "2025-02-04T10:31:48.000Z"
+      ],
+      "active": "true"
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "1",
+          "name": "Session 1",
+          "training_id": "1",
+          "description": "First session of group January 2025",
+          "training_class_id": 1,
+          "starts_at": "2025-02-04T10:31:48.000Z",
+          "ends_at": "2025-02-04T10:31:48.000Z",
+          "due_date": "2025-02-04",
+          "duration": "2.5",
+          "modality": "inperson",
+          "schedule": "schedule",
+          "link": "https://www.google.com",
+          "location": "Address Street 1223",
+          "session_attendance_ids": [
+            "1"
+          ],
+          "session_feedback_id": "1",
+          "subsidized": false,
+          "status": "pending",
+          "parent_id": "1"
+        }
+      ],
+      "meta": {
+        "start_cursor": "exemple",
+        "end_cursor": "exemple",
+        "has_previous_page": false,
+        "has_next_page": true,
+        "limit": 1,
+        "total": 1
+      }
+    }
+  },
+  "output": {
+    "sessions": [
+      {
+        "id": "1",
+        "name": "Session 1",
+        "training_id": "1",
+        "description": "First session of group January 2025",
+        "training_class_id": 1,
+        "starts_at": "2025-02-04T10:31:48.000Z",
+        "ends_at": "2025-02-04T10:31:48.000Z",
+        "due_date": "2025-02-04",
+        "duration": "2.5",
+        "modality": "inperson",
+        "schedule": "schedule",
+        "link": "https://www.google.com",
+        "location": "Address Street 1223",
+        "session_attendance_ids": [
+          "1"
+        ],
+        "session_feedback_id": "1",
+        "subsidized": false,
+        "status": "pending",
+        "parent_id": "1"
+      }
+    ]
+  },
+  "next": {
+    "after_id": "exemple"
+  }
+}

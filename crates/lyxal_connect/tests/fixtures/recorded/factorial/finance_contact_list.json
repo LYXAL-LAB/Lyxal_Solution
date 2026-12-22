@@ -1,0 +1,114 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "ids": [
+      "123",
+      "456"
+    ],
+    "tax_ids": [
+      "X1234567",
+      "B7654321"
+    ],
+    "legal_name": "Google",
+    "name": "Google",
+    "contact_type": "vendor",
+    "website": "https://www.example.com",
+    "email": "contact@example.com",
+    "phone_number": "+1234567890",
+    "updated_from": "2025-01-01"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/2026-10-01/resources/finance/contacts",
+    "query": {
+      "ids[]": [
+        "123",
+        "456"
+      ],
+      "tax_ids[]": [
+        "X1234567",
+        "B7654321"
+      ],
+      "legal_name": "Google",
+      "name": "Google",
+      "contact_type": "vendor",
+      "website": "https://www.example.com",
+      "email": "contact@example.com",
+      "phone_number": "+1234567890",
+      "updated_from": "2025-01-01"
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "123",
+          "name": "Google",
+          "legal_name": "Google engineering vendor",
+          "tax_id": "X1234567",
+          "address": {
+            "city": "East Ariana",
+            "country_code": "SC",
+            "line1": "93402 Spencer Points",
+            "line2": "Apt. 555",
+            "postal_code": "61471",
+            "state": "Oklahoma"
+          },
+          "external_id": "EXT-CONTACT-001",
+          "updated_at": "2025-01-01T00:00:00.000Z",
+          "iban": "GB25ZFXH46063029945396",
+          "bank_code": "BABCESMM",
+          "preferred_payment_method": "banktransfer",
+          "website": "https://www.example.com",
+          "email": "contact@example.com",
+          "phone_number": "+1234567890"
+        }
+      ],
+      "meta": {
+        "start_cursor": "exemple",
+        "end_cursor": "exemple",
+        "has_previous_page": false,
+        "has_next_page": true,
+        "limit": 1,
+        "total": 1
+      }
+    }
+  },
+  "output": {
+    "contacts": [
+      {
+        "id": "123",
+        "name": "Google",
+        "legal_name": "Google engineering vendor",
+        "tax_id": "X1234567",
+        "address": {
+          "city": "East Ariana",
+          "country_code": "SC",
+          "line1": "93402 Spencer Points",
+          "line2": "Apt. 555",
+          "postal_code": "61471",
+          "state": "Oklahoma"
+        },
+        "external_id": "EXT-CONTACT-001",
+        "updated_at": "2025-01-01T00:00:00.000Z",
+        "iban": "GB25ZFXH46063029945396",
+        "bank_code": "BABCESMM",
+        "preferred_payment_method": "banktransfer",
+        "website": "https://www.example.com",
+        "email": "contact@example.com",
+        "phone_number": "+1234567890"
+      }
+    ]
+  },
+  "next": {
+    "after_id": "exemple"
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "ids": [
+      "1"
+    ],
+    "purchase_order_ids": [
+      "1"
+    ],
+    "line_item_ids": [
+      "1"
+    ],
+    "exclude_line_items": false
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/2026-10-01/resources/procurement/po_field_values",
+    "query": {
+      "ids[]": [
+        "1"
+      ],
+      "purchase_order_ids[]": [
+        "1"
+      ],
+      "line_item_ids[]": [
+        "1"
+      ],
+      "exclude_line_items": "false"
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "1",
+          "company_id": "1",
+          "purchase_order_id": "1",
+          "field_definition_id": "1",
+          "line_item_id": "exemple",
+          "value": "Innovate Tech",
+          "display_value": "Innovate Tech Solutions",
+          "created_at": "2025-01-01T00:00:00.000Z",
+          "updated_at": "2025-01-01T00:00:00.000Z"
+        }
+      ],
+      "meta": {
+        "start_cursor": "exemple",
+        "end_cursor": "exemple",
+        "has_previous_page": false,
+        "has_next_page": true,
+        "limit": 1,
+        "total": 1
+      }
+    }
+  },
+  "output": {
+    "po_field_values": [
+      {
+        "id": "1",
+        "company_id": "1",
+        "purchase_order_id": "1",
+        "field_definition_id": "1",
+        "line_item_id": "exemple",
+        "value": "Innovate Tech",
+        "display_value": "Innovate Tech Solutions",
+        "created_at": "2025-01-01T00:00:00.000Z",
+        "updated_at": "2025-01-01T00:00:00.000Z"
+      }
+    ]
+  },
+  "next": {
+    "after_id": "exemple"
+  }
+}

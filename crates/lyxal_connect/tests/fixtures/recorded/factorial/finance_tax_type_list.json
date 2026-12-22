@@ -1,0 +1,68 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "ids": [
+      "1234"
+    ],
+    "country_code": "ES",
+    "type": "vat",
+    "updated_from": "2025-01-01"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/2026-10-01/resources/finance/tax_types",
+    "query": {
+      "ids[]": [
+        "1234"
+      ],
+      "country_code": "ES",
+      "type": "vat",
+      "updated_from": "2025-01-01"
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "1234",
+          "name": "general IVA",
+          "type": "vat",
+          "country_code": "ES",
+          "external_id": "EXT-TYPE-001",
+          "updated_at": "2025-01-01T00:00:00.000Z"
+        }
+      ],
+      "meta": {
+        "start_cursor": "exemple",
+        "end_cursor": "exemple",
+        "has_previous_page": false,
+        "has_next_page": true,
+        "limit": 1,
+        "total": 1
+      }
+    }
+  },
+  "output": {
+    "tax_types": [
+      {
+        "id": "1234",
+        "name": "general IVA",
+        "type": "vat",
+        "country_code": "ES",
+        "external_id": "EXT-TYPE-001",
+        "updated_at": "2025-01-01T00:00:00.000Z"
+      }
+    ]
+  },
+  "next": {
+    "after_id": "exemple"
+  }
+}

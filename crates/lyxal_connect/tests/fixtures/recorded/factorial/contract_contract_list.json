@@ -1,0 +1,76 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "ids": [
+      "1"
+    ],
+    "employee_ids": [
+      "1"
+    ],
+    "starts_on": "2024-07-17"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/2026-10-01/resources/contracts/contracts",
+    "query": {
+      "ids[]": [
+        "1"
+      ],
+      "employee_ids[]": [
+        "1"
+      ],
+      "starts_on": "2024-07-17"
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "1",
+          "employee_id": "1",
+          "country": "es",
+          "company_id": "1",
+          "legal_entity_id": "1",
+          "starts_on": "2024-07-17",
+          "ends_on": "2024-12-31",
+          "is_discontinuous": false,
+          "schedule": "expired"
+        }
+      ],
+      "meta": {
+        "start_cursor": "exemple",
+        "end_cursor": "exemple",
+        "has_previous_page": false,
+        "has_next_page": true,
+        "limit": 1,
+        "total": 1
+      }
+    }
+  },
+  "output": {
+    "contracts": [
+      {
+        "id": "1",
+        "employee_id": "1",
+        "country": "es",
+        "company_id": "1",
+        "legal_entity_id": "1",
+        "starts_on": "2024-07-17",
+        "ends_on": "2024-12-31",
+        "is_discontinuous": false,
+        "schedule": "expired"
+      }
+    ]
+  },
+  "next": {
+    "after_id": "exemple"
+  }
+}

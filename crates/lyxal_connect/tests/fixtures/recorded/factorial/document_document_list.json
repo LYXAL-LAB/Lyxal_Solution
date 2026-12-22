@@ -1,0 +1,120 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "by_bookkeeper_documents": true,
+    "by_pending_assignment": true,
+    "by_trash_bin": true,
+    "by_without_folder": true,
+    "employee_ids": [
+      "1",
+      "2",
+      "3"
+    ],
+    "folder_id": "1",
+    "ids": [
+      "1",
+      "2",
+      "3"
+    ],
+    "leave_id": "1"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/2026-10-01/resources/documents/documents",
+    "query": {
+      "by_bookkeeper_documents": "true",
+      "by_pending_assignment": "true",
+      "by_trash_bin": "true",
+      "by_without_folder": "true",
+      "employee_ids[]": [
+        "1",
+        "2",
+        "3"
+      ],
+      "folder_id": "1",
+      "ids[]": [
+        "1",
+        "2",
+        "3"
+      ],
+      "leave_id": "1"
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "author_id": "1",
+          "company_id": "1",
+          "content_type": "application/pdf",
+          "created_at": "2020-01-01T00:00:00Z",
+          "employee_id": "1",
+          "extension": "pdf",
+          "file_size": 1024,
+          "filename": "document.pdf",
+          "folder_id": "1",
+          "id": "1",
+          "is_company_document": true,
+          "is_management_document": true,
+          "is_pending_assignment": true,
+          "leave_id": "1",
+          "public": true,
+          "signature_status": "pending",
+          "signees": [
+            "exemple"
+          ],
+          "space": "company_public",
+          "updated_at": "2020-01-01T00:00:00Z",
+          "deleted_at": "2020-01-01T00:00:00Z"
+        }
+      ],
+      "meta": {
+        "start_cursor": "exemple",
+        "end_cursor": "exemple",
+        "has_previous_page": false,
+        "has_next_page": true,
+        "limit": 1,
+        "total": 1
+      }
+    }
+  },
+  "output": {
+    "documents": [
+      {
+        "author_id": "1",
+        "company_id": "1",
+        "content_type": "application/pdf",
+        "created_at": "2020-01-01T00:00:00Z",
+        "employee_id": "1",
+        "extension": "pdf",
+        "file_size": 1024,
+        "filename": "document.pdf",
+        "folder_id": "1",
+        "id": "1",
+        "is_company_document": true,
+        "is_management_document": true,
+        "is_pending_assignment": true,
+        "leave_id": "1",
+        "public": true,
+        "signature_status": "pending",
+        "signees": [
+          "exemple"
+        ],
+        "space": "company_public",
+        "updated_at": "2020-01-01T00:00:00Z",
+        "deleted_at": "2020-01-01T00:00:00Z"
+      }
+    ]
+  },
+  "next": {
+    "after_id": "exemple"
+  }
+}

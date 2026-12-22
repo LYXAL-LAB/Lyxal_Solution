@@ -1,0 +1,144 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "ids": [
+      "1",
+      "2"
+    ],
+    "expenses_expensable_ids": [
+      "1",
+      "2"
+    ],
+    "exclude_drafts": false
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/2026-10-01/resources/expenses/per_diems",
+    "query": {
+      "ids[]": [
+        "1",
+        "2"
+      ],
+      "expenses_expensable_ids[]": [
+        "1",
+        "2"
+      ],
+      "exclude_drafts": "false"
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "1",
+          "employee_id": "1",
+          "company_id": "1",
+          "expenses_expensable_id": "1",
+          "end_date": "2020-01-01",
+          "start_date": "2020-01-01",
+          "from": "New York",
+          "to": "San Francisco",
+          "trip_name": "Berlin - Barcelona, 12-19 Mar 2026",
+          "ledger_account_id": "1",
+          "amount": 1000,
+          "currency": "USD",
+          "reimbursable_amount": 250,
+          "reimbursable_currency": "USD",
+          "payment": "reimbursable",
+          "paid_at": "2020-01-01T12:00:00.000Z",
+          "files": [
+            {
+              "id": "exemple",
+              "filename": "exemple",
+              "byte_size": 1
+            }
+          ],
+          "review_request_at": "2020-01-01T12:00:00.000Z",
+          "effective_on": "2020-01-01T12:00:00.000Z",
+          "description": "Per diem for trip to San Francisco",
+          "category": "travel",
+          "subcategory": "national",
+          "status": "approved",
+          "budget_id": "1",
+          "project_id": "1",
+          "cost_center_ids": [
+            "1",
+            "2"
+          ],
+          "rates": [
+            {
+              "expenses_per_diem_id": "exemple",
+              "rate_configuration_id": "exemple"
+            }
+          ]
+        }
+      ],
+      "meta": {
+        "start_cursor": "exemple",
+        "end_cursor": "exemple",
+        "has_previous_page": false,
+        "has_next_page": true,
+        "limit": 1,
+        "total": 1
+      }
+    }
+  },
+  "output": {
+    "per_diems": [
+      {
+        "id": "1",
+        "employee_id": "1",
+        "company_id": "1",
+        "expenses_expensable_id": "1",
+        "end_date": "2020-01-01",
+        "start_date": "2020-01-01",
+        "from": "New York",
+        "to": "San Francisco",
+        "trip_name": "Berlin - Barcelona, 12-19 Mar 2026",
+        "ledger_account_id": "1",
+        "amount": 1000,
+        "currency": "USD",
+        "reimbursable_amount": 250,
+        "reimbursable_currency": "USD",
+        "payment": "reimbursable",
+        "paid_at": "2020-01-01T12:00:00.000Z",
+        "files": [
+          {
+            "id": "exemple",
+            "filename": "exemple",
+            "byte_size": 1
+          }
+        ],
+        "review_request_at": "2020-01-01T12:00:00.000Z",
+        "effective_on": "2020-01-01T12:00:00.000Z",
+        "description": "Per diem for trip to San Francisco",
+        "category": "travel",
+        "subcategory": "national",
+        "status": "approved",
+        "budget_id": "1",
+        "project_id": "1",
+        "cost_center_ids": [
+          "1",
+          "2"
+        ],
+        "rates": [
+          {
+            "expenses_per_diem_id": "exemple",
+            "rate_configuration_id": "exemple"
+          }
+        ]
+      }
+    ]
+  },
+  "next": {
+    "after_id": "exemple"
+  }
+}

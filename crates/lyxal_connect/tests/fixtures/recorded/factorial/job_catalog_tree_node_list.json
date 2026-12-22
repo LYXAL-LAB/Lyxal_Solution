@@ -1,0 +1,94 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "uuids": [
+      "jobcatalog_treelevel-331",
+      "jobcatalog_treelevel-412"
+    ],
+    "node_type": "jobcatalog_treelevel",
+    "ancestor_uuids": [
+      "jobcatalog_treefamily-018",
+      "jobcatalog_treefamily-225"
+    ],
+    "include_full_path": true
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/2026-10-01/resources/job_catalog/tree_nodes",
+    "query": {
+      "uuids[]": [
+        "jobcatalog_treelevel-331",
+        "jobcatalog_treelevel-412"
+      ],
+      "node_type": "jobcatalog_treelevel",
+      "ancestor_uuids[]": [
+        "jobcatalog_treefamily-018",
+        "jobcatalog_treefamily-225"
+      ],
+      "include_full_path": "true"
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "type": "jobcatalog_treelevel",
+          "uuid": "jobcatalog_treelevel-331",
+          "ancestor_uuid": "jobcatalog_treefamily-018",
+          "name": "Engineering",
+          "description": "Engineering Manager family",
+          "created_at": "2024-01-15",
+          "updated_at": "2024-01-15",
+          "full_path_to_root": [
+            "jobcatalog_treelevel-331",
+            "jobcatalog_treerole-456",
+            "jobcatalog_treefunction-123",
+            "jobcatalog_treefamily-018",
+            "jobcatalog_treeroot-1"
+          ],
+          "job_catalog_title": "Engineering Manager, Senior"
+        }
+      ],
+      "meta": {
+        "start_cursor": "exemple",
+        "end_cursor": "exemple",
+        "has_previous_page": false,
+        "has_next_page": true,
+        "limit": 1,
+        "total": 1
+      }
+    }
+  },
+  "output": {
+    "tree_nodes": [
+      {
+        "type": "jobcatalog_treelevel",
+        "uuid": "jobcatalog_treelevel-331",
+        "ancestor_uuid": "jobcatalog_treefamily-018",
+        "name": "Engineering",
+        "description": "Engineering Manager family",
+        "created_at": "2024-01-15",
+        "updated_at": "2024-01-15",
+        "full_path_to_root": [
+          "jobcatalog_treelevel-331",
+          "jobcatalog_treerole-456",
+          "jobcatalog_treefunction-123",
+          "jobcatalog_treefamily-018",
+          "jobcatalog_treeroot-1"
+        ],
+        "job_catalog_title": "Engineering Manager, Senior"
+      }
+    ]
+  },
+  "next": {
+    "after_id": "exemple"
+  }
+}

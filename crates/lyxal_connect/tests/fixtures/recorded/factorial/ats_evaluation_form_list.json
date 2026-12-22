@@ -1,0 +1,94 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "ids": [
+      "1",
+      "2",
+      "3"
+    ],
+    "ats_job_posting_ids": [
+      "1",
+      "2",
+      "3"
+    ],
+    "template": true
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/2026-10-01/resources/ats/evaluation_forms",
+    "query": {
+      "ids[]": [
+        "1",
+        "2",
+        "3"
+      ],
+      "ats_job_posting_ids[]": [
+        "1",
+        "2",
+        "3"
+      ],
+      "template": "true"
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "1",
+          "company_id": "1",
+          "ats_job_posting_id": "1",
+          "name": "Technical Evaluation",
+          "based_on_id": "1",
+          "questions": [
+            {
+              "id": 1,
+              "text": "What is your experience with Ruby on Rails?",
+              "description": "experience in years"
+            }
+          ],
+          "created_at": "2021-01-01T00:00:00Z",
+          "updated_at": "2021-01-01T00:00:00Z"
+        }
+      ],
+      "meta": {
+        "start_cursor": "exemple",
+        "end_cursor": "exemple",
+        "has_previous_page": false,
+        "has_next_page": true,
+        "limit": 1,
+        "total": 1
+      }
+    }
+  },
+  "output": {
+    "evaluation_forms": [
+      {
+        "id": "1",
+        "company_id": "1",
+        "ats_job_posting_id": "1",
+        "name": "Technical Evaluation",
+        "based_on_id": "1",
+        "questions": [
+          {
+            "id": 1,
+            "text": "What is your experience with Ruby on Rails?",
+            "description": "experience in years"
+          }
+        ],
+        "created_at": "2021-01-01T00:00:00Z",
+        "updated_at": "2021-01-01T00:00:00Z"
+      }
+    ]
+  },
+  "next": {
+    "after_id": "exemple"
+  }
+}

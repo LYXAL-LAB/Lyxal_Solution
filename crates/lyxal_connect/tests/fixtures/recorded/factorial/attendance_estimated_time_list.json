@@ -1,0 +1,114 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "start_on": "exemple",
+    "end_on": "exemple",
+    "employee_ids": [
+      "exemple"
+    ]
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/2026-10-01/resources/attendance/estimated_times",
+    "query": {
+      "start_on": "exemple",
+      "end_on": "exemple",
+      "employee_ids[]": [
+        "exemple"
+      ]
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "date": "exemple",
+          "company_id": "exemple",
+          "employee_id": "exemple",
+          "expected_minutes": 2,
+          "regular_minutes": 2,
+          "overtime_minutes": 2,
+          "breaks": [
+            {
+              "start_at": "exemple",
+              "end_at": "exemple",
+              "duration": 1,
+              "break_configuration_id": "exemple",
+              "break_configuration_name": "exemple",
+              "break_configuration_paid": false,
+              "break_type": "flexible",
+              "timezone": "exemple"
+            }
+          ],
+          "time_unit": "minute",
+          "estimated_half_days": 1,
+          "shifts": [
+            {
+              "id": "exemple",
+              "start_at": "exemple",
+              "end_at": "exemple"
+            }
+          ],
+          "source": "shift_management",
+          "id": "1_2025-02-01",
+          "minutes": 2
+        }
+      ],
+      "meta": {
+        "start_cursor": "exemple",
+        "end_cursor": "exemple",
+        "has_previous_page": false,
+        "has_next_page": true,
+        "limit": 1,
+        "total": 1
+      }
+    }
+  },
+  "output": {
+    "estimated_times": [
+      {
+        "date": "exemple",
+        "company_id": "exemple",
+        "employee_id": "exemple",
+        "expected_minutes": 2,
+        "regular_minutes": 2,
+        "overtime_minutes": 2,
+        "breaks": [
+          {
+            "start_at": "exemple",
+            "end_at": "exemple",
+            "duration": 1,
+            "break_configuration_id": "exemple",
+            "break_configuration_name": "exemple",
+            "break_configuration_paid": false,
+            "break_type": "flexible",
+            "timezone": "exemple"
+          }
+        ],
+        "time_unit": "minute",
+        "estimated_half_days": 1,
+        "shifts": [
+          {
+            "id": "exemple",
+            "start_at": "exemple",
+            "end_at": "exemple"
+          }
+        ],
+        "source": "shift_management",
+        "id": "1_2025-02-01",
+        "minutes": 2
+      }
+    ]
+  },
+  "next": {
+    "after_id": "exemple"
+  }
+}

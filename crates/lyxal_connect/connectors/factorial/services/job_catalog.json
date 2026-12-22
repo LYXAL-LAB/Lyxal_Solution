@@ -1,0 +1,400 @@
+{
+  "operations": [
+    {
+      "id": "job_catalog_level_list",
+      "effect": "read",
+      "scopes": [
+        "job_catalog"
+      ],
+      "labels": {
+        "fr": "Lister les niveaux d'emploi",
+        "en": "Reads all Levels"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "role_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "job_catalog",
+          "levels"
+        ],
+        "query": {
+          "ids[]": "input.ids",
+          "role_ids[]": "input.role_ids"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "levels"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "job_catalog_level_get",
+      "effect": "read",
+      "scopes": [
+        "job_catalog"
+      ],
+      "labels": {
+        "fr": "Lire un niveau d'emploi",
+        "en": "Reads a single Level"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "job_catalog",
+          "levels",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "job_catalog_node_attribute_list",
+      "effect": "read",
+      "scopes": [
+        "job_catalog"
+      ],
+      "labels": {
+        "fr": "Lister les attributs des nœuds du référentiel des emplois",
+        "en": "Reads all Node attributes"
+      },
+      "input": {
+        "fields": {
+          "node_uuid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "attribute_types": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "working_conditions",
+                          "competency",
+                          "salary_range",
+                          "it_management"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "job_catalog",
+          "node_attributes"
+        ],
+        "query": {
+          "node_uuid": "input.node_uuid",
+          "attribute_types[]": "input.attribute_types"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "node_attributes"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "job_catalog_role_list",
+      "effect": "read",
+      "scopes": [
+        "job_catalog"
+      ],
+      "labels": {
+        "fr": "Lister les emplois du référentiel",
+        "en": "Reads all Roles"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "job_catalog",
+          "roles"
+        ],
+        "query": {
+          "ids[]": "input.ids"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "roles"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "job_catalog_role_get",
+      "effect": "read",
+      "scopes": [
+        "job_catalog"
+      ],
+      "labels": {
+        "fr": "Lire un emploi du référentiel",
+        "en": "Reads a single Role"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "job_catalog",
+          "roles",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "job_catalog_tree_node_list",
+      "effect": "read",
+      "scopes": [
+        "job_catalog"
+      ],
+      "labels": {
+        "fr": "Lister les nœuds du référentiel des emplois",
+        "en": "Reads all Tree nodes"
+      },
+      "input": {
+        "fields": {
+          "uuids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "node_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "jobcatalog_treeroot",
+                    "jobcatalog_treefamily",
+                    "jobcatalog_treefunction",
+                    "jobcatalog_treerole",
+                    "jobcatalog_treelevel"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "ancestor_uuids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "include_full_path": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "job_catalog",
+          "tree_nodes"
+        ],
+        "query": {
+          "uuids[]": "input.uuids",
+          "node_type": "input.node_type",
+          "ancestor_uuids[]": "input.ancestor_uuids",
+          "include_full_path": "input.include_full_path"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after_id",
+        "next": "/meta/end_cursor",
+        "has_more": "/meta/has_next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "tree_nodes"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

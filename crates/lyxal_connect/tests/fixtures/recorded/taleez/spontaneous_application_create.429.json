@@ -1,0 +1,45 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "first_name": "Paul",
+    "last_name": "Lefebvre",
+    "email": "paul.lefebvre@exemple.test",
+    "phone": "0611223344",
+    "initial_referrer": "My web site",
+    "bypass_required_questions": false,
+    "automation": false,
+    "location_id": 817
+  },
+  "request": {
+    "method": "POST",
+    "path": "/0/spontaneous/applications",
+    "query": {},
+    "body_json": {
+      "firstName": "Paul",
+      "lastName": "Lefebvre",
+      "email": "paul.lefebvre@exemple.test",
+      "phone": "0611223344",
+      "initialReferrer": "My web site",
+      "bypassRequiredQuestions": false,
+      "automation": false,
+      "locationId": 817
+    },
+    "headers": {
+      "x-taleez-api-secret": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}
