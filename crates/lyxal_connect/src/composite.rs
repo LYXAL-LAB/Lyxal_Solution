@@ -53,7 +53,7 @@ fn service_name(text: &str) -> bool {
 }
 
 /// Nom d'en-tête en minuscules.
-fn header_name(text: &str) -> bool {
+pub(crate) fn header_name(text: &str) -> bool {
     (1..=64).contains(&text.len())
         && text.bytes().enumerate().all(|(index, b)| {
             b.is_ascii_lowercase() || b.is_ascii_digit() || (index > 0 && b == b'-')
@@ -120,8 +120,11 @@ pub fn auth_problems(
         }
         _ => {}
     }
-    if kind != "composite_key" && (auth.parts.is_some() || auth.headers.is_some()) {
-        refuse("parts et headers : moyen composite_key seulement".to_string());
+    if kind != "composite_key" && auth.headers.is_some() {
+        refuse("headers : moyen composite_key seulement".to_string());
+    }
+    if !matches!(kind, "composite_key" | "session") && auth.parts.is_some() {
+        refuse("parts : moyens composite_key et session seulement".to_string());
     }
     if kind != "aws_sigv4" && (auth.service.is_some() || auth.region.is_some()) {
         refuse("service et region : moyen aws_sigv4 seulement".to_string());

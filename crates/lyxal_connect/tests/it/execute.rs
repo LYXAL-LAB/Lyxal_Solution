@@ -27,9 +27,9 @@ use lyxal_connect::{
     HUBSPOT, INFO_FINANCIERE, INSEE_MELODI, INSEE_METADONNEES, INSEE_SERIES, INSEE_SIRENE,
     JOURNAL_OFFICIEL, JOURS_FERIES, JUDILIBRE, LA_BONNE_ALTERNANCE, LEGIFRANCE, LUCCA, MICROSOFT,
     MON_ENTREPRISE, NOTION, OPEN_URSSAF, PAYFIT, PENNYLANE, QONTO, RECHERCHE_ENTREPRISES, RNB,
-    SELLSY, SHOPIFY, SLACK, SPENDESK, STRIPE, SUMUP, SWAN, TALEEZ, TEST_DISCOVERY, TEST_ECHO,
-    TEST_GRAPHQL, TEST_OPENAPI, TEST_SHOP, TEST_STONE, URSSAF_TIERS_PRESTATION, WEBSTAT, WHATSAPP,
-    YOUSIGN,
+    SELLSY, SHOPIFY, SLACK, SPENDESK, STRIPE, SUMUP, SWAN, TALEEZ, TEST_AUTH, TEST_DISCOVERY,
+    TEST_ECHO, TEST_GRAPHQL, TEST_OPENAPI, TEST_SHOP, TEST_STONE, URSSAF_TIERS_PRESTATION, WEBSTAT,
+    WHATSAPP, YOUSIGN,
 };
 use lyxal_crypto::{EncryptionKey, KeyId, ResolvedKey, SecretBytes, SecretString};
 use lyxal_outbound::{HttpSettings, OutboundClient, RetryPolicy, StaticResolver};
@@ -1458,6 +1458,7 @@ const REPLAY_GROUPS: &[&[&str]] = &[
         "test_graphql",
         "test_discovery",
         "test_stone",
+        "test_auth",
     ],
 ];
 
@@ -1521,6 +1522,7 @@ fn package(id: &str) -> EmbeddedPackage {
         "test_graphql" => TEST_GRAPHQL,
         "test_discovery" => TEST_DISCOVERY,
         "test_stone" => TEST_STONE,
+        "test_auth" => TEST_AUTH,
         other => panic!("connecteur sans groupe de rejeu : {other}"),
     }
 }
@@ -1693,7 +1695,10 @@ async fn replay_group(index: usize) {
             );
             // Un refus d'accès peut changer l'état de la connexion (réautorisation) : connexion propre
             let refused = matches!(case["response"]["status"].as_u64(), Some(401 | 403));
-            let connection = if let Some(known) = reused.get(&reuse).filter(|_| !refused) {
+            // Jeton de session : connexion propre à chaque cas, qui rejoue son appel de connexion
+            let session = case["auth_mode"].as_str() == Some("session");
+            let fresh = refused || session;
+            let connection = if let Some(known) = reused.get(&reuse).filter(|_| !fresh) {
                 known.clone()
             } else {
                 let made = match case["connection"].as_str() {
@@ -1731,6 +1736,17 @@ async fn replay_group(index: usize) {
                             Some("api_key_header" | "api_key_query") => {
                                 StaticCredentials::ApiKey(secret("cle-essai"))
                             }
+                            // Parties saisies du cas (`credentials.parts`)
+                            Some("session") => StaticCredentials::Composite(
+                                case["credentials"]["parts"]
+                                    .as_object()
+                                    .expect("parties du cas")
+                                    .iter()
+                                    .map(|(name, value)| {
+                                        (name.clone(), secret(value.as_str().expect("texte")))
+                                    })
+                                    .collect(),
+                            ),
                             _ => StaticCredentials::Bearer(secret("jeton-essai")),
                         };
                         world
@@ -1744,7 +1760,7 @@ async fn replay_group(index: usize) {
                             .await
                     }
                 };
-                if !refused {
+                if !fresh {
                     reused.insert(reuse, made.clone());
                 }
                 made
@@ -1771,6 +1787,22 @@ async fn replay_group(index: usize) {
                 .get("requests")
                 .and_then(Value::as_u64)
                 .map_or(1, |n| usize::try_from(n).expect("essais"));
+            // Appel de connexion d'un jeton de session (`login` : requête attendue, réponse servie)
+            let login = case.get("login").map(|login| {
+                let path = login["request"]["path"]
+                    .as_str()
+                    .expect("chemin")
+                    .to_string();
+                world.provider.reply(
+                    &path,
+                    Reply::json(
+                        u16::try_from(login["response"]["status"].as_u64().expect("statut"))
+                            .expect("statut"),
+                        login["response"]["body"].clone(),
+                    ),
+                );
+                (world.provider.received(&path).len(), path)
+            });
             let before = world.provider.received(&path).len();
             for _ in 0..requests {
                 world.provider.reply(&path, reply.clone());
@@ -1793,6 +1825,15 @@ async fn replay_group(index: usize) {
                     .map(|e| (e.code(), e.details.clone()))
             );
             check_recorded(&name, &case, &seen[before]);
+            if let Some((before, path)) = login {
+                let seen = world.provider.received(&path);
+                assert_eq!(seen.len(), before + 1, "{name} : un appel de connexion");
+                check_recorded(
+                    &format!("{name} (connexion)"),
+                    &case["login"],
+                    &seen[before],
+                );
+            }
             match (case.get("output"), case.get("error")) {
                 (Some(output), _) => {
                     let got = outcome

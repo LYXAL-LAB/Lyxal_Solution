@@ -12,7 +12,7 @@ pub struct DefinitionAuthParams {
     pub connector: String,
     /// Version majeure.
     pub major: i64,
-    /// Moyen : `oauth2_code`, `oauth2_client_credentials`, `oauth2_jwt_bearer`.
+    /// Moyen : `oauth2_code`, `oauth2_client_credentials`, `oauth2_jwt_bearer`, `session`.
     pub kind: String,
     /// Lire aussi l'opération « qui suis-je » (`false` par défaut : renouvellement, révocation).
     pub whoami: Option<bool>,
@@ -72,7 +72,7 @@ pub enum RemoteRevokeOutcome {
     Revoked,
     /// Révocation en échec (au mieux : n'empêche rien ici).
     Failed,
-    /// Aucun point de révocation déclaré, ou rien à révoquer.
+    /// Aucun point de révocation ni de déconnexion déclaré, ou rien à révoquer.
     Unsupported,
 }
 

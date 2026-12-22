@@ -1,0 +1,66 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "config": {
+    "account": "compte-essai"
+  },
+  "credentials": {
+    "parts": {
+      "public_key": "cle-essai",
+      "secret_key": "secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/v1/login",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "public_key": "cle-essai",
+        "secret_key": "secret-essai",
+        "account": "compte-essai",
+        "grant": "session"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "data": {
+          "access_token": "jeton-session-essai",
+          "expires_in": 1200
+        }
+      }
+    }
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v1/me",
+    "query": {
+      "view": "full",
+      "prefix": "x/y z"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "login": "lyxal"
+    }
+  },
+  "output": {
+    "account": {
+      "login": "lyxal"
+    }
+  }
+}

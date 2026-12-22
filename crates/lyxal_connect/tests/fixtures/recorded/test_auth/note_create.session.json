@@ -1,0 +1,69 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "config": {
+    "account": "compte-essai"
+  },
+  "credentials": {
+    "parts": {
+      "public_key": "cle-essai",
+      "secret_key": "secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/v1/login",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "public_key": "cle-essai",
+        "secret_key": "secret-essai",
+        "account": "compte-essai",
+        "grant": "session"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "data": {
+          "access_token": "jeton-session-essai",
+          "expires_in": 1200
+        }
+      }
+    }
+  },
+  "input": {
+    "text": "Devis signé"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/notes",
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    },
+    "body_json": {
+      "text": "Devis signé"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "n1",
+      "text": "Devis signé"
+    }
+  },
+  "output": {
+    "note": {
+      "id": "n1",
+      "text": "Devis signé"
+    }
+  }
+}

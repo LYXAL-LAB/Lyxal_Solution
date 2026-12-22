@@ -96,7 +96,10 @@ pub struct AuthEntry {
     /// Champ de la configuration d'une connexion qui choisit le nom de l'en-tête de la clé
     /// (`api_key_header` d'un connecteur à adresse choisie, plan §5.2).
     pub header_config: Option<String>,
-    /// Parties saisies d'une clé composée (`composite_key`, PR A7).
+    /// Gabarit de l'en-tête `authorization` d'un jeton appliqué en `bearer` (décision L47) :
+    /// exactement une étiquette `{token}` ; absent : `Bearer {token}`.
+    pub token_template: Option<String>,
+    /// Parties saisies d'une clé composée (`composite_key`, PR A7) ou d'un moyen `session`.
     pub parts: Option<Vec<String>>,
     /// En-têtes d'une clé composée : nom et gabarit qui assemble les parties.
     pub headers: Option<Vec<ComposedHeader>>,
@@ -104,6 +107,10 @@ pub struct AuthEntry {
     pub service: Option<String>,
     /// Région signée (`aws_sigv4`) : littérale ou étiquette d'adresse `{nom}`.
     pub region: Option<String>,
+    /// Appel de connexion d'un moyen `session` (décision L48).
+    pub login: Option<SessionLoginEntry>,
+    /// Appel de déconnexion d'un moyen `session`, fait au mieux à la suppression.
+    pub logout: Option<SessionLogoutEntry>,
     /// Opération d'essai propre à ce moyen, à la place de celle de l'en-tête (une connexion
     /// d'application `client_credentials` n'a pas d'utilisateur).
     pub test: Option<OperationRef>,
@@ -119,6 +126,49 @@ pub struct ComposedHeader {
     pub name: String,
     /// Gabarit de la valeur (`"{login}:{secret_key}"`).
     pub template: String,
+}
+
+/// Appel de connexion d'un moyen `session` (décision L48) : `POST` à `url`, jeton lu au pointeur
+/// `token` de la réponse.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SessionLoginEntry {
+    /// Adresse HTTPS d'un hôte déclaré (étiquettes d'adresse permises).
+    pub url: String,
+    /// Corps : JSON ou formulaire.
+    pub body: SessionBodyEntry,
+    /// En-têtes composés des parties saisies (`{partie}`).
+    pub headers: Option<Vec<ComposedHeader>>,
+    /// Pointeur JSON du jeton dans la réponse.
+    pub token: String,
+    /// Pointeur JSON de la durée du jeton en secondes.
+    pub expires_in: Option<String>,
+    /// Pointeur JSON de l'échéance du jeton (date RFC 3339 ou secondes Unix).
+    pub expires_at: Option<String>,
+    /// Durée supposée du jeton quand la réponse ne la donne pas, et plafond dans tous les cas.
+    pub ttl_seconds: u32,
+}
+
+/// Corps d'un appel de connexion : un seul genre. Feuilles : littéral, `secret.<partie>`
+/// (valeur saisie) ou `config.<champ>` (configuration de la connexion) ; `{ "$value": x }` :
+/// littéral tel quel.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SessionBodyEntry {
+    /// Gabarit d'un document JSON.
+    pub json: Option<Value>,
+    /// Champs d'un formulaire.
+    pub form: Option<BTreeMap<String, Value>>,
+}
+
+/// Appel de déconnexion d'un moyen `session`.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SessionLogoutEntry {
+    /// `POST` ou `DELETE`.
+    pub method: String,
+    /// Adresse HTTPS d'un hôte déclaré (étiquettes d'adresse permises).
+    pub url: String,
 }
 
 /// Étiquette d'adresse (décision L42, plan §4.9) : valeur remplacée dans les gabarits des

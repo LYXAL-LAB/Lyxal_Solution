@@ -13,7 +13,7 @@ suite par une autre opération, en-tête JSON, formulaire en plusieurs parties, 
 déclencheurs), le connecteur d'essai [`connectors/test_shop/`](connectors/test_shop/) (adresses
 paramétrées et opérations GraphQL), le connecteur d'essai
 [`connectors/test_auth/`](connectors/test_auth/) (installation d'application GitHub, clé
-composée, signature AWS SigV4) et les connecteurs du §13 ; leurs essais dans
+composée, signature AWS SigV4, jeton fixe à gabarit d'en-tête, jeton de session) et les connecteurs du §13 ; leurs essais dans
 [`tests/connectors/`](tests/connectors/), [`tests/declarees.test.surql`](tests/declarees.test.surql)
 et [`tests/fixtures/recorded/`](tests/fixtures/recorded/).
 
@@ -73,7 +73,7 @@ de `lyxal_core`, à l'installation.
 | `hosts` | `{ exact, suffixes }` | hôtes permis ; obligatoires pour `declared` ; un suffixe vaut pour le nom lui-même et ses sous-noms |
 | `base_url` | adresse HTTPS | son hôte est dans `hosts` ; peut porter un chemin (`https://graph.microsoft.com/v1.0`), auquel s'ajoutent les segments de la requête ; gabarit à étiquettes permis (`https://{shop}.myshopify.com/admin`, §3.1) |
 | `address_labels` | `{ <nom>: { source, pointer, pipeline } }` | étiquettes des gabarits d'adresses (§3.1) : `source` `config`, `app` ou `token` ; `pointer` (source `token` seulement) ; `pipeline` : règles de la valeur au format du Core ; chacune utilisée par une adresse |
-| `auth` | liste (1 à 10) de moyens | `kind` et `apply` de la liste fermée (§8) ; `authorize_url`, `token_url`, `revoke_url` HTTPS d'un hôte déclaré ; `default_scopes`, `offered_scopes` (portées que l'autorisation peut demander en plus de `default_scopes` et des portées des opérations : celles des exigences alternatives d'une description, ou les permissions plus larges de la table des permissions du fournisseur (`[permissions]` du générateur, Microsoft Graph), qu'aucune opération n'exige ; 500 au plus, écrites par le générateur), `pkce` (`S256` par défaut, ou `none`), `scope_separator`, `token_fields` (pointeurs JSON `account_id` et `account_label` du compte extérieur dans la réponse du point de jeton ; sinon « qui suis-je »), `keep_alive_days` (renouvellement de fond d'un jeton à fenêtre glissante), `client_auth` (`client_secret_basic` par défaut, ou `client_secret_post`), `authorize_params` (paramètres propres de l'adresse d'autorisation, textes), `issuer` (émetteur comparé au paramètre `iss` du retour, RFC 9207), `header` (en-tête de la clé pour `api_key_header`, en minuscules, refusé aux requêtes), `header_config` (connecteur à adresse choisie : champ de la configuration d'une connexion qui choisit le nom de l'en-tête de la clé, `key_header` du connecteur `http`), `param` (paramètre de la clé pour `api_key_query`), `test` et `whoami` (`{ operation }` : essai et « qui suis-je » propres à ce moyen, à la place de ceux de l'en-tête ; une connexion d'application `client_credentials` n'a pas d'utilisateur) ; `oauth2_jwt_bearer` (compte de service) : `token_url` exigé (`CONNECT_OAUTH_URLS_REQUIRED` ; audience de l'assertion), ni `authorize_url` ni `revoke_url` (`CONNECT_OAUTH_URLS_FORBIDDEN`), `default_scopes` ajoutées aux portées choisies par chaque connexion ; `github_app_installation` (installation d'une application GitHub, `apply: "bearer"`) : `token_url` exigé, gabarit dont une étiquette `config` désigne l'installation (`https://api.github.com/app/installations/{installation_id}/access_tokens`), ni `authorize_url`, ni `revoke_url`, ni `default_scopes` ni `offered_scopes`, jamais à adresse choisie ; `composite_key` (clé en plusieurs parties, `apply: "composite_key"`) : `parts` (2 à 4 noms `snake_case`, chacun utilisé) et `headers` (1 à 4 `{ name, template }` : nom en minuscules, ni réservé ni AWS sauf `authorization`, gabarit de 256 octets au plus dont les étiquettes `{partie}` sont des parties déclarées) ; `aws_sigv4` (signature AWS Signature Version 4, `apply: "aws_sigv4"`) : `service` (`[a-z0-9-]`, 64 au plus ; `s3` : empreinte du corps en en-tête et chemin encodé une fois) et `region` (littérale, ou `{étiquette}` d'une étiquette `config` ou `app`) ; aucun point OAuth pour ces deux moyens (`CONNECT_OAUTH_URLS_FORBIDDEN`) ; adresses `authorize_url`, `token_url`, `revoke_url` : gabarits à étiquettes permis (§3.1). Connecteur à adresse choisie (`destination: "user_chosen"`) : moyens `oauth2_code` et `oauth2_client_credentials` **sans** adresse ni `default_scopes` ni `offered_scopes` (`CONNECT_OAUTH_URLS_FORBIDDEN`), `oauth2_jwt_bearer` refusé ; adresses, portées, séparateur, authentification du client, PKCE et pointeurs du compte saisis dans l'application propre de chaque connexion (§13) |
+| `auth` | liste (1 à 10) de moyens | `kind` et `apply` de la liste fermée (§8) ; `authorize_url`, `token_url`, `revoke_url` HTTPS d'un hôte déclaré ; `default_scopes`, `offered_scopes` (portées que l'autorisation peut demander en plus de `default_scopes` et des portées des opérations : celles des exigences alternatives d'une description, ou les permissions plus larges de la table des permissions du fournisseur (`[permissions]` du générateur, Microsoft Graph), qu'aucune opération n'exige ; 500 au plus, écrites par le générateur), `pkce` (`S256` par défaut, ou `none`), `scope_separator`, `token_fields` (pointeurs JSON `account_id` et `account_label` du compte extérieur dans la réponse du point de jeton ; sinon « qui suis-je »), `keep_alive_days` (renouvellement de fond d'un jeton à fenêtre glissante), `client_auth` (`client_secret_basic` par défaut, ou `client_secret_post`), `authorize_params` (paramètres propres de l'adresse d'autorisation, textes), `issuer` (émetteur comparé au paramètre `iss` du retour, RFC 9207), `header` (en-tête de la clé pour `api_key_header`, en minuscules, refusé aux requêtes), `header_config` (connecteur à adresse choisie : champ de la configuration d'une connexion qui choisit le nom de l'en-tête de la clé, `key_header` du connecteur `http`), `param` (paramètre de la clé pour `api_key_query`), `test` et `whoami` (`{ operation }` : essai et « qui suis-je » propres à ce moyen, à la place de ceux de l'en-tête ; une connexion d'application `client_credentials` n'a pas d'utilisateur) ; `oauth2_jwt_bearer` (compte de service) : `token_url` exigé (`CONNECT_OAUTH_URLS_REQUIRED` ; audience de l'assertion), ni `authorize_url` ni `revoke_url` (`CONNECT_OAUTH_URLS_FORBIDDEN`), `default_scopes` ajoutées aux portées choisies par chaque connexion ; `github_app_installation` (installation d'une application GitHub, `apply: "bearer"`) : `token_url` exigé, gabarit dont une étiquette `config` désigne l'installation (`https://api.github.com/app/installations/{installation_id}/access_tokens`), ni `authorize_url`, ni `revoke_url`, ni `default_scopes` ni `offered_scopes`, jamais à adresse choisie ; `composite_key` (clé en plusieurs parties, `apply: "composite_key"`) : `parts` (2 à 4 noms `snake_case`, chacun utilisé) et `headers` (1 à 4 `{ name, template }` : nom en minuscules, ni réservé ni AWS sauf `authorization`, gabarit de 256 octets au plus dont les étiquettes `{partie}` sont des parties déclarées) ; `aws_sigv4` (signature AWS Signature Version 4, `apply: "aws_sigv4"`) : `service` (`[a-z0-9-]`, 64 au plus ; `s3` : empreinte du corps en en-tête et chemin encodé une fois) et `region` (littérale, ou `{étiquette}` d'une étiquette `config` ou `app`) ; aucun point OAuth pour ces deux moyens (`CONNECT_OAUTH_URLS_FORBIDDEN`) ; `token_template` (gabarit de l'en-tête `authorization` d'un moyen appliqué en `bearer` : 256 octets au plus, exactement une étiquette `{token}` ; absent : `Bearer {token}` ; Alma : `Alma-Auth {token}`) ; `session` (jeton de session obtenu par un appel de connexion, §8.1 ; `apply: "bearer"`, ou `api_key_header` avec `header`) : `parts`, `login` exigé (`CONNECT_OAUTH_URLS_REQUIRED`), `logout` facultatif, ni point OAuth ni portée (`CONNECT_OAUTH_URLS_FORBIDDEN`), jamais à adresse choisie (`CONNECT_AUTH_MODE_UNSUPPORTED`) ; adresses `authorize_url`, `token_url`, `revoke_url` : gabarits à étiquettes permis (§3.1). Connecteur à adresse choisie (`destination: "user_chosen"`) : moyens `oauth2_code` et `oauth2_client_credentials` **sans** adresse ni `default_scopes` ni `offered_scopes` (`CONNECT_OAUTH_URLS_FORBIDDEN`), `oauth2_jwt_bearer` refusé ; adresses, portées, séparateur, authentification du client, PKCE et pointeurs du compte saisis dans l'application propre de chaque connexion (§13) |
 | `rate_limit` | `{ per_second, burst, level }` | débit permis pour toute l'installation, divisé par Rust entre les nœuds vivants ; `level` : `connection` (défaut), `app` (quotas d'une application OAuth), `provider` (tout le connecteur) ; `burst` informatif |
 | `test` | `{ operation }` | opération d'essai d'une connexion (route `POST /api/v1/connect/connections/{id}/test`, activation d'une connexion par clé), existante, sans entrée obligatoire |
 | `whoami` | `{ operation }` | opération « qui suis-je », existante, sans entrée obligatoire : sa sortie porte `{ account_id, account_label }` (compte extérieur). Appelée après l'essai d'une connexion par clé, et au retour OAuth quand `token_fields` ne donne pas le compte. Peut être la même que `test` |
@@ -378,13 +378,47 @@ publication à chaud.
 
 | Famille | Valeurs |
 | :--- | :--- |
-| Authentification (`kind`) | `none`, `api_key_header`, `api_key_query`, `basic`, `bearer`, `oauth2_code`, `oauth2_client_credentials`, `oauth2_jwt_bearer`, `github_app_installation`, `composite_key`, `aws_sigv4` |
-| Application des identifiants (`apply`) | `none`, `api_key_header`, `api_key_query`, `basic`, `bearer`, `composite_key`, `aws_sigv4` (un moyen OAuth ou `github_app_installation` s'applique en `bearer`, ou en `api_key_header` avec `header` quand le fournisseur attend le jeton dans un autre en-tête : Shopify, `X-Shopify-Access-Token`) |
+| Authentification (`kind`) | `none`, `api_key_header`, `api_key_query`, `basic`, `bearer`, `oauth2_code`, `oauth2_client_credentials`, `oauth2_jwt_bearer`, `github_app_installation`, `composite_key`, `aws_sigv4`, `session` |
+| Application des identifiants (`apply`) | `none`, `api_key_header`, `api_key_query`, `basic`, `bearer`, `composite_key`, `aws_sigv4` (un moyen OAuth, `github_app_installation` ou `session` s'applique en `bearer`, ou en `api_key_header` avec `header` quand le fournisseur attend le jeton dans un autre en-tête : Shopify, `X-Shopify-Access-Token`) |
 | Vérification d'un webhook | `hmac` (paramétré par `signature`, §14), `ed25519`, `rsa_sha256` (clé publique saisie), `shared_token` (aucune valeur « sans vérification ») |
 | Poignée de main | `POST` : `slack_url_verification`, `ms_graph_validation_token`, `google_channel_sync`, `zoom_url_validation`, `asana_hook_secret`, `notion_verification_token` ; `GET` : `meta_hub_challenge`, `dropbox_challenge`, `twitter_crc` |
 | Encodeur de corps | `mime_base64url` : `value: { from, to, cc, bcc, reply_to, subject, text, html, thread_id }` → message RFC 5322 fabriqué par `lettre`, corps JSON `{ raw, threadId }` (Gmail) ; `multipart_related` : `value: { metadata, content_base64, content_type }` → corps `multipart/related` (partie JSON des métadonnées sérialisée par Rust, contenu décodé) ; `form_brackets` : `value: { <nom>: valeur }` → corps `application/x-www-form-urlencoded` à crochets (Stripe : objets en `nom[clé]`, listes en `nom[0]`, valeurs absentes ou nulles omises, booléens `true` / `false` ; 8 niveaux et 4 096 champs au plus ; noms sans crochet ni caractère de contrôle) ; `multipart_form_data` : `value: { fields: { <nom>: texte }, file: { field, filename, content_type, content_base64 } }` → corps `multipart/form-data` (64 parties texte au plus, un fichier facultatif ; noms sans guillemet, barre oblique inverse ni caractère de contrôle). Séparations tirées par `OsRng` |
 | En-tête JSON | `json_headers` d'une déclaration ou d'une description : objet sérialisé par Rust (§5) |
 | Cycle de vie d'un abonnement | `google_watch`, `ms_graph_subscription`, `stripe_webhook_endpoint`, `github_hook` (forme confirmée en B1 sur la spécification de GitHub : `name: web`, `config { url, content_type, secret, insecure_ssl }`, `events`, `active`), `brevo_webhook` (forme confirmée en B2 sur la spécification de Brevo : `POST webhooks` `{ url, description, events, type, auth { type: bearer, token } }` → `201 { id }`, `PUT webhooks/<id>` sans `type` → `204`, `DELETE webhooks/<id>`), `qonto_webhook_subscription` (forme corrigée en B3 sur la spécification de Qonto : `POST v2/webhook_subscriptions` `{ callback_url, types }` → `{ id, secret }`, `DELETE v2/webhook_subscriptions/<id>`), `pennylane_webhook_subscription` (forme confirmée en B3 : `POST webhook_subscriptions` `{ callback_url, events }` → `201 { id, secret }`), `shopify_webhook_subscription` (forme corrigée en B3 sur le schéma `2026-10` : mutation `webhookSubscriptionCreate` avec `topic` et `webhookSubscription { uri }`, `callbackUrl` étant déprécié) (§14) |
+
+### 8.1. Jeton de session (`session`, lot M1)
+
+Un appel de connexion, fait par Rust avec des valeurs saisies à la création de la connexion,
+rend un jeton de courte durée (Evoliz, INPI RNE). Aucune fonction du connecteur ne voit ces
+valeurs ni le jeton.
+
+```json
+{
+  "kind": "session",
+  "apply": "bearer",
+  "parts": ["public_key", "secret_key"],
+  "login": {
+    "url": "https://api.fournisseur.example/login",
+    "body": { "json": { "public_key": "secret.public_key", "secret_key": "secret.secret_key" } },
+    "token": "/access_token",
+    "expires_at": "/expires_at",
+    "ttl_seconds": 1200
+  },
+  "logout": { "method": "DELETE", "url": "https://api.fournisseur.example/token" }
+}
+```
+
+| Clé | Règle |
+| :--- | :--- |
+| `parts` | 1 à 4 noms `snake_case` distincts : valeurs saisies (`credentials.parts` de la route de création), **toutes** rangées dans `lyxal_secrets`, aucune en base ; chacune sert au moins une fois (corps ou en-têtes) |
+| `login.url` | adresse HTTPS d'un hôte déclaré (`CONNECT_HOST_NOT_DECLARED`) ; étiquettes d'adresse de source `config` permises (préproduction), jamais de source `app` ni `token` ; méthode `POST` |
+| `login.body` | un seul genre : `{ "json": objet }` (6 niveaux au plus) ou `{ "form": { nom: valeur } }` ; 32 feuilles au plus ; feuille : littéral, `"secret.<partie>"`, `"config.<champ>"` (réglage non secret de la connexion, ou valeur d'une étiquette d'adresse de source `config`), ou `{ "$value": littéral }` pour un texte littéral qui commence par `secret.` ou `config.` ; pas de liste dans un formulaire |
+| `login.headers` | facultatif, 1 à 4 `{ name, template }` aux règles d'une clé composée (`authorization` permis ; `content-type` et `accept` fixés par Rust) |
+| `login.token` | pointeur JSON du jeton dans la réponse, exigé |
+| `login.expires_in`, `login.expires_at` | pointeur de la durée en secondes, ou de l'échéance (date RFC 3339 ou secondes Unix) ; l'un des deux au plus |
+| `login.ttl_seconds` | 60 à 86 400, exigé : durée supposée quand la réponse n'en donne pas, plafond dans tous les cas |
+| `logout` | facultatif : `{ method: "POST" | "DELETE", url }` (mêmes règles d'adresse), appelé au mieux avec le jeton en cours à la révocation ou la suppression de la connexion |
+| `token_template` | gabarit de l'en-tête du jeton (§3), comme pour tout moyen appliqué en `bearer` |
 
 ## 9. Ce que fait l'exécution
 
@@ -405,6 +439,15 @@ connecteur :
   l'échange au `token_url` déclaré rempli par l'installation de la connexion et garde le jeton
   d'installation en mémoire par nœud jusqu'à son échéance (moins une minute), redemandé après un
   `401` ;
+* jeton de session (`session`) : Rust lit les parties dans `lyxal_secrets`, compose l'appel de
+  connexion déclaré et l'envoie par `lyxal_outbound` (destination déclarée ; repris sur `429` seulement), garde
+  le jeton en mémoire par nœud jusqu'à son échéance moins une minute (la moitié de sa durée s'il
+  vit moins de deux minutes) ; un seul appel de connexion à la fois par connexion ; après un
+  `401`, le jeton est oublié et redemandé une fois dans le budget d'essais ; identifiants
+  refusés : plus aucun appel de connexion de ce nœud pendant 5 minutes, doublées jusqu'à 1 heure
+  (`CONNECT_REMOTE_AUTH_FAILED` sans rien envoyer) ;
+* gabarit de l'en-tête du jeton (`token_template`) : Rust compose la valeur de `authorization`
+  et la pose en en-tête sensible ;
 * clé composée (`composite_key`) : chaque en-tête déclaré est rempli par Rust avec les parties
   saisies (rangées ensemble dans `lyxal_secrets`) ; ces en-têtes sont refusés aux requêtes ;
 * signature AWS (`aws_sigv4`) : `lyxal_outbound` signe chaque essai (requête canonique, en-têtes
@@ -479,7 +522,9 @@ aux portées `scopes`, jeton `jeton-essai`) ; `request` : méthode, chemin reçu
 `query`, `headers`, `headers_present`, `body_json`, `body_form` ou `body_contains` ; `output` (et
 `next`) ou `error` ; `requests` (facultatif, 1 par défaut) : nombre de requêtes attendues, la
 réponse étant servie autant de fois (un `429` est repris trois fois par le transport avant
-`CONNECT_REMOTE_RATE_LIMITED`). Le secret appliqué est toujours `jeton-essai` (ou `cle-essai`) ; un fichier
+`CONNECT_REMOTE_RATE_LIMITED`) ; moyen `session` : `credentials.parts` (parties saisies du
+cas) et `login` (`request` attendue et `response` servie de l'appel de connexion, joué une fois
+par cas sur une connexion neuve). Le secret appliqué est toujours `jeton-essai` (ou `cle-essai`) ; un fichier
 qui contient un motif de vrai jeton (`sk_live_`, `xoxb-`, `ya29.`, `eyJ`…) fait échouer l'essai.
 
 **Libellés** : les opérations et les services portent leurs libellés `fr` et `en` dans le paquet

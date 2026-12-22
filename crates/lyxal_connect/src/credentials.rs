@@ -120,7 +120,7 @@ pub enum StaticCredentials {
     },
     /// Jeton fixe (`bearer`).
     Bearer(SecretString),
-    /// Parties d'une clé composée (`composite_key`), par nom déclaré.
+    /// Parties d'une clé composée (`composite_key`) ou d'un moyen `session`, par nom déclaré.
     Composite(BTreeMap<String, SecretString>),
     /// Clé d'accès AWS (`aws_sigv4`).
     Aws {
@@ -153,12 +153,12 @@ impl StaticCredentials {
             (Self::ApiKey(_), "api_key_header" | "api_key_query")
                 | (Self::Basic { .. }, "basic")
                 | (Self::Bearer(_), "bearer")
-                | (Self::Composite(_), "composite_key")
+                | (Self::Composite(_), "composite_key" | "session")
                 | (Self::Aws { .. }, "aws_sigv4")
         )
     }
 
-    /// Noms des parties d'une clé composée (remis à `fn::connect_connection_create`, qui les
+    /// Noms des parties d'une clé composée ou d'un moyen `session` (remis à `fn::connect_connection_create`, qui les
     /// compare aux parties déclarées) ; aucun pour les autres identifiants.
     pub fn part_names(&self) -> Option<Vec<String>> {
         match self {
@@ -167,16 +167,19 @@ impl StaticCredentials {
         }
     }
 
-    /// Valeurs utilisables dans un en-tête HTTP (clé composée, clé AWS) : non vides, caractères
-    /// visibles ou espace, 4 Kio au plus ; sinon `CONNECT_INVALID_PARAMETERS`, sans la valeur.
-    pub(crate) fn check_header_values(&self) -> ConnectResult<()> {
-        let usable = |text: &str| {
-            !text.is_empty()
-                && text.len() <= 4096
+    /// Valeurs saisies utilisables par le moyen `auth_mode` : clé composée et clé AWS, dans un
+    /// en-tête HTTP (non vides, caractères visibles ou espace, 4 Kio au plus) ; parties d'un
+    /// moyen `session`, dans le corps de l'appel de connexion (non vides, sans caractère de
+    /// contrôle, 4 Kio au plus) ; sinon `CONNECT_INVALID_PARAMETERS`, sans la valeur.
+    pub(crate) fn check_values(&self, auth_mode: &str) -> ConnectResult<()> {
+        let sized = |text: &str| !text.is_empty() && text.len() <= 4096;
+        let header = |text: &str| {
+            sized(text)
                 && text
                     .bytes()
                     .all(|b| b == b'\t' || (0x20..0x7f).contains(&b))
         };
+        let body = |text: &str| sized(text) && !text.chars().any(char::is_control);
         let values: Vec<&str> = match self {
             Self::Composite(parts) => parts.values().map(SecretString::expose_secret).collect(),
             Self::Aws {
@@ -190,12 +193,17 @@ impl StaticCredentials {
             }
             _ => Vec::new(),
         };
-        if values.into_iter().all(usable) {
+        let usable = if auth_mode == "session" {
+            values.into_iter().all(body)
+        } else {
+            values.into_iter().all(header)
+        };
+        if usable {
             Ok(())
         } else {
             Err(ConnectError::refused(
                 crate::connections::AUTH_MODE_MISMATCH,
-                "valeur saisie inutilisable dans un en-tête",
+                "valeur saisie inutilisable par le moyen d'authentification",
             ))
         }
     }
@@ -608,7 +616,8 @@ mod tests {
             composite.part_names(),
             Some(vec!["login".to_string(), "secret_key".to_string()])
         );
-        assert!(composite.check_header_values().is_ok());
+        assert!(composite.check_values("composite_key").is_ok());
+        assert!(composite.accepts("session") && composite.check_values("session").is_ok());
         assert_eq!(composite.kind(), "api_key");
         assert_eq!(
             format!("{composite:?}"),
@@ -643,9 +652,26 @@ mod tests {
             SecretString::new("a\nb".into()).expect("partie"),
         )]));
         assert_eq!(
-            broken.check_header_values().expect_err("refusée").code(),
+            broken
+                .check_values("composite_key")
+                .expect_err("refusée")
+                .code(),
             "CONNECT_INVALID_PARAMETERS"
         );
+        // Parties d'un moyen session : dans le corps de l'appel de connexion (texte libre sans
+        // caractère de contrôle), jamais vides
+        assert!(broken.check_values("session").is_err());
+        let accented = |text: &str| {
+            StaticCredentials::Composite(BTreeMap::from([(
+                "password".to_string(),
+                SecretString::new(text.into()).expect("partie"),
+            )]))
+        };
+        assert!(accented("mot de passe é").check_values("session").is_ok());
+        assert!(accented("mot de passe é")
+            .check_values("composite_key")
+            .is_err());
+        assert!(accented("").check_values("session").is_err());
         assert!(StaticCredentials::from_secret(&bytes(r#"{"parts":"x"}"#)).is_err());
     }
 

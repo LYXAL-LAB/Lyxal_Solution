@@ -226,7 +226,7 @@ Compléments du lot C4 :
 * Evoliz (reporté, **CTO**) : description OpenAPI publique
   (`https://www.evoliz.io/api-docs/api-docs.yaml`, 236 opérations, sans licence), mais le jeton
   `Bearer` s'obtient par `POST /api/login` avec une clé publique et une clé secrète :
-  moyen « session » (comme INPI RNE, lot C3 bis). À générer dès que ce moyen existe.
+  moyen « session » (comme INPI RNE, lot C3 bis), offert depuis le lot M1. À générer (CM1).
 * Sellsy : forme du corps de la demande de jeton (JSON dans la documentation, formulaire envoyé),
   fin de liste en recherche de position et `GET /staffs/me` d'une connexion d'application à
   confirmer aux essais réels ; envois de fichier `multipart/form-data` (11 opérations) ; `POST
@@ -358,8 +358,8 @@ Compléments du lot C6 :
 * Fintecture (reporté) : connexion d'application et **signature HTTP de chaque requête** par la
   clé privée de l'application (en-têtes `Signature`, `Digest`) : signature propre de requête,
   besoin de `lyxal_outbound` et de `lyxal_crypto`, soumis au CTO.
-* Alma (reporté) : en-tête `Authorization: Alma-Auth <clé>`, préfixe propre que ni `bearer` ni
-  `api_key_header` ne posent ; les descriptions publiques (blocs de la référence) ne couvrent
+* Alma (reporté) : en-tête `Authorization: Alma-Auth <clé>`, posé depuis le lot M1 par
+  `token_template` d'un moyen `bearer` ; connecteur à écrire (CM1) ; les descriptions publiques (blocs de la référence) ne couvrent
   que trois opérations.
 * Treezor (reporté) : connexion d'application avec certificat client TLS (besoin de
   `lyxal_crypto`, déjà noté pour le lot A7) ; aucune description servie sans compte.
@@ -378,8 +378,8 @@ l'entreprise qui utilise Lyxal obtient elle-même, une fois, avant les essais r�
 d'instruction non publiés sauf mention contraire).
 
 1. **C3 bis — INPI RNE** (Registre national des entreprises) : jeton de session obtenu par
-   identifiant et mot de passe (`POST /api/sso/login`) : nouveau moyen « session », plan propre,
-   **CTO**. À demander : compte INPI et accès API du RNE. Le lot C3 (comptes gratuits) est
+   identifiant et mot de passe (`POST /api/sso/login`) : moyen « session » offert depuis le lot
+   M1, connecteur à écrire (CM1). À demander : compte INPI et accès API du RNE. Le lot C3 (comptes gratuits) est
    réalisé en partie (README, « Connecteurs du lot C3 ») ; ses reports et compléments sont
    listés ci-dessus (« Compléments du lot C3 »). À demander pour les essais réels du lot C3 :
    comptes PISTE (applications Légifrance et Judilibre), La bonne alternance et Webstat (libre
@@ -454,13 +454,14 @@ Hors programme :
 
 ## Lot M — moyens d'authentification manquants (plan validé en partie le 2026-12-22, délégation : M3 et groupe B en attente)
 
-Plan §17 : ce qui manque aux services reportés des lots C3 à C6, en deux groupes. Rien n'est
-commencé ; l'ordre et le contenu attendent la validation du plan.
+Plan §17 : ce qui manque aux services reportés des lots C3 à C6, en deux groupes. **M1 est
+réalisé** (gabarit de l'en-tête du jeton et moyen « session » : README, « Jeton de session et
+gabarit de l'en-tête du jeton (lot M1) ») ; reste à faire :
 
+* **CM1** — connecteurs que M1 débloque : `evoliz` (généré), `inpi_rne` (écrit depuis les PDF),
+  `alma` ; essais réels à faire (durée du jeton, effet d'une seconde connexion sur le premier
+  jeton, verrouillage du compte après des refus, nombre de sessions permises) ;
 * **Groupe A, sans primitive cryptographique nouvelle** :
-  * **M1** — gabarit de l'en-tête du jeton (`Alma-Auth {token}`) et moyen « session » (jeton de
-    courte durée rendu par un appel de connexion, gardé en mémoire par nœud, redemandé à
-    l'échéance ou après un `401`) : Evoliz, INPI RNE, Alma ; base des plans DSN et DPAE ;
   * **M2** — en-têtes secrets joints à un jeton (parties dans `lyxal_secrets`, encodage Base64
     d'un en-tête composé) : Chorus Pro (`cpro-account`), Bridge ;
   * **M3** — signature HTTP de chaque requête (`Signature`, `Digest`, `Date`, identifiant de
@@ -501,6 +502,12 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
 
 ## Points soumis au CTO
 
+* Décisions prises au lot M1, absentes du plan (README, « Décisions prises au lot M1 », **à
+  valider**) : déconnexion faite par le nœud qui garde le jeton seulement, à la révocation comme
+  à la suppression ; codes réutilisés pour un appel de connexion indisponible et une
+  déconnexion refusée ; gardes (un appel de connexion à la fois, recul après un refus) limitées
+  au moyen « session » ; en-têtes de connexion sans `encoding` (M2) ; étiquettes d'adresse de
+  source `config` seulement ; contrôle des valeurs saisies ; littéral `{ "$value": … }`.
 * **Lot M, moyens d'authentification manquants** (plan §17 ; M3, certificat client TLS et OAuth 1.0a en attente) : décisions
   proposées L47 à L53 et dix points du §17.13 — ordre des PR, mot de passe d'une personne gardé
   dans le coffre-fort pour le moyen « session », jeton de session par nœud, gabarit de l'en-tête

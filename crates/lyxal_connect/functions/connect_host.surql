@@ -4,7 +4,7 @@
 -- ============================================================================
 -- Fonctions de la session système (ou du compte de service connect.worker) appelées par le
 -- Rust de lyxal_connect hébergé par lyxal-server : moyen d'authentification d'une version en
--- service (adresses de jeton et de révocation, sans secret), issue d'une révocation chez le
+-- service (adresses de jeton, de révocation et de déconnexion, sans secret), issue d'une révocation chez le
 -- fournisseur notée au journal, résumé de la sonde de santé. Jamais de secret.
 
 -- ----------------------------------------------------------------------------
@@ -15,7 +15,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_auth($params: object) {
     LET $report = fn::validation_fields_execute($params, {
         connector: { checks: [|$v: any| fn::validation_snake_case_name($v, 1, 64)], required: true },
         major: { checks: [|$v: any| fn::validation_integer($v, 0, 9999)], required: true },
-        kind: { checks: [|$v: any| fn::validation_enum($v, ["oauth2_code", "oauth2_client_credentials", "oauth2_jwt_bearer"], true)], required: true },
+        kind: { checks: [|$v: any| fn::validation_enum($v, ["oauth2_code", "oauth2_client_credentials", "oauth2_jwt_bearer", "session"], true)], required: true },
         whoami: { checks: [|$v: any| fn::validation_boolean($v)], default: false },
         connection: { checks: [|$v: any| fn::validation_record($v, "connect_connection")] },
         app: { checks: [|$v: any| fn::validation_record($v, "connect_app")] },
@@ -58,7 +58,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_auth($params: object) {
         whoami: $whoami,
         address: fn::connect_address_values($definition.data, $row.address, $app_settings)
     });
-} COMMENT "Session système ou connect.worker : moyen d'authentification ({ connector, major, kind : oauth2_code, oauth2_client_credentials, oauth2_jwt_bearer, whoami : vrai pour lire aussi l'opération « qui suis-je », faux par défaut, connection : connexion dont les valeurs des étiquettes d'adresse sont rendues (address), app : application d'une connexion pas encore créée (échange du code) }) de la version en service, tel que ses données le déclarent (adresses d'autorisation, de jeton et de révocation, PKCE, séparateur des portées, authentification du client, champs du compte extérieur, émetteur) ; connecteur à adresse choisie : complété par les réglages de l'application propre de la connexion (fn::connect_oauth_entry : CONNECT_APP_NOT_FOUND, CONNECT_DESTINATION_FORBIDDEN). { connector, version, major, fingerprint, destination (declared ou user_chosen), hosts, base_url, auth, whoami (NONE sans whoami : vrai ; { operation, request_function, response_function, declaration } de l'opération « qui suis-je », qui lit le compte extérieur quand la réponse du point de jeton ne le porte pas) }. Aucun secret : les données d'un connecteur n'en portent jamais";
+} COMMENT "Session système ou connect.worker : moyen d'authentification ({ connector, major, kind : oauth2_code, oauth2_client_credentials, oauth2_jwt_bearer, session (déconnexion d'une connexion révoquée ou supprimée), whoami : vrai pour lire aussi l'opération « qui suis-je », faux par défaut, connection : connexion dont les valeurs des étiquettes d'adresse sont rendues (address), app : application d'une connexion pas encore créée (échange du code) }) de la version en service, tel que ses données le déclarent (adresses d'autorisation, de jeton et de révocation, PKCE, séparateur des portées, authentification du client, champs du compte extérieur, émetteur) ; connecteur à adresse choisie : complété par les réglages de l'application propre de la connexion (fn::connect_oauth_entry : CONNECT_APP_NOT_FOUND, CONNECT_DESTINATION_FORBIDDEN). { connector, version, major, fingerprint, destination (declared ou user_chosen), hosts, base_url, auth, whoami (NONE sans whoami : vrai ; { operation, request_function, response_function, declaration } de l'opération « qui suis-je », qui lit le compte extérieur quand la réponse du point de jeton ne le porte pas) }. Aucun secret : les données d'un connecteur n'en portent jamais";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_connection_remote_revoke_record

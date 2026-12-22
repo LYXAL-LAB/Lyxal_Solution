@@ -12,6 +12,7 @@ mod provider;
 mod runner;
 mod scale;
 mod service_account;
+mod session;
 mod store;
 mod support;
 mod usage;

@@ -2373,11 +2373,13 @@ la chaîne stable ; la relecture humaine des points 1, 2 et 4 du §6.3 fixe le d
 
 ## 17. Lot M — moyens d'authentification manquants (validé en partie, voir §17.13)
 
-> **État : plan soumis, aucune décision prise.** Rien de ce paragraphe n'est validé : les
-> décisions proposées **L47** à **L53** et les points du §17.13 attendent le CTO. Aucun code n'est
-> écrit, aucun connecteur n'est modifié. Les deux besoins du groupe B (§17.8) sont des **besoins
-> cryptographiques signalés** (`lyxal_standards_and_checklist.md` §11.3) : aucune implémentation
-> avant validation explicite.
+> **État : validé en partie (§17.13), PR M1 réalisée.** Le gabarit de l'en-tête du jeton
+> (**L47**) et le moyen « session » (**L48**) sont écrits et décrits par le `README.md`
+> (« Jeton de session et gabarit de l'en-tête du jeton (lot M1) ») ; les écarts sont au §17.16,
+> **à valider**. Les autres PR (CM1, M2, CM2, F1, M3, CM3, F2) restent à faire ; M3 (**L50**) et
+> les deux besoins du groupe B (§17.8), **besoins cryptographiques signalés**
+> (`lyxal_standards_and_checklist.md` §11.3), attendent la décision du CTO : aucune
+> implémentation avant validation explicite.
 
 Touche, une fois validé : `crates/lyxal_outbound` (mécanismes sans état), `crates/lyxal_connect`
 (format du paquet, contrôle, exécution, SurrealQL, essais), `apps/lyxal-server` (routes des
@@ -2763,7 +2765,7 @@ M1, M2 et F1 n'ajoutent aucun code : ils réutilisent `CONNECT_REMOTE_AUTH_FAILE
 
 | Ordre | PR | Contenu | Débloque | Taille |
 | :-: | :--- | :--- | :--- | :--- |
-| 1 | **M1** | Gabarit du jeton (L47) et moyen « session » (L48) ; `test_auth` | **Evoliz** (236 opérations, facturation électronique), **INPI RNE** (lot C3 bis), **Alma** ; prérequis de Bridge et des plans DSN et DPAE | moyenne |
+| 1 | **M1 — réalisée** (écarts : §17.16) | Gabarit du jeton (L47) et moyen « session » (L48) ; `test_auth` | **Evoliz** (236 opérations, facturation électronique), **INPI RNE** (lot C3 bis), **Alma** ; prérequis de Bridge et des plans DSN et DPAE | moyenne |
 | 2 | **CM1** | Connecteurs : `evoliz` (généré), `inpi_rne` (écrit depuis les PDF), `alma` (description de trois opérations : périmètre à relire) | — | moyenne |
 | 3 | **M2** | En-têtes secrets joints à un jeton (L49), encodage Base64 d'un en-tête composé | **Chorus Pro** (factures au secteur public), **Bridge** | petite |
 | 4 | **CM2** | Connecteurs : `chorus_pro` (description à obtenir : portail PISTE injoignable le 2026-12-22, copie partielle de betagouv), `bridge` | — | moyenne |
@@ -2846,25 +2848,85 @@ produit) restent à écrire après M1.
 
 ### 17.15. Checklist du lot M (`lyxal_standards_and_checklist.md` §13)
 
+Cases cochées pour la **PR M1** seulement (« M1 : fait ») ; chaque case reste ouverte pour les
+PR suivantes.
+
 * [ ] **Architecture** : `lyxal_outbound` (mécanismes sans état) et `lyxal_connect` seulement ;
   aucune dépendance nouvelle entre modules ; déclarations en données, protocole en Rust.
+  *M1 : fait* (`auth::session` de `lyxal_outbound`, `src/session.rs` de `lyxal_connect`, routes
+  de `lyxal-server`).
 * [ ] **Core** : moteur et primitives réutilisés (§17.7) ; aucune règle réécrite ; aucun manque.
+  *M1 : fait.*
 * [ ] **SurrealQL** : aucune fonction publique nouvelle ; fonctions modifiées conformes
   (§17.6) ; écriture vérifiée ; banc sous identités ; migration unique réécrite en place.
+  *M1 : fait* (`tests/authentifications.test.surql` ; aucun schéma changé, donc aucune
+  migration touchée).
 * [ ] **Possibilités SurrealDB** : évaluées (§17.10), à vérifier sur `surreal` 3.3.4 par le banc
-  de chaque PR.
+  de chaque PR. *M1 : fait* (banc joué sur `surreal` 3.3.4 ; aucune table, aucun champ, aucun
+  index nouveau).
 * [ ] **Rust** : types du §17.5 ; `store.call_fn` ; aucun `panic!` ; secrets en `SecretString`
   ou `SecretBytes`, `Debug` masqué ; aucun `raw_query()` métier ; tout appel par
-  `lyxal_outbound`.
-* [ ] **Erreurs** : codes du §17.11 en master data ; aucune erreur silencieuse.
-* [ ] **Événements** : aucun événement nouveau.
+  `lyxal_outbound`. *M1 : fait.*
+* [ ] **Erreurs** : codes du §17.11 en master data ; aucune erreur silencieuse. *M1 : fait*
+  (aucun code nouveau).
+* [ ] **Événements** : aucun événement nouveau. *M1 : fait.*
 * [ ] **Cryptographie** : groupe A sans primitive nouvelle ni dépendance directe
   (`scripts/ci/check_crypto_dependencies.py`) ; `OsRng` pour l'identifiant de requête ; groupe B
-  **signalé, non implémenté**.
+  **signalé, non implémenté**. *M1 : fait* (`lyxal_crypto` non touché, aucune dépendance
+  ajoutée).
 * [ ] **Zéro dette** : contrats remplacés sans alias (§17.11) ; `ROADMAP.md` tenue ; ce
-  paragraphe retiré une fois exécuté.
+  paragraphe retiré une fois exécuté. *M1 : fait* (`check_header_values` remplacée par
+  `check_values`, tous les appelants mis à jour ; §17 gardé pour les PR restantes).
 * [ ] **Validation CTO** : obtenue le 2026-12-22 (délégation) pour M1, CM1, M2, CM2, F1 et F2 ;
   **non obtenue** pour M3 (L50), le certificat client TLS (L52) et OAuth 1.0a (L53).
+
+### 17.16. Exécution de la PR M1 — décisions hors plan de M1 (**à valider** par le CTO)
+
+Réalisé : `lyxal_outbound::auth::session` (`login`, `logout`), `lyxal_connect::session`
+(contrôle des déclarations, gabarit du jeton, composition de l'appel de connexion),
+`ConnectClient::session_token` et `session_logout`, `Connections::with_client`,
+`StaticCredentials::check_values`, `session` dans `Schemes::auth`,
+`fn::connect_connection_create`, `fn::connect_catalog_auth_check`, `fn::connect_call_context`,
+`fn::connect_definition_check`, `fn::connect_definition_auth`, `fn::connect_address_needed` ;
+moyens `bearer` à gabarit et `session` du connecteur d'essai `test_auth`, leurs cas
+enregistrés ; essais `tests/it/session.rs`, `tests/authentifications.test.surql`.
+
+Écarts au plan, choisis au plus simple dans les règles, **non validés** :
+
+1. **Déconnexion** : le jeton ne vit que dans la mémoire de l'exécuteur, donc `Connections`
+   reçoit le `ConnectClient` du nœud (`with_client`) ; seul un nœud qui garde un jeton appelle
+   `logout`. Faite à la révocation comme à la suppression (le plan ne nomme que la suppression).
+2. **`fn::connect_definition_auth`** : sorte `session` acceptée, pour rendre à l'hôte le moyen et
+   ses hôtes (extension d'un contrat existant ; §17.6 ne la citait pas).
+3. **`fn::connect_connection_write_allowed`** : non modifiée (la garde ne nomme aucun moyen à
+   parties ; la mise à jour annoncée au §17.4.2 n'a pas d'objet).
+4. **Codes réutilisés non cités** : `CONNECT_REMOTE_UNAVAILABLE` (appel de connexion en `5xx`
+   ou en panne de réseau), `CONNECT_REMOTE_REJECTED` (déconnexion refusée),
+   `CONNECT_OAUTH_URLS_REQUIRED` et `CONNECT_OAUTH_URLS_FORBIDDEN` (moyen `session` sans
+   `login`, ou avec un point OAuth ou des portées), `CONNECT_AUTH_MODE_UNSUPPORTED`,
+   `CONNECT_HOST_NOT_DECLARED`, `CONNECT_REQUEST_INVALID` (gabarit du jeton refusé à l'appel).
+5. **Gardes** (un appel de connexion à la fois, recul) : appliquées au moyen `session`
+   seulement ; les moyens existants ne sont pas modifiés.
+6. **Recul** : sur tout refus qui n'est ni un `429` ni un `5xx` ; par nœud, en mémoire.
+7. **Marge** : une minute, ou la moitié de la durée pour un jeton de moins de deux minutes.
+8. **`login.headers`** : `{ name, template }` sans `encoding` (objet de M2).
+9. **Étiquettes d'adresse** de `login.url` et `logout.url` : source `config` seulement ;
+   `config.<champ>` lit aussi les valeurs de ces étiquettes (gardées dans `address`).
+10. **Corps de connexion** : littéral `{ "$value": x }` ; 32 feuilles, 6 niveaux ; ni liste ni
+    valeur nulle dans un formulaire.
+11. **`expires_at`** : décalage `±HH:MM` accepté en plus de l'UTC ; secondes Unix en nombre ou
+    en texte.
+12. **Valeurs saisies** : `check_values(moyen)` remplace `check_header_values` ; parties d'un
+    moyen `session` non vides, 4 Kio au plus, sans caractère de contrôle, non ASCII permis.
+13. **Cas enregistrés** : champs `credentials.parts` et `login` ajoutés au format des cas.
+14. **`generate.py`** : non modifié. Les moyens écrits dans `[auth] entries` sont recopiés
+    tels quels dans `connector.json` et contrôlés par `ConnectorPackage` ; le cas enregistré
+    d'un connecteur généré au moyen `session` (champs `credentials.parts` et `login`) reste à
+    produire par le générateur à la PR CM1.
+
+Non vérifié chez un fournisseur (aucun appel réel) : durée et forme réelles des réponses de
+connexion d'Evoliz et de l'INPI, effet d'une seconde connexion sur le premier jeton,
+verrouillage d'un compte après des refus, statut rendu par une déconnexion.
 
 ## Annexe A — Décisions L1 à L32 en vigueur
 

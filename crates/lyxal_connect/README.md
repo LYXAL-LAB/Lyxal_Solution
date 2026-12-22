@@ -9,7 +9,7 @@ déclencheurs par interrogation et boîte d'arrivée, journal chaîné. Le trans
 [`lyxal_secrets`](../lyxal_secrets/README.md), jamais dans une table de ce module (jetons OAuth de
 sorte `managed_token`).
 
-Décisions validées L1 à L46 : [`implementation_plan.md`](implementation_plan.md) (programme
+Décisions validées L1 à L48 : [`implementation_plan.md`](implementation_plan.md) (programme
 « catalogue complet », validé par le CTO ; décisions L1 à L32 en annexe A ; inventaire des
 services : [`CATALOGUE_INVENTAIRE.md`](CATALOGUE_INVENTAIRE.md)). Les renvois « plan §n » de ce
 document et du code désignent ce plan. Ce document décrit ce qui existe après la **PR A1**
@@ -22,8 +22,9 @@ intervalle modifiable ; reprise des suppressions chez le fournisseur), la **PR B
 générés GitHub, Notion et Dropbox), la **PR B2** (connecteurs générés HubSpot, Brevo et WhatsApp
 Business), la **PR B3** (connecteurs générés Qonto, Pennylane et Shopify), la **PR V1-1**
 (Stripe complet, généré depuis sa spécification), la **PR V1-2** (Slack complet, Web API
-générée), la **PR V1-3** (connecteur Google généré, 36 services) et la **PR V1-4** (connecteur
-Microsoft généré, 29 services de Graph) ; la suite est dans
+générée), la **PR V1-3** (connecteur Google généré, 36 services), la **PR V1-4** (connecteur
+Microsoft généré, 29 services de Graph) et le **lot M1** (jeton de session, gabarit de l'en-tête
+du jeton) ; la suite est dans
 [`ROADMAP.md`](ROADMAP.md). Écrire ou publier un connecteur :
 [`CONNECTORS.md`](CONNECTORS.md).
 
@@ -42,8 +43,8 @@ CRM, marketing, CMS, commerce, conversations ; interrogation des objets du CRM),
 transactionnels), `whatsapp` (WhatsApp Business, 13 services ; webhook), `qonto` (banque,
 36 services ; abonnement de webhook, interrogation des transactions), `pennylane` (comptabilité,
 30 services ; abonnement de webhook, interrogation des journaux de changements), `shopify` (API
-GraphQL d'administration par boutique, 42 services ; abonnement de webhook par sujet) ; `test_echo` : connecteur d'essai (hôte `echo.lyxal.test`, jamais appelé chez un vrai service, installé par les essais seulement ; toutes les formes d'opérations déclarées ; un déclencheur par vérification, poignée de main et abonnement du lot B) ; `test_shop` : connecteur d'essai des adresses paramétrées et de GraphQL (boutique fictive `https://{shop}.shop.lyxal.test`, installé par les essais seulement) ; `test_auth` : connecteur d'essai des authentifications du catalogue (installation d'application GitHub, clé composée, signature AWS SigV4 ; hôte `api.auth.lyxal.test`, installé par les essais seulement) ; `test_openapi` : connecteur d'essai **généré** de bout en bout par `scripts/connect/generate.py` depuis une description OpenAPI 3.1 écrite pour les essais (`tests/fixtures/openapi/test_openapi.json`, hôte `api.atelier.lyxal.test`, installé par les essais seulement), avec ses réglages `generate.toml` et son rapport `coverage.md` |
-| Rust (`src/`) | `address` (gabarits d'adresses), `composite` (clé composée et région AWS), `ConnectStore`, `ConnectorPackage`, `ConnectorChecker`, `PackageRegistry`, `DefinitionInstaller`, `ConnectorRunner`, `RequestDescription`, `Schemes`, `ConnectClient` (exécution), `Catalog`, encodeurs de corps, `OAuthFlow`, `TokenSource`, `Connections`, `RefreshHandler`, `WebhookReceiver`, `Webhooks`, `subscriptions`, `WebhookRenewHandler`, `Triggers`, `PollHandler`, `ConnectMetrics`, `UsageLedger`, `UsageWorker`, `ConnectHealthCheck`, `ConnectModule`, binaire `lyxal-connect-check` |
+GraphQL d'administration par boutique, 42 services ; abonnement de webhook par sujet) ; `test_echo` : connecteur d'essai (hôte `echo.lyxal.test`, jamais appelé chez un vrai service, installé par les essais seulement ; toutes les formes d'opérations déclarées ; un déclencheur par vérification, poignée de main et abonnement du lot B) ; `test_shop` : connecteur d'essai des adresses paramétrées et de GraphQL (boutique fictive `https://{shop}.shop.lyxal.test`, installé par les essais seulement) ; `test_auth` : connecteur d'essai des authentifications du catalogue (installation d'application GitHub, clé composée, signature AWS SigV4, jeton fixe à gabarit d'en-tête et jeton de session du lot M1 ; hôte `api.auth.lyxal.test`, installé par les essais seulement) ; `test_openapi` : connecteur d'essai **généré** de bout en bout par `scripts/connect/generate.py` depuis une description OpenAPI 3.1 écrite pour les essais (`tests/fixtures/openapi/test_openapi.json`, hôte `api.atelier.lyxal.test`, installé par les essais seulement), avec ses réglages `generate.toml` et son rapport `coverage.md` |
+| Rust (`src/`) | `address` (gabarits d'adresses), `composite` (clé composée et région AWS), `session` (gabarit de l'en-tête du jeton, appel de connexion d'un jeton de session), `ConnectStore`, `ConnectorPackage`, `ConnectorChecker`, `PackageRegistry`, `DefinitionInstaller`, `ConnectorRunner`, `RequestDescription`, `Schemes`, `ConnectClient` (exécution), `Catalog`, encodeurs de corps, `OAuthFlow`, `TokenSource`, `Connections`, `RefreshHandler`, `WebhookReceiver`, `Webhooks`, `subscriptions`, `WebhookRenewHandler`, `Triggers`, `PollHandler`, `ConnectMetrics`, `UsageLedger`, `UsageWorker`, `ConnectHealthCheck`, `ConnectModule`, binaire `lyxal-connect-check` |
 | Outils | `scripts/connect/generate.py` : paquet d'un connecteur généré depuis OpenAPI 3.0 / 3.1 ou Swagger 2.0 (réglages `connectors/<id>/generate.toml`, cas enregistrés, rapport `coverage.md` à relire, noms stables, versions et écarts à la régénération ; hors exécution, sans réseau ni traduction) ; `scripts/connect/glossaire.toml` : glossaire des libellés français |
 | CI | `scripts/ci/check_connectors.py` (paquets de connecteurs, fichiers SurrealQL refusés, liste blanche du Core ; connecteurs générés : génération reproduite, points à relire cochés, libellés français écrits, un cas enregistré par opération) ; essais du générateur `scripts/connect/tests/test_generate.py` ; banc SurrealQL `tests/**/*.test.surql` ; essais Rust `tests/it/` |
 
@@ -939,6 +940,87 @@ leur déclaration est contrôlée par `ConnectorPackage` (`src/composite.rs`) et
   requête.
 * **Reportés** (plan §5.7, §10.4) : OAuth 1.0a (signature HMAC-SHA1 absente de `lyxal_crypto`) et
   certificat client TLS ; attendent une décision du CTO.
+
+## Jeton de session et gabarit de l'en-tête du jeton (lot M1)
+
+Plan §17.4.1 et §17.4.2 (décisions L47 et L48). Un moyen ajouté à la liste fermée
+(`Schemes::auth` : `session`) et une clé commune aux moyens appliqués en `bearer`
+(`token_template`) ; leur déclaration est contrôlée par `ConnectorPackage` (`src/session.rs`)
+et par `fn::connect_definition_check`. Aucun code d'erreur nouveau, aucune table, aucun champ,
+aucune fonction publique SurrealQL nouvelle ; `lyxal_crypto` n'est pas touché.
+
+* **Gabarit de l'en-tête du jeton** (`token_template`) : clé d'un moyen `bearer`, `oauth2_*`,
+  `github_app_installation` ou `session` appliqué en `bearer` ; 256 octets au plus, exactement
+  une étiquette `{token}` (`composite::template_parts`) ; absent : `Bearer {token}`. À l'appel,
+  `apply` de `src/client.rs` compose la valeur (`session::authorization`) et la remet en en-tête
+  sensible (`lyxal_outbound::Auth::Headers`) ; un gabarit refusé arrête l'appel
+  (`CONNECT_REQUEST_INVALID`), jamais un repli sur `Bearer`.
+* **Jeton de session** (`session`, `apply: "bearer"` ou `api_key_header` avec `header`) : le
+  moyen déclare `parts` (1 à 4 noms), `login` (`url`, `body` JSON ou formulaire dont les
+  feuilles sont des littéraux, `secret.<partie>` ou `config.<champ>`, `headers` facultatifs,
+  pointeurs `token`, `expires_in` ou `expires_at`, `ttl_seconds` de 60 à 86 400) et `logout`
+  facultatif (`POST` ou `DELETE`) ; forme complète : [`CONNECTORS.md`](CONNECTORS.md) §8.1. À la
+  publication : `login` exigé (`CONNECT_OAUTH_URLS_REQUIRED`), ni point OAuth ni portée
+  (`CONNECT_OAUTH_URLS_FORBIDDEN`), hôtes de `login.url` et `logout.url` déclarés
+  (`CONNECT_HOST_NOT_DECLARED`), jamais à adresse choisie, `login` et `logout` refusés aux autres
+  moyens (`CONNECT_AUTH_MODE_UNSUPPORTED`).
+  **Création** (`Connections::create_with_credentials` avec `StaticCredentials::Composite`,
+  route `POST /api/v1/connect/connections` avec `credentials.parts`) : valeurs contrôlées en
+  Rust (non vides, 4 Kio au plus, aucun caractère de contrôle : `CONNECT_INVALID_PARAMETERS`,
+  jamais la valeur dans l'erreur), noms des parties remis à `fn::connect_connection_create`
+  (`credential_parts`), qui les compare aux parties déclarées par le moteur du Core ; **toutes**
+  les parties sont rangées ensemble dans `lyxal_secrets` (sorte `api_key`, `{ parts }`), même un
+  identifiant : aucune n'est en base. La connexion naît `pending` et s'active par son opération
+  d'essai, comme une clé.
+  **Jeton** (`ConnectClient::session_token`) : parties lues dans `lyxal_secrets`, appel de
+  connexion composé (`session::compose_login` ; corps en `SecretBytes`, en-têtes sensibles) et
+  envoyé par `lyxal_outbound::auth::session::login` au point déclaré, rempli et contrôlé contre
+  les hôtes du connecteur (destination déclarée ; écriture reprise sur `429` seulement, jamais rejouée sur une issue inconnue) ; jeton lu au pointeur,
+  gardé **en mémoire par nœud** jusqu'à son échéance (durée lue plafonnée par `ttl_seconds`)
+  moins une minute, ou moins la moitié de sa durée s'il vit moins de deux minutes ; jamais
+  écrit. Après un `401`, le jeton refusé est oublié et redemandé **une fois**, dans le budget
+  d'essais. Deux gardes par connexion et par nœud : **un seul appel de connexion à la fois**
+  (verrou asynchrone ; les appels simultanés attendent et prennent le jeton obtenu) et **recul
+  après des identifiants refusés** (5 minutes, doublées jusqu'à 1 heure : l'appel rend
+  `CONNECT_REMOTE_AUTH_FAILED` sans rien envoyer ; remis à zéro par une connexion acceptée).
+  Refus du fournisseur : `CONNECT_REMOTE_AUTH_FAILED` ; réponse sans jeton au pointeur :
+  `CONNECT_RESPONSE_INVALID` ; `429` : `CONNECT_REMOTE_RATE_LIMITED` ; `5xx` ou panne de
+  réseau : `CONNECT_REMOTE_UNAVAILABLE` ; hôte refusé : `CONNECT_DESTINATION_FORBIDDEN` ;
+  parties illisibles : `CONNECT_SECRET_UNAVAILABLE`. Ni valeur saisie, ni jeton, ni adresse dans
+  une erreur, un journal, un événement ou une mesure.
+  **Déconnexion** (`Connections` avec `with_client`, `ConnectClient::session_logout`) : à la
+  révocation et à la suppression d'une connexion, à la place de la révocation d'un jeton OAuth,
+  l'appel `logout` déclaré est fait au mieux avec le jeton que **ce nœud** garde (moyen lu par
+  `fn::connect_definition_auth`, sorte `session`) ; sans jeton gardé ou sans `logout`, rien
+  n'est envoyé (`unsupported` au journal) ; le jeton gardé et les gardes sont oubliés dans tous
+  les cas, puis les parties sont détruites comme tout secret de connexion.
+* **Connecteur d'essai** `test_auth` : moyen `bearer` à gabarit `Lyxal-Auth {token}` et moyen
+  `session` (parties `public_key` et `secret_key`, champ `account` de la configuration,
+  déconnexion `DELETE`), cas enregistrés `me_get.json`, `me_get.session.json`,
+  `note_create.json` et `note_create.session.json`.
+* **Non fait dans ce lot** : jeton de session partagé entre nœuds (plan §17.13 point 3, à
+  décider sur preuve aux essais réels), `encoding` d'un en-tête composé et en-têtes secrets
+  joints à un jeton (M2), signature HTTP (M3), corps XML d'un appel de connexion (plans DSN et
+  DPAE), connecteurs Evoliz, INPI RNE et Alma (CM1).
+
+## Décisions prises au lot M1, absentes du plan (à valider par le CTO)
+
+| Point | Décision |
+| :--- | :--- |
+| Déconnexion | Le jeton de session ne vit que dans la mémoire de l'exécuteur : `Connections` reçoit le `ConnectClient` du nœud (`with_client`, branché par `lyxal-server`) ; seul un nœud qui garde un jeton appelle `logout`, sinon rien n'est envoyé. Faite à la révocation comme à la suppression (même place que la révocation OAuth), le plan ne nommant que la suppression |
+| `fn::connect_definition_auth` | Sorte `session` acceptée (liste `kind` du Core étendue) pour rendre à l'hôte le moyen et ses hôtes à la déconnexion ; extension d'un contrat existant, pas de fonction nouvelle |
+| `fn::connect_connection_write_allowed` | Inchangée : la garde ne nomme aucun moyen à parties, le plan annonçait une mise à jour qui n'a pas d'objet |
+| Codes réutilisés | `CONNECT_REMOTE_UNAVAILABLE` pour un appel de connexion en `5xx` ou en panne de réseau, `CONNECT_REMOTE_REJECTED` pour une déconnexion refusée (journalisée, jamais bloquante), `CONNECT_OAUTH_URLS_REQUIRED` pour un moyen `session` sans `login` : le plan ne les citait pas |
+| Gardes | Verrou par connexion et recul après un refus appliqués au moyen `session` seulement ; le plan les disait « utiles aussi aux moyens existants », qui ne sont pas modifiés |
+| Recul | Déclenché par tout refus du fournisseur qui n'est ni un `429` ni un `5xx` (`400`, `401`, `403`, `404`, `422`…) ; par nœud, en mémoire, oublié au redémarrage |
+| Marge | Une minute, ou la moitié de la durée pour un jeton de moins de deux minutes ; durée lue plafonnée par `ttl_seconds`, durée nulle ou négative lue comme absente |
+| `login.headers` | `{ name, template }` sans `encoding` : l'encodage Base64 d'un en-tête composé est l'objet de M2 ; `content-type` et `accept` fixés par Rust |
+| Étiquettes d'adresse | `login.url` et `logout.url` : source `config` seulement (ni application ni réponse d'un point de jeton pour ce moyen) |
+| `config.<champ>` | Lit la configuration de la connexion, puis les valeurs des étiquettes d'adresse de source `config` (retirées de `config` à la création et gardées dans `address`) |
+| Corps de connexion | Littéral `{ "$value": x }` pour un texte qui commencerait par `secret.` ou `config.` ; 32 feuilles et 6 niveaux au plus ; pas de liste ni de valeur nulle dans un formulaire |
+| `expires_at` | Date RFC 3339 en UTC ou avec décalage `±HH:MM`, ou secondes Unix (nombre ou texte) |
+| Valeurs saisies | `StaticCredentials::check_values(moyen)` remplace `check_header_values` : pour `session`, valeur non vide, 4 Kio au plus, sans caractère de contrôle, caractères non ASCII permis (un mot de passe part dans un corps, pas dans un en-tête) |
+| Cas enregistrés | Champs `credentials.parts` et `login` du format des cas (`tests/it/execute.rs`) : connexion neuve et appel de connexion rejoué à chaque cas `session` |
 
 ## Chaîne de génération (PR G1, PR G2, PR G3)
 
@@ -2429,6 +2511,10 @@ de X par `sign_external_hmac_sha256` ; PKCE et assertions par `lyxal_outbound`).
   reçu à la poignée de main (une fois, réservation levée, rotation refusée), secrets d'un point
   retiré détruits ensemble, incohérences des déclarations (HMAC paramétré, signatures
   asymétriques, jeton à préfixe, origine `handshake`, `body_format`) ;
+  `tests/authentifications.test.surql` (PR A7, lot M1) : moyens du catalogue déclarés et
+  contrôlés à la publication, jeton de session (appel de connexion exigé, hôtes, points OAuth
+  refusés, création sous identité permise et refusée, parties inconnues, écriture directe
+  refusée, contexte et gabarit du jeton rendus à Rust, moyen rendu pour la déconnexion) ;
   `tests/compte_service.test.surql` : moyen déclaré et contrôlé à la publication, création
   réservée à `connect.connection.manage`, compte et clé vérifiés par le Core, utilisateur
   incarné, portées inconnues, autres moyens refusés, compte fixé, écritures directes refusées par
@@ -2471,7 +2557,7 @@ de X par `sign_external_hmac_sha256` ; PKCE et assertions par `lyxal_outbound`).
   l'activation, installation rejouable, publication plus récente, release plus ancienne gardée,
   publication refusée qui laisse les fonctions en place et n'entre pas au catalogue, fonctions
   retirées, opérations déclarées de bout en bout (en-tête `Link`, suite par une autre opération,
-  en-tête JSON, formulaire en plusieurs parties, sortie binaire), exécutant sans droits, contrats typés de bout en bout ; mesures et compteurs (`tests/it/usage.rs`, PR A6 : appels classés réussis, refusés et en échec, refus d'une connexion invisible mesuré mais non compté, mesures sans organisation ni connexion, cumul écrit en un lot puis ajouté, dernière écriture du worker à l'arrêt puis de l'hôte après le drainage, lot gardé après une panne de transport et écrit une seule fois, lot renvoyé reconnu (`replayed`) ; service injoignable (nom introuvable, connexion impossible) compté refusé, sans octet ; essais unitaires des séries, des classes et des bornes du cumul dans `src/usage.rs`) ; contre un faux serveur
+  en-tête JSON, formulaire en plusieurs parties, sortie binaire), exécutant sans droits, contrats typés de bout en bout ; jeton de session et gabarit du jeton (`tests/it/session.rs`, lot M1 : en-tête composé, une connexion puis jeton gardé, échéance, `401` puis nouvelle connexion, appels simultanés en une seule connexion, refus puis recul sans envoi, échecs classés, déconnexion à la suppression, parties contrôlées à la création) ; mesures et compteurs (`tests/it/usage.rs`, PR A6 : appels classés réussis, refusés et en échec, refus d'une connexion invisible mesuré mais non compté, mesures sans organisation ni connexion, cumul écrit en un lot puis ajouté, dernière écriture du worker à l'arrêt puis de l'hôte après le drainage, lot gardé après une panne de transport et écrit une seule fois, lot renvoyé reconnu (`replayed`) ; service injoignable (nom introuvable, connexion impossible) compté refusé, sans octet ; essais unitaires des séries, des classes et des bornes du cumul dans `src/usage.rs`) ; contre un faux serveur
   d'autorisation (`tests/it/oauth.rs`) : parcours complet avec PKCE et jetons en
   `managed_token`, témoin absent, `state` rejoué, refus de l'utilisateur, autre compte à la
   réautorisation (secret inchangé), deux renouvellements simultanés (un seul appel au

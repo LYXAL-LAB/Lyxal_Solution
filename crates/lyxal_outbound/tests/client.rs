@@ -3,7 +3,8 @@
 //! `outcome_unknown`, délais, réponses trop grandes, annulation, mesures par essai, OAuth 2.0
 //! (`client_credentials`, assertion JWT RS256, code avec PKCE, renouvellement refusé,
 //! révocation ; points de jeton et de révocation saisis par une personne : réseaux internes
-//! refusés, adresse épinglée, aucune redirection).
+//! refusés, adresse épinglée, aucune redirection), jeton de session (connexion en JSON ou en
+//! formulaire, refus, réponse trop grande, déconnexion).
 
 use base64::engine::general_purpose::{STANDARD, URL_SAFE_NO_PAD};
 use base64::Engine;
@@ -12,6 +13,7 @@ use lyxal_outbound::auth::oauth2::{
     client_credentials, exchange_code, jwt_bearer, jwt_bearer_assertion, refresh_token, revoke,
     ClientAuth, JwtClaims, OAuthClient, Pkce, TokenError, JWT_BEARER_GRANT,
 };
+use lyxal_outbound::auth::session::{login, logout, SessionBody, SessionLogin};
 use lyxal_outbound::header::{HeaderName, HeaderValue};
 use lyxal_outbound::{
     AttemptObserver, Auth, Body, BodyRead, CancellationToken, Destination, Effect, ErrorClass,
@@ -881,4 +883,122 @@ async fn a_final_rate_limit_still_pauses_the_shared_limiter() {
         "le second appel n'a pas attendu le Retry-After : {:?}",
         started.elapsed()
     );
+}
+
+#[tokio::test]
+async fn session_logins_send_the_composed_body_and_read_the_token() {
+    let fake = Fake::start(vec![
+        Reply::json(
+            200,
+            r#"{"data":{"access_token":"jeton-exemple","expires_in":1200}}"#,
+        ),
+        Reply::json(200, r#"{"token":"jeton-exemple-2"}"#),
+        Reply::json(401, r#"{"message":"identifiants refusés"}"#),
+        Reply::status(503),
+        Reply::json(200, &format!(r#"{{"token":"{}"}}"#, "x".repeat(2048))),
+        Reply::status(204),
+        Reply::status(401),
+    ])
+    .await;
+    let http = client(fast(3));
+    let url = fake.url("/login");
+    let body =
+        SecretBytes::new(br#"{"public_key":"cle-exemple","secret_key":"secret-exemple"}"#.to_vec())
+            .expect("corps");
+    let headers = [(
+        HeaderName::from_static("x-client"),
+        secret("client-exemple"),
+    )];
+    let json = SessionLogin {
+        body: SessionBody::Json(&body),
+        headers: &headers,
+        token: "/data/access_token",
+        expires_in: Some("/data/expires_in"),
+        expires_at: None,
+    };
+    let token = login(&http, Destination::Fixed(&url), &json)
+        .await
+        .expect("jeton");
+    assert_eq!(token.access_token.expose_secret(), "jeton-exemple");
+    assert_eq!(token.expires_in, Some(1200));
+    let fields = [
+        ("username".to_string(), secret("marie@exemple.fr")),
+        ("password".to_string(), secret("mot de passe & exemple")),
+    ];
+    let form = SessionLogin {
+        body: SessionBody::Form(&fields),
+        headers: &[],
+        token: "/token",
+        expires_in: None,
+        expires_at: None,
+    };
+    let token = login(&http, Destination::Fixed(&url), &form)
+        .await
+        .expect("jeton");
+    assert_eq!(token.access_token.expose_secret(), "jeton-exemple-2");
+    assert_eq!(token.expires_in, None);
+    // Refus : statut et classe, jamais le message du fournisseur
+    let refused = login(&http, Destination::Fixed(&url), &form)
+        .await
+        .expect_err("refusé");
+    assert!(matches!(
+        refused,
+        TokenError::Refused {
+            status: 401,
+            class: ErrorClass::Auth,
+            error: None
+        }
+    ));
+    assert!(!refused.to_string().contains("identifiants"));
+    // Écriture : jamais reprise sur une panne du fournisseur
+    let unavailable = login(&http, Destination::Fixed(&url), &form)
+        .await
+        .expect_err("indisponible");
+    assert!(matches!(
+        unavailable,
+        TokenError::Refused { status: 503, .. }
+    ));
+    // Réponse plus grande que la borne du client : jamais lue
+    assert!(matches!(
+        login(&http, Destination::Fixed(&url), &form).await,
+        Err(TokenError::InvalidResponse(_))
+    ));
+    let current = secret("jeton-exemple");
+    let out = fake.url("/logout");
+    logout(
+        &http,
+        Destination::Fixed(&out),
+        Method::DELETE,
+        Auth::Bearer(&current),
+    )
+    .await
+    .expect("déconnecté");
+    assert!(matches!(
+        logout(
+            &http,
+            Destination::Fixed(&out),
+            Method::POST,
+            Auth::Bearer(&current)
+        )
+        .await,
+        Err(TokenError::Refused { status: 401, .. })
+    ));
+    let seen = fake.seen();
+    assert_eq!(seen.len(), 7);
+    assert_eq!(seen[0].method, "POST");
+    assert_eq!(seen[0].target, "/login");
+    assert_eq!(seen[0].headers["content-type"], "application/json");
+    assert_eq!(seen[0].headers["x-client"], "client-exemple");
+    assert_eq!(
+        seen[0].body,
+        br#"{"public_key":"cle-exemple","secret_key":"secret-exemple"}"#
+    );
+    assert_eq!(
+        seen[1].headers["content-type"],
+        "application/x-www-form-urlencoded"
+    );
+    assert_eq!(seen[1].form()["password"], "mot de passe & exemple");
+    assert_eq!(seen[5].method, "DELETE");
+    assert_eq!(seen[5].target, "/logout");
+    assert_eq!(seen[5].headers["authorization"], "Bearer jeton-exemple");
 }
