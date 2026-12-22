@@ -1,0 +1,274 @@
+{
+  "operations": [
+    {
+      "id": "ocr_purchase_invoice_list",
+      "effect": "read",
+      "scopes": [
+        "ocr.read"
+      ],
+      "labels": {
+        "fr": "Lister les factures d'achat lues par OCR",
+        "en": "Ocr List - Purchase invoices"
+      },
+      "input": {
+        "fields": {
+          "direction": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created_at",
+                    "completed_at",
+                    "linked_type",
+                    "source",
+                    "supplier",
+                    "total_excl_tax",
+                    "state"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ocr",
+          "pur-invoice"
+        ],
+        "query": {
+          "direction": "input.direction",
+          "order": "input.order",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "offset",
+        "next": "/pagination/offset"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "pur_invoice"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    },
+    {
+      "id": "ocr_purchase_invoice_meta_list",
+      "effect": "read",
+      "scopes": [
+        "scopes.read"
+      ],
+      "labels": {
+        "fr": "Lire les métadonnées des factures d'achat lues par OCR",
+        "en": "Get Metadata for purchase invoice OCR"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ocr",
+          "pur-invoice",
+          "metas"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    },
+    {
+      "id": "ocr_purchase_invoice_search",
+      "effect": "read",
+      "scopes": [
+        "ocr.read"
+      ],
+      "labels": {
+        "fr": "Rechercher des factures d'achat lues par OCR",
+        "en": "Search OCR - Purchase invoices"
+      },
+      "input": {
+        "fields": {
+          "direction": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created_at",
+                    "completed_at",
+                    "linked_type",
+                    "source",
+                    "supplier",
+                    "total_excl_tax",
+                    "state"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "filters": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "state": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "pending",
+                                      "processing",
+                                      "completed",
+                                      "error"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "staff_id": {
+                        "pipeline": [
+                          {
+                            "rule": "array_integers"
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "ocr",
+          "pur-invoice",
+          "search"
+        ],
+        "query": {
+          "direction": "input.direction",
+          "order": "input.order",
+          "limit": "input.limit"
+        },
+        "body": {
+          "json": {
+            "filters": "input.filters"
+          }
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "offset",
+        "next": "/pagination/offset"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "search"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    }
+  ]
+}

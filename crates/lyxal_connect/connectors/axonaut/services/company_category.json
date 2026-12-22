@@ -1,0 +1,78 @@
+{
+  "operations": [
+    {
+      "id": "company_category_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les catégories d'entreprises",
+        "en": "Get all Company Categories"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v2",
+          "company-categories"
+        ],
+        "headers": {
+          "page": "input.page"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "company_category_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une catégorie d'entreprises",
+        "en": "Create a Company Category"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v2",
+          "company-categories"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

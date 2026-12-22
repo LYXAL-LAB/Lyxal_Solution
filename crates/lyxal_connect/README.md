@@ -1271,6 +1271,74 @@ autres connecteurs (`--check` rejoué sur tous les connecteurs générés) :
 | Suivi | `spec_watch.py --fetch` demande `--max-bytes` (description de 45 Mio, 32 Mio permis par défaut) |
 | Version | `0.1.1` (régénération sur la `0.1.0` de la V1) |
 
+## Connecteurs du lot C4 : facturation électronique
+
+Trois connecteurs **générés** par `scripts/connect/generate.py` depuis la description publiée par
+chaque éditeur, lue sans compte, relus (points de `coverage.md` cochés), en version `0.1.0`.
+Aucun compte n'a été créé et aucune API appelée avec une clé : les essais réels viennent à
+l'étape finale. Un cas enregistré par opération (plus un `404` et un `429` par service), rejoué
+par `tests/it/execute.rs` (`recorded_cases_lot_c4`, groupe propre) ; données et opérations
+déclarées jouées par `tests/connectors/<id>.test.surql`. Libellés français et anglais écrits à la
+relecture ; noms et descriptions dans `seeds/connect_i18n.surql`. Aucune des trois descriptions
+ne porte de licence : aucune n'est recopiée (`[source] download` et empreinte dans
+`coverage.md`). Chaque connecteur a une opération d'essai appelable sans entrée. Les trois
+éditeurs sont des plateformes agréées de facturation électronique : leurs opérations de
+facturation créent, valident et envoient les factures de l'entreprise par leur plateforme.
+
+| Connecteur | Description | Authentification | Opérations | Points propres |
+| :--- | :--- | :--- | :--- | :--- |
+| `axonaut` | OpenAPI 3.0 de l'API v2 (`axonaut.com/api/v2/doc.json`) | clé d'API de l'utilisateur, en-tête `userApiKey` | 136 dans 36 services (sociétés, contacts, opportunités, devis, commandes, factures, paiements, dépenses, fournisseurs, projets, tickets, temps passés…) ; aucune exclue | Catégories `crm` et `accounting` ; page demandée par l'en-tête `page` ; PDF des factures et des bons de commande rendus `{ size, content_type, content_base64 }` ; essai `me_get` (la clé de l'utilisateur que rend la réponse n'est jamais projetée) ; pas de « qui suis-je » ; écritures sensibles ajoutées : `invoice_create`, `contract_forecast_create`, `event_send` ; champs personnalisés `custom_fields` à clés libres (`[inputs] free_objects`) ; nature d'un paiement en entier (libellés « 1: Debit » de la description non repris) ; exemples contraires au type déclaré corrigés dans les cas (`[cases.input]`), adresses d'exemple remplacées ; filtre de liste `custom_fields` (deepObject) non repris ; débit non documenté |
+| `sellsy` | OpenAPI 3.0 de l'API v2 (`docs.sellsy.com`, version 2.342.0) | OAuth 2.0 par code avec PKCE S256 (`login.sellsy.com`), ou connexion d'application `client_credentials` ; client authentifié dans le corps | 429 dans 53 services : 428 générées et `staff_whoami` (propre, `keep`) ; 21 exclues (primes dépréciées, `POST /batch` en texte, 11 envois de fichier `multipart/form-data`…) | Adresse `https://api.sellsy.com/v2` ; pagination par recherche de position (`offset` rendu par `pagination.offset`, jamais une entrée) ; listes de requête à crochets `field[]`, `embed[]` (`[inputs] bracket_lists`) ; 51 lectures en `POST` (recherches, calculs, rendus : `[effects]`) ; erreurs au pointeur `/error/context` ; compte extérieur = collaborateur du jeton (`GET /staffs/me`), libellé = son adresse ; 23 écritures sensibles ajoutées (factures, avoirs et acomptes créés ou validés, paiements, signatures électroniques, courriels, collaborateurs et licences, abonnement) |
+| `abby` | OpenAPI 3.0 de l'API publique (`api.abby.fr/api-docs/public.json`, version 1.130.0) | clé d'API de l'entreprise (`suk_…`) en `Bearer` | 147 dans 20 services (documents de facturation, factures, devis, acomptes, avoirs, thèmes, catalogue, contacts, organisations, clients, fournisseurs, livres des recettes et des achats, factures électroniques reçues, opportunités, tâches…) ; 19 exclues (10 dépréciées, webhook dont la création rend le secret, 2 anciennes routes de webhook non documentées, 3 routes du livre des achats doublées par `/v3`, 3 téléversements par adresse signée) | Enveloppe paginée `{ docs, hasNextPage, nextPage }` : page suivante `nextPage` tant que `hasNextPage` (`cursor_param` avec `has_more`), `page` et `limit` en entrées (1 et 50 par défaut pour les contacts, que la validation d'Abby exige) ; erreurs au pointeur `/type` ; PDF rendus en binaire, XML d'une facture reçue en texte ; essai `company_me_get` ; pas de « qui suis-je » ; 13 écritures sensibles ajoutées (document finalisé ou envoyé, facture annulée ou marquée payée, devis signé ou refusé, facture finale, récurrence, demande de paiement) ; adresses d'exemple sur des domaines réels et jeton d'exemple d'un document remplacés (`[cases.replace]`), exemples refusés par les règles du Core corrigés (`[cases.input]`) |
+
+Générateur (CONNECTORS.md §11) : `[writes] sensitive` (noms d'écritures ajoutés au point à relire
+`sensitive` ; un nom inconnu ou une lecture sont refusés) ; `[inputs] bracket_lists` (liste de
+requête déclarée `nom` par la description et écrite `nom[]` ; un paramètre inconnu ou qui n'est
+pas une liste est refusé) ; `[inputs] free_objects` (propriétés objets à clés libres, bornées par
+leur taille sérialisée au lieu d'être fermées sur le nom d'exemple de la description ; un nom
+inconnu est refusé) ; une liste de libellés déclarée pour un entier ou un nombre (aucune valeur
+ne se lit comme un nombre : « 1: Debit ») n'est plus reprise comme une énumération de textes, le
+type seul est contrôlé et le rapport le note ; sortie des connecteurs existants inchangée. Aucun
+format déclaré nouveau.
+
+Points **à confirmer aux essais réels** : Sellsy — forme du corps de la demande de jeton (la
+documentation la montre en JSON ; `lyxal_outbound` l'envoie en formulaire, forme de la RFC 6749),
+fin d'une liste en recherche de position (curseur absent ou vide), `GET /staffs/me` pour une
+connexion d'application ; Axonaut — débit ; Abby — `nextPage` sur la dernière page (la
+documentation dit de se fier à `hasNextPage`, ce que fait le connecteur), débit.
+
+Services prévus au lot C4 **reportés** (ROADMAP, « Compléments du lot C4 ») : connecteur générique
+des plateformes agréées XP Z12-013 (fichiers associés servis à un compte AFNOR seulement ; norme
+jamais recopiée), Chorus Pro (jeton OAuth 2.0 et en-tête secret `cpro-account` à la fois : moyen
+combiné à décider par le CTO ; PISTE injoignable), Evoliz (jeton obtenu par un appel de
+connexion : moyen « session », CTO), Tiime, Iopole, VosFactures, Libeo, Esker, Generix, Docoon,
+iPaidThat (aucune description lisible par machine servie sans compte, ou portail injoignable).
+
+## Décisions prises au lot C4, absentes du plan (validées par le CTO le 2026-12-22, délégation)
+
+| Point | Décision |
+| :--- | :--- |
+| Périmètre | Trois connecteurs livrés sur quatorze services visés : les onze autres sont reportés avec leur raison plutôt que décrits de mémoire. Abby, « à vérifier » à l'inventaire, est livré : sa description publique a été trouvée pendant le lot |
+| Chorus Pro | Non fait. Ni `composite_key` (non combinable avec un jeton OAuth), ni `[headers]` ou une entrée de configuration (le secret du compte technique serait rangé hors de `lyxal_secrets`) ne couvrent l'en-tête `cpro-account` : besoin d'un moyen combiné, soumis au CTO |
+| Evoliz | Non fait. La description publique existe (236 opérations), mais le jeton `Bearer` s'obtient par `POST /api/login` avec une clé publique et une clé secrète : moyen « session » (comme INPI RNE), soumis au CTO |
+| Écritures sensibles | `[writes] sensitive`, réglage nouveau du générateur : le générateur ne reconnaît que les suppressions et quelques mots du chemin ; les créations de factures, validations, paiements et envois sont nommés à la relecture |
+| Axonaut, champs personnalisés | `[inputs] free_objects`, réglage nouveau : la description ne déclare qu'un nom d'exemple (`customFieldName`), que le générateur lisait comme le seul champ admis ; l'objet est borné par sa taille (65 536 octets sérialisés), ses clés sont celles que l'entreprise a créées |
+| Axonaut, libellés d'un entier | La nature d'un paiement est déclarée entière avec la liste « 1: Debit », « 2: Transfer »… : le générateur ne reprend plus une telle liste comme une énumération de textes (aucune valeur ne se lit comme un nombre) et contrôle le type seul ; `company_id` d'une adresse, déclaré « type: id », admis sous tout type JSON (`[inputs] untyped_values`, réglage existant) |
+| Exemples de la description | Exemples contraires au type déclaré (code postal, SIRET ou code comptable en nombre ; SIRET, IBAN et BIC refusés par les règles du Core) corrigés dans les cas par `[cases.input]`, jamais dans le contrôle des entrées |
+| Sellsy, listes | `[inputs] bracket_lists`, réglage nouveau : Sellsy déclare `field`, `embed`, `only`, `type` et les lit sous `field[]`… ; l'entrée garde le nom simple |
+| Sellsy, pagination | Recherche de position (`cursor_param` sur `offset`) plutôt que le décalage numérique que la description déclare aussi : méthode par défaut et recommandée par Sellsy, la méthode numérique s'arrêtant aux 100 000 premiers résultats ; `offset` n'est pas une entrée |
+| Sellsy, compte | Le compte extérieur est le collaborateur du jeton (`/staffs/me`) : l'API ne rend pas d'identifiant d'entreprise ; deux collaborateurs d'une même entreprise font deux comptes extérieurs (comme Microsoft) |
+| Sellsy, exclusions | Envois de fichier `multipart/form-data` de taille libre et `POST /batch` (corps texte de plusieurs requêtes) exclus ; abonnement de webhook chez Sellsy non tenu (opérations `webhooks` offertes, aucune réception vérifiée) |
+| Abby, authentification | Clé d'API seule. OAuth 2.0 des applications tierces reporté : la documentation décrit le flux (code, PKCE S256) sans publier les adresses d'autorisation et de jeton |
+| Abby, webhooks | `POST /v2/webhooks` exclu : la réponse porte le secret de signature, rendu une seule fois (une opération ne rend jamais de secret ; précédent de Lucca et Yousign). Lecture, modification, essai et suppression gardés |
+| Abby, téléversements | Images d'article et fichiers de thème exclus : l'API rend une adresse signée hors des hôtes déclarés |
+| Abby, pagination | `page` et `limit` restent des entrées (Abby les exige, sans valeur par défaut) ; la page suivante remplace `page` ; valeurs par défaut pour `contact_list` seulement, où la description les dit facultatifs à tort |
+| Noms | Table `[names]` écrite à la main dès la première génération (préfixes `api_` d'Axonaut, `billing_` d'Abby, créations `…_create` au lieu de `…_update` pour `POST …/{customerId}`) : les noms sont stables à partir de `0.1.0` |
+| Règle manquante du Core | « UUID en texte » (la règle `uuid` n'accepte qu'un UUID natif) : remplacée par `regex`, signalée (plan §10.3), non ajoutée |
+| Catégories | Aucune catégorie nouvelle : `crm` et `accounting` |
+| Débits | Aucun déclaré (aucun des trois éditeurs n'en publie de chiffré) ; `Retry-After` suivi par `lyxal_outbound` |
+| Primitives | Aucune ajoutée au Core, à `lyxal_crypto` ni à `lyxal_outbound` ; aucun moyen d'authentification nouveau |
+
 ## Connecteurs du lot C3 : comptes gratuits
 
 Huit connecteurs **générés** par `scripts/connect/generate.py` depuis la description publiée par

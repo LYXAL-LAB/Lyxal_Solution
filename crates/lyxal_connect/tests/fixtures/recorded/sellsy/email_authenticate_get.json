@@ -1,0 +1,73 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "emails.settings"
+  ],
+  "input": {
+    "email": "john.doe@exemple.test"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/email/authenticate",
+    "query": {
+      "email": "john.doe@exemple.test"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "valid": false,
+      "domain": "exemple",
+      "dns": {
+        "mail_cname": {
+          "valid": false,
+          "type": "exemple",
+          "host": "exemple",
+          "data": "exemple"
+        },
+        "dkim1": {
+          "valid": false,
+          "type": "exemple",
+          "host": "exemple",
+          "data": "exemple"
+        },
+        "dkim2": {
+          "valid": false,
+          "type": "exemple",
+          "host": "exemple",
+          "data": "exemple"
+        }
+      }
+    }
+  },
+  "output": {
+    "valid": false,
+    "domain": "exemple",
+    "dns": {
+      "mail_cname": {
+        "valid": false,
+        "type": "exemple",
+        "host": "exemple",
+        "data": "exemple"
+      },
+      "dkim1": {
+        "valid": false,
+        "type": "exemple",
+        "host": "exemple",
+        "data": "exemple"
+      },
+      "dkim2": {
+        "valid": false,
+        "type": "exemple",
+        "host": "exemple",
+        "data": "exemple"
+      }
+    }
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "contacts.read"
+  ],
+  "input": {
+    "order": "id",
+    "filters": {
+      "companies": [
+        12,
+        22
+      ],
+      "individuals": [
+        12,
+        22
+      ],
+      "last_name": "John Doe",
+      "email": "john.doe@example.com",
+      "phone_number": "+33100000000",
+      "mobile_number": "+33100000000",
+      "id": [
+        12,
+        22
+      ],
+      "favourite_filter": 10,
+      "is_linked": false,
+      "country_code": "FR",
+      "postal_code": [
+        "17001",
+        "17002"
+      ]
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/contacts/export",
+    "query": {
+      "order": "id"
+    },
+    "body_json": {
+      "filters": {
+        "companies": [
+          12,
+          22
+        ],
+        "individuals": [
+          12,
+          22
+        ],
+        "last_name": "John Doe",
+        "email": "john.doe@example.com",
+        "phone_number": "+33100000000",
+        "mobile_number": "+33100000000",
+        "id": [
+          12,
+          22
+        ],
+        "favourite_filter": 10,
+        "is_linked": false,
+        "country_code": "FR",
+        "postal_code": [
+          "17001",
+          "17002"
+        ]
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "550e8400-e29b-41d4-a716-446655440000",
+      "status": "pending",
+      "progress": 25,
+      "listing_name": "sales-documents-rows",
+      "custom_name": "End of month -JC/Paris - sales",
+      "created_at": "2026-02-05T10:30:00Z",
+      "started_at": "2026-02-05T10:30:00Z",
+      "ended_at": "2026-02-05T10:35:00Z",
+      "total_rows": 165220,
+      "owner_id": 400101,
+      "send_email": true,
+      "metadata": {
+        "filters": {
+          "favourite_filter": 42
+        }
+      },
+      "public_url": "https://exports.sellsy.com/export-example/550e8400-e29b-41d4-a716-446655440000"
+    }
+  },
+  "output": {
+    "id": "550e8400-e29b-41d4-a716-446655440000",
+    "status": "pending",
+    "progress": 25,
+    "listing_name": "sales-documents-rows",
+    "custom_name": "End of month -JC/Paris - sales",
+    "created_at": "2026-02-05T10:30:00Z",
+    "started_at": "2026-02-05T10:30:00Z",
+    "ended_at": "2026-02-05T10:35:00Z",
+    "total_rows": 165220,
+    "owner_id": 400101,
+    "send_email": true,
+    "metadata": {
+      "filters": {
+        "favourite_filter": 42
+      }
+    },
+    "public_url": "https://exports.sellsy.com/export-example/550e8400-e29b-41d4-a716-446655440000"
+  }
+}

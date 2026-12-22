@@ -1,0 +1,35 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "ai.use"
+  ],
+  "input": {
+    "type": "email_signature",
+    "text": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/ai/extraction",
+    "query": {},
+    "body_json": {
+      "type": "email_signature",
+      "text": "exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "error": {
+        "context": "not_found"
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

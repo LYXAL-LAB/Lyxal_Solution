@@ -1,0 +1,53 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "discount-incl-taxes.read"
+  ],
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v2/discount-incl-taxes",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "pagination": {
+        "limit": 25,
+        "total": 152,
+        "count": 25,
+        "offset": "exemple"
+      },
+      "data": [
+        {
+          "id": 31,
+          "reference": "Halloween five last day",
+          "name": "Halloween promotion",
+          "description": "For purchases made during the last five days of October",
+          "unit_id": 31,
+          "amount": 31,
+          "accounting_code_id": 31
+        }
+      ]
+    }
+  },
+  "output": {
+    "discount_incl_taxes": [
+      {
+        "id": 31,
+        "reference": "Halloween five last day",
+        "name": "Halloween promotion",
+        "description": "For purchases made during the last five days of October",
+        "unit_id": 31,
+        "amount": 31,
+        "accounting_code_id": 31
+      }
+    ]
+  }
+}

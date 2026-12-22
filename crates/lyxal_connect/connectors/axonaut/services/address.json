@@ -1,0 +1,429 @@
+{
+  "operations": [
+    {
+      "id": "address_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une adresse d'une entreprise",
+        "en": "Create an Address for a Company"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "bool",
+                    "decimal",
+                    "float",
+                    "int",
+                    "object",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "contact_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "company_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "address_street": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "address_zip_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "address_city": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "address_country": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "is_for_invoice": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    true,
+                    false
+                  ]
+                }
+              }
+            ]
+          },
+          "is_for_delivery": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    true,
+                    false
+                  ]
+                }
+              }
+            ]
+          },
+          "is_for_quotation": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    true,
+                    false
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v2",
+          "addresses"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "company_id": "input.company_id",
+            "contact_name": "input.contact_name",
+            "company_name": "input.company_name",
+            "address_street": "input.address_street",
+            "address_zip_code": "input.address_zip_code",
+            "address_city": "input.address_city",
+            "address_country": "input.address_country",
+            "is_for_invoice": "input.is_for_invoice",
+            "is_for_delivery": "input.is_for_delivery",
+            "is_for_quotation": "input.is_for_quotation"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "address_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une adresse d'une entreprise",
+        "en": "Update an Address for a Company"
+      },
+      "input": {
+        "fields": {
+          "address_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "contact_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "company_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "address_street": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "address_zip_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "address_city": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "address_country": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "is_for_invoice": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    true,
+                    false
+                  ]
+                }
+              }
+            ]
+          },
+          "is_for_delivery": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    true,
+                    false
+                  ]
+                }
+              }
+            ]
+          },
+          "is_for_quotation": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    true,
+                    false
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "api",
+          "v2",
+          "addresses",
+          "input.address_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "contact_name": "input.contact_name",
+            "company_name": "input.company_name",
+            "address_street": "input.address_street",
+            "address_zip_code": "input.address_zip_code",
+            "address_city": "input.address_city",
+            "address_country": "input.address_country",
+            "is_for_invoice": "input.is_for_invoice",
+            "is_for_delivery": "input.is_for_delivery",
+            "is_for_quotation": "input.is_for_quotation"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "address_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une adresse d'une entreprise",
+        "en": "Delete a Company Address"
+      },
+      "input": {
+        "fields": {
+          "address_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "api",
+          "v2",
+          "addresses",
+          "input.address_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "company_address_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les adresses d'une entreprise",
+        "en": "Get all Addresses of a Company"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v2",
+          "companies",
+          "input.company_id",
+          "addresses"
+        ],
+        "headers": {
+          "page": "input.page"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

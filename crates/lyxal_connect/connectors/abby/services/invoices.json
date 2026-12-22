@@ -1,0 +1,1329 @@
+{
+  "operations": [
+    {
+      "id": "invoice_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une facture pour un client (contact ou organisation)",
+        "en": "Create an invoice for a customer (contact or organization)"
+      },
+      "input": {
+        "fields": {
+          "customer_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "billing",
+          "invoice",
+          "input.customer_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "invoice_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une facture",
+        "en": "Get an invoice by ID"
+      },
+      "input": {
+        "fields": {
+          "invoice_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "billing",
+          "invoice",
+          "input.invoice_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "invoice_online_payment_activate",
+      "effect": "write",
+      "labels": {
+        "fr": "Activer le paiement en ligne d'une facture finalisée",
+        "en": "Activate online payment on a finalized invoice"
+      },
+      "input": {
+        "fields": {
+          "invoice_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v2",
+          "billing",
+          "invoice",
+          "input.invoice_id",
+          "activate-online-payment"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "invoice_asset_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un avoir depuis une facture",
+        "en": "Create asset from invoice"
+      },
+      "input": {
+        "fields": {
+          "invoice_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "prefill_at_zero": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "billing",
+          "invoice",
+          "input.invoice_id",
+          "asset"
+        ],
+        "body": {
+          "json": {
+            "prefillAtZero": "input.prefill_at_zero"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "invoice_cancel",
+      "effect": "write",
+      "labels": {
+        "fr": "Annuler une facture",
+        "en": "Cancel an invoice"
+      },
+      "input": {
+        "fields": {
+          "invoice_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "want_archive_after_cancellation": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "without_sections": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "billing",
+          "invoice",
+          "input.invoice_id",
+          "cancel"
+        ],
+        "body": {
+          "json": {
+            "wantArchiveAfterCancellation": "input.want_archive_after_cancellation",
+            "withoutSections": "input.without_sections"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "invoice_currency_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier la devise d'une facture",
+        "en": "Update invoice currency"
+      },
+      "input": {
+        "fields": {
+          "invoice_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "currency": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "EUR",
+                    "GBP",
+                    "CHF",
+                    "USD",
+                    "AUD",
+                    "CAD",
+                    "JPY",
+                    "CNH",
+                    "CZK",
+                    "DKK",
+                    "BGN",
+                    "PLN",
+                    "HUF",
+                    "RON",
+                    "SEK",
+                    "NOK",
+                    "TRY",
+                    "BRL",
+                    "HKD",
+                    "ILS",
+                    "INR",
+                    "KRW",
+                    "MXN",
+                    "XPF",
+                    "XOF",
+                    "XAF"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "currency_rate": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "v2",
+          "billing",
+          "invoice",
+          "input.invoice_id",
+          "currency"
+        ],
+        "body": {
+          "json": {
+            "currency": "input.currency",
+            "currencyRate": "input.currency_rate"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "invoice_frequency_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer la récurrence d'une facture",
+        "en": "Create invoice frequency"
+      },
+      "input": {
+        "fields": {
+          "invoice_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "from": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "to": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "frequency": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "interval": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "day",
+                    "week",
+                    "month",
+                    "year"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "finalize_invoice": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "send_by_mail": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "in_copy": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "billing",
+          "invoice",
+          "input.invoice_id",
+          "frequency"
+        ],
+        "body": {
+          "json": {
+            "from": "input.from",
+            "to": "input.to",
+            "frequency": "input.frequency",
+            "interval": "input.interval",
+            "finalizeInvoice": "input.finalize_invoice",
+            "sendByMail": "input.send_by_mail",
+            "inCopy": "input.in_copy"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "invoice_frequency_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier la récurrence d'une facture",
+        "en": "Update invoice frequency"
+      },
+      "input": {
+        "fields": {
+          "invoice_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "frequency_id": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          },
+          "from": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "to": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "frequency": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "interval": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "day",
+                    "week",
+                    "month",
+                    "year"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "finalize_invoice": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "send_by_mail": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "in_copy": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "v2",
+          "billing",
+          "invoice",
+          "input.invoice_id",
+          "frequency"
+        ],
+        "body": {
+          "json": {
+            "from": "input.from",
+            "to": "input.to",
+            "frequency": "input.frequency",
+            "interval": "input.interval",
+            "finalizeInvoice": "input.finalize_invoice",
+            "sendByMail": "input.send_by_mail",
+            "inCopy": "input.in_copy"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "invoice_frequency_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer la récurrence d'une facture",
+        "en": "Delete invoice frequency"
+      },
+      "input": {
+        "fields": {
+          "invoice_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v2",
+          "billing",
+          "invoice",
+          "input.invoice_id",
+          "frequency"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "invoice_general_information_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier les informations générales d'une facture",
+        "en": "Update invoice general informations"
+      },
+      "input": {
+        "fields": {
+          "invoice_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "header_note": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "footer_note": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "general_terms_and_conditions_of_sale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "mention_mediator": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "payment_methods": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "transfer",
+                          "direct_debit",
+                          "credit_card",
+                          "cheque",
+                          "universal_employment_service_cheque",
+                          "cash",
+                          "paypal",
+                          "stripe",
+                          "other"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "other_payment_method": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "vat_mention": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "not_subject",
+                    "second_hand_good",
+                    "art_object",
+                    "collection_antique",
+                    "travel_agency",
+                    "vat_not_applicable",
+                    "vat_not_applicable_2",
+                    "vat_exemption",
+                    "vat_exemption_eu_sale",
+                    "vat_exemption_eu_service",
+                    "vat_construction",
+                    "vat_psychologist",
+                    "vat_psychologist_2",
+                    "vat_reverse_charge",
+                    "vat_reverse_charge_2",
+                    "vat_reverse_charge_3",
+                    "vat_reverse_charge_4",
+                    "vat_reduced_rate",
+                    "vat_reduced_rate_2",
+                    "vat_article_261c_cgi",
+                    "vat_exemption_294_cgi",
+                    "cibs_franchise_in_base",
+                    "cibs_health_regulated_professions",
+                    "cibs_health_therapists",
+                    "cibs_health_medical_biology",
+                    "cibs_health_dental_prostheses",
+                    "cibs_education_private_lessons",
+                    "cibs_education_continuing_training",
+                    "cibs_education_training_related",
+                    "cibs_education_apprenticeship",
+                    "cibs_education_school",
+                    "cibs_education_university",
+                    "cibs_education_agricultural",
+                    "cibs_education_related_services",
+                    "cibs_finance_insurance",
+                    "cibs_finance_credit",
+                    "cibs_finance_credit_brokerage",
+                    "cibs_finance_guarantees",
+                    "cibs_finance_payments",
+                    "cibs_finance_currencies",
+                    "cibs_finance_securities",
+                    "cibs_finance_fund_management",
+                    "cibs_finance_gold",
+                    "cibs_finance_stamps",
+                    "cibs_international_service_outside_france",
+                    "cibs_international_intangible_service_outside_eu",
+                    "cibs_international_eu_goods_delivery",
+                    "cibs_international_export",
+                    "cibs_international_drom_delivery",
+                    "cibs_margin_second_hand_good",
+                    "cibs_margin_art_object",
+                    "cibs_margin_collection_antique",
+                    "cibs_margin_travel_agency",
+                    "cibs_reverse_charge_eu_service",
+                    "cibs_reverse_charge_eu_service_directive",
+                    "cibs_reverse_charge_construction",
+                    "cibs_reduced_rate_housing_works",
+                    "cibs_reduced_rate_home_help"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "late_penalty": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "three_time_legal_rate",
+                                "bce_director_rate_plus_ten_points",
+                                "other"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "otherValue": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "lump_sum_compensation": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "forty_euros",
+                                "other"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "otherValue": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "discount_advance_payment": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "none",
+                                "other"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "otherValue": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "is_online_payment_activated": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "reminder": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "inCopy": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "frequency": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "on_due_date",
+                                "every_week"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "numberOfRemindersToSend": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "active": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "recipients": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v2",
+          "billing",
+          "invoice",
+          "input.invoice_id",
+          "general-informations"
+        ],
+        "body": {
+          "json": {
+            "headerNote": "input.header_note",
+            "footerNote": "input.footer_note",
+            "generalTermsAndConditionsOfSale": "input.general_terms_and_conditions_of_sale",
+            "mentionMediator": "input.mention_mediator",
+            "paymentMethods": "input.payment_methods",
+            "otherPaymentMethod": "input.other_payment_method",
+            "vatMention": "input.vat_mention",
+            "latePenalty": "input.late_penalty",
+            "lumpSumCompensation": "input.lump_sum_compensation",
+            "discountAdvancePayment": "input.discount_advance_payment",
+            "isOnlinePaymentActivated": "input.is_online_payment_activated",
+            "reminder": "input.reminder"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "invoice_locale_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier la langue d'une facture",
+        "en": "Update invoice locale"
+      },
+      "input": {
+        "fields": {
+          "invoice_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr",
+                    "en",
+                    "de",
+                    "it",
+                    "nl",
+                    "pt",
+                    "es"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "v2",
+          "billing",
+          "invoice",
+          "input.invoice_id",
+          "locale"
+        ],
+        "body": {
+          "json": {
+            "locale": "input.locale"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "invoice_payment_request_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer ou modifier la demande de paiement d'une facture",
+        "en": "Create or update invoice payment request infos"
+      },
+      "input": {
+        "fields": {
+          "invoice_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "payment_request": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "advanceAlreadyPaid": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "advancePaymentDate": {
+                        "pipeline": [
+                          {
+                            "rule": "number",
+                            "options": {
+                              "min_value": 0,
+                              "max_value": 4102444800
+                            }
+                          }
+                        ]
+                      },
+                      "dateDebutEmploi": {
+                        "pipeline": [
+                          {
+                            "rule": "number",
+                            "options": {
+                              "min_value": 0,
+                              "max_value": 4102444800
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "dateFinEmploi": {
+                        "pipeline": [
+                          {
+                            "rule": "number",
+                            "options": {
+                              "min_value": 0,
+                              "max_value": 4102444800
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true,
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v2",
+          "billing",
+          "invoice",
+          "input.invoice_id",
+          "payment-request"
+        ],
+        "body": {
+          "json": {
+            "paymentRequest": "input.payment_request"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "invoice_timeline_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier les dates d'une facture",
+        "en": "Update invoice timeline"
+      },
+      "input": {
+        "fields": {
+          "invoice_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "emitted_at": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 4102444800
+                }
+              }
+            ]
+          },
+          "payment_delay": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "at_reception",
+                    "end_of_month",
+                    "seven_days",
+                    "ten_days",
+                    "fifteen_days",
+                    "thirty_days",
+                    "thirty_days_end_of_month",
+                    "forty_five_days",
+                    "forty_five_days_end_of_month",
+                    "sixty_days",
+                    "sixty_days_end_of_month",
+                    "ninety_days",
+                    "ninety_days_end_of_month",
+                    "one_hundred_and_twenty_days",
+                    "other"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "custom_due_date": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 4102444800
+                }
+              }
+            ]
+          },
+          "delivery_date": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 4102444800
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v2",
+          "billing",
+          "invoice",
+          "input.invoice_id",
+          "timeline"
+        ],
+        "body": {
+          "json": {
+            "emittedAt": "input.emitted_at",
+            "paymentDelay": "input.payment_delay",
+            "customDueDate": "input.custom_due_date",
+            "deliveryDate": "input.delivery_date"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    }
+  ]
+}

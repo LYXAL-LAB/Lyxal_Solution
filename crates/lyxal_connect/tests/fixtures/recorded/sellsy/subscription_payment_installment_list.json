@@ -1,0 +1,44 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "subscriptions.read"
+  ],
+  "input": {
+    "order": "id"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/subscriptions/payment-installments",
+    "query": {
+      "order": "id"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "pagination": {
+        "limit": 25,
+        "total": 152,
+        "count": 25,
+        "offset": "exemple"
+      },
+      "data": [
+        {}
+      ]
+    }
+  },
+  "output": {
+    "payment_installments": [
+      {}
+    ]
+  },
+  "next": {
+    "offset": "exemple"
+  }
+}

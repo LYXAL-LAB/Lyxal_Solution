@@ -1,0 +1,33 @@
+{
+  "operations": [
+    {
+      "id": "language_list",
+      "effect": "read",
+      "scopes": [
+        "accounts.read"
+      ],
+      "labels": {
+        "fr": "Lister les langues du compte",
+        "en": "Get the account languages"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "languages"
+        ]
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "languages"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    }
+  ]
+}

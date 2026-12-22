@@ -1,0 +1,323 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "opportunities.read"
+  ],
+  "input": {
+    "order": "id",
+    "filters": {
+      "name": "Website",
+      "number": "OPP-1155",
+      "pipeline": [
+        12,
+        22
+      ],
+      "step": [
+        2,
+        7
+      ],
+      "favourite_filter": 10
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/opportunities/search",
+    "query": {
+      "order": "id"
+    },
+    "body_json": {
+      "filters": {
+        "name": "Website",
+        "number": "OPP-1155",
+        "pipeline": [
+          12,
+          22
+        ],
+        "step": [
+          2,
+          7
+        ],
+        "favourite_filter": 10
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "pagination": {
+        "limit": 25,
+        "total": 152,
+        "count": 25,
+        "offset": "exemple"
+      },
+      "data": [
+        {
+          "id": 1,
+          "number": "OPP-1155",
+          "name": "New website",
+          "source": {
+            "id": 1,
+            "name": "Internal"
+          },
+          "due_date": "1970-01-01",
+          "created": "1970-01-01T00:00:00+00:00",
+          "updated_status": "1970-01-01T00:00:00+00:00",
+          "status": "won",
+          "amount": {
+            "value": 72000.99,
+            "currency": "EUR"
+          },
+          "pipeline": {
+            "id": 9763,
+            "name": "Commercial North"
+          },
+          "step": {
+            "id": 299,
+            "name": "Prospection"
+          },
+          "probability": 75,
+          "note": "exemple",
+          "owner": {
+            "id": 12,
+            "type": "staff"
+          },
+          "assigned_staff_ids": [
+            133,
+            299
+          ],
+          "contact_ids": [
+            222,
+            876
+          ],
+          "company_id": 1220,
+          "individual_id": 299,
+          "main_doc_id": 22,
+          "related": [
+            {
+              "id": 1,
+              "type": "company"
+            }
+          ],
+          "_embed": {
+            "assigned_staffs": [],
+            "company": {},
+            "contacts": [],
+            "estimates": 2,
+            "estimates_ids": [
+              22,
+              47
+            ],
+            "individual": {},
+            "invoices": 1,
+            "invoices_ids": [
+              22,
+              47
+            ],
+            "orders": 0,
+            "orders_ids": [
+              22,
+              47
+            ],
+            "deliveries": 8,
+            "deliveries_ids": [
+              22,
+              47
+            ],
+            "creditnotes": 1,
+            "creditnotes_ids": [
+              22,
+              47
+            ],
+            "proformas": 0,
+            "proformas_ids": [
+              22,
+              47
+            ],
+            "proposals": 2,
+            "proposals_ids": [
+              12,
+              31
+            ],
+            "currency": {},
+            "acl": {},
+            "smart_tags": {}
+          }
+        }
+      ],
+      "aggregations": {
+        "amount_sum_by_status": {
+          "open": {
+            "number": 123,
+            "amount": "14400.000000000"
+          },
+          "won": {
+            "number": 89,
+            "amount": "12300.000000000"
+          },
+          "lost": {
+            "number": 78,
+            "amount": "11200.000000000"
+          },
+          "late": {
+            "number": 67,
+            "amount": "9400.000000000"
+          },
+          "cancelled": {
+            "number": 56,
+            "amount": "8600.000000000"
+          },
+          "closed": {
+            "number": 45,
+            "amount": "7500.000000000"
+          }
+        },
+        "amount_sum_by_status_due_at_seven": {
+          "open": {
+            "number": 123,
+            "amount": "14400.000000000"
+          },
+          "won": {
+            "number": 89,
+            "amount": "12300.000000000"
+          },
+          "lost": {
+            "number": 78,
+            "amount": "11200.000000000"
+          },
+          "late": {
+            "number": 67,
+            "amount": "9400.000000000"
+          },
+          "cancelled": {
+            "number": 56,
+            "amount": "8600.000000000"
+          },
+          "closed": {
+            "number": 45,
+            "amount": "7500.000000000"
+          }
+        },
+        "number_by_pipeline_and_step": {
+          "7923": {
+            "8": 12,
+            "24": 25
+          },
+          "12344": {
+            "7": 245,
+            "12": 75
+          }
+        },
+        "amount_sum": {
+          "number": 123,
+          "amount": "14400.000000000"
+        }
+      }
+    }
+  },
+  "output": {
+    "search": [
+      {
+        "id": 1,
+        "number": "OPP-1155",
+        "name": "New website",
+        "source": {
+          "id": 1,
+          "name": "Internal"
+        },
+        "due_date": "1970-01-01",
+        "created": "1970-01-01T00:00:00+00:00",
+        "updated_status": "1970-01-01T00:00:00+00:00",
+        "status": "won",
+        "amount": {
+          "value": 72000.99,
+          "currency": "EUR"
+        },
+        "pipeline": {
+          "id": 9763,
+          "name": "Commercial North"
+        },
+        "step": {
+          "id": 299,
+          "name": "Prospection"
+        },
+        "probability": 75,
+        "note": "exemple",
+        "owner": {
+          "id": 12,
+          "type": "staff"
+        },
+        "assigned_staff_ids": [
+          133,
+          299
+        ],
+        "contact_ids": [
+          222,
+          876
+        ],
+        "company_id": 1220,
+        "individual_id": 299,
+        "main_doc_id": 22,
+        "related": [
+          {
+            "id": 1,
+            "type": "company"
+          }
+        ],
+        "_embed": {
+          "assigned_staffs": [],
+          "company": {},
+          "contacts": [],
+          "estimates": 2,
+          "estimates_ids": [
+            22,
+            47
+          ],
+          "individual": {},
+          "invoices": 1,
+          "invoices_ids": [
+            22,
+            47
+          ],
+          "orders": 0,
+          "orders_ids": [
+            22,
+            47
+          ],
+          "deliveries": 8,
+          "deliveries_ids": [
+            22,
+            47
+          ],
+          "creditnotes": 1,
+          "creditnotes_ids": [
+            22,
+            47
+          ],
+          "proformas": 0,
+          "proformas_ids": [
+            22,
+            47
+          ],
+          "proposals": 2,
+          "proposals_ids": [
+            12,
+            31
+          ],
+          "currency": {},
+          "acl": {},
+          "smart_tags": {}
+        }
+      }
+    ]
+  },
+  "next": {
+    "offset": "exemple"
+  }
+}

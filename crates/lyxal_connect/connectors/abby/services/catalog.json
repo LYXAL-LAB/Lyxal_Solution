@@ -1,0 +1,637 @@
+{
+  "operations": [
+    {
+      "id": "catalog_product_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les produits du catalogue",
+        "en": "List products with pagination"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "createdAt",
+                    "designation"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "order_direction": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ASC",
+                    "DESC"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sap_compatible": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "catalog"
+        ],
+        "query": {
+          "page": "input.page",
+          "limit": "input.limit",
+          "search": "input.search",
+          "orderBy": "input.order_by",
+          "orderDirection": "input.order_direction",
+          "sapCompatible": "input.sap_compatible"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "page",
+        "next": "/nextPage",
+        "has_more": "/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/docs",
+        "key": "catalog"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "catalog_product_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un produit du catalogue",
+        "en": "Create a new product"
+      },
+      "input": {
+        "fields": {
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "sale_of_goods",
+                    "service_delivery",
+                    "commercial_or_craft_services",
+                    "sale_of_manufactured_goods",
+                    "disbursement"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "unit": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "unit",
+                    "gram",
+                    "hour",
+                    "day",
+                    "week",
+                    "fixed_rate",
+                    "year",
+                    "character",
+                    "line",
+                    "license",
+                    "article",
+                    "month",
+                    "kilogram",
+                    "kilometer",
+                    "liter",
+                    "batch",
+                    "meter",
+                    "square_meter",
+                    "cubic_meter",
+                    "linear_meter",
+                    "person",
+                    "ton",
+                    "word",
+                    "page",
+                    "leaflet",
+                    "paragraph",
+                    "minute",
+                    "overnight_stay"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "designation": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "amount_in_cents": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "purchase_price": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "product_margin": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "lock_unit_price": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "taxes_included": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "vat_code": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "FR_210",
+                    "FR_550",
+                    "FR_850",
+                    "FR_1000",
+                    "FR_2000",
+                    "FR_00HT",
+                    "FR_00UE",
+                    "FR_0HUE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "is_delivery_of_good": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "reference": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "stock": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "image_file_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "catalog",
+          "product"
+        ],
+        "body": {
+          "json": {
+            "type": "input.type",
+            "unit": "input.unit",
+            "designation": "input.designation",
+            "amountInCents": "input.amount_in_cents",
+            "purchasePrice": "input.purchase_price",
+            "productMargin": "input.product_margin",
+            "lockUnitPrice": "input.lock_unit_price",
+            "taxesIncluded": "input.taxes_included",
+            "vatCode": "input.vat_code",
+            "isDeliveryOfGood": "input.is_delivery_of_good",
+            "description": "input.description",
+            "reference": "input.reference",
+            "stock": "input.stock",
+            "imageFileId": "input.image_file_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "catalog_product_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un produit du catalogue",
+        "en": "Retrieve a product by id"
+      },
+      "input": {
+        "fields": {
+          "product_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "catalog",
+          "product",
+          "input.product_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "catalog_product_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un produit du catalogue",
+        "en": "Update a product"
+      },
+      "input": {
+        "fields": {
+          "product_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "sale_of_goods",
+                    "service_delivery",
+                    "commercial_or_craft_services",
+                    "sale_of_manufactured_goods",
+                    "disbursement"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "unit": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "unit",
+                    "gram",
+                    "hour",
+                    "day",
+                    "week",
+                    "fixed_rate",
+                    "year",
+                    "character",
+                    "line",
+                    "license",
+                    "article",
+                    "month",
+                    "kilogram",
+                    "kilometer",
+                    "liter",
+                    "batch",
+                    "meter",
+                    "square_meter",
+                    "cubic_meter",
+                    "linear_meter",
+                    "person",
+                    "ton",
+                    "word",
+                    "page",
+                    "leaflet",
+                    "paragraph",
+                    "minute",
+                    "overnight_stay"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "designation": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "amount_in_cents": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "purchase_price": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "product_margin": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "lock_unit_price": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "taxes_included": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "vat_code": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "FR_210",
+                    "FR_550",
+                    "FR_850",
+                    "FR_1000",
+                    "FR_2000",
+                    "FR_00HT",
+                    "FR_00UE",
+                    "FR_0HUE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "is_delivery_of_good": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "reference": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "stock": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "image_file_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "v2",
+          "catalog",
+          "product",
+          "input.product_id"
+        ],
+        "body": {
+          "json": {
+            "type": "input.type",
+            "unit": "input.unit",
+            "designation": "input.designation",
+            "amountInCents": "input.amount_in_cents",
+            "purchasePrice": "input.purchase_price",
+            "productMargin": "input.product_margin",
+            "lockUnitPrice": "input.lock_unit_price",
+            "taxesIncluded": "input.taxes_included",
+            "vatCode": "input.vat_code",
+            "isDeliveryOfGood": "input.is_delivery_of_good",
+            "description": "input.description",
+            "reference": "input.reference",
+            "stock": "input.stock",
+            "imageFileId": "input.image_file_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "catalog_product_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un produit du catalogue",
+        "en": "Delete a product"
+      },
+      "input": {
+        "fields": {
+          "product_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v2",
+          "catalog",
+          "product",
+          "input.product_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    }
+  ]
+}

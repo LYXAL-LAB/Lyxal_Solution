@@ -140,8 +140,9 @@ V1, PR V1-4 : Microsoft complet » ; plan §8.1 quinquies) ; restent pour Micros
 
 Lots de ≈ 15 connecteurs, par intérêt pour la France puis par demande (inventaire, colonne
 « Lot ») : C1 réalisé en partie (README, « Connecteurs du lot C1 ») ; C2 réalisé (README,
-« Connecteurs du lot C2 ») ; C3 réalisé en partie (README, « Connecteurs du lot C3 ») ; C3 bis
-à C7 quater programme France ci-dessous ; C8 à C29 intérêt fort ;
+« Connecteurs du lot C2 ») ; C3 réalisé en partie (README, « Connecteurs du lot C3 ») ; C4
+réalisé en partie (README, « Connecteurs du lot C4 ») ; C3 bis et C5 à C7 quater programme
+France ci-dessous ; C8 à C29 intérêt fort ;
 C30 à C122 moyen ; C123 à C153 faible ; puis la longue traîne à la demande. Compléments du lot
 C1 :
 
@@ -203,6 +204,52 @@ Compléments du lot C3 :
   audits complets), au-delà du nombre de paramètres de requête d'une opération déclarée.
 * Webstat : exports de fichiers entiers (comme les autres portails Opendatasoft).
 
+Compléments du lot C4 :
+
+* Plateformes agréées, connecteur générique XP Z12-013 (reporté) : la norme se télécharge chez
+  l'AFNOR, mais ses fichiers associés (descriptions des API d'une plateforme agréée) ne sont
+  servis qu'à un compte de la boutique AFNOR ; l'archive des spécifications externes de la DGFiP
+  ne contient pas de description OpenAPI de la norme. Un document normatif n'est jamais recopié.
+  À reprendre avec un compte AFNOR : lire les fichiers, vérifier qu'ils se laissent générer
+  (adresse de la plateforme en étiquette d'adresse, OAuth 2.0), sinon `[source] download`
+  impossible et connecteur écrit depuis la norme sur plan propre.
+* Chorus Pro (reporté, **CTO**) : chaque appel porte le jeton OAuth 2.0 `client_credentials` de
+  PISTE **et** l'en-tête `cpro-account` (identifiant et mot de passe du compte technique,
+  `identifiant:mot de passe` en base64). Aucun moyen offert ne combine les deux :
+  `composite_key` ne s'ajoute pas à un jeton OAuth, et une valeur de `[headers]` ou de
+  configuration rangerait un secret hors de `lyxal_secrets`. Besoin : moyen combiné (jeton OAuth
+  et en-tête secret composé, parties dans `lyxal_secrets`), à décider avant la PR. Description :
+  portail PISTE et communauté Chorus Pro injoignables le 2026-12-22 ; seule copie publique, celle
+  de betagouv (« Factures », Swagger 2.0, 22 opérations en `POST`, sans licence, partielle).
+* Evoliz (reporté, **CTO**) : description OpenAPI publique
+  (`https://www.evoliz.io/api-docs/api-docs.yaml`, 236 opérations, sans licence), mais le jeton
+  `Bearer` s'obtient par `POST /api/login` avec une clé publique et une clé secrète :
+  moyen « session » (comme INPI RNE, lot C3 bis). À générer dès que ce moyen existe.
+* Sellsy : forme du corps de la demande de jeton (JSON dans la documentation, formulaire envoyé),
+  fin de liste en recherche de position et `GET /staffs/me` d'une connexion d'application à
+  confirmer aux essais réels ; envois de fichier `multipart/form-data` (11 opérations) ; `POST
+  /batch` ; abonnement de webhook chez Sellsy tenu en Rust et vérification de sa signature ;
+  interrogation des documents par date de modification ; débit à déclarer quand il sera chiffré.
+* Axonaut : « qui suis-je » (fonction propre sur `GET /api/v2/me`, qui ne projette pas la clé
+  rendue) ; filtre `custom_fields` (deepObject) ; webhooks ; débit non documenté.
+* Abby : OAuth 2.0 des applications tierces (code, PKCE S256, renouvellement à rotation de 180
+  jours ; adresses d'autorisation et de jeton non publiées dans la documentation) ; « qui
+  suis-je » (fonction propre sur `GET /v2/company/me`) ; réception des webhooks signés (`t=…,v1=…`
+  HMAC-SHA256 de `t.corps`, secret `whsec_` rendu une fois à la création : point d'arrivée à
+  secret saisi, ou abonnement tenu en Rust) ; images d'article et fichiers de thème (adresse
+  signée hors des hôtes déclarés) ; suite des tâches par `lastTask` ; débit non publié.
+* Tiime (reporté) : documentation `developers.tiime.fr` (readme.io) d'une API v2 en bêta
+  réservée aux cabinets comptables ; description OpenAPI non téléchargeable sans compte.
+* Iopole (reporté) : documentation `docs.iopole.com` en pages ; `api.iopole.com/v1/openapi.json`
+  répond 401 sans jeton.
+* VosFactures (reporté) : documentation HTML seulement (`vosfactures.fr/api`), aucune description
+  lisible par machine.
+* Libeo (reporté) : `docs.libeo.io` injoignable le 2026-12-22.
+* Esker, Generix, Docoon, iPaidThat (reportés) : aucun portail de développeur public trouvé
+  (`developer.esker.com`, `developer.generixgroup.com`, `developers.docoon.com`,
+  `docs.ipaidthat.io` sans hôte ; `app.ipaidthat.io/inv/api/v2/docs/` en 404) ; API servies aux
+  clients et partenaires. À reprendre avec un accès partenaire.
+
 ### Programme France
 
 Établi par la revue du 2026-12-21 (inventaire, « Services français ») : les lots regroupent les
@@ -219,17 +266,16 @@ d'instruction non publiés sauf mention contraire).
    comptes PISTE (applications Légifrance et Judilibre), La bonne alternance et Webstat (libre
    service, immédiat).
 2. **C4 — facturation électronique** (réception obligatoire au 2026-09-01, émission des PME au
-   2027-09-01) : connecteur générique des plateformes agréées selon XP Z12-013 (document
-   téléchargeable gratuitement chez l'AFNOR d'après impots.gouv.fr ; forme des fichiers associés
-   non vérifiée, compte AFNOR nécessaire), Chorus Pro (factures aux entités publiques), Sellsy,
-   Axonaut, VosFactures, Evoliz, Abby, Tiime, Docoon, Esker, Generix, Iopole, iPaidThat, Libeo.
-   Prérequis : lecture de XP Z12-013 (compte AFNOR gratuit), choix d'un ordre des éditeurs
-   plateformes agréées selon les clients. Génération : **Chorus Pro** exige un jeton PISTE et
-   l'en-tête `cpro-account` (identifiant et mot de passe du compte technique en base64) : moyen
-   combiné OAuth 2.0 et seconde clé, **CTO** ; Sellsy : OAuth 2.0 PKCE et `client_credentials`,
-   « qui suis-je » propre. À demander : contrat de l'entreprise avec **sa** plateforme agréée
-   (liste DGFiP de 159 opérateurs) et ses identifiants d'API ; compte PISTE, raccordement API
-   déclaré dans Chorus Pro et compte technique (qualification puis production). L'annuaire du
+   2027-09-01) : réalisé en partie (README, « Connecteurs du lot C4 » : Axonaut, Sellsy, Abby).
+   Reste, listé ci-dessus (« Compléments du lot C4 ») : connecteur générique des plateformes
+   agréées selon XP Z12-013 (compte AFNOR pour les fichiers associés), **Chorus Pro** (moyen
+   combiné OAuth 2.0 et en-tête secret `cpro-account`, **CTO**), **Evoliz** (moyen « session »,
+   **CTO**), VosFactures, Tiime, Docoon, Esker, Generix, Iopole, iPaidThat, Libeo (descriptions
+   non publiées : accès partenaire). À demander : contrat de l'entreprise avec **sa** plateforme
+   agréée (liste DGFiP de 159 opérateurs) et ses identifiants d'API ; compte PISTE, raccordement
+   API déclaré dans Chorus Pro et compte technique (qualification puis production) ; pour les
+   essais réels du lot : comptes d'essai Axonaut, Sellsy (application OAuth) et Abby (offre avec
+   accès à l'API). L'annuaire du
    PPF reste hors cible (réservé aux plateformes agréées) : il est lu par la plateforme agréée.
 3. **C5 — social et paie** : URSSAF Tierce déclaration (auto-entrepreneur, Cesu, Pajemploi) et
    Tiers de prestation (avance immédiate), Silae, Factorial, Welcome to the Jungle, Combo,
@@ -307,10 +353,20 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
 
 ## Points soumis au CTO
 
+* Décisions prises au lot C4, absentes du plan (README, « Décisions prises au lot C4 ») : trois
+  connecteurs livrés sur quatorze services visés, les autres reportés avec leur raison ; réglages
+  nouveaux du générateur `[writes] sensitive`, `[inputs] bracket_lists` et `[inputs]
+  free_objects`, liste de libellés d'un entier non reprise comme énumération ; Sellsy paginé par
+  recherche de position, compte extérieur = collaborateur du jeton ; Abby par clé d'API seule,
+  création de webhook et téléversements par adresse signée exclus ; règle « UUID en texte »
+  manquante au Core.
+
 * Programme France (revue du 2026-12-21, lots C2 à C7 quater) : ordre et taille variable des lots
   (bis, ter, quater plutôt qu'une renumérotation des lots C8 à C18 du plan) ; nouveau moyen
   d'authentification « session » (jeton obtenu par identifiant et mot de passe : INPI RNE, API
-  DSN et DPAE) ; moyen combiné OAuth 2.0 et seconde clé en en-tête (Chorus Pro, `cpro-account`) ;
+  DSN et DPAE) ; moyen combiné OAuth 2.0 et seconde clé en en-tête (Chorus Pro, `cpro-account` : besoin
+  confirmé au lot C4, aucun moyen offert ne le couvre sans ranger un secret hors de
+  `lyxal_secrets`) ; moyen « session » demandé aussi par Evoliz (`POST /api/login`, lot C4) ;
   corps de requête compressé gzip (dépôt DSN) ; décision de produit sur la DSN (dépôt de fichiers
   produits ailleurs ou moteur de paie) et sur l'inscription de Lyxal en concentrateur ; demande
   de certification EDI Douane ; EBICS laissé hors modèle (besoins `lyxal_crypto`).

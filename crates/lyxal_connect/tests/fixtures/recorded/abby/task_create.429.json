@@ -1,0 +1,33 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "name": "exemple",
+    "description": {}
+  },
+  "request": {
+    "method": "POST",
+    "path": "/task",
+    "query": {},
+    "body_json": {
+      "name": "exemple",
+      "description": {}
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "type": "rate_limited"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

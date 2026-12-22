@@ -1,0 +1,31 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "orders.read"
+  ],
+  "input": {
+    "order": "id"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/orders",
+    "query": {
+      "order": "id"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "error": {
+        "context": "not_found"
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

@@ -1,0 +1,168 @@
+{
+  "operations": [
+    {
+      "id": "client_list",
+      "effect": "read",
+      "scopes": [
+        "clients.read"
+      ],
+      "labels": {
+        "fr": "Lister les clients OAuth",
+        "en": "List OAuth clients"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "clients"
+        ]
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "offset",
+        "next": "/pagination/offset"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "clients"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    },
+    {
+      "id": "client_get",
+      "effect": "read",
+      "scopes": [
+        "clients.read"
+      ],
+      "labels": {
+        "fr": "Lire un client OAuth",
+        "en": "Get OAuth client"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "clients",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    },
+    {
+      "id": "client_delete",
+      "effect": "write",
+      "scopes": [
+        "clients.write"
+      ],
+      "labels": {
+        "fr": "Supprimer un client OAuth",
+        "en": "Delete OAuth client"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "clients",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    },
+    {
+      "id": "scope_list",
+      "effect": "read",
+      "scopes": [
+        "scopes.read"
+      ],
+      "labels": {
+        "fr": "Lister les portées",
+        "en": "Scopes List"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "scopes"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    },
+    {
+      "id": "scope_tree_get",
+      "effect": "read",
+      "scopes": [
+        "scopes.read"
+      ],
+      "labels": {
+        "fr": "Lire l'arbre des portées",
+        "en": "Get Scopes Tree"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "scopes",
+          "tree"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    }
+  ]
+}

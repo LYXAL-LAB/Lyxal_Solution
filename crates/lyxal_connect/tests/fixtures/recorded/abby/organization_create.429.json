@@ -1,0 +1,39 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "name": "Acme Corporation",
+    "commercial_name": "Acme Corp",
+    "siret": "73282932000074",
+    "vat_number": "FR12345678901",
+    "notes": "Preferred supplier for anvils and TNT"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/organization",
+    "query": {},
+    "body_json": {
+      "name": "Acme Corporation",
+      "commercialName": "Acme Corp",
+      "siret": "73282932000074",
+      "vatNumber": "FR12345678901",
+      "notes": "Preferred supplier for anvils and TNT"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "type": "rate_limited"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

@@ -1,0 +1,64 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "calendars.read"
+  ],
+  "input": {
+    "order": "id"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/calendar-events",
+    "query": {
+      "order": "id"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "pagination": {
+        "limit": 25,
+        "total": 152,
+        "count": 25,
+        "offset": "exemple"
+      },
+      "data": [
+        {
+          "_embed": {
+            "company": {},
+            "contact": {},
+            "individual": {},
+            "owner": {},
+            "related": [],
+            "participants": [],
+            "acl": {}
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "calendar_events": [
+      {
+        "_embed": {
+          "company": {},
+          "contact": {},
+          "individual": {},
+          "owner": {},
+          "related": [],
+          "participants": [],
+          "acl": {}
+        }
+      }
+    ]
+  },
+  "next": {
+    "offset": "exemple"
+  }
+}

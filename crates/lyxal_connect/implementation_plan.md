@@ -1842,6 +1842,61 @@ Melodi) et format de date écarté pour les noms de `[inputs] plain` (filtres «
 de la BDNB). Aucun format déclaré, moyen d'authentification, table, fonction publique, code
 d'erreur ni primitive nouveaux. Détail et décisions : README, « Connecteurs du lot C3 ».
 
+### 8.1 nonies. Lot C4 : facturation électronique (validé par le CTO le 2026-12-22, délégation)
+
+Troisième lot du programme France (`ROADMAP.md`, « Programme France », point 2). Le lot reste dans
+la chaîne existante : descriptions publiques lues sans compte, générateur `generate.py`, moyens
+d'authentification déjà offerts (clé en en-tête, `bearer`, `oauth2_code` avec PKCE,
+`oauth2_client_credentials`), aucune table, fonction publique, code d'erreur, droit, règle du
+Core, primitive cryptographique ni dépendance nouveaux. Aucun compte n'est créé et aucune API
+n'est appelée avec une clé : les essais réels viennent à l'étape finale (§9).
+
+* **Périmètre visé** : connecteur générique des plateformes agréées selon XP Z12-013, Chorus Pro,
+  Sellsy, Axonaut, VosFactures, Evoliz, Abby, Tiime, Docoon, Esker, Generix, Iopole, iPaidThat,
+  Libeo.
+* **Hors du lot, par règle** : un nouveau moyen d'authentification ou une primitive de
+  `lyxal_outbound` ou de `lyxal_crypto` ne se décide pas ici. Un service qui en demande un est
+  reporté à la ROADMAP avec le besoin exact (Chorus Pro : jeton OAuth 2.0 et en-tête secret
+  `cpro-account` à la fois ; Evoliz : jeton obtenu par un appel de connexion, moyen « session »).
+  Un document normatif de l'AFNOR n'est jamais recopié, et ses fichiers associés ne sont lus que
+  s'ils sont servis sans compte.
+* **Méthode** (celle des lots C1 à C3) : une description recopiée seulement sous licence qui le
+  permet, avec sa licence, dans `specs/<id>/` ; sinon `[source] download` et empreinte dans
+  `coverage.md`. Réglages `connectors/<id>/generate.toml`, libellés français et anglais écrits à
+  la relecture (glossaire `scripts/connect/glossaire.toml`), cases de `coverage.md` cochées après
+  relecture, un cas enregistré par opération plus un `404` et un `429` par service, rejoués par
+  `recorded_cases_lot_c4` ; `tests/connectors/<id>.test.surql`. Les écritures qui engagent
+  l'entreprise (facture créée, validée ou finalisée, paiement, envoi au client, signature) sont
+  marquées sensibles.
+* **Report plutôt que doute** : un portail injoignable ou sans description lisible par machine
+  sans compte reporte le connecteur à la ROADMAP avec la raison exacte ; aucune description n'est
+  écrite de mémoire. Une règle que la description officielle ne donne pas est notée comme point à
+  confirmer aux essais réels.
+* **Socle** : `src/module.rs` (`EmbeddedPackage`, `RELEASE_CONNECTORS`), `src/lib.rs`, liste des
+  connecteurs de `apps/lyxal-server`, noms et descriptions dans `seeds/connect_i18n.surql`. La
+  table « Possibilités SurrealDB évaluées » est sans objet (aucun schéma changé).
+* **Décisions hors plan** : la plus petite possible, notée ici (« Exécution ») et dans le README
+  (« Décisions prises au lot C4, absentes du plan »).
+
+**Exécution.** Trois connecteurs livrés : `axonaut` (136 opérations, clé d'API dans l'en-tête
+`userApiKey`), `sellsy` (429, `oauth2_code` avec PKCE et `oauth2_client_credentials`, « qui
+suis-je » propre `staff_whoami`), `abby` (147, clé d'API en `bearer`). Reportés : connecteur
+générique XP Z12-013 (fichiers associés servis à un compte AFNOR seulement, norme jamais
+recopiée), Chorus Pro (moyen combiné OAuth 2.0 et en-tête secret : **CTO** ; portail PISTE
+injoignable, seule une copie publique partielle existe), Evoliz (description publique lue, mais
+jeton obtenu par `POST /api/login` : moyen « session », **CTO**), Tiime, Iopole, VosFactures,
+Libeo, Esker, Generix, Docoon et iPaidThat (aucune description lisible par machine servie sans
+compte, ou portail injoignable : raisons une à une dans la ROADMAP, « Compléments du lot C4 »).
+Générateur, trois réglages nouveaux, sans effet sur les connecteurs existants : `[writes]
+sensitive` (écritures que ni la méthode ni le chemin ne désignent, ajoutées au point à relire
+`sensitive`), `[inputs] bracket_lists` (liste de requête écrite `nom[]` : filtres de Sellsy) et
+`[inputs] free_objects` (objet à clés libres borné par sa taille : champs personnalisés
+d'Axonaut) ; une liste de libellés déclarée pour un entier ou un nombre (« 1: Debit ») n'est plus
+lue comme une énumération de textes, le type déclaré seul étant contrôlé. Les exemples de la
+description contraires au type qu'elle déclare sont corrigés dans les cas (`[cases.input]`).
+Aucun format déclaré, moyen d'authentification, table, fonction publique, code d'erreur ni
+primitive nouveaux. Détail et décisions : README, « Connecteurs du lot C4 ».
+
 ### 8.2. Lots C (≈ 15 connecteurs par lot)
 
 Ordre : **intérêt pour la France, puis demande** (inventaire, colonne « Lot »). Un connecteur de

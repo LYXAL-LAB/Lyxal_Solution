@@ -1,0 +1,38 @@
+{
+  "operations": [
+    {
+      "id": "theme_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les thèmes de facture",
+        "en": "Get all Themes"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v2",
+          "themes"
+        ],
+        "headers": {
+          "page": "input.page"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

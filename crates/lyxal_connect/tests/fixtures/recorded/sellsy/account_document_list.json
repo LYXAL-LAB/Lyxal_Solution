@@ -1,0 +1,58 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "accounts.read"
+  ],
+  "input": {
+    "order": "date"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/accounts/documents",
+    "query": {
+      "order": "date"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "pagination": {
+        "limit": 25,
+        "total": 152,
+        "count": 25,
+        "offset": "exemple"
+      },
+      "data": [
+        {
+          "date": "2026-01-15",
+          "status": "draft",
+          "number": "INV-20210611-0010",
+          "amount": "898.97",
+          "public_link": "exemple",
+          "pdf_link": "https://exemple.test/a"
+        }
+      ]
+    }
+  },
+  "output": {
+    "documents": [
+      {
+        "date": "2026-01-15",
+        "status": "draft",
+        "number": "INV-20210611-0010",
+        "amount": "898.97",
+        "public_link": "exemple",
+        "pdf_link": "https://exemple.test/a"
+      }
+    ]
+  },
+  "next": {
+    "offset": "exemple"
+  }
+}

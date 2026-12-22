@@ -1,0 +1,416 @@
+{
+  "operations": [
+    {
+      "id": "income_book_item_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une recette du livre des recettes",
+        "en": "Create an income book entry"
+      },
+      "input": {
+        "fields": {
+          "paid_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "payment_method_used": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "vat_amount": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "vat_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "client": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "price_without_tax": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "price_total_tax": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "reference": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "product_type": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "is_sap": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "is_tax_included": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "file": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "incomeBook"
+        ],
+        "body": {
+          "json": {
+            "paidAt": "input.paid_at",
+            "paymentMethodUsed": "input.payment_method_used",
+            "vatAmount": "input.vat_amount",
+            "vatId": "input.vat_id",
+            "client": "input.client",
+            "priceWithoutTax": "input.price_without_tax",
+            "priceTotalTax": "input.price_total_tax",
+            "reference": "input.reference",
+            "productType": "input.product_type",
+            "isSap": "input.is_sap",
+            "isTaxIncluded": "input.is_tax_included",
+            "file": "input.file"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "income_book_item_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les recettes du livre des recettes",
+        "en": "List the income book entries"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ],
+            "required": true
+          },
+          "count_without_filters": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "range": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sap_activity": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "incomeBook",
+          "items"
+        ],
+        "query": {
+          "page": "input.page",
+          "limit": "input.limit",
+          "countWithoutFilters": "input.count_without_filters",
+          "range": "input.range",
+          "search": "input.search",
+          "sapActivity": "input.sap_activity"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "page",
+        "next": "/nextPage",
+        "has_more": "/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/docs",
+        "key": "items"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "income_book_item_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une recette du livre des recettes",
+        "en": "Delete an income book entry"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "incomeBook",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "income_book_statistic_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les totaux du livre des recettes sur une période",
+        "en": "Total the income book entries of the current company paid in the period, by sale type"
+      },
+      "input": {
+        "fields": {
+          "from": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "to": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sap_activity": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "income-book",
+          "statistics"
+        ],
+        "query": {
+          "from": "input.from",
+          "to": "input.to",
+          "search": "input.search",
+          "sapActivity": "input.sap_activity"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "income_book_item_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une recette du livre des recettes",
+        "en": "Retrieve an income book entry of the current company"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "income-book",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    }
+  ]
+}

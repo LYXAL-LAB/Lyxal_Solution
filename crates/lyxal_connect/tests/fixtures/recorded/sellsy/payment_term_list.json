@@ -1,0 +1,66 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "payment-terms.read"
+  ],
+  "input": {
+    "order": "id"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/payment-terms",
+    "query": {
+      "order": "id"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "pagination": {
+        "limit": 25,
+        "total": 152,
+        "count": 25,
+        "offset": "exemple"
+      },
+      "data": [
+        {
+          "id": 1,
+          "label": "exemple",
+          "rank": 1,
+          "code": "exemple",
+          "x_days": 1,
+          "end_of_month": false,
+          "override_date": false,
+          "_embed": {
+            "translations": []
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "payment_terms": [
+      {
+        "id": 1,
+        "label": "exemple",
+        "rank": 1,
+        "code": "exemple",
+        "x_days": 1,
+        "end_of_month": false,
+        "override_date": false,
+        "_embed": {
+          "translations": []
+        }
+      }
+    ]
+  },
+  "next": {
+    "offset": "exemple"
+  }
+}

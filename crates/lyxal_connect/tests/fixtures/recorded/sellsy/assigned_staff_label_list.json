@@ -1,0 +1,60 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "accounts.read"
+  ],
+  "input": {
+    "order": "id"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/assigned-staff-labels",
+    "query": {
+      "order": "id"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "pagination": {
+        "limit": 25,
+        "total": 152,
+        "count": 25,
+        "offset": "exemple"
+      },
+      "data": [
+        {
+          "id": 1234,
+          "label": "your contact",
+          "rank": 1,
+          "is_active": true,
+          "_embed": {
+            "translations": []
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "assigned_staff_labels": [
+      {
+        "id": 1234,
+        "label": "your contact",
+        "rank": 1,
+        "is_active": true,
+        "_embed": {
+          "translations": []
+        }
+      }
+    ]
+  },
+  "next": {
+    "offset": "exemple"
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "items.read"
+  ],
+  "input": {
+    "id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/items/1/declinations",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "pagination": {
+        "limit": 25,
+        "total": 152,
+        "count": 25,
+        "offset": "exemple"
+      },
+      "data": [
+        {
+          "id": 3,
+          "name": "lorem ipsum",
+          "reference": "lorem ipsum",
+          "item_id": 123454,
+          "tax_id": 12345,
+          "description": "lorem ipsum",
+          "purchase_amount": "500",
+          "is_name_included_in_description": true,
+          "currency": "EUR",
+          "reference_price_taxes_exc": "400",
+          "is_einvoicing_compliant": true
+        }
+      ]
+    }
+  },
+  "output": {
+    "declinations": [
+      {
+        "id": 3,
+        "name": "lorem ipsum",
+        "reference": "lorem ipsum",
+        "item_id": 123454,
+        "tax_id": 12345,
+        "description": "lorem ipsum",
+        "purchase_amount": "500",
+        "is_name_included_in_description": true,
+        "currency": "EUR",
+        "reference_price_taxes_exc": "400",
+        "is_einvoicing_compliant": true
+      }
+    ]
+  }
+}

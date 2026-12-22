@@ -1,0 +1,121 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "companies.read",
+    "payments.write"
+  ],
+  "input": {
+    "id": 1,
+    "number": "reference",
+    "paid_at": "1970-01-01T00:00:00+00:00",
+    "payment_method_id": 7,
+    "type": "credit",
+    "amount": {
+      "value": "999.90",
+      "currency": "EUR"
+    },
+    "note": "Invoice XXX paid"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/companies/1/payments",
+    "query": {},
+    "body_json": {
+      "number": "reference",
+      "paid_at": "1970-01-01T00:00:00+00:00",
+      "payment_method_id": 7,
+      "type": "credit",
+      "amount": {
+        "value": "999.90",
+        "currency": "EUR"
+      },
+      "note": "Invoice XXX paid"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": 7,
+      "number": "reference",
+      "paid_at": "1970-01-01T00:00:00+00:00",
+      "status": "pending",
+      "payment_method_id": 7,
+      "type": "credit",
+      "amounts": {
+        "total": "1007.90",
+        "remaining": "507.90"
+      },
+      "currency": "EUR",
+      "bank_deposit": {
+        "bank_account_id": 7,
+        "date": "2022-05-30"
+      },
+      "related": {
+        "id": 7,
+        "type": "company"
+      },
+      "related_objects": [
+        {
+          "id": 7,
+          "type": "estimate",
+          "amount_linked": "500",
+          "linked_date": "1970-01-01"
+        }
+      ],
+      "note": "Early payment of the invoice XXX",
+      "_embed": {
+        "acl": {
+          "can_be_updated": true,
+          "can_be_deleted": false
+        },
+        "company": {},
+        "individual": {}
+      }
+    }
+  },
+  "output": {
+    "id": 7,
+    "number": "reference",
+    "paid_at": "1970-01-01T00:00:00+00:00",
+    "status": "pending",
+    "payment_method_id": 7,
+    "type": "credit",
+    "amounts": {
+      "total": "1007.90",
+      "remaining": "507.90"
+    },
+    "currency": "EUR",
+    "bank_deposit": {
+      "bank_account_id": 7,
+      "date": "2022-05-30"
+    },
+    "related": {
+      "id": 7,
+      "type": "company"
+    },
+    "related_objects": [
+      {
+        "id": 7,
+        "type": "estimate",
+        "amount_linked": "500",
+        "linked_date": "1970-01-01"
+      }
+    ],
+    "note": "Early payment of the invoice XXX",
+    "_embed": {
+      "acl": {
+        "can_be_updated": true,
+        "can_be_deleted": false
+      },
+      "company": {},
+      "individual": {}
+    }
+  }
+}

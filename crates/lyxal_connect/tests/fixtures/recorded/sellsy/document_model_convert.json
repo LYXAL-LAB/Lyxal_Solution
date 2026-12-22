@@ -1,0 +1,88 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "models.read"
+  ],
+  "input": {
+    "id": 1,
+    "doctype": "invoice",
+    "related": [
+      {
+        "type": "company",
+        "id": 7
+      }
+    ],
+    "refresh_rows_content": true
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/documents/models/1/convert",
+    "query": {},
+    "body_json": {
+      "doctype": "invoice",
+      "related": [
+        {
+          "type": "company",
+          "id": 7
+        }
+      ],
+      "refresh_rows_content": true
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "parent": {
+        "type": "model",
+        "id": 7
+      },
+      "subject": "Subject of document",
+      "currency": "EUR",
+      "discount": {
+        "type": "amount",
+        "value": "25.20"
+      },
+      "related": [
+        {
+          "id": 234,
+          "type": "company"
+        }
+      ],
+      "rate_category_id": 777,
+      "rows": [
+        {}
+      ],
+      "note": "This is a note"
+    }
+  },
+  "output": {
+    "parent": {
+      "type": "model",
+      "id": 7
+    },
+    "subject": "Subject of document",
+    "currency": "EUR",
+    "discount": {
+      "type": "amount",
+      "value": "25.20"
+    },
+    "related": [
+      {
+        "id": 234,
+        "type": "company"
+      }
+    ],
+    "rate_category_id": 777,
+    "rows": [
+      {}
+    ],
+    "note": "This is a note"
+  }
+}

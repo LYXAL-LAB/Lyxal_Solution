@@ -1,0 +1,58 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "proposals.write"
+  ],
+  "input": {
+    "id": 1,
+    "number": "PROP-00001-20250402"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/proposals/models/1/generate-document",
+    "query": {},
+    "body_json": {
+      "number": "PROP-00001-20250402"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "pdf_link": "https://exemple.test/a",
+      "number": "PROP-00001-20250402",
+      "status": "sent",
+      "related": [
+        {
+          "id": 234,
+          "type": "company"
+        }
+      ],
+      "file_id": 3875,
+      "_embed": {
+        "file": {}
+      }
+    }
+  },
+  "output": {
+    "pdf_link": "https://exemple.test/a",
+    "number": "PROP-00001-20250402",
+    "status": "sent",
+    "related": [
+      {
+        "id": 234,
+        "type": "company"
+      }
+    ],
+    "file_id": 3875,
+    "_embed": {
+      "file": {}
+    }
+  }
+}

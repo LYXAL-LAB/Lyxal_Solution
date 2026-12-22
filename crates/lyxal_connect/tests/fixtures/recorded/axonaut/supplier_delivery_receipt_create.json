@@ -1,0 +1,96 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "supplier_delivery_id": "exemple",
+    "receipt_date": "2022-05-28T18:05:35+02:00"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v2/supplier-deliveries/exemple/receipt",
+    "query": {},
+    "body_json": {
+      "receipt_date": "2022-05-28T18:05:35+02:00"
+    },
+    "headers": {
+      "userapikey": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "id": 55,
+        "supplier": {
+          "id": 55,
+          "company_id": 55,
+          "name": "foo",
+          "prefered_tax_rate": "20%",
+          "thirdparty_code": 401000,
+          "custom_fields": {
+            "myCustomField": 1
+          },
+          "categories": [
+            "B2B"
+          ]
+        },
+        "expense_id": 25,
+        "supplier_contract_id": 48,
+        "supplier_delivery_receipts": [
+          {
+            "receipt_id": 9,
+            "receipt_date": "2022-05-28T18:05:35+02:00",
+            "received_products": []
+          }
+        ],
+        "products_remaining_to_receive": [
+          {
+            "product_id": 5,
+            "remaining_quantity": 50
+          }
+        ],
+        "order_date": "2022-05-28T18:05:35+02:00",
+        "actual_delivery_date": "2022-05-28T18:05:35+02:00"
+      }
+    ]
+  },
+  "output": [
+    {
+      "id": 55,
+      "supplier": {
+        "id": 55,
+        "company_id": 55,
+        "name": "foo",
+        "prefered_tax_rate": "20%",
+        "thirdparty_code": 401000,
+        "custom_fields": {
+          "myCustomField": 1
+        },
+        "categories": [
+          "B2B"
+        ]
+      },
+      "expense_id": 25,
+      "supplier_contract_id": 48,
+      "supplier_delivery_receipts": [
+        {
+          "receipt_id": 9,
+          "receipt_date": "2022-05-28T18:05:35+02:00",
+          "received_products": []
+        }
+      ],
+      "products_remaining_to_receive": [
+        {
+          "product_id": 5,
+          "remaining_quantity": 50
+        }
+      ],
+      "order_date": "2022-05-28T18:05:35+02:00",
+      "actual_delivery_date": "2022-05-28T18:05:35+02:00"
+    }
+  ]
+}

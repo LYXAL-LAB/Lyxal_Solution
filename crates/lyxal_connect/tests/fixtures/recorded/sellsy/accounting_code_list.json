@@ -1,0 +1,58 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "accounting-codes.read"
+  ],
+  "input": {
+    "order": "code"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/accounting-codes",
+    "query": {
+      "order": "code"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "pagination": {
+        "limit": 25,
+        "total": 152,
+        "count": 25,
+        "offset": "exemple"
+      },
+      "data": [
+        {
+          "id": 6657,
+          "code": 411000,
+          "label": "Provision of services",
+          "views": [
+            "third"
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "accounting_codes": [
+      {
+        "id": 6657,
+        "code": 411000,
+        "label": "Provision of services",
+        "views": [
+          "third"
+        ]
+      }
+    ]
+  },
+  "next": {
+    "offset": "exemple"
+  }
+}

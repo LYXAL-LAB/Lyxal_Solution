@@ -1,0 +1,50 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "staffs.read"
+  ],
+  "input": {
+    "order": "name"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/groups",
+    "query": {
+      "order": "name"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "pagination": {
+        "limit": 25,
+        "total": 152,
+        "count": 25,
+        "offset": "exemple"
+      },
+      "data": [
+        {
+          "id": 42,
+          "name": "Sales team"
+        }
+      ]
+    }
+  },
+  "output": {
+    "groups": [
+      {
+        "id": 42,
+        "name": "Sales team"
+      }
+    ]
+  },
+  "next": {
+    "offset": "exemple"
+  }
+}

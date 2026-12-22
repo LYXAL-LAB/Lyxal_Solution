@@ -1,0 +1,33 @@
+{
+  "operations": [
+    {
+      "id": "address_list",
+      "effect": "read",
+      "scopes": [
+        "accounts.read"
+      ],
+      "labels": {
+        "fr": "Lister les adresses du compte",
+        "en": "List account addresses"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "addresses"
+        ]
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "addresses"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    }
+  ]
+}

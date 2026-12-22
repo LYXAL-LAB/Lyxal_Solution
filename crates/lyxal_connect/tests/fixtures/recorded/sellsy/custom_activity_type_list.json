@@ -1,0 +1,62 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "custom-activities.read"
+  ],
+  "input": {
+    "order": "id"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/custom-activity-types",
+    "query": {
+      "order": "id"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "pagination": {
+        "limit": 25,
+        "total": 152,
+        "count": 25,
+        "offset": "exemple"
+      },
+      "data": [
+        {
+          "id": "xZk348lb2",
+          "name": "Xeni",
+          "created": "1970-01-01T00:00:00+00:00",
+          "updated": "1970-01-01T00:00:00+00:00",
+          "author": {
+            "type": "staff",
+            "id": 11
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "custom_activity_types": [
+      {
+        "id": "xZk348lb2",
+        "name": "Xeni",
+        "created": "1970-01-01T00:00:00+00:00",
+        "updated": "1970-01-01T00:00:00+00:00",
+        "author": {
+          "type": "staff",
+          "id": 11
+        }
+      }
+    ]
+  },
+  "next": {
+    "offset": "exemple"
+  }
+}

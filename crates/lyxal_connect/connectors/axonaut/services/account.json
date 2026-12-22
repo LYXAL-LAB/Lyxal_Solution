@@ -1,0 +1,142 @@
+{
+  "operations": [
+    {
+      "id": "credits_history_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'historique des crédits du compte Axonaut",
+        "en": "Get credits history of the Axonaut account"
+      },
+      "input": {
+        "fields": {
+          "start": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "end": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v2",
+          "credits-history"
+        ],
+        "query": {
+          "start": "input.start",
+          "end": "input.end"
+        }
+      },
+      "output": {
+        "pointer": "/mouvements",
+        "key": "credits_history"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "customfield_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les champs personnalisés du compte Axonaut",
+        "en": "Get all Custom fields of the Axonaut account"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v2",
+          "customfields"
+        ],
+        "headers": {
+          "page": "input.page"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "me_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les comptes Axonaut de l'utilisateur de la clé",
+        "en": "Read the Axonaut accounts of the key user"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v2",
+          "me"
+        ]
+      },
+      "output": {
+        "pointer": "/account",
+        "key": "accounts"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "user_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les utilisateurs du compte Axonaut",
+        "en": "Get all Users of the Axonaut account"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v2",
+          "users"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

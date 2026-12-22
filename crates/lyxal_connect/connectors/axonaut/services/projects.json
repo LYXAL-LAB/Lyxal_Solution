@@ -1,0 +1,497 @@
+{
+  "operations": [
+    {
+      "id": "project_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les projets",
+        "en": "Get all Projects"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "estimated_end_before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "estimated_end_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "actual_end_before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "actual_end_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v2",
+          "projects"
+        ],
+        "query": {
+          "name": "input.name",
+          "number": "input.number",
+          "estimated_end_before": "input.estimated_end_before",
+          "estimated_end_after": "input.estimated_end_after",
+          "actual_end_before": "input.actual_end_before",
+          "actual_end_after": "input.actual_end_after"
+        },
+        "headers": {
+          "page": "input.page"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un projet",
+        "en": "Create a Project"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "comments": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "workforces_ids": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "parent_project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "estimated_start_ts": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "estimated_end_ts": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "expected_workload_hours": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "expected_cost": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "expected_revenue": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "project_nature_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "custom_fields": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v2",
+          "projects"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "number": "input.number",
+            "comments": "input.comments",
+            "workforces_ids": "input.workforces_ids",
+            "company_id": "input.company_id",
+            "parent_project_id": "input.parent_project_id",
+            "estimated_start_ts": "input.estimated_start_ts",
+            "estimated_end_ts": "input.estimated_end_ts",
+            "expected_workload_hours": "input.expected_workload_hours",
+            "expected_cost": "input.expected_cost",
+            "expected_revenue": "input.expected_revenue",
+            "project_nature_id": "input.project_nature_id",
+            "custom_fields": "input.custom_fields"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un projet",
+        "en": "Get a specific Project"
+      },
+      "input": {
+        "fields": {
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v2",
+          "projects",
+          "input.project_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un projet",
+        "en": "Update a Project"
+      },
+      "input": {
+        "fields": {
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "comments": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "estimated_start_ts": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "estimated_end_ts": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "expected_workload_hours": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "expected_cost": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "expected_revenue": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "project_status_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "project_nature_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "custom_fields": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "api",
+          "v2",
+          "projects",
+          "input.project_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "number": "input.number",
+            "comments": "input.comments",
+            "company_id": "input.company_id",
+            "estimated_start_ts": "input.estimated_start_ts",
+            "estimated_end_ts": "input.estimated_end_ts",
+            "expected_workload_hours": "input.expected_workload_hours",
+            "expected_cost": "input.expected_cost",
+            "expected_revenue": "input.expected_revenue",
+            "project_status_id": "input.project_status_id",
+            "project_nature_id": "input.project_nature_id",
+            "custom_fields": "input.custom_fields"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un projet",
+        "en": "Delete a Project"
+      },
+      "input": {
+        "fields": {
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "api",
+          "v2",
+          "projects",
+          "input.project_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

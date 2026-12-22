@@ -1,0 +1,52 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "staffs.read"
+  ],
+  "input": {
+    "order": "id"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/profiles",
+    "query": {
+      "order": "id"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "pagination": {
+        "limit": 25,
+        "total": 152,
+        "count": 25,
+        "offset": "exemple"
+      },
+      "data": [
+        {
+          "id": 6657,
+          "name": "Collaborator",
+          "is_administrator": true
+        }
+      ]
+    }
+  },
+  "output": {
+    "profiles": [
+      {
+        "id": 6657,
+        "name": "Collaborator",
+        "is_administrator": true
+      }
+    ]
+  },
+  "next": {
+    "offset": "exemple"
+  }
+}

@@ -1,0 +1,151 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "orders.read"
+  ],
+  "input": {
+    "number": "ORD-00192",
+    "date": "2022-01-01",
+    "due_date": "2022-03-01",
+    "created": "2022-01-01T00:00:00+00:00",
+    "subject": "Order subject",
+    "currency": "USD",
+    "related": [
+      {
+        "id": 90,
+        "type": "company"
+      }
+    ],
+    "public_link_enabled": true,
+    "owner_id": 50,
+    "note": "This order is very important<br />",
+    "analytic_code": "divers",
+    "sale_type": "product",
+    "vat_mode": "debit",
+    "vat_mention": "mention",
+    "rate_category_id": 777,
+    "id": 417
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/orders/compute",
+    "query": {},
+    "body_json": {
+      "number": "ORD-00192",
+      "date": "2022-01-01",
+      "due_date": "2022-03-01",
+      "created": "2022-01-01T00:00:00+00:00",
+      "subject": "Order subject",
+      "currency": "USD",
+      "related": [
+        {
+          "id": 90,
+          "type": "company"
+        }
+      ],
+      "public_link_enabled": true,
+      "owner_id": 50,
+      "note": "This order is very important<br />",
+      "analytic_code": "divers",
+      "sale_type": "product",
+      "vat_mode": "debit",
+      "vat_mention": "mention",
+      "rate_category_id": 777,
+      "id": 417
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": "sent",
+      "order_status": "wait",
+      "date": "2022-01-02",
+      "subject": "exemple",
+      "amounts": {
+        "total_raw_excl_tax": "60",
+        "total_after_discount_excl_tax": "50",
+        "total_packaging": "15.96",
+        "total_shipping": "13.90",
+        "total_excl_tax": "79.86",
+        "total_incl_tax": "95.83"
+      },
+      "currency": "EUR",
+      "taxes": [
+        {
+          "label": "Tax label",
+          "id": 7,
+          "rate": "20.000000000",
+          "amount": "150.99"
+        }
+      ],
+      "discount": {
+        "percent": "12.00",
+        "amount": "111.97",
+        "type": "amount"
+      },
+      "related": [
+        {
+          "id": 234,
+          "type": "company"
+        }
+      ],
+      "owner": {},
+      "rows": [
+        {}
+      ],
+      "shipping_weight": {
+        "unit": "g",
+        "value": "100.50"
+      }
+    }
+  },
+  "output": {
+    "status": "sent",
+    "order_status": "wait",
+    "date": "2022-01-02",
+    "subject": "exemple",
+    "amounts": {
+      "total_raw_excl_tax": "60",
+      "total_after_discount_excl_tax": "50",
+      "total_packaging": "15.96",
+      "total_shipping": "13.90",
+      "total_excl_tax": "79.86",
+      "total_incl_tax": "95.83"
+    },
+    "currency": "EUR",
+    "taxes": [
+      {
+        "label": "Tax label",
+        "id": 7,
+        "rate": "20.000000000",
+        "amount": "150.99"
+      }
+    ],
+    "discount": {
+      "percent": "12.00",
+      "amount": "111.97",
+      "type": "amount"
+    },
+    "related": [
+      {
+        "id": 234,
+        "type": "company"
+      }
+    ],
+    "owner": {},
+    "rows": [
+      {}
+    ],
+    "shipping_weight": {
+      "unit": "g",
+      "value": "100.50"
+    }
+  }
+}

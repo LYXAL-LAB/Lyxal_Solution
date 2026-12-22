@@ -1,0 +1,74 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "custom-activities.read"
+  ],
+  "input": {
+    "order": "date"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/custom-activities",
+    "query": {
+      "order": "date"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "pagination": {
+        "limit": 25,
+        "total": 152,
+        "count": 25,
+        "offset": "exemple"
+      },
+      "data": [
+        {
+          "id": "xZk348lb2",
+          "type_id": "vJ340fF1",
+          "action": "Jean-pierre has opened a new ticket on Xeno.",
+          "relation": {
+            "type": "prospect",
+            "id": 123
+          },
+          "date": "1970-01-01T00:00:00+00:00",
+          "author": {
+            "type": "staff",
+            "id": 11
+          },
+          "created": "1970-01-01T00:00:00+00:00",
+          "updated": "1970-01-01T00:00:00+00:00"
+        }
+      ]
+    }
+  },
+  "output": {
+    "custom_activities": [
+      {
+        "id": "xZk348lb2",
+        "type_id": "vJ340fF1",
+        "action": "Jean-pierre has opened a new ticket on Xeno.",
+        "relation": {
+          "type": "prospect",
+          "id": 123
+        },
+        "date": "1970-01-01T00:00:00+00:00",
+        "author": {
+          "type": "staff",
+          "id": 11
+        },
+        "created": "1970-01-01T00:00:00+00:00",
+        "updated": "1970-01-01T00:00:00+00:00"
+      }
+    ]
+  },
+  "next": {
+    "offset": "exemple"
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "contacts.read"
+  ],
+  "input": {
+    "order": "id",
+    "filters": {
+      "companies": [
+        12,
+        22
+      ],
+      "individuals": [
+        12,
+        22
+      ],
+      "last_name": "John Doe",
+      "email": "john.doe@example.com",
+      "phone_number": "+33100000000",
+      "mobile_number": "+33100000000",
+      "id": [
+        12,
+        22
+      ],
+      "favourite_filter": 10,
+      "is_linked": false,
+      "country_code": "FR",
+      "postal_code": [
+        "17001",
+        "17002"
+      ]
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/contacts/search",
+    "query": {
+      "order": "id"
+    },
+    "body_json": {
+      "filters": {
+        "companies": [
+          12,
+          22
+        ],
+        "individuals": [
+          12,
+          22
+        ],
+        "last_name": "John Doe",
+        "email": "john.doe@example.com",
+        "phone_number": "+33100000000",
+        "mobile_number": "+33100000000",
+        "id": [
+          12,
+          22
+        ],
+        "favourite_filter": 10,
+        "is_linked": false,
+        "country_code": "FR",
+        "postal_code": [
+          "17001",
+          "17002"
+        ]
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "pagination": {
+        "limit": 25,
+        "total": 152,
+        "count": 25,
+        "offset": "exemple"
+      },
+      "data": [
+        {
+          "_embed": {}
+        }
+      ]
+    }
+  },
+  "output": {
+    "search": [
+      {
+        "_embed": {}
+      }
+    ]
+  },
+  "next": {
+    "offset": "exemple"
+  }
+}

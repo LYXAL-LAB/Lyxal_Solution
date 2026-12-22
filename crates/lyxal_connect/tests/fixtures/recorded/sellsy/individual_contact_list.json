@@ -1,0 +1,50 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "individuals.read",
+    "contacts.read"
+  ],
+  "input": {
+    "id": 1,
+    "order": "id"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/individuals/1/contacts",
+    "query": {
+      "order": "id"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "pagination": {
+        "limit": 25,
+        "total": 152,
+        "count": 25,
+        "offset": "exemple"
+      },
+      "data": [
+        {
+          "_embed": {}
+        }
+      ]
+    }
+  },
+  "output": {
+    "contacts": [
+      {
+        "_embed": {}
+      }
+    ]
+  },
+  "next": {
+    "offset": "exemple"
+  }
+}

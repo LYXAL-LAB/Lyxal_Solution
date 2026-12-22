@@ -1,0 +1,111 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "comments.read"
+  ],
+  "input": {
+    "order": "id",
+    "filters": {
+      "parent_id": 123
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/comments/search",
+    "query": {
+      "order": "id"
+    },
+    "body_json": {
+      "filters": {
+        "parent_id": 123
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "pagination": {
+        "limit": 25,
+        "total": 152,
+        "count": 25,
+        "offset": "exemple"
+      },
+      "data": [
+        {
+          "id": 1,
+          "owner": {
+            "id": 123,
+            "type": "staff"
+          },
+          "description": "exemple",
+          "updated": "1970-01-01T00:00:00+00:00",
+          "created": "1970-01-01T00:00:00+00:00",
+          "parent_id": 1,
+          "related": [
+            {}
+          ],
+          "company_id": 123,
+          "individual_id": 123,
+          "contact_id": 123,
+          "timetracking": {
+            "duration": 3600,
+            "service": 6352439,
+            "name": "Service name"
+          },
+          "_embed": {
+            "owner": {},
+            "related": [],
+            "company": {},
+            "individual": {},
+            "contact": {},
+            "acl": {}
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "search": [
+      {
+        "id": 1,
+        "owner": {
+          "id": 123,
+          "type": "staff"
+        },
+        "description": "exemple",
+        "updated": "1970-01-01T00:00:00+00:00",
+        "created": "1970-01-01T00:00:00+00:00",
+        "parent_id": 1,
+        "related": [
+          {}
+        ],
+        "company_id": 123,
+        "individual_id": 123,
+        "contact_id": 123,
+        "timetracking": {
+          "duration": 3600,
+          "service": 6352439,
+          "name": "Service name"
+        },
+        "_embed": {
+          "owner": {},
+          "related": [],
+          "company": {},
+          "individual": {},
+          "contact": {},
+          "acl": {}
+        }
+      }
+    ]
+  },
+  "next": {
+    "offset": "exemple"
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "payments.read"
+  ],
+  "input": {
+    "order": "rank"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/payments/methods",
+    "query": {
+      "order": "rank"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "pagination": {
+        "limit": 25,
+        "total": 152,
+        "count": 25,
+        "offset": "exemple"
+      },
+      "data": [
+        {
+          "id": 6657,
+          "label": "Paypal",
+          "parameters": {
+            "code": "58"
+          },
+          "_embed": {
+            "translations": []
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "methods": [
+      {
+        "id": 6657,
+        "label": "Paypal",
+        "parameters": {
+          "code": "58"
+        },
+        "_embed": {
+          "translations": []
+        }
+      }
+    ]
+  },
+  "next": {
+    "offset": "exemple"
+  }
+}

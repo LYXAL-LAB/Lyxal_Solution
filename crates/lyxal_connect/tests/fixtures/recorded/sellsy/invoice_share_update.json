@@ -1,0 +1,324 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "invoices.write"
+  ],
+  "input": {
+    "id": 1,
+    "staff_ids": [
+      1,
+      2
+    ],
+    "group_ids": [
+      3
+    ]
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/v2/invoices/1/share",
+    "query": {},
+    "body_json": {
+      "staff_ids": [
+        1,
+        2
+      ],
+      "group_ids": [
+        3
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": 3875,
+      "number": "INV-2022-01-02-002",
+      "status": "paid",
+      "date": "2022-01-02",
+      "due_date": "2022-02-02",
+      "created": "2020-01-01T00:00:00+01:00",
+      "subject": "exemple",
+      "amounts": {
+        "total_raw_excl_tax": "60",
+        "total_after_discount_excl_tax": "50",
+        "total_packaging": "15.96",
+        "total_shipping": "13.90",
+        "total_excl_tax": "79.86",
+        "total_incl_tax": "95.83",
+        "total_remaining_due_incl_tax": "50.00",
+        "total_primes_incl_tax": "10.00"
+      },
+      "currency": "EUR",
+      "taxes": [
+        {
+          "label": "exemple",
+          "id": 1,
+          "rate": "exemple",
+          "amount": "exemple"
+        }
+      ],
+      "discount": {
+        "percent": "12.00",
+        "amount": "111.97",
+        "type": "amount"
+      },
+      "related": [
+        {
+          "id": 234,
+          "type": "company"
+        }
+      ],
+      "public_link": {
+        "enabled": false,
+        "url": "exemple"
+      },
+      "payment_conditions_acceptance": {
+        "enabled": false
+      },
+      "owner": {},
+      "fiscal_year_id": 1,
+      "file_id": 3875,
+      "pdf_link": "https://exemple.test/a",
+      "decimal_number": {
+        "unit_price": 1,
+        "quantity": 1,
+        "main": 1
+      },
+      "use_ecotax": false,
+      "number_format": {
+        "currency_position": "both",
+        "decimal_separator": ".",
+        "thousands_separator": " "
+      },
+      "assigned_staff_id": 2,
+      "contact_id": 1,
+      "invoicing_address_id": 777,
+      "delivery_address_id": 777,
+      "issuer_address_id": 1,
+      "parent": {
+        "id": 1,
+        "type": "estimate"
+      },
+      "order_reference": "exemple",
+      "is_deposit": false,
+      "is_taxes_inc": false,
+      "rate_category_id": 777,
+      "service_dates": {
+        "start": "2023-01-01",
+        "end": "2023-01-31"
+      },
+      "note": "This invoice is very important<br />",
+      "subscription_id": 1,
+      "is_sent_to_accounting": true,
+      "_embed": {
+        "payment_terms": {
+          "computed_instalment_plan": [
+            {}
+          ]
+        },
+        "automatic_dunning": {
+          "is_enabled": true,
+          "is_valid": true,
+          "sent": [
+            {
+              "reminder_name": "Dunning D+1",
+              "sent_at": "1970-01-01T00:00:00+00:00",
+              "sender": {},
+              "recipient": {},
+              "deadline_id": 1
+            }
+          ],
+          "upcoming": [
+            {
+              "reminder_name": "Dunning D+1",
+              "due_at": "1970-01-01T00:00:00+00:00",
+              "sender": {},
+              "recipient": {},
+              "deadline_id": 1
+            }
+          ]
+        },
+        "settings": {},
+        "file": {}
+      },
+      "shipping_date": "2024-01-31",
+      "shipping_volume": "exemple",
+      "shipping_weight": {
+        "unit": "g",
+        "value": "100.50"
+      },
+      "company_reference": "exemple",
+      "company_name": "exemple",
+      "layout_id": 1,
+      "lang_id": 1,
+      "vat_mode": "debit",
+      "vat_mention": "mention",
+      "is_progress_invoice": true,
+      "bank_account_id": 1,
+      "eco_tax_id": 1,
+      "payment_method_ids": [
+        1
+      ],
+      "check_label_id": 1,
+      "analytic_code": "divers",
+      "sale_type": "product",
+      "einvoicing_electronic_address": "987463775",
+      "einvoicing_flow": "einvoicing",
+      "lifecycle_status": {
+        "status": 212,
+        "label": "Encaissée"
+      },
+      "rows": [
+        {}
+      ]
+    }
+  },
+  "output": {
+    "id": 3875,
+    "number": "INV-2022-01-02-002",
+    "status": "paid",
+    "date": "2022-01-02",
+    "due_date": "2022-02-02",
+    "created": "2020-01-01T00:00:00+01:00",
+    "subject": "exemple",
+    "amounts": {
+      "total_raw_excl_tax": "60",
+      "total_after_discount_excl_tax": "50",
+      "total_packaging": "15.96",
+      "total_shipping": "13.90",
+      "total_excl_tax": "79.86",
+      "total_incl_tax": "95.83",
+      "total_remaining_due_incl_tax": "50.00",
+      "total_primes_incl_tax": "10.00"
+    },
+    "currency": "EUR",
+    "taxes": [
+      {
+        "label": "exemple",
+        "id": 1,
+        "rate": "exemple",
+        "amount": "exemple"
+      }
+    ],
+    "discount": {
+      "percent": "12.00",
+      "amount": "111.97",
+      "type": "amount"
+    },
+    "related": [
+      {
+        "id": 234,
+        "type": "company"
+      }
+    ],
+    "public_link": {
+      "enabled": false,
+      "url": "exemple"
+    },
+    "payment_conditions_acceptance": {
+      "enabled": false
+    },
+    "owner": {},
+    "fiscal_year_id": 1,
+    "file_id": 3875,
+    "pdf_link": "https://exemple.test/a",
+    "decimal_number": {
+      "unit_price": 1,
+      "quantity": 1,
+      "main": 1
+    },
+    "use_ecotax": false,
+    "number_format": {
+      "currency_position": "both",
+      "decimal_separator": ".",
+      "thousands_separator": " "
+    },
+    "assigned_staff_id": 2,
+    "contact_id": 1,
+    "invoicing_address_id": 777,
+    "delivery_address_id": 777,
+    "issuer_address_id": 1,
+    "parent": {
+      "id": 1,
+      "type": "estimate"
+    },
+    "order_reference": "exemple",
+    "is_deposit": false,
+    "is_taxes_inc": false,
+    "rate_category_id": 777,
+    "service_dates": {
+      "start": "2023-01-01",
+      "end": "2023-01-31"
+    },
+    "note": "This invoice is very important<br />",
+    "subscription_id": 1,
+    "is_sent_to_accounting": true,
+    "_embed": {
+      "payment_terms": {
+        "computed_instalment_plan": [
+          {}
+        ]
+      },
+      "automatic_dunning": {
+        "is_enabled": true,
+        "is_valid": true,
+        "sent": [
+          {
+            "reminder_name": "Dunning D+1",
+            "sent_at": "1970-01-01T00:00:00+00:00",
+            "sender": {},
+            "recipient": {},
+            "deadline_id": 1
+          }
+        ],
+        "upcoming": [
+          {
+            "reminder_name": "Dunning D+1",
+            "due_at": "1970-01-01T00:00:00+00:00",
+            "sender": {},
+            "recipient": {},
+            "deadline_id": 1
+          }
+        ]
+      },
+      "settings": {},
+      "file": {}
+    },
+    "shipping_date": "2024-01-31",
+    "shipping_volume": "exemple",
+    "shipping_weight": {
+      "unit": "g",
+      "value": "100.50"
+    },
+    "company_reference": "exemple",
+    "company_name": "exemple",
+    "layout_id": 1,
+    "lang_id": 1,
+    "vat_mode": "debit",
+    "vat_mention": "mention",
+    "is_progress_invoice": true,
+    "bank_account_id": 1,
+    "eco_tax_id": 1,
+    "payment_method_ids": [
+      1
+    ],
+    "check_label_id": 1,
+    "analytic_code": "divers",
+    "sale_type": "product",
+    "einvoicing_electronic_address": "987463775",
+    "einvoicing_flow": "einvoicing",
+    "lifecycle_status": {
+      "status": 212,
+      "label": "Encaissée"
+    },
+    "rows": [
+      {}
+    ]
+  }
+}

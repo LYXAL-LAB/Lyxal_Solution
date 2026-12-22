@@ -1,0 +1,49 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "value_date": "2026-01-15T10:00:00Z",
+    "payment_method_used": 1,
+    "amount": 2,
+    "third_party_id": "exemple",
+    "label": "exemple",
+    "entries": [
+      {
+        "isPersonal": false,
+        "amount": 2
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v3/purchaseRegister",
+    "query": {},
+    "body_json": {
+      "valueDate": "2026-01-15T10:00:00Z",
+      "paymentMethodUsed": 1,
+      "amount": 2,
+      "thirdPartyId": "exemple",
+      "label": "exemple",
+      "entries": [
+        {
+          "isPersonal": false,
+          "amount": 2
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "type": "not_found"
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

@@ -1,0 +1,57 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "emails.read"
+  ],
+  "input": {
+    "id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/email/templates/1",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": 123456,
+      "name": "Contact prospect",
+      "subject": "Présentation de SELLSY",
+      "message": "Hello, your invoice %{document.number}% is now available. Please review the details, including %{customfield.document.12}%. %ai{id=\"goofy\" title=\"Closing Formality\"}ai%",
+      "attachments": [
+        {}
+      ],
+      "is_used_in_automation": true,
+      "related_ai": [
+        {
+          "id": "goofy",
+          "title": "Closing Formality",
+          "prompt": "Write a closing message with the right formalities"
+        }
+      ]
+    }
+  },
+  "output": {
+    "id": 123456,
+    "name": "Contact prospect",
+    "subject": "Présentation de SELLSY",
+    "message": "Hello, your invoice %{document.number}% is now available. Please review the details, including %{customfield.document.12}%. %ai{id=\"goofy\" title=\"Closing Formality\"}ai%",
+    "attachments": [
+      {}
+    ],
+    "is_used_in_automation": true,
+    "related_ai": [
+      {
+        "id": "goofy",
+        "title": "Closing Formality",
+        "prompt": "Write a closing message with the right formalities"
+      }
+    ]
+  }
+}

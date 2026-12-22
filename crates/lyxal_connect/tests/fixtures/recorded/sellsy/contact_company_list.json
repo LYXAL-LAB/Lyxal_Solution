@@ -1,0 +1,84 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "companies.read",
+    "contacts.read"
+  ],
+  "input": {
+    "id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/contacts/1/companies",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "pagination": {
+        "limit": 25,
+        "total": 152,
+        "count": 25,
+        "offset": "exemple"
+      },
+      "data": [
+        {
+          "_embed": {
+            "invoicing_address": {},
+            "delivery_address": {},
+            "e_invoicing": {},
+            "main_contact": {},
+            "dunning_contact": {},
+            "invoicing_contact": {},
+            "opportunities": 2,
+            "estimates": 2,
+            "invoices": 2,
+            "orders": 2,
+            "deliveries": 2,
+            "proposals": 2,
+            "proposals_ids": [
+              12,
+              31
+            ],
+            "acl": {},
+            "smart_tags": {},
+            "owner": {}
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "companies": [
+      {
+        "_embed": {
+          "invoicing_address": {},
+          "delivery_address": {},
+          "e_invoicing": {},
+          "main_contact": {},
+          "dunning_contact": {},
+          "invoicing_contact": {},
+          "opportunities": 2,
+          "estimates": 2,
+          "invoices": 2,
+          "orders": 2,
+          "deliveries": 2,
+          "proposals": 2,
+          "proposals_ids": [
+            12,
+            31
+          ],
+          "acl": {},
+          "smart_tags": {},
+          "owner": {}
+        }
+      }
+    ]
+  }
+}

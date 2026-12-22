@@ -1,0 +1,167 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "subscriptions.read"
+  ],
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v2/subscriptions",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "pagination": {
+        "limit": 25,
+        "total": 152,
+        "count": 25,
+        "offset": "exemple"
+      },
+      "data": [
+        {
+          "id": 2,
+          "created": "2020-01-01T00:00:00+01:00",
+          "model": {
+            "type": "model",
+            "id": 1
+          },
+          "related": [
+            {
+              "id": 234,
+              "type": "company"
+            }
+          ],
+          "sending": {
+            "mode": "automatic",
+            "recipients": [],
+            "email_template": 12
+          },
+          "preferences_source": "model",
+          "owner": {
+            "type": "staff",
+            "id": 1
+          },
+          "conditions": {
+            "interval": {}
+          },
+          "billing_address": 69,
+          "shipping_address": 67,
+          "order_reference": "reference",
+          "has_updated_catalog_prices": false,
+          "has_catalog_promotions": false,
+          "has_display_of_next_deadline": false,
+          "has_service_dates": false,
+          "service_dates": {
+            "start": "2023-01-01",
+            "end": "2023-01-31"
+          },
+          "has_impact_on_stock": true,
+          "warehouse_id": 1,
+          "payment_settings": {
+            "direct_debit": true,
+            "mandate": 6,
+            "payment_installment_invoice": "invoice_generation_date"
+          },
+          "einvoicing_flow": "einvoicing",
+          "einvoicing_electronic_address": "987463775",
+          "currency": "EUR",
+          "first_payment_installment_date": {
+            "date": "2026-01-15",
+            "id": 1
+          },
+          "next_payment_installment_date": {
+            "date": "2026-01-15",
+            "id": 1
+          },
+          "amounts": {
+            "total_excl_tax": "exemple",
+            "total_incl_tax": "exemple"
+          },
+          "invoices_total_count": 12,
+          "invoices_generated_count": 2,
+          "invoices_remaining_count": 10,
+          "_embed": {
+            "payment_installments": []
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "subscriptions": [
+      {
+        "id": 2,
+        "created": "2020-01-01T00:00:00+01:00",
+        "model": {
+          "type": "model",
+          "id": 1
+        },
+        "related": [
+          {
+            "id": 234,
+            "type": "company"
+          }
+        ],
+        "sending": {
+          "mode": "automatic",
+          "recipients": [],
+          "email_template": 12
+        },
+        "preferences_source": "model",
+        "owner": {
+          "type": "staff",
+          "id": 1
+        },
+        "conditions": {
+          "interval": {}
+        },
+        "billing_address": 69,
+        "shipping_address": 67,
+        "order_reference": "reference",
+        "has_updated_catalog_prices": false,
+        "has_catalog_promotions": false,
+        "has_display_of_next_deadline": false,
+        "has_service_dates": false,
+        "service_dates": {
+          "start": "2023-01-01",
+          "end": "2023-01-31"
+        },
+        "has_impact_on_stock": true,
+        "warehouse_id": 1,
+        "payment_settings": {
+          "direct_debit": true,
+          "mandate": 6,
+          "payment_installment_invoice": "invoice_generation_date"
+        },
+        "einvoicing_flow": "einvoicing",
+        "einvoicing_electronic_address": "987463775",
+        "currency": "EUR",
+        "first_payment_installment_date": {
+          "date": "2026-01-15",
+          "id": 1
+        },
+        "next_payment_installment_date": {
+          "date": "2026-01-15",
+          "id": 1
+        },
+        "amounts": {
+          "total_excl_tax": "exemple",
+          "total_incl_tax": "exemple"
+        },
+        "invoices_total_count": 12,
+        "invoices_generated_count": 2,
+        "invoices_remaining_count": 10,
+        "_embed": {
+          "payment_installments": []
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "operations": [
+    {
+      "id": "smart_tag_delete",
+      "effect": "write",
+      "scopes": [
+        "smart-tags.write"
+      ],
+      "labels": {
+        "fr": "Supprimer des smart tags",
+        "en": "Delete a smart tags"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "smart-tags",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    },
+    {
+      "id": "smart_tag_autocomplete",
+      "effect": "read",
+      "scopes": [
+        "smart-tags.read"
+      ],
+      "labels": {
+        "fr": "Compléter un smart tag",
+        "en": "Smart tags autocomplete"
+      },
+      "input": {
+        "fields": {
+          "linkedtype": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "company",
+                    "contact",
+                    "individual"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "q": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "smart-tags",
+          "input.linkedtype",
+          "autocomplete"
+        ],
+        "query": {
+          "q": "input.q"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/context"
+      }
+    }
+  ]
+}

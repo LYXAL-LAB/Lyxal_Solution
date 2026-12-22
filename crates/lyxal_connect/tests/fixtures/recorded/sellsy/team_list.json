@@ -1,0 +1,54 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "staffs.read"
+  ],
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v2/teams",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "pagination": {
+        "limit": 25,
+        "total": 152,
+        "count": 25,
+        "offset": "exemple"
+      },
+      "data": [
+        {
+          "id": -1,
+          "name": "Commercial",
+          "jobs": {
+            "id": -3,
+            "name": "Office manager"
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "teams": [
+      {
+        "id": -1,
+        "name": "Commercial",
+        "jobs": {
+          "id": -3,
+          "name": "Office manager"
+        }
+      }
+    ]
+  },
+  "next": {
+    "offset": "exemple"
+  }
+}

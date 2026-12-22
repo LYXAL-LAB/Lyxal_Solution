@@ -1,0 +1,68 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "proposals.read"
+  ],
+  "input": {
+    "filters": {
+      "name": "model name",
+      "is_archived": true
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/proposals/models/search",
+    "query": {},
+    "body_json": {
+      "filters": {
+        "name": "model name",
+        "is_archived": true
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "pagination": {
+        "limit": 25,
+        "total": 152,
+        "count": 25,
+        "offset": "exemple"
+      },
+      "data": [
+        {
+          "id": 1,
+          "owner": {},
+          "name": "This is a name",
+          "is_archived": true,
+          "related": [
+            "contact"
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "search": [
+      {
+        "id": 1,
+        "owner": {},
+        "name": "This is a name",
+        "is_archived": true,
+        "related": [
+          "contact"
+        ]
+      }
+    ]
+  },
+  "next": {
+    "offset": "exemple"
+  }
+}

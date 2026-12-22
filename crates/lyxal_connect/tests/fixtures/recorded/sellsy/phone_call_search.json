@@ -1,0 +1,53 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "phonecalls.read"
+  ],
+  "input": {
+    "order": "id",
+    "filters": {}
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/phone-calls/search",
+    "query": {
+      "order": "id"
+    },
+    "body_json": {
+      "filters": {}
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "pagination": {
+        "limit": 25,
+        "total": 152,
+        "count": 25,
+        "offset": "exemple"
+      },
+      "data": [
+        {
+          "_embed": {}
+        }
+      ]
+    }
+  },
+  "output": {
+    "search": [
+      {
+        "_embed": {}
+      }
+    ]
+  },
+  "next": {
+    "offset": "exemple"
+  }
+}

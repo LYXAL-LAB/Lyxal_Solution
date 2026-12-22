@@ -1,0 +1,47 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "notifications.read"
+  ],
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v2/notifications/settings",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "subscriptions": [
+        {
+          "name": "mention.staff",
+          "transports": [
+            "inapp"
+          ]
+        }
+      ],
+      "do_not_disturb": {
+        "enabled": false
+      }
+    }
+  },
+  "output": {
+    "subscriptions": [
+      {
+        "name": "mention.staff",
+        "transports": [
+          "inapp"
+        ]
+      }
+    ],
+    "do_not_disturb": {
+      "enabled": false
+    }
+  }
+}

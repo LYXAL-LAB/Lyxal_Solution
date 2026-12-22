@@ -1,0 +1,137 @@
+{
+  "operations": [
+    {
+      "id": "expense_payment_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les paiements de dépenses",
+        "en": "Get all Expense Payments"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "date_before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "date_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v2",
+          "expense-payments"
+        ],
+        "query": {
+          "date_before": "input.date_before",
+          "date_after": "input.date_after"
+        },
+        "headers": {
+          "page": "input.page"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "expense_payment_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un paiement de dépense",
+        "en": "Create an Expense Payment"
+      },
+      "input": {
+        "fields": {
+          "expense_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "nature": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "date_ts": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "reference": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v2",
+          "expenses",
+          "payments"
+        ],
+        "body": {
+          "json": {
+            "expense_id": "input.expense_id",
+            "nature": "input.nature",
+            "amount": "input.amount",
+            "date_ts": "input.date_ts",
+            "reference": "input.reference"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

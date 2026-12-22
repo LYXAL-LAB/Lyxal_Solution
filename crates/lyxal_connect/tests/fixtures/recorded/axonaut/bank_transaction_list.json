@@ -1,0 +1,101 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/api/v2/bank-transactions",
+    "query": {},
+    "headers": {
+      "userapikey": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "id": 65,
+        "bank_account_id": 32,
+        "operation_date": "2023-07-12",
+        "amount": 78.87,
+        "counterparty_name": "exemple",
+        "currency_code": "EUR",
+        "description": "exemple",
+        "comments": "exemple",
+        "payment_nature_id": 1,
+        "payment_nature_name": "Prélèvement",
+        "is_processed": true,
+        "processed_date": "2023-07-12T12:34:56+00:00",
+        "created_at": "2023-07-12T12:34:56+00:00",
+        "invoices": [
+          {
+            "id": 10,
+            "payment_amount": 50,
+            "payment_amount_main_currency": 50
+          }
+        ],
+        "expenses": [
+          {
+            "id": 20,
+            "payment_amount": 50,
+            "payment_amount_main_currency": 50
+          }
+        ],
+        "diverse_operations": [
+          {
+            "id": 30,
+            "payment_amount": 50
+          }
+        ],
+        "accounting_code": {
+          "code": 627000,
+          "name": "Frais bancaires"
+        }
+      }
+    ]
+  },
+  "output": [
+    {
+      "id": 65,
+      "bank_account_id": 32,
+      "operation_date": "2023-07-12",
+      "amount": 78.87,
+      "counterparty_name": "exemple",
+      "currency_code": "EUR",
+      "description": "exemple",
+      "comments": "exemple",
+      "payment_nature_id": 1,
+      "payment_nature_name": "Prélèvement",
+      "is_processed": true,
+      "processed_date": "2023-07-12T12:34:56+00:00",
+      "created_at": "2023-07-12T12:34:56+00:00",
+      "invoices": [
+        {
+          "id": 10,
+          "payment_amount": 50,
+          "payment_amount_main_currency": 50
+        }
+      ],
+      "expenses": [
+        {
+          "id": 20,
+          "payment_amount": 50,
+          "payment_amount_main_currency": 50
+        }
+      ],
+      "diverse_operations": [
+        {
+          "id": 30,
+          "payment_amount": 50
+        }
+      ],
+      "accounting_code": {
+        "code": 627000,
+        "name": "Frais bancaires"
+      }
+    }
+  ]
+}

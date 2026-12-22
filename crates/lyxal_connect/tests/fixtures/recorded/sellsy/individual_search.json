@@ -1,0 +1,144 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "individuals.read"
+  ],
+  "input": {
+    "filters": {
+      "name": "Jean",
+      "email": "contact@example.com",
+      "is_archived": false,
+      "id": [
+        12,
+        22
+      ],
+      "favourite_filter": 10,
+      "country_code": "FR",
+      "postal_code": [
+        "17001",
+        "17002"
+      ],
+      "auxiliary_codes": [
+        "0EX11C",
+        "c0042"
+      ],
+      "accounting_code_ids": [
+        12345
+      ],
+      "accounting_purchase_code_ids": [
+        98556
+      ],
+      "reference": [
+        "REF123456",
+        "ref654321"
+      ]
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/individuals/search",
+    "query": {},
+    "body_json": {
+      "filters": {
+        "name": "Jean",
+        "email": "contact@example.com",
+        "is_archived": false,
+        "id": [
+          12,
+          22
+        ],
+        "favourite_filter": 10,
+        "country_code": "FR",
+        "postal_code": [
+          "17001",
+          "17002"
+        ],
+        "auxiliary_codes": [
+          "0EX11C",
+          "c0042"
+        ],
+        "accounting_code_ids": [
+          12345
+        ],
+        "accounting_purchase_code_ids": [
+          98556
+        ],
+        "reference": [
+          "REF123456",
+          "ref654321"
+        ]
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "pagination": {
+        "limit": 25,
+        "total": 152,
+        "count": 25,
+        "offset": "exemple"
+      },
+      "data": [
+        {
+          "_embed": {
+            "invoicing_address": {},
+            "delivery_address": {},
+            "main_contact": {},
+            "dunning_contact": {},
+            "invoicing_contact": {},
+            "opportunities": 2,
+            "estimates": 2,
+            "invoices": 2,
+            "orders": 2,
+            "deliveries": 2,
+            "proposals": 2,
+            "proposals_ids": [
+              12,
+              31
+            ],
+            "acl": {},
+            "smart_tags": {},
+            "owner": {}
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "search": [
+      {
+        "_embed": {
+          "invoicing_address": {},
+          "delivery_address": {},
+          "main_contact": {},
+          "dunning_contact": {},
+          "invoicing_contact": {},
+          "opportunities": 2,
+          "estimates": 2,
+          "invoices": 2,
+          "orders": 2,
+          "deliveries": 2,
+          "proposals": 2,
+          "proposals_ids": [
+            12,
+            31
+          ],
+          "acl": {},
+          "smart_tags": {},
+          "owner": {}
+        }
+      }
+    ]
+  },
+  "next": {
+    "offset": "exemple"
+  }
+}

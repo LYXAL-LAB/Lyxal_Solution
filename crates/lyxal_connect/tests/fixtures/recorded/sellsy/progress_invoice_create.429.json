@@ -1,0 +1,61 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "invoices.write"
+  ],
+  "input": {
+    "parent": {},
+    "rows": [
+      {}
+    ],
+    "date": "2022-01-02",
+    "currency": "EUR",
+    "public_link_enabled": true,
+    "note": "This invoice is very important<br />",
+    "vat_mode": "debit",
+    "vat_mention": "mention",
+    "shipping_date": "2024-01-31",
+    "analytic_code": "divers",
+    "sale_type": "product",
+    "einvoicing_electronic_address": "987463775"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/progress-invoices",
+    "query": {},
+    "body_json": {
+      "parent": {},
+      "rows": [
+        {}
+      ],
+      "date": "2022-01-02",
+      "currency": "EUR",
+      "public_link_enabled": true,
+      "note": "This invoice is very important<br />",
+      "vat_mode": "debit",
+      "vat_mention": "mention",
+      "shipping_date": "2024-01-31",
+      "analytic_code": "divers",
+      "sale_type": "product",
+      "einvoicing_electronic_address": "987463775"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "error": {
+        "context": "rate_limited"
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

@@ -1,0 +1,36 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "billing_id": "exemple",
+    "bank_information": {
+      "bic": "BNPAFRPP",
+      "iban": "FR7630006000011234567890189",
+      "holder": "John Doe"
+    }
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/v2/billing/exemple/bank-information",
+    "query": {},
+    "body_json": {
+      "bankInformation": {
+        "bic": "BNPAFRPP",
+        "iban": "FR7630006000011234567890189",
+        "holder": "John Doe"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {}
+  },
+  "output": {}
+}

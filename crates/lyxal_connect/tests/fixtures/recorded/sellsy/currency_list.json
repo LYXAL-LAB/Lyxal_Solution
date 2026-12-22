@@ -1,0 +1,50 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "accounts.read"
+  ],
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v2/currencies",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "pagination": {
+        "limit": 25,
+        "total": 152,
+        "count": 25,
+        "offset": "exemple"
+      },
+      "data": [
+        {
+          "id": 13,
+          "code": "EUR",
+          "symbol": "€",
+          "is_default": true
+        }
+      ]
+    }
+  },
+  "output": {
+    "currencies": [
+      {
+        "id": 13,
+        "code": "EUR",
+        "symbol": "€",
+        "is_default": true
+      }
+    ]
+  },
+  "next": {
+    "offset": "exemple"
+  }
+}

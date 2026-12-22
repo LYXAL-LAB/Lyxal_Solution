@@ -1,0 +1,41 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "payments.read"
+  ],
+  "input": {
+    "id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/gocardless/directdebit/1/timeline",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "history": [
+        {
+          "status": "submitted",
+          "date": "1970-01-01T00:00:00+00:00",
+          "sepa_code": "AC04"
+        }
+      ]
+    }
+  },
+  "output": {
+    "timeline": [
+      {
+        "status": "submitted",
+        "date": "1970-01-01T00:00:00+00:00",
+        "sepa_code": "AC04"
+      }
+    ]
+  }
+}

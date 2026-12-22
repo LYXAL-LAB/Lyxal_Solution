@@ -1,0 +1,106 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "activities.read"
+  ],
+  "input": {
+    "id": "exemple",
+    "type": "individual",
+    "order": "due_date"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/timeline/individual/exemple/search",
+    "query": {
+      "order": "due_date"
+    },
+    "body_json": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "pagination": {
+        "limit": 25,
+        "total": 152,
+        "count": 25,
+        "offset": "exemple"
+      },
+      "data": [
+        {
+          "id": "2wto807ysxa",
+          "event": "task.created",
+          "author": {
+            "type": "staff",
+            "id": 1024
+          },
+          "event_date": "2026-01-15T10:00:00Z",
+          "due_date": "2026-01-15T10:00:00Z",
+          "event_details": {},
+          "event_more": {
+            "old": "client",
+            "new": "prospect"
+          },
+          "object": {
+            "type": "task",
+            "id": "exemple",
+            "model": {}
+          },
+          "related": [
+            {}
+          ],
+          "_embed": {
+            "object_related": [],
+            "individual": {},
+            "company": {},
+            "author": {},
+            "acl": {}
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "search": [
+      {
+        "id": "2wto807ysxa",
+        "event": "task.created",
+        "author": {
+          "type": "staff",
+          "id": 1024
+        },
+        "event_date": "2026-01-15T10:00:00Z",
+        "due_date": "2026-01-15T10:00:00Z",
+        "event_details": {},
+        "event_more": {
+          "old": "client",
+          "new": "prospect"
+        },
+        "object": {
+          "type": "task",
+          "id": "exemple",
+          "model": {}
+        },
+        "related": [
+          {}
+        ],
+        "_embed": {
+          "object_related": [],
+          "individual": {},
+          "company": {},
+          "author": {},
+          "acl": {}
+        }
+      }
+    ]
+  },
+  "next": {
+    "offset": "exemple"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "phonecalls.read"
+  ],
+  "input": {
+    "order": "id"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/phone-calls",
+    "query": {
+      "order": "id"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "pagination": {
+        "limit": 25,
+        "total": 152,
+        "count": 25,
+        "offset": "exemple"
+      },
+      "data": [
+        {
+          "_embed": {}
+        }
+      ]
+    }
+  },
+  "output": {
+    "phone_calls": [
+      {
+        "_embed": {}
+      }
+    ]
+  },
+  "next": {
+    "offset": "exemple"
+  }
+}

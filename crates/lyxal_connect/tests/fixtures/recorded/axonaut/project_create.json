@@ -1,0 +1,145 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "name": "foo",
+    "number": "P001",
+    "company_id": 45,
+    "parent_project_id": 12,
+    "estimated_start_ts": 4895123,
+    "estimated_end_ts": 98524855,
+    "expected_workload_hours": 100.5,
+    "expected_cost": 28.5,
+    "expected_revenue": 65.5,
+    "project_nature_id": 12,
+    "custom_fields": {
+      "myCustomField": 1
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v2/projects",
+    "query": {},
+    "body_json": {
+      "name": "foo",
+      "number": "P001",
+      "company_id": 45,
+      "parent_project_id": 12,
+      "estimated_start_ts": 4895123,
+      "estimated_end_ts": 98524855,
+      "expected_workload_hours": 100.5,
+      "expected_cost": 28.5,
+      "expected_revenue": 65.5,
+      "project_nature_id": 12,
+      "custom_fields": {
+        "myCustomField": 1
+      }
+    },
+    "headers": {
+      "userapikey": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": 55,
+      "name": "foo",
+      "number": "P001",
+      "company_id": 45,
+      "comments": "exemple",
+      "estimated_hours": 89.4,
+      "estimated_cost": 78.5,
+      "estimated_revenue": 100.5,
+      "actual_hours": 28.5,
+      "actual_expenses_cost": 65.5,
+      "actual_timetrackings_cost": 78.5,
+      "actual_consume_products_cost": 12.5,
+      "actual_revenue": 49.3,
+      "estimated_start": "2022-10-28",
+      "actual_start": "2022-10-30",
+      "estimated_end": "2023-10-28",
+      "actual_end": "2023-10-30",
+      "project_nature": {
+        "id": 65,
+        "name": "bar"
+      },
+      "workforces": [
+        {
+          "id": 34,
+          "fullname": "Claire Rousseau",
+          "idUser": 47
+        }
+      ],
+      "statuses": {
+        "id": 56,
+        "name": "open",
+        "date": "2022-05-28T18:05:35+02:00"
+      },
+      "parent_project": {
+        "id": 74,
+        "name": "parent"
+      },
+      "son_projects": [
+        {
+          "id": 36,
+          "name": "son"
+        }
+      ],
+      "custom_fields": {
+        "myCustomField": 1
+      }
+    }
+  },
+  "output": {
+    "id": 55,
+    "name": "foo",
+    "number": "P001",
+    "company_id": 45,
+    "comments": "exemple",
+    "estimated_hours": 89.4,
+    "estimated_cost": 78.5,
+    "estimated_revenue": 100.5,
+    "actual_hours": 28.5,
+    "actual_expenses_cost": 65.5,
+    "actual_timetrackings_cost": 78.5,
+    "actual_consume_products_cost": 12.5,
+    "actual_revenue": 49.3,
+    "estimated_start": "2022-10-28",
+    "actual_start": "2022-10-30",
+    "estimated_end": "2023-10-28",
+    "actual_end": "2023-10-30",
+    "project_nature": {
+      "id": 65,
+      "name": "bar"
+    },
+    "workforces": [
+      {
+        "id": 34,
+        "fullname": "Claire Rousseau",
+        "idUser": 47
+      }
+    ],
+    "statuses": {
+      "id": 56,
+      "name": "open",
+      "date": "2022-05-28T18:05:35+02:00"
+    },
+    "parent_project": {
+      "id": 74,
+      "name": "parent"
+    },
+    "son_projects": [
+      {
+        "id": 36,
+        "name": "son"
+      }
+    ],
+    "custom_fields": {
+      "myCustomField": 1
+    }
+  }
+}

@@ -1,0 +1,135 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "companies.read"
+  ],
+  "input": {
+    "output_format": "csv",
+    "charset": "UTF-8",
+    "custom_name": "Monthly reporting",
+    "send_email": true,
+    "columns": "api",
+    "filters": {
+      "name": "Company",
+      "email": "contact@example.com",
+      "is_archived": false,
+      "siret": "73282932000074",
+      "vat": "FR32123456789",
+      "id": [
+        12,
+        22
+      ],
+      "country_code": "FR",
+      "postal_code": [
+        "17001",
+        "17002"
+      ],
+      "favourite_filter": 10,
+      "reference": [
+        "REF123456",
+        "ref654321"
+      ],
+      "auxiliary_codes": [
+        "0EX11C",
+        "c0042"
+      ],
+      "accounting_code_ids": [
+        12345
+      ],
+      "accounting_purchase_code_ids": [
+        98556
+      ]
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/companies/export",
+    "query": {},
+    "body_json": {
+      "output_format": "csv",
+      "charset": "UTF-8",
+      "custom_name": "Monthly reporting",
+      "send_email": true,
+      "columns": "api",
+      "filters": {
+        "name": "Company",
+        "email": "contact@example.com",
+        "is_archived": false,
+        "siret": "73282932000074",
+        "vat": "FR32123456789",
+        "id": [
+          12,
+          22
+        ],
+        "country_code": "FR",
+        "postal_code": [
+          "17001",
+          "17002"
+        ],
+        "favourite_filter": 10,
+        "reference": [
+          "REF123456",
+          "ref654321"
+        ],
+        "auxiliary_codes": [
+          "0EX11C",
+          "c0042"
+        ],
+        "accounting_code_ids": [
+          12345
+        ],
+        "accounting_purchase_code_ids": [
+          98556
+        ]
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "550e8400-e29b-41d4-a716-446655440000",
+      "status": "pending",
+      "progress": 25,
+      "listing_name": "sales-documents-rows",
+      "custom_name": "End of month -JC/Paris - sales",
+      "created_at": "2026-02-05T10:30:00Z",
+      "started_at": "2026-02-05T10:30:00Z",
+      "ended_at": "2026-02-05T10:35:00Z",
+      "total_rows": 165220,
+      "owner_id": 400101,
+      "send_email": true,
+      "metadata": {
+        "filters": {
+          "favourite_filter": 42
+        }
+      },
+      "public_url": "https://exports.sellsy.com/export-example/550e8400-e29b-41d4-a716-446655440000"
+    }
+  },
+  "output": {
+    "id": "550e8400-e29b-41d4-a716-446655440000",
+    "status": "pending",
+    "progress": 25,
+    "listing_name": "sales-documents-rows",
+    "custom_name": "End of month -JC/Paris - sales",
+    "created_at": "2026-02-05T10:30:00Z",
+    "started_at": "2026-02-05T10:30:00Z",
+    "ended_at": "2026-02-05T10:35:00Z",
+    "total_rows": 165220,
+    "owner_id": 400101,
+    "send_email": true,
+    "metadata": {
+      "filters": {
+        "favourite_filter": 42
+      }
+    },
+    "public_url": "https://exports.sellsy.com/export-example/550e8400-e29b-41d4-a716-446655440000"
+  }
+}

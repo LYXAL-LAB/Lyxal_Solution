@@ -1,0 +1,64 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "items.read"
+  ],
+  "input": {
+    "id": 1,
+    "declination_id": 1,
+    "body": {}
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/items/1/declinations/1/price-exceptions/search",
+    "query": {},
+    "body_json": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "pagination": {
+        "limit": 25,
+        "total": 152,
+        "count": 25,
+        "offset": "exemple"
+      },
+      "data": [
+        {
+          "id": 145,
+          "item_id": 6657,
+          "declination_id": 421,
+          "related": {
+            "type": "company",
+            "id": 1234
+          },
+          "amount": "19.99"
+        }
+      ]
+    }
+  },
+  "output": {
+    "search": [
+      {
+        "id": 145,
+        "item_id": 6657,
+        "declination_id": 421,
+        "related": {
+          "type": "company",
+          "id": 1234
+        },
+        "amount": "19.99"
+      }
+    ]
+  },
+  "next": {
+    "offset": "exemple"
+  }
+}

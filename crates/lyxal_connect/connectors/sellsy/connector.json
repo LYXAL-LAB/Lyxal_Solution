@@ -1,0 +1,424 @@
+{
+  "id": "sellsy",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.sellsy.name",
+    "description": "connect.sellsy.description"
+  },
+  "categories": [
+    "crm",
+    "accounting"
+  ],
+  "stability": "beta",
+  "documentation": "https://api.sellsy.com/doc/v2/",
+  "hosts": {
+    "exact": [
+      "api.sellsy.com",
+      "login.sellsy.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.sellsy.com/v2",
+  "auth": [
+    {
+      "kind": "oauth2_code",
+      "apply": "bearer",
+      "authorize_url": "https://login.sellsy.com/oauth2/authorization",
+      "token_url": "https://login.sellsy.com/oauth2/access-tokens",
+      "pkce": "S256",
+      "client_auth": "client_secret_post",
+      "scope_separator": " ",
+      "default_scopes": [
+        "staffs.read"
+      ]
+    },
+    {
+      "kind": "oauth2_client_credentials",
+      "apply": "bearer",
+      "token_url": "https://login.sellsy.com/oauth2/access-tokens",
+      "client_auth": "client_secret_post",
+      "default_scopes": [
+        "staffs.read"
+      ]
+    }
+  ],
+  "test": {
+    "operation": "staff_whoami"
+  },
+  "whoami": {
+    "operation": "staff_whoami"
+  },
+  "services": [
+    {
+      "id": "account",
+      "labels": {
+        "fr": "Compte",
+        "en": "Account"
+      }
+    },
+    {
+      "id": "accounting",
+      "labels": {
+        "fr": "Comptabilité",
+        "en": "Accounting"
+      }
+    },
+    {
+      "id": "activities",
+      "labels": {
+        "fr": "Activités",
+        "en": "Activities"
+      }
+    },
+    {
+      "id": "addresses",
+      "labels": {
+        "fr": "Adresses",
+        "en": "Addresses"
+      }
+    },
+    {
+      "id": "ai_features",
+      "labels": {
+        "fr": "Fonctions d'IA",
+        "en": "AI features"
+      }
+    },
+    {
+      "id": "api_management",
+      "labels": {
+        "fr": "Gestion de l'API",
+        "en": "API management"
+      }
+    },
+    {
+      "id": "assigned_staff_labels",
+      "labels": {
+        "fr": "Libellés des collaborateurs assignés",
+        "en": "Assigned staff labels"
+      }
+    },
+    {
+      "id": "bank_accounts",
+      "labels": {
+        "fr": "Comptes bancaires",
+        "en": "Bank accounts"
+      }
+    },
+    {
+      "id": "calendar",
+      "labels": {
+        "fr": "Agenda",
+        "en": "Calendar"
+      }
+    },
+    {
+      "id": "check_labels",
+      "labels": {
+        "fr": "Libellés de chèque",
+        "en": "Check labels"
+      }
+    },
+    {
+      "id": "comments",
+      "labels": {
+        "fr": "Commentaires",
+        "en": "Comments"
+      }
+    },
+    {
+      "id": "companies",
+      "labels": {
+        "fr": "Sociétés",
+        "en": "Companies"
+      }
+    },
+    {
+      "id": "conformities",
+      "labels": {
+        "fr": "Conformité de facturation",
+        "en": "Invoicing conformity"
+      }
+    },
+    {
+      "id": "contacts",
+      "labels": {
+        "fr": "Contacts",
+        "en": "Contacts"
+      }
+    },
+    {
+      "id": "countries",
+      "labels": {
+        "fr": "Pays",
+        "en": "Countries"
+      }
+    },
+    {
+      "id": "credit_notes",
+      "labels": {
+        "fr": "Avoirs",
+        "en": "Credit notes"
+      }
+    },
+    {
+      "id": "crm_activities",
+      "labels": {
+        "fr": "Activité du CRM",
+        "en": "CRM activities"
+      }
+    },
+    {
+      "id": "currencies",
+      "labels": {
+        "fr": "Devises",
+        "en": "Currencies"
+      }
+    },
+    {
+      "id": "custom_activities",
+      "labels": {
+        "fr": "Activités personnalisées",
+        "en": "Custom activities"
+      }
+    },
+    {
+      "id": "custom_fields",
+      "labels": {
+        "fr": "Champs personnalisés",
+        "en": "Custom fields"
+      }
+    },
+    {
+      "id": "deliveries",
+      "labels": {
+        "fr": "Bons de livraison",
+        "en": "Deliveries"
+      }
+    },
+    {
+      "id": "deposit_invoices",
+      "labels": {
+        "fr": "Factures d'acompte",
+        "en": "Deposit invoices"
+      }
+    },
+    {
+      "id": "discount_including_taxes",
+      "labels": {
+        "fr": "Remises TTC",
+        "en": "Discounts including taxes"
+      }
+    },
+    {
+      "id": "document_layouts",
+      "labels": {
+        "fr": "Mises en page de document",
+        "en": "Document layouts"
+      }
+    },
+    {
+      "id": "document_models",
+      "labels": {
+        "fr": "Modèles de document",
+        "en": "Document models"
+      }
+    },
+    {
+      "id": "emails",
+      "labels": {
+        "fr": "Courriels",
+        "en": "Emails"
+      }
+    },
+    {
+      "id": "estimates",
+      "labels": {
+        "fr": "Devis",
+        "en": "Estimates"
+      }
+    },
+    {
+      "id": "files",
+      "labels": {
+        "fr": "Fichiers",
+        "en": "Files"
+      }
+    },
+    {
+      "id": "fiscal_year",
+      "labels": {
+        "fr": "Exercices comptables",
+        "en": "Fiscal years"
+      }
+    },
+    {
+      "id": "individuals",
+      "labels": {
+        "fr": "Particuliers",
+        "en": "Individuals"
+      }
+    },
+    {
+      "id": "invoices",
+      "labels": {
+        "fr": "Factures",
+        "en": "Invoices"
+      }
+    },
+    {
+      "id": "items",
+      "labels": {
+        "fr": "Articles",
+        "en": "Items"
+      }
+    },
+    {
+      "id": "language",
+      "labels": {
+        "fr": "Langues",
+        "en": "Languages"
+      }
+    },
+    {
+      "id": "listings",
+      "labels": {
+        "fr": "Exports et recherche",
+        "en": "Listings and search"
+      }
+    },
+    {
+      "id": "notifications",
+      "labels": {
+        "fr": "Notifications",
+        "en": "Notifications"
+      }
+    },
+    {
+      "id": "opportunities",
+      "labels": {
+        "fr": "Opportunités",
+        "en": "Opportunities"
+      }
+    },
+    {
+      "id": "orders",
+      "labels": {
+        "fr": "Commandes",
+        "en": "Orders"
+      }
+    },
+    {
+      "id": "payment_terms",
+      "labels": {
+        "fr": "Conditions de règlement",
+        "en": "Payment terms"
+      }
+    },
+    {
+      "id": "payments",
+      "labels": {
+        "fr": "Paiements",
+        "en": "Payments"
+      }
+    },
+    {
+      "id": "phone_calls",
+      "labels": {
+        "fr": "Appels téléphoniques",
+        "en": "Phone calls"
+      }
+    },
+    {
+      "id": "proforma_invoices",
+      "labels": {
+        "fr": "Factures pro forma",
+        "en": "Proforma invoices"
+      }
+    },
+    {
+      "id": "progress_invoices",
+      "labels": {
+        "fr": "Factures de situation",
+        "en": "Progress invoices"
+      }
+    },
+    {
+      "id": "proposals",
+      "labels": {
+        "fr": "Propositions commerciales",
+        "en": "Proposals"
+      }
+    },
+    {
+      "id": "purchases_incoming_documents",
+      "labels": {
+        "fr": "Achats (documents reçus)",
+        "en": "Purchases (incoming documents)"
+      }
+    },
+    {
+      "id": "quotas",
+      "labels": {
+        "fr": "Quotas",
+        "en": "Quotas"
+      }
+    },
+    {
+      "id": "rate_categories",
+      "labels": {
+        "fr": "Catégories de tarif",
+        "en": "Rate categories"
+      }
+    },
+    {
+      "id": "smart_tags",
+      "labels": {
+        "fr": "Smart tags",
+        "en": "Smart tags"
+      }
+    },
+    {
+      "id": "staffs",
+      "labels": {
+        "fr": "Collaborateurs",
+        "en": "Staffs"
+      }
+    },
+    {
+      "id": "subscriptions",
+      "labels": {
+        "fr": "Abonnements",
+        "en": "Subscriptions"
+      }
+    },
+    {
+      "id": "tasks",
+      "labels": {
+        "fr": "Tâches",
+        "en": "Tasks"
+      }
+    },
+    {
+      "id": "taxes",
+      "labels": {
+        "fr": "Taxes",
+        "en": "Taxes"
+      }
+    },
+    {
+      "id": "units",
+      "labels": {
+        "fr": "Unités",
+        "en": "Units"
+      }
+    },
+    {
+      "id": "webhooks",
+      "labels": {
+        "fr": "Webhooks",
+        "en": "Webhooks"
+      }
+    }
+  ]
+}

@@ -1,0 +1,155 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "invoices.read"
+  ],
+  "input": {
+    "number": "INV-2022-01-02-002",
+    "date": "2022-01-02",
+    "due_date": "2022-02-02",
+    "created": "2020-01-01T00:00:00+01:00",
+    "currency": "EUR",
+    "related": [
+      {
+        "id": 234,
+        "type": "company"
+      }
+    ],
+    "public_link_enabled": true,
+    "note": "This invoice is very important<br />",
+    "vat_mode": "debit",
+    "vat_mention": "mention",
+    "analytic_code": "divers",
+    "sale_type": "product",
+    "einvoicing_electronic_address": "987463775",
+    "rate_category_id": 777,
+    "id": 416
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/invoices/compute",
+    "query": {},
+    "body_json": {
+      "number": "INV-2022-01-02-002",
+      "date": "2022-01-02",
+      "due_date": "2022-02-02",
+      "created": "2020-01-01T00:00:00+01:00",
+      "currency": "EUR",
+      "related": [
+        {
+          "id": 234,
+          "type": "company"
+        }
+      ],
+      "public_link_enabled": true,
+      "note": "This invoice is very important<br />",
+      "vat_mode": "debit",
+      "vat_mention": "mention",
+      "analytic_code": "divers",
+      "sale_type": "product",
+      "einvoicing_electronic_address": "987463775",
+      "rate_category_id": 777,
+      "id": 416
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": "paid",
+      "date": "2022-01-02",
+      "subject": "exemple",
+      "amounts": {
+        "total_raw_excl_tax": "60",
+        "total_after_discount_excl_tax": "50",
+        "total_packaging": "15.96",
+        "total_shipping": "13.90",
+        "total_excl_tax": "79.86",
+        "total_incl_tax": "95.83"
+      },
+      "currency": "EUR",
+      "taxes": [
+        {
+          "label": "exemple",
+          "id": 1,
+          "rate": "exemple",
+          "amount": "exemple"
+        }
+      ],
+      "order_reference": "exemple",
+      "discount": {
+        "percent": "12.00",
+        "amount": "111.97",
+        "type": "amount"
+      },
+      "related": [
+        {
+          "id": 234,
+          "type": "company"
+        }
+      ],
+      "owner": {},
+      "payment_method_ids": [
+        1
+      ],
+      "rows": [
+        {}
+      ],
+      "shipping_weight": {
+        "unit": "g",
+        "value": "100.50"
+      }
+    }
+  },
+  "output": {
+    "status": "paid",
+    "date": "2022-01-02",
+    "subject": "exemple",
+    "amounts": {
+      "total_raw_excl_tax": "60",
+      "total_after_discount_excl_tax": "50",
+      "total_packaging": "15.96",
+      "total_shipping": "13.90",
+      "total_excl_tax": "79.86",
+      "total_incl_tax": "95.83"
+    },
+    "currency": "EUR",
+    "taxes": [
+      {
+        "label": "exemple",
+        "id": 1,
+        "rate": "exemple",
+        "amount": "exemple"
+      }
+    ],
+    "order_reference": "exemple",
+    "discount": {
+      "percent": "12.00",
+      "amount": "111.97",
+      "type": "amount"
+    },
+    "related": [
+      {
+        "id": 234,
+        "type": "company"
+      }
+    ],
+    "owner": {},
+    "payment_method_ids": [
+      1
+    ],
+    "rows": [
+      {}
+    ],
+    "shipping_weight": {
+      "unit": "g",
+      "value": "100.50"
+    }
+  }
+}
