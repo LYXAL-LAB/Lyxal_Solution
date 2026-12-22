@@ -371,6 +371,7 @@ impl DsnComposer {
             origin: None,
             smtputf8: false,
             require_tls: false,
+            analysis: None,
         };
         match self.pipeline.deliver(&message).await {
             PipelineResult::Delivered { .. } => Ok(true),

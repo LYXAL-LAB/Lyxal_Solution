@@ -679,10 +679,10 @@ l'hôte.
 
 ## État actuel : anti-spam, socle SurrealQL (sous-lot 11b du lot 11)
 
-Lot 11 en cours ; plan et décisions (J1 à J24) : [`implementation_plan.md`](implementation_plan.md).
-Le sous-lot 11b pose les données, les règles et les fonctions en SurrealQL ; l'analyse (11a), l'étape
-de la remise (11c), le classifieur (11d), la réputation et les listes à la réception (11e) et la
-quarantaine (11f) viennent ensuite. Jusqu'au 11c, la remise range le verdict `not_scanned`.
+Lot 11 en cours ; plan et décisions (J1 à J43) : [`implementation_plan.md`](implementation_plan.md).
+Le sous-lot 11b pose les données, les règles et les fonctions en SurrealQL ; l'analyse est dans
+`lyxal_mail_proto::spam` (11a), l'étape de la remise à la section suivante (11c) ; le classifieur
+(11d), la réputation et les listes à la réception (11e) et la quarantaine (11f) viennent ensuite.
 
 **Tables.** `mail_spam_model` (`schema/29`, `mail_spam_model:<clé de l'organisation>`) : clé de
 hachage scellée (`enc:v2`, lisible du seul compte de service), taille de la table des poids
@@ -734,6 +734,80 @@ listes et quarantaine.
 
 **Rust.** Types `Spam*` de `lyxal_mail::models` (`models/spam.rs`), `SpamResult` et
 `DeliveryLearn` de la remise, enveloppes d'une ligne `MailStore::spam_*`.
+
+## État actuel : anti-spam, étape de la remise (sous-lot 11c du lot 11)
+
+`lyxal_mail::spam` (`SpamEngine`, `SpamSettings`, `SpamServices`, `SpamEvidence`, `SpamMetrics`)
+branche le moteur de `lyxal_mail_proto::spam` dans l'étape « anti-spam » de la chaîne de remise
+(`DeliveryPipeline::with_spam`), après l'antivirus et avant Sieve. Sans moteur (nœud sans DNS,
+`[spam] enabled = false`), tout message est remis avec le verdict `not_scanned`.
+
+**Champ.** Réception du port 25 et route locale entre organisations (`ReceivedMessage::analysis`
+porte les résultats SPF, DKIM, ARC, DMARC, nom inverse, EHLO et adresse du client). Ne sont pas
+analysés : une transaction qui ne vise que des adresses de rapport, un avis composé par le
+serveur, le dépôt authentifié, le dépôt du titulaire, les copies et déplacements.
+
+**Analyse.** Une par message, sur les octets reçus, dans une seule tâche bloquante
+(`spawn_blocking`) dont la mémoire est réservée sur le budget du nœud : lecture du message et de
+ses textes (bornes `[spam]`), questions DNS remises à la boucle asynchrone, étiquettes. Échéance
+de 200 ms hors DNS : dépassée, les étiquettes déjà posées sont gardées (`analysis_timed_out`).
+
+**Questions DNS.** Existence (A, AAAA, MX) et listes DNS, par le résolveur du nœud, 16 en vol,
+1,5 s au plus pour toutes ; une question sans réponse à temps vaut « inconnu ». Listes
+**désactivées par défaut** : l'exploitant active dans `spam_dnsbl` (installation) celles qu'il a
+le droit d'interroger, parmi les six du catalogue (`zen.spamhaus.org`, `dbl.spamhaus.org`,
+`multi.surbl.org`, `multi.uribl.com`, `list.dnswl.org`, `dwl.dnswl.org`) ; une autre zone est
+ignorée, comptée et signalée au journal. Bornes par message : l'adresse du client pour les
+listes d'adresses IP, 10 domaines et adresses, 20 liens. Une réponse hors de `127.0.0.0/8` ne
+pose aucune étiquette (`refused`). Clé Spamhaus DQS : chemin `spam_dnsbl_key` lu dans
+`lyxal_secrets`, gardée 5 minutes, jamais journalisée ; déclarée mais illisible, les zones
+Spamhaus ne sont pas interrogées (jamais de repli sur les miroirs publics). Route locale :
+aucune question DNS.
+
+**Verdict.** Un par organisation destinataire au 11c (seuils et surcharges rendus par
+`fn::mail_spam_prepare`, ou par les réglages effectifs pour un alias sans compte servi) ; il
+devient propre au compte avec le classifieur (11d) et la réputation (11e). `ham` : boîte de
+réception. `junk` : dossier de rôle `junk` et mot-clé `$junk`. Au-delà de
+`spam_quarantine_score` : « Junk » jusqu'au 11f. Au-delà de `spam_reject_score` : refus ou
+« Junk » (ci-dessous). Rangé dans `mail_message.reception.spam` (`verdict`, `score`, `percent`).
+Organisation qui a coupé l'anti-spam, mémoire épuisée, message illisible, panne de l'analyse ou
+de la lecture des réglages : `not_scanned`, remise normale, comptée par motif — l'anti-spam ne
+refuse ni ne retarde jamais un message par sa propre panne.
+
+**Refus SMTP.** `550 5.7.1 Message refused` (texte neutre), au port 25 seulement et jamais pour
+une transaction qui porte une adresse de retour ou de rapport : quand tous les destinataires à
+compte sont d'organisations qui refusent et qu'aucun alias ne transfère, ou quand aucun compte
+n'est servi et que tous les alias qui transfèrent jugent le message indésirable. Sinon `250`, et
+le message refusé par une organisation y est rangé en « Junk ». La route locale ne refuse jamais
+pour ce motif. Un avis reçu sur une adresse de retour est analysé et compté, jamais refusé ;
+l'avis que le serveur compose pour l'expéditeur d'origine est remis sans verdict (rangement
+d'après le verdict : sous-lot 11e).
+
+**Transferts d'alias.** Un message jugé indésirable par l'organisation de l'alias n'est pas
+transféré vers l'extérieur (`ForwardResult::Junk`, compté) ; les copies locales vont en « Junk ».
+
+**En-têtes.** `X-Spam-Status: Yes|No, score=<s>, required=<seuil>` et `X-Spam-Score: <s>` après
+notre `Return-Path`, un contenu par organisation ; tout `X-Spam-*` reçu est retiré. Aucune
+étiquette dans le message.
+
+**Sieve.** Le script lit la copie marquée ; `spamtest` et `spamtestplus` lisent le pourcentage
+du verdict. Un `fileinto "INBOX"` ou un `keep` écrit par le script l'emporte sur « Junk »
+(`Action::Keep.explicit` de `lyxal_mail_proto`), jamais sur la quarantaine DMARC ; redirections
+et réponses d'absence sautées pour un message indésirable.
+
+**Mesures** (`SpamEngine::snapshot`, section `mail.spam` de `/metrics`), sans adresse, domaine,
+adresse IP ni sujet : `analysed`, `not_scanned.<motif>`, `analysis_timed_out`,
+`verdict.<classe>`, `score.<palier>`, durées et comptes des temps (`phase1`, `dns`, `phase3`,
+`prepare`), `dns.exists.<sorte>.<issue>`, `dns.dnsbl.<liste>.<issue>` (`listed`, `clean`,
+`timeout`, `error`, `refused`, `skipped`), `tag.<règle>` (noms du jeu embarqué seulement),
+`dnsbl_zones_ignored`, `smtp_refused`, `reject_downgraded`, `headers_skipped`, `forwards_skipped` ; la réception
+compte `messages_refused.spam` et `forwards_junk`. **Journal** : une ligne par organisation
+jugée (empreinte de la remise, score, verdict, cinq règles principales, durée). **Sonde**
+(`MailHealthCheck::with_spam`) : « dégradé » quand plus de la moitié des questions aux listes
+DNS ont échoué ou été refusées sur 5 minutes (10 questions au moins).
+
+**Essais** : `tests/it/antispam.rs` (session SMTP réelle, faux résolveur) et essais des modules
+`spam`, `delivery`, `sieve`.
 
 ## État actuel : filtres Sieve, socle SurrealQL (sous-lot 10b du lot 10)
 
@@ -1779,6 +1853,7 @@ sessions ouvertes et lentes (mémoire), résolveur DNS réel, antivirus réel.
 | `MailContent`, `OpenedContent` | Lecture d'un message, entière ou par plage d'octets du message brut (une partie MIME par ses positions) : `fn::mail_content_open` contrôle les droits de l'appelant, `lyxal_storage` ne déchiffre que les segments de la plage ; un segment altéré met fin au flux par une erreur, jamais par une fin normale |
 | `MailMaintenance`, `MaintenanceReport` | Un passage, interrompu entre deux appels à l'arrêt du serveur : `fn::mail_content_expire`, `fn::mail_tombstone_purge`, `fn::mail_delivery_purge`, `fn::mail_account_purge_step` par paquets ; exécutée par `lyxal_scheduler` (tâche `mail.maintenance` de l'hôte, toutes les 10 minutes) |
 | `DeliveryPipeline`, `ReceivedMessage`, `RecipientTarget`, `Screening`, `Screened`, `PipelineResult`, `AccountOutcome` | Chaîne de remise d'un message reçu (S9, S10), ordre fixé par le type (champs nommés `antivirus`, `spam`, `filters`, `index`, `encryption`) ; `deliver` = `screen` (étapes 1 à 4, une analyse) puis `deposit` (dépôt sans seconde analyse) : une analyse antivirus par message sur le clair avant tout dépôt (`ContentScanner` de `lyxal_storage` ; infecté : refus définitif, aucune quarantaine ; injoignable : refus temporaire ; sans antivirus : `not_scanned`), anti-spam vide jusqu'au sous-lot 11c (`not_scanned`), filtres (dossier « Junk » si la quarantaine DMARC est appliquée), index (termes calculés une fois, jetons de chaque compte écrits après son inscription, sous-lot 9b), puis dépôt chiffré par compte (`MailIngest::receive`), en parallèle ; un compte désigné par plusieurs destinataires (adresse et alias) n'est servi qu'une fois, sous la plus petite de ces adresses (empreinte d'idempotence indépendante de l'ordre des `RCPT TO`) ; réponse unique : tout inscrit (ou déjà inscrit) → accepté, un échec → refus temporaire (S8) |
+| `SpamEngine`, `SpamSettings`, `SpamServices`, `SpamEvidence`, `SpamMetrics` | Étape anti-spam de la chaîne de remise (sous-lot 11c ; `DeliveryPipeline::with_spam`, sonde `MailHealthCheck::with_spam`), décrite au § « État actuel : anti-spam, étape de la remise » |
 | `smtp::SmtpInboundHandler`, `SmtpConfig`, `SmtpServices` | Réception SMTP (`SessionHandler` de l'écoute `smtp`), décrite ci-dessous (« `lyxal_mail::smtp` ») |
 | `smtp::BlockList`, `BlockRefreshWorker`, `Network`, `Offence` | Liste de blocage du nœud (S18) : réseaux de `mail_network_block` relus toutes les 30 s par le worker `lyxal_mail:mail.block_refresh` (criticité `Optional` ; un échec garde la dernière liste, compté), appliqués par l'hôte à l'acceptation ; bannissement d'une adresse (`/32`, `/64`) après 3 sessions fautives en 10 minutes (trop d'erreurs, recherche d'adresses, contrebande), écrit en base par `fn::mail_block_create` (durée calculée par la base) et appliqué aussitôt sur le nœud |
 | `MailModule`, `MailHealthCheck`, `RequiredHost` | `LyxalModule` du module (descripteur égal au manifeste) ; sonde : réglages lisibles (sinon « malade »), support de stockage et service de clés des fichiers présents (sinon « dégradé »), antivirus de la chaîne joignable (`with_scanner`), DNS qui répond sur le nom témoin `smtp.hostname` (`with_dns_probe`, une requête par minute au plus ; une absence est une réponse, seule une panne dégrade), et, avec `with_required_host`, un nœud vivant de l'hôte requis (`RequiredHost` : `lyxal_server`, lu dans `runtime_node` par `PresenceStore`) vu depuis moins de `REQUIRED_HOST_ABSENCE_LIMIT` (10 minutes ; sinon « dégradé », « aucun nœud lyxal_server vivant… ») ; l'hôte la compose avec celle des écoutes (une sonde par module) |

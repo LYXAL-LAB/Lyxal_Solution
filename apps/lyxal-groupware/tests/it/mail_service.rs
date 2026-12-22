@@ -123,6 +123,18 @@ async fn run(client: &Surreal<Any>, query: &str) {
         .unwrap_or_else(|error| panic!("{query} : {error}"));
 }
 
+/// Seuil « indésirable » de l'installation au plus haut : les messages d'essai, venus d'une
+/// adresse de boucle et de domaines que le DNS d'essai ne connaît pas, dépassent le seuil par
+/// défaut de l'anti-spam (sous-lot 11c) et iraient en « Junk » ; les essais qui lisent la boîte
+/// de réception les y gardent, analyse comprise.
+pub(crate) async fn lenient_spam(client: &Surreal<Any>) {
+    run(
+        client,
+        "LET $set = fn::mail_settings_set({ spam_junk_score: 100 }); IF !$set.ok { THROW 'réglage refusé'; };",
+    )
+    .await;
+}
+
 /// Organisation, domaine vérifié, compte de courrier de jean ; rend son compte et sa boîte de
 /// réception.
 pub(crate) async fn account(client: &Surreal<Any>, started: &Started) -> (String, String) {

@@ -146,6 +146,7 @@ pub(crate) async fn receive(
         }),
         smtputf8: false,
         require_tls: false,
+        analysis: None,
     };
     let parsed = parse(&bytes, &MimeLimits::default()).expect("message lisible");
     let result = reception

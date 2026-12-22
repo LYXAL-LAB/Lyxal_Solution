@@ -6,7 +6,7 @@
 //! par `openssl s_client -starttls smtp` ; liste de blocage de l'installation appliquée à
 //! l'acceptation ; configuration `[smtp]` et `[dns]`.
 
-use crate::mail_service::{account, start, test_master_key, MASTER_KEY_VAR};
+use crate::mail_service::{account, lenient_spam, start, test_master_key, MASTER_KEY_VAR};
 use crate::support::{
     fake_dns, first_line, s_client, toml, try_config, TestCertificates, SMTP_IDENTITY,
 };
@@ -61,6 +61,7 @@ async fn the_host_receives_smtp_mail_from_a_real_client() {
     let client = crate::support::database("smtp_reception").await;
     let started = start(&config, &client).await;
     let (_, inbox) = account(&client, &started).await;
+    lenient_spam(&client).await;
     let address = started.mail.local_addrs("smtp")[0];
 
     let email = Message::builder()
@@ -102,10 +103,13 @@ async fn the_host_receives_smtp_mail_from_a_real_client() {
         .expect("lecture");
     let text = String::from_utf8(bytes.to_vec()).expect("texte");
     // Le nom inverse de 127.0.0.1 (`localhost`) est rendu par le résolveur lui-même
+    // et le verdict de l'anti-spam suit notre `Return-Path` (sous-lot 11c)
     assert!(
-        text.starts_with(
-            "Return-Path: <paul@ailleurs.test>\r\nReceived: from client.ailleurs.test ("
-        ),
+        text.starts_with("Return-Path: <paul@ailleurs.test>\r\nX-Spam-Status: No, score="),
+        "{text}"
+    );
+    assert!(
+        text.contains("\r\nReceived: from client.ailleurs.test (localhost [127.0.0.1])"),
         "{text}"
     );
     assert!(
@@ -143,6 +147,16 @@ async fn the_host_receives_smtp_mail_from_a_real_client() {
     assert!(smtp["dns_queries"] > 0);
     assert_eq!(smtp["dns_failures"], 0);
     assert_eq!(snapshot.listeners["smtp"].accepted, 1);
+    // Anti-spam actif par défaut (sous-lot 11c) : message analysé, verdict rangé, mesures sans
+    // donnée personnelle
+    let spam = snapshot.spam.expect("mesures de l'anti-spam");
+    assert_eq!(spam["analysed"], 1, "{spam:?}");
+    assert_eq!(spam.get("not_scanned.failed"), None);
+    for key in spam.keys() {
+        for word in ["@", "lyxal.test", "ailleurs", "127.0.0.1"] {
+            assert!(!key.contains(word), "{key}");
+        }
+    }
 
     // Destinataire d'un domaine extérieur : aucun relais
     let mut stream = TcpStream::connect(address).await.expect("connexion");
@@ -205,6 +219,7 @@ async fn smtp_starttls_is_negotiated_and_the_message_is_marked_tls() {
     .await
     .expect("démarrage");
     let (_, inbox) = account(&client, &started).await;
+    lenient_spam(&client).await;
     let address = started.mail.local_addrs("smtp")[0];
     let body = "From: <paul@ailleurs.test>\r\nSubject: chiffre\r\n\r\nCorps.\r\n";
     let input = format!(
@@ -306,6 +321,31 @@ fn smtp_and_dns_settings_are_checked() {
     let dns = config.dns.dns_config().expect("dns");
     assert_eq!(dns.servers[0].to_string(), "192.0.2.53:53");
     assert_eq!(dns.servers[1].to_string(), "[2001:db8::53]:5353");
+    // Anti-spam : actif par défaut, bornes contrôlées, réglage inconnu refusé
+    assert!(config.spam.enabled);
+    assert_eq!(config.spam.settings().expect("spam").dns_deadline_ms, 1_500);
+    for (spam, expected) in [
+        (
+            "max_message_text_bytes = 1024",
+            "spam.max_message_text_bytes",
+        ),
+        ("max_body_text_bytes = 33554432", "spam.max_body_text_bytes"),
+        (
+            "max_attachment_text_bytes = 0",
+            "spam.max_attachment_text_bytes",
+        ),
+        ("analysis_deadline_ms = 5", "spam.analysis_deadline_ms"),
+        ("dns_deadline_ms = 60000", "spam.dns_deadline_ms"),
+        ("dns_in_flight = 0", "spam.dns_in_flight"),
+        ("dnsbl_domains = 51", "spam.dnsbl_domains"),
+        ("dnsbl_urls = 51", "spam.dnsbl_urls"),
+        ("model_cache_bytes = 1", "model_cache_bytes"),
+    ] {
+        let error = try_config(&toml("smtp_config", &format!("[spam]\n{spam}\n"))).expect_err(spam);
+        assert!(error.to_string().contains(expected), "{spam} : {error}");
+    }
+    let off = try_config(&toml("smtp_config", "[spam]\nenabled = false\n")).expect("coupé");
+    assert!(!off.spam.enabled);
     let smtp = config.smtp.smtp_config().expect("smtp");
     assert_eq!(smtp.hostname, "mx.lyxal.test");
     assert_eq!(smtp.authserv_id, "lyxal.test");

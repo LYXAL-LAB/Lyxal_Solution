@@ -530,6 +530,7 @@ fn received(
         }),
         smtputf8: false,
         require_tls: false,
+        analysis: None,
     }
 }
 

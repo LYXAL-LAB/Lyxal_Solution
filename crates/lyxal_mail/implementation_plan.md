@@ -1,8 +1,8 @@
 # Plan d'implémentation — lot 11 du programme courrier : anti-spam
 
 **État : validé par le CTO le 2026-12-21 (délégation)** (`.agents/AGENTS.md` §3) : décisions
-J1 à J16 au §15, toutes selon l'option recommandée ; décisions d'exécution J17 à J24 (sous-lot 11b) et J25 à J30 (sous-lot
-11a) au même paragraphe. Ce plan sera supprimé après l'exécution du lot (§0.3, point 4) ; son texte
+J1 à J16 au §15, toutes selon l'option recommandée ; décisions d'exécution J17 à J24 (sous-lot 11b), J25 à J30 (sous-lot
+11a) et J31 à J43 (sous-lot 11c, le 2026-12-22) au même paragraphe. Ce plan sera supprimé après l'exécution du lot (§0.3, point 4) ; son texte
 restera dans l'historique Git.
 
 Crates touchés : `lyxal_mail_proto` et `lyxal_mail` (`AGPL-3.0-only`), l'hôte
@@ -492,8 +492,8 @@ dégradé, sans hypothèse sur le corps.
 | `analysis_deadline_ms` (temps 1 et 3, hors DNS) | 200 | 20 à 2 000 | — |
 | `dns_deadline_ms` (temps 2, toutes questions) | 1 500 | 200 à 5 000 | — |
 | `dns_in_flight` (par message) / `dnsbl_domains` / `dnsbl_urls` | 16 / 10 / 20 | 1 à 64 / 0 à 50 / 0 à 50 | 50 par sorte |
-| `model_cache_bytes` | 256 Mio | 0 à 8 Gio | — |
-| `train_batch` / `train_interval_seconds` | 200 / 60 | 1 à 2 000 / 10 à 3 600 | — / `train_interval` 12 h (réentraînement) |
+| `model_cache_bytes` (lu à partir du 11d, J42) | 256 Mio | 0 à 8 Gio | — |
+| `train_batch` / `train_interval_seconds` (lus à partir du 11d, J42) | 200 / 60 | 1 à 2 000 / 10 à 3 600 | — / `train_interval` 12 h (réentraînement) |
 
 **Installation** (`mail_settings`, portée installation, droit de l'exploitant) :
 `spam_dnsbl` (zones activées, vide), `spam_dnsbl_key` (chemin `lyxal_secrets`, absent),
@@ -909,10 +909,17 @@ Checklist §13 des standards. Points à vérifier sur le binaire `surreal` 3.3.4
 * **SurrealDB** : cascade `REFERENCE ON DELETE CASCADE` déclenchée par la purge d'un contenu
   (suppression par une fonction de la session système) ; coût de 8 lectures par identifiant par
   compte dans `fn::mail_spam_prepare`.
+* **Sous-lot 11c** : aucune liste DNS réelle interrogée (faux résolveur ; essais réels au lot
+  22) ; conditions des listes hors catalogue toujours non lues (J38) ; forme des noms Spamhaus
+  DQS (`<clé>.zen.dq.spamhaus.net`) écrite d'après la documentation connue, à confirmer avec une
+  vraie clé ; l'essai « journal capturé » du §11.2 n'est pas écrit (la ligne de journal ne porte
+  que l'empreinte de la remise, le score, le verdict et des noms de règles ; les mesures sont
+  éprouvées) ; objectifs du §12 non mesurés à ce sous-lot (mesure de bout en bout prévue au
+  11f).
 
 ---
 
-## 15. Décisions du CTO (J1 à J30)
+## 15. Décisions du CTO (J1 à J43)
 
 Toutes validées par le CTO le 2026-12-21 (délégation), selon l'option recommandée par le plan.
 
@@ -948,6 +955,19 @@ Toutes validées par le CTO le 2026-12-21 (délégation), selon l'option recomma
 | **J28** | (11a) **Règles et listes sans source utilisable** : `STWT_BLOCKED_DOMAIN`, `STWT_PHISHED_OPEN`, `STWT_PHISHED_TANK` (listes en ligne, J3), `STWT_MSBL_EBL_EMAIL` et `STWT_SURBL_HASHBL_DOMAIN` (empreintes SHA-1 et MD5, J3) ; liste des messageries gratuites (extrait sans licence). | Validée par le CTO le 2026-12-21 (délégation) : les 5 règles **écartées à la lecture et listées** (essai qui le vérifie) ; liste absente lue comme vide ; messageries gratuites **vides par défaut, remplaçables** par l'appelant (`replace_list`) ; liste jetable figée (`gh-pages` `2a4b519`, `domains_mx.txt`). |
 | **J29** | (11a) **Coûts sur un message hostile** : comparaison des destinataires deux à deux (quadratique : 26,7 s pour 20 000 destinataires) ; durée d'une analyse. | Validée par le CTO le 2026-12-21 (délégation) : comparaison **bornée aux 100 premiers destinataires** (64 ms pour 20 000) ; **échéance** remise par l'appelant (`SpamInput::deadline`), vérifiée entre deux étapes et avant chaque règle, analyse arrêtée et notée (`Tags::timed_out`) ; date de réception remise par l'appelant (aucune horloge cachée) ; adresse piège remise en indicateur ; une seule passe des règles (pas d'IA). |
 | **J30** | (11a) **Constructeur de jetons du classifieur**, prévu au 11a (§10) : sans classifieur ni essais `classifier*`, il ne serait ni employé ni éprouvé. | Validée par le CTO le 2026-12-21 (délégation) : **reporté au 11d** avec le classifieur, ses essais du corpus et la réévaluation par compte des règles composées qui lisent ses étiquettes ; les jetons typés des textes (`nlp/src/tokenizers/types.rs`) sont portés au 11a, employés par les analyses. |
+| **J31** | (11c) **Forme de l'analyse hors de la boucle asynchrone** : les trois temps du moteur empruntent le message, les questions DNS se posent entre le temps 1 et le temps 3. | Validée par le CTO le 2026-12-22 (délégation) : **une seule tâche bloquante** par message (`spawn_blocking`) qui lit le message, pose ses questions par un canal à usage unique, attend les réponses (`blocking_recv`) et rend les étiquettes ; la mémoire (octets reçus et textes lus, bornés par `[spam]`) est réservée sur le budget du nœud, classe « réception SMTP » ; les questions sont résolues par la boucle asynchrone, `dns_in_flight` à la fois, sous `dns_deadline_ms`. |
+| **J32** | (11c) **Verdict par compte** (§4.3) : au 11c rien ne distingue deux comptes d'une organisation (classifieur au 11d, réputation, listes et réponse à un message envoyé au 11e). | Validée par le CTO le 2026-12-22 (délégation) : **un verdict par organisation** au 11c, calculé une fois et appliqué à chacun de ses comptes ; `fn::mail_spam_prepare` est appelée (comptes du message, 64 au plus par appel, sans expéditeur) pour ses seuils et surcharges, ses autres rendus sont lus aux 11d et 11e, où le verdict devient propre au compte sans changer la chaîne ; une organisation touchée par un alias sans compte servi est jugée par ses réglages effectifs (`fn::mail_settings_get`, gardés 60 s par nœud). |
+| **J33** | (11c) **Verdicts `Quarantine` et `Reject` avant le 11f** : la quarantaine hors des boîtes (dépôt, libération, purge) est du 11f ; un `Reject` qui n'arrête pas la transaction doit quand même être remis (§4.3). | Validée par le CTO le 2026-12-22 (délégation) : jusqu'au 11f, un score au-delà de `spam_quarantine_score` range le message en « Junk » (verdict rangé `junk`, compté `verdict.quarantine`) ; un `Reject` sans refus de la transaction est rangé en « Junk » (compté `reject_downgraded`). |
+| **J34** | (11c) **Règle exacte du refus SMTP** (§4.3, §4.9) et route locale. | Validée par le CTO le 2026-12-22 (délégation) : refus `550 5.7.1 Message refused` au **port 25 seulement**, sans adresse de retour ni adresse de rapport dans la transaction, quand (a) tous les destinataires à compte sont d'organisations qui refusent et qu'aucun alias ne transfère, ou (b) aucun compte n'est servi et tous les alias qui transfèrent jugent le message indésirable ; motif `spam` des refus de la réception ; la **route locale ne refuse jamais** pour ce motif (l'expéditeur est un titulaire, un avis serait une rétrodiffusion : au pire « Junk »), et n'interroge aucune liste DNS (J12). |
+| **J35** | (11c) **Analyse impossible** (§4.3) : cas à couvrir. | Validée par le CTO le 2026-12-22 (délégation) : `not_scanned`, remise normale, compté par motif : `memory` (budget du nœud épuisé), `unreadable` (message illisible), `failed` (tâche d'analyse arrêtée), `prepare` (réglages illisibles en base), `disabled` (organisation qui a coupé l'anti-spam) ; une échéance dépassée garde les étiquettes déjà posées (`analysis_timed_out`) ; aucun de ces cas ne refuse ni ne retarde un message. |
+| **J36** | (11c) **En-têtes** (§4.11) et **`spamtest`** (RFC 5235) : place des en-têtes, copie vue par Sieve, échelle. | Validée par le CTO le 2026-12-22 (délégation) : `X-Spam-Status` et `X-Spam-Score` posés après notre `Return-Path` de tête, un contenu par organisation ; tout `X-Spam-*` reçu est retiré dès que le message est dans le champ de l'analyse, même sans verdict ; le script Sieve lit la copie ainsi marquée ; `spamtest` lit le pourcentage du moteur (`Score::percent`, formule de Stalwart : 50 au seuil « indésirable ») : sans verdict « non analysé » (0), pourcentage 0 « sain », 100 « indésirable certain », entre les deux une probabilité (`spamtestplus` : le pourcentage). |
+| **J37** | (11c) **`keep` explicite** (§4.3) : l'interprète ne distinguait pas la garde implicite du `keep` écrit par le script. | Validée par le CTO le 2026-12-22 (délégation) : `Action::Keep` de `lyxal_mail_proto::sieve` porte `explicit` (vrai pour le seul `keep` du script) ; un `keep` explicite ou un `fileinto "INBOX"` l'emporte sur le verdict « indésirable » de l'anti-spam, **jamais** sur la quarantaine DMARC (règle du lot 5 inchangée) ; contrat changé dans le même changement pour tous les appelants (§0.3). |
+| **J38** | (11c) **Catalogue des listes DNS** (§3.4, §4.10) : les conditions de SpamCop, Mailspike, SenderScore, Barracuda, SpamEatingMonkey, `virusfree.cz` et `blocklist.de` restent non lues (aucun accès réseau à leurs pages pendant le sous-lot). | Validée par le CTO le 2026-12-22 (délégation) : catalogue du 11c **limité aux six zones aux conditions lues** : `zen.spamhaus.org`, `dbl.spamhaus.org`, `multi.surbl.org`, `multi.uribl.com`, `list.dnswl.org`, `dwl.dnswl.org` ; une zone de `spam_dnsbl` hors catalogue est ignorée, comptée (`dnsbl_zones_ignored`) et signalée au journal de l'exploitant ; les autres entrées de `rules/dnsbl.toml` restent désactivées jusqu'à lecture notée dans `SOURCES.md`. |
+| **J39** | (11c) **Bornes des questions aux listes** (§4.10) : le moteur pose aussi des questions pour les adresses IP citées dans les liens et pour les adresses de courrier. | Validée par le CTO le 2026-12-22 (délégation) : questions de portée « adresse IP » bornées au nombre de listes d'adresses IP activées (l'adresse du client, posée la première) ; portées « domaine » et « adresse » ensemble bornées par `dnsbl_domains`, portée « lien » par `dnsbl_urls` ; une question au-delà reçoit « inconnu » et est comptée `skipped` ; `RuleSet::dnsbl_scope` (lecture seule) ajouté à `lyxal_mail_proto::spam` pour ce classement. |
+| **J40** | (11c) **Clé Spamhaus DQS** (§4.10) : forme et panne. | Validée par le CTO le 2026-12-22 (délégation) : clé lue dans `lyxal_secrets` par le chemin `spam_dnsbl_key`, gardée 5 minutes avec les réglages de l'installation, acceptée si elle est faite de 1 à 64 lettres et chiffres ASCII ; avec une clé, les zones Spamhaus sont interrogées sous `<clé>.zen.dq.spamhaus.net` et `<clé>.dbl.dq.spamhaus.net` ; clé déclarée mais illisible ou mal formée : zones Spamhaus **non interrogées** (comptées `error`, sonde « dégradé »), jamais de repli sur les miroirs publics. |
+| **J41** | (11c) **Champ de l'analyse** : domaines locaux remis au moteur, messages non analysés. | Validée par le CTO le 2026-12-22 (délégation) : domaines locaux de l'analyse = domaines des destinataires acceptés de la transaction ; une transaction qui ne vise que des adresses de rapport et un avis composé par le serveur ne sont pas analysés (`ReceivedMessage::analysis` absent : copie inchangée, aucun verdict). |
+| **J42** | (11c) **Détails muets** : section `[spam]`, sonde, compteurs d'étiquettes. | Validée par le CTO le 2026-12-22 (délégation) : `[spam]` de l'hôte ne porte au 11c que les réglages lus par le 11c (`model_cache_bytes`, `train_batch` et `train_interval_seconds` arrivent avec le 11d : pas de réglage sans effet) ; anti-spam inactif sur un nœud sans résolveur DNS ; la sonde ne juge le taux d'échec des listes DNS qu'à partir de 10 questions sur 5 minutes ; compteur d'étiquette seulement pour un nom présent dans la table des scores embarquée (liste fermée). |
+| **J43** | (11c) **Avis reçus sur une adresse de retour** (§4.9 : « au pire Junk ») : le message reçu n'est déposé dans aucune boîte, c'est l'avis **composé par le serveur** qui est remis à l'expéditeur d'origine ; l'adresse porte un jeton vérifié (jeton inconnu : `550 5.1.1`). | Validée par le CTO le 2026-12-22 (délégation) : au 11c l'avis reçu est analysé et compté, la transaction n'est **jamais refusée** pour ce motif, et l'avis composé par le serveur est remis sans verdict (non analysé, J41) ; le rangement en « Junk » de l'avis d'après le verdict du message reçu est **reporté au 11e** (réputation et réponse à un message envoyé, qui donnent le signal propre à ce cas), signalé au CTO. |
 
 Les décisions prises en cours d'exécution s'ajoutent à la suite (J31 et suivantes), avec leur
 date.
@@ -983,4 +1003,4 @@ date.
 * [x] Provenance : portages inscrits dans `SOURCES.md` (`spam-filter`, `nlp`, `common/expr` ;
   modèles de Mox), aucune partie `LicenseRef-SEL` (`analysis/ai`, extraits de `mod.rs`,
   `score.rs`, `data.rs` non repris).
-* [x] **Validation explicite du CTO** : plan entier, J1 à J16, le 2026-12-21 (délégation) ; décisions d'exécution J17 à J24 du sous-lot 11b et J25 à J30 du sous-lot 11a, même date.
+* [x] **Validation explicite du CTO** : plan entier, J1 à J16, le 2026-12-21 (délégation) ; décisions d'exécution J17 à J24 du sous-lot 11b et J25 à J30 du sous-lot 11a, même date ; J31 à J43 du sous-lot 11c le 2026-12-22 (délégation).

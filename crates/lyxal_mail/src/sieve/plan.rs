@@ -76,14 +76,21 @@ pub(crate) fn default_target(junk: bool) -> DeliveryTarget {
 }
 
 impl FilterPlan {
-    /// Remise décidée par l'issue d'un script (`junk` : quarantaine DMARC, dossier de la
-    /// garde).
-    pub(crate) fn from_outcome(outcome: &Outcome, junk: bool) -> Self {
+    /// Remise décidée par l'issue d'un script. `junk` : dossier de la garde implicite « Junk »
+    /// (quarantaine DMARC, ou verdict de l'anti-spam) ; `quarantine` : quarantaine DMARC, qui
+    /// s'impose aussi à une garde explicite. Une garde explicite (`keep`) range en boîte de
+    /// réception un message que seul l'anti-spam juge indésirable : le choix de l'utilisateur
+    /// l'emporte (plan du lot 11, §4.3), comme `fileinto "INBOX"`.
+    pub(crate) fn from_outcome(outcome: &Outcome, quarantine: bool, junk: bool) -> Self {
         let mut plan = Self::default();
         for (rank, action) in outcome.actions.iter().enumerate() {
             match action {
-                Action::Keep { flags, message } => {
-                    let mut target = default_target(junk);
+                Action::Keep {
+                    flags,
+                    message,
+                    explicit,
+                } => {
+                    let mut target = default_target(if *explicit { quarantine } else { junk });
                     apply_flags(&mut target, flags);
                     plan.push(*message, target);
                 }
@@ -320,6 +327,7 @@ mod tests {
                 },
             ]),
             false,
+            false,
         );
         let targets = plan.targets(MessageRef::Original);
         assert_eq!(targets.len(), 3);
@@ -341,12 +349,14 @@ mod tests {
                 Action::Keep {
                     flags: Vec::new(),
                     message: MessageRef::Produced(0),
+                    explicit: false,
                 },
                 Action::Redirect {
                     address: "a@b.test".into(),
                     message: MessageRef::Original,
                 },
             ]),
+            true,
             true,
         );
         assert!(plan.targets(MessageRef::Original).is_empty());
@@ -359,12 +369,40 @@ mod tests {
     }
 
     #[test]
+    fn an_explicit_keep_wins_over_the_spam_verdict_but_not_over_the_quarantine() {
+        let keep = |explicit| {
+            outcome(vec![Action::Keep {
+                flags: Vec::new(),
+                message: MessageRef::Original,
+                explicit,
+            }])
+        };
+        let folder = |plan: FilterPlan| plan.targets(MessageRef::Original)[0].special_use;
+        // Indésirable pour l'anti-spam seulement : la garde implicite suit le verdict, la
+        // garde explicite range en boîte de réception
+        assert_eq!(
+            folder(FilterPlan::from_outcome(&keep(false), false, true)),
+            Some(SpecialUse::Junk)
+        );
+        assert_eq!(
+            folder(FilterPlan::from_outcome(&keep(true), false, true)),
+            Some(SpecialUse::Inbox)
+        );
+        // Quarantaine DMARC : même une garde explicite reste en « Junk »
+        assert_eq!(
+            folder(FilterPlan::from_outcome(&keep(true), true, true)),
+            Some(SpecialUse::Junk)
+        );
+    }
+
+    #[test]
     fn the_implicit_keep_comes_back_unless_discarded_or_rejected() {
         let mut plan = FilterPlan::from_outcome(
             &outcome(vec![Action::Redirect {
                 address: "a@b.test".into(),
                 message: MessageRef::Original,
             }]),
+            false,
             false,
         );
         assert!(!plan.files_received());
@@ -373,7 +411,7 @@ mod tests {
             plan.targets(MessageRef::Original)[0].special_use,
             Some(SpecialUse::Inbox)
         );
-        let mut discarded = FilterPlan::from_outcome(&outcome(vec![Action::Discard]), false);
+        let mut discarded = FilterPlan::from_outcome(&outcome(vec![Action::Discard]), false, false);
         discarded.restore_keep(false);
         assert!(!discarded.files_received());
     }
@@ -402,6 +440,7 @@ mod tests {
                 },
             ]),
             false,
+            false,
         );
         assert!(plan.is_fcc(MessageRef::Produced(0)));
         assert!(!plan.is_fcc(MessageRef::Original));
@@ -418,12 +457,14 @@ mod tests {
                 Action::Keep {
                     flags: Vec::new(),
                     message: MessageRef::Produced(0),
+                    explicit: false,
                 },
                 Action::Redirect {
                     address: "ami@ailleurs.test".into(),
                     message: MessageRef::Produced(0),
                 },
             ]),
+            false,
             false,
         );
         assert!(edited.files_received());
@@ -447,7 +488,7 @@ mod tests {
                 reason: "Non merci\r\nBcc: x@y.test é".into(),
             }])
             .collect();
-        let plan = FilterPlan::from_outcome(&outcome(actions), false);
+        let plan = FilterPlan::from_outcome(&outcome(actions), false, false);
         assert_eq!(plan.targets(MessageRef::Original).len(), MAX_TARGETS);
         assert_eq!(plan.reject.as_deref(), Some("Non merci  Bcc: x@y.test"));
         assert_eq!(sanitize_reason("\r\n"), "Message rejected");

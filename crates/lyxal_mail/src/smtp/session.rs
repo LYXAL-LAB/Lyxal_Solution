@@ -1235,6 +1235,19 @@ impl SmtpSession {
         };
 
         let origin = forward_origin(transaction, &spf, &dkim, organizational.as_ref());
+        // Anti-spam (lot 11) : rien à analyser pour un message reçu sur des adresses de rapport
+        // seulement
+        let analysis = (!transaction.recipients.is_empty() || !transaction.returns.is_empty())
+            .then(|| {
+                crate::spam::SpamEvidence::of_checks(&dkim, &arc, &dmarc, &received, false)
+                    .with_client(
+                        self.ip,
+                        self.helo.as_deref(),
+                        &spf,
+                        helo_spf.as_ref(),
+                        iprev.as_ref(),
+                    )
+            });
         let message = ReceivedMessage {
             received,
             stored: Bytes::from(stored),
@@ -1252,6 +1265,7 @@ impl SmtpSession {
             origin: Some(origin),
             smtputf8: transaction.smtputf8,
             require_tls: transaction.require_tls,
+            analysis,
         };
         let started = Instant::now();
         let result = reception
@@ -1309,6 +1323,15 @@ impl SmtpSession {
                     .reply(554, "5.7.1", "Message rejected: virus detected");
                 self.shared.metrics.refused(RefusedReason::Antivirus);
                 log.emit("infected", 554);
+            }
+            // Jugé à refuser par l'anti-spam de tous les destinataires : rien n'est inscrit ;
+            // texte neutre, qui ne dit rien des règles (plan du lot 11, §4.3)
+            ReceptionResult::Rejected {
+                reason: RejectReason::Spam,
+            } => {
+                self.io.reply(550, "5.7.1", "Message refused");
+                self.shared.metrics.refused(RefusedReason::Spam);
+                log.emit("spam", 550);
             }
             // Nos en-têtes ont fait passer le message au-delà de la taille de l'organisation :
             // refus définitif, comme à la fin des données (un `451` ferait réessayer sans fin)

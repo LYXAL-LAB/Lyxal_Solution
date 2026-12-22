@@ -179,7 +179,8 @@ async fn start_inner(
     .with_pop3_metrics(services.mail.pop3.clone())
     .with_managesieve_metrics(services.mail.managesieve.clone())
     .with_outbound_metrics(services.mail.outbound.clone())
-    .with_report_metrics(services.mail.report_sender.clone());
+    .with_report_metrics(services.mail.report_sender.clone())
+    .with_spam_metrics(services.mail.spam.clone());
     for worker in mail.workers()? {
         runtime.register_worker(worker)?;
     }

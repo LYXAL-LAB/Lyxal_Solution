@@ -33,7 +33,7 @@ use std::time::Duration;
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 use tokio::net::TcpListener;
 
-use crate::mail_service::{account, start, test_master_key, MASTER_KEY_VAR};
+use crate::mail_service::{account, lenient_spam, start, test_master_key, MASTER_KEY_VAR};
 use crate::support::{fake_dns, toml, try_config, TestCertificates, SMTP_IDENTITY};
 
 const MESSAGE: &str =
@@ -206,6 +206,7 @@ async fn the_host_runs_the_outbound_worker_and_the_dkim_task() {
     assert!(snapshot.keys().all(|key| !key.contains('@')));
 
     let (_account, inbox) = account(&client, &started).await;
+    lenient_spam(&client).await;
     let system = started.services.system.clone();
     let domains: Vec<surrealdb::types::RecordId> = client
         .query("SELECT VALUE id FROM mail_domain;")

@@ -51,6 +51,8 @@ pub(crate) enum Action<'a> {
     Keep {
         flags: &'a [&'a str],
         message_id: usize,
+        /// Garde demandée par le script (`keep`), et non la garde implicite.
+        explicit: bool,
     },
     Discard,
     Reject {

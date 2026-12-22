@@ -266,8 +266,13 @@ pub(crate) struct AccountRun<'a> {
     pub address: &'a str,
     /// Message analysé par l'antivirus (sain).
     pub scanned: bool,
-    /// Quarantaine DMARC : dossier de la garde « Junk ».
+    /// Quarantaine DMARC : dossier « Junk » même pour une garde explicite.
+    pub quarantine: bool,
+    /// Dossier de la garde implicite « Junk » : quarantaine DMARC, ou message jugé indésirable
+    /// par l'anti-spam (une garde explicite, choix de l'utilisateur, l'emporte sur ce verdict).
     pub junk: bool,
+    /// Verdict de l'anti-spam remis à `spamtest`.
+    pub spam: SpamVerdict,
 }
 
 /// Issue de l'exécution du script d'un compte.
@@ -409,7 +414,7 @@ impl SieveEngine {
             account_name: "",
             domain,
             subaddress: script.account.subaddress,
-            spam: SpamVerdict::Unknown,
+            spam: run.spam,
             virus: if run.scanned {
                 VirusVerdict::Clean
             } else {
@@ -444,7 +449,7 @@ impl SieveEngine {
             Vec::new()
         };
         Ok(Some(ScriptRun {
-            plan: FilterPlan::from_outcome(&outcome, run.junk),
+            plan: FilterPlan::from_outcome(&outcome, run.quarantine, run.junk),
             messages: outcome.messages,
             seen,
             addresses: script.account.addresses.clone(),
@@ -758,6 +763,7 @@ fn keep_only(error: RunError) -> Outcome {
         actions: vec![Action::Keep {
             flags: Vec::new(),
             message: MessageRef::Original,
+            explicit: false,
         }],
         messages: Vec::new(),
         error: Some(error),
