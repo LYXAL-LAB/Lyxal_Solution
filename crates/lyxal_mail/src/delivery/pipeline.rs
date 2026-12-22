@@ -8,9 +8,14 @@
 //! 1. **antivirus** : une analyse par message (pas par destinataire), sur le message en clair,
 //!    avant tout dépôt ; infecté → refus définitif, aucun dépôt, aucune quarantaine ; antivirus
 //!    configuré mais injoignable → refus temporaire ; sans antivirus : `not_scanned` ;
-//! 2. **anti-spam** : étape posée, vide jusqu'au sous-lot 11c (verdict `not_scanned`) ;
-//! 3. **filtres** : dossier par défaut `junk` si la quarantaine DMARC est appliquée, sinon
-//!    `inbox` ; pour un compte qui a un script Sieve actif et un message reçu (port 25, route
+//! 2. **anti-spam** (lot 11, sous-lot 11c ; [`crate::spam`]) : une analyse par message reçu
+//!    (port 25, route locale), hors de la boucle asynchrone, puis un verdict par organisation
+//!    destinataire ; jamais un refus temporaire : analyse impossible → `not_scanned`, remise
+//!    normale ; sans moteur, ou pour un avis déposé par le serveur : `not_scanned` ;
+//! 3. **filtres** : dossier par défaut `junk` si la quarantaine DMARC est appliquée ou si le
+//!    message est jugé indésirable (un verdict « à refuser » qui n'a pas fait refuser la
+//!    transaction vaut « indésirable »), sinon `inbox` ; copie de chaque compte marquée des
+//!    en-têtes `X-Spam-*` ; pour un compte qui a un script Sieve actif et un message reçu (port 25, route
 //!    locale entre organisations ; jamais un avis déposé par le serveur, question Q12), script
 //!    exécuté par le moteur du nœud ([`crate::sieve`], sous-lot 10c) : dossiers, abandon,
 //!    refus, redirections, réponse d'absence (module `filters`) ;
@@ -36,12 +41,14 @@ use crate::delivery::filters::{self, FilterInput};
 use crate::delivery::{delivery_key, DeliveryOutcome};
 use crate::error::MailError;
 use crate::ingest::{MailIngest, ReceivedDelivery};
-use crate::models::{
-    ActiveSieve, ForwardReception, MailDatetime, MailRecordId, Reception, SpamResult,
-};
+use crate::models::{ActiveSieve, ForwardReception, MailDatetime, MailRecordId, Reception};
 use crate::report::ReportIngest;
 use crate::search::SearchTerms;
 use crate::sieve::{default_target, SieveEngine};
+use crate::spam::{
+    headers, stored_result, Judgement, SpamEngine, SpamEvidence, SpamScreen, SpamVerdicts,
+};
+use lyxal_mail_proto::sieve::SpamVerdict;
 
 /// Taille des morceaux transmis à l'antivirus.
 const SCAN_CHUNK: usize = 64 * 1024;
@@ -109,10 +116,14 @@ pub struct ReceivedMessage {
     /// (transferts, redirections et réponses d'absence Sieve, avis de refus) ; rien n'en est
     /// gardé avec un message remis en boîte.
     pub require_tls: bool,
+    /// Ce que la réception sait du client et des contrôles d'authenticité, pour l'anti-spam
+    /// (lot 11) ; absent : message jamais analysé (avis déposé par le serveur, message reçu
+    /// sur des adresses de rapport seulement).
+    pub analysis: Option<SpamEvidence>,
 }
 
 /// Décision de la chaîne avant le dépôt ([`DeliveryPipeline::screen`]).
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone)]
 pub enum Screening {
     /// Message admis : à remettre par [`DeliveryPipeline::deposit`].
     Passed(Screened),
@@ -128,14 +139,16 @@ pub enum Screening {
     },
 }
 
-/// Message admis par la chaîne : quarantaine et résultat de l'antivirus.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+/// Message admis par la chaîne : quarantaine, résultat de l'antivirus, analyse anti-spam.
+#[derive(Debug, Clone)]
 pub struct Screened {
     /// Quarantaine demandée par la politique DMARC de l'expéditeur : dossier « Junk » (absent
     /// du compte : boîte de réception).
     pub junk: bool,
     /// Analysé par l'antivirus (sain) ; faux : aucun antivirus configuré.
     pub scanned: bool,
+    /// Analyse anti-spam du message, commune à tous ses destinataires.
+    pub(crate) spam: SpamScreen,
 }
 
 /// Motif d'un refus définitif de la chaîne.
@@ -143,6 +156,9 @@ pub struct Screened {
 pub enum RejectReason {
     /// Message infecté (`MAIL_MESSAGE_INFECTED`).
     Infected,
+    /// Message jugé à refuser par l'anti-spam de tous ses destinataires
+    /// (`MAIL_MESSAGE_SPAM`) ; rendu par la réception du port 25 seulement.
+    Spam,
 }
 
 /// Issue de la remise à un compte.
@@ -223,13 +239,27 @@ impl AntivirusStage {
     }
 }
 
-/// Étape 2 : anti-spam (vide jusqu'au sous-lot 11c : verdict `not_scanned`).
-#[derive(Clone, Copy, Default)]
-pub struct SpamStage;
+/// Étape 2 : anti-spam, par le moteur du nœud s'il est actif (sans moteur : `not_scanned`).
+#[derive(Clone, Default)]
+pub struct SpamStage {
+    engine: Option<SpamEngine>,
+}
 
-impl SpamStage {
-    fn verdict(&self) -> SpamResult {
-        SpamResult::not_scanned()
+/// Copie d'un message pour les comptes d'une organisation : en-têtes `X-Spam-*`, verdict.
+struct Variant {
+    stored: Bytes,
+    judgement: Option<Judgement>,
+}
+
+/// Verdict remis au test `spamtest` de Sieve (RFC 5235).
+fn spamtest(judgement: Option<&Judgement>) -> SpamVerdict {
+    match judgement {
+        None => SpamVerdict::Unknown,
+        Some(judgement) => match judgement.percent {
+            0 => SpamVerdict::Ham,
+            100.. => SpamVerdict::Spam,
+            percent => SpamVerdict::Probability(f64::from(percent) / 100.0),
+        },
     }
 }
 
@@ -288,7 +318,7 @@ impl DeliveryPipeline {
     pub fn new(ingest: MailIngest) -> Self {
         Self {
             antivirus: AntivirusStage::default(),
-            spam: SpamStage,
+            spam: SpamStage::default(),
             filters: FilterStage::default(),
             index: IndexStage,
             encryption: EncryptionStage { ingest },
@@ -320,6 +350,17 @@ impl DeliveryPipeline {
         self
     }
 
+    /// Anti-spam de la deuxième étape (sous-lot 11c), par `engine`.
+    pub fn with_spam(mut self, engine: SpamEngine) -> Self {
+        self.spam.engine = Some(engine);
+        self
+    }
+
+    /// Moteur anti-spam, s'il est actif (mesures, sonde).
+    pub fn spam(&self) -> Option<&SpamEngine> {
+        self.spam.engine.as_ref()
+    }
+
     /// Moteur Sieve, s'il est actif (mesures, avis de refus).
     pub fn sieve(&self) -> Option<&SieveEngine> {
         self.filters.sieve.as_ref()
@@ -335,8 +376,8 @@ impl DeliveryPipeline {
         self.antivirus.scanner.as_ref()
     }
 
-    /// Décision de la chaîne (étapes 1 à 4), avant tout dépôt : une seule analyse antivirus du
-    /// message, quel que soit le nombre de comptes, d'adresses de retour et de transferts qui
+    /// Décision de la chaîne (étapes 1 à 4), avant tout dépôt : une seule analyse antivirus et
+    /// une seule analyse anti-spam du message, quel que soit le nombre de comptes, d'adresses de retour et de transferts qui
     /// suivent (chemin de réception commun, [`crate::delivery::Reception`]).
     pub async fn screen(&self, message: &ReceivedMessage) -> Screening {
         let scanned = match self.antivirus.scan(&message.received).await {
@@ -350,7 +391,28 @@ impl DeliveryPipeline {
             ScanOutcome::NotScanned => false,
         };
         let junk = self.filters.junk(message);
-        Screening::Passed(Screened { junk, scanned })
+        let spam = match &self.spam.engine {
+            Some(engine) => engine.analyse(message).await,
+            None => SpamScreen::Exempt,
+        };
+        Screening::Passed(Screened {
+            junk,
+            scanned,
+            spam,
+        })
+    }
+
+    /// Verdicts anti-spam de `message` pour les organisations de ses destinataires (comptes
+    /// et alias), d'après l'analyse de [`Self::screen`].
+    pub(crate) async fn spam_verdicts(
+        &self,
+        message: &ReceivedMessage,
+        screened: &Screened,
+    ) -> SpamVerdicts {
+        match &self.spam.engine {
+            Some(engine) => engine.verdicts(&screened.spam, message).await,
+            None => SpamVerdicts::default(),
+        }
     }
 
     /// Passe le message dans la chaîne puis le remet à chaque compte (en parallèle).
@@ -363,19 +425,58 @@ impl DeliveryPipeline {
     }
 
     /// Remet à chaque compte (en parallèle) un message déjà passé par [`Self::screen`] : aucune
-    /// seconde analyse.
+    /// seconde analyse. Un verdict « à refuser » de l'anti-spam n'empêche jamais ce dépôt : le
+    /// message est rangé en « Junk » (le refus d'une transaction est décidé avant, par
+    /// [`crate::delivery::Reception`]).
     pub async fn deposit(&self, message: &ReceivedMessage, screened: &Screened) -> PipelineResult {
-        let (junk, scanned) = (screened.junk, screened.scanned);
+        let verdicts = self.spam_verdicts(message, screened).await;
+        self.deposit_judged(message, screened, &verdicts).await
+    }
+
+    /// [`Self::deposit`] avec des verdicts déjà rendus par [`Self::spam_verdicts`].
+    pub(crate) async fn deposit_judged(
+        &self,
+        message: &ReceivedMessage,
+        screened: &Screened,
+        verdicts: &SpamVerdicts,
+    ) -> PipelineResult {
+        let scanned = screened.scanned;
         let [spf, dkim, dmarc, iprev] = &message.authentication;
-        let reception = Reception {
+        let reception = |judgement: Option<&Judgement>| Reception {
             spf: spf.clone(),
             dkim: dkim.clone(),
             dmarc: dmarc.clone(),
             iprev: iprev.clone(),
             antivirus: if scanned { "clean" } else { "not_scanned" }.to_string(),
-            spam: self.spam.verdict(),
+            spam: stored_result(judgement),
             tls: message.tls,
         };
+        // Une copie par organisation : en-têtes `X-Spam-*` reçus retirés, les nôtres ajoutés
+        // (décision J9) ; message hors du champ de l'analyse : copie inchangée
+        let mut variants: Vec<Variant> = Vec::new();
+        let mut variant_of: BTreeMap<String, usize> = BTreeMap::new();
+        for recipient in &message.recipients {
+            if recipient.accounts.is_empty() {
+                continue;
+            }
+            let tenant = recipient.tenant.to_sql();
+            if variant_of.contains_key(&tenant) {
+                continue;
+            }
+            let judgement = verdicts.of(&recipient.tenant);
+            let stored = if verdicts.in_scope {
+                headers::stamp(&message.stored, judgement.as_ref())
+            } else {
+                message.stored.clone()
+            };
+            if let (Some(judgement), Some(engine)) = (&judgement, &self.spam.engine) {
+                if judgement.reject() {
+                    engine.metrics().reject_downgraded();
+                }
+            }
+            variant_of.insert(tenant, variants.len());
+            variants.push(Variant { stored, judgement });
+        }
         // Un contenu par compte : un compte désigné par plusieurs destinataires (adresse et
         // alias) n'est servi qu'une fois, sous la plus petite des adresses qui le désignent ;
         // l'empreinte d'idempotence ne dépend donc pas de l'ordre des `RCPT TO`
@@ -394,25 +495,29 @@ impl DeliveryPipeline {
         }
         let deliveries: Vec<_> = chosen
             .into_iter()
-            .map(|(account_key, (recipient, account))| {
-                (
+            .filter_map(|(account_key, (recipient, account))| {
+                let index = *variant_of.get(&recipient.tenant.to_sql())?;
+                let variant = variants.get(index)?;
+                let junk = screened.junk || variant.judgement.is_some_and(|j| j.junk());
+                Some((
                     recipient,
                     account,
+                    index,
                     ReceivedDelivery {
                         account: account_key,
                         tenant: recipient.tenant.clone(),
                         targets: vec![default_target(junk)],
-                        raw: message.stored.clone(),
+                        raw: variant.stored.clone(),
                         received_at: Some(message.received_at),
                         delivery_key: delivery_key(
                             &recipient.address,
                             &message.sender,
                             &message.received,
                         ),
-                        reception: reception.clone(),
+                        reception: reception(variant.judgement.as_ref()),
                         terms: None,
                     },
-                )
+                ))
             })
             .collect();
         let ingest = &self.encryption.ingest;
@@ -421,30 +526,38 @@ impl DeliveryPipeline {
         } else {
             self.index.terms(ingest, message).await
         };
-        // Filtres : message reçu, moteur actif, au moins un compte qui a un script ; message lu
-        // une fois pour tous ses comptes
+        // Filtres : message reçu, moteur actif, au moins un compte qui a un script ; copie de
+        // chaque organisation lue une fois pour tous ses comptes
         let engine = match (&self.filters.sieve, &message.origin) {
             (Some(engine), Some(origin))
                 if deliveries
                     .iter()
-                    .any(|(_, account, _)| account.sieve.is_some()) =>
+                    .any(|(_, account, _, _)| account.sieve.is_some()) =>
             {
                 Some((engine, origin))
             }
             _ => None,
         };
-        let parsed = match engine {
-            Some((engine, _)) => {
-                let parsed = lyxal_mail_proto::sieve::parse_message(&message.stored);
+        let parsed: Vec<_> = variants
+            .iter()
+            .enumerate()
+            .map(|(index, variant)| {
+                let (engine, _) = engine?;
+                deliveries
+                    .iter()
+                    .any(|(_, account, of, _)| *of == index && account.sieve.is_some())
+                    .then_some(())?;
+                let parsed = lyxal_mail_proto::sieve::parse_message(&variant.stored);
                 if parsed.is_none() {
                     engine.counters().unreadable();
                 }
                 parsed
-            }
-            None => None,
-        };
+            })
+            .collect();
         let authors: Vec<String> = parsed
-            .as_ref()
+            .iter()
+            .flatten()
+            .next()
             .and_then(|parsed| parsed.from())
             .map(|from| {
                 from.mailboxes()
@@ -457,28 +570,38 @@ impl DeliveryPipeline {
                     .collect()
             })
             .unwrap_or_default();
-        let input = match (engine, &parsed) {
-            (Some((engine, origin)), Some(parsed)) => Some(FilterInput {
-                engine,
-                ingest,
-                parsed,
-                stored: &message.stored,
-                sender: &message.sender,
-                origin,
-                authors: &authors,
-                smtputf8: message.smtputf8,
-                junk,
-                scanned,
-                hops: filters::own_hops(&message.stored, engine.hostname()),
-                require_tls: message.require_tls,
-            }),
-            _ => None,
-        };
-        let input = input.as_ref();
+        let hops = engine.map_or(0, |(engine, _)| {
+            filters::own_hops(&message.stored, engine.hostname())
+        });
+        let inputs: Vec<Option<FilterInput<'_>>> = variants
+            .iter()
+            .zip(&parsed)
+            .map(|(variant, parsed)| {
+                let ((engine, origin), parsed) = (engine?, parsed.as_ref()?);
+                Some(FilterInput {
+                    engine,
+                    ingest,
+                    parsed,
+                    stored: &variant.stored,
+                    sender: &message.sender,
+                    origin,
+                    authors: &authors,
+                    smtputf8: message.smtputf8,
+                    quarantine: screened.junk,
+                    junk: screened.junk || variant.judgement.is_some_and(|j| j.junk()),
+                    spam: spamtest(variant.judgement.as_ref()),
+                    scanned,
+                    hops,
+                    require_tls: message.require_tls,
+                })
+            })
+            .collect();
+        let inputs = &inputs;
         let results = futures::future::join_all(deliveries.into_iter().map(
-            |(recipient, account, mut delivery)| {
+            |(recipient, account, index, mut delivery)| {
                 delivery.terms = terms.clone();
                 async move {
+                    let input = inputs.get(index).and_then(Option::as_ref);
                     let result = match (input, &account.sieve) {
                         (Some(input), Some(active)) => {
                             filters::deliver(input, recipient, account, active, delivery).await

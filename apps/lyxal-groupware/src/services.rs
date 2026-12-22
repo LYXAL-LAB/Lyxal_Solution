@@ -120,6 +120,9 @@ pub struct MailHost {
     /// Envoi des rapports émis (tâche `mail.report_send`), pour ses mesures, si `[reports]
     /// enabled` et que ce nœud a le DNS.
     pub report_sender: Option<ReportSender>,
+    /// Anti-spam de la remise (lot 11, sous-lot 11c), pour ses mesures, si `[spam] enabled` et
+    /// que ce nœud a le DNS.
+    pub spam: Option<lyxal_mail::SpamEngine>,
 }
 
 /// Services des modules hébergés à compléter après leur installation.
@@ -265,6 +268,32 @@ pub fn register_services(
             "filtres Sieve à la réception coupés (sieve.enabled, ou smtp.hostname absent)"
         ),
     }
+    // Anti-spam (lot 11, sous-lot 11c) : port 25 et route locale ; questions DNS par le
+    // résolveur du nœud, clé des listes DNS lue dans le coffre-fort
+    let spam = match (config.spam.enabled, &resolver) {
+        (true, Some(resolver)) => {
+            let engine = lyxal_mail::SpamEngine::new(
+                lyxal_mail::SpamServices {
+                    store: system.clone(),
+                    resolver: resolver.clone(),
+                    secrets: mail_secrets.clone(),
+                    budget: budget.clone(),
+                },
+                config.spam.settings()?,
+            )
+            .map_err(|error| GroupwareError::Configuration {
+                message: error.to_string(),
+            })?;
+            pipeline = pipeline.with_spam(engine.clone());
+            probe = probe.with_spam(engine.clone());
+            tracing::info!("anti-spam de la remise actif");
+            Some(engine)
+        }
+        _ => {
+            tracing::info!("anti-spam de la remise coupé (spam.enabled, ou nœud sans DNS)");
+            None
+        }
+    };
     // Rapports à émettre (sous-lots 7b et 7c) : registre du nœud, écrit chaque minute par son
     // worker, seulement si [reports] enabled et que ce nœud envoie ou reçoit au port 25
     let report_ledger = (config.reports.enabled && resolver.is_some()).then(ReportLedger::new);
@@ -484,6 +513,7 @@ pub fn register_services(
         outbound,
         report_ledger: report_ledger.clone(),
         report_sender: report_sender.clone(),
+        spam,
     };
     if let Some(ledger) = report_ledger {
         runtime.register_worker(Arc::new(ReportLedgerWorker::new(

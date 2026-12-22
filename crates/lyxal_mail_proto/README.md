@@ -494,7 +494,8 @@ aucun arrêt du processus ; aucune entrée-sortie : le crate compile et exécute
   `MailboxExists` (dossiers par chemin ou identifiant, rôles), `Seen` (`duplicate` ou
   `vacation` : identifiant **en clair**, durée, `:last` ; l'appelant le range sous son empreinte
   calculée par `lyxal_crypto`) ; puis `Step::Finished(Outcome)` : actions possédées dans l'ordre
-  (`Keep`, `FileInto` avec dossier, identifiant, rôle, `:create` et drapeaux, `Discard`,
+  (`Keep` avec `explicit` — vrai pour le seul `keep` écrit par le script, faux pour la garde
+  implicite —, `FileInto` avec dossier, identifiant, rôle, `:create` et drapeaux, `Discard`,
   `Reject`, `Redirect`, `Vacation`), messages produits (`editheader`, `replace`, `enclose`,
   réponse d'absence) désignés par `MessageRef`, nombre d'instructions. **Une erreur d'exécution
   (borne, échéance, inclusion manquante) rend la seule garde implicite** et l'erreur
@@ -698,7 +699,8 @@ let verdict = score.verdict(&thresholds);               // Ham, Junk, Quarantine
   étiquette. Code d'une liste hors de `127.0.0.0/8` : aucune étiquette, liste rendue par
   `Tags::refused_dnsbl` (plan §4.10). Route locale : aucune question, ni contrôle IP ni `EHLO`.
 * **Listes DNS désactivées par défaut** (décision J4) : `set_dnsbl_enabled(id, true)` liste par
-  liste, ou `enable_upstream_dnsbl()` (réglage du jeu d'origine, essais).
+  liste, ou `enable_upstream_dnsbl()` (réglage du jeu d'origine, essais) ; `dnsbl_scope(id)`
+  rend la sorte d'élément qu'une liste interroge (bornes de l'appelant).
 * **Règles** : 63 règles chargées (url, domaine, adresse, IP, en-tête, corps, composées), une
   passe dans l'ordre des priorités ; 16 listes DNS. Écartées et rendues par
   `RuleSet::discarded()` avec leur raison : `STWT_PHISHED_OPEN`, `STWT_PHISHED_TANK` (listes
@@ -965,7 +967,7 @@ cryptographique (`mail-auth` n'est jamais une dépendance).
 
 Consommateurs : `lyxal_mail` (dépôt d'un message, lot 4 ; session SMTP, lot 5 ; envoi, dépôt
 authentifié et avis, lot 6 ; termes de l'index plein texte, lot 9 ; session ManageSieve,
-sous-lot 10d ; rapports reçus, sous-lot 7a ; anti-spam à venir, sous-lot 11c) et
+sous-lot 10d ; rapports reçus, sous-lot 7a ; étape anti-spam de la remise, sous-lot 11c) et
 `apps/lyxal-groupware`. `lyxal-server`
 ne le lie pas.
 

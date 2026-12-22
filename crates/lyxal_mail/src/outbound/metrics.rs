@@ -131,6 +131,7 @@ pub struct OutboundMetrics {
     forwards_queued: AtomicU64,
     forwards_limited: AtomicU64,
     forwards_refused: AtomicU64,
+    forwards_junk: AtomicU64,
     returns_received: AtomicU64,
     result_write_failures: AtomicU64,
     sts_fetched: AtomicU64,
@@ -384,6 +385,7 @@ impl OutboundMetrics {
                 ForwardResult::Queued => &self.forwards_queued,
                 ForwardResult::Limited => &self.forwards_limited,
                 ForwardResult::Refused => &self.forwards_refused,
+                ForwardResult::Junk => &self.forwards_junk,
             },
             1,
         );
@@ -451,6 +453,7 @@ impl OutboundMetrics {
             ("forwards_queued", &self.forwards_queued),
             ("forwards_limited", &self.forwards_limited),
             ("forwards_refused", &self.forwards_refused),
+            ("forwards_junk", &self.forwards_junk),
             ("returns_received", &self.returns_received),
             ("result_write_failures", &self.result_write_failures),
             ("sts_policies_fetched", &self.sts_fetched),

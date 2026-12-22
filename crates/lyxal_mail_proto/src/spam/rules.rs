@@ -335,6 +335,16 @@ impl RuleSet {
         self.dnsbl.iter().map(|list| list.id.as_str())
     }
 
+    /// Sorte d'élément interrogé par une liste DNS (adresse IP, domaine, adresse, lien) ;
+    /// `None` si l'identifiant est inconnu. L'appelant borne ses questions par sorte (plan du
+    /// lot 11, §4.10).
+    pub fn dnsbl_scope(&self, id: &str) -> Option<Element> {
+        self.dnsbl
+            .iter()
+            .find(|list| list.id == id)
+            .map(|list| list.scope)
+    }
+
     /// Règles et listes DNS écartées, avec leur raison.
     pub fn discarded(&self) -> &[DiscardedRule] {
         &self.discarded

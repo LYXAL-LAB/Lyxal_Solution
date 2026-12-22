@@ -78,6 +78,15 @@ fn keep() -> Action {
     Action::Keep {
         flags: Vec::new(),
         message: MessageRef::Original,
+        explicit: false,
+    }
+}
+
+fn explicit_keep() -> Action {
+    Action::Keep {
+        flags: Vec::new(),
+        message: MessageRef::Original,
+        explicit: true,
     }
 }
 
@@ -121,6 +130,7 @@ fn rfc5232_flags_on_keep() {
         vec![Action::Keep {
             flags: vec!["\\Flagged".to_string(), "work".to_string()],
             message: MessageRef::Original,
+            explicit: true,
         }]
     );
 }
@@ -596,6 +606,7 @@ fn rfc5293_editheader_spares_protected_headers() {
         vec![Action::Keep {
             flags: Vec::new(),
             message: MessageRef::Produced(0),
+            explicit: false,
         }]
     );
     let produced = String::from_utf8_lossy(&outcome.messages[0]);
@@ -664,10 +675,16 @@ fn rfc5228_explicit_keep_survives_redirect_and_discard() {
     };
     assert_eq!(
         run(r#"keep; redirect "x@example.net";"#, MESSAGE).actions,
-        vec![redirect.clone(), keep()]
+        vec![redirect.clone(), explicit_keep()]
     );
-    assert_eq!(run("keep; discard;", MESSAGE).actions, vec![keep()]);
-    assert_eq!(run("discard; keep;", MESSAGE).actions, vec![keep()]);
+    assert_eq!(
+        run("keep; discard;", MESSAGE).actions,
+        vec![explicit_keep()]
+    );
+    assert_eq!(
+        run("discard; keep;", MESSAGE).actions,
+        vec![explicit_keep()]
+    );
     assert_eq!(
         run(r#"require "fileinto"; keep; fileinto "A";"#, MESSAGE).actions,
         vec![
@@ -679,7 +696,7 @@ fn rfc5228_explicit_keep_survives_redirect_and_discard() {
                 flags: Vec::new(),
                 message: MessageRef::Original,
             },
-            keep(),
+            explicit_keep(),
         ]
     );
     // Sans `keep` explicite, `redirect` annule la garde implicite.

@@ -8,7 +8,13 @@
 //! 1. **une seule analyse** par la chaîne de remise ([`DeliveryPipeline::screen`]) : infecté →
 //!    refus définitif ; antivirus configuré mais injoignable → refus temporaire (comme la
 //!    réception du lot 5) ; dans les deux cas **rien n'est inscrit ni remis**, ni aux comptes, ni
-//!    sur les adresses de retour, ni vers l'extérieur ;
+//!    sur les adresses de retour, ni vers l'extérieur ; puis le verdict de l'anti-spam par
+//!    organisation destinataire (lot 11, sous-lot 11c). Au port 25, sans adresse de retour ni
+//!    de rapport : refus définitif `550 5.7.1`, rien d'inscrit, quand tous les comptes jugent
+//!    le message à refuser et qu'aucun alias ne le transfère, ou quand ses seuls destinataires
+//!    sont des alias qui transfèrent et qui le jugent tous indésirable (décision J8). Dans tout
+//!    autre cas un verdict « à refuser » vaut « indésirable » (dossier « Junk ») ; la route
+//!    locale ne refuse jamais pour ce motif ;
 //! 2. la remise aux comptes des destinataires ordinaires (idempotence du lot 5), filtres Sieve
 //!    compris ; refus d'un filtre (`reject`, question Q3, décision V8) : au port 25, refus
 //!    immédiat `550 5.7.1` si **tous** les comptes refusent et qu'il n'y a ni adresse de retour
@@ -21,7 +27,8 @@
 //! 4. les transferts des alias à cibles extérieures (`forward_to`) : un envoi d'origine `forward`
 //!    par alias, mis en file (contenu tel que rangé, sans `Return-Path`, adresse de retour à jeton
 //!    tiré par `OsRng`, réception d'origine gardée pour l'avis, §10.2) ; limite des transferts de
-//!    l'organisation atteinte : transfert non fait, compté et signalé par la sonde.
+//!    l'organisation atteinte : transfert non fait, compté et signalé par la sonde ; message
+//!    jugé indésirable par l'organisation de l'alias : transfert non fait, compté (J8).
 //!
 //! **Identité d'un transfert** : la clé d'idempotence de l'envoi est l'empreinte de remise du
 //! lot 5 ([`delivery_key`] : alias, expéditeur de l'enveloppe, octets reçus). Un nouvel essai de
@@ -45,6 +52,7 @@ use crate::dsn::{BounceProcessor, ReturnOutcome, ReturnTarget};
 use crate::models::{SubmissionBeginParams, SubmissionOrigin, SubmissionRecipient};
 use crate::report::{ReportOutcome, ReportTarget};
 use crate::sieve::{notify, RejectNotice, RejectOutcome};
+use crate::spam::SpamVerdicts;
 use crate::store::MailStore;
 
 /// Destinataire ordinaire qui transfère aussi le message vers l'extérieur.
@@ -65,6 +73,9 @@ pub enum ForwardResult {
     Limited,
     /// Refusé par la file (alias désactivé entre-temps, adresses illisibles) : non fait.
     Refused,
+    /// Message jugé indésirable par l'anti-spam de l'organisation de l'alias : non fait
+    /// (décision J8 du lot 11).
+    Junk,
 }
 
 /// Message reçu, avec tout ce que la transaction doit en faire.
@@ -107,7 +118,8 @@ pub enum ReceptionResult {
         /// Issue par adresse de rapport.
         reports: Vec<ReportOutcome>,
     },
-    /// Refus définitif avant tout dépôt ni inscription (antivirus).
+    /// Refus définitif avant tout dépôt ni inscription (antivirus ; anti-spam de tous les
+    /// destinataires, port 25 seulement).
     Rejected {
         /// Motif.
         reason: RejectReason,
@@ -133,6 +145,21 @@ pub struct Reception {
     store: MailStore,
     pipeline: DeliveryPipeline,
     bounces: BounceProcessor,
+}
+
+/// Vrai si l'organisation de l'alias de `forward` juge le message indésirable (l'alias figure
+/// parmi les destinataires de la transaction, avec ou sans compte).
+fn forward_junk(
+    message: &ReceivedMessage,
+    forward: &ForwardTarget,
+    verdicts: &SpamVerdicts,
+) -> bool {
+    message
+        .recipients
+        .iter()
+        .find(|recipient| recipient.address == forward.alias)
+        .and_then(|recipient| verdicts.of(&recipient.tenant))
+        .is_some_and(|judgement| judgement.junk())
 }
 
 /// Adresses d'auteur du message (`From`), 10 au plus, pour la fiche du transfert.
@@ -171,10 +198,23 @@ impl Reception {
                 return ReceptionResult::TempFail { code, served: 0 }
             }
         };
+        let verdicts = self.pipeline.spam_verdicts(message, &screened).await;
+        if self.spam_refusal(&inbound, &verdicts) {
+            if let Some(engine) = self.pipeline.spam() {
+                engine.metrics().refused();
+            }
+            return ReceptionResult::Rejected {
+                reason: RejectReason::Spam,
+            };
+        }
         let outcomes = if message.recipients.is_empty() {
             Vec::new()
         } else {
-            match self.pipeline.deposit(message, &screened).await {
+            match self
+                .pipeline
+                .deposit_judged(message, &screened, &verdicts)
+                .await
+            {
                 PipelineResult::Delivered { outcomes } => outcomes,
                 PipelineResult::Rejected { reason } => return ReceptionResult::Rejected { reason },
                 PipelineResult::TempFail { code, served } => {
@@ -229,6 +269,14 @@ impl Reception {
             let authors = author_addresses(inbound.parsed);
             let eight_bit = content.iter().any(|byte| *byte >= 0x80);
             for forward in inbound.forwards {
+                // Message indésirable pour l'organisation de l'alias : jamais transféré (J8)
+                if forward_junk(message, forward, &verdicts) {
+                    if let Some(engine) = self.pipeline.spam() {
+                        engine.metrics().forward_skipped();
+                    }
+                    forwards.push(ForwardResult::Junk);
+                    continue;
+                }
                 match self
                     .forward(&inbound, forward, &content, &authors, eight_bit)
                     .await
@@ -244,6 +292,38 @@ impl Reception {
             forwards,
             reports,
         }
+    }
+
+    /// Refus de la transaction par l'anti-spam (port 25 seulement, sans adresse de retour ni
+    /// de rapport) : tous les comptes jugent le message à refuser et aucun alias ne le
+    /// transfère, ou ses seuls destinataires sont des alias qui transfèrent et qui le jugent
+    /// tous indésirable.
+    fn spam_refusal(&self, inbound: &InboundMessage<'_>, verdicts: &SpamVerdicts) -> bool {
+        let message = inbound.message;
+        if inbound.reject != RejectPolicy::Smtp
+            || !inbound.returns.is_empty()
+            || !inbound.reports.is_empty()
+        {
+            return false;
+        }
+        let mut served = message
+            .recipients
+            .iter()
+            .filter(|recipient| !recipient.accounts.is_empty())
+            .peekable();
+        if served.peek().is_some() {
+            return inbound.forwards.is_empty()
+                && served.all(|recipient| {
+                    verdicts
+                        .of(&recipient.tenant)
+                        .is_some_and(|judgement| judgement.reject())
+                });
+        }
+        !inbound.forwards.is_empty()
+            && inbound
+                .forwards
+                .iter()
+                .all(|forward| forward_junk(message, forward, verdicts))
     }
 
     /// Refus des filtres Sieve (question Q3) : `Some` arrête la transaction (refus immédiat de

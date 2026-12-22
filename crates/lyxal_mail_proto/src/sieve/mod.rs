@@ -606,6 +606,10 @@ pub enum Action {
         flags: Vec<String>,
         /// Message rangé.
         message: MessageRef,
+        /// Garde demandée par le script (`keep`) ; faux : garde implicite (RFC 5228 §2.10.2).
+        /// L'appelant range une garde explicite dans la boîte de réception même pour un
+        /// message jugé indésirable (choix de l'utilisateur, lot 11).
+        explicit: bool,
     },
     /// Rangement dans un dossier (`fileinto`, ou `:fcc` d'une réponse d'absence).
     FileInto {
@@ -844,6 +848,7 @@ impl<'x> Execution<'x> {
             actions: vec![Action::Keep {
                 flags: Vec::new(),
                 message: MessageRef::Original,
+                explicit: false,
             }],
             messages: Vec::new(),
             error: Some(error),
@@ -872,9 +877,14 @@ impl<'x> Execution<'x> {
                     produced.push((message_id, messages.len()));
                     messages.push(message);
                 }
-                EngineAction::Keep { flags, message_id } => actions.push(Action::Keep {
+                EngineAction::Keep {
+                    flags,
+                    message_id,
+                    explicit,
+                } => actions.push(Action::Keep {
                     flags: owned(flags),
                     message: message_ref(&produced, message_id),
+                    explicit,
                 }),
                 EngineAction::FileInto {
                     folder,

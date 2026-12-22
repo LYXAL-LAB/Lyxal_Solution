@@ -94,6 +94,10 @@ pub struct GroupwareConfig {
     /// scripts compilés du nœud.
     #[serde(default)]
     pub sieve: SieveSection,
+    /// Anti-spam de la remise (lot 11, sous-lot 11c) : bornes de l'analyse d'un message et de
+    /// ses questions DNS.
+    #[serde(default)]
+    pub spam: SpamSection,
     /// Rapports DMARC et TLS (lot 7) : bornes de la lecture d'un rapport reçu (7a), collecte
     /// des résultats TLS de l'envoi (7b).
     #[serde(default)]
@@ -347,6 +351,71 @@ impl SieveSection {
             max_variable_bytes: self.max_variable_bytes,
             max_out_messages: self.max_out_messages,
             cache_scripts: self.cache_scripts,
+        };
+        settings
+            .validate()
+            .map_err(|message| GroupwareError::Configuration { message })?;
+        Ok(settings)
+    }
+}
+
+/// Anti-spam de la remise (plan du lot 11 de `lyxal_mail`, §5) : valeurs par défaut et bornes de
+/// `lyxal_mail::SpamSettings`, contrôlées au démarrage (réglage fautif nommé). Ces réglages
+/// protègent le nœud ; les seuils, les scores et les listes DNS interrogées se règlent dans
+/// `mail_settings` (organisation, installation).
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields, default)]
+pub struct SpamSection {
+    /// Anti-spam actif (vrai par défaut) ; faux : tout message est remis sans verdict
+    /// (`not_scanned`). Exige le résolveur DNS du nœud (écoute `smtp` ou `outbound.enabled`).
+    pub enabled: bool,
+    /// Texte lu au plus dans tout le message (65 536 à 16 777 216 octets).
+    pub max_message_text_bytes: usize,
+    /// Texte lu au plus dans une partie du corps (65 536 à 16 777 216 octets).
+    pub max_body_text_bytes: usize,
+    /// Texte lu au plus dans une pièce jointe (65 536 à 16 777 216 octets).
+    pub max_attachment_text_bytes: usize,
+    /// Échéance de l'analyse hors DNS, en millisecondes (20 à 2 000).
+    pub analysis_deadline_ms: u64,
+    /// Délai global des questions DNS d'un message, en millisecondes (200 à 5 000).
+    pub dns_deadline_ms: u64,
+    /// Questions DNS en vol par message (1 à 64).
+    pub dns_in_flight: usize,
+    /// Questions aux listes de domaines par message (0 à 50).
+    pub dnsbl_domains: usize,
+    /// Questions aux listes de liens par message (0 à 50).
+    pub dnsbl_urls: usize,
+}
+
+impl Default for SpamSection {
+    fn default() -> Self {
+        let d = lyxal_mail::SpamSettings::default();
+        Self {
+            enabled: true,
+            max_message_text_bytes: d.max_message_text_bytes,
+            max_body_text_bytes: d.max_body_text_bytes,
+            max_attachment_text_bytes: d.max_attachment_text_bytes,
+            analysis_deadline_ms: d.analysis_deadline_ms,
+            dns_deadline_ms: d.dns_deadline_ms,
+            dns_in_flight: d.dns_in_flight,
+            dnsbl_domains: d.dnsbl_domains,
+            dnsbl_urls: d.dnsbl_urls,
+        }
+    }
+}
+
+impl SpamSection {
+    /// Réglages du moteur ; un réglage hors bornes est nommé.
+    pub fn settings(&self) -> Result<lyxal_mail::SpamSettings, GroupwareError> {
+        let settings = lyxal_mail::SpamSettings {
+            max_message_text_bytes: self.max_message_text_bytes,
+            max_body_text_bytes: self.max_body_text_bytes,
+            max_attachment_text_bytes: self.max_attachment_text_bytes,
+            analysis_deadline_ms: self.analysis_deadline_ms,
+            dns_deadline_ms: self.dns_deadline_ms,
+            dns_in_flight: self.dns_in_flight,
+            dnsbl_domains: self.dnsbl_domains,
+            dnsbl_urls: self.dnsbl_urls,
         };
         settings
             .validate()
@@ -1468,6 +1537,7 @@ impl GroupwareConfig {
         self.validate_dns_publish()?;
         self.search.settings()?;
         self.sieve.settings()?;
+        self.spam.settings()?;
         self.reports.limits()?;
         self.reports.identity()?;
         self.validate_mta_sts()?;

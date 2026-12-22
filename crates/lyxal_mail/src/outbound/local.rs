@@ -382,6 +382,7 @@ impl LocalRoute {
             spf: SpfResult::None.as_str().to_string(),
             envelope_dkim: authenticated,
         };
+        let received_targets_empty = targets.is_empty();
         let received = ReceivedMessage {
             received: message.bytes.clone(),
             stored: Bytes::from(stored),
@@ -399,6 +400,10 @@ impl LocalRoute {
             origin: Some(origin),
             smtputf8: message.smtputf8,
             require_tls: message.require_tls,
+            // Anti-spam (décision J12) : analysé sans adresse IP, `EHLO` ni question DNS
+            analysis: (!received_targets_empty || !returns.is_empty()).then(|| {
+                crate::spam::SpamEvidence::of_checks(&dkim, &arc, &dmarc, &message.bytes, true)
+            }),
         };
         let result = self
             .reception
@@ -431,6 +436,7 @@ impl LocalRoute {
                     .collect();
                 return (LocalOutcome::Delivered, rejected);
             }
+            // Antivirus ; l'anti-spam ne refuse jamais sur la route locale
             ReceptionResult::Rejected { .. } => LocalOutcome::failed(true, 554, "5.7.1"),
             // Jamais rendu sur la route locale (refus traités par destinataire)
             ReceptionResult::Refused { .. } => LocalOutcome::failed(true, 550, "5.7.1"),

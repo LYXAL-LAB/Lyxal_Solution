@@ -1,0 +1,964 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+
+//! Étape « anti-spam » de la chaîne de remise (plan du lot 11, sous-lot 11c ; §4.2, §4.3, §4.9 à
+//! §4.11).
+//!
+//! [`SpamEngine`] est le moteur d'un nœud : jeu de règles embarqué de
+//! `lyxal_mail_proto::spam`, résolveur du nœud, réglages de l'hôte ([`SpamSettings`], section
+//! `[spam]`), mesures ([`SpamMetrics`]). Pour un message reçu (port 25, route locale, adresses
+//! de retour) :
+//!
+//! 1. **une analyse par message**, sur les octets reçus, dans une tâche bloquante (jamais dans
+//!    la boucle asynchrone), mémoire réservée sur le budget du nœud : temps 1 (lecture, sans
+//!    réseau), temps 2 (questions DNS posées par le résolveur du nœud, dans les bornes de
+//!    [`dns`]), temps 3 (règles) ;
+//! 2. **un verdict par organisation destinataire** : réglages rendus par
+//!    `fn::mail_spam_prepare` (seuils, scores surchargés), score des étiquettes, verdict. Le
+//!    classifieur (11d), la réputation et les listes d'expéditeurs (11e) s'ajouteront au même
+//!    endroit ; jusque-là tous les comptes d'une organisation ont le même verdict ;
+//! 3. le verdict décide du dossier par défaut, des en-têtes `X-Spam-*` de la copie de chaque
+//!    compte ([`headers`]), de ce que voit `spamtest` de Sieve, du refus SMTP et des transferts
+//!    d'alias ([`crate::delivery::Reception`]).
+//!
+//! **Aucune panne ne perd ni ne refuse un message** : mémoire insuffisante, message illisible,
+//! tâche arrêtée, préparation en échec ou anti-spam coupé par l'organisation rendent le verdict
+//! `not_scanned`, la remise suit son cours et le cas est compté par motif. Une question DNS
+//! sans réponse ne pose aucune étiquette.
+
+mod dns;
+pub(crate) mod headers;
+mod metrics;
+
+pub use metrics::{NotScannedReason, SpamMetrics};
+
+use std::collections::{BTreeMap, HashMap};
+use std::net::IpAddr;
+use std::sync::{Arc, Mutex, PoisonError};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+
+use lyxal_mail_proto::spam::{
+    Analysis, DkimResult, DkimSignature, DmarcPolicy, DmarcResult, IprevResult, MessageTexts,
+    Question, RuleSet, SpamInput, SpfResult, TagScore, Tags, TextLimits, Thresholds, Verdict,
+};
+use lyxal_secrets::{ClientRead, SecretsClient};
+use lyxal_surreal::ToSql;
+
+use crate::auth;
+use crate::delivery::ReceivedMessage;
+use crate::dns::MailResolver;
+use crate::error::MailError;
+use crate::models::{
+    MailRecordId, SettingsGetParams, SpamPrepareAccount, SpamPrepareParams, SpamResult,
+    SpamVerdictKind,
+};
+use crate::net::{MemoryBudget, MemoryClass};
+use crate::store::MailStore;
+use dns::{DnsBounds, DqsKey};
+
+/// Durée de vie des réglages de l'installation lus par le nœud (zones, clé).
+const INSTALLATION_TTL: Duration = Duration::from_secs(300);
+/// Durée de vie des seuils d'une organisation sans compte dans la transaction (alias qui ne
+/// fait que transférer).
+const TENANT_TTL: Duration = Duration::from_secs(60);
+/// Organisations gardées en cache au plus.
+const TENANT_CACHE: usize = 1_024;
+/// Comptes nommés au plus dans une préparation (`fn::mail_spam_prepare`).
+const PREPARE_ACCOUNTS: usize = 64;
+/// Taille au plus d'une clé « Data Query Service ».
+const MAX_DQS_KEY: usize = 64;
+
+/// Réglages de l'anti-spam d'un nœud (section `[spam]` de l'hôte ; plan §5).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct SpamSettings {
+    /// Texte lu au plus dans tout le message (octets).
+    pub max_message_text_bytes: usize,
+    /// Texte lu au plus dans une partie du corps (octets).
+    pub max_body_text_bytes: usize,
+    /// Texte lu au plus dans une pièce jointe (octets).
+    pub max_attachment_text_bytes: usize,
+    /// Échéance des temps 1 et 3 de l'analyse (millisecondes, hors DNS).
+    pub analysis_deadline_ms: u64,
+    /// Délai global des questions DNS d'un message (millisecondes).
+    pub dns_deadline_ms: u64,
+    /// Questions DNS en vol par message.
+    pub dns_in_flight: usize,
+    /// Questions aux listes de domaines par message.
+    pub dnsbl_domains: usize,
+    /// Questions aux listes de liens par message.
+    pub dnsbl_urls: usize,
+}
+
+impl Default for SpamSettings {
+    fn default() -> Self {
+        Self {
+            max_message_text_bytes: 1 << 20,
+            max_body_text_bytes: 256 << 10,
+            max_attachment_text_bytes: 64 << 10,
+            analysis_deadline_ms: 200,
+            dns_deadline_ms: 1_500,
+            dns_in_flight: 16,
+            dnsbl_domains: 10,
+            dnsbl_urls: 20,
+        }
+    }
+}
+
+impl SpamSettings {
+    /// Vérifie les bornes (plan §5) ; `Err` : message pour l'exploitant.
+    pub fn validate(&self) -> Result<(), String> {
+        let text = (64 << 10)..=(16 << 20);
+        for (name, value) in [
+            ("max_message_text_bytes", self.max_message_text_bytes),
+            ("max_body_text_bytes", self.max_body_text_bytes),
+            ("max_attachment_text_bytes", self.max_attachment_text_bytes),
+        ] {
+            if !text.contains(&value) {
+                return Err(format!("spam.{name} : de 64 Kio à 16 Mio"));
+            }
+        }
+        if !(20..=2_000).contains(&self.analysis_deadline_ms) {
+            return Err("spam.analysis_deadline_ms : de 20 à 2000".into());
+        }
+        if !(200..=5_000).contains(&self.dns_deadline_ms) {
+            return Err("spam.dns_deadline_ms : de 200 à 5000".into());
+        }
+        if !(1..=64).contains(&self.dns_in_flight) {
+            return Err("spam.dns_in_flight : de 1 à 64".into());
+        }
+        if self.dnsbl_domains > 50 {
+            return Err("spam.dnsbl_domains : de 0 à 50".into());
+        }
+        if self.dnsbl_urls > 50 {
+            return Err("spam.dnsbl_urls : de 0 à 50".into());
+        }
+        Ok(())
+    }
+}
+
+/// Ce que la réception sait du message et que l'analyse ne lit pas dans ses octets : client,
+/// résultats des contrôles d'authenticité. Présent sur un message reçu (port 25, route
+/// locale) ; absent : message jamais analysé (avis déposé par le serveur).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SpamEvidence {
+    /// Adresse du client SMTP (route locale : adresse de boucle, jamais lue).
+    pub remote_ip: IpAddr,
+    /// Nom annoncé par `EHLO`.
+    pub ehlo: Option<String>,
+    /// SPF de `MAIL FROM`.
+    pub spf_mail_from: Option<SpfResult>,
+    /// SPF du nom `EHLO`.
+    pub spf_ehlo: Option<SpfResult>,
+    /// Signatures DKIM vérifiées : domaine signataire et résultat.
+    pub dkim: Vec<(String, DkimResult)>,
+    /// Chaîne ARC.
+    pub arc: Option<DkimResult>,
+    /// DMARC.
+    pub dmarc: Option<DmarcResult>,
+    /// Politique DMARC du domaine de l'auteur.
+    pub dmarc_policy: Option<DmarcPolicy>,
+    /// Contrôle du nom inverse.
+    pub iprev: Option<IprevResult>,
+    /// Nom inverse confirmé du client.
+    pub iprev_ptr: Option<String>,
+    /// Le message contient des octets hors ASCII.
+    pub eight_bit: bool,
+    /// Route locale entre organisations (décision J12) : ni adresse IP, ni `EHLO`, ni question
+    /// DNS.
+    pub local_route: bool,
+}
+
+fn spf_word(result: auth::SpfResult) -> SpfResult {
+    match result {
+        auth::SpfResult::None => SpfResult::None,
+        auth::SpfResult::Neutral => SpfResult::Neutral,
+        auth::SpfResult::Pass => SpfResult::Pass,
+        auth::SpfResult::Fail => SpfResult::Fail,
+        auth::SpfResult::SoftFail => SpfResult::SoftFail,
+        auth::SpfResult::TempError => SpfResult::TempError,
+        auth::SpfResult::PermError => SpfResult::PermError,
+    }
+}
+
+fn dkim_word(result: auth::DkimResult) -> DkimResult {
+    match result {
+        auth::DkimResult::None => DkimResult::None,
+        auth::DkimResult::Pass => DkimResult::Pass,
+        auth::DkimResult::Fail => DkimResult::Fail,
+        // `policy` (signature écartée par la politique locale) n'a pas d'équivalent : neutre
+        auth::DkimResult::Neutral | auth::DkimResult::Policy => DkimResult::Neutral,
+        auth::DkimResult::TempError => DkimResult::TempError,
+        auth::DkimResult::PermError => DkimResult::PermError,
+    }
+}
+
+impl SpamEvidence {
+    /// Contrôles d'un message reçu : signatures DKIM, chaîne ARC, DMARC (le plus défavorable
+    /// des domaines d'auteur, comme le mot gardé avec le message). Le client, SPF et le nom
+    /// inverse sont ajoutés par la session du port 25 ; la route locale n'en a pas.
+    pub(crate) fn of_checks(
+        dkim: &[auth::DkimOutput],
+        arc: &auth::ArcOutput,
+        dmarc: &[auth::DmarcOutput],
+        received: &[u8],
+        local_route: bool,
+    ) -> Self {
+        let worst = [
+            auth::DmarcResult::Fail,
+            auth::DmarcResult::TempError,
+            auth::DmarcResult::PermError,
+            auth::DmarcResult::Pass,
+        ]
+        .into_iter()
+        .find_map(|result| dmarc.iter().find(|output| output.result == result));
+        Self {
+            remote_ip: IpAddr::V4(std::net::Ipv4Addr::LOCALHOST),
+            ehlo: None,
+            spf_mail_from: None,
+            spf_ehlo: None,
+            dkim: dkim
+                .iter()
+                .filter_map(|output| Some((output.domain.clone()?, dkim_word(output.result))))
+                .collect(),
+            arc: Some(match arc.result {
+                auth::ArcResult::None => DkimResult::None,
+                auth::ArcResult::Pass => DkimResult::Pass,
+                auth::ArcResult::Fail => DkimResult::Fail,
+            }),
+            dmarc: Some(match worst.map(|output| output.result) {
+                Some(auth::DmarcResult::Fail) => DmarcResult::Fail,
+                Some(auth::DmarcResult::TempError) => DmarcResult::TempError,
+                Some(auth::DmarcResult::PermError) => DmarcResult::PermError,
+                Some(auth::DmarcResult::Pass) => DmarcResult::Pass,
+                Some(auth::DmarcResult::None) | None => DmarcResult::None,
+            }),
+            dmarc_policy: Some(match worst.and_then(|output| output.policy) {
+                Some(auth::DmarcPolicy::None) => DmarcPolicy::None,
+                Some(auth::DmarcPolicy::Quarantine) => DmarcPolicy::Quarantine,
+                Some(auth::DmarcPolicy::Reject) => DmarcPolicy::Reject,
+                None => DmarcPolicy::Unspecified,
+            }),
+            iprev: None,
+            iprev_ptr: None,
+            eight_bit: received.iter().any(|byte| *byte >= 0x80),
+            local_route,
+        }
+    }
+
+    /// Ajoute ce que la session du port 25 sait du client : adresse, `EHLO`, SPF, nom inverse.
+    pub(crate) fn with_client(
+        mut self,
+        ip: IpAddr,
+        ehlo: Option<&str>,
+        spf: &auth::SpfOutput,
+        ehlo_spf: Option<&auth::SpfOutput>,
+        iprev: Option<&auth::IprevOutput>,
+    ) -> Self {
+        self.remote_ip = ip;
+        self.ehlo = ehlo.map(str::to_string);
+        self.spf_mail_from = Some(spf_word(spf.result));
+        self.spf_ehlo = ehlo_spf.map(|output| spf_word(output.result));
+        self.iprev = Some(match iprev.map(|output| output.result) {
+            Some(auth::IprevResult::Pass) => IprevResult::Pass,
+            Some(auth::IprevResult::Fail) => IprevResult::Fail,
+            Some(auth::IprevResult::PermError) => IprevResult::PermError,
+            Some(auth::IprevResult::TempError) | None => IprevResult::TempError,
+        });
+        self.iprev_ptr = iprev.and_then(|output| output.name.clone());
+        self
+    }
+}
+
+/// Ce que le moteur reçoit de l'hôte.
+#[derive(Clone)]
+pub struct SpamServices {
+    /// Session système de l'hôte.
+    pub store: MailStore,
+    /// Résolveur du nœud.
+    pub resolver: Arc<dyn MailResolver>,
+    /// Coffre-fort (clé « Data Query Service » de Spamhaus) ; absent : une clé réglée est
+    /// illisible.
+    pub secrets: Option<SecretsClient>,
+    /// Budget mémoire du nœud.
+    pub budget: MemoryBudget,
+}
+
+/// Réglages de l'installation lus par le nœud : listes DNS activées, clé, jeu de règles.
+struct Installation {
+    zones: Vec<String>,
+    ip_lists: usize,
+    key: DqsKey,
+    rules: Arc<RuleSet>,
+}
+
+/// Seuils et scores d'une organisation.
+#[derive(Clone, Debug)]
+struct TenantRules {
+    enabled: bool,
+    thresholds: Thresholds,
+    scores: BTreeMap<String, f64>,
+}
+
+struct Inner {
+    services: SpamServices,
+    settings: SpamSettings,
+    installation: Mutex<(Option<Instant>, Arc<Installation>)>,
+    tenants: Mutex<HashMap<String, (Instant, TenantRules)>>,
+    metrics: SpamMetrics,
+}
+
+/// Moteur anti-spam d'un nœud. Clonable : les clones partagent caches et mesures.
+#[derive(Clone)]
+pub struct SpamEngine {
+    inner: Arc<Inner>,
+}
+
+/// Message analysé : étiquettes, communes à tous ses destinataires.
+pub(crate) struct Analysed {
+    tags: Tags,
+    rules: Arc<RuleSet>,
+    /// Empreinte courte des octets reçus (identifiant de la remise au journal).
+    digest: String,
+    elapsed: Duration,
+}
+
+/// Issue de l'analyse d'un message.
+#[derive(Clone)]
+pub(crate) enum SpamScreen {
+    /// Message hors du champ de l'analyse (aucun moteur, avis déposé par le serveur).
+    Exempt,
+    /// Analyse impossible (comptée) : remise normale, verdict `not_scanned`.
+    NotScanned,
+    /// Message analysé.
+    Analysed(Arc<Analysed>),
+}
+
+impl std::fmt::Debug for SpamScreen {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(match self {
+            Self::Exempt => "Exempt",
+            Self::NotScanned => "NotScanned",
+            Self::Analysed(_) => "Analysed",
+        })
+    }
+}
+
+/// Verdict d'une organisation pour un message analysé.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct Judgement {
+    /// Verdict contre les seuils de l'organisation.
+    pub verdict: Verdict,
+    /// Score.
+    pub score: f32,
+    /// Pourcentage d'indésirable (0 à 100), lu par `spamtest`.
+    pub percent: u8,
+    /// Seuil « indésirable » de l'organisation.
+    pub required: f32,
+}
+
+impl Judgement {
+    /// Indésirable ou pire : dossier « Junk », ni transfert, ni redirection, ni réponse
+    /// d'absence. La quarantaine (11f) est rangée en « Junk » jusque-là (J7, J17).
+    pub(crate) fn junk(&self) -> bool {
+        self.verdict != Verdict::Ham
+    }
+
+    /// À refuser pour cette organisation.
+    pub(crate) fn reject(&self) -> bool {
+        self.verdict == Verdict::Reject
+    }
+}
+
+/// Verdicts d'un message, par organisation destinataire.
+#[derive(Clone, Debug, Default)]
+pub(crate) struct SpamVerdicts {
+    by_tenant: BTreeMap<String, Option<Judgement>>,
+    /// Message dans le champ de l'analyse : `X-Spam-*` reçus retirés des copies.
+    pub in_scope: bool,
+}
+
+impl SpamVerdicts {
+    /// Verdict de l'organisation ; `None` : non analysé.
+    pub(crate) fn of(&self, tenant: &MailRecordId) -> Option<Judgement> {
+        self.by_tenant.get(&tenant.to_sql()).copied().flatten()
+    }
+}
+
+/// Résultat gardé avec le message (`reception.spam`).
+pub(crate) fn stored_result(judgement: Option<&Judgement>) -> SpamResult {
+    match judgement {
+        None => SpamResult::not_scanned(),
+        Some(judgement) => SpamResult {
+            verdict: if judgement.junk() {
+                SpamVerdictKind::Junk
+            } else {
+                SpamVerdictKind::Ham
+            },
+            score: Some(round2(judgement.score)),
+            percent: Some(i64::from(judgement.percent)),
+        },
+    }
+}
+
+fn round2(score: f32) -> f64 {
+    (f64::from(score) * 100.0).round() / 100.0
+}
+
+fn unix_now() -> i64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |elapsed| {
+            i64::try_from(elapsed.as_secs()).unwrap_or(i64::MAX)
+        })
+}
+
+/// Jeu de règles embarqué, listes des `zones` du catalogue activées.
+fn build_rules(zones: &[String], settings: &SpamSettings) -> Result<Installation, MailError> {
+    let mut rules = RuleSet::embedded()
+        .map_err(|error| MailError::Unavailable(format!("jeu de règles anti-spam : {error}")))?;
+    rules.set_dnsbl_max_checks(settings.dnsbl_domains.max(settings.dnsbl_urls).max(1));
+    let mut ip_lists = 0;
+    let mut known = Vec::new();
+    for zone in zones {
+        let Some(ids) = dns::lists_of(zone) else {
+            continue;
+        };
+        known.push(zone.clone());
+        for id in ids {
+            if rules.set_dnsbl_enabled(id, true)
+                && rules.dnsbl_scope(id) == Some(lyxal_mail_proto::spam::Element::Ip)
+            {
+                ip_lists += 1;
+            }
+        }
+    }
+    Ok(Installation {
+        zones: known,
+        ip_lists,
+        key: DqsKey::Absent,
+        rules: Arc::new(rules),
+    })
+}
+
+impl SpamEngine {
+    /// Moteur du nœud ; `Err` : réglages hors bornes, ou jeu de règles embarqué qui ne compile
+    /// pas (arrêt au démarrage, plan §7.4).
+    pub fn new(services: SpamServices, settings: SpamSettings) -> Result<Self, MailError> {
+        settings.validate().map_err(MailError::Unavailable)?;
+        let installation = build_rules(&[], &settings)?;
+        Ok(Self {
+            inner: Arc::new(Inner {
+                services,
+                settings,
+                installation: Mutex::new((None, Arc::new(installation))),
+                tenants: Mutex::new(HashMap::new()),
+                metrics: SpamMetrics::default(),
+            }),
+        })
+    }
+
+    /// Mesures du nœud.
+    pub fn metrics(&self) -> &SpamMetrics {
+        &self.inner.metrics
+    }
+
+    /// Relevé des mesures (`/metrics` de l'hôte).
+    pub fn snapshot(&self) -> BTreeMap<String, u64> {
+        self.inner.metrics.snapshot()
+    }
+
+    /// Réglages de l'installation, relus au plus toutes les cinq minutes ; lecture en échec :
+    /// réglages précédents gardés (aucune liste au départ).
+    async fn installation(&self) -> Arc<Installation> {
+        let previous = {
+            let cached = self
+                .inner
+                .installation
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner);
+            match cached.0 {
+                Some(read_at) if read_at.elapsed() < INSTALLATION_TTL => return cached.1.clone(),
+                _ => cached.1.clone(),
+            }
+        };
+        let next = match self.read_installation(&previous).await {
+            Ok(next) => next,
+            Err(error) => {
+                tracing::warn!(code = %error.code(), "réglages anti-spam de l'installation illisibles : réglages précédents gardés");
+                previous
+            }
+        };
+        *self
+            .inner
+            .installation
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner) = (Some(Instant::now()), next.clone());
+        next
+    }
+
+    async fn read_installation(
+        &self,
+        previous: &Arc<Installation>,
+    ) -> Result<Arc<Installation>, MailError> {
+        let view = self
+            .inner
+            .services
+            .store
+            .settings_get(SettingsGetParams::default())
+            .await?;
+        let mut zones: Vec<String> = Vec::new();
+        for zone in &view.effective.spam_dnsbl {
+            let zone = zone.trim_end_matches('.').to_ascii_lowercase();
+            if dns::lists_of(&zone).is_none() {
+                // Nom de zone : réglage de l'exploitant, pas une donnée d'un message
+                tracing::warn!(zone = %zone, "liste DNS hors du catalogue (conditions d'usage non lues) : jamais interrogée");
+                self.inner.metrics.zone_ignored();
+            } else if !zones.contains(&zone) {
+                zones.push(zone);
+            }
+        }
+        let mut next = if zones == previous.zones {
+            Installation {
+                zones,
+                ip_lists: previous.ip_lists,
+                key: DqsKey::Absent,
+                rules: previous.rules.clone(),
+            }
+        } else {
+            let settings = self.inner.settings;
+            tokio::task::spawn_blocking(move || build_rules(&zones, &settings))
+                .await
+                .map_err(|_| MailError::Unavailable("jeu de règles anti-spam".into()))??
+        };
+        next.key = match &view.effective.spam_dnsbl_key {
+            None => DqsKey::Absent,
+            Some(path) => self.read_key(path).await,
+        };
+        Ok(Arc::new(next))
+    }
+
+    /// Clé « Data Query Service » rangée dans le coffre-fort ; illisible : les zones de
+    /// Spamhaus ne sont pas interrogées (comptées en erreur), jamais les miroirs publics à la
+    /// place d'une clé voulue par l'exploitant.
+    async fn read_key(&self, path: &str) -> DqsKey {
+        let Some(secrets) = &self.inner.services.secrets else {
+            tracing::warn!("clé des listes DNS réglée, coffre-fort sans clé maîtresse : zones à clé non interrogées");
+            return DqsKey::Unreadable;
+        };
+        let read = secrets
+            .read(ClientRead {
+                tenant: None,
+                path: path.to_string(),
+                label: None,
+            })
+            .await;
+        let revealed = match read {
+            Ok(revealed) => revealed,
+            Err(error) => {
+                tracing::warn!(code = %error.code(), "clé des listes DNS illisible : zones à clé non interrogées");
+                return DqsKey::Unreadable;
+            }
+        };
+        let text = std::str::from_utf8(revealed.value.expose_secret())
+            .map(str::trim)
+            .unwrap_or_default();
+        let valid = !text.is_empty()
+            && text.len() <= MAX_DQS_KEY
+            && text.bytes().all(|byte| byte.is_ascii_alphanumeric());
+        match lyxal_crypto::SecretString::new(text.to_string()) {
+            Ok(key) if valid => DqsKey::Present(Arc::new(key)),
+            _ => {
+                tracing::warn!("clé des listes DNS mal formée : zones à clé non interrogées");
+                DqsKey::Unreadable
+            }
+        }
+    }
+
+    /// Analyse `message` une fois pour tous ses destinataires.
+    pub(crate) async fn analyse(&self, message: &ReceivedMessage) -> SpamScreen {
+        let Some(evidence) = message.analysis.clone() else {
+            return SpamScreen::Exempt;
+        };
+        let inner = &self.inner;
+        let metrics = &inner.metrics;
+        let settings = inner.settings;
+        let started = Instant::now();
+        let installation = self.installation().await;
+        // Mémoire : arbre du message et textes décodés, le temps de l'analyse
+        let needed = (message.received.len() as u64)
+            .saturating_mul(2)
+            .saturating_add(settings.max_message_text_bytes as u64);
+        let mut memory = inner
+            .services
+            .budget
+            .reservation(MemoryClass::Inbound, needed);
+        if memory.try_reserve_within_limit(needed).is_err() {
+            metrics.not_scanned(NotScannedReason::Memory);
+            return SpamScreen::NotScanned;
+        }
+        let raw = message.received.clone();
+        let sender = message.sender.clone();
+        let recipients: Vec<String> = message
+            .recipients
+            .iter()
+            .map(|recipient| recipient.rcpt.clone())
+            .collect();
+        let mut domains: Vec<String> = message
+            .recipients
+            .iter()
+            .filter_map(|recipient| recipient.address.rsplit_once('@'))
+            .map(|(_, domain)| domain.to_ascii_lowercase())
+            .collect();
+        domains.sort();
+        domains.dedup();
+        let (tls, smtputf8) = (message.tls, message.smtputf8);
+        let rules = installation.rules.clone();
+        let limits = TextLimits {
+            max_body: settings.max_body_text_bytes,
+            max_attachment: settings.max_attachment_text_bytes,
+            max_message: settings.max_message_text_bytes,
+        };
+        let deadline = Duration::from_millis(settings.analysis_deadline_ms);
+        let (ask, asked) = tokio::sync::oneshot::channel::<Vec<Question>>();
+        let (reply, replied) = tokio::sync::oneshot::channel();
+        let task = tokio::task::spawn_blocking(move || {
+            let _memory = memory;
+            let parsed = lyxal_mail_proto::sieve::parse_message(&raw)?;
+            let texts = MessageTexts::new(&parsed, limits);
+            let input = SpamInput {
+                remote_ip: evidence.remote_ip,
+                ehlo_domain: evidence.ehlo.as_deref(),
+                authenticated_as: None,
+                is_tls: tls,
+                env_from: &sender,
+                env_from_smtputf8: smtputf8,
+                env_from_8bit: evidence.eight_bit,
+                env_rcpt_to: recipients.iter().map(String::as_str).collect(),
+                spf_mail_from: evidence.spf_mail_from,
+                spf_ehlo: evidence.spf_ehlo,
+                dkim: evidence
+                    .dkim
+                    .iter()
+                    .map(|(domain, result)| DkimSignature {
+                        domain,
+                        result: *result,
+                    })
+                    .collect(),
+                arc: evidence.arc,
+                dmarc: evidence.dmarc,
+                dmarc_policy: evidence.dmarc_policy,
+                iprev: evidence.iprev,
+                iprev_ptr: evidence.iprev_ptr.as_deref(),
+                received_at: unix_now(),
+                local_domains: domains.iter().map(String::as_str).collect(),
+                spam_trap: false,
+                local_route: evidence.local_route,
+                deadline: Some(Instant::now() + deadline),
+            };
+            let first = Instant::now();
+            let analysis = Analysis::new(&rules, &parsed, &texts, input);
+            let phase1 = first.elapsed();
+            // Temps 2 : les questions sortent de la tâche, qui attend leurs réponses (bornées
+            // par le délai des questions DNS) ; appelant parti : aucune réponse, aucune
+            // étiquette du DNS
+            let answers = if analysis.questions().is_empty() {
+                drop(ask);
+                Vec::new()
+            } else if ask.send(analysis.questions().to_vec()).is_ok() {
+                replied.blocking_recv().unwrap_or_default()
+            } else {
+                Vec::new()
+            };
+            let third = Instant::now();
+            let tags = analysis.finish(&answers);
+            Some((tags, phase1, third.elapsed()))
+        });
+        if let Ok(questions) = asked.await {
+            let asked_at = Instant::now();
+            let bounds = DnsBounds {
+                in_flight: settings.dns_in_flight,
+                ips: installation.ip_lists,
+                domains: settings.dnsbl_domains,
+                urls: settings.dnsbl_urls,
+                deadline: asked_at + Duration::from_millis(settings.dns_deadline_ms),
+            };
+            let answers = dns::answer(
+                inner.services.resolver.as_ref(),
+                &installation.rules,
+                &installation.key,
+                &questions,
+                bounds,
+                metrics,
+            )
+            .await;
+            metrics.duration("dns", asked_at.elapsed());
+            // Tâche arrêtée entre-temps : relevé par son issue ci-dessous
+            let _ = reply.send(answers);
+        }
+        let (tags, phase1, phase3) = match task.await {
+            Ok(Some(done)) => done,
+            Ok(None) => {
+                metrics.not_scanned(NotScannedReason::Unreadable);
+                return SpamScreen::NotScanned;
+            }
+            Err(_) => {
+                tracing::warn!(
+                    "analyse anti-spam arrêtée par une panne : message remis sans verdict"
+                );
+                metrics.not_scanned(NotScannedReason::Failed);
+                return SpamScreen::NotScanned;
+            }
+        };
+        metrics.analysed();
+        metrics.duration("phase1", phase1);
+        metrics.duration("phase3", phase3);
+        if tags.timed_out() {
+            metrics.timed_out();
+        }
+        let table = installation.rules.scores();
+        for tag in tags.iter() {
+            if table.get(tag).is_some() {
+                metrics.tag(tag);
+            }
+        }
+        let digest: String = lyxal_crypto::blake3_hex(&message.received)
+            .chars()
+            .take(16)
+            .collect();
+        SpamScreen::Analysed(Arc::new(Analysed {
+            tags,
+            rules: installation.rules.clone(),
+            digest,
+            elapsed: started.elapsed(),
+        }))
+    }
+
+    /// Verdicts de `message` pour les organisations de ses destinataires (comptes et alias).
+    pub(crate) async fn verdicts(
+        &self,
+        screen: &SpamScreen,
+        message: &ReceivedMessage,
+    ) -> SpamVerdicts {
+        let analysed = match screen {
+            SpamScreen::Exempt => return SpamVerdicts::default(),
+            SpamScreen::NotScanned => None,
+            SpamScreen::Analysed(analysed) => Some(analysed),
+        };
+        let mut groups: BTreeMap<String, Vec<String>> = BTreeMap::new();
+        for recipient in &message.recipients {
+            let accounts = groups.entry(recipient.tenant.to_sql()).or_default();
+            for account in &recipient.accounts {
+                let account = account.account.to_sql();
+                if !accounts.contains(&account) {
+                    accounts.push(account);
+                }
+            }
+        }
+        let judged =
+            futures::future::join_all(groups.into_iter().map(|(tenant, accounts)| async move {
+                let judgement = match analysed {
+                    Some(analysed) => self.judge(analysed, &tenant, accounts).await,
+                    None => None,
+                };
+                (tenant, judgement)
+            }))
+            .await;
+        SpamVerdicts {
+            by_tenant: judged.into_iter().collect(),
+            in_scope: true,
+        }
+    }
+
+    /// Verdict d'une organisation ; `None` : non analysé pour elle (préparation en échec,
+    /// anti-spam coupé), compté.
+    async fn judge(
+        &self,
+        analysed: &Analysed,
+        tenant: &str,
+        accounts: Vec<String>,
+    ) -> Option<Judgement> {
+        let metrics = &self.inner.metrics;
+        let started = Instant::now();
+        let rules = match self.tenant_rules(tenant, accounts).await {
+            Ok(rules) => rules,
+            Err(error) => {
+                tracing::warn!(code = %error.code(), "préparation du verdict anti-spam en échec : message remis sans verdict");
+                metrics.not_scanned(NotScannedReason::Prepare);
+                return None;
+            }
+        };
+        metrics.duration("prepare", started.elapsed());
+        if !rules.enabled {
+            metrics.not_scanned(NotScannedReason::Disabled);
+            return None;
+        }
+        let mut table = analysed.rules.scores().clone();
+        for (tag, points) in &rules.scores {
+            table.set(tag, TagScore::Score(*points as f32));
+        }
+        let score = analysed.tags.score(&table);
+        let verdict = score.verdict(&rules.thresholds);
+        let judgement = Judgement {
+            verdict,
+            score: score.total,
+            percent: score.percent(&rules.thresholds),
+            required: rules.thresholds.junk,
+        };
+        let class = match verdict {
+            Verdict::Ham => "ham",
+            Verdict::Junk => "junk",
+            Verdict::Quarantine => "quarantine",
+            Verdict::Reject => "reject",
+        };
+        metrics.verdict(class, score.total);
+        // Journal de remise (plan §7.4) : noms de règles du jeu embarqué seulement
+        let embedded = analysed.rules.scores();
+        let top: Vec<&str> = score
+            .entries
+            .iter()
+            .map(|(tag, _)| tag.as_str())
+            .filter(|tag| embedded.get(tag).is_some())
+            .take(5)
+            .collect();
+        tracing::info!(
+            delivery = %analysed.digest,
+            score = round2(score.total),
+            verdict = class,
+            tags = %top.join(","),
+            micros = u64::try_from(analysed.elapsed.as_micros()).unwrap_or(u64::MAX),
+            "message analysé par l'anti-spam"
+        );
+        Some(judgement)
+    }
+
+    /// Seuils et scores d'une organisation : rendus par `fn::mail_spam_prepare` pour ses
+    /// comptes destinataires ; sans compte (alias qui ne fait que transférer) : réglages
+    /// effectifs de l'organisation, gardés une minute.
+    async fn tenant_rules(
+        &self,
+        tenant: &str,
+        accounts: Vec<String>,
+    ) -> Result<TenantRules, MailError> {
+        let store = &self.inner.services.store;
+        if !accounts.is_empty() {
+            let prepared = store
+                .spam_prepare(SpamPrepareParams {
+                    tenant: tenant.to_string(),
+                    accounts: accounts
+                        .into_iter()
+                        .take(PREPARE_ACCOUNTS)
+                        .map(|account| SpamPrepareAccount {
+                            account,
+                            reputation: Vec::new(),
+                            replies: Vec::new(),
+                        })
+                        .collect(),
+                    sender: None,
+                })
+                .await?;
+            let settings = prepared.settings;
+            return Ok(TenantRules {
+                enabled: settings.enabled,
+                thresholds: Thresholds {
+                    junk: settings.junk_score as f32,
+                    quarantine: settings.quarantine_score.map(|score| score as f32),
+                    reject: settings.reject_score.map(|score| score as f32),
+                },
+                scores: settings.scores,
+            });
+        }
+        {
+            let tenants = self
+                .inner
+                .tenants
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner);
+            if let Some((read_at, rules)) = tenants.get(tenant) {
+                if read_at.elapsed() < TENANT_TTL {
+                    return Ok(rules.clone());
+                }
+            }
+        }
+        let view = store
+            .settings_get(SettingsGetParams {
+                tenant: Some(tenant.to_string()),
+            })
+            .await?;
+        let effective = view.effective;
+        let rules = TenantRules {
+            enabled: effective.spam_enabled,
+            thresholds: Thresholds {
+                junk: effective.spam_junk_score as f32,
+                quarantine: effective.spam_quarantine_score.map(|score| score as f32),
+                reject: effective.spam_reject_score.map(|score| score as f32),
+            },
+            scores: effective.spam_scores,
+        };
+        let mut tenants = self
+            .inner
+            .tenants
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        if tenants.len() >= TENANT_CACHE {
+            tenants.clear();
+        }
+        tenants.insert(tenant.to_string(), (Instant::now(), rules.clone()));
+        Ok(rules)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn settings_are_bounded() {
+        assert_eq!(SpamSettings::default().validate(), Ok(()));
+        for broken in [
+            SpamSettings {
+                max_body_text_bytes: 1_000,
+                ..SpamSettings::default()
+            },
+            SpamSettings {
+                analysis_deadline_ms: 10,
+                ..SpamSettings::default()
+            },
+            SpamSettings {
+                dns_deadline_ms: 6_000,
+                ..SpamSettings::default()
+            },
+            SpamSettings {
+                dns_in_flight: 0,
+                ..SpamSettings::default()
+            },
+            SpamSettings {
+                dnsbl_urls: 51,
+                ..SpamSettings::default()
+            },
+        ] {
+            assert!(broken.validate().is_err(), "{broken:?}");
+        }
+    }
+
+    #[test]
+    fn the_stored_result_folds_quarantine_and_reject_into_junk() {
+        assert_eq!(stored_result(None), SpamResult::not_scanned());
+        let judgement = Judgement {
+            verdict: Verdict::Reject,
+            score: 12.345,
+            percent: 100,
+            required: 5.0,
+        };
+        let stored = stored_result(Some(&judgement));
+        assert_eq!(stored.verdict, SpamVerdictKind::Junk);
+        assert_eq!(stored.score, Some(12.35));
+        assert_eq!(stored.percent, Some(100));
+        let ham = Judgement {
+            verdict: Verdict::Ham,
+            score: 0.5,
+            percent: 5,
+            required: 5.0,
+        };
+        assert_eq!(stored_result(Some(&ham)).verdict, SpamVerdictKind::Ham);
+        assert!(!ham.junk() && judgement.junk() && judgement.reject());
+    }
+}

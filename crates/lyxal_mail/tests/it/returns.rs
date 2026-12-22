@@ -27,7 +27,7 @@ use crate::smtp::{serve, Client, FakeScanner, Options};
 use crate::support::token;
 
 /// Avis de non-remise d'un serveur distant pour `rcpt`, adressé à `to`.
-fn report(to: &str, rcpt: &str, action: &str, status: &str) -> String {
+pub(crate) fn report(to: &str, rcpt: &str, action: &str, status: &str) -> String {
     format!(
         "From: Mail Delivery System <MAILER-DAEMON@mx.distant.test>\r\n\
 To: <{to}>\r\n\
@@ -95,7 +95,7 @@ async fn count(out: &Outbound, query: &str) -> i64 {
 }
 
 /// Envoi d'un dépôt authentifié de jean, remis au faux MX : envoi et adresse de retour.
-async fn sent_by_jean(out: &Outbound, mx: &FakeMx, rcpt: &str) -> (String, String) {
+pub(crate) async fn sent_by_jean(out: &Outbound, mx: &FakeMx, rcpt: &str) -> (String, String) {
     let user = out.bench.client.clone();
     user.authenticate(token(
         "auth_session:jean",

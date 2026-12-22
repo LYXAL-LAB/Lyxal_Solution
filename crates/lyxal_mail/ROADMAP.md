@@ -14,7 +14,7 @@ racine du dépôt ; chaque lot a son propre plan, validé par le CTO avant toute
 
 | Lot | Contenu pour ce crate | Sources principales | Prérequis |
 | :- | :--- | :--- | :--- |
-| 11 — Anti-spam | Règles, listes DNS (désactivées par défaut), classifieur FTRL par organisation et apprentissage, réputation par compte, quarantaine (sans la partie IA de Stalwart, propriétaire) ; plan validé le 2026-12-21 : [`implementation_plan.md`](implementation_plan.md) (décisions J1 à J24) ; sous-lot 11b réalisé (socle SurrealQL, README « État actuel : anti-spam, socle SurrealQL ») | Stalwart `spam-filter`, `nlp` ; jeu de règles `stalwartlabs/spam-filter` v3.0.8 ; Mox `junk`, `reputation` | lot 5 |
+| 11 — Anti-spam | Règles, listes DNS (désactivées par défaut), classifieur FTRL par organisation et apprentissage, réputation par compte, quarantaine (sans la partie IA de Stalwart, propriétaire) ; plan validé le 2026-12-21 : [`implementation_plan.md`](implementation_plan.md) (décisions J1 à J43) ; sous-lots 11b et 11c réalisés (socle SurrealQL et étape anti-spam de la remise, README « État actuel : anti-spam ») ; restent le classifieur et l'apprentissage (11d), la réputation et les listes d'expéditeurs à la réception (11e), la quarantaine et la conformité (11f) ; listes DNS hors catalogue (SpamCop, Mailspike, SenderScore, Barracuda, SpamEatingMonkey, `virusfree.cz`, `blocklist.de`) : conditions à lire avant de les offrir | Stalwart `spam-filter`, `nlp` ; jeu de règles `stalwartlabs/spam-filter` v3.0.8 ; Mox `junk`, `reputation` | lot 5 |
 | 12 — JMAP courrier | Cœur JMAP, courrier, dépôt, identités, fils, push, WebSocket, blobs, quotas, Sieve | Stalwart `jmap` | lots 6, 8 |
 | 13 — Administration du courrier | Routes HTTP (domaines, clés DKIM et rotation, contrôle DNS, file, quarantaine), certificats automatiques, configuration automatique des logiciels | Stalwart `common/network/{acme,autoconfig}` ; Mox `autotls` | lot 6 |
 | 21 — Durcissement et conformité | Fuzzing, essais de charge, suites de conformité (décision P10), corrections | Bancs de Mox transposés | lots 12, 20 |
@@ -95,8 +95,8 @@ Restent, pour les lots suivants ou pour le CTO :
   la forme d'un script `vacation` engendré par le serveur (nom réservé au lot 10).
 * **Scripts imposés par l'organisation** (`include :global`, scripts d'administration) : lot 13
   (Q10). **Notifications** (`enotify`) : à revoir avec le webmail et `lyxal_notification` (Q6).
-* **`spamtest`, `spamtestplus`, `virustest`** : verdict « non analysé » jusqu'à l'anti-spam (lot
-  11).
+* **`virustest`** : verdict « non analysé » (l'antivirus refuse un message infecté avant
+  Sieve) ; `spamtest` et `spamtestplus` lisent le verdict de l'anti-spam depuis le sous-lot 11c.
 * **Débit des réponses d'absence en rafale** sur un même compte (6 remises/s, conflits des
   compteurs d'envoi) : accepté par le CTO, repris avec les travaux de performance (remesure sur
   la machine de référence).

@@ -154,6 +154,7 @@ pub struct MailHealthCheck {
     ledger: Option<ReportLedger>,
     sts_coverage: Option<StsCoverage>,
     dnssec: Option<Arc<dyn MailResolver>>,
+    spam: Option<crate::spam::SpamEngine>,
 }
 
 /// Retard de la plus ancienne échéance de la file d'envoi au-delà duquel la sonde passe à
@@ -217,6 +218,10 @@ impl ForwardLimitProbe {
     }
 }
 
+/// Questions aux listes DNS en cinq minutes en deçà desquelles la sonde ne juge pas leur taux
+/// d'échec (anti-spam, lot 11).
+pub const SPAM_DNSBL_MIN_ASKED: u64 = 10;
+
 /// Intervalle entre deux requêtes DNS de la sonde (nom témoin de l'installation).
 pub const DNS_PROBE_INTERVAL: Duration = Duration::from_secs(60);
 
@@ -262,6 +267,7 @@ impl MailHealthCheck {
             ledger: None,
             sts_coverage: None,
             dnssec: None,
+            spam: None,
         }
     }
 
@@ -286,6 +292,16 @@ impl MailHealthCheck {
     /// retour d'une réponse validée).
     pub fn with_dnssec(mut self, resolver: Arc<dyn MailResolver>) -> Self {
         self.dnssec = Some(resolver);
+        self
+    }
+
+    /// Anti-spam du nœud (lot 11, sous-lot 11c) : « dégradé » si plus de la moitié des
+    /// questions posées aux listes DNS dans les cinq dernières minutes ([`SPAM_DNSBL_MIN_ASKED`]
+    /// au moins) sont restées sans réponse utilisable (délai, panne du résolveur, réponse hors
+    /// de `127.0.0.0/8` : refus de l'opérateur ou zone détournée). Les messages restent remis,
+    /// sans les étiquettes de ces listes.
+    pub fn with_spam(mut self, engine: crate::spam::SpamEngine) -> Self {
+        self.spam = Some(engine);
         self
     }
 
@@ -543,6 +559,18 @@ impl ModuleHealthCheck for MailHealthCheck {
                         "DNSSEC : le résolveur du nœud ne rend pas de réponse validée (bit AD) : DANE suspendu, envoi en MTA-STS ou TLS opportuniste ([dns] servers, dnssec)"
                             .to_string(),
                     ),
+                ));
+            }
+        }
+        if let Some(engine) = &self.spam {
+            let (asked, failed) = engine.metrics().dnsbl_health();
+            if asked >= SPAM_DNSBL_MIN_ASKED && failed.saturating_mul(2) > asked {
+                return Ok(HealthCheckResult::degraded(
+                    self.module_id.clone(),
+                    elapsed(),
+                    Some(format!(
+                        "anti-spam : {failed} question(s) sur {asked} aux listes DNS sans réponse utilisable en 5 minutes (délai, panne, refus de l'opérateur) : messages remis sans les étiquettes de ces listes ([dns] servers, réglage spam_dnsbl)"
+                    )),
                 ));
             }
         }

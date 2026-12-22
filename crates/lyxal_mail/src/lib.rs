@@ -22,6 +22,9 @@
 //! * la réception SMTP ([`smtp`], lot 5 : session du port 25, liste de blocage, bannissement)
 //!   et la chaîne de remise ([`DeliveryPipeline`] : antivirus → anti-spam → filtres → index →
 //!   chiffrement) ;
+//! * l'étape anti-spam de la remise ([`spam`], lot 11, sous-lot 11c : moteur
+//!   `lyxal_mail_proto::spam`, questions DNS par le résolveur du nœud, verdict par organisation,
+//!   en-têtes `X-Spam-*`) ;
 //! * les rapports DMARC et TLS reçus sur les adresses de rapport des domaines ([`report`],
 //!   sous-lot 7a : lecture bornée par `lyxal_mail_proto::report`, inscription, compteurs) et le
 //!   registre du nœud des connexions TLS de l'envoi pour les rapports à émettre (sous-lot 7b) ;
@@ -64,6 +67,7 @@ pub mod report;
 pub mod search;
 pub mod sieve;
 pub mod smtp;
+pub mod spam;
 pub mod store;
 pub mod submission;
 pub mod tls_policy;
@@ -85,4 +89,5 @@ pub use report::{
 };
 pub use search::{SearchIndex, SearchIndexWorker, SearchKeys, SearchSettings, SearchTerms};
 pub use sieve::{RejectOutcome, SieveEngine, SieveMetrics, SieveSettings, SkipReason};
+pub use spam::{SpamEngine, SpamEvidence, SpamMetrics, SpamServices, SpamSettings};
 pub use store::MailStore;

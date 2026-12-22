@@ -23,7 +23,8 @@
 //!    la même transaction) ; aucun dossier : message écarté ou refusé (raison du refus gardée).
 //!
 //! Règles contre les boucles et le courrier indésirable (§4.5) : ni redirection ni réponse
-//! d'absence pour un message rangé en « Junk » par la réception, ni redirection pour un message
+//! d'absence pour un message rangé en « Junk » par la réception (quarantaine DMARC, verdict de
+//! l'anti-spam), ni redirection pour un message
 //! déjà passé trois fois par ce nœud, ni redirection vers une adresse du compte lui-même.
 
 use bytes::Bytes;
@@ -60,8 +61,13 @@ pub(crate) struct FilterInput<'a> {
     pub authors: &'a [String],
     /// Le message exigeait `SMTPUTF8`.
     pub smtputf8: bool,
-    /// Quarantaine DMARC.
+    /// Quarantaine DMARC : une garde explicite du script y reste soumise.
+    pub quarantine: bool,
+    /// Dossier « Junk » par défaut : quarantaine DMARC, ou message jugé indésirable par
+    /// l'anti-spam (ni redirection ni réponse d'absence).
     pub junk: bool,
+    /// Verdict de l'anti-spam remis à `spamtest`.
+    pub spam: lyxal_mail_proto::sieve::SpamVerdict,
     /// Analysé par l'antivirus.
     pub scanned: bool,
     /// Passages du message par ce nœud.
@@ -98,7 +104,9 @@ pub(crate) async fn deliver(
         envelope_to: &recipient.rcpt,
         address: &recipient.address,
         scanned: input.scanned,
+        quarantine: input.quarantine,
         junk: input.junk,
+        spam: input.spam,
     };
     let Some(script) = input.engine.run(&run, input.parsed).await? else {
         return ingest.complete(reserved, delivery, None).await;

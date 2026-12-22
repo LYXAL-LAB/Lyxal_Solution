@@ -156,6 +156,7 @@ impl<'x> Bench<'x> {
                 ctx.final_action = Some(Action::Keep {
                     flags: &[],
                     message_id: 0,
+                    explicit: false,
                 });
                 true
             }
@@ -330,6 +331,7 @@ impl<'x> Bench<'x> {
                 ctx.final_action = Some(Action::Keep {
                     flags: &[],
                     message_id: ctx.main_message_id,
+                    explicit: false,
                 });
             }
         }

@@ -251,6 +251,26 @@ tous les destinataires répond `550 5.7.1` (`messages_refused.sieve`). Réglages
 le nœud ; ce qu'un script peut faire (redirection vers l'extérieur, nombre de redirections,
 période des réponses d'absence) se règle par organisation dans `mail_settings`.
 
+**Anti-spam de la remise** (lot 11, sous-lot 11c ; comportement : README de `lyxal_mail`, « État
+actuel : anti-spam, étape de la remise »). Quand `[spam] enabled = true` (par défaut) et que le
+nœud a le DNS (écoute `smtp` ou `outbound.enabled`), l'hôte construit un `lyxal_mail::SpamEngine`
+(session système, résolveur du nœud, coffre-fort pour la clé des listes DNS, budget mémoire du
+nœud) et le remet à la chaîne de remise : il sert le port 25 et la route locale du worker
+d'envoi. Un message indésirable est rangé en « Junk » ; au-delà du seuil de refus de toutes les
+organisations destinataires, la transaction répond `550 5.7.1` (`messages_refused.spam`) ; un
+alias ne transfère pas un message indésirable (`forwards_junk`). Aucune liste DNS n'est
+interrogée tant que l'exploitant n'en active pas (`spam_dnsbl` de l'installation). Réglages de
+`[spam]` (bornes contrôlées au démarrage, réglage fautif nommé) : `max_message_text_bytes`
+(1 Mio), `max_body_text_bytes` (256 Kio), `max_attachment_text_bytes` (64 Kio), tous de 64 Kio
+à 16 Mio ; `analysis_deadline_ms` (200, 20 à 2 000) ; `dns_deadline_ms` (1 500, 200 à 5 000) ;
+`dns_in_flight` (16, 1 à 64) ; `dnsbl_domains` (10, 0 à 50) ; `dnsbl_urls` (20, 0 à 50). Les
+seuils et les scores se règlent par organisation dans `mail_settings`. `/metrics` ajoute
+`mail.spam` (messages analysés ou non par motif, verdicts, paliers du score, durées, questions
+DNS par liste et par issue, étiquettes par nom de règle, refus, transferts sautés), sans
+adresse, domaine, adresse IP ni sujet ; la sonde du courrier passe à « dégradé » quand plus de
+la moitié des questions aux listes DNS échouent sur 5 minutes. Aucun worker ni aucune table
+nouvelle.
+
 ## 4 ter. Dépôt authentifié (lot 6, sous-lot 6e)
 
 Les écoutes `protocol = "submission"` (587 en `starttls`, 465 en `implicit` ; `none` refusé, §5.1)

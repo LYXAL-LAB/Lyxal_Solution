@@ -124,6 +124,8 @@ impl ScanSession for FakeScan {
 pub(crate) struct Server {
     address: SocketAddr,
     pub(crate) handler: SmtpInboundHandler,
+    /// Moteur anti-spam de la chaîne, s'il est actif.
+    pub(crate) spam: Option<lyxal_mail::SpamEngine>,
     shutdown: CancellationToken,
 }
 
@@ -142,6 +144,8 @@ pub(crate) struct Options {
     pub(crate) starttls: bool,
     /// Registre des rapports à émettre (comptes DMARC, 7c).
     pub(crate) ledger: Option<lyxal_mail::ReportLedger>,
+    /// Anti-spam de la chaîne de remise (lot 11, sous-lot 11c), sur le résolveur de l'essai.
+    pub(crate) spam: Option<lyxal_mail::SpamSettings>,
 }
 
 impl Options {
@@ -153,6 +157,7 @@ impl Options {
             sieve: None,
             starttls: false,
             ledger: None,
+            spam: None,
         }
     }
 }
@@ -166,11 +171,27 @@ pub(crate) async fn serve(bench: &Bench, options: Options) -> Server {
         pipeline = pipeline.with_sieve(engine);
     }
     let budget = MemoryBudget::new(256 << 20);
+    let resolver: Arc<dyn lyxal_mail::dns::MailResolver> = Arc::new(options.resolver);
+    let spam = options.spam.map(|settings| {
+        lyxal_mail::SpamEngine::new(
+            lyxal_mail::SpamServices {
+                store: bench.system.clone(),
+                resolver: resolver.clone(),
+                secrets: None,
+                budget: budget.clone(),
+            },
+            settings,
+        )
+        .expect("moteur anti-spam")
+    });
+    if let Some(engine) = &spam {
+        pipeline = pipeline.with_spam(engine.clone());
+    }
     let handler = SmtpInboundHandler::new(
         options.config,
         SmtpServices {
             store: bench.system.clone(),
-            resolver: Arc::new(options.resolver),
+            resolver,
             pipeline,
             budget: budget.clone(),
             blocks: BlockList::new(),
@@ -225,6 +246,7 @@ pub(crate) async fn serve(bench: &Bench, options: Options) -> Server {
     Server {
         address,
         handler,
+        spam,
         shutdown,
     }
 }

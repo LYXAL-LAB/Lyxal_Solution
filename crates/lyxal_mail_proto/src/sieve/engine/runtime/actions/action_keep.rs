@@ -28,6 +28,7 @@ impl<'x> Context<'x> {
         self.explicit_keep = Some(Action::Keep {
             flags,
             message_id: self.main_message_id,
+            explicit: true,
         });
         if let Some(created) = created {
             self.actions.push(created);

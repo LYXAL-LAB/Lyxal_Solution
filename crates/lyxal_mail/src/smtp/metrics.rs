@@ -42,11 +42,13 @@ pub enum RefusedReason {
     Backscatter,
     /// Refusé par le filtre Sieve de tous les comptes destinataires (`reject`, `ereject`).
     Sieve,
+    /// Jugé à refuser par l'anti-spam de tous les destinataires (lot 11).
+    Spam,
 }
 
 impl RefusedReason {
     /// Tous les motifs, dans l'ordre des mesures.
-    pub const ALL: [Self; 14] = [
+    pub const ALL: [Self; 15] = [
         Self::Relay,
         Self::Unknown,
         Self::Disabled,
@@ -61,6 +63,7 @@ impl RefusedReason {
         Self::Temporary,
         Self::Backscatter,
         Self::Sieve,
+        Self::Spam,
     ];
 
     /// Nom du motif.
@@ -80,6 +83,7 @@ impl RefusedReason {
             Self::Temporary => "temporary",
             Self::Backscatter => "backscatter",
             Self::Sieve => "sieve",
+            Self::Spam => "spam",
         }
     }
 
@@ -114,9 +118,9 @@ const ARC: [&str; 3] = ["none", "pass", "fail"];
 pub struct SmtpMetrics {
     sessions: AtomicU64,
     messages_accepted: AtomicU64,
-    messages_refused: [AtomicU64; 14],
+    messages_refused: [AtomicU64; 15],
     recipients_accepted: AtomicU64,
-    recipients_refused: [AtomicU64; 14],
+    recipients_refused: [AtomicU64; 15],
     spf: [AtomicU64; 7],
     dkim: [AtomicU64; 7],
     dmarc: [AtomicU64; 5],
@@ -137,6 +141,7 @@ pub struct SmtpMetrics {
     forwards_queued: AtomicU64,
     forwards_limited: AtomicU64,
     forwards_refused: AtomicU64,
+    forwards_junk: AtomicU64,
     requiretls_accepted: AtomicU64,
     requiretls_refused: AtomicU64,
 }
@@ -225,6 +230,7 @@ impl SmtpMetrics {
             ForwardResult::Queued => &self.forwards_queued,
             ForwardResult::Limited => &self.forwards_limited,
             ForwardResult::Refused => &self.forwards_refused,
+            ForwardResult::Junk => &self.forwards_junk,
         });
     }
 
@@ -305,6 +311,7 @@ impl SmtpMetrics {
             ("forwards_queued", &self.forwards_queued),
             ("forwards_limited", &self.forwards_limited),
             ("forwards_refused", &self.forwards_refused),
+            ("forwards_junk", &self.forwards_junk),
             ("arc_overrides", &self.arc_overrides),
             ("requiretls_accepted", &self.requiretls_accepted),
             ("requiretls_refused", &self.requiretls_refused),

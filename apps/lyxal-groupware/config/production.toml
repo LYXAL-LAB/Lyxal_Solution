@@ -185,6 +185,22 @@ log_client_ip = "network"
 # deadline_ms = 200
 # max_out_messages = 3             # redirections et réponses d'absence par message
 #
+# Anti-spam de la remise (lot 11, sous-lot 11c), actif par défaut sur un nœud qui a le DNS
+# (port 25 et route locale) ; bornes de l'analyse d'un message et de ses questions DNS. Les
+# seuils, les scores et les listes DNS interrogées (aucune par défaut) se règlent dans
+# mail_settings ; un résolveur récursif local est conseillé (Spamhaus refuse les résolveurs
+# publics) :
+# [spam]
+# enabled = true
+# max_message_text_bytes = 1048576
+# max_body_text_bytes = 262144
+# max_attachment_text_bytes = 65536
+# analysis_deadline_ms = 200       # hors DNS
+# dns_deadline_ms = 1500           # toutes les questions DNS d'un message
+# dns_in_flight = 16
+# dnsbl_domains = 10               # questions aux listes de domaines par message
+# dnsbl_urls = 20                  # questions aux listes de liens par message
+#
 # MTA-STS (sous-lot 7b du lot 7). À l'envoi, les politiques des domaines destinataires sont
 # appliquées (outbound.mta_sts = true par défaut ; jamais vers le relais sortant) : enforce =
 # TLS vérifié vers les seuls MX de la politique, jamais de repli en clair. Politique lue en HTTPS

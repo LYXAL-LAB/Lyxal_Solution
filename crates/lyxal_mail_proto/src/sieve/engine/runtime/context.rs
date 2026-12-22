@@ -104,6 +104,7 @@ impl<'x> Context<'x> {
             final_action: Some(Action::Keep {
                 flags: &[],
                 message_id: 0,
+                explicit: false,
             }),
             explicit_keep: None,
             flags: Vec::new(),
@@ -750,7 +751,11 @@ impl<'x> Context<'x> {
         let final_action = explicit_keep.or_else(|| self.final_action.take());
         if let Some(action) = final_action {
             match action {
-                Action::Keep { flags, message_id } => {
+                Action::Keep {
+                    flags,
+                    message_id,
+                    explicit,
+                } => {
                     let create_message = if self.has_changes {
                         self.build_message_id()
                     } else {
@@ -771,9 +776,14 @@ impl<'x> Context<'x> {
                         self.actions.push(Action::Keep {
                             flags,
                             message_id: self.main_message_id,
+                            explicit,
                         });
                     } else {
-                        self.actions.push(Action::Keep { flags, message_id });
+                        self.actions.push(Action::Keep {
+                            flags,
+                            message_id,
+                            explicit,
+                        });
                     }
                 }
                 action => self.actions.push(action),
@@ -797,6 +807,7 @@ impl<'x> Context<'x> {
             self.final_action = Some(Action::Keep {
                 flags: &[],
                 message_id: 0,
+                explicit: false,
             });
         }
         self.pending = Pending::Aborted;
