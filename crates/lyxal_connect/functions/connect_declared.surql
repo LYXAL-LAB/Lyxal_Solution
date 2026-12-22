@@ -297,6 +297,9 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_response($op: object, $p: object)
     LET $data = fn::connect_declared_pointer($p.response.body, $pointer);
     IF $pointer != "" AND $data IS NONE { RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $language, { status: $p.response.status }); };
     LET $output = IF $op.output.key IS NONE { $data } ELSE { object::from_entries([[$op.output.key, $data]]) };
-    LET $next = fn::connect_declared_next($op.pagination, $p, $data);
+    -- Départ donné par l'appelant : le paramètre de page lié à une entrée (offset, page) sert de départ à la première page
+    LET $first = IF $op.pagination.style IN ["offset_limit", "page_number"] AND $op.http.query IS NOT NONE { fn::connect_declared_bind($op.http.query[$op.pagination.param], $p) } ELSE { NONE };
+    LET $pagination = IF type::is_int($first) { object::extend($op.pagination, { start: $first }) } ELSE { $op.pagination };
+    LET $next = fn::connect_declared_next($pagination, $p, $data);
     RETURN fn::result_ok(IF $next IS NONE { { output: $output } } ELSE { { output: $output, next: $next } });
 } COMMENT "Opérations déclarées (accès lyxal_connect_runner, appelée par ConnectorRunner) : lit la réponse d'une opération déclarée ($op : errors, output, pagination) avec les paramètres ($p : response, input, page, language) : échec selon le style d'erreur (code de la liste fermée), sinon fn::result_ok({ output (valeur au pointeur, sous la clé déclarée ; corps entier par défaut ; pointeur sans valeur : CONNECT_RESPONSE_INVALID), next (page suivante déclarée) })";

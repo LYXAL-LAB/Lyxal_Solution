@@ -254,6 +254,14 @@ class Pages(unittest.TestCase):
         offset = {"style": "offset_limit", "param": "offset", "items": "/items", "size": "input.limit"}
         self.assertEqual(generate.expected_next(offset, {"items": [1, 2]}, {}, None, {"limit": 2}), {"offset": 2})
         self.assertIsNone(generate.expected_next(offset, {"items": [1]}, {}, None, {"limit": 2}))
+        # Départ donné en entrée : gardé pour la page suivante
+        bound = {"offset": "offset", "limit": "limit"}
+        self.assertEqual(generate.expected_next(offset, {"items": [1, 2]}, {}, None, {"limit": 2, "offset": 50}, bound),
+                         {"offset": 52})
+        self.assertEqual(generate.expected_next(offset, {"items": [1, 2]}, {}, None, {"limit": 2}, bound), {"offset": 2})
+        page = {"style": "page_number", "param": "page", "items": "/items", "start": 0}
+        self.assertEqual(generate.expected_next(page, {"items": [1]}, {}, None, {"page_index": 7}, {"page": "page_index"}),
+                         {"page": 8})
 
     def test_texts(self):
         self.assertEqual(generate.as_text(True), "true")

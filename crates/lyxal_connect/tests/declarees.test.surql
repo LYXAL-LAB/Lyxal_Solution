@@ -132,6 +132,18 @@ RETURN fn::connect_declared_request({ http: { method: "POST", path: ["spreadshee
         AND fn::connect_declared_next(NONE, { response: { body: {} } }, NONE) IS NONE;
 };
 
+-- test: pages suivantes : le départ donné en entrée (décalage ou numéro lié au paramètre de page) est gardé, puis la page reçue l'emporte
+-- en tant que: runner
+{
+    LET $next = |$pagination: object, $query: object, $page: any, $input: object| fn::connect_declared_response({ http: { method: "GET", query: $query }, pagination: $pagination, output: { pointer: "/items" } }, { response: { status: 200, headers: {}, body: { items: [1, 2] } }, input: $input, page: $page, language: "fr" }).data.next;
+    RETURN $next({ style: "offset_limit", param: "offset", size: "input.limit" }, { offset: "input.offset", limit: "input.limit" }, NONE, { offset: 50, limit: 2 }) == { offset: 52 }
+        AND $next({ style: "offset_limit", param: "offset", size: "input.limit" }, { offset: "input.offset", limit: "input.limit" }, { offset: 52 }, { offset: 50, limit: 2 }) == { offset: 54 }
+        AND $next({ style: "offset_limit", param: "offset", size: "input.limit" }, { offset: "input.offset", limit: "input.limit" }, NONE, { limit: 2 }) == { offset: 2 }
+        AND $next({ style: "page_number", param: "pageIndex", size: 2 }, { pageIndex: "input.page_index" }, NONE, { page_index: 7 }) == { pageIndex: 8 }
+        AND $next({ style: "page_number", param: "pageIndex", size: 2 }, { pageIndex: "input.page_index" }, { pageIndex: 8 }, { page_index: 7 }) == { pageIndex: 9 }
+        AND $next({ style: "page_number", param: "page", size: 2, start: 0 }, { q: "input.q" }, NONE, { q: "x" }) == { page: 1 };
+};
+
 -- test: erreurs, style http_status : identifiants refusés, débit avec Retry-After, indisponibilité, refus
 -- en tant que: runner
 {
