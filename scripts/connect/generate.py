@@ -3849,7 +3849,7 @@ class Generator:
         if output.get("pointer") and data is None:
             raise GenerateError(f"{model['name']} : exemple de réponse sans valeur au pointeur {output['pointer']}")
         result = {output["key"]: data} if output.get("key") else data
-        return result, expected_next(model["pagination"], body, headers, data, values), data
+        return result, expected_next(model["pagination"], body, headers, data, values, model["query"]), data
 
     def fictional(self, value):
         """Valeur d'exemple dont les textes de `[cases.replace]` sont remplacés (les plus longs
@@ -4233,8 +4233,12 @@ def bracket_pairs(value, prefix: str = "") -> dict[str, str]:
     return out
 
 
-def expected_next(pagination: dict | None, body, headers: dict, data, values: dict):
-    """Page suivante attendue (contrat de la pagination déclarée, CONNECTORS.md §5)."""
+def expected_next(pagination: dict | None, body, headers: dict, data, values: dict, query: dict | None = None):
+    """Page suivante attendue (contrat de la pagination déclarée, CONNECTORS.md §5).
+
+    `query` : paramètres de requête liés à une entrée ({ paramètre : entrée }) ; un décalage ou un
+    numéro de page donné en entrée sert de départ à la première page.
+    """
     if not pagination or pagination.get("style") == "none":
         return None
     style = pagination["style"]
@@ -4268,9 +4272,11 @@ def expected_next(pagination: dict | None, body, headers: dict, data, values: di
             size = values.get(size[len("input."):])
         if isinstance(size, (int, float)) and not isinstance(size, bool) and len(items) < size:
             return None
+        first = values.get((query or {}).get(pagination["param"]))
+        given = isinstance(first, int) and not isinstance(first, bool)
         if style == "offset_limit":
-            return {pagination["param"]: pagination.get("start", 0) + len(items)}
-        return {pagination["param"]: pagination.get("start", 1) + 1}
+            return {pagination["param"]: (first if given else pagination.get("start", 0)) + len(items)}
+        return {pagination["param"]: (first if given else pagination.get("start", 1)) + 1}
     return None
 
 

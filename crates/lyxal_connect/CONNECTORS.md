@@ -192,8 +192,8 @@ remise telle quelle à la requête suivante (`page`) :
 | `page_token` | `param`, `next`, `has_more` | paramètre `param` = jeton | `{ <param>: jeton }` (Google `pageToken`) |
 | `next_url` | `next` (pointeur de l'adresse) | adresse complète | `{ url }` (Microsoft `@odata.nextLink`, HubSpot `paging.next.link`) |
 | `link_header` | — | adresse complète | `{ url }` de l'en-tête `Link` `rel="next"` (GitHub, Shopify REST) |
-| `offset_limit` | `param`, `size` (liaison ou nombre), `start` (0), `items` (pointeur, défaut : la sortie), `has_more` | paramètre `param` = décalage | décalage + éléments rendus, si la page est pleine |
-| `page_number` | `param`, `size`, `start` (1), `items`, `has_more` | paramètre `param` = numéro | numéro suivant, si la page est pleine |
+| `offset_limit` | `param`, `size` (liaison ou nombre), `start` (0), `items` (pointeur, défaut : la sortie), `has_more` | paramètre `param` = décalage | décalage + éléments rendus, si la page est pleine ; première page : le décalage donné en entrée (paramètre `param` lié à une entrée), sinon `start` |
+| `page_number` | `param`, `size`, `start` (1), `items`, `has_more` | paramètre `param` = numéro | numéro suivant, si la page est pleine ; première page : le numéro donné en entrée, sinon `start` |
 | `body_cursor` | `field`, `next`, `has_more` ; corps JSON objet | champ `field` du corps = curseur | `{ <field>: curseur }` (Notion `start_cursor`) |
 | `continue_operation` | `operation` (opération de suite, déclarée, en lecture), `next`, `has_more` | **l'opération de suite**, avec `{ cursor }` pour entrées | `{ cursor }` (Dropbox `…/continue`) |
 | `graphql_cursor` | `field` (variable du curseur), `next` (`/data/…/pageInfo/endCursor`), `has_more` (`…/hasNextPage`) ; corps `graphql` | variable `field` = curseur | `{ <field>: curseur }` (Shopify, GitHub GraphQL) |
