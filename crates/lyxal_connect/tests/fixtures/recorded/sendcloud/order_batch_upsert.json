@@ -1,0 +1,147 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "body": [
+      {
+        "order_id": "555413",
+        "order_number": "OXSDFGHTD-12",
+        "order_details": {
+          "integration": {
+            "id": 7
+          },
+          "status": {
+            "code": "fulfilled",
+            "message": "Fulfilled"
+          },
+          "order_created_at": "2018-02-27T10:00:00.556Z",
+          "order_items": [
+            {
+              "name": "Cylinder candle",
+              "quantity": 1,
+              "total_price": {
+                "value": 3.5,
+                "currency": "EUR"
+              }
+            }
+          ]
+        },
+        "payment_details": {
+          "total_price": {
+            "value": 3.5,
+            "currency": "EUR"
+          },
+          "status": {
+            "code": "paid",
+            "message": "Paid"
+          }
+        },
+        "shipping_address": {
+          "name": "John Doe",
+          "address_line_1": "Lansdown Glade",
+          "house_number": "15",
+          "postal_code": "5341XT",
+          "city": "Oss",
+          "country_code": "NL"
+        },
+        "shipping_details": {
+          "is_local_pickup": false,
+          "delivery_indicator": "DHL home delivery",
+          "measurement": {
+            "weight": {
+              "value": 3,
+              "unit": "kg"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v3/orders",
+    "query": {},
+    "body_json": [
+      {
+        "order_id": "555413",
+        "order_number": "OXSDFGHTD-12",
+        "order_details": {
+          "integration": {
+            "id": 7
+          },
+          "status": {
+            "code": "fulfilled",
+            "message": "Fulfilled"
+          },
+          "order_created_at": "2018-02-27T10:00:00.556Z",
+          "order_items": [
+            {
+              "name": "Cylinder candle",
+              "quantity": 1,
+              "total_price": {
+                "value": 3.5,
+                "currency": "EUR"
+              }
+            }
+          ]
+        },
+        "payment_details": {
+          "total_price": {
+            "value": 3.5,
+            "currency": "EUR"
+          },
+          "status": {
+            "code": "paid",
+            "message": "Paid"
+          }
+        },
+        "shipping_address": {
+          "name": "John Doe",
+          "address_line_1": "Lansdown Glade",
+          "house_number": "15",
+          "postal_code": "5341XT",
+          "city": "Oss",
+          "country_code": "NL"
+        },
+        "shipping_details": {
+          "is_local_pickup": false,
+          "delivery_indicator": "DHL home delivery",
+          "measurement": {
+            "weight": {
+              "value": 3,
+              "unit": "kg"
+            }
+          }
+        }
+      }
+    ],
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": 664,
+          "order_id": "555413",
+          "order_number": "OXSDFGHTD-12"
+        }
+      ]
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "id": 664,
+        "order_id": "555413",
+        "order_number": "OXSDFGHTD-12"
+      }
+    ]
+  }
+}

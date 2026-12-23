@@ -1,0 +1,93 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "from_currency": "GBP",
+    "to_currency": "EUR",
+    "date_after": "2026-10-01",
+    "date_before": "2026-10-31",
+    "cursor": "cj0xJnA9MzAw",
+    "page_size": 20
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v3/exchange-rates",
+    "query": {
+      "from_currency": "GBP",
+      "to_currency": "EUR",
+      "date_after": "2026-10-01",
+      "date_before": "2026-10-31",
+      "cursor": "cj0xJnA9MzAw",
+      "page_size": "20"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "link": "<https://panel.sendcloud.sc/api/v3/page-2>; rel=\"next\""
+    },
+    "body": {
+      "data": [
+        {
+          "from_currency": "GBP",
+          "to_currency": "EUR",
+          "date": "2026-10-31",
+          "rate": "1.15340000",
+          "reference_rate": "1.13078431",
+          "currency_conversion_fee_rate": "0.0200"
+        },
+        {
+          "from_currency": "GBP",
+          "to_currency": "EUR",
+          "date": "2026-10-30",
+          "rate": "1.15210000",
+          "reference_rate": "1.12950980",
+          "currency_conversion_fee_rate": "0.0200"
+        },
+        {
+          "from_currency": "GBP",
+          "to_currency": "EUR",
+          "date": "2026-10-29",
+          "rate": "1.14980000",
+          "reference_rate": "1.12725490",
+          "currency_conversion_fee_rate": "0.0200"
+        }
+      ]
+    }
+  },
+  "output": {
+    "exchange_rates": [
+      {
+        "from_currency": "GBP",
+        "to_currency": "EUR",
+        "date": "2026-10-31",
+        "rate": "1.15340000",
+        "reference_rate": "1.13078431",
+        "currency_conversion_fee_rate": "0.0200"
+      },
+      {
+        "from_currency": "GBP",
+        "to_currency": "EUR",
+        "date": "2026-10-30",
+        "rate": "1.15210000",
+        "reference_rate": "1.12950980",
+        "currency_conversion_fee_rate": "0.0200"
+      },
+      {
+        "from_currency": "GBP",
+        "to_currency": "EUR",
+        "date": "2026-10-29",
+        "rate": "1.14980000",
+        "reference_rate": "1.12725490",
+        "currency_conversion_fee_rate": "0.0200"
+      }
+    ]
+  },
+  "next": {
+    "url": "https://panel.sendcloud.sc/api/v3/page-2"
+  }
+}

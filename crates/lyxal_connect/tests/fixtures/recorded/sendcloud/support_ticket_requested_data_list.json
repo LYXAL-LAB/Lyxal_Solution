@@ -1,0 +1,71 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "page": 1,
+    "size": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v3/dsf/tickets/requested-data",
+    "query": {
+      "page": "1",
+      "size": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "total": 42,
+      "page": 2,
+      "size": 50,
+      "items": [
+        {
+          "created_at": "2025-04-10T15:10:42Z",
+          "request_id": 144,
+          "title": "Sales invoice is needed",
+          "tracking_number": "3SYZXG5051720",
+          "order_number": "ORDER-25763",
+          "data_type": "sales_invoice"
+        },
+        {
+          "created_at": "2025-04-12T11:49:05Z",
+          "request_id": 159,
+          "title": "Sales data is needed",
+          "tracking_number": "3SYZXG9944267",
+          "order_number": "ORDER-26064",
+          "data_type": "sales_data"
+        }
+      ]
+    }
+  },
+  "output": {
+    "requested_data": [
+      {
+        "created_at": "2025-04-10T15:10:42Z",
+        "request_id": 144,
+        "title": "Sales invoice is needed",
+        "tracking_number": "3SYZXG5051720",
+        "order_number": "ORDER-25763",
+        "data_type": "sales_invoice"
+      },
+      {
+        "created_at": "2025-04-12T11:49:05Z",
+        "request_id": 159,
+        "title": "Sales data is needed",
+        "tracking_number": "3SYZXG9944267",
+        "order_number": "ORDER-26064",
+        "data_type": "sales_data"
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

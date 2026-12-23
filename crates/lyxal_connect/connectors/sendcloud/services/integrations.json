@@ -1,0 +1,938 @@
+{
+  "operations": [
+    {
+      "id": "integration_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les intégrations",
+        "en": "Retrieve a list of integrations"
+      },
+      "input": {
+        "fields": {
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "integrations"
+        ],
+        "query": {
+          "sort": "input.sort"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "integration_log_list_all",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les journaux d'anomalies de toutes les intégrations",
+        "en": "Retrieve all integration exception logs"
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "integrations",
+          "logs"
+        ],
+        "query": {
+          "cursor": "input.cursor",
+          "page_size": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "link_header"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "logs"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "integration_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une intégration",
+        "en": "Retrieve an integration"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "integrations",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "integration_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une intégration",
+        "en": "Update certain parts of an integration"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "shop_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 250
+                }
+              }
+            ]
+          },
+          "shop_url": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "service_point_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "service_point_carriers": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "webhook_active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "webhook_url": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "feedback_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "eager",
+                    "delayed",
+                    "none"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "integrations",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "shop_name": "input.shop_name",
+            "shop_url": "input.shop_url",
+            "service_point_enabled": "input.service_point_enabled",
+            "service_point_carriers": "input.service_point_carriers",
+            "webhook_active": "input.webhook_active",
+            "webhook_url": "input.webhook_url",
+            "feedback_type": "input.feedback_type"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "integration_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une intégration",
+        "en": "Delete an integration"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "integrations",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "integration_log_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les journaux d'anomalies d'une intégration",
+        "en": "Retrieve exception logs for a specific integration"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "integrations",
+          "input.id",
+          "logs"
+        ],
+        "query": {
+          "cursor": "input.cursor",
+          "page_size": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "link_header"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "logs"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "integration_log_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Écrire des journaux d'anomalies d'une intégration",
+        "en": "Create integration exception logs"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "base_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 500
+                }
+              }
+            ],
+            "required": true
+          },
+          "full_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "method": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 10
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "response_code": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 32767
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "response": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "headers": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "body": {
+                        "pipeline": [
+                          {
+                            "rule": "allowed_types",
+                            "options": {
+                              "allowed_types": [
+                                "object",
+                                "string"
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "request": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "headers": {
+                        "pipeline": [
+                          {
+                            "rule": "allowed_types",
+                            "options": {
+                              "allowed_types": [
+                                "object",
+                                "string"
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "payload": {
+                        "pipeline": [
+                          {
+                            "rule": "allowed_types",
+                            "options": {
+                              "allowed_types": [
+                                "object",
+                                "string"
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "created_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "exception_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "exception": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "integrations",
+          "input.id",
+          "logs"
+        ],
+        "body": {
+          "json": {
+            "base_url": "input.base_url",
+            "full_url": "input.full_url",
+            "method": "input.method",
+            "response_code": "input.response_code",
+            "response": "input.response",
+            "request": "input.request",
+            "created_at": "input.created_at",
+            "exception_type": "input.exception_type",
+            "exception": "input.exception"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "shop_order_status_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les statuts de commande de la boutique d'une intégration",
+        "en": "Retrieve shop order statuses for an integration"
+      },
+      "input": {
+        "fields": {
+          "integration_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "language": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "en-us",
+                    "en-gb",
+                    "fr-fr",
+                    "de-de",
+                    "nl-nl",
+                    "es-es",
+                    "it-it",
+                    "pt-pt",
+                    "da-dk",
+                    "sv-se"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "show_deleted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "shop-order-statuses"
+        ],
+        "query": {
+          "integration_id": "input.integration_id",
+          "language": "input.language",
+          "show_deleted": "input.show_deleted"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "shop_order_statuses"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "shop_order_status_replace",
+      "effect": "write",
+      "labels": {
+        "fr": "Remplacer les statuts de commande de la boutique d'une intégration",
+        "en": "Create or overwrite shop order statuses"
+      },
+      "input": {
+        "fields": {
+          "integration_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "statuses": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "external_id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "translations": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_objects",
+                                  "options": {
+                                    "allow_empty_objects": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 10,
+                                    "min_length": 1
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "status": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              },
+                                              "language": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "enum",
+                                                    "options": {
+                                                      "allowed": [
+                                                        "en-us",
+                                                        "en-gb",
+                                                        "fr-fr",
+                                                        "de-de",
+                                                        "nl-nl",
+                                                        "es-es",
+                                                        "it-it",
+                                                        "pt-pt",
+                                                        "da-dk",
+                                                        "sv-se"
+                                                      ],
+                                                      "case_sensitive": true
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "shop-order-statuses"
+        ],
+        "body": {
+          "json": {
+            "integration_id": "input.integration_id",
+            "statuses": "input.statuses"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "shop_order_status_mapping_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la correspondance des statuts d'une intégration",
+        "en": "Retrieve custom status mapping for an integration"
+      },
+      "input": {
+        "fields": {
+          "integration_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "shop-order-statuses",
+          "mapping"
+        ],
+        "query": {
+          "integration_id": "input.integration_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "shop_order_status_mapping_set",
+      "effect": "write",
+      "labels": {
+        "fr": "Définir la correspondance des statuts d'une intégration",
+        "en": "Create or update custom status mapping for an integration"
+      },
+      "input": {
+        "fields": {
+          "integration_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "mapping": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 4,
+                  "min_length": 4
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "status_category": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "READY_TO_SEND",
+                                      "IN_TRANSIT",
+                                      "DELIVERED",
+                                      "CANCEL"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "external_id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "shop-order-statuses",
+          "mapping"
+        ],
+        "body": {
+          "json": {
+            "integration_id": "input.integration_id",
+            "mapping": "input.mapping"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

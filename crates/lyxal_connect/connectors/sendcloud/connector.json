@@ -1,0 +1,203 @@
+{
+  "id": "sendcloud",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.sendcloud.name",
+    "description": "connect.sendcloud.description"
+  },
+  "categories": [
+    "logistics"
+  ],
+  "stability": "beta",
+  "documentation": "https://sendcloud.dev/api/v3",
+  "hosts": {
+    "exact": [
+      "account.sendcloud.com",
+      "panel.sendcloud.sc"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://panel.sendcloud.sc/api/v3",
+  "auth": [
+    {
+      "kind": "oauth2_client_credentials",
+      "apply": "bearer",
+      "token_url": "https://account.sendcloud.com/oauth2/token",
+      "client_auth": "client_secret_basic",
+      "default_scopes": [
+        "api"
+      ],
+      "offered_scopes": [
+        "read:analytics",
+        "read:audit-log",
+        "read:brand",
+        "read:checkout",
+        "read:event-subscription",
+        "read:integration",
+        "read:invoice",
+        "read:operational-settings",
+        "read:order",
+        "read:organization",
+        "read:parcel",
+        "read:pickup",
+        "read:return",
+        "read:saved-contact",
+        "read:service-point",
+        "read:shipping-rule",
+        "read:support-ticket",
+        "read:user",
+        "write:carrier",
+        "write:event-subscription",
+        "write:integration",
+        "write:operational-settings",
+        "write:order",
+        "write:parcel",
+        "write:pickup",
+        "write:return",
+        "write:saved-contact",
+        "write:shipping-rule",
+        "write:support-ticket"
+      ]
+    },
+    {
+      "kind": "basic",
+      "apply": "basic"
+    }
+  ],
+  "rate_limit": {
+    "per_second": 1,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "organization_get"
+  },
+  "services": [
+    {
+      "id": "account",
+      "labels": {
+        "fr": "Compte, marques et événements",
+        "en": "Account, brands and events"
+      }
+    },
+    {
+      "id": "addresses",
+      "labels": {
+        "fr": "Contacts enregistrés et adresses d'expédition",
+        "en": "Saved contacts and sender addresses"
+      }
+    },
+    {
+      "id": "analytics",
+      "labels": {
+        "fr": "Délais de transport et rapports",
+        "en": "Transit times and reports"
+      }
+    },
+    {
+      "id": "contracts",
+      "labels": {
+        "fr": "Contrats transporteurs",
+        "en": "Carrier contracts"
+      }
+    },
+    {
+      "id": "event_subscriptions",
+      "labels": {
+        "fr": "Abonnements aux événements",
+        "en": "Event subscriptions"
+      }
+    },
+    {
+      "id": "integrations",
+      "labels": {
+        "fr": "Intégrations de boutiques",
+        "en": "Shop integrations"
+      }
+    },
+    {
+      "id": "invoices",
+      "labels": {
+        "fr": "Factures Sendcloud et taux de change",
+        "en": "Sendcloud invoices and exchange rates"
+      }
+    },
+    {
+      "id": "orders",
+      "labels": {
+        "fr": "Commandes",
+        "en": "Orders"
+      }
+    },
+    {
+      "id": "parcels",
+      "labels": {
+        "fr": "Colis : documents, statuts et suivi",
+        "en": "Parcels: documents, statuses and tracking"
+      }
+    },
+    {
+      "id": "pickups",
+      "labels": {
+        "fr": "Enlèvements",
+        "en": "Pickups"
+      }
+    },
+    {
+      "id": "returns",
+      "labels": {
+        "fr": "Retours",
+        "en": "Returns"
+      }
+    },
+    {
+      "id": "service_points",
+      "labels": {
+        "fr": "Points relais",
+        "en": "Service points"
+      }
+    },
+    {
+      "id": "shipments",
+      "labels": {
+        "fr": "Expéditions et étiquettes",
+        "en": "Shipments and labels"
+      }
+    },
+    {
+      "id": "shipping_options",
+      "labels": {
+        "fr": "Options et tarifs d'expédition",
+        "en": "Shipping options and prices"
+      }
+    },
+    {
+      "id": "shipping_settings",
+      "labels": {
+        "fr": "Règles, valeurs par défaut et heures limites",
+        "en": "Shipping rules, defaults and cut-off times"
+      }
+    },
+    {
+      "id": "support",
+      "labels": {
+        "fr": "Assistance : tickets et réclamations",
+        "en": "Support: tickets and claims"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "events",
+      "kind": "webhook_manual",
+      "verification": "hmac",
+      "signature": {
+        "header": "sendcloud-signature"
+      },
+      "secret": "supplied",
+      "event_type": "/action",
+      "labels": {
+        "name": "connect.sendcloud.events"
+      }
+    }
+  ]
+}

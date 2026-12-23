@@ -1,0 +1,81 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "country_code": "NL",
+    "carrier_code": [
+      "dhl",
+      "postnl"
+    ],
+    "address": "Stadhuisplein 10, Eindhoven",
+    "address_street": "Stadhuisplein",
+    "address_house_number": "10",
+    "address_postal_code": "5611 EM",
+    "address_city": "Eindhoven",
+    "latitude": 51.435046,
+    "longitude": 5.479507,
+    "ne_latitude": 51.49,
+    "ne_longitude": 5.57,
+    "sw_latitude": 51.38,
+    "sw_longitude": 5.36,
+    "radius": 5000,
+    "carrier_service_point_id": [
+      "12345",
+      "NL98765"
+    ],
+    "carrier_shop_type": "packStation",
+    "general_shop_type": [
+      "servicepoint",
+      "locker"
+    ],
+    "limit": 100
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v3/service-points",
+    "query": {
+      "country_code": "NL",
+      "carrier_code": [
+        "dhl",
+        "postnl"
+      ],
+      "address": "Stadhuisplein 10, Eindhoven",
+      "address_street": "Stadhuisplein",
+      "address_house_number": "10",
+      "address_postal_code": "5611 EM",
+      "address_city": "Eindhoven",
+      "latitude": "51.435046",
+      "longitude": "5.479507",
+      "ne_latitude": "51.49",
+      "ne_longitude": "5.57",
+      "sw_latitude": "51.38",
+      "sw_longitude": "5.36",
+      "radius": "5000",
+      "carrier_service_point_id": [
+        "12345",
+        "NL98765"
+      ],
+      "carrier_shop_type": "packStation",
+      "general_shop_type": [
+        "servicepoint",
+        "locker"
+      ],
+      "limit": "100"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

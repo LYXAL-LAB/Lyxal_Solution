@@ -1,0 +1,207 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "tracking_number": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v3/parcels/tracking/exemple",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "announced_at": "2024-01-01T00:00:00Z",
+      "created_at": "2024-01-01T00:00:00Z",
+      "details": {
+        "brand_id": 123,
+        "expected_delivery_date": "2024-01-03",
+        "integration_id": 456,
+        "is_mail_box": false,
+        "is_return": false,
+        "is_to_service_point": false
+      },
+      "events": [
+        {
+          "event_at": "2024-01-02T00:00:00Z",
+          "event_type": "carrier",
+          "phase": "accepted",
+          "exception": "none",
+          "sub_status": "none",
+          "description": "Parcel has been accepted by the carrier.",
+          "status_type": "success"
+        }
+      ],
+      "from_address": {
+        "address_line_1": "33 rue de Stalingrad",
+        "address_line_2": "",
+        "city": "Cermenate",
+        "company_name": "Company",
+        "country_code": "IT",
+        "email": "facturation@exemple.test",
+        "house_number": "45",
+        "name": "Laurent Kuchto",
+        "phone_number": "",
+        "po_box": "12345",
+        "postal_code": "78500",
+        "state_province_code": "IT-CO"
+      },
+      "parcel_items": [
+        {
+          "description": "T-Shirt XL",
+          "hs_code": "620520",
+          "intended_use": "Personal use",
+          "item_id": "5552",
+          "material_content": "100% Cotton",
+          "mid_code": "NLOZR92MEL",
+          "origin_country": "NL",
+          "product_id": "19284",
+          "properties": {
+            "color": "green",
+            "size": "red"
+          },
+          "quantity": 1,
+          "sku": "TS1234",
+          "price": {
+            "currency": "EUR",
+            "value": "6.15"
+          },
+          "weight": {
+            "unit": "kg",
+            "value": 0.4
+          }
+        }
+      ],
+      "ship_with": {
+        "type": "shipping_option_code",
+        "properties": {
+          "contract_id": 517,
+          "shipping_option_code": "postnl:standard"
+        }
+      },
+      "source_id": "123",
+      "to_address": {
+        "address_line_1": "33 rue de Stalingrad",
+        "address_line_2": "",
+        "city": "Cermenate",
+        "company_name": "Company",
+        "country_code": "IT",
+        "email": "facturation@exemple.test",
+        "house_number": "45",
+        "name": "Laurent Kuchto",
+        "phone_number": "",
+        "po_box": "12345",
+        "postal_code": "78500",
+        "state_province_code": "IT-CO"
+      },
+      "tracking_numbers": [
+        {
+          "carrier_code": "postnl",
+          "tracking_number": "123456789",
+          "tracking_url": "https://example.com"
+        }
+      ],
+      "updated_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  "output": {
+    "announced_at": "2024-01-01T00:00:00Z",
+    "created_at": "2024-01-01T00:00:00Z",
+    "details": {
+      "brand_id": 123,
+      "expected_delivery_date": "2024-01-03",
+      "integration_id": 456,
+      "is_mail_box": false,
+      "is_return": false,
+      "is_to_service_point": false
+    },
+    "events": [
+      {
+        "event_at": "2024-01-02T00:00:00Z",
+        "event_type": "carrier",
+        "phase": "accepted",
+        "exception": "none",
+        "sub_status": "none",
+        "description": "Parcel has been accepted by the carrier.",
+        "status_type": "success"
+      }
+    ],
+    "from_address": {
+      "address_line_1": "33 rue de Stalingrad",
+      "address_line_2": "",
+      "city": "Cermenate",
+      "company_name": "Company",
+      "country_code": "IT",
+      "email": "facturation@exemple.test",
+      "house_number": "45",
+      "name": "Laurent Kuchto",
+      "phone_number": "",
+      "po_box": "12345",
+      "postal_code": "78500",
+      "state_province_code": "IT-CO"
+    },
+    "parcel_items": [
+      {
+        "description": "T-Shirt XL",
+        "hs_code": "620520",
+        "intended_use": "Personal use",
+        "item_id": "5552",
+        "material_content": "100% Cotton",
+        "mid_code": "NLOZR92MEL",
+        "origin_country": "NL",
+        "product_id": "19284",
+        "properties": {
+          "color": "green",
+          "size": "red"
+        },
+        "quantity": 1,
+        "sku": "TS1234",
+        "price": {
+          "currency": "EUR",
+          "value": "6.15"
+        },
+        "weight": {
+          "unit": "kg",
+          "value": 0.4
+        }
+      }
+    ],
+    "ship_with": {
+      "type": "shipping_option_code",
+      "properties": {
+        "contract_id": 517,
+        "shipping_option_code": "postnl:standard"
+      }
+    },
+    "source_id": "123",
+    "to_address": {
+      "address_line_1": "33 rue de Stalingrad",
+      "address_line_2": "",
+      "city": "Cermenate",
+      "company_name": "Company",
+      "country_code": "IT",
+      "email": "facturation@exemple.test",
+      "house_number": "45",
+      "name": "Laurent Kuchto",
+      "phone_number": "",
+      "po_box": "12345",
+      "postal_code": "78500",
+      "state_province_code": "IT-CO"
+    },
+    "tracking_numbers": [
+      {
+        "carrier_code": "postnl",
+        "tracking_number": "123456789",
+        "tracking_url": "https://example.com"
+      }
+    ],
+    "updated_at": "2024-01-01T00:00:00Z"
+  }
+}

@@ -1,0 +1,255 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "cursor": "cj0xJnA9MzAw",
+    "from_date": "2022-04-06 00:00:00",
+    "to_date": "2022-04-07 00:00:00",
+    "parent_parcel_status": "announced",
+    "page_size": 10
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v3/returns",
+    "query": {
+      "cursor": "cj0xJnA9MzAw",
+      "from_date": "2022-04-06 00:00:00",
+      "to_date": "2022-04-07 00:00:00",
+      "parent_parcel_status": "announced",
+      "page_size": "10"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "next": "http://panel.sendcloud.sc/api/v3/returns?cursor=cD0z&page_size=1",
+      "previous": "http://panel.sendcloud.sc/api/v3/returns?cursor=cD0z&page_size=2",
+      "data": [
+        {
+          "created_at": "2022-07-18T15:34:21.869312+02:00",
+          "is_cancellable": false,
+          "label_cost": {
+            "value": 6.15,
+            "currency": "EUR"
+          },
+          "converted_label_cost": {
+            "value": "5.30",
+            "currency": "GBP",
+            "rate": "0.86100000",
+            "rate_date": "2022-07-17",
+            "reference_rate": "0.84411765",
+            "currency_conversion_fee": {
+              "rate": "0.0200",
+              "value": "0.11",
+              "currency": "GBP"
+            }
+          },
+          "delivered_at": 1734946171662,
+          "delivered_at_iso": "2022-07-18T15:34:21.869312+02:00",
+          "shipping_product": {
+            "code": "postnl:standard/return"
+          },
+          "shipping_option": {
+            "code": "postnl:standard/signature"
+          },
+          "collo_count": 1,
+          "brand_id": 1,
+          "tracking_number": "JVGL1234567800001339",
+          "tracking_numbers": [
+            {
+              "tracking_number": "JVGL1234567800001339"
+            }
+          ],
+          "dimensions": {
+            "length": 3,
+            "width": 3,
+            "height": 3,
+            "unit": "cm"
+          },
+          "parcel_items": [],
+          "insurance": false,
+          "label_url": "https://panel.sendcloud.sc/api/v3/parcels/7/documents/label",
+          "label": {
+            "label_printer": "https://panel.sendcloud.sc/api/v3/parcels/7/documents/label",
+            "normal_printer": [
+              "https://panel.sendcloud.sc/api/v3/parcels/7/documents/label?paper_size=a4",
+              "https://panel.sendcloud.sc/api/v3/parcels/7/documents/label?paper_size=a4",
+              "https://panel.sendcloud.sc/api/v3/parcels/7/documents/label?paper_size=a4",
+              "https://panel.sendcloud.sc/api/v3/parcels/7/documents/label?paper_size=a4"
+            ]
+          },
+          "tracking_url": "https://tracking.eu-central-1-0.sendcloud.sc/forward?carrier=postnl&code=JVGL1234567800001339&destination=NL&lang=en-us&source=NL&type=parcel&verification=5611+JV&servicepoint_verification=&created_at=2022-07-18",
+          "send_tracking_emails": false,
+          "weight": {
+            "value": 1,
+            "unit": "kg"
+          },
+          "from_address": {
+            "name": "Gregory van der Poel",
+            "address_line_1": "Merchant Street",
+            "address_line_2": "",
+            "house_number": "1",
+            "postal_code": "5611 LX",
+            "city": "Eindhoven",
+            "country_code": "NL",
+            "email": "marchand@exemple.test"
+          },
+          "to_address": {
+            "name": "Customer3",
+            "po_box": "",
+            "address_line_1": "Customer Street3",
+            "address_line_2": "",
+            "house_number": "12",
+            "postal_code": "5611 JV",
+            "city": "Eindhoven",
+            "state_province_code": "Noord Brabant",
+            "country_code": "NL",
+            "email": "client@exemple.test"
+          },
+          "reason": {
+            "id": 1,
+            "description": "Product did not match expectations"
+          },
+          "refund": {
+            "refund_type": "exchange",
+            "message": "Exchange for size M"
+          },
+          "return_fee": {
+            "value": 1.5,
+            "currency": "EUR"
+          },
+          "order_number": "",
+          "status_history": [
+            {
+              "carrier_update_timestamp": "2022-07-18T15:34:21.862840+02:00",
+              "parcel_status_history_id": "1",
+              "parent_status": "Ready to Ship",
+              "carrier_code": "some-carrier-code",
+              "carrier_message": "some-carrier-message"
+            }
+          ],
+          "customs_invoice_nr": "",
+          "customs_shipment_type": 2
+        }
+      ]
+    }
+  },
+  "output": {
+    "next": "http://panel.sendcloud.sc/api/v3/returns?cursor=cD0z&page_size=1",
+    "previous": "http://panel.sendcloud.sc/api/v3/returns?cursor=cD0z&page_size=2",
+    "data": [
+      {
+        "created_at": "2022-07-18T15:34:21.869312+02:00",
+        "is_cancellable": false,
+        "label_cost": {
+          "value": 6.15,
+          "currency": "EUR"
+        },
+        "converted_label_cost": {
+          "value": "5.30",
+          "currency": "GBP",
+          "rate": "0.86100000",
+          "rate_date": "2022-07-17",
+          "reference_rate": "0.84411765",
+          "currency_conversion_fee": {
+            "rate": "0.0200",
+            "value": "0.11",
+            "currency": "GBP"
+          }
+        },
+        "delivered_at": 1734946171662,
+        "delivered_at_iso": "2022-07-18T15:34:21.869312+02:00",
+        "shipping_product": {
+          "code": "postnl:standard/return"
+        },
+        "shipping_option": {
+          "code": "postnl:standard/signature"
+        },
+        "collo_count": 1,
+        "brand_id": 1,
+        "tracking_number": "JVGL1234567800001339",
+        "tracking_numbers": [
+          {
+            "tracking_number": "JVGL1234567800001339"
+          }
+        ],
+        "dimensions": {
+          "length": 3,
+          "width": 3,
+          "height": 3,
+          "unit": "cm"
+        },
+        "parcel_items": [],
+        "insurance": false,
+        "label_url": "https://panel.sendcloud.sc/api/v3/parcels/7/documents/label",
+        "label": {
+          "label_printer": "https://panel.sendcloud.sc/api/v3/parcels/7/documents/label",
+          "normal_printer": [
+            "https://panel.sendcloud.sc/api/v3/parcels/7/documents/label?paper_size=a4",
+            "https://panel.sendcloud.sc/api/v3/parcels/7/documents/label?paper_size=a4",
+            "https://panel.sendcloud.sc/api/v3/parcels/7/documents/label?paper_size=a4",
+            "https://panel.sendcloud.sc/api/v3/parcels/7/documents/label?paper_size=a4"
+          ]
+        },
+        "tracking_url": "https://tracking.eu-central-1-0.sendcloud.sc/forward?carrier=postnl&code=JVGL1234567800001339&destination=NL&lang=en-us&source=NL&type=parcel&verification=5611+JV&servicepoint_verification=&created_at=2022-07-18",
+        "send_tracking_emails": false,
+        "weight": {
+          "value": 1,
+          "unit": "kg"
+        },
+        "from_address": {
+          "name": "Gregory van der Poel",
+          "address_line_1": "Merchant Street",
+          "address_line_2": "",
+          "house_number": "1",
+          "postal_code": "5611 LX",
+          "city": "Eindhoven",
+          "country_code": "NL",
+          "email": "marchand@exemple.test"
+        },
+        "to_address": {
+          "name": "Customer3",
+          "po_box": "",
+          "address_line_1": "Customer Street3",
+          "address_line_2": "",
+          "house_number": "12",
+          "postal_code": "5611 JV",
+          "city": "Eindhoven",
+          "state_province_code": "Noord Brabant",
+          "country_code": "NL",
+          "email": "client@exemple.test"
+        },
+        "reason": {
+          "id": 1,
+          "description": "Product did not match expectations"
+        },
+        "refund": {
+          "refund_type": "exchange",
+          "message": "Exchange for size M"
+        },
+        "return_fee": {
+          "value": 1.5,
+          "currency": "EUR"
+        },
+        "order_number": "",
+        "status_history": [
+          {
+            "carrier_update_timestamp": "2022-07-18T15:34:21.862840+02:00",
+            "parcel_status_history_id": "1",
+            "parent_status": "Ready to Ship",
+            "carrier_code": "some-carrier-code",
+            "carrier_message": "some-carrier-message"
+          }
+        ],
+        "customs_invoice_nr": "",
+        "customs_shipment_type": 2
+      }
+    ]
+  }
+}

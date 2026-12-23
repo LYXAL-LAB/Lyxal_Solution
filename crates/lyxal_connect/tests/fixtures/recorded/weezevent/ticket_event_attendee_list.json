@@ -1,0 +1,163 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "organization_id": 1,
+    "event_id": 1,
+    "rate_in": "1,2,3,4",
+    "order_sold_date_before": "2018-12-30",
+    "order_sold_date_after": "2018-12-30",
+    "scan_status": true,
+    "booking_seat_zone_in": "3e62c62f-757f-4c0f-8380-52d950598146,2307d0ad-5893-4950-b64f-771463db8935",
+    "booking_inventory_in": "3e62c62f-757f-4c0f-8380-52d950598146,2307d0ad-5893-4950-b64f-771463db8935",
+    "booking_rate_in": "1,2,3,4",
+    "buyer_email": "acheteur@exemple.test",
+    "partner_id": "d65161d5-19f9-477e-981b-2d649bee5334,3e62c62f-757f-4c0f-8380-52d950598146",
+    "rate_template_in": "d65161d5-19f9-477e-981b-2d649bee5334,3e62c62f-757f-4c0f-8380-52d950598146",
+    "modified_gt": "2021-04-26",
+    "include_deleted": true,
+    "order_status_in": "valid,unknown"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/ticket/organizations/1/events/1/attendees",
+    "query": {
+      "rate__in": "1,2,3,4",
+      "order__sold_date_before": "2018-12-30",
+      "order__sold_date_after": "2018-12-30",
+      "scan_status": "true",
+      "booking__seat__zone__in": "3e62c62f-757f-4c0f-8380-52d950598146,2307d0ad-5893-4950-b64f-771463db8935",
+      "booking__inventory__in": "3e62c62f-757f-4c0f-8380-52d950598146,2307d0ad-5893-4950-b64f-771463db8935",
+      "booking__rate__in": "1,2,3,4",
+      "buyer_email": "acheteur@exemple.test",
+      "partner_id": "d65161d5-19f9-477e-981b-2d649bee5334,3e62c62f-757f-4c0f-8380-52d950598146",
+      "rate_template__in": "d65161d5-19f9-477e-981b-2d649bee5334,3e62c62f-757f-4c0f-8380-52d950598146",
+      "modified__gt": "2021-04-26",
+      "include_deleted": "true",
+      "order__status__in": "valid,unknown"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "id": 1,
+        "id_weez_ticket": "TXXXXXXOXXXXXEXXXXX",
+        "barcode": "XXXXXXXXXXXXXX",
+        "email": "utilisateur@exemple.test",
+        "first_name": "John",
+        "last_name": "WeezDoe",
+        "membership_code": "WE3Z",
+        "paid_price": "10.0",
+        "scanned": "false",
+        "rate": 1,
+        "event": 1,
+        "form": {},
+        "booking": {
+          "booking_uuid": "78967457-2ed8-4923-9b6d-ec18a2819368",
+          "booking_order": "78967457-2ed8-4923-9b6d-ec18a2819368",
+          "inventory": "b5705914-77d3-4bab-b5f7-2608aa7af794",
+          "label": "Seat A",
+          "area_category": "ffb2efff-2091-4280-9135-3029782162b6",
+          "area_zone": "ffb2efff-2091-4280-9135-3029782162b6",
+          "area_zone_name": "North",
+          "contingent": "c46b3dae-7bad-4b68-aa9e-bf342908aa39",
+          "seat_uuid": "c46b3dae-7bad-4b68-aa9e-bf342908aa39",
+          "seat_category": "c46b3dae-7bad-4b68-aa9e-bf342908aa39",
+          "seat_zone": "c46b3dae-7bad-4b68-aa9e-bf342908aa39",
+          "seat_zone_name": "North",
+          "seat_metadata": {},
+          "seat_access": "S1R1",
+          "seat_row": "R1",
+          "seat_seat": "S1",
+          "seat_x": 1,
+          "seat_y": 1,
+          "rate": 1,
+          "rate_name": "My free rate",
+          "rate_category_name": "My Group of rate",
+          "inventory_name": "Stadium"
+        },
+        "ticket_url": "https://google.com",
+        "comment": "",
+        "created": "2015-03-30T15:21:43.782+02:00",
+        "removed": "2015-03-30T15:21:43.782+02:00",
+        "order": {
+          "id_transaction": 1,
+          "sold_date": "2021-04-04T05:19:13Z",
+          "buyer_email": "acheteur@exemple.test",
+          "buyer_last_name": "WeezDoe",
+          "buyer_first_name": "John",
+          "transaction_reference": "CXEXXXXXOXXXXX",
+          "origin": "Weezevent Web",
+          "quantity": 2,
+          "locale": "fr_FR",
+          "currency": "EUR",
+          "status": "valid"
+        }
+      }
+    ]
+  },
+  "output": [
+    {
+      "id": 1,
+      "id_weez_ticket": "TXXXXXXOXXXXXEXXXXX",
+      "barcode": "XXXXXXXXXXXXXX",
+      "email": "utilisateur@exemple.test",
+      "first_name": "John",
+      "last_name": "WeezDoe",
+      "membership_code": "WE3Z",
+      "paid_price": "10.0",
+      "scanned": "false",
+      "rate": 1,
+      "event": 1,
+      "form": {},
+      "booking": {
+        "booking_uuid": "78967457-2ed8-4923-9b6d-ec18a2819368",
+        "booking_order": "78967457-2ed8-4923-9b6d-ec18a2819368",
+        "inventory": "b5705914-77d3-4bab-b5f7-2608aa7af794",
+        "label": "Seat A",
+        "area_category": "ffb2efff-2091-4280-9135-3029782162b6",
+        "area_zone": "ffb2efff-2091-4280-9135-3029782162b6",
+        "area_zone_name": "North",
+        "contingent": "c46b3dae-7bad-4b68-aa9e-bf342908aa39",
+        "seat_uuid": "c46b3dae-7bad-4b68-aa9e-bf342908aa39",
+        "seat_category": "c46b3dae-7bad-4b68-aa9e-bf342908aa39",
+        "seat_zone": "c46b3dae-7bad-4b68-aa9e-bf342908aa39",
+        "seat_zone_name": "North",
+        "seat_metadata": {},
+        "seat_access": "S1R1",
+        "seat_row": "R1",
+        "seat_seat": "S1",
+        "seat_x": 1,
+        "seat_y": 1,
+        "rate": 1,
+        "rate_name": "My free rate",
+        "rate_category_name": "My Group of rate",
+        "inventory_name": "Stadium"
+      },
+      "ticket_url": "https://google.com",
+      "comment": "",
+      "created": "2015-03-30T15:21:43.782+02:00",
+      "removed": "2015-03-30T15:21:43.782+02:00",
+      "order": {
+        "id_transaction": 1,
+        "sold_date": "2021-04-04T05:19:13Z",
+        "buyer_email": "acheteur@exemple.test",
+        "buyer_last_name": "WeezDoe",
+        "buyer_first_name": "John",
+        "transaction_reference": "CXEXXXXXOXXXXX",
+        "origin": "Weezevent Web",
+        "quantity": 2,
+        "locale": "fr_FR",
+        "currency": "EUR",
+        "status": "valid"
+      }
+    }
+  ]
+}

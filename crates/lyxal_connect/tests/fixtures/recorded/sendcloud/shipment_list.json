@@ -1,0 +1,345 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "updated_before": "2018-02-26T11:01:47.505309+00:00",
+    "updated_after": "2018-02-26T11:01:47.505309+00:00",
+    "announced_before": "2018-02-26T11:01:47.505309+00:00",
+    "announced_after": "2018-02-26T11:01:47.505309+00:00",
+    "ids": "13579,24680,12345",
+    "shipment_uuids": "4df31240-daef-40bf-81fc-7a83184073e6,adbb3dce-9756-42b0-838d-a478a5236289",
+    "cursor": "cj0xJnA9MzAw",
+    "page_size": 10
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v3/shipments",
+    "query": {
+      "updated_before": "2018-02-26T11:01:47.505309+00:00",
+      "updated_after": "2018-02-26T11:01:47.505309+00:00",
+      "announced_before": "2018-02-26T11:01:47.505309+00:00",
+      "announced_after": "2018-02-26T11:01:47.505309+00:00",
+      "ids": "13579,24680,12345",
+      "shipment_uuids": "4df31240-daef-40bf-81fc-7a83184073e6,adbb3dce-9756-42b0-838d-a478a5236289",
+      "cursor": "cj0xJnA9MzAw",
+      "page_size": "10"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "link": "<https://panel.sendcloud.sc/api/v3/page-2>; rel=\"next\""
+    },
+    "body": {
+      "data": [
+        {
+          "id": "XXX-Shipment-id",
+          "order_number": "1234567890",
+          "total_order_price": {
+            "currency": "EUR",
+            "value": "11.11"
+          },
+          "parcels": [
+            {
+              "id": 383707309,
+              "status": {
+                "code": "CANCELLED",
+                "message": "Cancelled"
+              },
+              "documents": [
+                {
+                  "type": "label",
+                  "size": "a6",
+                  "link": "https://panel.sendcloud.sc/api/v3/parcels/383707309/documents/label"
+                }
+              ],
+              "dimensions": {
+                "width": "15.00",
+                "length": "5.00",
+                "height": "20.00",
+                "unit": "cm"
+              },
+              "weight": {
+                "value": "1.320",
+                "unit": "kg"
+              },
+              "tracking_url": "https://tracking.eu-central-1-0.sendcloud.sc/forward?carrier=postnl&code=3SYZXG5051720&destination=NL&lang=en-us&source=NL&type=parcel&verification=5642+CV&servicepoint_verification=&created_at=2024-06-07",
+              "tracking_number": "3SYZXG5051720",
+              "tracking_numbers": [
+                {
+                  "tracking_number": "3SYZXG5051720"
+                }
+              ],
+              "additional_carrier_data": {
+                "awb_tracking_number": null,
+                "box_number": null
+              },
+              "created_at": "2024-06-07T09:02:18.864105Z",
+              "updated_at": "2024-06-07T09:32:22.804278Z",
+              "announced_at": "2024-06-07T09:02:19.480225Z",
+              "label_notes": [
+                "I live at the blue door",
+                "The doorbell isn’t working"
+              ],
+              "package_type": "package",
+              "parcel_items": [
+                {
+                  "item_id": "5552",
+                  "description": "T-Shirt XL",
+                  "quantity": 1,
+                  "weight": {
+                    "value": "0.3",
+                    "unit": "kg"
+                  },
+                  "price": {
+                    "value": "12.65",
+                    "currency": "EUR"
+                  },
+                  "hs_code": "620520",
+                  "origin_country": "NL",
+                  "sku": "TS1234",
+                  "product_id": "19284",
+                  "mid_code": "NLOZR92MEL",
+                  "material_content": "100% Cotton",
+                  "intended_use": "Personal use",
+                  "dds_reference": "25FIYPEK0A7573",
+                  "taric_doc_code": "Y142",
+                  "manufacturer_product_id": null,
+                  "manufacturer_product_id_std": "09876543210987",
+                  "properties": {
+                    "size": "XL",
+                    "color": "green"
+                  }
+                },
+                {
+                  "item_id": "98712",
+                  "description": "Sneakers 42",
+                  "quantity": 1,
+                  "weight": {
+                    "value": "1.02",
+                    "unit": "kg"
+                  },
+                  "price": {
+                    "value": "12.65",
+                    "currency": "EUR"
+                  },
+                  "hs_code": "620520",
+                  "origin_country": "US",
+                  "sku": "TS1234",
+                  "product_id": "19284",
+                  "mid_code": "US1234567",
+                  "material_content": "100% Cotton",
+                  "intended_use": "Personal use",
+                  "dds_reference": "25FIYPEK0A7573",
+                  "taric_doc_code": "Y142",
+                  "properties": {
+                    "size": 42,
+                    "color": "black"
+                  }
+                }
+              ]
+            }
+          ],
+          "from_address": {
+            "address_line_1": "Stadhuisplein 10",
+            "address_line_2": "2e verdieping",
+            "city": "Eindhoven",
+            "company_name": "Sendcloud",
+            "country_code": "NL",
+            "email": "destinataire@exemple.test",
+            "house_number": "10",
+            "name": "Marie Doe",
+            "phone_number": "+33199000000",
+            "postal_code": "5611 EM",
+            "po_box": "PO Box 678"
+          },
+          "to_address": {
+            "address_line_1": "Insulindelaan",
+            "address_line_2": "",
+            "city": "Eindhoven",
+            "company_name": "Sendcloud",
+            "country_code": "NL",
+            "email": "expediteur@exemple.test",
+            "house_number": "115",
+            "name": "John Doe",
+            "phone_number": "+33199000000",
+            "postal_code": "5642 CV",
+            "po_box": "PO Box 483"
+          },
+          "ship_with": {
+            "type": "shipping_option_code",
+            "properties": {
+              "shipping_option_code": "postnl:standard",
+              "contract_id": 517
+            }
+          },
+          "customs_information": null,
+          "announced_by": {
+            "id": 12345,
+            "name": "Marie Doe",
+            "email": "destinataire@exemple.test"
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "shipments": [
+      {
+        "id": "XXX-Shipment-id",
+        "order_number": "1234567890",
+        "total_order_price": {
+          "currency": "EUR",
+          "value": "11.11"
+        },
+        "parcels": [
+          {
+            "id": 383707309,
+            "status": {
+              "code": "CANCELLED",
+              "message": "Cancelled"
+            },
+            "documents": [
+              {
+                "type": "label",
+                "size": "a6",
+                "link": "https://panel.sendcloud.sc/api/v3/parcels/383707309/documents/label"
+              }
+            ],
+            "dimensions": {
+              "width": "15.00",
+              "length": "5.00",
+              "height": "20.00",
+              "unit": "cm"
+            },
+            "weight": {
+              "value": "1.320",
+              "unit": "kg"
+            },
+            "tracking_url": "https://tracking.eu-central-1-0.sendcloud.sc/forward?carrier=postnl&code=3SYZXG5051720&destination=NL&lang=en-us&source=NL&type=parcel&verification=5642+CV&servicepoint_verification=&created_at=2024-06-07",
+            "tracking_number": "3SYZXG5051720",
+            "tracking_numbers": [
+              {
+                "tracking_number": "3SYZXG5051720"
+              }
+            ],
+            "additional_carrier_data": {
+              "awb_tracking_number": null,
+              "box_number": null
+            },
+            "created_at": "2024-06-07T09:02:18.864105Z",
+            "updated_at": "2024-06-07T09:32:22.804278Z",
+            "announced_at": "2024-06-07T09:02:19.480225Z",
+            "label_notes": [
+              "I live at the blue door",
+              "The doorbell isn’t working"
+            ],
+            "package_type": "package",
+            "parcel_items": [
+              {
+                "item_id": "5552",
+                "description": "T-Shirt XL",
+                "quantity": 1,
+                "weight": {
+                  "value": "0.3",
+                  "unit": "kg"
+                },
+                "price": {
+                  "value": "12.65",
+                  "currency": "EUR"
+                },
+                "hs_code": "620520",
+                "origin_country": "NL",
+                "sku": "TS1234",
+                "product_id": "19284",
+                "mid_code": "NLOZR92MEL",
+                "material_content": "100% Cotton",
+                "intended_use": "Personal use",
+                "dds_reference": "25FIYPEK0A7573",
+                "taric_doc_code": "Y142",
+                "manufacturer_product_id": null,
+                "manufacturer_product_id_std": "09876543210987",
+                "properties": {
+                  "size": "XL",
+                  "color": "green"
+                }
+              },
+              {
+                "item_id": "98712",
+                "description": "Sneakers 42",
+                "quantity": 1,
+                "weight": {
+                  "value": "1.02",
+                  "unit": "kg"
+                },
+                "price": {
+                  "value": "12.65",
+                  "currency": "EUR"
+                },
+                "hs_code": "620520",
+                "origin_country": "US",
+                "sku": "TS1234",
+                "product_id": "19284",
+                "mid_code": "US1234567",
+                "material_content": "100% Cotton",
+                "intended_use": "Personal use",
+                "dds_reference": "25FIYPEK0A7573",
+                "taric_doc_code": "Y142",
+                "properties": {
+                  "size": 42,
+                  "color": "black"
+                }
+              }
+            ]
+          }
+        ],
+        "from_address": {
+          "address_line_1": "Stadhuisplein 10",
+          "address_line_2": "2e verdieping",
+          "city": "Eindhoven",
+          "company_name": "Sendcloud",
+          "country_code": "NL",
+          "email": "destinataire@exemple.test",
+          "house_number": "10",
+          "name": "Marie Doe",
+          "phone_number": "+33199000000",
+          "postal_code": "5611 EM",
+          "po_box": "PO Box 678"
+        },
+        "to_address": {
+          "address_line_1": "Insulindelaan",
+          "address_line_2": "",
+          "city": "Eindhoven",
+          "company_name": "Sendcloud",
+          "country_code": "NL",
+          "email": "expediteur@exemple.test",
+          "house_number": "115",
+          "name": "John Doe",
+          "phone_number": "+33199000000",
+          "postal_code": "5642 CV",
+          "po_box": "PO Box 483"
+        },
+        "ship_with": {
+          "type": "shipping_option_code",
+          "properties": {
+            "shipping_option_code": "postnl:standard",
+            "contract_id": 517
+          }
+        },
+        "customs_information": null,
+        "announced_by": {
+          "id": 12345,
+          "name": "Marie Doe",
+          "email": "destinataire@exemple.test"
+        }
+      }
+    ]
+  },
+  "next": {
+    "url": "https://panel.sendcloud.sc/api/v3/page-2"
+  }
+}

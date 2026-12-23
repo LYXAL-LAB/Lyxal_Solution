@@ -1,0 +1,67 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "label_type": "PDF_A4",
+    "shipping_offer_code": "MONR-CpourToi",
+    "expected_taking_over_date": "2022-10-20"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/shipping/v3.1/shipping-order",
+    "query": {},
+    "body_json": {
+      "labelType": "PDF_A4",
+      "shippingOfferCode": "MONR-CpourToi",
+      "expectedTakingOverDate": "2022-10-20"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": 200,
+      "timestamp": "2024-02-23T21:15:28+0100",
+      "content": {
+        "id": "2440000000MONR4IA8FR",
+        "status": "PENDING",
+        "shipmentId": 12345,
+        "deliveryPriceExclTax": {
+          "value": 4.3,
+          "currency": "EUR"
+        },
+        "estimatedDeliveryDate": "2024-02-29",
+        "insurancePriceExclTax": {
+          "value": 0.8,
+          "currency": "EUR"
+        },
+        "expectedTakingOverDate": "2024-02-23"
+      }
+    }
+  },
+  "output": {
+    "status": 200,
+    "timestamp": "2024-02-23T21:15:28+0100",
+    "content": {
+      "id": "2440000000MONR4IA8FR",
+      "status": "PENDING",
+      "shipmentId": 12345,
+      "deliveryPriceExclTax": {
+        "value": 4.3,
+        "currency": "EUR"
+      },
+      "estimatedDeliveryDate": "2024-02-29",
+      "insurancePriceExclTax": {
+        "value": 0.8,
+        "currency": "EUR"
+      },
+      "expectedTakingOverDate": "2024-02-23"
+    }
+  }
+}

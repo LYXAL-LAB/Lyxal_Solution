@@ -1,0 +1,43 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "street": "boulevard des capucines",
+    "city": "Paris",
+    "country_iso_code": "FR",
+    "search_networks": [
+      "MONR_NETWORK",
+      "UPSE_NETWORK"
+    ]
+  },
+  "request": {
+    "method": "GET",
+    "path": "/shipping/v3.2/parcel-point-by-network",
+    "query": {
+      "street": "boulevard des capucines",
+      "city": "Paris",
+      "countryIsoCode": "FR",
+      "searchNetworks": [
+        "MONR_NETWORK",
+        "UPSE_NETWORK"
+      ]
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "errors": {
+        "0": {
+          "code": "not_found"
+        }
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

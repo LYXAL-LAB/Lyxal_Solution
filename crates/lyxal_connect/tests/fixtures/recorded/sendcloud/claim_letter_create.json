@@ -1,0 +1,63 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "tracking_number": "3SABCD1234567",
+    "items": [
+      {
+        "description": "T-Shirt",
+        "quantity": 3,
+        "unit_price": 19.95
+      },
+      {
+        "description": "Pants",
+        "quantity": 1,
+        "unit_price": 45
+      }
+    ],
+    "currency_code": "EUR",
+    "tax_rate": 21,
+    "ticket_category": "damaged"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v3/dsf/documents/generate/claim-letter",
+    "query": {},
+    "body_json": {
+      "tracking_number": "3SABCD1234567",
+      "items": [
+        {
+          "description": "T-Shirt",
+          "quantity": 3,
+          "unit_price": 19.95
+        },
+        {
+          "description": "Pants",
+          "quantity": 1,
+          "unit_price": 45
+        }
+      ],
+      "currency_code": "EUR",
+      "tax_rate": 21,
+      "ticket_category": "damaged"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "file_token": "c91f8b81-68d7-5449-aa3b-fbf61e748372",
+      "preview_url": "https://s3.example.com/claim_letter.pdf?token=..."
+    }
+  },
+  "output": {
+    "file_token": "c91f8b81-68d7-5449-aa3b-fbf61e748372",
+    "preview_url": "https://s3.example.com/claim_letter.pdf?token=..."
+  }
+}

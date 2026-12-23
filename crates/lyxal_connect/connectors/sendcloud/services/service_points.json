@@ -1,0 +1,328 @@
+{
+  "operations": [
+    {
+      "id": "service_point_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les points relais",
+        "en": "Retrieve a list of service points"
+      },
+      "input": {
+        "fields": {
+          "country_code": {
+            "pipeline": [
+              {
+                "rule": "country_code_iso2"
+              }
+            ],
+            "required": true
+          },
+          "carrier_code": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "use_integration_carriers": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "address_street": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "address_house_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "address_postal_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "address_city": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "latitude": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "longitude": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "ne_latitude": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "ne_longitude": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "sw_latitude": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "sw_longitude": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "radius": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 100,
+                  "max_value": 50000
+                }
+              }
+            ]
+          },
+          "carrier_service_point_id": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "carrier_shop_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "general_shop_type": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "servicepoint",
+                          "locker",
+                          "post_office",
+                          "carrier_depot"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "service-points"
+        ],
+        "query": {
+          "country_code": "input.country_code",
+          "carrier_code": "input.carrier_code",
+          "use_integration_carriers": "input.use_integration_carriers",
+          "address": "input.address",
+          "address_street": "input.address_street",
+          "address_house_number": "input.address_house_number",
+          "address_postal_code": "input.address_postal_code",
+          "address_city": "input.address_city",
+          "latitude": "input.latitude",
+          "longitude": "input.longitude",
+          "ne_latitude": "input.ne_latitude",
+          "ne_longitude": "input.ne_longitude",
+          "sw_latitude": "input.sw_latitude",
+          "sw_longitude": "input.sw_longitude",
+          "radius": "input.radius",
+          "carrier_service_point_id": "input.carrier_service_point_id",
+          "carrier_shop_type": "input.carrier_shop_type",
+          "general_shop_type": "input.general_shop_type",
+          "limit": "input.limit"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "service_point_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un point relais",
+        "en": "Retrieve a service point"
+      },
+      "input": {
+        "fields": {
+          "service_point_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "service-points",
+          "input.service_point_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "service_point_check_availability",
+      "effect": "read",
+      "labels": {
+        "fr": "Vérifier la disponibilité d'un point relais",
+        "en": "Check availability of a service point"
+      },
+      "input": {
+        "fields": {
+          "service_point_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "service-points",
+          "input.service_point_id",
+          "check-availability"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "organization_id": 102045,
+    "wallet_id": 12,
+    "event_id": 2,
+    "created_at_gte": "2024-06-01T00:00:00Z",
+    "created_at_lte": "2024-07-01T00:00:00Z"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/pay/v2/organizations/102045/transfers",
+    "query": {
+      "wallet_id": "12",
+      "event_id": "2",
+      "created_at__gte": "2024-06-01T00:00:00Z",
+      "created_at__lte": "2024-07-01T00:00:00Z"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "link": "<https://api.weezevent.com/page-2>; rel=\"next\""
+    },
+    "body": [
+      {
+        "id": 12,
+        "amount": 1500,
+        "message": "Internal transfer",
+        "source_wallet_id": 42,
+        "destination_wallet_id": 43,
+        "source_balance_id": 18,
+        "destination_balance_id": 19,
+        "location_id": 7,
+        "operator_id": 5,
+        "created": "2024-06-28T10:30:00Z",
+        "validated": "2024-06-28T10:30:01Z"
+      }
+    ]
+  },
+  "output": [
+    {
+      "id": 12,
+      "amount": 1500,
+      "message": "Internal transfer",
+      "source_wallet_id": 42,
+      "destination_wallet_id": 43,
+      "source_balance_id": 18,
+      "destination_balance_id": 19,
+      "location_id": 7,
+      "operator_id": 5,
+      "created": "2024-06-28T10:30:00Z",
+      "validated": "2024-06-28T10:30:01Z"
+    }
+  ],
+  "next": {
+    "url": "https://api.weezevent.com/page-2"
+  }
+}

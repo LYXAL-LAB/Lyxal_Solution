@@ -1,0 +1,269 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "organization_id": 102045,
+    "transaction_id": 1,
+    "expand": "desk,transaction_rows.transaction_row_payments.buyer"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/pay/v2/organizations/102045/transactions/1",
+    "query": {
+      "expand": "desk,transaction_rows.transaction_row_payments.buyer"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "application_id": 45,
+      "cancelled_transaction": {
+        "transaction_id": 3,
+        "url": "https://something.com"
+      },
+      "created_at": "2023-09-15T09:03:00Z",
+      "desk_id": 3,
+      "event_id": 1,
+      "email_address": "exemple",
+      "id": 980,
+      "location": {
+        "id": 3,
+        "name": "B01 - Central bar",
+        "public_name": "Central bar"
+      },
+      "location_id": 3,
+      "merchant": {
+        "id": 6,
+        "name": "FT07 - Chicken & Fries food truck"
+      },
+      "merchant_id": 6,
+      "operator_id": 88,
+      "operator_wallet_id": 122,
+      "order_id": 67,
+      "origin": "API",
+      "payment_type": "REGULAR",
+      "transaction_identifiers": {},
+      "transaction_rows": [
+        {
+          "canceled_transaction_id": 109,
+          "canceled_transaction_row_id": 109,
+          "cancellations": [
+            {}
+          ],
+          "compound_transaction_row_id": 124,
+          "id": 123,
+          "menu_step_id": 8,
+          "menu_transaction_row_id": 125,
+          "menu_quantity": 2,
+          "product_id": 32,
+          "reduction_rate": 0.2,
+          "refundable_counter_id": 2,
+          "refundable_counter_period_id": 6,
+          "refundable_counter_wallet_id": 982,
+          "refundable_counter_weight": 1,
+          "transaction_row_payments": [
+            {}
+          ],
+          "unit_amount": 500,
+          "product_url": "exemple",
+          "vat_rate": 5
+        }
+      ],
+      "status": "ABORTED",
+      "validated_at": "2023-09-15T09:03:00Z",
+      "started_at": "2023-09-15T09:03:00Z",
+      "type": "SALES",
+      "payment_method_type": "ONLINE",
+      "applied_discounts": [
+        {
+          "discount_name": "Coeff 10%",
+          "recipient_wallet": {
+            "id": 1,
+            "type": "WALLET",
+            "username": "John Snow",
+            "url": "exemple",
+            "wallet_name": "John Snow Ruppies"
+          }
+        }
+      ],
+      "desk": {
+        "id": 1,
+        "name": "exemple",
+        "mode": "TOP_UP"
+      },
+      "device": {
+        "id": 1,
+        "name": "exemple"
+      },
+      "operator_wallet": {
+        "id": 1,
+        "type": "WALLET",
+        "username": "John Snow",
+        "wallet_name": "John Snow Ruppies",
+        "url": "https://something.com"
+      },
+      "order": {
+        "reference": "exemple",
+        "status": "Cancelled",
+        "order_chip": {
+          "short_tag": "RTGHOS",
+          "tag": "H6Y7U9K8J5J7"
+        },
+        "pick_up_location": "exemple",
+        "pick_up_time": "exemple",
+        "widget_uuid": "exemple",
+        "widget_name": "exemple",
+        "chip_pick_up_enabled": false,
+        "wallet": {
+          "id": 1,
+          "tag": "exemple",
+          "short_tag": "exemple"
+        }
+      },
+      "preorder_forms": {
+        "buyer": {
+          "id": 123,
+          "name": "buyer.form.name",
+          "fields": [
+            {}
+          ]
+        },
+        "shop": {
+          "id": 123,
+          "name": "buyer.form.name",
+          "fields": [
+            {}
+          ]
+        }
+      }
+    }
+  },
+  "output": {
+    "application_id": 45,
+    "cancelled_transaction": {
+      "transaction_id": 3,
+      "url": "https://something.com"
+    },
+    "created_at": "2023-09-15T09:03:00Z",
+    "desk_id": 3,
+    "event_id": 1,
+    "email_address": "exemple",
+    "id": 980,
+    "location": {
+      "id": 3,
+      "name": "B01 - Central bar",
+      "public_name": "Central bar"
+    },
+    "location_id": 3,
+    "merchant": {
+      "id": 6,
+      "name": "FT07 - Chicken & Fries food truck"
+    },
+    "merchant_id": 6,
+    "operator_id": 88,
+    "operator_wallet_id": 122,
+    "order_id": 67,
+    "origin": "API",
+    "payment_type": "REGULAR",
+    "transaction_identifiers": {},
+    "transaction_rows": [
+      {
+        "canceled_transaction_id": 109,
+        "canceled_transaction_row_id": 109,
+        "cancellations": [
+          {}
+        ],
+        "compound_transaction_row_id": 124,
+        "id": 123,
+        "menu_step_id": 8,
+        "menu_transaction_row_id": 125,
+        "menu_quantity": 2,
+        "product_id": 32,
+        "reduction_rate": 0.2,
+        "refundable_counter_id": 2,
+        "refundable_counter_period_id": 6,
+        "refundable_counter_wallet_id": 982,
+        "refundable_counter_weight": 1,
+        "transaction_row_payments": [
+          {}
+        ],
+        "unit_amount": 500,
+        "product_url": "exemple",
+        "vat_rate": 5
+      }
+    ],
+    "status": "ABORTED",
+    "validated_at": "2023-09-15T09:03:00Z",
+    "started_at": "2023-09-15T09:03:00Z",
+    "type": "SALES",
+    "payment_method_type": "ONLINE",
+    "applied_discounts": [
+      {
+        "discount_name": "Coeff 10%",
+        "recipient_wallet": {
+          "id": 1,
+          "type": "WALLET",
+          "username": "John Snow",
+          "url": "exemple",
+          "wallet_name": "John Snow Ruppies"
+        }
+      }
+    ],
+    "desk": {
+      "id": 1,
+      "name": "exemple",
+      "mode": "TOP_UP"
+    },
+    "device": {
+      "id": 1,
+      "name": "exemple"
+    },
+    "operator_wallet": {
+      "id": 1,
+      "type": "WALLET",
+      "username": "John Snow",
+      "wallet_name": "John Snow Ruppies",
+      "url": "https://something.com"
+    },
+    "order": {
+      "reference": "exemple",
+      "status": "Cancelled",
+      "order_chip": {
+        "short_tag": "RTGHOS",
+        "tag": "H6Y7U9K8J5J7"
+      },
+      "pick_up_location": "exemple",
+      "pick_up_time": "exemple",
+      "widget_uuid": "exemple",
+      "widget_name": "exemple",
+      "chip_pick_up_enabled": false,
+      "wallet": {
+        "id": 1,
+        "tag": "exemple",
+        "short_tag": "exemple"
+      }
+    },
+    "preorder_forms": {
+      "buyer": {
+        "id": 123,
+        "name": "buyer.form.name",
+        "fields": [
+          {}
+        ]
+      },
+      "shop": {
+        "id": 123,
+        "name": "buyer.form.name",
+        "fields": [
+          {}
+        ]
+      }
+    }
+  }
+}

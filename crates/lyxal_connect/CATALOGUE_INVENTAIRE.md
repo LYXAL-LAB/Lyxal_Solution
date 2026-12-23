@@ -254,22 +254,22 @@ site de l'éditeur et par recherche ; les autres datent du 2026-12-01.
 | Procore | BTP, chantier, terrain | OAuth2 | https://developers.procore.com/ | doc | OpenAPI 3.0 complète (`/api/v1/resource_groups/full_oas?version=1`, 3 463 opérations) | webhooks | gestion de chantier (grands comptes) ; connecteur `procore` (lot C7, périmètre) |
 | Fieldwire | BTP, chantier, terrain | jeton | https://developers.fieldwire.com/ | doc | 634 blocs OpenAPI de la référence ; suite des listes dans les en-têtes `X-Has-More` et `X-Last-Synced-At` | webhooks | suivi de chantier |
 | Batiprix | BTP, chantier, terrain | — | https://www.batiprix.com/ | priv | — | — | bibliothèque de prix ; pas d'API publique connue |
-| PrestaShop | Commerce en ligne, caisse, places de marché | clé (webservice) | https://devdocs.prestashop-project.org/ | doc | webservice XML (pas d'OpenAPI) | modules | boutique hébergée par le marchand (adresse choisie) |
-| WiziShop | Commerce en ligne, caisse, places de marché | à vérifier | https://www.wizishop.fr/ | doc | à vérifier | — |  |
-| Mirakl | Commerce en ligne, caisse, places de marché | clé | https://developer.mirakl.com/ | doc | OpenAPI par API (à confirmer) | — | places de marché |
-| Cdiscount Marketplace | Commerce en ligne, caisse, places de marché | OAuth2 | https://dev.cdiscount.com/ | nj | à vérifier | — |  |
-| leboncoin (pro) | Commerce en ligne, caisse, places de marché | à vérifier | https://developers.leboncoin.fr/ | nj | à vérifier | — | API réservée aux partenaires |
-| Ankorstore | Commerce en ligne, caisse, places de marché | OAuth2 client_credentials | https://ankorstore.github.io/api-docs/ | doc | OpenAPI (à confirmer) | webhooks | grossiste en ligne |
-| Hiboutik | Commerce en ligne, caisse, places de marché | Basic | https://www.hiboutik.com/api | doc | à confirmer | webhooks | caisse des commerçants |
-| Zelty | Commerce en ligne, caisse, places de marché | jeton | https://api.zelty.fr/ | nj | à vérifier | webhooks | caisse des restaurants |
-| Lightspeed (caisse) | Commerce en ligne, caisse, places de marché | OAuth2 | https://developers.lightspeedhq.com/ | doc | à confirmer | webhooks | caisse |
-| Zenchef | Agenda, rendez-vous, réservation | jeton | https://docs.zenchef.com/ | nj | à vérifier | webhooks | réservation de restaurants |
-| Mondial Relay | Transport, expédition, flotte | clé (webservice) | https://api.mondialrelay.com/ | doc | SOAP et REST (à confirmer) | — | points relais |
-| Chronopost | Transport, expédition, flotte | compte (webservice) | https://www.chronopost.fr/ | nj | SOAP | — |  |
-| Boxtal | Transport, expédition, flotte | OAuth2 / clé | https://developer.boxtal.com/ | doc | à confirmer | webhooks | comparateur de transporteurs |
-| Sendcloud | Transport, expédition, flotte | Basic / OAuth2 | https://api.sendcloud.dev/ | doc | OpenAPI publiée (à confirmer) | webhooks signés (HMAC-SHA256) |  |
+| PrestaShop | Commerce en ligne, caisse, places de marché | clé (webservice) | https://devdocs.prestashop-project.org/ | doc | webservice XML (pas d'OpenAPI) | modules | boutique hébergée par le marchand (adresse choisie) ; reporté au lot C7 bis (XML) |
+| WiziShop | Commerce en ligne, caisse, places de marché | à vérifier | https://www.wizishop.fr/ | doc | aucune description publique (documentation en application JavaScript, 403 le 2026-12-23) | — | reporté au lot C7 bis |
+| Mirakl | Commerce en ligne, caisse, places de marché | clé (en-tête Authorization sans préfixe) | https://developer.mirakl.com/ | doc | OpenAPI par API, servie derrière l'authentification du portail (401 le 2026-12-23) | — | places de marché ; adresse propre à chaque opérateur ; reporté au lot C7 bis |
+| Cdiscount Marketplace | Commerce en ligne, caisse, places de marché | OAuth2 | https://dev.cdiscount.com/ | nj | référence publique d'Octopia en pages (developer.octopia-io.net), aucune description lisible par machine trouvée | — | reporté au lot C7 bis |
+| leboncoin (pro) | Commerce en ligne, caisse, places de marché | à vérifier | https://developers.leboncoin.fr/ | nj | à vérifier | — | API réservée aux partenaires ; reporté au lot C7 bis |
+| Ankorstore | Commerce en ligne, caisse, places de marché | OAuth2 client_credentials | https://ankorstore.github.io/api-docs/ | doc | OpenAPI 3.1 inscrite dans la page (124 opérations, CC0 1.0 ; corps JSON:API `application/vnd.api+json`) | webhooks | grossiste en ligne ; reporté au lot C7 bis (type de contenu JSON:API) |
+| Hiboutik | Commerce en ligne, caisse, places de marché | Basic | https://www.hiboutik.com/api | doc | description JSON servie dans chaque compte seulement (Paramètres, API) | webhooks | caisse des commerçants ; adresse `{compte}.hiboutik.com` ; reporté au lot C7 bis |
+| Zelty | Commerce en ligne, caisse, places de marché | jeton | https://api.zelty.fr/ | nj | documentation non joignable sans compte (403 le 2026-12-23) | webhooks | caisse des restaurants ; reporté au lot C7 bis |
+| Lightspeed (caisse) | Commerce en ligne, caisse, places de marché | OAuth2 | https://developers.lightspeedhq.com/ | doc | plusieurs produits et API distincts (Retail R-Series et X-Series, K-Series, eCom), à étudier un par un | webhooks | caisse ; reporté au lot C7 bis |
+| Zenchef | Agenda, rendez-vous, réservation | jeton | https://docs.zenchef.com/ | nj | documentation non joignable (502 et 404 le 2026-12-23) | webhooks | réservation de restaurants ; reporté au lot C7 bis |
+| Mondial Relay | Transport, expédition, flotte | clé (webservice) | https://api.mondialrelay.com/ | doc | webservice SOAP / XML | — | points relais ; reporté au lot C7 bis (SOAP) |
+| Chronopost | Transport, expédition, flotte | compte (webservice) | https://www.chronopost.fr/ | nj | SOAP | — | reporté au lot C7 bis (SOAP) |
+| Boxtal | Transport, expédition, flotte | Basic (clés de l'application) / jeton | https://developer.boxtal.com/fr/fr/api-v3 | doc | OpenAPI 3.0.1 « API v3 » servie à l'application de documentation (14 opérations, sans licence) | webhooks signés (HMAC-SHA256, `x-bxt-signature`, encodage non documenté) | comparateur de transporteurs ; connecteur `boxtal` (lot C7 bis) |
+| Sendcloud | Transport, expédition, flotte | OAuth2 client_credentials / Basic | https://sendcloud.dev/api/v3 | doc | OpenAPI 3.1, 34 fichiers (`sendcloud.dev/.openapi/v3/<domaine>/openapi.yaml`, Apache 2.0) | webhooks signés (HMAC-SHA256 hexadécimal du corps, `Sendcloud-Signature`) | connecteur `sendcloud` (lot C7 bis) |
 | HelloAsso | Paiement, encaissement | OAuth2 client_credentials | https://dev.helloasso.com/ | doc | Swagger publié (à confirmer) | notifications | associations |
-| Weezevent | Événements, webinaires, billetterie | clé | https://api.weezevent.com/ | doc | à confirmer | webhooks | billetterie |
+| Weezevent | Événements, webinaires, billetterie | OAuth2 client_credentials | https://docapi.weezevent.com/ | doc | OpenAPI 3.1 par API (WeezTicket, WeezAccess, WeezPay ; Apache 2.0) | webhooks créés par Weezevent, signés par PBKDF2-HMAC-SHA256 (`SIGNATURE_256`) | billetterie, contrôle d'accès, paiement sans espèces ; connecteur `weezevent` (lot C7 bis) |
 | noCRM.io | CRM, ventes, prospection | clé | https://www.nocrm.io/api | doc | à confirmer | webhooks | CRM français |
 | Axeptio | Marketing, e-mailing, SMS | à vérifier | https://www.axept.io/ | nj | à vérifier | webhooks | consentement (RGPD) |
 | Didomi | Marketing, e-mailing, SMS | OAuth2 client_credentials | https://developers.didomi.io/ | doc | OpenAPI (à confirmer) | webhooks | consentement (RGPD) |
@@ -485,21 +485,21 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 159 | Inqom | Comptabilité, trésorerie, dépenses | OAuth2 | OpenAPI 3.0 (`api.inqom.com/api/documentation`, 886 opérations dont l'API interne) | — | 0 : — |  | très fort | C7 (inqom : 69 opérations ; facturation, paiement et analytique reportés) |
 | 160 | MyUnisoft | Comptabilité, trésorerie, dépenses | clé + jeton de cabinet | documentation Postman, sans OpenAPI | — | 0 : — |  | très fort | C7 reporté (aucune description lisible par machine ; clé de partenaire jointe à un jeton) |
 | 161 | Archireport | BTP, chantier, terrain | à vérifier | non vérifié (service joignable, documentation derrière un jeton, 401 le 2026-12-23) | à vérifier | 0 : — |  | très fort | C7 reporté (aucune documentation publique) |
-| 162 | Sendcloud | Transport, expédition, flotte | OAuth2 client_credentials | OpenAPI publiée (à confirmer) | webhooks signés (HMAC-SHA256) | 3 : MK NG PD |  | très fort | C7 bis |
-| 163 | Weezevent | Événements, webinaires, billetterie | — | à confirmer | webhooks | 1 : ZP | 1322 | très fort | C7 bis |
-| 164 | Mirakl | Commerce en ligne, caisse, places de marché | — | OpenAPI par API (à confirmer) | — | 1 : MK |  | très fort | C7 bis |
-| 165 | PrestaShop | Commerce en ligne, caisse, places de marché | — | webservice XML (pas d'OpenAPI) | modules | 1 : MK |  | très fort | C7 bis |
-| 166 | WiziShop | Commerce en ligne, caisse, places de marché | — | à vérifier | — | 1 : MK |  | très fort | C7 bis |
-| 167 | Ankorstore | Commerce en ligne, caisse, places de marché | OAuth2 client_credentials | OpenAPI (à confirmer) | webhooks | 0 : — |  | très fort | C7 bis |
-| 168 | Boxtal | Transport, expédition, flotte | OAuth2 / clé | à confirmer | webhooks | 0 : — |  | très fort | C7 bis |
-| 169 | Hiboutik | Commerce en ligne, caisse, places de marché | Basic | à confirmer | webhooks | 0 : — |  | très fort | C7 bis |
-| 170 | Lightspeed (caisse) | Commerce en ligne, caisse, places de marché | OAuth2 | à confirmer | webhooks | 0 : — |  | très fort | C7 bis |
-| 171 | Mondial Relay | Transport, expédition, flotte | clé (webservice) | SOAP et REST (à confirmer) | — | 0 : — |  | très fort | C7 bis |
-| 172 | Cdiscount Marketplace | Commerce en ligne, caisse, places de marché | OAuth2 | à vérifier | — | 0 : — |  | très fort | C7 bis |
-| 173 | Chronopost | Transport, expédition, flotte | compte (webservice) | SOAP | — | 0 : — |  | très fort | C7 bis |
-| 174 | leboncoin (pro) | Commerce en ligne, caisse, places de marché | à vérifier | à vérifier | — | 0 : — |  | très fort | C7 bis |
-| 175 | Zelty | Commerce en ligne, caisse, places de marché | jeton | à vérifier | webhooks | 0 : — |  | très fort | C7 bis |
-| 176 | Zenchef | Agenda, rendez-vous, réservation | jeton | à vérifier | webhooks | 0 : — |  | très fort | C7 bis |
+| 162 | Sendcloud | Transport, expédition, flotte | OAuth2 client_credentials / Basic | OpenAPI 3.1, 34 fichiers (Apache 2.0) | webhooks signés (HMAC-SHA256) | 3 : MK NG PD |  | très fort | C7 bis (sendcloud : 119 opérations) |
+| 163 | Weezevent | Événements, webinaires, billetterie | OAuth2 client_credentials | OpenAPI 3.1 par API (Apache 2.0) | webhooks (PBKDF2-HMAC-SHA256) | 1 : ZP | 1322 | très fort | C7 bis (weezevent : 127 opérations ; webhooks reportés) |
+| 164 | Mirakl | Commerce en ligne, caisse, places de marché | — | OpenAPI par API, derrière l'authentification du portail | — | 1 : MK |  | très fort | C7 bis reporté (description servie à un compte ; adresse par opérateur) |
+| 165 | PrestaShop | Commerce en ligne, caisse, places de marché | — | webservice XML (pas d'OpenAPI) | modules | 1 : MK |  | très fort | C7 bis reporté (webservice XML) |
+| 166 | WiziShop | Commerce en ligne, caisse, places de marché | — | aucune description publique | — | 1 : MK |  | très fort | C7 bis reporté (aucune description publique) |
+| 167 | Ankorstore | Commerce en ligne, caisse, places de marché | OAuth2 client_credentials | OpenAPI 3.1 (CC0 1.0, JSON:API) | webhooks | 0 : — |  | très fort | C7 bis reporté (type de contenu `application/vnd.api+json` : réglage du générateur à écrire) |
+| 168 | Boxtal | Transport, expédition, flotte | Basic / jeton | OpenAPI 3.0.1 « API v3 » (sans licence) | webhooks | 0 : — |  | très fort | C7 bis (boxtal : 8 opérations ; souscriptions aux webhooks reportées) |
+| 169 | Hiboutik | Commerce en ligne, caisse, places de marché | Basic | description servie dans chaque compte | webhooks | 0 : — |  | très fort | C7 bis reporté (description servie à un compte) |
+| 170 | Lightspeed (caisse) | Commerce en ligne, caisse, places de marché | OAuth2 | plusieurs API distinctes | webhooks | 0 : — |  | très fort | C7 bis reporté (plusieurs produits à étudier un par un) |
+| 171 | Mondial Relay | Transport, expédition, flotte | clé (webservice) | SOAP / XML | — | 0 : — |  | très fort | C7 bis reporté (SOAP) |
+| 172 | Cdiscount Marketplace | Commerce en ligne, caisse, places de marché | OAuth2 | référence Octopia en pages, sans description lisible par machine | — | 0 : — |  | très fort | C7 bis reporté (aucune description lisible par machine) |
+| 173 | Chronopost | Transport, expédition, flotte | compte (webservice) | SOAP | — | 0 : — |  | très fort | C7 bis reporté (SOAP) |
+| 174 | leboncoin (pro) | Commerce en ligne, caisse, places de marché | à vérifier | à vérifier | — | 0 : — |  | très fort | C7 bis reporté (API réservée aux partenaires) |
+| 175 | Zelty | Commerce en ligne, caisse, places de marché | jeton | documentation non joignable sans compte | webhooks | 0 : — |  | très fort | C7 bis reporté (aucune description publique) |
+| 176 | Zenchef | Agenda, rendez-vous, réservation | jeton | documentation non joignable | webhooks | 0 : — |  | très fort | C7 bis reporté (aucune description publique) |
 | 177 | Ringover | Téléphonie, SMS, centre d'appels | clé/jeton | OpenAPI (à confirmer) | webhooks | 4 : MK NG PD ZP | 1333 | très fort | C7 ter |
 | 178 | Pappers | Administration, données publiques, entreprises | — | à confirmer | — | 2 : MK ZP | 2728 | très fort | C7 ter |
 | 179 | Sarbacane | Marketing, e-mailing, SMS | — | à confirmer | webhooks | 1 : ZP | 1644 | très fort | C7 ter |

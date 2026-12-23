@@ -28,8 +28,9 @@ du jeton), le **lot CM1** (connecteurs Evoliz, Alma et INPI RNE), le **lot M2** 
 secrets joints à un jeton, encodage Base64 d'un en-tête composé), le **lot CM2** (connecteurs
 Chorus Pro et Bridge), le **lot F1** (formats hors authentification : vérification Svix,
 pagination par total, fin par page vide, refus rendu dans un succès, page suivante en adresse
-relative), le **lot F2** (membre rendu d'une union GraphQL : rejets typés de Swan) et le
-**lot C7** (connecteurs Procore et Inqom) ; la suite
+relative), le **lot F2** (membre rendu d'une union GraphQL : rejets typés de Swan), le
+**lot C7** (connecteurs Procore et Inqom) et le **lot C7 bis** (connecteurs Sendcloud, Boxtal
+et Weezevent) ; la suite
 est dans
 [`ROADMAP.md`](ROADMAP.md). Écrire ou publier un connecteur :
 [`CONNECTORS.md`](CONNECTORS.md).
@@ -945,7 +946,7 @@ leur déclaration est contrôlée par `ConnectorPackage` (`src/composite.rs`) et
   (paramètres triés et encodés comme signés) ; ces en-têtes sont refusés aux descriptions de
   requête.
 * **Reportés** (plan §5.7, §10.4) : OAuth 1.0a (signature HMAC-SHA1 absente de `lyxal_crypto`) et
-  certificat client TLS ; attendent une décision du CTO.
+  certificat client TLS ; décision du CTO du 2026-12-23 : OAuth 1.0a non, certificat client TLS pas maintenant.
 
 ## Jeton de session et gabarit de l'en-tête du jeton (lot M1)
 
@@ -1684,6 +1685,96 @@ autres connecteurs (`--check` rejoué sur tous les connecteurs générés) :
 | Sorties des ressources uniques | `[output] list_keys = ["value"]` : une lecture sans réponse de collection (lecteur, plan Planner, profil, rapports…) rend tout son corps ; 39 opérations (`me_default_drive_get`, `user_drive_get`, `group_planner_get`, `todo_get`…) ne projettent plus une de leurs propriétés de liste |
 | Suivi | `spec_watch.py --fetch` demande `--max-bytes` (description de 45 Mio, 32 Mio permis par défaut) |
 | Version | `0.1.1` (régénération sur la `0.1.0` de la V1) |
+
+## Connecteurs du lot C7 bis : commerce et logistique
+
+Trois connecteurs **générés** par `scripts/connect/generate.py` depuis une description publique,
+lue sans compte, relus (points de `coverage.md` cochés), en version `0.1.0`. Aucun compte n'a été
+créé et aucune API appelée avec une clé : les essais réels viennent à l'étape finale. Un cas
+enregistré par opération (plus un `404` et un `429` par service), rejoué par
+`tests/it/execute.rs` (`recorded_cases_lot_c7_bis`, groupe propre) ; données et opérations
+déclarées jouées par `tests/connectors/<id>.test.surql`. Libellés français écrits à la relecture
+(glossaire, section `[expedition]`) ; noms, descriptions, catégories `logistics` et `events` et
+déclencheur dans `seeds/connect_i18n.surql`. Les descriptions de Sendcloud et de Weezevent sont
+sous licence Apache 2.0 et recopiées sans modification avec le texte de la licence
+(`specs/sendcloud/`, `specs/weezevent/`) ; celle de Boxtal ne porte pas de licence et n'est pas
+recopiée (empreinte dans `coverage.md`). Chaque connecteur a une opération d'essai appelable
+sans entrée ; aucun n'a de « qui suis-je ». Aucun moyen d'authentification ni format déclaré
+nouveau ; trois changements du générateur : en-tête `Authorization: Basic` attendu dans les cas
+d'un moyen `basic` (que le banc de rejeu ouvre avec un identifiant et un mot de passe fictifs),
+types déclarés ensemble (`type: [string, object]`) admis tels quels quand l'un est un scalaire,
+et réglage `[inputs] merge_alternatives`.
+
+| Connecteur | Description | Authentification | Opérations | Points propres |
+| :--- | :--- | :--- | :--- | :--- |
+| `sendcloud` | 32 des 34 descriptions OpenAPI 3.1 de l'API v3 de Sendcloud (`sendcloud.dev/.openapi/v3/<domaine>/openapi.yaml`, Apache 2.0), réunies | Connexion d'application OAuth 2.0 `client_credentials` (`account.sendcloud.com/oauth2/token`, clés de l'intégration en Basic, portée `api`, jeton d'une heure), ou clé publique et clé secrète en Basic à chaque appel | 119 dans 16 services (expéditions et étiquettes, colis, options et tarifs, commandes, intégrations, retours, enlèvements, points relais, adresses, contrats, réglages d'expédition, factures, délais et rapports, assistance, abonnements aux événements, compte) ; 9 exclues | Listes à curseur lues dans l'en-tête `Link` (14 listes) ; 7 `POST` qui ne font que lire (options et tarifs, droits et taxes, validation d'une adresse ou d'un retour, disponibilité d'un point relais) ; documents d'un colis rendus en binaire (PDF) ; déclencheur `events` (webhook saisi, HMAC-SHA256 hexadécimal du corps dans `Sendcloud-Signature`, secret saisi) ; débit de 1 appel par seconde |
+| `boxtal` | OpenAPI 3.0.1 « API v3 » (3.1.0) de Boxtal, lue dans la réponse que charge la page de documentation (`developer.boxtal.com`), sans licence | Clé d'accès et clé secrète de l'application « API v3 » en Basic | 8 dans 2 services (points de proximité ; commandes d'expédition, suivi, documents, catégories de contenu) ; 6 exclues | Erreurs lues dans `errors[0].code` ; souscriptions aux webhooks exclues (clé de validation en entrée et en sortie) |
+| `weezevent` | OpenAPI 3.1 de WeezTicket v1, WeezAccess v1 et WeezPay v2 (`docapi.weezevent.com`, Apache 2.0), réunies sous l'hôte commun (chemins `/ticket`, `/access`, `/pay/v2`) | Connexion d'application OAuth 2.0 `client_credentials` (`accounts.weezevent.com`, identifiants du client dans le corps, aucune portée, jeton de 5 minutes) | 122 dans 6 services (billetterie ; contrôle d'accès ; événements, lieux et monnaies de WeezPay ; produits, prix et moyens de paiement ; porte-monnaie et rechargements ; transactions et transferts), dont l'essai `service_check` écrit à la main ; 8 exclues (3 points de jeton ; 5 qui reçoivent ou rendent un secret : mot de passe d'un utilisateur de WeezPay, secret TOTP d'un billet) | `organization_id` en entrée de chaque opération ; listes de WeezPay par l'en-tête `Link` (11), codes promotionnels par `limit` et `offset` ; `PUT` nommés `…_replace`, `PATCH` nommés `…_update` |
+
+Écritures marquées sensibles en plus des suppressions : Sendcloud — annonce d'une expédition au
+transporteur (étiquette payante, 4 variantes), étiquettes d'une commande, annulations d'une
+expédition, d'un retour et d'un enlèvement, création d'un retour et d'un enlèvement, clôture
+d'un ordre Deutsche Post (21 écritures sensibles) ; Boxtal — commande d'une expédition et son
+annulation ; Weezevent — toutes les écritures de WeezPay (paiement sans espèces : rechargements,
+transferts, actions sur les transactions et les porte-monnaie), échange d'un billet de revente,
+passage enregistré au contrôle d'accès, codes promotionnels par lot (65 écritures sensibles).
+
+Points **à confirmer aux essais réels** : Sendcloud — jeton demandé avec la seule portée `api`
+(les portées fines de la description sont offertes, aucune n'est exigée), en-tête `Link` de
+chaque liste, réponse de l'API à l'en-tête `Accept` par défaut pour les documents d'un colis,
+secret du webhook (clé de signature de l'intégration, sinon clé secrète de l'API), débit ;
+Boxtal — forme des documents d'expédition, codes d'erreur, débit (non publié) ; Weezevent —
+réponse de l'essai (liste vide attendue pour une tâche inconnue), en-tête `Link` des listes de
+WeezPay, listes de WeezTicket rendues entières, débit (non publié), droits du client par
+produit.
+
+Services prévus au lot C7 bis **reportés** (ROADMAP, « Compléments du lot C7 bis »), avec leur
+raison :
+
+| Service | Raison du report |
+| :--- | :--- |
+| Ankorstore | Description OpenAPI 3.1 publique (CC0 1.0, 124 opérations) et moyen existant, mais corps au format JSON:API (`Content-Type: application/vnd.api+json`) : le paquet sait le déclarer, le générateur ne l'écrit pas (réglage à ajouter, testé, puis connecteur généré) ; non fait à ce lot |
+| Mirakl | Descriptions OpenAPI servies derrière l'authentification du portail (`401`) ; adresse propre à chaque opérateur (adresse libre) |
+| Mondial Relay, Chronopost | Webservices SOAP / XML : hors des formats du paquet |
+| PrestaShop | Webservice XML de la boutique du marchand, sans OpenAPI ; adresse libre |
+| Hiboutik | Description JSON servie dans chaque compte seulement ; adresse `{compte}.hiboutik.com` |
+| Cdiscount | Référence d'Octopia en pages, aucune description lisible par machine trouvée |
+| Lightspeed | Plusieurs produits et API distincts (Retail R-Series et X-Series, K-Series, eCom) : à étudier un par un |
+| WiziShop, Zelty, Zenchef | Documentation non joignable sans compte (`403`, `404` ou `502` le 2026-12-23) |
+| leboncoin (pro) | API réservée aux partenaires |
+| Sendcloud, compléments | Envois `multipart/form-data` (2) ; contrats transporteurs et connexions de remise créés ou modifiés (secret en entrée) ; documents en ZPL ou PNG ; « qui suis-je » ; déclencheurs par interrogation |
+| Boxtal, webhooks | Souscriptions à tenir en Rust (clé de validation) ; signature `x-bxt-signature` (HMAC-SHA256 du corps, encodage non documenté) : déclencheur à écrire après un essai réel |
+| Weezevent, webhooks | Créés par Weezevent à la demande ; signature PBKDF2-HMAC-SHA256 (`SIGNATURE_256`) qu'aucune vérification existante ne couvre : besoin cryptographique signalé au CTO, rien d'écrit |
+
+## Décisions prises au lot C7 bis, absentes du plan (validées par le CTO le 2026-12-23 (délégation))
+
+| Point | Décision |
+| :--- | :--- |
+| Périmètre du lot | Trois connecteurs livrés sur quinze services visés : les autres sont reportés avec leur raison plutôt que décrits de mémoire ou livrés à moitié ; Ankorstore, faisable, attend un réglage du générateur |
+| Catégories | Deux catégories nouvelles, `logistics` (Sendcloud, Boxtal) et `events` (Weezevent), avec leurs libellés français et anglais (`seeds/connect_i18n.surql`) : aucune catégorie existante ne les désignait |
+| Générateur, moyen `basic` | Les cas d'un moyen `basic` attendent `Authorization: Basic` (identifiant et mot de passe fictifs `identifiant-essai` et `mot-de-passe-essai`) et le banc de rejeu ouvre la connexion avec eux (`tests/it/execute.rs`) : aucun connecteur généré n'avait encore ce moyen pour ses cas ; essai unitaire ajouté ; ni le format de paquet ni le code d'exécution ne changent |
+| Générateur, types déclarés ensemble | Un schéma `type: [string, object]` (OpenAPI 3.1) dont un type est un scalaire est contrôlé par `allowed_types` sur les types déclarés ; il était ramené à « la forme la plus large », bornée par sa taille sérialisée, ce qui refusait le scalaire (corps d'une réponse journalisée de Sendcloud : texte ou objet) ; un `null` écrit sans guillemets dans la liste (`["string", null]`, Weezevent) est lu comme `"null"` ; objet ou liste seuls : inchangé ; essai unitaire ; génération des autres connecteurs identique (contrôlée par `check_connectors.py`) |
+| Générateur, formes au choix | `[inputs] merge_alternatives` (`true`) : une partie d'un `allOf` qui n'est qu'un `oneOf` / `anyOf` d'objets décrits apporte les propriétés de toutes ses formes, aucune exigée (Sendcloud : commande désignée par `order_id` ou par `order_number` ; sans le réglage, ces propriétés étaient perdues et refusées comme inconnues) ; sans le réglage, génération inchangée ; essai unitaire |
+| Cas contraires au schéma | Sendcloud : montants en texte pour un nombre (`duties_and_taxes_calculate`), textes vides dans des champs facultatifs (3 cas) ; Weezevent : textes vides (`ticket_event_create`) : entrées des cas fixées (`[cases.input]`), le schéma fait foi ; un texte vide reste refusé (le champ s'omet ou se met à `null`) |
+| Weezevent, valeurs sans type | `[inputs] untyped_values` : la description laisse sans type 24 valeurs (corps en `oneOf`, `max_choices` décrit par son seul minimum, type « int » inconnu) : tout type JSON admis, noté dans le rapport |
+| Weezevent, secrets | Cinq opérations exclues parce qu'un secret y passerait par une opération déclarée, donc par la base : création, lecture, liste et modification d'un utilisateur de WeezPay (mot de passe en entrée de la création et dans la réponse décrite des quatre), lecture d'un participant par le code-barres de son billet (`totp_secret` dans la réponse) ; elles reviendront avec un chemin Rust qui retire le secret avant la fonction de réponse |
+| Boxtal, source | La description n'est pas servie seule : elle est lue dans la réponse JSON que la page publique de documentation charge sans compte (`private-gateway.boxtal.com/cms/open-api-specification?slug=api-v3`, membre de données extrait hors dépôt) ; sans licence, non recopiée, pas de `[source] download` (`spec_watch.py` la dit indisponible) |
+| Boxtal, moyen et serveur | Basic seul (le jeton temporaire de `POST /iam/account-app/token` donne les mêmes droits) ; serveur de production seul (`api.boxtal.com`) : le serveur de test est sur un autre domaine (`api.boxtal.build`), qu'une étiquette d'adresse ne joint pas |
+| Boxtal, souscriptions | Les quatre opérations des souscriptions aux webhooks sont exclues : la clé de validation (`webhookSecret`) est une entrée exigée et un champ rendu |
+| Sendcloud, portées | Aucune portée fine exigée par opération (`[scopes]` vides) : la documentation demande le jeton avec la portée `api`, qui donne toutes les portées accordées à l'intégration ; les portées fines restent offertes à la création d'une connexion (`offered_scopes`) ; le refus vient de Sendcloud (`403`) |
+| Sendcloud, secrets en entrée | Création et modification d'un contrat transporteur (`contract_data` : identifiants du compte chez le transporteur) et d'une connexion de remise des événements (`auth_config`) exclues ; lecture, liste et suppression gardées ; début d'autorisation OAuth d'un service tiers (Klaviyo) exclu |
+| Sendcloud, liste des retours | Les adresses `next` et `previous` rendues dans le corps (en `http://` dans l'exemple) ne sont pas suivies : `cursor` et `page_size` restent des entrées, le corps entier est rendu |
+| Sendcloud, documents | `[output] binary` : PDF rendu `{ size, content_type, content_base64 }` ; le choix du format par l'en-tête `Accept` (ZPL, PNG) n'est pas repris (en-tête réservé du générateur) |
+| Sendcloud, déclencheur | `events` en `webhook_manual`, vérification `hmac` (HMAC-SHA256 hexadécimal du corps brut, en-tête `Sendcloud-Signature`), secret saisi (`supplied`) : la clé de signature se règle dans l'intégration chez Sendcloud ; type lu dans `/action` ; les abonnements de l'API « event subscriptions » ne sont pas tenus en Rust |
+| Sendcloud, noms | Table `[names]` relue dès la première génération (`shipment_announce`, `order_label_create_sync`, `shipping_option_list`, `support_ticket_…`, statuts au singulier) ; stables à partir de `0.1.0` |
+| Sendcloud et Boxtal, téléphones | Texte libre (`[inputs] plain`) : la règle `phone` du Core (E.164) déduite du nom n'est pas posée, aucune des deux descriptions n'impose de format |
+| Sendcloud, débit | `per_second = 1` (100 écritures par minute, le plus bas des deux débits documentés) |
+| Weezevent, essai | Toute opération générée exige l'identifiant d'une organisation ou d'une tâche : l'essai `service_check` est écrit à la main (gardé par `keep`), il demande l'état d'une tâche de fond d'identifiant fixe et inconnu (`GET /ticket/async-tasks/actions`), sans organisation ni droit sur un produit ; réponse attendue (liste vide) à confirmer aux essais réels |
+| Weezevent, organisation | `organization_id` reste une entrée de chaque opération, comme le déclare la description, et non un réglage de la connexion |
+| Weezevent, noms et libellés | Noms préfixés par l'API (`ticket_`, `access_`, `pay_`), sans le segment `organizations` ; `PUT` en `…_replace`, `PATCH` en `…_update` ; libellés français suffixés du nom du produit |
+| Weezevent, sorties | Trois listes que la description décrit comme un seul objet (prix, catégories de produits, options de moyen de paiement) rendent le corps entier (aucun pointeur deviné) |
+| Weezevent, périmètre | Webservice d'import de billets (sans schéma de sécurité), WeezCrew (GraphQL, autre hôte et autre clé) et API historique v3 non repris ; les trois opérations de jeton de la description sont exclues (point de jeton du moyen) |
+| Exemples | Adresses de courriel ramenées à `@exemple.test`, numéros de téléphone, adresse postale et dates de naissance remplacés (`[cases.replace]`) ; noms d'exemple des descriptions gardés (personnages fictifs) |
 
 ## Connecteurs du lot C7 : BTP, ERP et comptabilité
 

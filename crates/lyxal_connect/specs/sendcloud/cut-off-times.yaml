@@ -1,0 +1,685 @@
+openapi: 3.1.0
+info:
+  title: Cut-off times [BETA]
+  version: 3.0.0
+  description: The Cut-off times API lets you set, for each day of the week, the latest time a parcel can be labeled and still leave your warehouse that day with a given shipping option. You can keep a regular schedule and add temporary ones, for example for the holidays, by giving each schedule the period it applies to.
+  contact:
+    name: Sendcloud API Support
+    url: https://www.sendcloud.dev
+    email: contact@sendcloud.com
+  license:
+    name: Apache 2.0
+    url: https://www.apache.org/licenses/LICENSE-2.0.html
+servers:
+  - url: https://panel.sendcloud.sc/api/v3
+    description: Sendcloud Production
+tags:
+  - name: Cut-off times
+    description: Create and manage the daily cut-off schedules of your shipping options.
+paths:
+  /operational-settings/cut-off-times:
+    get:
+      summary: Retrieve a list of cut-off times
+      description: Retrieve your cut-off schedules. By default, only the schedules that apply right now are returned.
+      x-mint:
+        href: /api/v3/cut-off-times/retrieve-a-list-of-cut-off-times
+        metadata:
+          tag: Beta
+        content: |-
+          <Info>
+            OAuth2 scopes required: `read:operational-settings`. See [Scopes for OAuth apps](/api/v3/scopes).
+          </Info>
+      operationId: sc-public-v3-cut-off-times-list
+      tags:
+        - Cut-off times
+      parameters:
+        - in: query
+          name: shipping_option_id
+          description: Only return the schedules of this shipping option.
+          schema:
+            type: integer
+            example: 42
+        - in: query
+          name: is_active
+          description: When `true`, only schedules that apply right now are returned. When `false`, all your schedules are returned, including past and future ones.
+          schema:
+            type: boolean
+            default: true
+      security:
+        - HTTPBasicAuth: []
+        - OAuth2ClientCreds:
+            - read:operational-settings
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CutOffTimeListResponse'
+              examples:
+                CurrentSchedule:
+                  summary: The schedule that applies right now
+                  value:
+                    data:
+                      - id: 7
+                        shipping_option_id: 42
+                        warehouse_id: 3
+                        active_from: '2026-11-01T09:00:00Z'
+                        active_to: null
+                        monday: '17:00:00'
+                        tuesday: '17:00:00'
+                        wednesday: '17:00:00'
+                        thursday: '17:00:00'
+                        friday: '15:00:00'
+                        saturday: null
+                        sunday: null
+                        created_at: '2026-11-01T09:00:00Z'
+                        updated_at: '2026-11-01T09:00:00Z'
+                        deleted_at: null
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      summary: Create a cut-off time
+      description: Create a cut-off schedule for one of your shipping options.
+      x-mint:
+        href: /api/v3/cut-off-times/create-a-cut-off-time
+        metadata:
+          tag: Beta
+        content: |-
+          <Info>
+            OAuth2 scopes required: `write:operational-settings`. See [Scopes for OAuth apps](/api/v3/scopes).
+          </Info>
+
+          Set a time for each day the shipping option ships. Leave a day out, or send `null`, if you don't ship on that day. Times are in your warehouse's time zone.
+
+          Without `active_to`, the schedule applies until you end it. Set both `active_from` and `active_to` for a temporary schedule. If you leave out `active_from`, the schedule starts now.
+
+          <Warning>
+            Avoid overlapping schedules for the same shipping option. When two schedules apply at the same moment, either one can be used. To add a temporary schedule, see [Temporary schedules](/api/v3/cut-off-times/index#temporary-schedules).
+          </Warning>
+      operationId: sc-public-v3-cut-off-times-create
+      tags:
+        - Cut-off times
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CutOffTimeCreate'
+            examples:
+              RegularSchedule:
+                summary: A regular schedule
+                value:
+                  shipping_option_id: 42
+                  monday: '17:00'
+                  tuesday: '17:00'
+                  wednesday: '17:00'
+                  thursday: '17:00'
+                  friday: '15:00'
+              HolidaySchedule:
+                summary: A temporary schedule for the holidays
+                value:
+                  shipping_option_id: 42
+                  active_from: '2026-12-24T00:00:00+01:00'
+                  active_to: '2026-12-31T23:59:59+01:00'
+                  monday: '12:00'
+                  tuesday: '12:00'
+                  wednesday: '12:00'
+                  thursday: '12:00'
+                  friday: null
+      security:
+        - HTTPBasicAuth: []
+        - OAuth2ClientCreds:
+            - write:operational-settings
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CutOffTimeResponse'
+              examples:
+                RegularSchedule:
+                  $ref: '#/components/examples/RegularSchedule'
+                HolidaySchedule:
+                  $ref: '#/components/examples/HolidaySchedule'
+        '400':
+          description: Bad Request. The request body has the wrong type or format, or `active_to` is before `active_from`.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                MissingTimeZone:
+                  summary: A date without a time zone
+                  value:
+                    request: /api/v3/operational-settings/cut-off-times
+                    status: 400
+                    errors:
+                      - code: timezone_aware
+                        loc:
+                          - body
+                          - active_from
+                        message: Input should have timezone info
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          description: Not Found. There is no shipping option with this ID in your account.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailResponse'
+              examples:
+                ShippingOptionNotFound:
+                  summary: The shipping option doesn't exist
+                  value:
+                    detail: Shipping option not found
+        '409':
+          description: Conflict. The schedule couldn't be saved.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailResponse'
+              examples:
+                NotCreated:
+                  summary: The schedule couldn't be saved
+                  value:
+                    detail: Cut-off time could not be created
+  /operational-settings/cut-off-times/{cut_off_time_id}:
+    parameters:
+      - in: path
+        name: cut_off_time_id
+        required: true
+        description: The ID of the cut-off schedule.
+        schema:
+          type: integer
+          example: 7
+    get:
+      summary: Retrieve a cut-off time
+      description: Retrieve one of your cut-off schedules.
+      x-mint:
+        href: /api/v3/cut-off-times/retrieve-a-cut-off-time
+        metadata:
+          tag: Beta
+        content: |-
+          <Info>
+            OAuth2 scopes required: `read:operational-settings`. See [Scopes for OAuth apps](/api/v3/scopes).
+          </Info>
+      operationId: sc-public-v3-cut-off-times-get
+      tags:
+        - Cut-off times
+      security:
+        - HTTPBasicAuth: []
+        - OAuth2ClientCreds:
+            - read:operational-settings
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CutOffTimeResponse'
+              examples:
+                RegularSchedule:
+                  $ref: '#/components/examples/RegularSchedule'
+        '400':
+          description: Bad Request. The cut-off schedule ID isn't a number.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                InvalidId:
+                  summary: An ID that isn't a number
+                  value:
+                    request: /api/v3/operational-settings/cut-off-times/abc
+                    status: 400
+                    errors:
+                      - code: int_parsing
+                        loc:
+                          - path
+                          - cut_off_time_id
+                        message: Input should be a valid integer, unable to parse string as an integer
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/CutOffTimeNotFound'
+    patch:
+      summary: Update a cut-off time
+      description: Change the times or the active period of one of your cut-off schedules.
+      x-mint:
+        href: /api/v3/cut-off-times/update-a-cut-off-time
+        metadata:
+          tag: Beta
+        content: |-
+          <Info>
+            OAuth2 scopes required: `write:operational-settings`. See [Scopes for OAuth apps](/api/v3/scopes).
+          </Info>
+
+          Only the fields you send are changed. Send `null` for a day to stop shipping on it, or `null` for `active_to` to keep the schedule running until you end it.
+
+          To end a schedule, set `active_to` to the moment it should stop. `active_from` can't be set to `null`. A schedule can't be moved to another shipping option, so `shipping_option_id` is ignored on update.
+      operationId: sc-public-v3-cut-off-times-update
+      tags:
+        - Cut-off times
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CutOffTimeUpdate'
+            examples:
+              LaterOnFriday:
+                summary: Move Friday's cut-off to 16:00
+                value:
+                  friday: '16:00'
+              EndSchedule:
+                summary: End the schedule before the holidays
+                value:
+                  active_to: '2026-12-23T23:59:59+01:00'
+      security:
+        - HTTPBasicAuth: []
+        - OAuth2ClientCreds:
+            - write:operational-settings
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CutOffTimeResponse'
+              examples:
+                RegularSchedule:
+                  $ref: '#/components/examples/RegularSchedule'
+        '400':
+          description: Bad Request. The request body has the wrong type or format, `active_from` is `null`, or `active_to` would end up before `active_from`.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                EndsBeforeStart:
+                  summary: The schedule would end before it starts
+                  value:
+                    request: /api/v3/operational-settings/cut-off-times/7
+                    status: 400
+                    errors:
+                      - code: value_error
+                        loc:
+                          - body
+                        message: Value error, active_to must be greater than or equal to active_from
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/CutOffTimeNotFound'
+        '409':
+          description: Conflict. The schedule couldn't be saved.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailResponse'
+              examples:
+                NotUpdated:
+                  summary: The schedule couldn't be saved
+                  value:
+                    detail: Cut-off time could not be updated
+components:
+  securitySchemes:
+    HTTPBasicAuth:
+      type: http
+      description: Basic Authentication using API key and secrets is currently the main authentication mechanism.
+      scheme: basic
+    OAuth2ClientCreds:
+      type: oauth2
+      description: OAuth2 is a standardized protocol for authorization that allows users to share their private resources stored on one site with another site without having to provide their credentials. OAuth2 Client Credentials Grant workflow. This workflow is typically used for server-to-server interactions that require authorization to access specific resources.
+      flows:
+        clientCredentials:
+          tokenUrl: https://account.sendcloud.com/oauth2/token/
+          scopes:
+            read:analytics: View your shipping analytics
+            read:audit-log: View your account's audit log
+            read:brand: View your brands
+            write:brand: Manage your brands
+            write:carrier: Configure carriers and contracts
+            read:checkout: View your dynamic checkout configurations and templates
+            read:event-subscription: View your event subscriptions
+            write:event-subscription: Create and manage your event subscriptions
+            read:integration: View your integrations
+            write:integration: Connect and manage integrations
+            read:invoice: View your invoices
+            read:notification: View your notifications
+            write:notification: Manage your notifications
+            read:operational-settings: View your warehouses, shipping lanes, and other operational settings
+            write:operational-settings: Manage your warehouses, shipping lanes, and other operational settings
+            read:order: View your orders
+            write:order: Import and process your orders
+            read:organization: View organization settings
+            write:organization: Change organization settings
+            read:parcel: View your shipments and their tracking status
+            write:parcel: Create, announce, and cancel shipments
+            read:pickup: View carrier pickups and the options available for scheduling them
+            write:pickup: Schedule and manage carrier pickups
+            read:price: View shipping prices
+            read:print: Receive print jobs and download their documents
+            write:print: Register printers and report print job status
+            write:product: Manage your product catalog
+            read:return: View your returns
+            write:return: Create and manage returns
+            read:return-settings: View your return settings
+            write:return-settings: Configure your return settings
+            read:saved-contact: View your saved contacts
+            write:saved-contact: Manage your saved contacts
+            read:service-point: View carrier service points
+            read:shipping-method: View shipping methods, products and prices
+            read:shipping-rule: View your shipping rules
+            write:shipping-rule: Create and manage shipping rules
+            read:support-ticket: View your support tickets
+            write:support-ticket: Manage your support tickets
+            read:tracking-message: View your tracking notifications
+            write:tracking-message: Manage your tracking notifications
+            read:tracking-page: View your tracking page
+            write:tracking-page: Customize your tracking page
+            read:user: Read your basic account information
+  responses:
+    BadRequest:
+      description: Bad Request. The request body or a parameter has the wrong type or format.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          examples:
+            InvalidShippingOptionId:
+              summary: A shipping option ID that isn't a number
+              value:
+                request: /api/v3/operational-settings/cut-off-times
+                status: 400
+                errors:
+                  - code: int_parsing
+                    loc:
+                      - query
+                      - shipping_option_id
+                    message: Input should be a valid integer, unable to parse string as an integer
+    Unauthorized:
+      description: Unauthorized. Your credentials are missing or invalid.
+    Forbidden:
+      description: Forbidden. Your credentials don't have the scope this endpoint needs.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/DetailResponse'
+          examples:
+            Forbidden:
+              summary: Missing permissions
+              value:
+                detail: Forbidden
+    CutOffTimeNotFound:
+      description: Not Found. There is no cut-off schedule with this ID in your account.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/DetailResponse'
+          examples:
+            CutOffTimeNotFound:
+              summary: The schedule doesn't exist
+              value:
+                detail: Cut-off time not found
+  examples:
+    RegularSchedule:
+      summary: A regular schedule
+      value:
+        data:
+          id: 7
+          shipping_option_id: 42
+          warehouse_id: 3
+          active_from: '2026-11-01T09:00:00Z'
+          active_to: null
+          monday: '17:00:00'
+          tuesday: '17:00:00'
+          wednesday: '17:00:00'
+          thursday: '17:00:00'
+          friday: '15:00:00'
+          saturday: null
+          sunday: null
+          created_at: '2026-11-01T09:00:00Z'
+          updated_at: '2026-11-01T09:00:00Z'
+          deleted_at: null
+    HolidaySchedule:
+      summary: A temporary schedule for the holidays
+      value:
+        data:
+          id: 8
+          shipping_option_id: 42
+          warehouse_id: 3
+          active_from: '2026-12-23T23:00:00Z'
+          active_to: '2026-12-31T22:59:59Z'
+          monday: '12:00:00'
+          tuesday: '12:00:00'
+          wednesday: '12:00:00'
+          thursday: '12:00:00'
+          friday: null
+          saturday: null
+          sunday: null
+          created_at: '2026-11-20T10:15:00Z'
+          updated_at: '2026-11-20T10:15:00Z'
+          deleted_at: null
+  schemas:
+    Weekday:
+      type:
+        - string
+        - 'null'
+      pattern: ^\d{2}:\d{2}(:\d{2})?$
+      description: The cut-off time on this day, in your warehouse's time zone, as `HH:MM` or `HH:MM:SS`. `null` means you don't ship on this day.
+      example: '17:00:00'
+    ActiveFrom:
+      type:
+        - string
+        - 'null'
+      format: date-time
+      description: When the schedule starts to apply. It must include a time zone, such as `Z` or `+01:00`.
+      example: '2026-12-24T00:00:00+01:00'
+    ActiveTo:
+      type:
+        - string
+        - 'null'
+      format: date-time
+      description: When the schedule stops applying. It must include a time zone and can't be before `active_from`. `null` means the schedule has no end.
+      example: '2026-12-31T23:59:59+01:00'
+    CutOffTime:
+      title: CutOffTime
+      type: object
+      description: A cut-off schedule for one shipping option.
+      properties:
+        id:
+          type: integer
+          description: The ID of the schedule.
+          example: 7
+        shipping_option_id:
+          type: integer
+          description: The shipping option this schedule belongs to.
+          example: 42
+        warehouse_id:
+          type: integer
+          description: The warehouse the shipping option ships from.
+          example: 3
+        active_from:
+          $ref: '#/components/schemas/ActiveFrom'
+        active_to:
+          $ref: '#/components/schemas/ActiveTo'
+        monday:
+          $ref: '#/components/schemas/Weekday'
+        tuesday:
+          $ref: '#/components/schemas/Weekday'
+        wednesday:
+          $ref: '#/components/schemas/Weekday'
+        thursday:
+          $ref: '#/components/schemas/Weekday'
+        friday:
+          $ref: '#/components/schemas/Weekday'
+        saturday:
+          $ref: '#/components/schemas/Weekday'
+        sunday:
+          $ref: '#/components/schemas/Weekday'
+        created_at:
+          type: string
+          format: date-time
+          description: When the schedule was created.
+          example: '2026-11-01T09:00:00Z'
+        updated_at:
+          type: string
+          format: date-time
+          description: When the schedule was last changed.
+          example: '2026-11-01T09:00:00Z'
+        deleted_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+          description: Always `null` in this API.
+          example: null
+      required:
+        - id
+        - shipping_option_id
+        - warehouse_id
+        - active_from
+        - active_to
+        - monday
+        - tuesday
+        - wednesday
+        - thursday
+        - friday
+        - saturday
+        - sunday
+    CutOffTimeCreate:
+      title: CutOffTimeCreate
+      type: object
+      description: The cut-off schedule to create.
+      properties:
+        shipping_option_id:
+          type: integer
+          description: The shipping option the schedule is for.
+          example: 42
+        active_from:
+          $ref: '#/components/schemas/ActiveFrom'
+        active_to:
+          $ref: '#/components/schemas/ActiveTo'
+        monday:
+          $ref: '#/components/schemas/Weekday'
+        tuesday:
+          $ref: '#/components/schemas/Weekday'
+        wednesday:
+          $ref: '#/components/schemas/Weekday'
+        thursday:
+          $ref: '#/components/schemas/Weekday'
+        friday:
+          $ref: '#/components/schemas/Weekday'
+        saturday:
+          $ref: '#/components/schemas/Weekday'
+        sunday:
+          $ref: '#/components/schemas/Weekday'
+      required:
+        - shipping_option_id
+    CutOffTimeUpdate:
+      title: CutOffTimeUpdate
+      type: object
+      description: The fields to change. Fields you leave out keep their current value.
+      properties:
+        active_from:
+          $ref: '#/components/schemas/ActiveFrom'
+        active_to:
+          $ref: '#/components/schemas/ActiveTo'
+        monday:
+          $ref: '#/components/schemas/Weekday'
+        tuesday:
+          $ref: '#/components/schemas/Weekday'
+        wednesday:
+          $ref: '#/components/schemas/Weekday'
+        thursday:
+          $ref: '#/components/schemas/Weekday'
+        friday:
+          $ref: '#/components/schemas/Weekday'
+        saturday:
+          $ref: '#/components/schemas/Weekday'
+        sunday:
+          $ref: '#/components/schemas/Weekday'
+    CutOffTimeResponse:
+      title: CutOffTimeResponse
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/CutOffTime'
+      required:
+        - data
+    CutOffTimeListResponse:
+      title: CutOffTimeListResponse
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/CutOffTime'
+      required:
+        - data
+    ErrorResponse:
+      title: ErrorResponse
+      type: object
+      description: What went wrong with the request.
+      properties:
+        request:
+          type: string
+          description: The path that was requested.
+          example: /api/v3/operational-settings/cut-off-times
+        status:
+          type: integer
+          description: The HTTP status code.
+          example: 400
+        errors:
+          type: array
+          items:
+            type: object
+            properties:
+              code:
+                type: string
+                description: A code for the kind of problem.
+                example: time_parsing
+              loc:
+                type: array
+                description: Where in the request the problem is.
+                items:
+                  type:
+                    - string
+                    - integer
+                example:
+                  - body
+                  - friday
+              message:
+                type: string
+                description: A readable explanation of the problem.
+                example: Input should be in a valid time format, input is too short
+            required:
+              - loc
+              - message
+      required:
+        - request
+        - status
+        - errors
+    DetailResponse:
+      title: DetailResponse
+      type: object
+      description: A short error, used for 403, 404, and 409 responses. Other errors use the `request`, `status`, and `errors` shape.
+      properties:
+        detail:
+          type: string
+          description: A readable explanation of the problem.
+          example: Cut-off time not found
+      required:
+        - detail

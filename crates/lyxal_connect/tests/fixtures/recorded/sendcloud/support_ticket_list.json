@@ -1,0 +1,120 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "page": 1,
+    "size": 1,
+    "parcel_id": 12345,
+    "carrier": "postnl",
+    "tracking_number": "3SABCD1234567",
+    "created_after": "2026-01-01T00:00:00Z",
+    "created_before": "2026-12-31T23:59:59Z"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v3/dsf/tickets",
+    "query": {
+      "page": "1",
+      "size": "1",
+      "parcel_id": "12345",
+      "carrier": "postnl",
+      "tracking_number": "3SABCD1234567",
+      "created_after": "2026-01-01T00:00:00Z",
+      "created_before": "2026-12-31T23:59:59Z"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "total": 42,
+      "page": 1,
+      "pages": 3,
+      "size": 15,
+      "items": [
+        {
+          "id": 42,
+          "status": "pending",
+          "stage": "in_progress",
+          "type": "damaged",
+          "parcel_id": 98765,
+          "carrier": "postnl",
+          "tracking_number": "3SYZXG5051720",
+          "order_number": "ORD-2026-1234",
+          "brand_id": 3,
+          "created_at": "2026-03-15T10:30:00+00:00",
+          "updated_at": "2026-03-18T14:22:00+00:00",
+          "requested_actions": [],
+          "resolution": null
+        },
+        {
+          "id": 87,
+          "status": "claim_paid",
+          "stage": "manually_solved_stage",
+          "type": "lost",
+          "parcel_id": 55432,
+          "carrier": "dpd",
+          "tracking_number": "3SYZXG9944267",
+          "order_number": "ORD-2026-5678",
+          "brand_id": 1,
+          "created_at": "2026-02-01T08:00:00+00:00",
+          "updated_at": "2026-02-20T16:45:00+00:00",
+          "requested_actions": [],
+          "resolution": {
+            "outcome": "claim_approved",
+            "amount": 149.99,
+            "currency": "EUR",
+            "solved_at": "2026-02-20T16:45:00+00:00"
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "tickets": [
+      {
+        "id": 42,
+        "status": "pending",
+        "stage": "in_progress",
+        "type": "damaged",
+        "parcel_id": 98765,
+        "carrier": "postnl",
+        "tracking_number": "3SYZXG5051720",
+        "order_number": "ORD-2026-1234",
+        "brand_id": 3,
+        "created_at": "2026-03-15T10:30:00+00:00",
+        "updated_at": "2026-03-18T14:22:00+00:00",
+        "requested_actions": [],
+        "resolution": null
+      },
+      {
+        "id": 87,
+        "status": "claim_paid",
+        "stage": "manually_solved_stage",
+        "type": "lost",
+        "parcel_id": 55432,
+        "carrier": "dpd",
+        "tracking_number": "3SYZXG9944267",
+        "order_number": "ORD-2026-5678",
+        "brand_id": 1,
+        "created_at": "2026-02-01T08:00:00+00:00",
+        "updated_at": "2026-02-20T16:45:00+00:00",
+        "requested_actions": [],
+        "resolution": {
+          "outcome": "claim_approved",
+          "amount": 149.99,
+          "currency": "EUR",
+          "solved_at": "2026-02-20T16:45:00+00:00"
+        }
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

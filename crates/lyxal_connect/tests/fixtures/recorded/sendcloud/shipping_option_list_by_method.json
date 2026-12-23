@@ -1,0 +1,47 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "shipping_method_ids": [
+      1,
+      2,
+      3
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v3/compat/shipping-options",
+    "query": {},
+    "body_json": {
+      "shipping_method_ids": [
+        1,
+        2,
+        3
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "1": "shipping_option:1",
+        "2": "shipping_option:2",
+        "3": "null"
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "1": "shipping_option:1",
+      "2": "shipping_option:2",
+      "3": "null"
+    }
+  }
+}

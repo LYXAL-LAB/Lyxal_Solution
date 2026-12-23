@@ -1,0 +1,111 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "integration_id": 251,
+    "language": "en-gb",
+    "show_deleted": true
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v3/shop-order-statuses",
+    "query": {
+      "integration_id": "251",
+      "language": "en-gb",
+      "show_deleted": "true"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "external_id": "17-B",
+          "status": "Delivered",
+          "deleted_at": null,
+          "translations": [
+            {
+              "status": "Delivered",
+              "language": "en-gb"
+            },
+            {
+              "status": "Verzonden",
+              "language": "nl-nl"
+            },
+            {
+              "status": "Geliefert",
+              "language": "de-de"
+            }
+          ]
+        },
+        {
+          "external_id": "14-A",
+          "status": "Cancelled",
+          "deleted_at": "2023-11-04T14:15:22Z",
+          "translations": [
+            {
+              "status": "Cancelled",
+              "language": "en-gb"
+            },
+            {
+              "status": "Geannuleerd",
+              "language": "nl-nl"
+            },
+            {
+              "status": "Abgesagt",
+              "language": "de-de"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "shop_order_statuses": [
+      {
+        "external_id": "17-B",
+        "status": "Delivered",
+        "deleted_at": null,
+        "translations": [
+          {
+            "status": "Delivered",
+            "language": "en-gb"
+          },
+          {
+            "status": "Verzonden",
+            "language": "nl-nl"
+          },
+          {
+            "status": "Geliefert",
+            "language": "de-de"
+          }
+        ]
+      },
+      {
+        "external_id": "14-A",
+        "status": "Cancelled",
+        "deleted_at": "2023-11-04T14:15:22Z",
+        "translations": [
+          {
+            "status": "Cancelled",
+            "language": "en-gb"
+          },
+          {
+            "status": "Geannuleerd",
+            "language": "nl-nl"
+          },
+          {
+            "status": "Abgesagt",
+            "language": "de-de"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "organization_id": 1,
+    "status_in": "active,scheduled",
+    "ordering": "-created",
+    "expand": "discount",
+    "limit": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/ticket/organizations/1/discount-codes",
+    "query": {
+      "status__in": "active,scheduled",
+      "ordering": "-created",
+      "limit": "1",
+      "expand": "discount"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "id": 109797280,
+        "created": "2026-01-15T10:00:00Z",
+        "discount": {},
+        "code": "GALERIE-K7M2PQ",
+        "start_datetime": "2026-01-15T10:00:00Z",
+        "end_datetime": "2026-01-15T10:00:00Z",
+        "quota": 1,
+        "usage": 0,
+        "enabled": false,
+        "status": "active",
+        "event": 1
+      }
+    ]
+  },
+  "output": [
+    {
+      "id": 109797280,
+      "created": "2026-01-15T10:00:00Z",
+      "discount": {},
+      "code": "GALERIE-K7M2PQ",
+      "start_datetime": "2026-01-15T10:00:00Z",
+      "end_datetime": "2026-01-15T10:00:00Z",
+      "quota": 1,
+      "usage": 0,
+      "enabled": false,
+      "status": "active",
+      "event": 1
+    }
+  ],
+  "next": {
+    "offset": 1
+  }
+}

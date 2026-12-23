@@ -22,15 +22,15 @@ use lyxal_connect::{
     CallbackRequest, ClientParts, ConnectClient, ConnectStore, Connections, ConnectorRunner,
     DefinitionInstaller, EmbeddedPackage, Endpoints, ExecuteRequest, OAuthFlow, RunnerKey,
     StartRequest, StaticCredentials, TokenSettings, TokenSource, ABBY, ALMA,
-    ANNUAIRE_ADMINISTRATION, API_CARTO, API_GEO, AXONAUT, BDNB, BOAMP, BODACC, BREVO, BRIDGE,
-    CHORUS_PRO, DATA_ADEME, DATA_ECONOMIE, DATA_LAPOSTE, DROPBOX, DROPCONTACT, EVOLIZ, FACTORIAL,
-    GEOPLATEFORME, GITHUB, GOOGLE, HELLOASSO, HTTP, HUBSPOT, INFO_FINANCIERE, INPI_RNE, INQOM,
-    INSEE_MELODI, INSEE_METADONNEES, INSEE_SERIES, INSEE_SIRENE, JOURNAL_OFFICIEL, JOURS_FERIES,
-    JUDILIBRE, LA_BONNE_ALTERNANCE, LEGIFRANCE, LUCCA, MICROSOFT, MON_ENTREPRISE, NOTION,
-    OPEN_URSSAF, PAYFIT, PENNYLANE, PROCORE, QONTO, RECHERCHE_ENTREPRISES, RNB, SELLSY, SHOPIFY,
-    SLACK, SPENDESK, STRIPE, SUMUP, SWAN, TALEEZ, TEST_AUTH, TEST_DISCOVERY, TEST_ECHO,
-    TEST_GRAPHQL, TEST_OPENAPI, TEST_SHOP, TEST_STONE, URSSAF_TIERS_PRESTATION, WEBSTAT, WHATSAPP,
-    YOUSIGN,
+    ANNUAIRE_ADMINISTRATION, API_CARTO, API_GEO, AXONAUT, BDNB, BOAMP, BODACC, BOXTAL, BREVO,
+    BRIDGE, CHORUS_PRO, DATA_ADEME, DATA_ECONOMIE, DATA_LAPOSTE, DROPBOX, DROPCONTACT, EVOLIZ,
+    FACTORIAL, GEOPLATEFORME, GITHUB, GOOGLE, HELLOASSO, HTTP, HUBSPOT, INFO_FINANCIERE, INPI_RNE,
+    INQOM, INSEE_MELODI, INSEE_METADONNEES, INSEE_SERIES, INSEE_SIRENE, JOURNAL_OFFICIEL,
+    JOURS_FERIES, JUDILIBRE, LA_BONNE_ALTERNANCE, LEGIFRANCE, LUCCA, MICROSOFT, MON_ENTREPRISE,
+    NOTION, OPEN_URSSAF, PAYFIT, PENNYLANE, PROCORE, QONTO, RECHERCHE_ENTREPRISES, RNB, SELLSY,
+    SENDCLOUD, SHOPIFY, SLACK, SPENDESK, STRIPE, SUMUP, SWAN, TALEEZ, TEST_AUTH, TEST_DISCOVERY,
+    TEST_ECHO, TEST_GRAPHQL, TEST_OPENAPI, TEST_SHOP, TEST_STONE, URSSAF_TIERS_PRESTATION, WEBSTAT,
+    WEEZEVENT, WHATSAPP, YOUSIGN,
 };
 use lyxal_crypto::{EncryptionKey, KeyId, ResolvedKey, SecretBytes, SecretString};
 use lyxal_outbound::{HttpSettings, OutboundClient, RetryPolicy, StaticResolver};
@@ -162,6 +162,11 @@ const HOSTS: &[&str] = &[
     "login.procore.com",
     "api.inqom.com",
     "auth.inqom.com",
+    "panel.sendcloud.sc",
+    "account.sendcloud.com",
+    "api.boxtal.com",
+    "api.weezevent.com",
+    "accounts.weezevent.com",
 ];
 
 /// Banc d'exécution : base, connecteurs installés (release), coffre-fort, faux fournisseur,
@@ -1552,6 +1557,7 @@ const REPLAY_GROUPS: &[&[&str]] = &[
     &["evoliz", "alma", "inpi_rne"],
     &["chorus_pro", "bridge"],
     &["procore", "inqom"],
+    &["sendcloud", "boxtal", "weezevent"],
     &[
         "http",
         "test_shop",
@@ -1625,6 +1631,9 @@ fn package(id: &str) -> EmbeddedPackage {
         "bridge" => BRIDGE,
         "procore" => PROCORE,
         "inqom" => INQOM,
+        "sendcloud" => SENDCLOUD,
+        "boxtal" => BOXTAL,
+        "weezevent" => WEEZEVENT,
         "test_shop" => TEST_SHOP,
         "test_openapi" => TEST_OPENAPI,
         "test_graphql" => TEST_GRAPHQL,
@@ -1753,8 +1762,13 @@ async fn recorded_cases_lot_c7() {
 }
 
 #[tokio::test]
-async fn recorded_cases_v1_and_test_connectors() {
+async fn recorded_cases_lot_c7_bis() {
     replay_group(20).await;
+}
+
+#[tokio::test]
+async fn recorded_cases_v1_and_test_connectors() {
+    replay_group(21).await;
 }
 
 /// Rejoue les cas enregistrés des connecteurs du groupe `index` de `REPLAY_GROUPS`.
@@ -1929,6 +1943,11 @@ async fn replay_group(index: usize) {
                             Some("api_key_header" | "api_key_query") => {
                                 StaticCredentials::ApiKey(secret("cle-essai"))
                             }
+                            // Identifiant et mot de passe des cas d'un moyen `basic` (generate.py)
+                            Some("basic") => StaticCredentials::Basic {
+                                username: "identifiant-essai".to_string(),
+                                password: secret("mot-de-passe-essai"),
+                            },
                             // Parties saisies du cas (`credentials.parts`)
                             Some("session" | "composite_key") => case_parts(&case),
                             _ => StaticCredentials::Bearer(secret("jeton-essai")),

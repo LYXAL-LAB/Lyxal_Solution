@@ -1,0 +1,96 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "organization_id": 102045,
+    "event_id": 1,
+    "currency_id": 1,
+    "currency_group_id": 1,
+    "name": "Euro",
+    "should_be_initialized": true,
+    "vat": false,
+    "max_value": 512,
+    "available_periods": [
+      1,
+      2
+    ],
+    "unit": 1
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/pay/v2/organizations/102045/events/1/currencies/1",
+    "query": {},
+    "body_json": {
+      "currency_group_id": 1,
+      "name": "Euro",
+      "should_be_initialized": true,
+      "vat": false,
+      "max_value": 512,
+      "available_periods": [
+        1,
+        2
+      ],
+      "unit": 1
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": 1,
+      "currency_group": {
+        "id": 1,
+        "name": "EUR",
+        "priority": 0,
+        "symbol": "$",
+        "decimal_places": 2
+      },
+      "currency_group_id": 1,
+      "is_merged_currency": false,
+      "is_spent_amount_counter_enabled": true,
+      "merged_currency_id": 1,
+      "name": "Euro",
+      "priority": 0,
+      "should_be_initialized": true,
+      "vat": false,
+      "max_value": 512,
+      "min_value": 1,
+      "available_periods": [
+        1,
+        2
+      ],
+      "unit": 1
+    }
+  },
+  "output": {
+    "id": 1,
+    "currency_group": {
+      "id": 1,
+      "name": "EUR",
+      "priority": 0,
+      "symbol": "$",
+      "decimal_places": 2
+    },
+    "currency_group_id": 1,
+    "is_merged_currency": false,
+    "is_spent_amount_counter_enabled": true,
+    "merged_currency_id": 1,
+    "name": "Euro",
+    "priority": 0,
+    "should_be_initialized": true,
+    "vat": false,
+    "max_value": 512,
+    "min_value": 1,
+    "available_periods": [
+      1,
+      2
+    ],
+    "unit": 1
+  }
+}

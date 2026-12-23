@@ -1,0 +1,39 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "from_currency": "GBP",
+    "to_currency": "EUR",
+    "date_after": "2026-10-01",
+    "date_before": "2026-10-31",
+    "cursor": "cj0xJnA9MzAw",
+    "page_size": 20
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v3/exchange-rates",
+    "query": {
+      "from_currency": "GBP",
+      "to_currency": "EUR",
+      "date_after": "2026-10-01",
+      "date_before": "2026-10-31",
+      "cursor": "cj0xJnA9MzAw",
+      "page_size": "20"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

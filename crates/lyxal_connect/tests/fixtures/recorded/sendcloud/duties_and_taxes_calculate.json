@@ -1,0 +1,221 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "from_address": {
+      "country_code": "NL",
+      "postal_code": "5611"
+    },
+    "to_address": {
+      "country_code": "US",
+      "postal_code": "90210"
+    },
+    "items": [
+      {
+        "description": "leather oxford shoes",
+        "hs_code": "640359",
+        "quantity": 2,
+        "price": {
+          "value": 49.99,
+          "currency": "EUR"
+        },
+        "weight": {
+          "value": "0.8",
+          "unit": "kg"
+        },
+        "origin_country": "CN",
+        "sku": "SHOE-001"
+      }
+    ],
+    "shipping_cost": {
+      "value": 14.99,
+      "currency": "EUR"
+    },
+    "weight": {
+      "value": "2.1",
+      "unit": "kg"
+    },
+    "currency": "EUR"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v3/shipping/duties-and-taxes",
+    "query": {},
+    "body_json": {
+      "from_address": {
+        "country_code": "NL",
+        "postal_code": "5611"
+      },
+      "to_address": {
+        "country_code": "US",
+        "postal_code": "90210"
+      },
+      "items": [
+        {
+          "description": "leather oxford shoes",
+          "hs_code": "640359",
+          "quantity": 2,
+          "price": {
+            "value": 49.99,
+            "currency": "EUR"
+          },
+          "weight": {
+            "value": "0.8",
+            "unit": "kg"
+          },
+          "origin_country": "CN",
+          "sku": "SHOE-001"
+        }
+      ],
+      "shipping_cost": {
+        "value": 14.99,
+        "currency": "EUR"
+      },
+      "weight": {
+        "value": "2.1",
+        "unit": "kg"
+      },
+      "currency": "EUR"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "items": [
+          {
+            "sku": "SHOE-001",
+            "description": "leather oxford shoes",
+            "hs_code": "640359",
+            "hs_code_description": "Oxford shoes leather",
+            "quantity": 2,
+            "item_value": {
+              "value": "99.98",
+              "currency": "EUR"
+            },
+            "duty_rate": "27.50",
+            "tax_rate": "10.50",
+            "duty": {
+              "value": "27.49",
+              "currency": "EUR"
+            },
+            "tax": {
+              "value": "13.38",
+              "currency": "EUR"
+            },
+            "item_total": {
+              "value": "140.85",
+              "currency": "EUR"
+            },
+            "warnings": []
+          }
+        ],
+        "totals": {
+          "items_value": {
+            "value": "99.98",
+            "currency": "EUR"
+          },
+          "shipping_cost": {
+            "value": "14.99",
+            "currency": "EUR"
+          },
+          "total_duty": {
+            "value": "27.49",
+            "currency": "EUR"
+          },
+          "total_tax": {
+            "value": "13.38",
+            "currency": "EUR"
+          },
+          "total": {
+            "value": "155.84",
+            "currency": "EUR"
+          }
+        },
+        "de_minimis": {
+          "duty_threshold": {
+            "value": "0",
+            "currency": "EUR"
+          },
+          "tax_threshold": {
+            "value": "0",
+            "currency": "EUR"
+          }
+        },
+        "calculated_at": "2026-04-29T14:39:12.687Z"
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "items": [
+        {
+          "sku": "SHOE-001",
+          "description": "leather oxford shoes",
+          "hs_code": "640359",
+          "hs_code_description": "Oxford shoes leather",
+          "quantity": 2,
+          "item_value": {
+            "value": "99.98",
+            "currency": "EUR"
+          },
+          "duty_rate": "27.50",
+          "tax_rate": "10.50",
+          "duty": {
+            "value": "27.49",
+            "currency": "EUR"
+          },
+          "tax": {
+            "value": "13.38",
+            "currency": "EUR"
+          },
+          "item_total": {
+            "value": "140.85",
+            "currency": "EUR"
+          },
+          "warnings": []
+        }
+      ],
+      "totals": {
+        "items_value": {
+          "value": "99.98",
+          "currency": "EUR"
+        },
+        "shipping_cost": {
+          "value": "14.99",
+          "currency": "EUR"
+        },
+        "total_duty": {
+          "value": "27.49",
+          "currency": "EUR"
+        },
+        "total_tax": {
+          "value": "13.38",
+          "currency": "EUR"
+        },
+        "total": {
+          "value": "155.84",
+          "currency": "EUR"
+        }
+      },
+      "de_minimis": {
+        "duty_threshold": {
+          "value": "0",
+          "currency": "EUR"
+        },
+        "tax_threshold": {
+          "value": "0",
+          "currency": "EUR"
+        }
+      },
+      "calculated_at": "2026-04-29T14:39:12.687Z"
+    }
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "country_code": "NL",
+    "cursor": "cj0xJnA9MzAw",
+    "page_size": 100
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v3/contracts",
+    "query": {
+      "country_code": "NL",
+      "cursor": "cj0xJnA9MzAw",
+      "page_size": "100"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "link": "<https://panel.sendcloud.sc/api/v3/page-2>; rel=\"next\""
+    },
+    "body": {
+      "data": [
+        {
+          "id": 60,
+          "carrier": {
+            "code": "lettresuivie",
+            "name": "Lettre Suivie"
+          },
+          "client_id": "sendcloud-1",
+          "country": "FR",
+          "is_default_per_carrier": true,
+          "state": "active",
+          "type": "direct"
+        },
+        {
+          "id": 61,
+          "carrier": {
+            "code": "poste_italiane",
+            "name": "Poste Italiane"
+          },
+          "client_id": "sendcloud-1",
+          "country": "IT",
+          "is_default_per_carrier": true,
+          "state": "active",
+          "type": "direct"
+        }
+      ]
+    }
+  },
+  "output": {
+    "contracts": [
+      {
+        "id": 60,
+        "carrier": {
+          "code": "lettresuivie",
+          "name": "Lettre Suivie"
+        },
+        "client_id": "sendcloud-1",
+        "country": "FR",
+        "is_default_per_carrier": true,
+        "state": "active",
+        "type": "direct"
+      },
+      {
+        "id": 61,
+        "carrier": {
+          "code": "poste_italiane",
+          "name": "Poste Italiane"
+        },
+        "client_id": "sendcloud-1",
+        "country": "IT",
+        "is_default_per_carrier": true,
+        "state": "active",
+        "type": "direct"
+      }
+    ]
+  },
+  "next": {
+    "url": "https://panel.sendcloud.sc/api/v3/page-2"
+  }
+}

@@ -1,0 +1,352 @@
+{
+  "operations": [
+    {
+      "id": "exchange_rate_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les taux de change",
+        "en": "Retrieve exchange rates"
+      },
+      "input": {
+        "fields": {
+          "from_currency": {
+            "pipeline": [
+              {
+                "rule": "currency_code"
+              }
+            ],
+            "required": true
+          },
+          "to_currency": {
+            "pipeline": [
+              {
+                "rule": "currency_code"
+              }
+            ],
+            "required": true
+          },
+          "date_after": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "date_before": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "exchange-rates"
+        ],
+        "query": {
+          "from_currency": "input.from_currency",
+          "to_currency": "input.to_currency",
+          "date_after": "input.date_after",
+          "date_before": "input.date_before",
+          "cursor": "input.cursor",
+          "page_size": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "link_header"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "exchange_rates"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "invoice_item_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les lignes de facture",
+        "en": "Retrieve a list of invoice items"
+      },
+      "input": {
+        "fields": {
+          "created_after": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "created_before": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "parcel_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "invoice_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "addon",
+                    "addon_refund",
+                    "carrier_impl_fee",
+                    "carrier_parcel_fee",
+                    "claim",
+                    "coulance",
+                    "customer_impl_fee",
+                    "earned_credit",
+                    "fuel_refund",
+                    "fuel_surcharge",
+                    "import_adm_fee",
+                    "import_duties",
+                    "import_vat",
+                    "insurance",
+                    "insurance_refund",
+                    "invoice_check_fee",
+                    "invoice_check_fee_refund",
+                    "notification",
+                    "overcharge_fee",
+                    "parcel_cancelled",
+                    "parcel_fee",
+                    "parcel_fee_refund",
+                    "pickup",
+                    "pickup_cancelled",
+                    "pickup_subscription",
+                    "refund",
+                    "shipment",
+                    "subscription",
+                    "subscription_refund",
+                    "surcharge",
+                    "surcharge_refund",
+                    "unblock",
+                    "validation"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "invoice-items"
+        ],
+        "query": {
+          "created_after": "input.created_after",
+          "created_before": "input.created_before",
+          "parcel_id": "input.parcel_id",
+          "invoice_id": "input.invoice_id",
+          "type": "input.type",
+          "cursor": "input.cursor",
+          "page_size": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "link_header"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "invoice_items"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "invoice_item_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une ligne de facture",
+        "en": "Retrieve an invoice item"
+      },
+      "input": {
+        "fields": {
+          "invoice_item_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "invoice-items",
+          "input.invoice_item_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "invoice_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les factures Sendcloud",
+        "en": "Retrieve a list of invoices"
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "invoices"
+        ],
+        "query": {
+          "cursor": "input.cursor",
+          "page_size": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "link_header"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "invoices"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "invoice_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une facture Sendcloud",
+        "en": "Retrieve an invoice"
+      },
+      "input": {
+        "fields": {
+          "invoice_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "invoices",
+          "input.invoice_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "organization_id": 102045,
+    "event_id": 1,
+    "group_id": 3,
+    "group_id_in": [
+      1,
+      2,
+      3
+    ]
+  },
+  "request": {
+    "method": "GET",
+    "path": "/pay/v2/organizations/102045/events/1/currencies",
+    "query": {
+      "group_id": "3",
+      "group_id__in": [
+        "1",
+        "2",
+        "3"
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "link": "<https://api.weezevent.com/page-2>; rel=\"next\""
+    },
+    "body": {
+      "id": 1,
+      "currency_group": {
+        "id": 1,
+        "name": "EUR",
+        "priority": 0,
+        "symbol": "$",
+        "decimal_places": 2
+      },
+      "currency_group_id": 1,
+      "is_merged_currency": false,
+      "is_spent_amount_counter_enabled": true,
+      "merged_currency_id": 1,
+      "name": "Euro",
+      "priority": 0,
+      "should_be_initialized": true,
+      "vat": false,
+      "max_value": 512,
+      "min_value": 1,
+      "available_periods": [
+        1,
+        2
+      ],
+      "unit": 1
+    }
+  },
+  "output": {
+    "id": 1,
+    "currency_group": {
+      "id": 1,
+      "name": "EUR",
+      "priority": 0,
+      "symbol": "$",
+      "decimal_places": 2
+    },
+    "currency_group_id": 1,
+    "is_merged_currency": false,
+    "is_spent_amount_counter_enabled": true,
+    "merged_currency_id": 1,
+    "name": "Euro",
+    "priority": 0,
+    "should_be_initialized": true,
+    "vat": false,
+    "max_value": 512,
+    "min_value": 1,
+    "available_periods": [
+      1,
+      2
+    ],
+    "unit": 1
+  },
+  "next": {
+    "url": "https://api.weezevent.com/page-2"
+  }
+}

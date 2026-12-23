@@ -1,0 +1,51 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "organization_id": 102045,
+    "event_id": 1,
+    "id_in": [
+      1,
+      2,
+      3
+    ]
+  },
+  "request": {
+    "method": "GET",
+    "path": "/pay/v2/organizations/102045/events/1/currency-groups",
+    "query": {
+      "id__in": [
+        "1",
+        "2",
+        "3"
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "link": "<https://api.weezevent.com/page-2>; rel=\"next\""
+    },
+    "body": {
+      "id": 1,
+      "name": "Euro",
+      "priority": 0,
+      "symbol": "$",
+      "decimal_places": 2
+    }
+  },
+  "output": {
+    "id": 1,
+    "name": "Euro",
+    "priority": 0,
+    "symbol": "$",
+    "decimal_places": 2
+  },
+  "next": {
+    "url": "https://api.weezevent.com/page-2"
+  }
+}

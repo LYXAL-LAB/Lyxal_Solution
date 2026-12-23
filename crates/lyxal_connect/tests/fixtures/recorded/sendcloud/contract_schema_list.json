@@ -1,0 +1,85 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "carrier_code": "postnl"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v3/contracts/schemas",
+    "query": {
+      "carrier_code": "postnl"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "carrier_code": "ups",
+          "fields": [
+            {
+              "name": "account_number",
+              "description": "Your UPS Account Manager can provide you with the Account Number.",
+              "required": true,
+              "type": "string"
+            },
+            {
+              "name": "country",
+              "description": "Select a contract country.",
+              "required": false,
+              "type": "choice",
+              "choices": [
+                {
+                  "code": "NL",
+                  "description": "Netherlands"
+                },
+                {
+                  "code": "BE",
+                  "description": "Belgium"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "schemas": [
+      {
+        "carrier_code": "ups",
+        "fields": [
+          {
+            "name": "account_number",
+            "description": "Your UPS Account Manager can provide you with the Account Number.",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "country",
+            "description": "Select a contract country.",
+            "required": false,
+            "type": "choice",
+            "choices": [
+              {
+                "code": "NL",
+                "description": "Netherlands"
+              },
+              {
+                "code": "BE",
+                "description": "Belgium"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

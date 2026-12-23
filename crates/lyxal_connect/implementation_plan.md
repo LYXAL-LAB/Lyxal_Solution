@@ -17,7 +17,7 @@ Recherches de la V1 : [`RECHERCHE_SOURCES.md`](RECHERCHE_SOURCES.md).
 > Consigne du CTO toujours valable : **tout ce qui est construit reste bien documenté** ; chaque PR
 > met à jour, dans le même changement, le `README.md`, `CONNECTORS.md` et la `ROADMAP.md`.
 >
-> **Lot M — moyens d'authentification manquants (§17) : PR M1, CM1, M2, CM2, F1 et F2 (points 1, 2, 3, 4, 9 et 10 du §17.13) validées par le CTO le 2026-12-22 (délégation) ; M3 (points 5 et 6, usage nouveau de la signature RSA), certificat client TLS (point 7) et OAuth 1.0a (point 8) en attente de sa décision.** Les
+> **Lot M — moyens d'authentification manquants (§17) : PR M1, CM1, M2, CM2, F1 et F2 (points 1, 2, 3, 4, 9 et 10 du §17.13) validées par le CTO le 2026-12-22 (délégation) ; points 5 à 8 décidés par le CTO lui-même le 2026-12-23 (« Je suis tes recommandations ») : M3 validée (points 5 et 6 : requêtes de Fintecture signées par la signature RSA déjà présente dans `lyxal_crypto`, clé rangée avec l'application) ; certificat client TLS (point 7) : pas maintenant ; OAuth 1.0a (point 8) : non.** Les
 > décisions proposées **L47** à **L53** ne font pas partie de la validation du 2026-12-01.
 
 Touche : `crates/lyxal_connect` (SurrealQL, Rust, connecteurs, essais), `crates/lyxal_outbound`
@@ -2137,6 +2137,42 @@ Possibilités SurrealDB évaluées : sans objet (aucun schéma, fonction, évén
 touché ; paquets déclarés lus par les fonctions existantes). Détail et décisions à valider :
 README, « Connecteurs du lot C7 » et « Décisions prises au lot C7 ».
 
+### 8.1 quaterdecies. Lot C7 bis : commerce et logistique (exécuté en partie ; décisions hors plan validées par le CTO le 2026-12-23 (délégation))
+
+Lot du programme France (§8.2). Il reste dans la chaîne existante : descriptions OpenAPI lues
+sans compte, générateur, moyens d'authentification déjà offerts (`oauth2_client_credentials`,
+`basic`), aucune table, fonction publique, code d'erreur, droit, format déclaré, règle du Core,
+primitive cryptographique ni dépendance nouveaux. Aucun compte n'est créé et aucune API n'est
+appelée avec une clé : les essais réels viennent à l'étape finale (§9).
+
+* Connecteurs livrés : `sendcloud` (119 opérations de l'API v3 dans 16 services, déclencheur
+  `events` vérifié en `hmac`), `boxtal` (8 opérations de l'API v3 dans 2 services) et
+  `weezevent` (122 opérations de WeezTicket, WeezAccess et WeezPay dans 6 services, dont l'essai
+  `service_check` écrit à la main). Descriptions de Sendcloud et de Weezevent sous licence
+  Apache 2.0, recopiées ; celle de Boxtal sans licence, non recopiée.
+* Fonctions de `lyxal_core` réutilisées : celles des pipelines d'entrée générés (`integer`,
+  `number`, `required_string`, `enum`, `enum_any`, `boolean`, `iso8601`, `email`,
+  `country_code_iso2`, `currency_code`, tableaux et objets). Règle manquante déjà signalée,
+  non ajoutée : UUID en texte (remplacé par `regex`). La règle `phone` (E.164) n'est pas posée
+  sur les téléphones en saisie libre (`[inputs] plain`).
+* Générateur : en-tête `Authorization: Basic` attendu dans les cas d'un moyen `basic`
+  (identifiant et mot de passe fictifs), connexion du banc de rejeu ouverte avec eux
+  (`tests/it/execute.rs`) ; types déclarés ensemble dont un scalaire (`type: [string, object]`)
+  contrôlés par `allowed_types`, `null` sans guillemets lu comme `"null"` ; réglage
+  `[inputs] merge_alternatives` (partie d'un `allOf` en `oneOf` d'objets : propriétés de toutes
+  les formes admises) ; essais dans `scripts/connect/tests/test_generate.py` ; génération des
+  autres connecteurs identique.
+* Catégories nouvelles `logistics` et `events` ; glossaire : section `[expedition]`.
+* Besoin cryptographique signalé, aucune implémentation : vérification des webhooks de
+  Weezevent par PBKDF2-HMAC-SHA256 (absente de `lyxal_crypto`).
+* Reportés avec leur raison (`ROADMAP.md`, « Compléments du lot C7 bis ») : Ankorstore (corps
+  JSON:API : réglage du générateur à ajouter), Mirakl, Mondial Relay, Chronopost, PrestaShop,
+  Cdiscount, WiziShop, leboncoin (pro), Hiboutik, Lightspeed, Zelty, Zenchef.
+
+Possibilités SurrealDB évaluées : sans objet (aucun schéma, fonction, événement ni index
+touché ; paquets déclarés lus par les fonctions existantes). Détail et décisions à valider :
+README, « Connecteurs du lot C7 bis » et « Décisions prises au lot C7 bis ».
+
 ### 8.2. Lots C (≈ 15 connecteurs par lot)
 
 Ordre : **intérêt pour la France, puis demande** (inventaire, colonne « Lot »). Un connecteur de
@@ -2322,7 +2358,7 @@ Structures internes (`pub(crate)`, jamais `Serialize`) : `DeclaredOperation`, `H
 | | B3 | Qonto, Pennylane, Shopify — **faite** (§7.13) | grande (≈ 1 210) |
 | V1 | V1a à V1d | Stripe, Slack, Google, Microsoft complets ; Slack (V1-2) — **faite** (§8.1 ter) | grandes |
 | Lots C | C1 à C153 | ≈ 15 connecteurs chacun | 2 à 5 jours par lot avec la chaîne (relecture comprise) |
-| Lot M | M1 à M3, F1, F2 | Moyens d'authentification manquants et formats (§17.12) — **validé en partie le 2026-12-22 (délégation) : M3 et groupe B en attente** | petites à moyennes |
+| Lot M | M1 à M3, F1, F2 | Moyens d'authentification manquants et formats (§17.12) — **validé en partie le 2026-12-22 (délégation) : M3 validée par le CTO le 2026-12-23 ; certificat client TLS : pas maintenant ; OAuth 1.0a : non** | petites à moyennes |
 | Essais réels | R | Comptes du §9, par vagues | après le dernier lot |
 
 Ordre de grandeur : socle et chaîne ≈ 3 mois ; lot B et V1 ≈ 1 mois ; lots C à deux par semaine
@@ -2817,7 +2853,7 @@ produit) restent à écrire après M1.
 
 ### 17.13. Décisions à prendre par le CTO
 
-> **État.** PR M1, CM1, M2, CM2, F1 et F2 (points 1, 2, 3, 4, 9 et 10 du §17.13) validées par le CTO le 2026-12-22 (délégation) ; M3 (points 5 et 6, usage nouveau de la signature RSA), certificat client TLS (point 7) et OAuth 1.0a (point 8) en attente de sa décision.
+> **État.** PR M1, CM1, M2, CM2, F1 et F2 (points 1, 2, 3, 4, 9 et 10 du §17.13) validées par le CTO le 2026-12-22 (délégation) ; points 5 à 8 décidés par le CTO lui-même le 2026-12-23 (« Je suis tes recommandations ») : M3 validée (points 5 et 6 : requêtes de Fintecture signées par la signature RSA déjà présente dans `lyxal_crypto`, clé rangée avec l'application) ; certificat client TLS (point 7) : pas maintenant ; OAuth 1.0a (point 8) : non.
 
 1. **Faire le lot M dans l'ordre M1, M2, F1, M3, F2** — *Recommandé : oui.* Les deux premières
    PR ouvrent les services français les plus demandés (Evoliz, INPI, Chorus Pro) sans toucher à

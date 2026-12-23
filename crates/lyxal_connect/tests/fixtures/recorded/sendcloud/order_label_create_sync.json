@@ -1,0 +1,103 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "integration_id": 70,
+    "order": {
+      "order_number": "ORDER-25763",
+      "apply_shipping_rules": false
+    },
+    "label_details": {
+      "mime_type": "application/pdf",
+      "dpi": 72
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v3/orders/create-label-sync",
+    "query": {},
+    "body_json": {
+      "integration_id": 70,
+      "order": {
+        "order_number": "ORDER-25763",
+        "apply_shipping_rules": false
+      },
+      "label_details": {
+        "mime_type": "application/pdf",
+        "dpi": 72
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "parcel_id": 420,
+          "shipment_id": "511",
+          "order_id": "593c853e-ca90-4ab4-953c-fd2f47dd8dc3",
+          "order_number": "ORD-2024-00174",
+          "ship_with": {
+            "type": "shipping_option_code",
+            "properties": {
+              "contract_id": 517,
+              "shipping_option_code": "postnl:standard"
+            }
+          },
+          "tracking_number": "ABCD1234567890",
+          "tracking_url": "https://test.shipping-portal.com/tracking/?tracking_number=abcd1234567890&country=nl&postal_code=1234AB",
+          "label": {
+            "file": "<base64-encoded-pdf-data>",
+            "mime_type": "application/pdf",
+            "dpi": 72
+          },
+          "documents": [
+            {
+              "type": "label",
+              "size": "a6",
+              "link": "https://panel.sendcloud.sc/api/v3/parcels/1234567890/documents/label"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "parcel_id": 420,
+        "shipment_id": "511",
+        "order_id": "593c853e-ca90-4ab4-953c-fd2f47dd8dc3",
+        "order_number": "ORD-2024-00174",
+        "ship_with": {
+          "type": "shipping_option_code",
+          "properties": {
+            "contract_id": 517,
+            "shipping_option_code": "postnl:standard"
+          }
+        },
+        "tracking_number": "ABCD1234567890",
+        "tracking_url": "https://test.shipping-portal.com/tracking/?tracking_number=abcd1234567890&country=nl&postal_code=1234AB",
+        "label": {
+          "file": "<base64-encoded-pdf-data>",
+          "mime_type": "application/pdf",
+          "dpi": 72
+        },
+        "documents": [
+          {
+            "type": "label",
+            "size": "a6",
+            "link": "https://panel.sendcloud.sc/api/v3/parcels/1234567890/documents/label"
+          }
+        ]
+      }
+    ]
+  }
+}

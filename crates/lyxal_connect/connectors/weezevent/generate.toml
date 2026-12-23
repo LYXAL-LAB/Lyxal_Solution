@@ -1,0 +1,418 @@
+# Weezevent — API WeezTicket v1 (billetterie), WeezAccess v1 (contrôle d'accès) et WeezPay v2
+# (paiement sans espèces). Trois descriptions OpenAPI 3.1 publiées par Weezevent sous licence
+# Apache 2.0 (info.license), recopiées sans modification dans specs/weezevent/ et réunies par le
+# générateur (même hôte api.weezevent.com, chemins préfixés /ticket, /access et /pay/v2).
+# Opération écrite à la main, gardée par la régénération (essai de la connexion) : chaque
+# opération générée exige l'identifiant d'une organisation ou d'une tâche
+keep = ["service_check"]
+
+[connector]
+id = "weezevent"
+version = "0.1.0"
+stability = "beta"
+categories = ["events"]
+documentation = "https://docapi.weezevent.com/"
+
+[source]
+path = "../../specs/weezevent"
+url = "https://docapi.weezevent.com/ (weezticket.json, weezaccess.json et weezpay.json, téléchargées le 2026-12-23, recopiées sans modification)"
+download = "https://docapi.weezevent.com/weezpay.json"
+license = "Apache 2.0 (info.license de chaque description), recopiées avec le texte de la licence dans crates/lyxal_connect/specs/weezevent/LICENSE"
+
+[[services.prefix]]
+prefix = "/ticket"
+service = "ticket"
+
+[[services.prefix]]
+prefix = "/access"
+service = "access"
+
+[[services.prefix]]
+prefix = "/pay/v2/organizations/{organization_id}/events"
+service = "pay_events"
+
+[[services.prefix]]
+prefix = "/pay/v2/organizations/{organization_id}/products"
+service = "pay_catalog"
+
+[[services.prefix]]
+prefix = "/pay/v2/organizations/{organization_id}/prices"
+service = "pay_catalog"
+
+[[services.prefix]]
+prefix = "/pay/v2/organizations/{organization_id}/product-categories"
+service = "pay_catalog"
+
+[[services.prefix]]
+prefix = "/pay/v2/organizations/{organization_id}/payment-method-options"
+service = "pay_catalog"
+
+[[services.prefix]]
+prefix = "/pay/v2/organizations/{organization_id}/wallets"
+service = "pay_wallets"
+
+[[services.prefix]]
+prefix = "/pay/v2/organizations/{organization_id}/wallet-groups"
+service = "pay_wallets"
+
+[[services.prefix]]
+prefix = "/pay/v2/organizations/{organization_id}/users"
+service = "pay_wallets"
+
+[[services.prefix]]
+prefix = "/pay/v2/organizations/{organization_id}/top-ups"
+service = "pay_wallets"
+
+[[services.prefix]]
+prefix = "/pay/v2/organizations/{organization_id}/transactions"
+service = "pay_transactions"
+
+[[services.prefix]]
+prefix = "/pay/v2/organizations/{organization_id}/transfers"
+service = "pay_transactions"
+
+[services.labels.ticket]
+fr = "WeezTicket : événements, tarifs, participants et commandes"
+en = "WeezTicket: events, rates, attendees and orders"
+
+[services.labels.access]
+fr = "WeezAccess : participants et passages au contrôle d'accès"
+en = "WeezAccess: attendees and access control scans"
+
+[services.labels.pay_events]
+fr = "WeezPay : événements, lieux, monnaies et produits d'un événement"
+en = "WeezPay: events, locations, currencies and event products"
+
+[services.labels.pay_catalog]
+fr = "WeezPay : produits, prix, catégories et moyens de paiement"
+en = "WeezPay: products, prices, categories and payment methods"
+
+[services.labels.pay_wallets]
+fr = "WeezPay : porte-monnaie, groupes, utilisateurs et rechargements"
+en = "WeezPay: wallets, wallet groups, users and top-ups"
+
+[services.labels.pay_transactions]
+fr = "WeezPay : transactions et transferts"
+en = "WeezPay: transactions and transfers"
+
+# Connexion d'application OAuth 2.0 (client_credentials) au serveur Weezevent Accounts, commune
+# aux trois API : identifiant et secret du client remis par l'assistance de Weezevent, envoyés
+# dans le corps de la demande (guide « Authentication »), jeton de 5 minutes sans jeton de
+# renouvellement. Aucune portée à demander : le jeton porte les droits accordés au client
+[auth]
+entries = [
+    { kind = "oauth2_client_credentials", apply = "bearer", token_url = "https://accounts.weezevent.com/realms/accounts/protocol/openid-connect/token", client_auth = "client_secret_post", default_scopes = [] },
+]
+
+# Erreurs : codes HTTP ; les corps d'erreur diffèrent d'une API à l'autre et ne sont pas repris
+[errors]
+style = "http_status"
+
+[exclude]
+"POST /ticket/realms/accounts/protocol/openid-connect/token" = "point de jeton OAuth 2.0 (serveur accounts.weezevent.com) : appelé par le moyen d'authentification, jamais par une opération"
+"POST /realms/accounts/protocol/openid-connect/token" = "point de jeton OAuth 2.0 (serveur accounts.weezevent.com) : appelé par le moyen d'authentification, jamais par une opération"
+"POST /pay/v2/realms/accounts/protocol/openid-connect/token" = "point de jeton OAuth 2.0 (serveur accounts.weezevent.com) : appelé par le moyen d'authentification, jamais par une opération"
+"POST /pay/v2/organizations/{organization_id}/users" = "reçoit le mot de passe d'un utilisateur en entrée et le rend : un secret ne passe jamais par une opération déclarée"
+"GET /pay/v2/organizations/{organization_id}/users" = "la réponse décrite rend le mot de passe de chaque utilisateur : un secret ne passe jamais par une opération déclarée"
+"GET /pay/v2/organizations/{organization_id}/users/{user_id}" = "la réponse décrite rend le mot de passe de l'utilisateur : un secret ne passe jamais par une opération déclarée"
+"PATCH /pay/v2/organizations/{organization_id}/users/{user_id}" = "la réponse décrite rend le mot de passe de l'utilisateur : un secret ne passe jamais par une opération déclarée"
+"GET /ticket/organizations/{organization_id}/events/{eventId}/barcode/{barcode}" = "rend le secret TOTP du billet (totp_secret) : un secret ne passe jamais par une opération déclarée"
+
+# Réponses décrites comme un seul objet par la description alors que l'opération rend une liste :
+# corps entier rendu (aucun pointeur deviné)
+[output.operations]
+pay_payment_method_option_list = {}
+pay_price_list = {}
+pay_product_category_list = {}
+
+# Listes de WeezPay : page suivante lue dans l'en-tête Link (en-têtes Link_limit_offset et
+# Link_cursor de la description), choisi par le générateur. Codes promotionnels de WeezTicket :
+# limit et offset. Autres listes de WeezTicket et de WeezAccess : tableau rendu entier, aucune
+# pagination décrite
+
+# Écritures de WeezPay (paiement sans espèces) : toutes données sensibles par le générateur
+# (chemin /pay). Ajoutées : échange d'un billet de revente, passage enregistré au contrôle d'accès
+[writes]
+sensitive = ["ticket_event_resale_swap", "access_scan_create", "ticket_event_discount_code_action_create"]
+
+# Essai : service_check, écrite à la main (état d'une tâche de fond d'identifiant fixe et
+# inconnu : liste vide attendue, aucun identifiant d'organisation ni droit sur un produit). Pas de
+# « qui suis-je » : aucune opération ne désigne l'organisation du client
+[test]
+operation = "service_check"
+
+[inputs]
+# Valeurs sans type déclaré (max_choices d'une étape de menu : nombre décrit par son seul minimum ;
+# operator_wallet_id : type « int » inconnu d'OpenAPI) : tout type JSON admis
+untyped_values = true
+
+[cases]
+auth = "oauth2_client_credentials"
+
+# Exemples de la description qui envoient un texte vide dans des champs facultatifs (refusé par
+# les règles du Core : le champ s'omet) : entrées du cas écrites avec un texte
+[cases.input.ticket_event_create]
+description = "Concert de fin de saison"
+subtitle = "Édition 2026"
+surtitle = "Festival"
+website = "https://www.exemple.test/festival"
+
+# Exemples de la description : adresses électroniques, adresse postale et dates de naissance
+# remplacées par des valeurs fictives
+[cases.replace]
+"john.doe@weezevent.com" = "participant@exemple.test"
+"name.last_name@weezevent.com" = "acheteur@exemple.test"
+"cynthiajohnson@gmail.com" = "utilisateur@exemple.test"
+"pdepinab@gmail.com" = "acheteur@exemple.test"
+"pierre.dupont@weezevent.com" = "operateur@exemple.test"
+"mike@waz.com" = "utilisateur@exemple.test"
+"john.weezdoe@weezevent.com" = "acheteur@exemple.test"
+"106 avenue ambroise croizat" = "1 rue de l'Exemple"
+"1999-10-09" = "2000-01-01"
+
+[labels_fr]
+access_attendee_get = "Lire un participant (WeezAccess)"
+access_attendee_list = "Lister les participants (WeezAccess)"
+access_scan_create = "Enregistrer un passage à un point de contrôle (WeezAccess)"
+access_scan_list = "Lister les passages au contrôle d'accès (WeezAccess)"
+pay_event_currency_create = "Créer une monnaie d'un événement (WeezPay)"
+pay_event_currency_delete = "Supprimer une monnaie d'un événement (WeezPay)"
+pay_event_currency_get = "Lire une monnaie d'un événement (WeezPay)"
+pay_event_currency_group_create = "Créer un groupe de monnaies d'un événement (WeezPay)"
+pay_event_currency_group_get = "Lire un groupe de monnaies d'un événement (WeezPay)"
+pay_event_currency_group_list = "Lister les groupes de monnaies d'un événement (WeezPay)"
+pay_event_currency_group_replace = "Remplacer un groupe de monnaies d'un événement (WeezPay)"
+pay_event_currency_group_update = "Modifier un groupe de monnaies d'un événement (WeezPay)"
+pay_event_currency_list = "Lister les monnaies d'un événement (WeezPay)"
+pay_event_currency_replace = "Remplacer une monnaie d'un événement (WeezPay)"
+pay_event_currency_update = "Modifier une monnaie d'un événement (WeezPay)"
+pay_event_fundation_get = "Lire un point de vente (fundation) d'un événement (WeezPay)"
+pay_event_fundation_list = "Lister les points de vente (fundations) d'un événement (WeezPay)"
+pay_event_get = "Lire un événement (WeezPay)"
+pay_event_list = "Lister les événements (WeezPay)"
+pay_event_location_create = "Créer un lieu d'un événement (WeezPay)"
+pay_event_location_delete = "Supprimer un lieu d'un événement (WeezPay)"
+pay_event_location_get = "Lire un lieu d'un événement (WeezPay)"
+pay_event_location_list = "Lister les lieux d'un événement (WeezPay)"
+pay_event_location_replace = "Remplacer un lieu d'un événement (WeezPay)"
+pay_event_location_update = "Modifier un lieu d'un événement (WeezPay)"
+pay_event_pairing_create = "Associer un support (bracelet, carte) à un porte-monnaie (WeezPay)"
+pay_event_product_action_create = "Lancer une action par lot sur les produits d'un événement (WeezPay)"
+pay_event_product_delete = "Supprimer le lien d'un produit avec l'événement (WeezPay)"
+pay_event_product_get = "Lire le lien d'un produit avec l'événement (WeezPay)"
+pay_event_product_menu_step_get = "Lire une étape de menu d'un produit dans un événement (WeezPay)"
+pay_event_product_menu_step_list = "Lister les étapes de menu d'un produit dans un événement (WeezPay)"
+pay_event_product_menu_step_replace = "Remplacer une étape de menu d'un produit dans un événement (WeezPay)"
+pay_event_product_menu_step_update = "Modifier une étape de menu d'un produit dans un événement (WeezPay)"
+pay_event_product_replace = "Remplacer le lien d'un produit avec l'événement (WeezPay)"
+pay_event_product_update = "Modifier le lien d'un produit avec l'événement (WeezPay)"
+pay_event_product_variant_get = "Lire une variante d'un produit dans un événement (WeezPay)"
+pay_event_product_variant_list = "Lister les variantes d'un produit dans un événement (WeezPay)"
+pay_event_product_variant_replace = "Remplacer une variante d'un produit dans un événement (WeezPay)"
+pay_event_product_variant_update = "Modifier une variante d'un produit dans un événement (WeezPay)"
+pay_payment_method_option_create = "Créer une option de moyen de paiement (WeezPay)"
+pay_payment_method_option_delete = "Supprimer une option de moyen de paiement (WeezPay)"
+pay_payment_method_option_get = "Lire une option de moyen de paiement (WeezPay)"
+pay_payment_method_option_list = "Lister les options de moyen de paiement (WeezPay)"
+pay_payment_method_option_replace = "Remplacer une option de moyen de paiement (WeezPay)"
+pay_payment_method_option_update = "Modifier une option de moyen de paiement (WeezPay)"
+pay_price_create = "Créer un prix (WeezPay)"
+pay_price_delete = "Supprimer un prix (WeezPay)"
+pay_price_get = "Lire un prix (WeezPay)"
+pay_price_list = "Lister les prix (WeezPay)"
+pay_price_replace = "Remplacer un prix (WeezPay)"
+pay_price_update = "Modifier un prix (WeezPay)"
+pay_product_category_create = "Créer une catégorie de produits (WeezPay)"
+pay_product_category_delete = "Supprimer une catégorie de produits (WeezPay)"
+pay_product_category_get = "Lire une catégorie de produits (WeezPay)"
+pay_product_category_list = "Lister les catégories de produits (WeezPay)"
+pay_product_category_replace = "Remplacer une catégorie de produits (WeezPay)"
+pay_product_category_update = "Modifier une catégorie de produits (WeezPay)"
+pay_product_component_create = "Créer un composant d'un produit (WeezPay)"
+pay_product_component_delete = "Supprimer un composant d'un produit (WeezPay)"
+pay_product_component_get = "Lire un composant d'un produit (WeezPay)"
+pay_product_component_list = "Lister les composants d'un produit (WeezPay)"
+pay_product_component_replace = "Remplacer un composant d'un produit (WeezPay)"
+pay_product_component_update = "Modifier un composant d'un produit (WeezPay)"
+pay_product_create = "Créer un produit (WeezPay)"
+pay_product_delete = "Supprimer un produit (WeezPay)"
+pay_product_get = "Lire un produit (WeezPay)"
+pay_product_list = "Lister les produits (WeezPay)"
+pay_product_menu_step_create = "Créer une étape de menu d'un produit (WeezPay)"
+pay_product_menu_step_delete = "Supprimer une étape de menu d'un produit (WeezPay)"
+pay_product_menu_step_get = "Lire une étape de menu d'un produit (WeezPay)"
+pay_product_menu_step_list = "Lister les étapes de menu d'un produit (WeezPay)"
+pay_product_menu_step_replace = "Remplacer une étape de menu d'un produit (WeezPay)"
+pay_product_menu_step_update = "Modifier une étape de menu d'un produit (WeezPay)"
+pay_product_replace = "Remplacer un produit (WeezPay)"
+pay_product_update = "Modifier un produit (WeezPay)"
+pay_product_variant_create = "Créer une variante d'un produit (WeezPay)"
+pay_product_variant_delete = "Supprimer une variante d'un produit (WeezPay)"
+pay_product_variant_get = "Lire une variante d'un produit (WeezPay)"
+pay_product_variant_list = "Lister les variantes d'un produit (WeezPay)"
+pay_product_variant_replace = "Remplacer une variante d'un produit (WeezPay)"
+pay_product_variant_update = "Modifier une variante d'un produit (WeezPay)"
+pay_top_up_create = "Recharger le solde d'un porte-monnaie (WeezPay)"
+pay_top_up_get = "Lire un rechargement (WeezPay)"
+pay_top_up_list = "Lister les rechargements (WeezPay)"
+pay_transaction_action_create = "Annuler ou corriger des transactions (action WeezPay)"
+pay_transaction_get = "Lire une transaction (WeezPay)"
+pay_transaction_list = "Lister les transactions (WeezPay)"
+pay_transfer_create = "Créer un transfert entre deux porte-monnaie (WeezPay)"
+pay_transfer_get = "Lire un transfert (WeezPay)"
+pay_transfer_list = "Lister les transferts (WeezPay)"
+pay_wallet_action_create = "Lancer une action sur des porte-monnaie (WeezPay)"
+pay_wallet_create = "Créer un porte-monnaie (WeezPay)"
+pay_wallet_get = "Lire un porte-monnaie (WeezPay)"
+pay_wallet_group_action_create = "Lancer une action sur des groupes de porte-monnaie (WeezPay)"
+pay_wallet_group_create = "Créer un groupe de porte-monnaie (WeezPay)"
+pay_wallet_group_delete = "Supprimer un groupe de porte-monnaie (WeezPay)"
+pay_wallet_group_get = "Lire un groupe de porte-monnaie (WeezPay)"
+pay_wallet_group_list = "Lister les groupes de porte-monnaie (WeezPay)"
+pay_wallet_group_replace = "Remplacer un groupe de porte-monnaie (WeezPay)"
+pay_wallet_group_update = "Modifier un groupe de porte-monnaie (WeezPay)"
+pay_wallet_list = "Lister les porte-monnaie (WeezPay)"
+pay_wallet_update = "Modifier un porte-monnaie (WeezPay)"
+ticket_async_task_list = "Lire l'état de tâches de fond (WeezTicket)"
+ticket_discount_code_list = "Lister les codes promotionnels (WeezTicket)"
+ticket_event_attendee_get = "Lire un participant d'un événement (WeezTicket)"
+ticket_event_attendee_list = "Lister les participants d'un événement (WeezTicket)"
+ticket_event_create = "Créer un événement (WeezTicket)"
+ticket_event_discount_code_action_create = "Créer, modifier ou supprimer des codes promotionnels par lot (WeezTicket)"
+ticket_event_discount_code_delete = "Supprimer un code promotionnel d'un événement (WeezTicket)"
+ticket_event_discount_code_get = "Lire un code promotionnel d'un événement (WeezTicket)"
+ticket_event_discount_code_list = "Lister les codes promotionnels d'un événement (WeezTicket)"
+ticket_event_get = "Lire un événement (WeezTicket)"
+ticket_event_list = "Lister les événements (WeezTicket)"
+ticket_event_order_get = "Lire une commande d'un événement (WeezTicket)"
+ticket_event_order_invoice_get = "Lire la facture d'une commande (WeezTicket)"
+ticket_event_order_list = "Lister les commandes d'un événement (WeezTicket)"
+ticket_event_rate_create = "Créer un tarif d'un événement (WeezTicket)"
+ticket_event_rate_list = "Lister les tarifs d'un événement (WeezTicket)"
+ticket_event_resale_swap = "Échanger un billet de revente et mettre à jour l'acheteur (WeezTicket)"
+ticket_event_resale_validate = "Contrôler un billet de revente (WeezTicket)"
+ticket_event_swap_history_list = "Lire l'historique des échanges de billets d'un événement (WeezTicket)"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /pay/v2/organizations/{organization_id}/events/{event_id}/currencies/{currency_id}" = "pay_event_currency_delete"
+"DELETE /pay/v2/organizations/{organization_id}/events/{event_id}/locations/{location_id}" = "pay_event_location_delete"
+"DELETE /pay/v2/organizations/{organization_id}/events/{event_id}/new-products/{product_id}" = "pay_event_product_delete"
+"DELETE /pay/v2/organizations/{organization_id}/payment-method-options/{payment_method_option_id}" = "pay_payment_method_option_delete"
+"DELETE /pay/v2/organizations/{organization_id}/prices/{price_id}" = "pay_price_delete"
+"DELETE /pay/v2/organizations/{organization_id}/product-categories/{product_category_id}" = "pay_product_category_delete"
+"DELETE /pay/v2/organizations/{organization_id}/products/{product_id}" = "pay_product_delete"
+"DELETE /pay/v2/organizations/{organization_id}/products/{product_id}/components/{component_id}" = "pay_product_component_delete"
+"DELETE /pay/v2/organizations/{organization_id}/products/{product_id}/menu-steps/{menu_step_id}" = "pay_product_menu_step_delete"
+"DELETE /pay/v2/organizations/{organization_id}/products/{product_id}/variants/{variant_id}" = "pay_product_variant_delete"
+"DELETE /pay/v2/organizations/{organization_id}/wallet-groups/{wallet_group_id}" = "pay_wallet_group_delete"
+"DELETE /ticket/organizations/{organization_id}/events/{eventId}/discount-codes/{discount_code_id}" = "ticket_event_discount_code_delete"
+"GET /access/organizations/{organization_id}/attendees" = "access_attendee_list"
+"GET /access/organizations/{organization_id}/attendees/{attendee_id}" = "access_attendee_get"
+"GET /access/organizations/{organization_id}/scans" = "access_scan_list"
+"GET /pay/v2/organizations/{organization_id}/events" = "pay_event_list"
+"GET /pay/v2/organizations/{organization_id}/events/{event_id}" = "pay_event_get"
+"GET /pay/v2/organizations/{organization_id}/events/{event_id}/currencies" = "pay_event_currency_list"
+"GET /pay/v2/organizations/{organization_id}/events/{event_id}/currencies/{currency_id}" = "pay_event_currency_get"
+"GET /pay/v2/organizations/{organization_id}/events/{event_id}/currency-groups" = "pay_event_currency_group_list"
+"GET /pay/v2/organizations/{organization_id}/events/{event_id}/currency-groups/{currency_group_id}" = "pay_event_currency_group_get"
+"GET /pay/v2/organizations/{organization_id}/events/{event_id}/fundations" = "pay_event_fundation_list"
+"GET /pay/v2/organizations/{organization_id}/events/{event_id}/fundations/{fundation_id}" = "pay_event_fundation_get"
+"GET /pay/v2/organizations/{organization_id}/events/{event_id}/locations" = "pay_event_location_list"
+"GET /pay/v2/organizations/{organization_id}/events/{event_id}/locations/{location_id}" = "pay_event_location_get"
+"GET /pay/v2/organizations/{organization_id}/events/{event_id}/new-products/{product_id}" = "pay_event_product_get"
+"GET /pay/v2/organizations/{organization_id}/events/{event_id}/products/{product_id}/menu-steps" = "pay_event_product_menu_step_list"
+"GET /pay/v2/organizations/{organization_id}/events/{event_id}/products/{product_id}/menu-steps/{menu_step_id}" = "pay_event_product_menu_step_get"
+"GET /pay/v2/organizations/{organization_id}/events/{event_id}/products/{product_id}/variants" = "pay_event_product_variant_list"
+"GET /pay/v2/organizations/{organization_id}/events/{event_id}/products/{product_id}/variants/{variant_id}" = "pay_event_product_variant_get"
+"GET /pay/v2/organizations/{organization_id}/payment-method-options" = "pay_payment_method_option_list"
+"GET /pay/v2/organizations/{organization_id}/payment-method-options/{payment_method_option_id}" = "pay_payment_method_option_get"
+"GET /pay/v2/organizations/{organization_id}/prices" = "pay_price_list"
+"GET /pay/v2/organizations/{organization_id}/prices/{price_id}" = "pay_price_get"
+"GET /pay/v2/organizations/{organization_id}/product-categories" = "pay_product_category_list"
+"GET /pay/v2/organizations/{organization_id}/product-categories/{product_category_id}" = "pay_product_category_get"
+"GET /pay/v2/organizations/{organization_id}/products" = "pay_product_list"
+"GET /pay/v2/organizations/{organization_id}/products/{product_id}" = "pay_product_get"
+"GET /pay/v2/organizations/{organization_id}/products/{product_id}/components" = "pay_product_component_list"
+"GET /pay/v2/organizations/{organization_id}/products/{product_id}/components/{component_id}" = "pay_product_component_get"
+"GET /pay/v2/organizations/{organization_id}/products/{product_id}/menu-steps" = "pay_product_menu_step_list"
+"GET /pay/v2/organizations/{organization_id}/products/{product_id}/menu-steps/{menu_step_id}" = "pay_product_menu_step_get"
+"GET /pay/v2/organizations/{organization_id}/products/{product_id}/variants" = "pay_product_variant_list"
+"GET /pay/v2/organizations/{organization_id}/products/{product_id}/variants/{variant_id}" = "pay_product_variant_get"
+"GET /pay/v2/organizations/{organization_id}/top-ups" = "pay_top_up_list"
+"GET /pay/v2/organizations/{organization_id}/top-ups/{top_up_id}" = "pay_top_up_get"
+"GET /pay/v2/organizations/{organization_id}/transactions" = "pay_transaction_list"
+"GET /pay/v2/organizations/{organization_id}/transactions/{transaction_id}" = "pay_transaction_get"
+"GET /pay/v2/organizations/{organization_id}/transfers" = "pay_transfer_list"
+"GET /pay/v2/organizations/{organization_id}/transfers/{transfer_id}" = "pay_transfer_get"
+"GET /pay/v2/organizations/{organization_id}/wallet-groups" = "pay_wallet_group_list"
+"GET /pay/v2/organizations/{organization_id}/wallet-groups/{wallet_group_id}" = "pay_wallet_group_get"
+"GET /pay/v2/organizations/{organization_id}/wallets" = "pay_wallet_list"
+"GET /pay/v2/organizations/{organization_id}/wallets/{wallet_id}" = "pay_wallet_get"
+"GET /ticket/async-tasks/actions" = "ticket_async_task_list"
+"GET /ticket/organizations/{organization_id}/discount-codes" = "ticket_discount_code_list"
+"GET /ticket/organizations/{organization_id}/events" = "ticket_event_list"
+"GET /ticket/organizations/{organization_id}/events/{eventId}" = "ticket_event_get"
+"GET /ticket/organizations/{organization_id}/events/{eventId}/attendees" = "ticket_event_attendee_list"
+"GET /ticket/organizations/{organization_id}/events/{eventId}/attendees/{attendee_id}" = "ticket_event_attendee_get"
+"GET /ticket/organizations/{organization_id}/events/{eventId}/discount-codes" = "ticket_event_discount_code_list"
+"GET /ticket/organizations/{organization_id}/events/{eventId}/discount-codes/{discount_code_id}" = "ticket_event_discount_code_get"
+"GET /ticket/organizations/{organization_id}/events/{eventId}/orders" = "ticket_event_order_list"
+"GET /ticket/organizations/{organization_id}/events/{eventId}/orders/{order_id}" = "ticket_event_order_get"
+"GET /ticket/organizations/{organization_id}/events/{eventId}/orders/{order_id}/invoice" = "ticket_event_order_invoice_get"
+"GET /ticket/organizations/{organization_id}/events/{eventId}/rates" = "ticket_event_rate_list"
+"GET /ticket/organizations/{organization_id}/events/{eventId}/resale/validate" = "ticket_event_resale_validate"
+"GET /ticket/organizations/{organization_id}/events/{eventId}/swap_history" = "ticket_event_swap_history_list"
+"PATCH /pay/v2/organizations/{organization_id}/events/{event_id}/currencies/{currency_id}" = "pay_event_currency_update"
+"PATCH /pay/v2/organizations/{organization_id}/events/{event_id}/currency-groups/{currency_group_id}" = "pay_event_currency_group_update"
+"PATCH /pay/v2/organizations/{organization_id}/events/{event_id}/locations/{location_id}" = "pay_event_location_update"
+"PATCH /pay/v2/organizations/{organization_id}/events/{event_id}/new-products/{product_id}" = "pay_event_product_update"
+"PATCH /pay/v2/organizations/{organization_id}/events/{event_id}/products/{product_id}/menu-steps/{menu_step_id}" = "pay_event_product_menu_step_update"
+"PATCH /pay/v2/organizations/{organization_id}/events/{event_id}/products/{product_id}/variants/{variant_id}" = "pay_event_product_variant_update"
+"PATCH /pay/v2/organizations/{organization_id}/payment-method-options/{payment_method_option_id}" = "pay_payment_method_option_update"
+"PATCH /pay/v2/organizations/{organization_id}/prices/{price_id}" = "pay_price_update"
+"PATCH /pay/v2/organizations/{organization_id}/product-categories/{product_category_id}" = "pay_product_category_update"
+"PATCH /pay/v2/organizations/{organization_id}/products/{product_id}" = "pay_product_update"
+"PATCH /pay/v2/organizations/{organization_id}/products/{product_id}/components/{component_id}" = "pay_product_component_update"
+"PATCH /pay/v2/organizations/{organization_id}/products/{product_id}/menu-steps/{menu_step_id}" = "pay_product_menu_step_update"
+"PATCH /pay/v2/organizations/{organization_id}/products/{product_id}/variants/{variant_id}" = "pay_product_variant_update"
+"PATCH /pay/v2/organizations/{organization_id}/wallet-groups/{wallet_group_id}" = "pay_wallet_group_update"
+"PATCH /pay/v2/organizations/{organization_id}/wallets/{wallet_id}" = "pay_wallet_update"
+"POST /access/organizations/{organization_id}/checkpoints/{checkpoint_id}/scans" = "access_scan_create"
+"POST /pay/v2/organizations/{organization_id}/events/{event_id}/currencies" = "pay_event_currency_create"
+"POST /pay/v2/organizations/{organization_id}/events/{event_id}/currency-groups" = "pay_event_currency_group_create"
+"POST /pay/v2/organizations/{organization_id}/events/{event_id}/locations" = "pay_event_location_create"
+"POST /pay/v2/organizations/{organization_id}/events/{event_id}/new-products/actions" = "pay_event_product_action_create"
+"POST /pay/v2/organizations/{organization_id}/events/{event_id}/pairings" = "pay_event_pairing_create"
+"POST /pay/v2/organizations/{organization_id}/payment-method-options" = "pay_payment_method_option_create"
+"POST /pay/v2/organizations/{organization_id}/prices" = "pay_price_create"
+"POST /pay/v2/organizations/{organization_id}/product-categories" = "pay_product_category_create"
+"POST /pay/v2/organizations/{organization_id}/products" = "pay_product_create"
+"POST /pay/v2/organizations/{organization_id}/products/{product_id}/components" = "pay_product_component_create"
+"POST /pay/v2/organizations/{organization_id}/products/{product_id}/menu-steps" = "pay_product_menu_step_create"
+"POST /pay/v2/organizations/{organization_id}/products/{product_id}/variants" = "pay_product_variant_create"
+"POST /pay/v2/organizations/{organization_id}/top-ups" = "pay_top_up_create"
+"POST /pay/v2/organizations/{organization_id}/transactions/actions" = "pay_transaction_action_create"
+"POST /pay/v2/organizations/{organization_id}/transfers" = "pay_transfer_create"
+"POST /pay/v2/organizations/{organization_id}/wallet-groups" = "pay_wallet_group_create"
+"POST /pay/v2/organizations/{organization_id}/wallet-groups/actions" = "pay_wallet_group_action_create"
+"POST /pay/v2/organizations/{organization_id}/wallets" = "pay_wallet_create"
+"POST /pay/v2/organizations/{organization_id}/wallets/actions" = "pay_wallet_action_create"
+"POST /ticket/organizations/{organization_id}/events" = "ticket_event_create"
+"POST /ticket/organizations/{organization_id}/events/{eventId}/discount-codes/actions" = "ticket_event_discount_code_action_create"
+"POST /ticket/organizations/{organization_id}/events/{eventId}/rates" = "ticket_event_rate_create"
+"POST /ticket/organizations/{organization_id}/events/{eventId}/resale/swap" = "ticket_event_resale_swap"
+"PUT /pay/v2/organizations/{organization_id}/events/{event_id}/currencies/{currency_id}" = "pay_event_currency_replace"
+"PUT /pay/v2/organizations/{organization_id}/events/{event_id}/currency-groups/{currency_group_id}" = "pay_event_currency_group_replace"
+"PUT /pay/v2/organizations/{organization_id}/events/{event_id}/locations/{location_id}" = "pay_event_location_replace"
+"PUT /pay/v2/organizations/{organization_id}/events/{event_id}/new-products/{product_id}" = "pay_event_product_replace"
+"PUT /pay/v2/organizations/{organization_id}/events/{event_id}/products/{product_id}/menu-steps/{menu_step_id}" = "pay_event_product_menu_step_replace"
+"PUT /pay/v2/organizations/{organization_id}/events/{event_id}/products/{product_id}/variants/{variant_id}" = "pay_event_product_variant_replace"
+"PUT /pay/v2/organizations/{organization_id}/payment-method-options/{payment_method_option_id}" = "pay_payment_method_option_replace"
+"PUT /pay/v2/organizations/{organization_id}/prices/{price_id}" = "pay_price_replace"
+"PUT /pay/v2/organizations/{organization_id}/product-categories/{product_category_id}" = "pay_product_category_replace"
+"PUT /pay/v2/organizations/{organization_id}/products/{product_id}" = "pay_product_replace"
+"PUT /pay/v2/organizations/{organization_id}/products/{product_id}/components/{component_id}" = "pay_product_component_replace"
+"PUT /pay/v2/organizations/{organization_id}/products/{product_id}/menu-steps/{menu_step_id}" = "pay_product_menu_step_replace"
+"PUT /pay/v2/organizations/{organization_id}/products/{product_id}/variants/{variant_id}" = "pay_product_variant_replace"
+"PUT /pay/v2/organizations/{organization_id}/wallet-groups/{wallet_group_id}" = "pay_wallet_group_replace"

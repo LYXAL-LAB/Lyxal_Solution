@@ -1,0 +1,63 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "cursor": "cj0xJnA9MzAw",
+    "page_size": 100,
+    "resource_type": "shipment",
+    "resource_id": "12345",
+    "operation": "create",
+    "start_datetime": "2024-01-01T00:00:00Z",
+    "end_datetime": "2024-12-31T23:59:59Z"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v3/events",
+    "query": {
+      "cursor": "cj0xJnA9MzAw",
+      "page_size": "100",
+      "resource_type": "shipment",
+      "resource_id": "12345",
+      "operation": "create",
+      "start_datetime": "2024-01-01T00:00:00Z",
+      "end_datetime": "2024-12-31T23:59:59Z"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "link": "<https://panel.sendcloud.sc/api/v3/page-2>; rel=\"next\""
+    },
+    "body": {
+      "data": [
+        {
+          "user_id": 123456,
+          "organization_id": 789012,
+          "resource_type": "shipment",
+          "operation": "create",
+          "resource_id": "b7c82d93-4429-5992-9806-561d848dg3b5",
+          "timestamp": "2026-06-15T11:11:41.484461Z"
+        }
+      ]
+    }
+  },
+  "output": {
+    "events": [
+      {
+        "user_id": 123456,
+        "organization_id": 789012,
+        "resource_type": "shipment",
+        "operation": "create",
+        "resource_id": "b7c82d93-4429-5992-9806-561d848dg3b5",
+        "timestamp": "2026-06-15T11:11:41.484461Z"
+      }
+    ]
+  },
+  "next": {
+    "url": "https://panel.sendcloud.sc/api/v3/page-2"
+  }
+}

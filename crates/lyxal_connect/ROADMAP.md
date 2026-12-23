@@ -144,7 +144,8 @@ Lots de ≈ 15 connecteurs, par intérêt pour la France puis par demande (inven
 réalisé en partie (README, « Connecteurs du lot C4 ») ; C5 réalisé en partie (README,
 « Connecteurs du lot C5 ») ; C6 réalisé en partie (README, « Connecteurs du lot C6 ») ; C6 bis
 réalisé (Swan : README, « Connecteurs du lot C6 bis ») ; C7 réalisé en partie (README, « Connecteurs du lot C7 ») ;
-C3 bis et C7 bis à C7 quater programme France ci-dessous ; C8 à C29 intérêt fort ;
+C7 bis réalisé en partie (README, « Connecteurs du lot C7 bis ») ;
+C3 bis, C7 ter et C7 quater programme France ci-dessous ; C8 à C29 intérêt fort ;
 C30 à C122 moyen ; C123 à C153 faible ; puis la longue traîne à la demande. Compléments du lot
 C1 :
 
@@ -426,6 +427,52 @@ Compléments du lot C7 :
   Bâtiment, Sage (portails partenaires sur inscription) et Odoo (JSON-RPC et JSON-2 sans
   OpenAPI : plan propre) : reportés, aucune description publique lisible par machine.
 
+Compléments du lot C7 bis :
+
+* Sendcloud (livré : 119 opérations de l'API v3) : envois `multipart/form-data` (fichiers d'un
+  ticket d'assistance, documents d'une expédition : 2 opérations) ; contrats transporteurs et
+  connexions de remise des événements créés ou modifiés (identifiants du transporteur, secret
+  de la destination en entrée : à tenir en Rust avec `lyxal_secrets`) ; documents d'un colis en
+  ZPL ou PNG (choisis par l'en-tête `Accept`, non repris : PDF seul) ; suite de la liste des
+  retours (adresses `next` rendues dans le corps, en `http://` dans l'exemple : `cursor` gardé
+  en entrée) ; « qui suis-je » (fonction propre sur `GET /organization`) ; déclencheurs par
+  interrogation (`updated_after` des expéditions) ; API des points relais d'un autre hôte
+  (`servicepoint.sendcloud.sc`) et API v2 ; à confirmer aux essais réels : jeton demandé avec la
+  portée `api` (portées fines offertes, aucune exigée), en-tête `Link` de chaque liste, secret
+  du webhook (clé de signature de l'intégration, sinon clé secrète de l'API), débit.
+* Weezevent (livré : 122 opérations de WeezTicket, WeezAccess et WeezPay) : webhooks (créés par
+  Weezevent à la demande, signés par PBKDF2-HMAC-SHA256, corps en mot de passe et secret en
+  sel, en-tête `SIGNATURE_256` : aucune vérification existante ne le couvre, primitive à
+  demander au CTO pour `lyxal_crypto`) ; organisation en configuration de la connexion
+  (`organization_id` est une entrée de chaque opération) et « qui suis-je » ; webservice
+  d'import de billets et API WeezCrew (GraphQL, autre hôte, clé `x-heavent-api-key`) ; API
+  historique v3 (dépréciée) ; à confirmer aux essais réels : réponse de l'essai
+  (`service_check` : liste vide pour une tâche inconnue), en-tête `Link` des listes de WeezPay,
+  listes de WeezTicket rendues entières, débit.
+* Boxtal (livré : 8 opérations de l'API v3) : souscriptions aux webhooks (clé de validation
+  `webhookSecret` en entrée et en sortie : abonnement à tenir en Rust ; signature HMAC-SHA256 du
+  corps dans `x-bxt-signature`, encodage non documenté : déclencheur à écrire après un essai
+  réel) ; serveur de test (`api.boxtal.build`, autre domaine) ; jeton temporaire
+  (`POST /iam/account-app/token`) ; à confirmer aux essais réels : débit, forme des documents
+  d'expédition, codes d'erreur.
+* Ankorstore (reporté) : description OpenAPI 3.1 publique (inscrite dans la page de
+  documentation, CC0 1.0, 124 opérations dont une quarantaine dépréciées), connexion
+  d'application `client_credentials` existante ; les corps sont au format JSON:API
+  (`Content-Type: application/vnd.api+json`), que le format de paquet sait envoyer (en-tête
+  `content-type` déclaré) mais que le générateur n'écrit pas : réglage du générateur à ajouter
+  (type de contenu JSON d'une opération à corps JSON), puis connecteur généré ; API de stock et
+  de médias à authentification par cookie exclues.
+* Mirakl (reporté) : descriptions OpenAPI servies derrière l'authentification du portail
+  (`401` le 2026-12-23) ; adresse propre à chaque opérateur de place de marché (adresse libre :
+  même question que Dolibarr) ; clé dans `Authorization` sans préfixe (`token_template`).
+* Mondial Relay, Chronopost (webservices SOAP / XML : hors des formats du paquet) et PrestaShop
+  (webservice XML de la boutique du marchand, adresse libre) : reportés.
+* Hiboutik (description JSON servie dans chaque compte seulement, adresse
+  `{compte}.hiboutik.com`), WiziShop, Zelty, Zenchef (documentation non joignable sans compte),
+  Cdiscount (référence d'Octopia en pages, sans description lisible par machine), Lightspeed
+  (plusieurs produits et API distincts, à étudier un par un) et leboncoin (API réservée aux
+  partenaires) : reportés, aucune description publique lisible par machine.
+
 ### Programme France
 
 Établi par la revue du 2026-12-21 (inventaire, « Services français ») : les lots regroupent les
@@ -491,9 +538,12 @@ d'instruction non publiés sauf mention contraire).
    (descriptions non publiques ; portail de Sage en 403 depuis l'environnement) ; comptes
    d'essai Procore (bac à sable de développeur), Inqom (préproduction), PlanRadar, Fieldwire et
    Finalcad.
-6. **C7 bis — commerce et logistique** : Sendcloud, Boxtal, Mondial Relay, Chronopost, Mirakl,
-   Cdiscount, PrestaShop, WiziShop, Ankorstore, leboncoin (pro), Hiboutik, Lightspeed, Zelty,
-   Zenchef, Weezevent. À demander : comptes marchands ou vendeurs.
+6. **C7 bis — commerce et logistique** : réalisé en partie (README, « Connecteurs du lot
+   C7 bis » : Sendcloud, Boxtal, Weezevent). Reste, listé ci-dessus (« Compléments du lot
+   C7 bis ») : Ankorstore (réglage du générateur pour JSON:API d'abord), Mirakl, Mondial Relay,
+   Chronopost, PrestaShop, Cdiscount, WiziShop, leboncoin (pro), Hiboutik, Lightspeed, Zelty,
+   Zenchef. À demander : comptes marchands ou vendeurs (Sendcloud, Boxtal, Ankorstore), client
+   d'API de Weezevent (remis par son assistance), accès aux portails de Mirakl et d'Hiboutik.
 7. **C7 ter — signature, téléphonie, marketing, données d'entreprises** : Universign, Docage, Lex
    Persona, Oodrive Sign, Contralia, Ringover, Diabolocom, iAdvize, Sarbacane, Plezi, Didomi,
    Axeptio, Pappers, Societe.com, Kaspr. À demander : comptes et clés des éditeurs.
@@ -512,7 +562,7 @@ Hors programme :
   annuaire du PPF, API DSP2 des banques ; FranceConnect et ProConnect relèvent de `lyxal_auth`
   (fournisseurs d'identité, habilitation DataPass), pas d'un connecteur.
 
-## Lot M — moyens d'authentification manquants (plan validé en partie le 2026-12-22, délégation : M3 et groupe B en attente)
+## Lot M — moyens d'authentification manquants (plan validé en partie le 2026-12-22, délégation : M3 validée par le CTO le 2026-12-23 ; certificat client TLS : pas maintenant ; OAuth 1.0a : non)
 
 Plan §17 : ce qui manque aux services reportés des lots C3 à C6, en deux groupes. **M1, CM1, M2,
 CM2, F1 et F2 sont réalisés** (formats hors authentification : README, « Formats hors
@@ -569,6 +619,16 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
 
 ## Points soumis au CTO
 
+* Décisions prises au lot C7 bis, absentes du plan (README, « Décisions prises au lot C7 bis »,
+  **à valider**) : catégories `logistics` et `events` ; cas d'un moyen `basic` produits par le
+  générateur (en-tête attendu) et rejoués par le banc ; types déclarés ensemble contrôlés par
+  `allowed_types` et réglage `[inputs] merge_alternatives` du générateur ; description de Boxtal lue dans la
+  réponse que charge sa page de documentation ; aucune portée fine exigée par les opérations
+  de Sendcloud ; essai de Weezevent écrit à la main sur une tâche inconnue ; exclusions des
+  opérations qui reçoivent ou rendent un secret ; liste des retours de Sendcloud sans suite
+  par le transport ; déclencheur `events` de Sendcloud à secret saisi.
+* Besoin cryptographique signalé (lot C7 bis, aucune implémentation) : vérification des
+  webhooks de Weezevent par PBKDF2-HMAC-SHA256 (absente de `lyxal_crypto`).
 * Décisions prises au lot M1, absentes du plan (README, « Décisions prises au lot M1 », **à
   valider**) : déconnexion faite par le nœud qui garde le jeton seulement, à la révocation comme
   à la suppression ; codes réutilisés pour un appel de connexion indisponible et une
@@ -612,7 +672,7 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
   lues par des fonctions propres (`codeRetour` ; déclarées depuis le lot F1) ; deux moyens pour Bridge et opérations d'un
   utilisateur réservées au moyen « session » ; suite relative des listes de Bridge rendue
   complète par des fonctions propres (par le transport depuis le lot F1) ; périmètre (API « Factures » seule, exclusions de Bridge).
-* **Lot M, moyens d'authentification manquants** (plan §17 ; M3, certificat client TLS et OAuth 1.0a en attente) : décisions
+* **Lot M, moyens d'authentification manquants** (plan §17 ; M3 validée par le CTO le 2026-12-23, à faire ; certificat client TLS : pas maintenant ; OAuth 1.0a : non) : décisions
   proposées L47 à L53 et dix points du §17.13 — ordre des PR, mot de passe d'une personne gardé
   dans le coffre-fort pour le moyen « session », jeton de session par nœud, gabarit de l'en-tête
   du jeton pour Alma, signature de Fintecture par la signature RSA existante de `lyxal_crypto`,

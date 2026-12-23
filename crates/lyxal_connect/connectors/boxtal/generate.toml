@@ -1,0 +1,101 @@
+# Boxtal — API v3 (expédition) : points de proximité, commandes d'expédition, suivi et documents.
+# Description OpenAPI 3.0.1 « API v3 » (version 3.1.0) servie sans compte à l'application de
+# documentation de Boxtal (developer.boxtal.com) : enveloppe JSON dont le membre de données porte
+# la description. Aucune licence : non recopiée dans le dépôt, pas de [source] download (la
+# description n'est pas servie seule ; spec_watch.py la dit indisponible). Régénérer :
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/boxtal --spec <fichier>
+# (empreinte du fichier extrait notée dans coverage.md).
+[connector]
+id = "boxtal"
+version = "0.1.0"
+stability = "beta"
+categories = ["logistics"]
+documentation = "https://developer.boxtal.com/fr/fr/api-v3"
+base_url = "https://api.boxtal.com"
+
+[source]
+url = "https://developer.boxtal.com/fr/fr/api-v3 (description « API v3 » 3.1.0 lue dans la réponse de https://private-gateway.boxtal.com/cms/open-api-specification?slug=api-v3 que charge la page, extraite le 2026-12-23 ; non recopiée)"
+license = "aucune licence déclarée par la description : non recopiée dans le dépôt, lue pour les noms, chemins et schémas"
+
+[services.map]
+"Point de proximité" = "parcel_points"
+"Commande d'expédition" = "shipping_orders"
+"Catégorie de contenu" = "shipping_orders"
+"Souscription" = "subscriptions"
+"Authentification" = "account"
+
+[services.labels.parcel_points]
+fr = "Points de proximité"
+en = "Parcel points"
+
+[services.labels.shipping_orders]
+fr = "Commandes d'expédition, suivi et documents"
+en = "Shipping orders, tracking and documents"
+
+# Clé d'accès et clé secrète d'une application « API v3 » du compte Boxtal (application
+# développeur), en Basic à chaque appel. Le jeton temporaire de POST /iam/account-app/token
+# (Bearer) n'est pas repris : même droits, un appel de plus
+[auth]
+entries = [
+    { kind = "basic", apply = "basic" },
+]
+
+# Erreurs : corps { status, timestamp, errors: [ { code, parameters } ] } ; code de la première
+[errors]
+style = "json_pointer"
+code = "/errors/0/code"
+
+[exclude]
+"POST /iam/account-app/token" = "la réponse porte un jeton d'accès (une opération ne rend jamais de secret) ; la connexion s'authentifie en Basic"
+"GET /shipping/v3.1/subscription" = "rend la clé de validation des webhooks de chaque souscription (webhookSecret) : jamais par la sortie d'une opération"
+"POST /shipping/v3.1/subscription" = "clé de validation des webhooks en entrée et en sortie (webhookSecret) : abonnement tenu en Rust à venir (ROADMAP)"
+"PUT /shipping/v3.1/subscription/{id}" = "clé de validation des webhooks en entrée et en sortie (webhookSecret) : abonnement tenu en Rust à venir (ROADMAP)"
+"DELETE /shipping/v3.1/subscription/{id}" = "souscription aux webhooks : cycle de vie tenu en Rust à venir (ROADMAP), jamais par une opération seule"
+
+# Écritures sensibles : commande d'une expédition (payante, étiquette émise) et son annulation
+[writes]
+sensitive = ["shipping_order_create"]
+
+# Essai : catégories de contenu (référentiel, aucune entrée obligatoire). Pas de « qui suis-je » :
+# aucune opération ne désigne le compte
+[test]
+operation = "content_category_list"
+
+# Téléphones en saisie libre (aucun format déclaré par la description) : texte, la règle phone
+# du Core (E.164) déduite du nom n'est pas posée
+[inputs]
+plain = ["phone"]
+
+[cases]
+auth = "basic"
+
+[labels_fr]
+content_category_list = "Lister les catégories de contenu"
+parcel_point_list_by_network = "Chercher les points de proximité de réseaux donnés autour d'une adresse"
+parcel_point_list_by_offer = "Chercher les points de proximité d'une offre d'expédition autour d'une adresse"
+shipping_order_cancel = "Annuler une commande d'expédition"
+shipping_order_create = "Créer et commander une expédition"
+shipping_order_document_list = "Lister les documents d'une commande d'expédition"
+shipping_order_get = "Lire une commande d'expédition"
+shipping_order_tracking_list = "Lire le suivi des colis d'une commande d'expédition"
+
+[labels_en]
+content_category_list = "List content categories"
+parcel_point_list_by_network = "Search parcel points of given networks near an address"
+parcel_point_list_by_offer = "Search parcel points of a shipping offer near an address"
+shipping_order_cancel = "Cancel a shipping order"
+shipping_order_create = "Create and order a shipment"
+shipping_order_document_list = "List the documents of a shipping order"
+shipping_order_get = "Read a shipping order"
+shipping_order_tracking_list = "Read the parcel tracking of a shipping order"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /shipping/v3.1/shipping-order/{id}" = "shipping_order_cancel"
+"GET /shipping/v3.1/content-category" = "content_category_list"
+"GET /shipping/v3.1/shipping-order/{id}" = "shipping_order_get"
+"GET /shipping/v3.1/shipping-order/{id}/shipping-document" = "shipping_order_document_list"
+"GET /shipping/v3.1/shipping-order/{id}/tracking" = "shipping_order_tracking_list"
+"GET /shipping/v3.2/parcel-point-by-network" = "parcel_point_list_by_network"
+"GET /shipping/v3.2/parcel-point-by-shipping-offer" = "parcel_point_list_by_offer"
+"POST /shipping/v3.1/shipping-order" = "shipping_order_create"

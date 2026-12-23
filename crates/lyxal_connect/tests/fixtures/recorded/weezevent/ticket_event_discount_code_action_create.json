@@ -1,0 +1,61 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "organization_id": 1,
+    "event_id": 1,
+    "body": {
+      "type": "async_bulk_create",
+      "config": [
+        {
+          "name": "Galerie Alpha 2027",
+          "organization": 12345,
+          "discount_type": "percentage",
+          "value": 100,
+          "bulk_quantity": 50,
+          "prefix": "ALPHA-",
+          "quota": 1,
+          "end_datetime": "2027-02-28T23:59:59Z",
+          "account_wide": false
+        }
+      ]
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/ticket/organizations/1/events/1/discount-codes/actions",
+    "query": {},
+    "body_json": {
+      "type": "async_bulk_create",
+      "config": [
+        {
+          "name": "Galerie Alpha 2027",
+          "organization": 12345,
+          "discount_type": "percentage",
+          "value": 100,
+          "bulk_quantity": 50,
+          "prefix": "ALPHA-",
+          "quota": 1,
+          "end_datetime": "2027-02-28T23:59:59Z",
+          "account_wide": false
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "task_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+    }
+  },
+  "output": {
+    "task_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+  }
+}

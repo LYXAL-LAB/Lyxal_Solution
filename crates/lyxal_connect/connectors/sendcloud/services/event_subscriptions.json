@@ -1,0 +1,563 @@
+{
+  "operations": [
+    {
+      "id": "event_subscription_test_send",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer un événement d'essai à un abonnement",
+        "en": "Broadcast test event"
+      },
+      "input": {
+        "fields": {
+          "subscription_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "event_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "carrier",
+                    "calculated"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "phase": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "accepted",
+                    "announced",
+                    "announcing",
+                    "attempted",
+                    "cancelled",
+                    "customs",
+                    "delivered",
+                    "delivery_forced",
+                    "dropped",
+                    "in_delivery",
+                    "in_transit",
+                    "labelled",
+                    "no_label",
+                    "none",
+                    "pup",
+                    "ready_to_send",
+                    "sorted",
+                    "unknown"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "exception": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "address_error",
+                    "announcement_failed",
+                    "calculated_delivery_delay",
+                    "calculated_handover_delay",
+                    "cancellation_failed",
+                    "cancelled",
+                    "cancelled_upstream",
+                    "cancelling",
+                    "cancelling_upstream",
+                    "changed",
+                    "claim",
+                    "claimable",
+                    "customer_rejected",
+                    "customer_support",
+                    "customs_issue",
+                    "damaged",
+                    "delay_unknown",
+                    "delivery_delay",
+                    "dropoff_expiration",
+                    "handover_delay",
+                    "hold",
+                    "missing",
+                    "none",
+                    "non_conformity",
+                    "off_radar",
+                    "pup_expiration",
+                    "refused",
+                    "relabelled",
+                    "returned_sender",
+                    "sorting_delay",
+                    "unknown"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sub_status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "accepted",
+                    "additional_information",
+                    "carrier",
+                    "company_closed",
+                    "connection_missed",
+                    "content",
+                    "cut_off",
+                    "damaged",
+                    "delay",
+                    "delivery_change",
+                    "disposed",
+                    "documents",
+                    "duplicate",
+                    "expired",
+                    "high_volume",
+                    "inaccessible",
+                    "incorrect_information",
+                    "in_progress",
+                    "late",
+                    "locker",
+                    "mailbox",
+                    "max_measure",
+                    "max_weight",
+                    "mechanical",
+                    "misrouted",
+                    "missort",
+                    "neighbour",
+                    "none",
+                    "not_home",
+                    "not_ordered",
+                    "packaging",
+                    "parcel_found",
+                    "partly",
+                    "passed",
+                    "payment",
+                    "postal_box",
+                    "prohibited_item",
+                    "pup",
+                    "pup_closed",
+                    "receiver",
+                    "rejected",
+                    "requested",
+                    "resolved",
+                    "safeplace",
+                    "sender",
+                    "shop",
+                    "signature",
+                    "traffic",
+                    "undeliverable",
+                    "unknown",
+                    "unknown_receiver",
+                    "updated",
+                    "weather_conditions",
+                    "1",
+                    "2",
+                    "3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "customer_email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "event-subscriptions",
+          "broadcast",
+          "test",
+          "input.subscription_id"
+        ],
+        "body": {
+          "json": {
+            "event_type": "input.event_type",
+            "phase": "input.phase",
+            "exception": "input.exception",
+            "sub_status": "input.sub_status",
+            "customer_email": "input.customer_email"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "event_connection_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les connexions de remise des événements",
+        "en": "List connections"
+      },
+      "input": {
+        "fields": {
+          "connection_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "webhook",
+                    "klaviyo"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "event-subscriptions",
+          "connections"
+        ],
+        "query": {
+          "connection_type": "input.connection_type"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "connections"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "event_connection_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une connexion de remise des événements",
+        "en": "Get a connection"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "event-subscriptions",
+          "connections",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "event_connection_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une connexion de remise des événements",
+        "en": "Delete a connection"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "event-subscriptions",
+          "connections",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "event_subscription_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les abonnements aux événements",
+        "en": "List subscriptions"
+      },
+      "input": {
+        "fields": {
+          "event_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "is_active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "event-subscriptions",
+          "subscriptions"
+        ],
+        "query": {
+          "event_type": "input.event_type",
+          "is_active": "input.is_active"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "subscriptions"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "event_subscription_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un abonnement à un type d'événement",
+        "en": "Create a subscription"
+      },
+      "input": {
+        "fields": {
+          "connection_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "event_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "parcels.event.created"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "is_active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "event-subscriptions",
+          "subscriptions"
+        ],
+        "body": {
+          "json": {
+            "connection_id": "input.connection_id",
+            "event_type": "input.event_type",
+            "is_active": "input.is_active"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "event_subscription_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un abonnement aux événements",
+        "en": "Get a subscription"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "event-subscriptions",
+          "subscriptions",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "event_subscription_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un abonnement aux événements",
+        "en": "Update a subscription"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "connection_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "event_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "parcels.event.created"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "is_active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "event-subscriptions",
+          "subscriptions",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "connection_id": "input.connection_id",
+            "event_type": "input.event_type",
+            "is_active": "input.is_active"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "event_subscription_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un abonnement aux événements",
+        "en": "Delete a subscription"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "event-subscriptions",
+          "subscriptions",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

@@ -1,0 +1,2060 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "version": 1,
+    "title": "WeezAccess API",
+    "termsOfService": "https://weezevent.com/fr/cgus/",
+    "license": {
+      "name": "Apache 2.0",
+      "url": "http://www.apache.org/licenses/LICENSE-2.0.html"
+    },
+    "x-logo": {
+      "url": "images/weezaccess-logo-dark.svg"
+    },
+    "description": "Welcome to the WeezAccess API Documentation.  \nThe main goal of this API is to allow external parties to get and manage access related actions.\nThis documentation is in progress.\n\nIn order to inject attendee to be scanned please refer to WeezTicket API,\nWeezAccess server manage scans of tickets imported from the WeezTicket server.\n\n# Information\n\n## Version philosophy\n**⚠ Currently the documentation is in progress and should be completed.**\nWe plan to expose more endpoint in future on how to configure checkpoints and get access statistics.  \n\nAs regards versions, there is no explicit versionning, and all endpoints used are under the same version.\nBy default we will call this version `v1` but there is no real meaning for now.\nStabilization should be done in the future.  \nAnyway, you can assume that every endpoint documented here will remain stable and won't be broken.\n\n## Authentication and authorization (permissions)  \nAuthentication and authorization documentation is provided in the 'Authorizations' section for every single endpoint.   \n\nHere is the types of **authentication** possible, well documented for every endpoints:\n- **OAuth2** authentication (client credentials flow): you get an access token from a dedicated trusted authentication server\nas for example the Weezevent Accounts authentication server [(see section below)](#tag/OAuth-2.0-Weezevent-Accounts).\nOnce got, you provide the access token thanks to the Bearer token authentication.\n- **Bearer token** authentication (also used as the final part of the OAuth2 authentication):\nyou provide the authentication token prefixed by `Bearer <your-token>` in the HTTP header `Authorization`.\n"
+  },
+  "servers": [
+    {
+      "url": "https://api.weezevent.com",
+      "description": "Default server"
+    }
+  ],
+  "security": [
+    {
+      "BearerToken": []
+    },
+    {
+      "SessionId": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "OAuth 2.0 Weezevent Accounts",
+      "description": "WeezAccess API uses the OAuth 2.0 protocol for authentication through the Weezevent Accounts authentication server.\nWeezAccess supports the Client Credentials flow to access resources.\n"
+    },
+    {
+      "name": "Attendees",
+      "description": "An attendee is a participant to an event. It contains the information related to the event, the rate bought, the\n      identifications (short tag, barcode...) as well as the different times this attendee was checked at checkpoints.\n"
+    },
+    {
+      "name": "Scans",
+      "description": "A scan objects represent a successful access control action.\n"
+    },
+    {
+      "name": "Webhooks",
+      "description": "## Information\n**Guide:** the [Webhooks](index.html#/webhooks) page explains delivery, timeouts, pausing and how to verify the signature.\n\nWeezAccess provided some webhooks in order to notify the clients they want to be,\ndepending on the type of action that has been done in its access system.  \nThe type of action we manage are:  \n- scan \n\n### Configuration \n_Currently the webhooks need to be configured by your contact at Weezevent,\nbut they will be soon configurable through API and an admin panel in Weezevent ecosystem._  \n\nIn order to configure the webhooks, we need from you an https endpoint where we will `POST` the given body.\nYou can optionally provide a secret that we will use to add a signature header on this `POST`.\n\n### Errors and retrials\nCurrently in case of error (your endpoint not giving a 200), there is no retry system in place.\nBut we store the error in our side.\nIn case of special request from you, we are able to reprocess the failed message to send it you again.\nIt's plan in future to add some auto-retry rules.\n\n### Body and fields\nThe documentation gives the description of the default content message posted and related to WeezPay.  \n\nThe body content is customizable in our system through customized formatter,\nso for special need, it's possible to rename or get rid of some fields.\nJust let us know.  \n\n⚠ Webhooks are new, documentation may need to be stabilized.\nSome fields may not be documented or slightly different.\nWe will do our best to never remove/rename existing field, and only adding new fields when needed.\n"
+    }
+  ],
+  "externalDocs": {
+    "description": "Find out the Weezevent API portal",
+    "url": "https://api.weezevent.com/doc"
+  },
+  "paths": {
+    "/realms/accounts/protocol/openid-connect/token": {
+      "post": {
+        "tags": [
+          "OAuth 2.0 Weezevent Accounts"
+        ],
+        "servers": [
+          {
+            "url": "https://accounts.weezevent.com"
+          }
+        ],
+        "summary": "Client Credentials Grant",
+        "description": "The Client Credentials flow grant is basically used for server to server authentication.\nAn application (server) sends its client ID and client secret and get an access token if the provided credentials are valid.\nThis flow is useful for apps that need to perform API on their resources.  \n\n _To generate your **client ID** and **client secret**, you must send a request to Weezevent Support (support@weezevent.com)._\n",
+        "operationId": "client-credentials-grant",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/Oauth2ClientCredentialsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Access token created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Oauth2ClientCredentialsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid credentials supplied."
+          }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "Ruby",
+            "source": "CLIENT_ID = '<REPLACE ME>'\nCLIENT_SECRET = '<REPLACE ME>'\n\n# We use the Farady gem for this example `gem install faraday`\nrequire 'faraday'\nrequire 'json'\n\npost_data = {\n  grant_type: 'client_credentials',\n  client_id: CLIENT_ID,\n  client_secret: CLIENT_SECRET\n}\n\nresponse = Faraday.post 'https://accounts.weezevent.com/realms/accounts/protocol/openid-connect/token', post_data\n\nif response.status == 200\n  access_token = JSON.parse(response.body)['access_token']\nelse\n  puts response.body\n  puts \"-> Please check your credentials, response status was #{response.status}\"\nend\n\nputs \"access_token: #{access_token}\"\n"
+          },
+          {
+            "lang": "PHP",
+            "source": "<?\n  /*\n  * GLOBAL ATTRIBUTES\n  */\n  $token_url = \"https://accounts.weezevent.com/realms/accounts/protocol/openid-connect/token\";\n  $client_id = \"<REPLACE ME>\";\n  $client_secret = \"<REPLACE ME>\";\n\n  /*\n  * MAIN\n  */\n  $access_token = getAccessToken();\n  echo \"\\nAccess Token: \" . $access_token . \"\\n\";\n\n  /*\n  * METHODS\n  */\n  function getAccessToken()\n  {\n    global $token_url, $client_id, $client_secret;\n\n    $authorization = base64_encode(\"$client_id:$client_secret\");\n    $header = array(\n        \"Authorization: Basic {$authorization}\",\n        \"Content-Type: application/x-www-form-urlencoded\"\n    );\n    $content = \"grant_type=client_credentials\";\n\n    $curl = curl_init();\n    curl_setopt_array($curl, array(\n        CURLOPT_URL => $token_url,\n        CURLOPT_HTTPHEADER => $header,\n        CURLOPT_RETURNTRANSFER => true,\n        CURLOPT_POST => true,\n        CURLOPT_POSTFIELDS => $content\n    ));\n    $response = curl_exec($curl);\n    curl_close($curl);\n\n    return json_decode($response)->access_token;\n  }\n?>"
+          }
+        ]
+      }
+    },
+    "/access/organizations/{organization_id}/attendees": {
+      "summary": "The attendee endpoint allows the user to retrieve information on attendees.",
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/organization_id"
+        },
+        {
+          "$ref": "#/components/parameters/identification"
+        },
+        {
+          "$ref": "#/components/parameters/event_ids"
+        },
+        {
+          "$ref": "#/components/parameters/rate_ids"
+        },
+        {
+          "$ref": "#/components/parameters/checkpoint_ids"
+        },
+        {
+          "$ref": "#/components/parameters/modified"
+        },
+        {
+          "$ref": "#/components/parameters/search"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Attendees"
+        ],
+        "summary": "List Attendees",
+        "description": "List attendees and some basic information",
+        "operationId": "GET_attendees",
+        "security": [
+          {
+            "BearerToken": [
+              "ButterCapacity.MANAGE_ATTENDEE",
+              "ButterCapacity.ATTENDEE_RO"
+            ]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Attendees"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/access/organizations/{organization_id}/attendees/{attendee_id}": {
+      "summary": "The attendee endpoint allows the user to retrieve information on attendees.",
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/organization_id"
+        },
+        {
+          "$ref": "#/components/parameters/attendee_id"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Attendees"
+        ],
+        "summary": "Get Attendee details",
+        "description": "Get details about one specified attendee",
+        "operationId": "GET_attendee",
+        "security": [
+          {
+            "BearerToken": [
+              "ButterCapacity.MANAGE_ATTENDEE",
+              "ButterCapacity.ATTENDEE_RO"
+            ]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Attendee_details"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/access/organizations/{organization_id}/checkpoints/{checkpoint_id}/scans": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/organization_id-2"
+        },
+        {
+          "$ref": "#/components/parameters/checkpoint_id"
+        }
+      ],
+      "post": {
+        "tags": [
+          "Scans"
+        ],
+        "summary": "Add a scan",
+        "operationId": "Pushscan",
+        "security": [
+          {
+            "BearerToken": [
+              "<TODO>"
+            ]
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "Use this endpoint to register a scan.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScanAdd"
+              }
+            }
+          }
+        },
+        "description": "Route to add a scan on a checkpoint, this route implement the business logic linked to the checkpoint.\n\nSo it will block if the attendee cannot pass through the checkpoint with according error messages.\n\n/!\\ Endpoint in current development, documentation may be subject to minor changes.\n/!\\ Two auth methods possible :\n  - Using a session generated from operators credentials (editable in Admin backend)\n  - Using an oauth2 token with correct permissions\n",
+        "responses": {
+          "200": {
+            "description": "Scan already submitted successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanAdd"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Scan successfully registered",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanAdd"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "See error messages, many possible cases (Attendee not found, Attendee not allowed, Paired barcode/tag uid not expected / expected...)"
+          }
+        }
+      }
+    },
+    "/access/organizations/{organization_id}/scans": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/organization_id-2"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Scans"
+        ],
+        "summary": "Get Scans",
+        "operationId": "getScans",
+        "security": [
+          {
+            "BearerToken": [
+              "<TODO>"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "search",
+            "description": "Search query by `barcode` and `device_name` attributes",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "searchValue"
+            }
+          },
+          {
+            "in": "query",
+            "name": "ordering",
+            "description": "The coma separated list of ordering fields",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "validated",
+                "partner__username",
+                "checkpoint__name",
+                "attendee__rate__name"
+              ],
+              "example": "validated, partner__username"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "description": "Define the number of scans to return per page, max 500.",
+            "schema": {
+              "type": "integer",
+              "example": 200
+            }
+          },
+          {
+            "in": "query",
+            "name": "operators",
+            "description": "The coma separated list of operator ids to filter by",
+            "schema": {
+              "type": "string",
+              "example": "1, 2"
+            }
+          },
+          {
+            "in": "query",
+            "name": "error_type",
+            "description": "The coma separated list of errors to filter by",
+            "schema": {
+              "type": "string",
+              "example": "error-1, error-2"
+            }
+          },
+          {
+            "in": "query",
+            "name": "checklists",
+            "description": "The coma separated list of checkpoint ids to filter by",
+            "schema": {
+              "type": "string",
+              "example": "1, 2"
+            }
+          },
+          {
+            "in": "query",
+            "name": "rates",
+            "description": "The coma separated list of rate ids to filter by",
+            "schema": {
+              "type": "string",
+              "example": "1, 2"
+            }
+          },
+          {
+            "in": "query",
+            "name": "scan_type",
+            "description": "The coma separated list of scan types to filter by",
+            "schema": {
+              "type": "string",
+              "example": "pairing, succeed"
+            }
+          },
+          {
+            "in": "query",
+            "name": "scan_status",
+            "description": "The coma separated list of scan statuses to filter by",
+            "schema": {
+              "type": "string",
+              "example": "in"
+            }
+          },
+          {
+            "in": "query",
+            "name": "events",
+            "description": "The coma separated list of event ids to filter by",
+            "schema": {
+              "type": "string",
+              "example": "1, 2, 3"
+            }
+          },
+          {
+            "in": "query",
+            "name": "start_date",
+            "description": "Filter scans starting from this timestamp. <br/><strong>Must be set in UTC to guarantee accurate time window results.</strong>",
+            "schema": {
+              "type": "string",
+              "example": "2023-12-16T09:15:00Z"
+            }
+          },
+          {
+            "in": "query",
+            "name": "end_date",
+            "description": "Filter scans ending at this timestamp. <br/><strong>Must be set in UTC to guarantee accurate time window results.</strong>",
+            "schema": {
+              "type": "string",
+              "example": "2023-12-17T09:15:00Z"
+            }
+          },
+          {
+            "in": "query",
+            "name": "unique_count",
+            "description": "Boolean which defines if need to filter by distinct attendee.",
+            "schema": {
+              "type": "boolean",
+              "example": true
+            }
+          },
+          {
+            "in": "query",
+            "name": "barcode",
+            "description": "Filter by barcode value.",
+            "schema": {
+              "type": "string",
+              "example": 3051813084712
+            }
+          },
+          {
+            "in": "query",
+            "name": "paired_barcode",
+            "description": "Filter by paired barcode value.",
+            "schema": {
+              "type": "string",
+              "example": 3051813084712
+            }
+          },
+          {
+            "in": "query",
+            "name": "resolution_mode",
+            "description": "Filter by resolution mode (online or offline)",
+            "schema": {
+              "type": "string",
+              "example": "online",
+              "enum": [
+                "online",
+                "offline"
+              ]
+            }
+          }
+        ],
+        "description": "Route to list the scans of organization. \nApply the filters in case of searching specific scans.\n",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ScanAbstract"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "webhooks": {
+    "Scan": {
+      "post": {
+        "operationId": "webhookScan",
+        "security": [],
+        "summary": "Scan",
+        "tags": [
+          "Webhooks"
+        ],
+        "description": "The Scan webhook is triggered whenever a scan happens.\nTypically a scan can happen a couple of times for an identifier.\n\nFor example when the guest enters the festival with their voucher and we exchange it for a wristband two scans will happen.\n",
+        "requestBody": {
+          "description": "Information about a topup sent via this webhook",
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Webhook"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ScanWebhook"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Return a 2XX status to indicate that the data was received successfully"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "OAuth2Weezevent": {
+        "type": "oauth2",
+        "description": "The authentication following the OAuth2 flow thanks to the Weezevent Accounts authentication server.  \n_Note that it does not manage any scope and then the access token requested will implicitely includes\nALL the scopes / rights the client application / user has been granted by the administrator on the server._  \n_The scopes described here are just for information._\n",
+        "flows": {
+          "clientCredentials": {
+            "tokenUrl": "https://accounts.weezevent.com/realms/accounts/protocol/openid-connect/token",
+            "scopes": {
+              "None": "The user / application must be authenticated but does not require any specific permission",
+              "WEEZPAY_ACCESSCONTROL": "Configuration - Zones & Checkpoints",
+              "WEEZPAY_APPLICATIONRIGHT": "System - Applications rights",
+              "WEEZPAY_ASKREFUNDS": "Widget - IBAN refund requests",
+              "WEEZPAY_AUTOTOPUP": "System - Auto top-up",
+              "WEEZPAY_BARCODERULES": "Configuration - Ticketing distributors (barcode rules)",
+              "WEEZPAY_BLOCKED": "Attendees - Blocked accounts management",
+              "WEEZPAY_CAPTAG": "API CAPTAG",
+              "WEEZPAY_CARDLOCK": "Attendees - Blocked tags management",
+              "WEEZPAY_CHECKPOINTLOCATIONS": "Configuration - Checkpoints",
+              "WEEZPAY_CLOSEEVENT": "Close an event",
+              "WEEZPAY_COMMERCIALGESTURE": "Attendees - Commercial gestures",
+              "WEEZPAY_CONFIGHISTORY": "System - Configuration changes history",
+              "WEEZPAY_CREATECARDREFUND": "Attendees - Refund requests",
+              "WEEZPAY_CREATEREFILL": "Attendees - Freebies addition",
+              "WEEZPAY_CREATEREFILLDEFAULTCURRENCY": "X - API Only - Create refill default currency",
+              "WEEZPAY_CURRENCIES": "Configuration - Currencies",
+              "WEEZPAY_DEVICESSTATUS": "Configuration - Device tracking",
+              "WEEZPAY_EVENTS": "System - Events management",
+              "WEEZPAY_EXPORTS": "Bank/Attendee/Sales - Exports creation",
+              "WEEZPAY_GESACCREDS": "Attendees - Attendees list",
+              "WEEZPAY_GESAPPLICATIONS": "System - Applications management",
+              "WEEZPAY_GESARTICLE": "Configuration - Products",
+              "WEEZPAY_GESAUTHORIZEDPERIODS": "System - Authorization periods (top-up/refund)",
+              "WEEZPAY_GESAUTOTOPUP": "System - Auto topup",
+              "WEEZPAY_GESDELIVERIES": "Stock - Deliveries management",
+              "WEEZPAY_GESFUNDATIONS": "System - Entities",
+              "WEEZPAY_GESGROUPS": "Attendees - Groups management",
+              "WEEZPAY_GESMAILTEMPLATES": "Attendees - Emails customization",
+              "WEEZPAY_GESORDERS": "Pre-order - Orders dashboard",
+              "WEEZPAY_GESPMO": "Configuration - Payment method",
+              "WEEZPAY_GESPRINTERS": "Printers - Configuration of the printers",
+              "WEEZPAY_GESREFUNDABLECOUNTERS": "Configuration - Refundable counters",
+              "WEEZPAY_GESSALES": "Sales - Sales management",
+              "WEEZPAY_GESSCENARIOS": "Scenarios - Scenarios management",
+              "WEEZPAY_GESUSERS": "Attendees - Users management",
+              "WEEZPAY_GESWEBLOCATIONS": "Pre-order - Online shops",
+              "WEEZPAY_GESWEBSTORES": "Pre-order - Widgets for pre-order",
+              "WEEZPAY_GESWIFICONFIGS": "Configuration - WiFi networks",
+              "WEEZPAY_GRAFANA": "Bank/Sales - Dashboard Live",
+              "WEEZPAY_IMPORTFILES": "Attendees - Correspondence table import",
+              "WEEZPAY_IMPORTS": "Participants - Import",
+              "WEEZPAY_LOCATIONS": "Configuration - Top-up/sales/checkpoints locations",
+              "WEEZPAY_MAKEINVENTORIES": "Stock - Inventories",
+              "WEEZPAY_MANAGECHIPLOCATIONS": "Configuration - Chip management locations",
+              "WEEZPAY_MYACCOUNT": "User accounts management",
+              "WEEZPAY_MYACCOUNTEXT": "External login via login+pin",
+              "WEEZPAY_MYINVOICES": "Request invoices",
+              "WEEZPAY_OFFLINE": "System - Offline application",
+              "WEEZPAY_OFFLINEKEY": "System - Create Offline application",
+              "WEEZPAY_PAIRING": "Attendees - Pairing",
+              "WEEZPAY_PARTNERS": "Attendees - Partners management",
+              "WEEZPAY_PAYBACK": "Bank - Repayments",
+              "WEEZPAY_PAYMENTS": "Payments",
+              "WEEZPAY_PLAYPASSLEGACYAPI": "X - API Only - PlayPass legacy APIs",
+              "WEEZPAY_POSS3": "Physical sale",
+              "WEEZPAY_POSS4": "X - API Only - Transaction from a tag uid or tagdata",
+              "WEEZPAY_REFILLLOCATIONS": "Configuration - Top-up locations",
+              "WEEZPAY_REFILLSESSIONS": "Bank - Top-up sessions",
+              "WEEZPAY_REGISTER": "Attendees - User account creation",
+              "WEEZPAY_RELOADAJAX": "Top-up via ajax",
+              "WEEZPAY_RELOADDIRECT": "Direct top-up",
+              "WEEZPAY_RENTAL": "System - Room rental",
+              "WEEZPAY_ROCHECKPOINTLOCATIONS": "Read only - Checkpoints",
+              "WEEZPAY_ROCHECKPOINTS": "Attendees - Access control history",
+              "WEEZPAY_ROLE_BUTTER": "ROLE Butter",
+              "WEEZPAY_ROLE_MUSHU": "ROLE Mushu",
+              "WEEZPAY_ROLE_RC": "ROLE RC",
+              "WEEZPAY_ROLE_SUPPORT": "ROLE Support",
+              "WEEZPAY_ROLE_TRESO": "ROLE Treso",
+              "WEEZPAY_ROLOCATIONS": "Read only - Top-up/sales/checkpoints locations",
+              "WEEZPAY_ROMANAGECHIPLOCATIONS": "Read only - Chip management locations",
+              "WEEZPAY_ROREFILLLOCATIONS": "Read only - Top-up locations",
+              "WEEZPAY_ROSALESLOCATIONS": "Read only - Sales locations",
+              "WEEZPAY_ROSETTINGS": "Read only access to parameters",
+              "WEEZPAY_ROSYSTEMPAYBACK": "Read only - Repayments",
+              "WEEZPAY_SALESKEYBOARD": "Configuration - Products display",
+              "WEEZPAY_SALESLOCATIONS": "Configuration - Sales locations",
+              "WEEZPAY_SALESSESSIONS": "Sales - Sales sessions",
+              "WEEZPAY_SELFASKCARDREFUNDS": "Attendees - Refund requests",
+              "WEEZPAY_SELFPOS": "Self-service physical sales",
+              "WEEZPAY_SELFRELOAD": "Direct top-up via username",
+              "WEEZPAY_SESSIONCLOSEOUT": "Bank/Sales - Settlements",
+              "WEEZPAY_SETUP": "System - Events configuration",
+              "WEEZPAY_SOCIAL": "Widget - Social networks authentication",
+              "WEEZPAY_STAFF": "Attendees - Staff rights",
+              "WEEZPAY_STATS": "X - API Only - Statistics",
+              "WEEZPAY_STOCKS": "Stock - Dashboard & Warehouses",
+              "WEEZPAY_SWEBLOGS": "Read Skidata logs",
+              "WEEZPAY_SYSTEMCONFIG": "System - System settings",
+              "WEEZPAY_SYSTEMPAYBACK": "Bank - System repayments",
+              "WEEZPAY_TAGINFO": "X - API Only - Wallet information from a tag uid",
+              "WEEZPAY_TAGTOPUP": "X - API Only - Top-up from a tag uid",
+              "WEEZPAY_TAXRECEIPTS": "Taxes Receipts - API Only - list and retrieve tax receipts",
+              "WEEZPAY_TAXSETUP": "Taxes - Tax configuration",
+              "WEEZPAY_TRANSFER": "Transfer",
+              "WEEZPAY_TRESO": "Bank/Sales - Top-up/sales dashboard",
+              "WEEZPAY_UPDATEUSERS": "Update users with an application",
+              "WEEZPAY_USERRIGHT": "System - Users rights",
+              "WEEZPAY_WALLETCOMMENT": "Attendees - User comments",
+              "WEEZPAY_WEBSALE": "Web sale",
+              "WEEZPAY_WEBSALECONFIRM": "Confirm web sale",
+              "WEEZPAY_WEEZER": "Configuration - Ticketing synchronisation",
+              "WEEZPAY_WIDGETCODE": "Widget - Widget code"
+            }
+          }
+        }
+      },
+      "BearerToken": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "The authentication token provided by an authentication provider approved and supported by the API server\nfor a given organization.  \n_Note, this can be considered as a duplication of the final part of the OAuth2Weezevent authentication flow.\nIndeed, once the access token generated by Weezevent Accounts server (the authentication provider of Weezevent),\nthe client should request WeezPay API with this token through this authentication method._\n"
+      },
+      "SessionId": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "Authorization",
+        "description": "The session ID generated by the API server at the first client authentication (usually thanks to email address / password).\nThe session ID can be used for for future API call during the whole session (until logout or expiration).  \nThe session ID must be prefixed by `Session`.  \n"
+      }
+    },
+    "schemas": {
+      "Oauth2ClientCredentialsRequest": {
+        "type": "object",
+        "properties": {
+          "grant_type": {
+            "description": "The OAuth 2 authentication type (grant type).  \nMust be `client_credentials` here.\n",
+            "type": "string"
+          },
+          "client_id": {
+            "description": "The ID of the client.",
+            "type": "string"
+          },
+          "client_secret": {
+            "description": "The secret of the client.",
+            "type": "string"
+          }
+        }
+      },
+      "Oauth2ClientCredentialsResponse": {
+        "type": "object",
+        "properties": {
+          "access_token": {
+            "description": "The access token for the Client Credentials flow.",
+            "type": "string"
+          },
+          "expires_in": {
+            "description": "The expiry time in seconds of the access_token.",
+            "type": "integer",
+            "example": 300
+          },
+          "token_type": {
+            "description": "The token type for the Client Credentials flow.",
+            "type": "string",
+            "example": "Bearer"
+          },
+          "scope": {
+            "description": "The scope this access_token grants.",
+            "type": "string",
+            "example": "write"
+          }
+        }
+      },
+      "Attendees": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "description": "The attendees",
+          "properties": {
+            "id": {
+              "type": "integer",
+              "description": "The attendee ID",
+              "example": 1892
+            },
+            "first_name": {
+              "type": "string",
+              "description": "The attendee's first name",
+              "example": "John"
+            },
+            "last_name": {
+              "type": "string",
+              "description": "The attendee's last name",
+              "example": "Doe"
+            },
+            "barcode": {
+              "type": "string",
+              "description": "The attendee's ticket barcode",
+              "example": "127932480294802"
+            },
+            "email": {
+              "type": "string",
+              "description": "The attendee's email",
+              "example": "john.doe@weezevent.com"
+            },
+            "rate_name": {
+              "type": "string",
+              "description": "The attendee's ticket rate",
+              "example": "Saturday - Early bird"
+            },
+            "event_name": {
+              "type": "string",
+              "description": "The event's name",
+              "example": "Foire à la betterave"
+            },
+            "removed": {
+              "type": "string",
+              "description": "The timestamp of the removal of the attendee (if null then not removed)",
+              "example": "2023-01-13T20:35:00.000000Z"
+            },
+            "modified": {
+              "type": "string",
+              "description": "The timestamp of the last update of the attendee",
+              "example": "2023-01-13T20:35:00.000000Z"
+            },
+            "created": {
+              "type": "string",
+              "description": "The timestamp of the creation of the attendee",
+              "example": "2023-01-13T20:35:00.000000Z"
+            },
+            "has_scans": {
+              "type": "boolean",
+              "description": "Specifies if attendee has any scans related",
+              "example": true
+            },
+            "tag_group": {
+              "description": "The related tag group info of the attendee's latest scan (if exists)",
+              "type": "object",
+              "properties": {
+                "batch_id": {
+                  "type": "integer",
+                  "description": "Batch id of the tag group",
+                  "example": 1
+                },
+                "name": {
+                  "type": "string",
+                  "description": "Name of the tag group",
+                  "example": "TagGroup-1"
+                },
+                "color": {
+                  "type": "string",
+                  "description": "Color of the tag group",
+                  "example": "Color of the tag group"
+                },
+                "type": {
+                  "type": "string",
+                  "description": "The type of the tag included into the batch \n  - `WR` - Wristband\n  - `CA` - Card\n  - `OT` - Other\n",
+                  "enum": [
+                    "WR",
+                    "CA",
+                    "OT"
+                  ],
+                  "default": "OT",
+                  "example": "WR"
+                }
+              }
+            }
+          }
+        }
+      },
+      "RateBO": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "The rate internal unique ID",
+            "example": 122
+          },
+          "event": {
+            "type": "integer",
+            "description": "The internal unique ID of the event linked to this rate",
+            "example": 12
+          },
+          "price": {
+            "type": "integer",
+            "description": "The price of the rate in cents",
+            "example": 5000
+          },
+          "category": {
+            "type": "integer",
+            "description": "The internal unique ID of the rate category of this rate",
+            "example": 2
+          },
+          "is_associate": {
+            "type": "boolean",
+            "description": "Whether this rate is associate (?)",
+            "example": true
+          }
+        }
+      },
+      "Date": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "The date internal unique ID",
+            "example": 122
+          },
+          "date": {
+            "type": "string",
+            "description": "The day of the event",
+            "example": "2023-01-13T20:35:00.000000Z"
+          },
+          "event": {
+            "type": "integer",
+            "description": "The internal unique ID of the event linked to this date",
+            "example": 12
+          },
+          "rates": {
+            "type": "array",
+            "description": "The rates linked to this date",
+            "items": {
+              "$ref": "#/components/schemas/RateBO"
+            }
+          },
+          "timezone": {
+            "type": "string",
+            "description": "The timezone of the date",
+            "example": "Europe/Paris"
+          }
+        }
+      },
+      "RateCategory": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "The rate category internal unique ID",
+            "example": 122
+          },
+          "event": {
+            "type": "integer",
+            "description": "The internal unique ID of the event linked to this rate category",
+            "example": 12
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of the rate category",
+            "example": "Saturday night"
+          },
+          "parent": {
+            "type": "integer",
+            "description": "The internal unique ID of the eventual parent category of this category",
+            "example": "Saturday"
+          },
+          "order": {
+            "type": "integer",
+            "description": "The rank to order the rate categories between them",
+            "example": 2
+          },
+          "removed": {
+            "type": "string",
+            "description": "The timestamp of the removal of the rate category (if null then not removed)",
+            "example": "2023-01-13T20:35:00.000000Z"
+          },
+          "modified": {
+            "type": "string",
+            "description": "The timestamp of the last update of the rate category",
+            "example": "2023-01-13T20:35:00.000000Z"
+          }
+        }
+      },
+      "Event": {
+        "type": "object",
+        "description": "The event's linked to the rate",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true,
+            "description": "The event internal unique ID",
+            "example": 12
+          },
+          "name": {
+            "type": "string",
+            "description": "The event name",
+            "example": "Fête à la betterave"
+          },
+          "organizer_id": {
+            "deprecated": true,
+            "type": "integer",
+            "description": "The organizer internal unique ID",
+            "example": 1
+          },
+          "organizer": {
+            "deprecated": true,
+            "type": "integer",
+            "description": "The organizer internal unique ID (==organizer_id)",
+            "example": 1
+          },
+          "organizer_name": {
+            "deprecated": true,
+            "writeOnly": true,
+            "type": "string",
+            "description": "The organizer name",
+            "example": "Syndicat d'initiative de Champignac"
+          },
+          "organizers": {
+            "deprecated": true,
+            "type": "array",
+            "description": "The organizers internal unique ID list",
+            "items": {
+              "type": "integer"
+            },
+            "example": [
+              1,
+              2
+            ]
+          },
+          "organization": {
+            "type": "object",
+            "readOnly": true,
+            "description": "The organization of the event",
+            "properties": {
+              "id": {
+                "type": "integer",
+                "description": "The organization internal unique ID (==organizer_id)",
+                "example": 1
+              },
+              "name": {
+                "type": "string",
+                "description": "The organization name (==organizer_name)",
+                "example": "Syndicat d'initiative de Champignac"
+              }
+            }
+          },
+          "organization_ids": {
+            "type": "array",
+            "readOnly": true,
+            "description": "The organizers internal unique ID list (==organizers)",
+            "items": {
+              "type": "integer"
+            },
+            "example": [
+              1,
+              2
+            ]
+          },
+          "is_closed": {
+            "type": "boolean",
+            "description": "Whether the event is closed or not",
+            "example": false
+          },
+          "use_dates": {
+            "type": "boolean",
+            "description": "Whether the event is using dates",
+            "writeOnly": true,
+            "example": true
+          },
+          "is_date_event": {
+            "type": "boolean",
+            "readOnly": true,
+            "description": "Whether the event is using dates or has dates set",
+            "example": true
+          },
+          "start_date": {
+            "type": "string",
+            "description": "The timestamp of the start date of the event",
+            "example": "2023-01-13T20:35:00.000000Z"
+          },
+          "end_date": {
+            "type": "string",
+            "description": "The timestamp of the end date of the event",
+            "example": "2023-01-13T20:35:00.000000Z"
+          },
+          "is_seated": {
+            "type": "boolean",
+            "description": "Whether the event is using seats or not",
+            "example": false
+          },
+          "modified": {
+            "type": "string",
+            "readOnly": true,
+            "description": "The timestamp of the last update of the event",
+            "example": "2023-01-13T20:35:00.000000Z"
+          },
+          "removed": {
+            "type": "string",
+            "readOnly": true,
+            "description": "The timestamp of the removal of the event (if null then not removed)",
+            "example": "2023-01-13T20:35:00.000000Z"
+          },
+          "timezone": {
+            "type": "string",
+            "readOnly": true,
+            "description": "The timezone of the event",
+            "example": "Europe/Paris"
+          },
+          "dates": {
+            "type": "array",
+            "readOnly": true,
+            "description": "The dates that define the event",
+            "items": {
+              "$ref": "#/components/schemas/Date"
+            }
+          },
+          "rates": {
+            "type": "array",
+            "readOnly": true,
+            "description": "The rates available for this event",
+            "items": {
+              "$ref": "#/components/schemas/RateBO"
+            }
+          },
+          "categories": {
+            "type": "array",
+            "readOnly": true,
+            "description": "The rate categories available for this event",
+            "items": {
+              "$ref": "#/components/schemas/RateCategory"
+            }
+          },
+          "event_config": {
+            "readOnly": true,
+            "$ref": "#/components/schemas/EventConfig"
+          }
+        }
+      },
+      "EventConfig": {
+        "type": "object",
+        "description": "The event config object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "The event config internal unique ID",
+            "example": 12
+          },
+          "main_event": {
+            "$ref": "#/components/schemas/Event"
+          },
+          "name": {
+            "type": "string",
+            "description": "The event config name",
+            "example": "Fête à la betterave"
+          },
+          "events": {
+            "type": "array",
+            "description": "The list of related event IDs",
+            "example": [
+              1,
+              2
+            ]
+          },
+          "start_date": {
+            "type": "string",
+            "description": "The timestamp of the start date of the event config",
+            "example": "2023-01-13T20:35:00.000000Z"
+          },
+          "end_date": {
+            "type": "string",
+            "description": "The timestamp of the end date of the event config",
+            "example": "2023-01-13T20:35:00.000000Z"
+          },
+          "timezone": {
+            "type": "string",
+            "description": "The timezone of the event config",
+            "example": "Europe/Paris"
+          }
+        }
+      },
+      "TagGroup": {
+        "type": "object",
+        "properties": {
+          "batch_id": {
+            "type": "integer",
+            "description": "batch_id, primary key common with Mushu",
+            "example": 123456
+          },
+          "color": {
+            "type": "string",
+            "description": "The color of the tags included in the group",
+            "exemple": "#123456"
+          },
+          "event_id": {
+            "type": "integer",
+            "description": "Id of event object",
+            "example": 2
+          },
+          "name": {
+            "type": "string",
+            "description": "Name of tag group",
+            "example": "Name of the tag group"
+          },
+          "organizer_id": {
+            "type": "integer",
+            "description": "Id of organizer object",
+            "example": 2
+          },
+          "removed": {
+            "type": "string",
+            "description": "The date the tag batch has been deleted",
+            "readOnly": true,
+            "example": "2023-01-13T20:35:00.000000Z"
+          },
+          "type": {
+            "type": "string",
+            "description": "The type of the tag included into the batch \n  - `WR` - Wristband\n  - `CA` - Card\n  - `OT` - Other\n",
+            "enum": [
+              "WR",
+              "CA",
+              "OT"
+            ],
+            "required": true,
+            "example": "WR"
+          }
+        }
+      },
+      "ScansByCheckpoint": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "description": "The unique identifier of the scan",
+            "example": "f83ad949-9a1a-458d-8d1a-dfd5b1adaf1c"
+          },
+          "error": {
+            "type": "string",
+            "description": "The eventual error of the scan (can be null if no error)"
+          },
+          "device": {
+            "type": "string",
+            "description": "The name of the device that operated the scan",
+            "example": "SUNMI 126871"
+          },
+          "status": {
+            "type": "integer",
+            "description": "The status of the scan\n- `0` for `PAIRING`\n- `1` for `IN`\n- `2` for `OUT`\n- `3` for `RE_ENTRY`",
+            "enum": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "example": 1
+          },
+          "origin": {
+            "type": "string",
+            "description": "The origin of the scan",
+            "enum": [
+              "was",
+              "wap",
+              "weez",
+              "toast",
+              "kiosk",
+              "jelly",
+              "skidata",
+              "weezpay"
+            ],
+            "example": "toast"
+          },
+          "paired_barcode": {
+            "type": "string",
+            "description": "The barcode paired",
+            "example": "727392842"
+          },
+          "barcode": {
+            "type": "string",
+            "description": "The barcode read by the scan",
+            "example": "727392842"
+          },
+          "partner_name": {
+            "type": "string",
+            "description": "The name of the operator that made the scan",
+            "example": "John Doe"
+          },
+          "partner_username": {
+            "type": "string",
+            "description": "The username of the operator that made the scan",
+            "example": "joe_du_38"
+          },
+          "application_name": {
+            "type": "string",
+            "description": "The name of the application that made the scan",
+            "example": "Some app name"
+          },
+          "is_pairing": {
+            "type": "boolean",
+            "description": "True if a paired_barcode was linked and paired to a cashless support",
+            "example": true
+          },
+          "is_association": {
+            "type": "boolean",
+            "description": "True if a paired_barcode was linked but NOT paired to a cashless support",
+            "example": false
+          },
+          "validated": {
+            "type": "string",
+            "description": "The time the scan happened at",
+            "example": "2023-01-13T20:35:00.000000Z"
+          },
+          "state": {
+            "type": "string",
+            "description": "The state of the scan (direction of the attendee)",
+            "enum": [
+              "in",
+              "out"
+            ],
+            "example": "in"
+          },
+          "tag_group": {
+            "$ref": "#/components/schemas/TagGroup"
+          },
+          "type": {
+            "type": "string",
+            "description": "The type of the scan (success/failure)",
+            "enum": [
+              "pairing",
+              "association",
+              "succeed",
+              "failed"
+            ],
+            "example": "pairing"
+          }
+        }
+      },
+      "CheckpointAttendee": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "The checkpoint internal unique ID",
+            "example": 122
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of the checkpoint",
+            "example": 12
+          },
+          "color": {
+            "type": "string",
+            "description": "The color of the checkpoint",
+            "example": "persimon"
+          },
+          "default_nb_access": {
+            "type": "integer",
+            "description": "The default allowed number of access, if strict mode is enabled then this returns the strict_nb_access value",
+            "example": 2
+          },
+          "manual_right": {
+            "type": "string",
+            "description": "Gives information on whether the rights to this checkpoint for this attendee have been manually added or removed",
+            "example": "removed"
+          },
+          "status": {
+            "type": "integer",
+            "description": "The status of the checkpoint\n- `0` for `INACTIVE`\n- `1` for `ACTIVE`\n- `2` for `ARCHIVED`",
+            "enum": [
+              0,
+              1,
+              2
+            ],
+            "example": 1
+          },
+          "scans": {
+            "type": "array",
+            "description": "The scans operated on this attendee a this checkpoint",
+            "items": {
+              "$ref": "#/components/schemas/ScansByCheckpoint"
+            }
+          },
+          "is_nfc": {
+            "type": "boolean",
+            "description": "If the checkpoint is NFC based",
+            "example": true
+          }
+        }
+      },
+      "FormValues": {
+        "type": "object",
+        "description": "The user form values",
+        "properties": {
+          "buyer_form": {
+            "type": "object",
+            "properties": {
+              "general_form": {
+                "type": "array",
+                "items": {
+                  "additionalProperties": {
+                    "type": "string",
+                    "description": "The value of this field"
+                  }
+                }
+              },
+              "other_form": {
+                "type": "array",
+                "items": {
+                  "additionalProperties": {
+                    "type": "string",
+                    "description": "The value of this field"
+                  }
+                }
+              }
+            }
+          },
+          "attendee_form": {
+            "type": "object",
+            "properties": {
+              "general_form": {
+                "type": "array",
+                "items": {
+                  "additionalProperties": {
+                    "type": "string",
+                    "description": "The value of this field"
+                  }
+                }
+              },
+              "other_form": {
+                "type": "array",
+                "items": {
+                  "additionalProperties": {
+                    "type": "string",
+                    "description": "The value of this field"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "Attendee_details": {
+        "type": "object",
+        "description": "The attendees",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "The attendee ID",
+            "example": 1892
+          },
+          "first_name": {
+            "type": "string",
+            "description": "The attendee's first name",
+            "example": "John"
+          },
+          "last_name": {
+            "type": "string",
+            "description": "The attendee's last name",
+            "example": "Doe"
+          },
+          "email": {
+            "type": "string",
+            "description": "The attendee's email",
+            "example": "john.doe@weezevent.com"
+          },
+          "rate": {
+            "type": "object",
+            "description": "The rate linked to this attendee",
+            "properties": {
+              "id": {
+                "type": "integer",
+                "description": "The rate's internal unique ID",
+                "example": 78
+              },
+              "event_id": {
+                "type": "integer",
+                "description": "The event linked to the rate internal unique ID",
+                "example": 12
+              },
+              "name": {
+                "type": "string",
+                "description": "The name/description of the rate",
+                "example": "Saturday - Early bird"
+              },
+              "price": {
+                "type": "integer",
+                "description": "The price of the rate in cents",
+                "example": 5000
+              },
+              "removed": {
+                "type": "string",
+                "description": "The timestamp of the removal of the rate (if null then not removed)",
+                "example": "2023-01-13T20:35:00.000000Z"
+              }
+            }
+          },
+          "identifications": {
+            "type": "object",
+            "description": "The different identification methods available and their values |\n**WARNING** Only available methods will be returned",
+            "properties": {
+              "PRIMARY": {
+                "type": "string",
+                "description": "The barcode of the attendee",
+                "example": "127932480294802"
+              },
+              "SECONDARY": {
+                "type": "string",
+                "description": "The tag uid of the attendee",
+                "example": "f83ad949"
+              },
+              "WALLET_CID": {
+                "type": "string",
+                "description": "The wallet cid of the attendee",
+                "example": "13424"
+              },
+              "MEMBER": {
+                "type": "string",
+                "description": "The member id of the attendee",
+                "example": "89778"
+              },
+              "SHORT_TAG": {
+                "type": "string",
+                "description": "The tag short tag of the attendee",
+                "example": "TGHUJK"
+              }
+            }
+          },
+          "event": {
+            "$ref": "#/components/schemas/Event"
+          },
+          "checkpoints": {
+            "type": "array",
+            "description": "The checkpoints the attendee was scanned at",
+            "items": {
+              "$ref": "#/components/schemas/CheckpointAttendee"
+            }
+          },
+          "form_values": {
+            "$ref": "#/components/schemas/FormValues"
+          },
+          "weezpay_url": {
+            "type": "string",
+            "description": "Link to Weezpay page of the attendee",
+            "example": "https://admin.nemopay.net/#!/399739/2/users/details/5673/5661"
+          },
+          "tag_group": {
+            "description": "The related tag group info of the attendee's latest scan (if exists)",
+            "type": "object",
+            "properties": {
+              "batch_id": {
+                "type": "integer",
+                "description": "Batch id of the tag group",
+                "example": 1
+              },
+              "name": {
+                "type": "string",
+                "description": "Name of the tag group",
+                "example": "TagGroup-1"
+              },
+              "color": {
+                "type": "string",
+                "description": "Color of the tag group",
+                "example": "Color of the tag group"
+              },
+              "type": {
+                "type": "string",
+                "description": "The type of the tag included into the batch \n  - `WR` - Wristband\n  - `CA` - Card\n  - `OT` - Other\n",
+                "enum": [
+                  "WR",
+                  "CA",
+                  "OT"
+                ],
+                "default": "OT",
+                "example": "WR"
+              }
+            }
+          }
+        }
+      },
+      "ScanAddBasis": {
+        "type": "object",
+        "description": "The scan information to register",
+        "properties": {
+          "checkpoint_id": {
+            "type": "integer",
+            "description": "The ID of the checkpoint.",
+            "readOnly": true,
+            "example": 1223
+          },
+          "organization_id": {
+            "type": "integer",
+            "description": "The ID of the organization.",
+            "readOnly": true,
+            "example": 102045
+          },
+          "uuid": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Scan UUID - has to be unique across all WeezAccess.  \nIf not specified we will generate an UUID server side.\nIf specified, we will say 200 if there is already one scan matching the criteria (and return it) and 400 otherwise.\n",
+            "example": "46f80fa4-41d7-4f0a-8b8d-87700e189994"
+          },
+          "device_name": {
+            "type": "string",
+            "description": "Device name who made the scan (internally it's a Foreign Key to a device object, we auto-create one by tuple (name-orga))\nIf not provided we will use \"api\" as default name.\n",
+            "example": "Device 12"
+          },
+          "attendee_id": {
+            "type": "integer",
+            "readOnly": true,
+            "description": "ID of the attendee",
+            "example": 972
+          },
+          "partner_id": {
+            "type": "integer",
+            "readOnly": true,
+            "description": "ID of the partner",
+            "example": 82
+          },
+          "status": {
+            "type": "integer",
+            "description": "`1`: IN  \n`2`: OUT\n",
+            "default": "IN",
+            "enum": [
+              1,
+              2
+            ]
+          },
+          "barcode": {
+            "type": "string",
+            "description": "Barcode value - the identifier scanned",
+            "required": true,
+            "example": 12341234
+          },
+          "origin": {
+            "type": "string",
+            "readOnly": true,
+            "example": "api"
+          },
+          "identification_uuid": {
+            "type": "string",
+            "format": "uuid",
+            "readOnly": true,
+            "example": "99f12fa7-41d7-4f0a-7b8d-87799e189826"
+          },
+          "validated": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true,
+            "description": "Validation date."
+          }
+        }
+      },
+      "ScanAdd": {
+        "oneOf": [
+          {
+            "title": "ChoiceWithoutPairings",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ScanAddBasis"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "paired_barcode": {
+                    "type": "string",
+                    "readOnly": true
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "title": "ChoiceWithPairedBarcode",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ScanAddBasis"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "paired_barcode"
+                ],
+                "properties": {
+                  "paired_barcode": {
+                    "type": "string",
+                    "description": "Associated barcode linked to this ticket \n\nThis value depend on the configuration of the checkpoint, and if an association is configured.\nCheckpoint can request association for all tickets, or optionnaly.\n\nDepending on the checkpoint configuration, this attribute is never accepted, mandatory or optionnal.\nThe 400 error will stipulate the reason the scan is refused, because we need a paired barcode.\n\nThis is used when you want to associate a new barcode for an user, for example :\n\nYou have preprinted wristband with qr code on it, want to associate the wristband to the intial ticket, to then be able scanning the wristband directly.\n"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "title": "ChoiceWithPairedUid",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ScanAddBasis"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "paired_uid": {
+                    "writeOnly": true,
+                    "required": true,
+                    "type": "string",
+                    "description": "Associated uid linked to this ticket  (mutualy exclusive with paired_barcode - A Scan cannot link a paired_uid AND a paired_barcode)\n\nWhen using WeezPay you may need to associate the ticket to a cashless tag.\n\nProvide here the uid of the tag you want to be paired to the ticket. This action is network dependent, you will then\nneed the scan to be sent to WeezPay and weezpay pushin the pairing action to all weezpay devices in order to init the tag when they will meet him first time.\n\nThe requirements of this value depends on the checkpoint configuration and the attendee scanned.\n\nBy default on non-cashless event, this value hasn't to be provided and will be refused.\nFor checkpoint configured to accept it, it can be required for all, or just on some attendee.\n\n400 error message will be returned if the paired_uid is not waited here or is required and not provided.\n\nIt allow you to create a scan app, where you can provide the barcode first, submitting it on the API and if the API request you the paired_uid,\nscan a tag on your side, and present the scan again on the api with the value.\n"
+                  },
+                  "paired_barcode": {
+                    "type": "string",
+                    "readOnly": true
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "ScanAbstract": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The unique identifier of the scan.",
+            "example": "39eeb2c1-82a8-4aac-8256-ba2ba1df9d17"
+          },
+          "attendee": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer",
+                "description": "Unique ID of the attendee",
+                "example": 42
+              },
+              "first_name": {
+                "type": "string",
+                "description": "First name of the attendee",
+                "example": "Mike"
+              },
+              "last_name": {
+                "type": "string",
+                "description": "Last name of the attendee",
+                "example": "Snow"
+              },
+              "rate": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "integer",
+                    "description": "ID of the rate",
+                    "example": 43
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "Name of the rate",
+                    "example": "Rate-43"
+                  },
+                  "event": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "integer",
+                        "description": "ID of the event",
+                        "example": 1
+                      },
+                      "name": {
+                        "type": "string",
+                        "description": "Name of the event",
+                        "example": "Evenement-43"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "barcode": {
+            "type": "string",
+            "description": "Barcode information of the attendee",
+            "example": "3051813084712020818461"
+          },
+          "checkpoint": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer",
+                "description": "ID of the checkpoint",
+                "example": 1
+              },
+              "name": {
+                "type": "string",
+                "description": "Name of the checkpoint"
+              }
+            }
+          },
+          "checkpoint_ids": {
+            "type": "array",
+            "description": "The list of related checkpoints, only filled for `failed` scans\n",
+            "items": {
+              "type": "integer"
+            },
+            "example": [
+              1,
+              2,
+              3
+            ]
+          },
+          "device_name": {
+            "type": "string",
+            "description": "The related device's name",
+            "example": "Device-23"
+          },
+          "origin": {
+            "type": "string",
+            "description": "The origin name of scan",
+            "example": "was",
+            "enum": [
+              "was",
+              "nwas",
+              "wap",
+              "weez",
+              "toast",
+              "kiosk",
+              "jelly",
+              "skidata",
+              "weezpay"
+            ]
+          },
+          "type": {
+            "type": "string",
+            "description": "Type of the scan",
+            "example": "succeed",
+            "enum": [
+              "pairing",
+              "association",
+              "succeed",
+              "failed"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "description": "Status of the scan",
+            "example": "IN",
+            "enum": [
+              "IN",
+              "OUT"
+            ]
+          },
+          "validated": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Datetime when scan was validated",
+            "example": "2023-12-16T09:15:00.000000Z"
+          },
+          "pairing_info": {
+            "type": "string",
+            "description": "Pairing information of scan",
+            "example": "PAIRED",
+            "enum": [
+              "PAIRED",
+              "ONLINE_MERGED",
+              "OFFLINE_MERGED"
+            ]
+          },
+          "partner": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer",
+                "description": "Unique ID of the partner",
+                "example": 42
+              },
+              "username": {
+                "type": "string",
+                "description": "Username of partner",
+                "example": "mike-wazowski"
+              },
+              "email": {
+                "type": "string",
+                "description": "Email of partner",
+                "example": "mike@waz.com"
+              },
+              "name": {
+                "type": "string",
+                "description": "Full name of partner",
+                "example": "Mike Wazowski"
+              }
+            }
+          },
+          "error": {
+            "type": "string",
+            "description": "Error message on the scan",
+            "example": "no_error"
+          },
+          "is_offline_resolved": {
+            "type": "boolean",
+            "description": "Whether this scan was solved offline.",
+            "example": true
+          },
+          "offline_response_ms": {
+            "type": "integer",
+            "description": "The offline process response time in milliseconds.",
+            "example": 1000
+          },
+          "online_response_ms": {
+            "type": "integer",
+            "description": "The online process response time in milliseconds.",
+            "example": 1000
+          },
+          "offline_result": {
+            "type": "string",
+            "description": "The result from the offline process",
+            "example": "AlreadyPaired"
+          }
+        }
+      },
+      "Webhook": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "The type of the object transmitted by this webhook.\n",
+            "enum": [
+              "transaction",
+              "wallet",
+              "refill",
+              "scan",
+              "transfer",
+              "event",
+              "attendee"
+            ]
+          },
+          "method": {
+            "type": "string",
+            "description": "The type of action that triggered the webhook.",
+            "enum": [
+              "create",
+              "update",
+              "delete"
+            ]
+          },
+          "origin": {
+            "type": "string",
+            "description": "Backend source (internal name of the micro-service originating the webhook message.  \n`gill`: WeezPay  \n`butter`: WeezAccess  \n`pyvar`: WeezTicket\n",
+            "enum": [
+              "gill",
+              "butter",
+              "pyvar"
+            ]
+          },
+          "organization_id": {
+            "type": "integer",
+            "description": "Organization ID in Weezevent system"
+          },
+          "id": {
+            "type": "integer",
+            "description": "Object Id"
+          }
+        }
+      },
+      "ScanWebhook": {
+        "type": "object",
+        "example": {
+          "type": "scan",
+          "values": {
+            "uuid": "d1441994-ac2f-4b43-a43f-09104d68c861",
+            "device": "SUNMI S30717",
+            "origin": "jelly",
+            "status": 1,
+            "attendee_barcode": "c186959f4c3d35",
+            "barcode": "c186959f4c3d35",
+            "battery": null,
+            "removed": null,
+            "attendee": 202333841,
+            "modified": "2022-04-26T08:32:15.832972Z",
+            "validated": "2022-04-26T08:32:01.089000Z",
+            "checkpoint": 3807510,
+            "event_id": 1186148,
+            "partner_id": null,
+            "wap_version": null,
+            "partner_name": null,
+            "paired_barcode": "915A68E1",
+            "weez_checkpoint": null,
+            "identification_uuid": "ce908503-a4c1-40db-93b7-c73b409d292d",
+            "paired_cashless_data": "BSMAAAAAAC8EAQAIAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAgACAAQCAAAE=",
+            "paired_cashless_additive_pairing": false
+          },
+          "origin": "butter",
+          "event_id": 1186148,
+          "attendee_id": 202333841,
+          "organization_id": 325925
+        },
+        "properties": {
+          "values": {
+            "type": "object",
+            "description": "The scan detailled information",
+            "properties": {
+              "uuid": {
+                "type": "string",
+                "description": "Scan ID"
+              },
+              "device": {
+                "type": "string",
+                "description": "Device which made the scan"
+              },
+              "origin": {
+                "type": "string",
+                "description": "App which made the scan"
+              },
+              "status": {
+                "type": "integer",
+                "description": "1 = in / 2 = out"
+              },
+              "barcode": {
+                "type": "string",
+                "description": "Barcode value used for the scan"
+              },
+              "battery": {
+                "type": "string",
+                "description": "Battery level when scanning"
+              },
+              "removed": {
+                "type": "string",
+                "description": "flag scan as removed / null = non supprimé / date = YYYY-MM-DDTHH:mm:ss.SSZ when removed"
+              },
+              "attendee": {
+                "type": "integer",
+                "description": "Attendee user id (same as ticket part)"
+              },
+              "event_id": {
+                "type": "integer",
+                "description": "Event id (same as ticket part)"
+              },
+              "attendee_barcode": {
+                "type": "string",
+                "description": "Barcode of the attendee"
+              },
+              "modified": {
+                "type": "string",
+                "format": "date-time",
+                "description": "Last modification on this ticket in YYYY-MM-DDTHH:mm:ss.SSZ"
+              },
+              "validated": {
+                "type": "string",
+                "format": "date-time",
+                "description": "Validation datetime in YYYY-MM-DDTHH:mm:ss.SSZ"
+              },
+              "checkpoint": {
+                "type": "string",
+                "description": "Checkpoint ID where the ticket was scanned"
+              },
+              "partner_id": {
+                "type": "string",
+                "description": "Operator id which made the scan"
+              },
+              "wap_version": {
+                "type": "string",
+                "description": "Jelly Version number"
+              },
+              "partner_name": {
+                "type": "string",
+                "description": "Operator name which made the scan"
+              },
+              "paired_barcode": {
+                "type": "string",
+                "description": "Associated barcode related with this ticket (Chip uid)"
+              },
+              "identification_uuid": {
+                "type": "string",
+                "description": "A supprimer"
+              },
+              "paired_cashless_data": {
+                "type": "string",
+                "description": "A supprimer - données cashless chargée"
+              },
+              "paired_cashless_additive_pairing": {
+                "type": "string",
+                "description": "A supprimer - si fusion"
+              }
+            }
+          }
+        }
+      }
+    },
+    "parameters": {
+      "organization_id": {
+        "in": "path",
+        "name": "organization_id",
+        "description": "The ID of the organization hold by an organizer (or a client user)",
+        "required": true,
+        "example": 102045,
+        "schema": {
+          "type": "integer"
+        }
+      },
+      "identification": {
+        "in": "query",
+        "name": "identification",
+        "description": "The value of identification we're looking for",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "example": "some_identification_string"
+        }
+      },
+      "event_ids": {
+        "in": "query",
+        "name": "event_ids",
+        "description": "The coma separated list of events IDs we want to filter on",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "example": "12,45,890"
+        }
+      },
+      "rate_ids": {
+        "in": "query",
+        "name": "rate_ids",
+        "description": "The coma separated list of rate IDs we want to filter on",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "example": "12,45,890"
+        }
+      },
+      "checkpoint_ids": {
+        "in": "query",
+        "name": "checkpoint_ids",
+        "description": "The coma separated list of checkpoints IDs we want to filter on",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "example": "12,45,890"
+        }
+      },
+      "modified": {
+        "in": "query",
+        "name": "modified",
+        "description": "Check if at least one of the modified fields are set to a certain value,\n- modified\n- identification__modified\n- accessright__modified\n- scan__modified",
+        "required": false,
+        "schema": {
+          "type": "boolean",
+          "example": true
+        }
+      },
+      "search": {
+        "in": "query",
+        "name": "search",
+        "description": "The value to lookup in the following fields,\n- full_name - firstname lastname (starts with)\n- full_name_reversed - lastname firstname (starts with)\n- email (contains)\n- identification__value (contains)\n- attendee_form__values (contains)",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "example": "John Do"
+        }
+      },
+      "attendee_id": {
+        "in": "path",
+        "name": "attendee_id",
+        "description": "The ID of an attendee",
+        "required": true,
+        "example": 102045,
+        "schema": {
+          "type": "integer"
+        }
+      },
+      "organization_id-2": {
+        "name": "organization_id",
+        "in": "path",
+        "description": "The organization's ID.",
+        "required": true,
+        "schema": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "checkpoint_id": {
+        "name": "checkpoint_id",
+        "in": "path",
+        "description": "The ID of the checkpoint",
+        "required": true,
+        "example": 102,
+        "schema": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}
