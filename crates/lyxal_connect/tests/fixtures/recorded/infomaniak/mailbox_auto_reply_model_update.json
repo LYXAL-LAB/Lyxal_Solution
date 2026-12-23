@@ -1,0 +1,42 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "mail_hosting_id": 1,
+    "mailbox_name": "exemple",
+    "model_id": "exemple",
+    "dont_reply_to": [
+      "essai@exemple.test"
+    ],
+    "is_active": false
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/1/mail_hostings/1/mailboxes/exemple/auto_reply/model/exemple",
+    "query": {},
+    "body_json": {
+      "dont_reply_to": [
+        "essai@exemple.test"
+      ],
+      "is_active": false
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "result": "success",
+      "data": false
+    }
+  },
+  "output": {
+    "result": "success",
+    "data": false
+  }
+}

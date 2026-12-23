@@ -1,0 +1,43 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "mail_hosting_id": "exemple",
+    "mailing_list_name": "exemple",
+    "subscribe_submit": "Subscribe",
+    "unsubscribe_submit": "Unsubscribe"
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/1/mail_hostings/exemple/mailing_lists/exemple/form",
+    "query": {},
+    "body_json": {
+      "subscribe_submit": "Subscribe",
+      "unsubscribe_submit": "Unsubscribe"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "result": "success",
+      "data": {
+        "subscription": "<form action=\"link\"/>\n<input type=\"hidden\" name=\"action\" value=\"add\"/>\n<input type=\"email\" name=\"email\" required/>\n<input type=\"submit\" value=\"example\"/>\n</form>",
+        "unsubscription": "<form action=\\\"link\\\"/>\\n<input type=\\\"hidden\\\" name=\\\"action\\\" value=\\\"add\\\"/>\\n<input type=\\\"email\\\" name=\\\"email\\\" required/>\\n<input type=\\\"submit\\\" value=\\\"example\\\"/>\\n</form>"
+      }
+    }
+  },
+  "output": {
+    "result": "success",
+    "data": {
+      "subscription": "<form action=\"link\"/>\n<input type=\"hidden\" name=\"action\" value=\"add\"/>\n<input type=\"email\" name=\"email\" required/>\n<input type=\"submit\" value=\"example\"/>\n</form>",
+      "unsubscription": "<form action=\\\"link\\\"/>\\n<input type=\\\"hidden\\\" name=\\\"action\\\" value=\\\"add\\\"/>\\n<input type=\\\"email\\\" name=\\\"email\\\" required/>\\n<input type=\\\"submit\\\" value=\\\"example\\\"/>\\n</form>"
+    }
+  }
+}

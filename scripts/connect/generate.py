@@ -2127,6 +2127,12 @@ class Spec:
                 part = part.replace("~1", "/").replace("~0", "~")
                 target = target.get(part, {}) if isinstance(target, dict) else {}
             extra = {k: v for k, v in node.items() if k != "$ref"}
+            if "schema" in extra and isinstance(target, dict) and isinstance(target.get("schema"), dict):
+                # Paramètre référencé dont le schéma est précisé à côté de la référence (OpenAPI
+                # 3.1 : `{"$ref": ".../Page", "schema": {"default": 1}}`, Infomaniak) : le schéma
+                # écrit à côté complète celui du paramètre, il ne le remplace pas ; un schéma
+                # qui n'est pas un objet (`"schema": []`) ne dit rien, celui du paramètre reste
+                extra["schema"] = {**target["schema"], **(extra["schema"] if isinstance(extra["schema"], dict) else {})}
             node = {**target, **extra} if extra and isinstance(target, dict) else target
             seen += 1
         return node if isinstance(node, dict) else {}
@@ -2499,6 +2505,13 @@ def pipeline(ctx: Context, schema: dict, name: str, where: str, depth: int = 0) 
         ctx.note("inputs", f"{where} : liste de valeurs déclarée non reprise (réglages [inputs] open_values), type seul contrôlé")
         schema = {k: v for k, v in schema.items() if k != "enum"}
         enum = []
+    if enum and kind == "string" and all(isinstance(v, str) and len(v) > 2 and v[0] == v[-1] == '"' and '"' not in v[1:-1] for v in enum):
+        # Valeurs d'un texte écrites avec leurs guillemets (lot C7 quater, Infomaniak :
+        # « enum: ['"dbaas"', '"kaas"'] ») : les guillemets sont ceux de la notation, pas de la
+        # valeur ; le service attend le texte nu
+        ctx.note("inputs", f"{where} : valeurs admises écrites entre guillemets, guillemets retirés")
+        enum = [v[1:-1] for v in enum]
+        schema = {**schema, "enum": enum}
     if enum and kind in ("integer", "number") and all(isinstance(v, str) and not NUMERIC_TEXT.match(v) for v in enum):
         # Libellés donnés pour valeurs d'un nombre (lot C4, Axonaut : « 1: Debit ») : la liste ne
         # décrit pas les valeurs admises, le type déclaré seul est contrôlé

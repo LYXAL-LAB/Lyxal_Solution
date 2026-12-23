@@ -1,0 +1,839 @@
+{
+  "operations": [
+    {
+      "id": "zone_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une zone DNS",
+        "en": "Show zone"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "with": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "2",
+          "zones",
+          "input.zone"
+        ],
+        "query": {
+          "with": "input.with"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "zone_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une zone DNS",
+        "en": "Store zone"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "with": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "skel": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "2",
+          "zones",
+          "input.zone"
+        ],
+        "query": {
+          "with": "input.with"
+        },
+        "body": {
+          "json": {
+            "skel": "input.skel"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "zone_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une zone DNS",
+        "en": "Update zone"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "with": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "skel": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "2",
+          "zones",
+          "input.zone"
+        ],
+        "query": {
+          "with": "input.with"
+        },
+        "body": {
+          "json": {
+            "skel": "input.skel"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "zone_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une zone DNS",
+        "en": "Delete zone"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "2",
+          "zones",
+          "input.zone"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "zone_exists",
+      "effect": "read",
+      "labels": {
+        "fr": "Vérifier l'existence d'une zone DNS",
+        "en": "Zone exists"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "2",
+          "zones",
+          "input.zone",
+          "exists"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "zone_flatify",
+      "effect": "write",
+      "labels": {
+        "fr": "Aplatir une zone DNS",
+        "en": "Flatify zone"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "sub_zones": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 511
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "2",
+          "zones",
+          "input.zone",
+          "flatify"
+        ],
+        "body": {
+          "json": {
+            "sub_zones": "input.sub_zones"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "zone_record_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les enregistrements d'une zone DNS",
+        "en": "List dns records"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "with": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "id",
+                    "source_idn",
+                    "target",
+                    "type",
+                    "ttl",
+                    "updated_at"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "2",
+          "zones",
+          "input.zone",
+          "records"
+        ],
+        "query": {
+          "with": "input.with",
+          "search": "input.search",
+          "page": "input.page",
+          "per_page": "input.per_page",
+          "order_by": "input.order_by",
+          "order": "input.order"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "records"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "zone_record_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un enregistrement DNS",
+        "en": "Store dns record"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "with": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "source": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^([A-Za-z0-9_*][A-Za-z0-9_*-]{0,62}([.][A-Za-z0-9_*][A-Za-z0-9_*-]{0,62})*|[.])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "target": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "ttl": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 60,
+                  "max_value": 86400
+                }
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "A",
+                    "AAAA",
+                    "CAA",
+                    "CNAME",
+                    "DNAME",
+                    "DS",
+                    "MX",
+                    "NS",
+                    "SMIMEA",
+                    "SRV",
+                    "SSHFP",
+                    "TLSA",
+                    "TXT"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "2",
+          "zones",
+          "input.zone",
+          "records"
+        ],
+        "query": {
+          "with": "input.with"
+        },
+        "body": {
+          "json": {
+            "source": "input.source",
+            "target": "input.target",
+            "ttl": "input.ttl",
+            "type": "input.type"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "zone_record_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un enregistrement DNS",
+        "en": "Show dns record"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "record": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "with": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "2",
+          "zones",
+          "input.zone",
+          "records",
+          "input.record"
+        ],
+        "query": {
+          "with": "input.with"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "zone_record_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un enregistrement DNS",
+        "en": "Update dns record"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "record": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "with": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "target": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "ttl": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 60,
+                  "max_value": 86400
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "2",
+          "zones",
+          "input.zone",
+          "records",
+          "input.record"
+        ],
+        "query": {
+          "with": "input.with"
+        },
+        "body": {
+          "json": {
+            "target": "input.target",
+            "ttl": "input.ttl"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "zone_record_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un enregistrement DNS",
+        "en": "Delete dns record"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "record": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "2",
+          "zones",
+          "input.zone",
+          "records",
+          "input.record"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "zone_record_check",
+      "effect": "read",
+      "labels": {
+        "fr": "Vérifier la publication d'un enregistrement DNS",
+        "en": "Check dns records"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "record": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "2",
+          "zones",
+          "input.zone",
+          "records",
+          "input.record",
+          "check"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    }
+  ]
+}

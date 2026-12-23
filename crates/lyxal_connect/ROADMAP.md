@@ -146,7 +146,8 @@ réalisé en partie (README, « Connecteurs du lot C4 ») ; C5 réalisé en part
 réalisé (Swan : README, « Connecteurs du lot C6 bis ») ; C7 réalisé en partie (README, « Connecteurs du lot C7 ») ;
 C7 bis réalisé en partie (README, « Connecteurs du lot C7 bis ») ;
 C7 ter réalisé en partie (README, « Connecteurs du lot C7 ter ») ;
-C3 bis et C7 quater programme France ci-dessous ; C8 à C29 intérêt fort ;
+C7 quater réalisé en partie (README, « Connecteurs du lot C7 quater ») ;
+C3 bis programme France ci-dessous ; C8 à C29 intérêt fort ;
 C30 à C122 moyen ; C123 à C153 faible ; puis la longue traîne à la demande. Compléments du lot
 C1 :
 
@@ -428,6 +429,46 @@ Compléments du lot C7 :
   Bâtiment, Sage (portails partenaires sur inscription) et Odoo (JSON-RPC et JSON-2 sans
   OpenAPI : plan propre) : reportés, aucune description publique lisible par machine.
 
+Compléments du lot C7 quater :
+
+* Scaleway (livré : 331 opérations de 13 produits) : Instances, Elastic Metal, Apple silicon,
+  conteneurs et fonctions Serverless, Cockpit, bases Redis, MongoDB et Serverless SQL, files de
+  messages, hébergement web, enregistrement de noms de domaine (commandes facturées) : autres
+  descriptions de la référence, à choisir par `[services.files]` dans la limite de 64 services ;
+  Secret Manager et Key Manager (secrets par nature : hors connecteur) ; Object Storage (API S3,
+  moyen `aws_sigv4` par région, à part) ; clés d'API d'IAM, kubeconfig, certificats, sauvegardes
+  exportées et journaux des bases (chemin Rust qui range ou retire le secret) ; déclencheurs par
+  interrogation proposés par le rapport (`dns_zone_list`, `iam_log_list`,
+  `transactional_email_email_list`) ; webhooks des courriels transactionnels (remise par SNS, à
+  étudier) ; « qui suis-je » ; à confirmer aux essais réels : essai `iam_ssh_key_list` avec une
+  clé limitée à un produit, forme des corps d'erreur, débit, taille de page maximale, listes
+  sans pagination décrite. `lyxal_infra` garde son propre adaptateur Scaleway (DNS, DNS inverse,
+  inventaire) : aucun lien avec ce connecteur.
+* Infomaniak (livré : 225 opérations de 8 services) : OAuth 2.0 par code (portées dans
+  l'extension `x-scopes` de chaque opération : lecture à ajouter au générateur) ; reste de l'API
+  (1 400 opérations : kDrive, kChat, kMeet, lettres d'information, billetterie, vidéo et radio,
+  IA, URL courtes, filtres, signatures et accès du courrier, conversion de médias, invitations) ;
+  sites d'un hébergement web (réponses à mot de passe) ; achat et transfert de noms de domaine
+  (commandes facturées) ; liste des adresses d'un service de courrier (curseur sans suite
+  décrite) ; paramètres `filter` en `deepObject` ; à confirmer aux essais réels : débit
+  (60 appels par minute), enveloppe et fin des listes, code `/error/code`, portées d'un jeton.
+* OVHcloud (livré : 165 opérations des API `domain` et `vps` de l'API v1, Europe, par un compte
+  de service OAuth 2.0) : **signature propre de l'API v1** (clé d'application, secret
+  d'application et clé de consommateur ; empreinte SHA-1 de la requête dans `X-Ovh-Signature`)
+  non écrite — besoin `lyxal_crypto` (SHA-1 n'y est offert qu'en vérification HMAC) à décider
+  par le CTO ; OAuth 2.0 par code (déclaré par les descriptions) ; API v2 (suite des listes dans
+  l'en-tête `X-Pagination-Cursor` : style de pagination à ajouter) ; autres API v1 (`cloud`,
+  `dedicated`, `ip`, `hosting`, `email`, `sms`, `order`, `me` complet) ; points d'accès du
+  Canada et des États-Unis (adresse de base et point de jeton propres : deux étiquettes
+  d'adresse) ; paramètre `iamTags` ; à confirmer aux essais réels : jeton d'un compte de service
+  accepté par l'API v1, point de jeton et portée `all`, politique IAM exigée, forme des corps
+  d'erreur, débit.
+* Gandi (reporté) : référence de l'API v5 en pages HTML (sources RAML non publiées),
+  `openapi.json` servi `401` sans clé. IONOS (reporté) : descriptions servies `401` sans compte.
+  Clever Cloud (reporté) : description OpenAPI publique, authentification OAuth 1.0a (moyen
+  absent, besoin `lyxal_crypto`) ; jetons d'API récents à étudier. Outscale (reporté) : signature
+  propre « OSC4 » de chaque requête. o2switch : non étudié.
+
 Compléments du lot C7 ter :
 
 * Ringover (livré : 165 opérations de l'API publique v2) : webhooks (18 événements décrits ;
@@ -595,8 +636,11 @@ d'instruction non publiés sauf mention contraire).
    Contralia, Diabolocom, Sarbacane, Plezi, Axeptio, Pappers, Societe.com, Kaspr. À demander :
    comptes et clés des éditeurs (Ringover, iAdvize, Didomi, Docage) et, pour ceux qui n'en
    publient pas, une description lisible par machine de leur API.
-8. **C7 quater — hébergeurs français** : OVHcloud (signature propre des requêtes, à étudier), Scaleway,
-   Gandi, Infomaniak, IONOS ; à articuler avec `lyxal_infra` (DNS déjà piloté chez Scaleway).
+8. **C7 quater — hébergeurs français** : réalisé en partie (README, « Connecteurs du lot
+   C7 quater » : Scaleway, Infomaniak, OVHcloud). Reste, listé ci-dessus (« Compléments du lot
+   C7 quater ») : Gandi et IONOS (aucune description lisible sans compte), Clever Cloud
+   (OAuth 1.0a), Outscale (signature propre), signature de l'API v1 d'OVHcloud et son API v2.
+   À demander : comptes et clés des hébergeurs, compte de service OVHcloud et sa politique IAM.
 
 Hors programme :
 
@@ -702,6 +746,20 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
 
 ## Points soumis au CTO
 
+* Décisions prises au lot C7 quater, absentes du plan (README, « Décisions prises au lot
+  C7 quater », plan §17.25, **à valider**) : trois connecteurs livrés sur cinq hébergeurs
+  visés ; catégorie `hosting` ; périmètres de Scaleway (13 produits), d'Infomaniak (8 services)
+  et d'OVHcloud (`domain`, `vps`, `GET /me`) par les réglages ; description d'Infomaniak non
+  recopiée malgré la licence MIT qu'elle déclare (texte introuvable) ; moyen d'OVHcloud pris
+  dans sa documentation publique et non dans les descriptions ; exclusions par prudence
+  (adresses de téléchargement signées, fichiers SMD, jetons de résiliation, clés d'API d'IAM en
+  entier) ; motif du nom d'un enregistrement DNS d'Infomaniak réécrit ; deux réglages du
+  générateur (schéma écrit à côté de la référence d'un paramètre ; valeurs admises écrites
+  entre guillemets).
+* Besoins signalés (lot C7 quater, aucune implémentation) : signature SHA-1 de l'API v1
+  d'OVHcloud et OAuth 1.0a (Clever Cloud) — `lyxal_crypto` ; signature « OSC4 » d'Outscale ;
+  pagination par en-tête de curseur (API v2 d'OVHcloud) ; portées lues dans `x-scopes`
+  (Infomaniak) ; paramètres de requête `deepObject`.
 * Décisions prises au lot C7 ter, absentes du plan (README, « Décisions prises au lot C7 ter »,
   plan §17.24, validées par le CTO le 2026-12-23 (délégation)) : garde `connect_connection_app_guard` qui écrit
   `connect_app.guarded_at` à chaque rattachement d'une connexion, fermeture d'une application

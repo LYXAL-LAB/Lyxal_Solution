@@ -1,0 +1,992 @@
+{
+  "operations": [
+    {
+      "id": "registry_image_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les images du registre",
+        "en": "List images"
+      },
+      "input": {
+        "fields": {
+          "region": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par",
+                    "nl-ams",
+                    "pl-waw",
+                    "it-mil"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created_at_asc",
+                    "created_at_desc",
+                    "name_asc",
+                    "name_desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "namespace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "registry",
+          "v1",
+          "regions",
+          "input.region",
+          "images"
+        ],
+        "query": {
+          "page": "input.page",
+          "page_size": "input.page_size",
+          "order_by": "input.order_by",
+          "namespace_id": "input.namespace_id",
+          "name": "input.name",
+          "organization_id": "input.organization_id",
+          "project_id": "input.project_id"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/images",
+        "key": "images"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "registry_image_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une image du registre",
+        "en": "Get an image"
+      },
+      "input": {
+        "fields": {
+          "region": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par",
+                    "nl-ams",
+                    "pl-waw",
+                    "it-mil"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "image_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "registry",
+          "v1",
+          "regions",
+          "input.region",
+          "images",
+          "input.image_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "registry_image_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une image du registre",
+        "en": "Update an image"
+      },
+      "input": {
+        "fields": {
+          "region": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par",
+                    "nl-ams",
+                    "pl-waw",
+                    "it-mil"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "image_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "visibility": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "visibility_unknown",
+                    "inherit",
+                    "public",
+                    "private"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "registry",
+          "v1",
+          "regions",
+          "input.region",
+          "images",
+          "input.image_id"
+        ],
+        "body": {
+          "json": {
+            "visibility": "input.visibility"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "registry_image_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une image du registre",
+        "en": "Delete an image"
+      },
+      "input": {
+        "fields": {
+          "region": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par",
+                    "nl-ams",
+                    "pl-waw",
+                    "it-mil"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "image_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "registry",
+          "v1",
+          "regions",
+          "input.region",
+          "images",
+          "input.image_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "registry_image_tag_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les étiquettes d'une image du registre",
+        "en": "List tags"
+      },
+      "input": {
+        "fields": {
+          "region": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par",
+                    "nl-ams",
+                    "pl-waw",
+                    "it-mil"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "image_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created_at_asc",
+                    "created_at_desc",
+                    "name_asc",
+                    "name_desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "registry",
+          "v1",
+          "regions",
+          "input.region",
+          "images",
+          "input.image_id",
+          "tags"
+        ],
+        "query": {
+          "page": "input.page",
+          "page_size": "input.page_size",
+          "order_by": "input.order_by",
+          "name": "input.name"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/tags",
+        "key": "tags"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "registry_namespace_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les espaces de noms du registre",
+        "en": "List namespaces"
+      },
+      "input": {
+        "fields": {
+          "region": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par",
+                    "nl-ams",
+                    "pl-waw",
+                    "it-mil"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created_at_asc",
+                    "created_at_desc",
+                    "description_asc",
+                    "description_desc",
+                    "name_asc",
+                    "name_desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "registry",
+          "v1",
+          "regions",
+          "input.region",
+          "namespaces"
+        ],
+        "query": {
+          "page": "input.page",
+          "page_size": "input.page_size",
+          "order_by": "input.order_by",
+          "organization_id": "input.organization_id",
+          "project_id": "input.project_id",
+          "name": "input.name"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/namespaces",
+        "key": "namespaces"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "registry_namespace_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un espace de noms du registre",
+        "en": "Create a namespace"
+      },
+      "input": {
+        "fields": {
+          "region": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par",
+                    "nl-ams",
+                    "pl-waw",
+                    "it-mil"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "is_public": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "registry",
+          "v1",
+          "regions",
+          "input.region",
+          "namespaces"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "description": "input.description",
+            "organization_id": "input.organization_id",
+            "project_id": "input.project_id",
+            "is_public": "input.is_public"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "registry_namespace_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un espace de noms du registre",
+        "en": "Get a namespace"
+      },
+      "input": {
+        "fields": {
+          "region": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par",
+                    "nl-ams",
+                    "pl-waw",
+                    "it-mil"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "namespace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "registry",
+          "v1",
+          "regions",
+          "input.region",
+          "namespaces",
+          "input.namespace_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "registry_namespace_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un espace de noms du registre",
+        "en": "Update a namespace"
+      },
+      "input": {
+        "fields": {
+          "region": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par",
+                    "nl-ams",
+                    "pl-waw",
+                    "it-mil"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "namespace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "is_public": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "registry",
+          "v1",
+          "regions",
+          "input.region",
+          "namespaces",
+          "input.namespace_id"
+        ],
+        "body": {
+          "json": {
+            "description": "input.description",
+            "is_public": "input.is_public"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "registry_namespace_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un espace de noms du registre",
+        "en": "Delete a namespace"
+      },
+      "input": {
+        "fields": {
+          "region": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par",
+                    "nl-ams",
+                    "pl-waw",
+                    "it-mil"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "namespace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "registry",
+          "v1",
+          "regions",
+          "input.region",
+          "namespaces",
+          "input.namespace_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "registry_tag_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une étiquette d'image du registre",
+        "en": "Get a tag"
+      },
+      "input": {
+        "fields": {
+          "region": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par",
+                    "nl-ams",
+                    "pl-waw",
+                    "it-mil"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "tag_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "registry",
+          "v1",
+          "regions",
+          "input.region",
+          "tags",
+          "input.tag_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "registry_tag_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une étiquette d'image du registre",
+        "en": "Delete a tag"
+      },
+      "input": {
+        "fields": {
+          "region": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par",
+                    "nl-ams",
+                    "pl-waw",
+                    "it-mil"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "tag_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "force": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "registry",
+          "v1",
+          "regions",
+          "input.region",
+          "tags",
+          "input.tag_id"
+        ],
+        "query": {
+          "force": "input.force"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

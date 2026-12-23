@@ -33,8 +33,9 @@ relative), le **lot F2** (membre rendu d'une union GraphQL : rejets typés de Sw
 **lot CM3** (connecteur Fintecture ; champs supplémentaires de la demande de jeton ; secret
 client d'une application détruit à sa suppression), le
 **lot C7** (connecteurs Procore et Inqom), le **lot C7 bis** (connecteurs Sendcloud, Boxtal
-et Weezevent) et le **lot C7 ter** (connecteurs Ringover et iAdvize ; application fermée aux
-nouveaux usages avant la destruction de ses secrets) ; la suite
+et Weezevent), le **lot C7 ter** (connecteurs Ringover et iAdvize ; application fermée aux
+nouveaux usages avant la destruction de ses secrets) et le **lot C7 quater** (hébergeurs :
+connecteurs Scaleway, Infomaniak et OVHcloud) ; la suite
 est dans
 [`ROADMAP.md`](ROADMAP.md). Écrire ou publier un connecteur :
 [`CONNECTORS.md`](CONNECTORS.md).
@@ -1869,6 +1870,135 @@ dans plus de 97 % des tirages. **Non vérifié** : TiKV (moteur distribué, non 
 l'environnement). Essais : `tests/authentifications.test.surql`, `tests/autorisation.test.surql`,
 `tests/it/app_close.rs`, `tests/it/oauth.rs`
 (`a_flow_opened_before_its_application_is_closed_concludes_no_connection`).
+
+## Connecteurs du lot C7 quater : hébergeurs français
+
+Trois connecteurs **générés** par `scripts/connect/generate.py` depuis une description publique,
+lue sans compte, relus (points de `coverage.md` cochés), en version `0.1.0`. Aucun compte n'a été
+créé et aucune API appelée avec une clé : les essais réels viennent à l'étape finale. Un cas
+enregistré par opération (plus un `404` et un `429` par service), rejoué par
+`tests/it/execute.rs` (`recorded_cases_lot_c7_quater`, groupe propre) ; données et opérations
+déclarées jouées par `tests/connectors/<id>.test.surql`. Libellés français écrits à la
+relecture ; noms, descriptions et catégorie `hosting` dans `seeds/connect_i18n.surql`. Aucune
+des descriptions n'est **recopiée** dans le dépôt (empreinte dans `coverage.md`) : celles de
+Scaleway et d'OVHcloud ne déclarent aucune licence, celle d'Infomaniak déclare « MIT License »
+mais l'adresse de licence qu'elle donne répond `404` (texte introuvable, recopie écartée par
+prudence). Chaque connecteur a une opération d'essai appelable sans entrée ; aucun n'a de « qui
+suis-je » ni de déclencheur. **Aucun** moyen d'authentification ni format déclaré nouveau ; deux
+changements du générateur, demandés par la description d'Infomaniak : le schéma écrit à côté de
+la référence d'un paramètre complète celui du paramètre référencé au lieu de le remplacer, et
+les valeurs admises d'un texte écrites avec leurs guillemets les perdent. Ces connecteurs
+sont **indépendants de `lyxal_infra`**, qui pilote le DNS et le DNS inverse de l'installation
+chez Scaleway par son propre adaptateur : rien n'y est changé.
+
+| Connecteur | Description | Authentification | Opérations | Points propres |
+| :--- | :--- | :--- | :--- | :--- |
+| `scaleway` | 13 descriptions OpenAPI 3.1 par produit de la référence de Scaleway (`www.scaleway.com/en/developers/api/`), sans licence, réunies sous `api.scaleway.com` | Clé secrète d'une clé d'API dans l'en-tête `X-Auth-Token` (moyen `api_key_header`) | 331 dans 13 services (facturation 9 ; stockage bloc 13 ; bases de données gérées 44 ; DNS 16 ; IAM 45 ; IPAM 9 ; Kubernetes 30 ; répartiteurs de charge 55 ; catalogue d'images 8 ; passerelles publiques 27 ; registre de conteneurs 12 ; courriels transactionnels 28 ; VPC 35) ; 62 exclues | 138 lectures ; zone ou région en entrée de chaque opération (liste fermée) ; 73 listes par pages `page` / `page_size` ; erreurs lues dans le statut HTTP ; débit non publié |
+| `infomaniak` | OpenAPI 3.1.0 « API Reference - Developer tools » 1.0.0 (`developer.infomaniak.com/openapi.json`, 1 661 opérations), « MIT License » déclarée, texte introuvable | Jeton d'API en `Bearer` (moyen `bearer`) | 225 dans 8 services (compte, équipes et profil 36 ; référentiels 14 ; noms de domaine 18 ; zones DNS 12 ; service de courrier 53 ; hébergement web 2 ; Public Cloud 75 ; Swiss Backup 15) ; 1 436 exclues, dont 1 400 hors du périmètre `[scope]` | 121 lectures dont 2 `POST` qui ne font que lire (disponibilité d'un nom, recherche d'attributions) ; 32 listes par pages `page` / `per_page` ; erreurs lues dans `/error/code` ; débit déclaré de 1 appel par seconde (60 par minute) ; motif du nom d'un enregistrement DNS réécrit sans anticipation |
+| `ovhcloud` | Descriptions OpenAPI 3.0 des API `domain`, `vps` et `me` de l'API v1, point d'accès Europe (`eu.api.ovh.com/v1`), sans licence | Compte de service OAuth 2.0 `client_credentials` (point de jeton `www.ovh.com/auth/oauth2/token`, identifiants dans le corps, portée `all`) ; **aucune** signature propre des requêtes | 165 dans 4 services (compte : `GET /me` seul ; noms de domaine 53 ; zones DNS 48 ; VPS 63) ; 426 exclues, dont 392 de l'API `me` hors périmètre et 22 dépréciées | 91 lectures ; listes rendues entières (tableaux d'identifiants, aucune pagination) ; erreurs lues dans le statut HTTP ; débit non publié |
+
+Opérations **exclues parce qu'un secret y passerait** (entrées et réponses décrites cherchées sur
+`password`, `secret`, `token`, `key`, `credential`, `kubeconfig`, `download_url`, `certificate`,
+puis relues service par service) : Scaleway — clés d'API d'IAM (clé secrète rendue ; les six
+opérations, suppression comprise), jetons de session (JWT), jetons SCIM et fédération SAML,
+second facteur et codes de secours, liaison de comptes, création d'un membre et changement de
+mot de passe (mot de passe en entrée), kubeconfig d'un cluster et renouvellement de son jeton
+d'administration, données utilisateur (cloud-init) des groupes de nœuds en lecture, clé TSIG et
+certificats TLS d'une zone DNS (clé privée rendue), import d'une zone depuis un autre
+fournisseur ou une source AXFR (jeton ou clé en entrée), création d'une instance de base de
+données et de ses utilisateurs (mot de passe en entrée), sauvegardes exportées et journaux d'une
+base (adresse de téléchargement signée rendue), certificat importé d'un répartiteur de charge
+(clé privée en entrée), code de coupon ; Infomaniak — mots de passe d'application, changement de
+mot de passe du profil et d'une boîte rattachée, utilisateurs OpenStack créés ou modifiés avec
+leur mot de passe (les variantes par invitation sont gardées), fichier d'authentification
+OpenStack, identifiants S3, kubeconfig, mot de passe d'administrateur et réinitialisation du mot
+de passe d'une base, journaux d'une base, jetons de réinitialisation de Swiss Backup,
+configuration rclone, sites d'un hébergement web (mot de passe de la base des applications et
+mot de passe MQTT rendus), jeton de vérification d'un contact ; OVHcloud — code d'autorisation
+de transfert d'un nom de domaine (`authInfo`), identifiants DynHost (création et changement de
+mot de passe), fichiers SMD (jeton signé d'une marque déposée), jetons de résiliation
+(`confirmTermination`), adresse de la console d'un VPS, adresse de téléchargement signée d'un
+instantané, mot de passe du FTP de sauvegarde.
+
+**Achats et commandes facturées exclus** : Infomaniak — achat et transfert d'un nom de domaine
+(4 opérations) ; OVHcloud — `POST /domain/order/create` ; Scaleway — aucune opération de
+commande dans le périmètre (créer une ressource facturée à l'usage — volume, cluster, base,
+répartiteur, passerelle — est une écriture marquée sensible).
+
+Autres exclusions : Scaleway — 2 opérations dépréciées, `POST /iam/v1alpha1/check-permissions`
+(sans résumé ni description) ; Infomaniak — 5 opérations dépréciées, téléversement d'un avatar
+et d'une pièce justificative (fichier encodé dans le corps), `PUT` d'une boîte (même mise à jour
+que `PATCH`), conversion de médias du Public Cloud (40) et invitations d'utilisateurs (18),
+reste de l'API hors périmètre (1 342 : kDrive, kChat, kMeet, lettres d'information, billetterie,
+vidéo et radio, IA, URL courtes, filtres, signatures et accès du courrier…) ; OVHcloud —
+22 opérations dépréciées, API `me` hors `GET /me` (392 : facturation, identités, clés d'API,
+clés SSH…).
+
+Écritures marquées sensibles : toutes les suppressions, et en plus — Scaleway (52 nommées) :
+créations de ressources facturées, remplacement des enregistrements d'une zone et de ses
+serveurs de noms, restauration d'une version de zone, règles et politiques d'IAM, verrouillage
+d'un utilisateur, listes de contrôle d'accès, mises à niveau et redémarrages, envoi d'un
+courriel transactionnel ; Infomaniak (58) : enregistrements et serveurs de noms, DNSSEC,
+redirections et transferts de courrier (une redirection détourne le courrier), envoi à une
+liste de diffusion, filtres d'adresses IP et configuration des bases et des clusters, créations
+de clusters, de groupes de nœuds et de stockage objet ; OVHcloud (52) : enregistrements,
+serveurs de noms, DS et DNSSEC, import, remise à zéro et restauration d'une zone, changement de
+contact, résiliation d'une zone ou d'un VPS, redémarrage, arrêt, réinstallation et retour à un
+instantané d'un VPS, libération d'une adresse IP.
+
+Points **à confirmer aux essais réels** : Scaleway — essai `iam_ssh_key_list` (demande une
+permission de lecture d'IAM à la clé : une clé limitée à un produit échouerait à l'essai), forme
+des corps d'erreur (`type`, `message`), débit, taille de page maximale (100 d'après la
+documentation), 10 listes sans pagination décrite, webhooks des courriels transactionnels
+(opérations de gestion gardées, remise par SNS non étudiée) ; Infomaniak — débit (60 appels par
+minute d'après la documentation), enveloppe `{ result, data, total, pages }` et fin des listes,
+code d'erreur `/error/code`, portées d'un jeton d'API, liste des adresses d'un service de
+courrier à curseur dont la suite n'est pas décrite (première page seulement), paramètres
+`filter` (objet `deepObject`) non repris ; OVHcloud — jeton d'un compte de service accepté en
+`Bearer` par l'API v1 sur `eu.api.ovh.com` et point de jeton `www.ovh.com/auth/oauth2/token`
+(pris dans la documentation publique d'OVHcloud, la description ne déclare que le parcours par
+code), portée `all` et politique IAM du compte de service (sans politique, tout appel est
+refusé `403`), durée du jeton, forme des corps d'erreur (`class`, `message`), débit, paramètre
+`iamTags` non repris.
+
+Services prévus au lot C7 quater **reportés** (ROADMAP, « Compléments du lot C7 quater »), avec
+leur raison :
+
+| Service | Raison du report |
+| :--- | :--- |
+| Gandi | Référence de l'API v5 rendue en pages HTML depuis des sources RAML non publiées ; `api.gandi.net/v5/…/openapi.json` répond `401` sans clé : aucune description lisible par machine sans compte |
+| IONOS | Descriptions des API (Cloud, DNS, domaines) servies `401` sans compte depuis l'environnement ; documentation Redoc non extraite |
+| Clever Cloud | Description OpenAPI publique de l'API v2, mais authentification OAuth 1.0a (signature HMAC-SHA1 de chaque requête) : moyen absent, reporté avec OAuth 1.0a (besoin `lyxal_crypto`) ; les jetons d'API récents de Clever Cloud n'ont pas été étudiés |
+| Outscale | Signature propre de chaque requête (« OSC4 », dérivée de SigV4 avec d'autres préfixes) : moyen absent, à décider par le CTO |
+| o2switch | Non étudié à ce lot (aucune API publique d'hébergeur connue ; non vérifié) |
+| OVHcloud, compléments | Signature propre de l'API v1 (clé d'application, clé de consommateur, SHA-1 de la requête : **non écrite**, besoin `lyxal_crypto` réservé au CTO) ; OAuth 2.0 par code (parcours déclaré par les descriptions) ; API v2 (suite des listes dans l'en-tête `X-Pagination-Cursor` : style de pagination absent) ; autres API v1 (`cloud`, `dedicated`, `ip`, `hosting`, `email`, `sms`, `order`, `me` complet) ; points d'accès du Canada et des États-Unis |
+| Scaleway, compléments | Instances, Elastic Metal, Apple silicon, conteneurs et fonctions Serverless, Secret Manager et Key Manager (secrets par nature), Object Storage (API S3, signature SigV4 par région), Cockpit, bases Redis, MongoDB et Serverless SQL, files de messages, hébergement web, domaines (enregistrement, commandes facturées) ; déclencheurs par interrogation proposés (`dns_zone_list`, `iam_log_list`, `transactional_email_email_list`) |
+| Infomaniak, compléments | OAuth 2.0 par code (portées dans l'extension `x-scopes`, que le générateur ne lit pas) ; kDrive, kChat, kMeet, lettres d'information, billetterie, vidéo et radio, IA, URL courtes ; filtres, signatures et accès du courrier ; conversion de médias ; invitations ; sites d'un hébergement web (réponses à mot de passe : chemin Rust qui le retire) ; achat et transfert de noms de domaine |
+
+## Décisions prises au lot C7 quater, absentes du plan (à valider par le CTO)
+
+| Point | Décision |
+| :--- | :--- |
+| Périmètre du lot | Trois connecteurs livrés (Scaleway, Infomaniak, OVHcloud) sur cinq hébergeurs visés ; Gandi et IONOS n'ont aucune description lisible sans compte |
+| Catégorie | Catégorie nouvelle `hosting` (libellés « Hébergement » / « Hosting ») |
+| Scaleway, périmètre | 13 produits choisis parmi la cinquantaine de descriptions publiées : réseau, DNS, IAM, Kubernetes, bases gérées, stockage bloc, registre, courriels transactionnels, facturation ; Instances et Elastic Metal reportés (taille et données utilisateur), Secret Manager et Key Manager écartés (secrets par nature) |
+| Scaleway, clé | Moyen `api_key_header` sur `X-Auth-Token` : seule la clé secrète est saisie ; l'identifiant de la clé (`access_key`) n'est pas demandé |
+| Scaleway, essai | `iam_ssh_key_list` : seule liste sans entrée exigée commune à toutes les clés ; elle demande une permission d'IAM |
+| Scaleway, données utilisateur | Lecture des données utilisateur (cloud-init) des groupes de nœuds exclue (elles peuvent porter des secrets) ; le champ d'entrée `user_data` de la création d'un groupe de nœuds (`k8s_pool_create`) est gardé (configuration écrite par l'appelant, jamais rendue) ; clés d'API d'IAM exclues en entier (suppression comprise) : identifiants gérés dans la console |
+| Scaleway, adresses signées | Sauvegardes exportées et journaux d'une base exclus : leur `download_url` signée donne accès au contenu sans autre identifiant |
+| Infomaniak, licence | Description non recopiée bien qu'elle déclare « MIT License » : l'adresse de licence donnée répond `404`, aucun texte à recopier avec elle |
+| Infomaniak, périmètre | 8 services d'hébergement par `[scope]` (225 opérations sur 1 661) ; le reste en ROADMAP |
+| Infomaniak, moyen | Jeton d'API seul ; OAuth 2.0 par code reporté (portées dans `x-scopes`) |
+| Infomaniak, pagination | Pages `page` / `per_page` déclarées par `[pagination] default` ; `limit`, `skip`, `order_for` et `return` (autre découpage et options de présentation) non repris (`[inputs] query_omitted`) |
+| Infomaniak, motif | Motif du nom d'un enregistrement DNS (`source`) réécrit sans anticipation (`[inputs.body_patterns]`) : étiquettes de 63 caractères au plus ; les règles IDN de la description sont laissées au service |
+| Infomaniak, variantes par invitation | Création d'un projet et d'un utilisateur OpenStack gardées dans leur variante par invitation (aucun mot de passe en entrée), variantes à mot de passe exclues |
+| OVHcloud, moyen | Compte de service OAuth 2.0 `client_credentials` déclaré depuis la **documentation publique** d'OVHcloud (point de jeton, portée `all`), absent des descriptions ; signature propre de l'API v1 non écrite |
+| OVHcloud, périmètre | API `domain` et `vps` du point d'accès Europe, plus `GET /me` pour l'essai ; un connecteur par région écarté (étiquette d'adresse possible plus tard : le point de jeton diffère aussi par région) |
+| OVHcloud, prudence | Fichiers SMD, `backupftp/password` (mot de passe envoyé au titulaire, rien ne transite), jetons de résiliation : exclus par prudence |
+| Générateur, référence d'un paramètre | `resolve` : le schéma écrit à côté de la référence d'un paramètre (`{"$ref": …, "schema": {"default": 1}}`, OpenAPI 3.1) est fusionné avec celui du paramètre référencé au lieu de le remplacer (sans cela `page` et `per_page` d'Infomaniak perdaient leur type) ; un schéma qui n'est pas un objet (`"schema": []`) est ignoré ; essai unitaire ; génération des autres connecteurs identique (contrôlée par `check_connectors.py`) |
+| Générateur, valeurs entre guillemets | Une liste de valeurs admises d'un texte dont **toutes** les valeurs sont écrites entre guillemets (`enum: ['"dbaas"', '"kaas"']`, quatre champs d'Infomaniak) perd ses guillemets, noté dans le rapport : le service attend le texte nu ; essai unitaire |
+| Infomaniak, exemples et listes de la description | Entrées de 20 cas fixées par `[cases.input]` (nombres, booléens et listes écrits en texte dans les exemples) ; listes de valeurs qui ne sont qu'un exemple non reprises (`[inputs] open_values` : `flavor` « see link below », `pack_id`, `region`, `version`) ; téléphone d'un contact de nom de domaine contrôlé comme un texte (`[inputs] plain` : format EPP `+41.220000000`, refusé par la règle `phone` du Core) |
+| Signalé, rien d'écrit | Signature SHA-1 de l'API v1 d'OVHcloud, OAuth 1.0a (Clever Cloud), signature OSC4 (Outscale) : besoins `lyxal_crypto` ou moyens nouveaux réservés au CTO ; pagination par en-tête de curseur (API v2 d'OVHcloud) ; portées lues dans `x-scopes` (Infomaniak) ; paramètres de requête `deepObject` |
 
 ## Connecteurs du lot C7 ter : téléphonie et messagerie conversationnelle
 

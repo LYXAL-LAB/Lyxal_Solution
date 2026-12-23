@@ -1,0 +1,44 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "organization_id": "exemple",
+    "grace_period_duration": "2.5s",
+    "max_login_session_duration": "2.5s",
+    "max_api_key_expiration_duration": "2.5s"
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/iam/v1alpha1/organizations/exemple/security-settings",
+    "query": {},
+    "body_json": {
+      "grace_period_duration": "2.5s",
+      "max_login_session_duration": "2.5s",
+      "max_api_key_expiration_duration": "2.5s"
+    },
+    "headers": {
+      "x-auth-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "enforce_password_renewal": false,
+      "grace_period_duration": "2.5s",
+      "login_attempts_before_locked": 1,
+      "max_login_session_duration": "2.5s",
+      "max_api_key_expiration_duration": "2.5s"
+    }
+  },
+  "output": {
+    "enforce_password_renewal": false,
+    "grace_period_duration": "2.5s",
+    "login_attempts_before_locked": 1,
+    "max_login_session_duration": "2.5s",
+    "max_api_key_expiration_duration": "2.5s"
+  }
+}

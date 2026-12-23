@@ -1,0 +1,40 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "service_name": "exemple",
+    "schedule": "15:04:05"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/vps/exemple/automatedBackup/reschedule",
+    "query": {},
+    "body_json": {
+      "schedule": "15:04:05"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "date": "2026-01-15T10:00:00Z",
+      "id": 1,
+      "progress": 1,
+      "state": "blocked",
+      "type": "addVeeamBackupJob"
+    }
+  },
+  "output": {
+    "date": "2026-01-15T10:00:00Z",
+    "id": 1,
+    "progress": 1,
+    "state": "blocked",
+    "type": "addVeeamBackupJob"
+  }
+}

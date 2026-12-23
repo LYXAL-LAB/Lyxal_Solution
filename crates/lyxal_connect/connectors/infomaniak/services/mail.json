@@ -1,0 +1,4785 @@
+{
+  "operations": [
+    {
+      "id": "auto_reply_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les réponses automatiques",
+        "en": "List auto replies"
+      },
+      "input": {
+        "fields": {
+          "mail_hosting_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "with": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "mail_hostings",
+          "input.mail_hosting_id",
+          "auto_replies"
+        ],
+        "query": {
+          "with": "input.with"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "auto_replies"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "auto_reply_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une réponse automatique",
+        "en": "Create auto reply"
+      },
+      "input": {
+        "fields": {
+          "mail_hosting_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "dont_reply_to": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "ended_at": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "is_recurrent": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "is_visible": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "message": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "recurrent_days": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "friday": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "monday": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "saturday": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "sunday": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "thursday": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "tuesday": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "wednesday": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "started_at": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "1",
+          "mail_hostings",
+          "input.mail_hosting_id",
+          "auto_replies"
+        ],
+        "body": {
+          "json": {
+            "dont_reply_to": "input.dont_reply_to",
+            "ended_at": "input.ended_at",
+            "is_recurrent": "input.is_recurrent",
+            "is_visible": "input.is_visible",
+            "message": "input.message",
+            "name": "input.name",
+            "recurrent_days": "input.recurrent_days",
+            "started_at": "input.started_at"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "auto_reply_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une réponse automatique",
+        "en": "Show a specific auto reply"
+      },
+      "input": {
+        "fields": {
+          "mail_hosting_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "auto_reply_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "mail_hostings",
+          "input.mail_hosting_id",
+          "auto_replies",
+          "input.auto_reply_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "auto_reply_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une réponse automatique",
+        "en": "Update auto reply"
+      },
+      "input": {
+        "fields": {
+          "mail_hosting_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "auto_reply_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "dont_reply_to": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "ended_at": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "is_recurrent": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "is_visible": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "message": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "recurrent_days": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "friday": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "monday": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "saturday": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "sunday": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "thursday": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "tuesday": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "wednesday": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "started_at": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "1",
+          "mail_hostings",
+          "input.mail_hosting_id",
+          "auto_replies",
+          "input.auto_reply_id"
+        ],
+        "body": {
+          "json": {
+            "dont_reply_to": "input.dont_reply_to",
+            "ended_at": "input.ended_at",
+            "is_recurrent": "input.is_recurrent",
+            "is_visible": "input.is_visible",
+            "message": "input.message",
+            "name": "input.name",
+            "recurrent_days": "input.recurrent_days",
+            "started_at": "input.started_at"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "auto_reply_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une réponse automatique",
+        "en": "Delete auto reply"
+      },
+      "input": {
+        "fields": {
+          "mail_hosting_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "auto_reply_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "1",
+          "mail_hostings",
+          "input.mail_hosting_id",
+          "auto_replies",
+          "input.auto_reply_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "mailbox_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les boîtes aux lettres",
+        "en": "List mailboxes"
+      },
+      "input": {
+        "fields": {
+          "mail_hosting_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_by": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "with": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "mailIDN",
+                    "created_at"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "mail_hostings",
+          "input.mail_hosting_id",
+          "mailboxes"
+        ],
+        "query": {
+          "search": "input.search",
+          "filter_by": "input.filter_by",
+          "with": "input.with",
+          "page": "input.page",
+          "per_page": "input.per_page",
+          "order_by": "input.order_by",
+          "order": "input.order"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "mailboxes"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "mailbox_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une boîte aux lettres",
+        "en": "Display a mailbox"
+      },
+      "input": {
+        "fields": {
+          "mail_hosting_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "mailbox_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "with": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "unit": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "B",
+                    "MB",
+                    "kB"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "mail_hostings",
+          "input.mail_hosting_id",
+          "mailboxes",
+          "input.mailbox_name"
+        ],
+        "query": {
+          "with": "input.with",
+          "unit": "input.unit"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "mailbox_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une boîte aux lettres",
+        "en": "Delete a mailbox"
+      },
+      "input": {
+        "fields": {
+          "mail_hosting_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "mailbox_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "1",
+          "mail_hostings",
+          "input.mail_hosting_id",
+          "mailboxes",
+          "input.mailbox_name"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "mailbox_auto_reply_model_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les modèles de réponse automatique d'une boîte",
+        "en": "List auto replies models"
+      },
+      "input": {
+        "fields": {
+          "mail_hosting_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "mailbox_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "mail_hostings",
+          "input.mail_hosting_id",
+          "mailboxes",
+          "input.mailbox_name",
+          "auto_reply",
+          "model"
+        ]
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "model"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "mailbox_auto_reply_model_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un modèle de réponse automatique d'une boîte",
+        "en": "Add auto reply model"
+      },
+      "input": {
+        "fields": {
+          "mail_hosting_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "mailbox_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "dont_reply_to": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "ended_at": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "is_recurrent": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "message": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "recurrent_days": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "friday": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "monday": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "saturday": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "sunday": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "thursday": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "tuesday": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "wednesday": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "reply_from_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "started_at": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "1",
+          "mail_hostings",
+          "input.mail_hosting_id",
+          "mailboxes",
+          "input.mailbox_name",
+          "auto_reply",
+          "model"
+        ],
+        "body": {
+          "json": {
+            "dont_reply_to": "input.dont_reply_to",
+            "ended_at": "input.ended_at",
+            "is_recurrent": "input.is_recurrent",
+            "message": "input.message",
+            "name": "input.name",
+            "recurrent_days": "input.recurrent_days",
+            "reply_from_id": "input.reply_from_id",
+            "started_at": "input.started_at"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "mailbox_auto_reply_model_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un modèle de réponse automatique d'une boîte",
+        "en": "Show auto reply model"
+      },
+      "input": {
+        "fields": {
+          "mail_hosting_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "mailbox_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "model_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "with": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "mail_hostings",
+          "input.mail_hosting_id",
+          "mailboxes",
+          "input.mailbox_name",
+          "auto_reply",
+          "model",
+          "input.model_id"
+        ],
+        "query": {
+          "with": "input.with"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "mailbox_auto_reply_model_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un modèle de réponse automatique d'une boîte",
+        "en": "Update auto reply model"
+      },
+      "input": {
+        "fields": {
+          "mail_hosting_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "mailbox_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "model_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "dont_reply_to": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "ended_at": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "is_active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "is_model": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "is_recurrent": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "message": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "recurrent_days": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "friday": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "monday": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "saturday": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "sunday": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "thursday": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "tuesday": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "wednesday": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "reply_from_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "started_at": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "1",
+          "mail_hostings",
+          "input.mail_hosting_id",
+          "mailboxes",
+          "input.mailbox_name",
+          "auto_reply",
+          "model",
+          "input.model_id"
+        ],
+        "body": {
+          "json": {
+            "dont_reply_to": "input.dont_reply_to",
+            "ended_at": "input.ended_at",
+            "is_active": "input.is_active",
+            "is_model": "input.is_model",
+            "is_recurrent": "input.is_recurrent",
+            "message": "input.message",
+            "name": "input.name",
+            "recurrent_days": "input.recurrent_days",
+            "reply_from_id": "input.reply_from_id",
+            "started_at": "input.started_at"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "mailbox_auto_reply_model_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un modèle de réponse automatique d'une boîte",
+        "en": "Update auto reply model"
+      },
+      "input": {
+        "fields": {
+          "mail_hosting_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "mailbox_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "model_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "1",
+          "mail_hostings",
+          "input.mail_hosting_id",
+          "mailboxes",
+          "input.mailbox_name",
+          "auto_reply",
+          "model",
+          "input.model_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "mailbox_auto_reply_reset",
+      "effect": "write",
+      "labels": {
+        "fr": "Réinitialiser la réponse automatique d'une boîte",
+        "en": "Reset an auto reply"
+      },
+      "input": {
+        "fields": {
+          "mail_hosting_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "mailbox_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "1",
+          "mail_hostings",
+          "input.mail_hosting_id",
+          "mailboxes",
+          "input.mailbox_name",
+          "auto_reply",
+          "reset"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "mailbox_forwarding_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les transferts d'une boîte aux lettres",
+        "en": "List forwarding"
+      },
+      "input": {
+        "fields": {
+          "mail_hosting_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "mailbox_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "mail_hostings",
+          "input.mail_hosting_id",
+          "mailboxes",
+          "input.mailbox_name",
+          "forwarding_addresses"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "mailbox_forwarding_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter un transfert à une boîte aux lettres",
+        "en": "Add a forwarding"
+      },
+      "input": {
+        "fields": {
+          "mail_hosting_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "mailbox_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "redirect_address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "1",
+          "mail_hostings",
+          "input.mail_hosting_id",
+          "mailboxes",
+          "input.mailbox_name",
+          "forwarding_addresses"
+        ],
+        "body": {
+          "json": {
+            "redirect_address": "input.redirect_address"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "mailbox_forwarding_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier les transferts d'une boîte aux lettres",
+        "en": "Update a forwarding"
+      },
+      "input": {
+        "fields": {
+          "mail_hosting_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "mailbox_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "has_dont_deliver": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "has_forward_spam": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "is_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "redirect_addresses": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 100,
+                  "min_length": 1
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "1",
+          "mail_hostings",
+          "input.mail_hosting_id",
+          "mailboxes",
+          "input.mailbox_name",
+          "forwarding_addresses"
+        ],
+        "body": {
+          "json": {
+            "has_dont_deliver": "input.has_dont_deliver",
+            "has_forward_spam": "input.has_forward_spam",
+            "is_enabled": "input.is_enabled",
+            "redirect_addresses": "input.redirect_addresses"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "mailbox_forwarding_delete_all",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer tous les transferts d'une boîte aux lettres",
+        "en": "Delete all forwardings"
+      },
+      "input": {
+        "fields": {
+          "mail_hosting_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "mailbox_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "1",
+          "mail_hostings",
+          "input.mail_hosting_id",
+          "mailboxes",
+          "input.mailbox_name",
+          "forwarding_addresses"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "mailbox_forwarding_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un transfert d'une boîte aux lettres",
+        "en": "Delete a forwarding"
+      },
+      "input": {
+        "fields": {
+          "mail_hosting_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "mailbox_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "redirect_addresses": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "1",
+          "mail_hostings",
+          "input.mail_hosting_id",
+          "mailboxes",
+          "input.mailbox_name",
+          "forwarding_addresses",
+          "input.redirect_addresses"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "mailing_list_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les listes de diffusion",
+        "en": "List all the mailing lists"
+      },
+      "input": {
+        "fields": {
+          "mail_hosting_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "with": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "mail_hostings",
+          "input.mail_hosting_id",
+          "mailing_lists"
+        ],
+        "query": {
+          "with": "input.with"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "mailing_list_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une liste de diffusion",
+        "en": "Create a mailing list"
+      },
+      "input": {
+        "fields": {
+          "mail_hosting_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "goodbye_message": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "info": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "is_reply_to_forced": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "lang": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "de",
+                    "en",
+                    "es",
+                    "fr",
+                    "it"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "max_message_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1024,
+                  "max_value": 209715200
+                }
+              }
+            ],
+            "required": true
+          },
+          "moderators": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 64
+                }
+              }
+            ],
+            "required": true
+          },
+          "should_send_notifications": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "subject": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 300
+                }
+              }
+            ],
+            "required": true
+          },
+          "use_reply_to": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "welcome_message": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "who_can_send": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "0",
+                    "1",
+                    "2",
+                    "3",
+                    "4"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "who_can_subscribe": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "0",
+                    "1",
+                    "2"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "1",
+          "mail_hostings",
+          "input.mail_hosting_id",
+          "mailing_lists"
+        ],
+        "body": {
+          "json": {
+            "goodbye_message": "input.goodbye_message",
+            "info": "input.info",
+            "is_reply_to_forced": "input.is_reply_to_forced",
+            "lang": "input.lang",
+            "max_message_size": "input.max_message_size",
+            "moderators": "input.moderators",
+            "name": "input.name",
+            "should_send_notifications": "input.should_send_notifications",
+            "subject": "input.subject",
+            "use_reply_to": "input.use_reply_to",
+            "welcome_message": "input.welcome_message",
+            "who_can_send": "input.who_can_send",
+            "who_can_subscribe": "input.who_can_subscribe"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "mailing_list_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une liste de diffusion",
+        "en": "Show one mailing list"
+      },
+      "input": {
+        "fields": {
+          "mail_hosting_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "mailing_list_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "with": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "mail_hostings",
+          "input.mail_hosting_id",
+          "mailing_lists",
+          "input.mailing_list_name"
+        ],
+        "query": {
+          "with": "input.with"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "mailing_list_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une liste de diffusion",
+        "en": "Update mailing list parameters"
+      },
+      "input": {
+        "fields": {
+          "mail_hosting_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "mailing_list_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "goodbye_message": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "info": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "is_reply_to_forced": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "lang": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "de",
+                    "en",
+                    "es",
+                    "fr",
+                    "it"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "max_message_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1024,
+                  "max_value": 209715200
+                }
+              }
+            ],
+            "required": true
+          },
+          "moderators": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "should_send_notifications": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "subject": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 300
+                }
+              }
+            ],
+            "required": true
+          },
+          "use_reply_to": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "welcome_message": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "who_can_send": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "0",
+                    "1",
+                    "2",
+                    "3",
+                    "4"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "who_can_subscribe": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "0",
+                    "1",
+                    "2"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "1",
+          "mail_hostings",
+          "input.mail_hosting_id",
+          "mailing_lists",
+          "input.mailing_list_name"
+        ],
+        "body": {
+          "json": {
+            "goodbye_message": "input.goodbye_message",
+            "info": "input.info",
+            "is_reply_to_forced": "input.is_reply_to_forced",
+            "lang": "input.lang",
+            "max_message_size": "input.max_message_size",
+            "moderators": "input.moderators",
+            "should_send_notifications": "input.should_send_notifications",
+            "subject": "input.subject",
+            "use_reply_to": "input.use_reply_to",
+            "welcome_message": "input.welcome_message",
+            "who_can_send": "input.who_can_send",
+            "who_can_subscribe": "input.who_can_subscribe"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "mailing_list_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une liste de diffusion",
+        "en": "Delete a mailing list"
+      },
+      "input": {
+        "fields": {
+          "mail_hosting_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "mailing_list_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "1",
+          "mail_hostings",
+          "input.mail_hosting_id",
+          "mailing_lists",
+          "input.mailing_list_name"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "mailing_list_form_generate",
+      "effect": "write",
+      "labels": {
+        "fr": "Générer le formulaire d'inscription d'une liste de diffusion",
+        "en": "Generate a form for a mailing list"
+      },
+      "input": {
+        "fields": {
+          "mail_hosting_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "mailing_list_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "subscribe_submit": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "unsubscribe_submit": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "1",
+          "mail_hostings",
+          "input.mail_hosting_id",
+          "mailing_lists",
+          "input.mailing_list_name",
+          "form"
+        ],
+        "body": {
+          "json": {
+            "subscribe_submit": "input.subscribe_submit",
+            "unsubscribe_submit": "input.unsubscribe_submit"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "mailing_list_send",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer un message à une liste de diffusion",
+        "en": "Send a mail through a mailing list"
+      },
+      "input": {
+        "fields": {
+          "mail_hosting_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "mailing_list_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "from": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "message": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "subject": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "1",
+          "mail_hostings",
+          "input.mail_hosting_id",
+          "mailing_lists",
+          "input.mailing_list_name",
+          "send"
+        ],
+        "body": {
+          "json": {
+            "from": "input.from",
+            "message": "input.message",
+            "subject": "input.subject"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "mailing_list_subscriber_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les abonnés d'une liste de diffusion",
+        "en": "All subscribers"
+      },
+      "input": {
+        "fields": {
+          "mail_hosting_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "mailing_list_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "mail_idn",
+                    "full_name",
+                    "mailIDN",
+                    "errors.count",
+                    "errors.last_error"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "mail_hostings",
+          "input.mail_hosting_id",
+          "mailing_lists",
+          "input.mailing_list_name",
+          "subscribers"
+        ],
+        "query": {
+          "search": "input.search",
+          "page": "input.page",
+          "per_page": "input.per_page",
+          "order_by": "input.order_by",
+          "order": "input.order"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "subscribers"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "mailing_list_subscriber_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter un abonné à une liste de diffusion",
+        "en": "Add a new subscriber"
+      },
+      "input": {
+        "fields": {
+          "mail_hosting_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "mailing_list_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "1",
+          "mail_hostings",
+          "input.mail_hosting_id",
+          "mailing_lists",
+          "input.mailing_list_name",
+          "subscribers"
+        ],
+        "body": {
+          "json": {
+            "email": "input.email"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "mailing_list_subscriber_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un abonné d'une liste de diffusion",
+        "en": "Update subscriber parameters/details"
+      },
+      "input": {
+        "fields": {
+          "mail_hosting_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "mailing_list_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "new_email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "1",
+          "mail_hostings",
+          "input.mail_hosting_id",
+          "mailing_lists",
+          "input.mailing_list_name",
+          "subscribers"
+        ],
+        "body": {
+          "json": {
+            "email": "input.email",
+            "new_email": "input.new_email"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "mailing_list_subscriber_remove",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer un abonné d'une liste de diffusion",
+        "en": "Remove a subscriber"
+      },
+      "input": {
+        "fields": {
+          "mail_hosting_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "mailing_list_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "emails": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "1",
+          "mail_hostings",
+          "input.mail_hosting_id",
+          "mailing_lists",
+          "input.mailing_list_name",
+          "subscribers"
+        ],
+        "query": {
+          "emails": "input.emails"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "mailing_list_subscriber_import",
+      "effect": "write",
+      "labels": {
+        "fr": "Importer des abonnés dans une liste de diffusion",
+        "en": "Import subscribers"
+      },
+      "input": {
+        "fields": {
+          "mail_hosting_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "mailing_list_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "datas": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "1",
+          "mail_hostings",
+          "input.mail_hosting_id",
+          "mailing_lists",
+          "input.mailing_list_name",
+          "subscribers",
+          "import"
+        ],
+        "body": {
+          "json": {
+            "datas": "input.datas"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "mail_account_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les comptes d'un service de courrier",
+        "en": "List All Account"
+      },
+      "input": {
+        "fields": {
+          "service_mail": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "mail_hostings",
+          "input.service_mail",
+          "accounts"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "mail_address_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les adresses d'un service de courrier",
+        "en": "List all accounts of a mail service, paginated by cursor"
+      },
+      "input": {
+        "fields": {
+          "service_mail": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 2,
+                  "max_length": 255
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "mail_hostings",
+          "input.service_mail",
+          "addresses"
+        ],
+        "query": {
+          "cursor": "input.cursor",
+          "per_page": "input.per_page",
+          "search": "input.search"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "addresses"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "mailbox_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une boîte aux lettres",
+        "en": "Add a mailbox"
+      },
+      "input": {
+        "fields": {
+          "service_mail": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "with": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "link_to_current_user": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "mailbox_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 64
+                }
+              }
+            ],
+            "required": true
+          },
+          "note": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 80
+                }
+              }
+            ]
+          },
+          "random_delivery_host": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "signature_model_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "target": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "current_user",
+                    "ksuite_user",
+                    "other_user"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "1",
+          "mail_hostings",
+          "input.service_mail",
+          "mailboxes"
+        ],
+        "query": {
+          "with": "input.with"
+        },
+        "body": {
+          "json": {
+            "link_to_current_user": "input.link_to_current_user",
+            "mailbox_name": "input.mailbox_name",
+            "note": "input.note",
+            "random_delivery_host": "input.random_delivery_host",
+            "signature_model_id": "input.signature_model_id",
+            "target": "input.target"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "mailbox_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une boîte aux lettres",
+        "en": "Update a mailbox"
+      },
+      "input": {
+        "fields": {
+          "service_mail": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "mailbox": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "authorized_senders": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 512
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "blocked_senders": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 512
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "has_mail_ai_tag": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "has_mail_filtering": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "has_move_spam": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "has_responder": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "mail_filtering_folder_commercials": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "mail_filtering_folder_social_networks": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "note": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 80
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "show_config_modal": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "1",
+          "mail_hostings",
+          "input.service_mail",
+          "mailboxes",
+          "input.mailbox"
+        ],
+        "body": {
+          "json": {
+            "authorized_senders": "input.authorized_senders",
+            "blocked_senders": "input.blocked_senders",
+            "has_mail_ai_tag": "input.has_mail_ai_tag",
+            "has_mail_filtering": "input.has_mail_filtering",
+            "has_move_spam": "input.has_move_spam",
+            "has_responder": "input.has_responder",
+            "mail_filtering_folder_commercials": "input.mail_filtering_folder_commercials",
+            "mail_filtering_folder_social_networks": "input.mail_filtering_folder_social_networks",
+            "note": "input.note",
+            "show_config_modal": "input.show_config_modal"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "mail_preference_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les préférences d'un service de courrier",
+        "en": "List preferences"
+      },
+      "input": {
+        "fields": {
+          "service_mail": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "mail_hostings",
+          "input.service_mail",
+          "preferences"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "mail_preference_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier les préférences d'un service de courrier",
+        "en": "Update preferences"
+      },
+      "input": {
+        "fields": {
+          "service_mail": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "ai_tag_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "authorized_senders": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "blocked_senders": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "default_permissions": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "can_access_logs": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "can_change_password": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "can_configure_mail_folders": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "can_delegate": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "can_manage_aliases": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "can_manage_auto_reply": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "can_manage_filters": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "can_manage_redirections": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "can_manage_rules": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "can_manage_security": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "can_manage_signatures": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "can_restore_emails": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "can_send_emails": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "dkim_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "dns_alert_dismissed": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "external_mail_flag_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "promotion_filter_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "spam_filter_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "use_external_mail_gateway": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "1",
+          "mail_hostings",
+          "input.service_mail",
+          "preferences"
+        ],
+        "body": {
+          "json": {
+            "ai_tag_enabled": "input.ai_tag_enabled",
+            "authorized_senders": "input.authorized_senders",
+            "blocked_senders": "input.blocked_senders",
+            "default_permissions": "input.default_permissions",
+            "dkim_enabled": "input.dkim_enabled",
+            "dns_alert_dismissed": "input.dns_alert_dismissed",
+            "external_mail_flag_enabled": "input.external_mail_flag_enabled",
+            "promotion_filter_enabled": "input.promotion_filter_enabled",
+            "spam_filter_enabled": "input.spam_filter_enabled",
+            "use_external_mail_gateway": "input.use_external_mail_gateway"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "redirection_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les redirections de courrier",
+        "en": "List redirections"
+      },
+      "input": {
+        "fields": {
+          "service_mail": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 3,
+                  "max_length": 255
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9.@-]+$"
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "id",
+                    "name",
+                    "created_at",
+                    "updated_at",
+                    "state",
+                    "send_confirmation_requests_enabled",
+                    "send_confirmation_requests_state"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "mail_hostings",
+          "input.service_mail",
+          "redirections"
+        ],
+        "query": {
+          "search": "input.search",
+          "page": "input.page",
+          "per_page": "input.per_page",
+          "order_by": "input.order_by",
+          "order": "input.order"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "redirections"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "redirection_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une redirection de courrier",
+        "en": "Create redirection"
+      },
+      "input": {
+        "fields": {
+          "service_mail": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "targets": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 255
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "1",
+          "mail_hostings",
+          "input.service_mail",
+          "redirections"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "targets": "input.targets"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "redirection_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une redirection de courrier",
+        "en": "Show details"
+      },
+      "input": {
+        "fields": {
+          "service_mail": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "redirection_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "mail_hostings",
+          "input.service_mail",
+          "redirections",
+          "input.redirection_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "redirection_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une redirection de courrier",
+        "en": "Update redirection"
+      },
+      "input": {
+        "fields": {
+          "service_mail": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "redirection_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "targets": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 255
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "1",
+          "mail_hostings",
+          "input.service_mail",
+          "redirections",
+          "input.redirection_id"
+        ],
+        "body": {
+          "json": {
+            "targets": "input.targets"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "redirection_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une redirection de courrier",
+        "en": "Delete redirection"
+      },
+      "input": {
+        "fields": {
+          "service_mail": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "redirection_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "1",
+          "mail_hostings",
+          "input.service_mail",
+          "redirections",
+          "input.redirection_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "redirection_enable",
+      "effect": "write",
+      "labels": {
+        "fr": "Activer une redirection de courrier",
+        "en": "Enable redirection"
+      },
+      "input": {
+        "fields": {
+          "service_mail": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "redirection_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "1",
+          "mail_hostings",
+          "input.service_mail",
+          "redirections",
+          "input.redirection_id",
+          "enable"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "redirection_confirmation_send",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer les demandes de confirmation d'une redirection",
+        "en": "Send confirmation request"
+      },
+      "input": {
+        "fields": {
+          "service_mail": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "redirection_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "1",
+          "mail_hostings",
+          "input.service_mail",
+          "redirections",
+          "input.redirection_id",
+          "send-confirmation-requests"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "redirection_target_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les destinations d'une redirection",
+        "en": "Get all targets"
+      },
+      "input": {
+        "fields": {
+          "service_mail": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "redirection_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "mail_hostings",
+          "input.service_mail",
+          "redirections",
+          "input.redirection_id",
+          "targets"
+        ]
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "targets"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "redirection_target_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter une destination à une redirection",
+        "en": "Add new target"
+      },
+      "input": {
+        "fields": {
+          "service_mail": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "redirection_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "1",
+          "mail_hostings",
+          "input.service_mail",
+          "redirections",
+          "input.redirection_id",
+          "targets"
+        ],
+        "body": {
+          "json": {
+            "address": "input.address"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "redirection_target_remove",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer une destination d'une redirection",
+        "en": "Remove a target"
+      },
+      "input": {
+        "fields": {
+          "service_mail": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "redirection_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "redirection_target_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "1",
+          "mail_hostings",
+          "input.service_mail",
+          "redirections",
+          "input.redirection_id",
+          "targets",
+          "input.redirection_target_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "redirection_target_confirmation_resend",
+      "effect": "write",
+      "labels": {
+        "fr": "Renvoyer la demande de confirmation d'une destination",
+        "en": "Resend confirmation email"
+      },
+      "input": {
+        "fields": {
+          "service_mail": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "redirection_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "target_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "1",
+          "mail_hostings",
+          "input.service_mail",
+          "redirections",
+          "input.redirection_id",
+          "targets",
+          "input.target_id",
+          "resend-confirmation-request"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "mail_hosting_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les services de courrier",
+        "en": "List products"
+      },
+      "input": {
+        "fields": {
+          "with": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "2",
+          "mail_hostings"
+        ],
+        "query": {
+          "with": "input.with",
+          "account_id": "input.account_id",
+          "page": "input.page",
+          "per_page": "input.per_page",
+          "order_by": "input.order_by",
+          "order": "input.order"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "mail_dns_status_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'état DNS d'un service de courrier",
+        "en": "Get DNS status"
+      },
+      "input": {
+        "fields": {
+          "service_mail": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "2",
+          "mail_hostings",
+          "input.service_mail",
+          "dns-status"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "mailbox_alias_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les alias d'une boîte aux lettres",
+        "en": "List mailbox aliases"
+      },
+      "input": {
+        "fields": {
+          "service_mail": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "mailbox": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "2",
+          "mail_hostings",
+          "input.service_mail",
+          "mailboxes",
+          "input.mailbox",
+          "aliases"
+        ],
+        "query": {
+          "search": "input.search",
+          "page": "input.page",
+          "per_page": "input.per_page",
+          "order_by": "input.order_by",
+          "order": "input.order"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "aliases"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "mailbox_alias_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer des alias de boîte aux lettres",
+        "en": "Create mailbox aliases"
+      },
+      "input": {
+        "fields": {
+          "service_mail": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "mailbox": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "alias": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9._@-]+$"
+                }
+              }
+            ]
+          },
+          "aliases": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 4096
+                      }
+                    },
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^[A-Za-z0-9._@-]+$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "2",
+          "mail_hostings",
+          "input.service_mail",
+          "mailboxes",
+          "input.mailbox",
+          "aliases"
+        ],
+        "body": {
+          "json": {
+            "alias": "input.alias",
+            "aliases": "input.aliases"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "mailbox_alias_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un alias de boîte aux lettres",
+        "en": "Delete mailbox aliases"
+      },
+      "input": {
+        "fields": {
+          "service_mail": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "alias": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "mailbox": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "2",
+          "mail_hostings",
+          "input.service_mail",
+          "mailboxes",
+          "input.mailbox",
+          "aliases",
+          "input.alias"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    }
+  ]
+}

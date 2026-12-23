@@ -1,0 +1,57 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "page": 5,
+    "per_page": 1,
+    "order_by": "id",
+    "order": "asc"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/1/countries",
+    "query": {
+      "page": "5",
+      "per_page": "1",
+      "order_by": "id",
+      "order": "asc"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "result": "success",
+      "data": [
+        {
+          "id": 203,
+          "name": "SWITZERLAND",
+          "short_name": "CH",
+          "is_enabled": "true"
+        }
+      ],
+      "total": 221,
+      "page": 2,
+      "pages": 15,
+      "items_per_page": 15
+    }
+  },
+  "output": {
+    "countries": [
+      {
+        "id": 203,
+        "name": "SWITZERLAND",
+        "short_name": "CH",
+        "is_enabled": "true"
+      }
+    ]
+  },
+  "next": {
+    "page": 6
+  }
+}

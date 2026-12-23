@@ -1,0 +1,1573 @@
+{
+  "operations": [
+    {
+      "id": "dns_zone_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les zones DNS",
+        "en": "List DNS zones"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "domain_asc",
+                    "domain_desc",
+                    "subdomain_asc",
+                    "subdomain_desc",
+                    "created_at_asc",
+                    "created_at_desc",
+                    "updated_at_asc",
+                    "updated_at_desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "domain": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "dns_zone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "dns_zones": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "created_after": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "created_before": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "updated_after": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "updated_before": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "domain",
+          "v2beta1",
+          "dns-zones"
+        ],
+        "query": {
+          "organization_id": "input.organization_id",
+          "project_id": "input.project_id",
+          "order_by": "input.order_by",
+          "page": "input.page",
+          "page_size": "input.page_size",
+          "domain": "input.domain",
+          "dns_zone": "input.dns_zone",
+          "dns_zones": "input.dns_zones",
+          "created_after": "input.created_after",
+          "created_before": "input.created_before",
+          "updated_after": "input.updated_after",
+          "updated_before": "input.updated_before"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/dns_zones",
+        "key": "dns_zones"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "dns_zone_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une zone DNS",
+        "en": "Create a DNS zone"
+      },
+      "input": {
+        "fields": {
+          "domain": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "subdomain": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "domain",
+          "v2beta1",
+          "dns-zones"
+        ],
+        "body": {
+          "json": {
+            "domain": "input.domain",
+            "subdomain": "input.subdomain",
+            "project_id": "input.project_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "dns_zone_version_record_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les enregistrements d'une version de zone DNS",
+        "en": "List records from a given version of a specific DNS zone"
+      },
+      "input": {
+        "fields": {
+          "dns_zone_version_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "domain",
+          "v2beta1",
+          "dns-zones",
+          "version",
+          "input.dns_zone_version_id"
+        ],
+        "query": {
+          "page": "input.page",
+          "page_size": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "dns_zone_version_diff_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les différences d'une version de zone DNS",
+        "en": "Access differences from a specific DNS zone version"
+      },
+      "input": {
+        "fields": {
+          "dns_zone_version_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "domain",
+          "v2beta1",
+          "dns-zones",
+          "version",
+          "input.dns_zone_version_id",
+          "diff"
+        ]
+      },
+      "output": {
+        "pointer": "/changes",
+        "key": "diff"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "dns_zone_version_restore",
+      "effect": "write",
+      "labels": {
+        "fr": "Restaurer une version de zone DNS",
+        "en": "Restore a DNS zone version"
+      },
+      "input": {
+        "fields": {
+          "dns_zone_version_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "domain",
+          "v2beta1",
+          "dns-zones",
+          "version",
+          "input.dns_zone_version_id",
+          "restore"
+        ],
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "dns_zone_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une zone DNS",
+        "en": "Update a DNS zone"
+      },
+      "input": {
+        "fields": {
+          "dns_zone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "new_dns_zone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true,
+            "nullable": true
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "domain",
+          "v2beta1",
+          "dns-zones",
+          "input.dns_zone"
+        ],
+        "body": {
+          "json": {
+            "new_dns_zone": "input.new_dns_zone",
+            "project_id": "input.project_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "dns_zone_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une zone DNS",
+        "en": "Delete a DNS zone"
+      },
+      "input": {
+        "fields": {
+          "dns_zone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "domain",
+          "v2beta1",
+          "dns-zones",
+          "input.dns_zone"
+        ],
+        "query": {
+          "project_id": "input.project_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "dns_zone_clone",
+      "effect": "write",
+      "labels": {
+        "fr": "Cloner une zone DNS",
+        "en": "Clone a DNS zone"
+      },
+      "input": {
+        "fields": {
+          "dns_zone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "dest_dns_zone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "overwrite": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "domain",
+          "v2beta1",
+          "dns-zones",
+          "input.dns_zone",
+          "clone"
+        ],
+        "body": {
+          "json": {
+            "dest_dns_zone": "input.dest_dns_zone",
+            "overwrite": "input.overwrite",
+            "project_id": "input.project_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "dns_zone_nameserver_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les serveurs de noms d'une zone DNS",
+        "en": "List name servers within a DNS zone"
+      },
+      "input": {
+        "fields": {
+          "dns_zone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "domain",
+          "v2beta1",
+          "dns-zones",
+          "input.dns_zone",
+          "nameservers"
+        ],
+        "query": {
+          "project_id": "input.project_id"
+        }
+      },
+      "output": {
+        "pointer": "/ns",
+        "key": "nameservers"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "dns_zone_nameserver_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier les serveurs de noms d'une zone DNS",
+        "en": "Update name servers within a DNS zone"
+      },
+      "input": {
+        "fields": {
+          "dns_zone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "ns": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "ip": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_of_strings",
+                                  "options": {
+                                    "allow_empty": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "domain",
+          "v2beta1",
+          "dns-zones",
+          "input.dns_zone",
+          "nameservers"
+        ],
+        "body": {
+          "json": {
+            "ns": "input.ns"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "dns_zone_raw_export",
+      "effect": "read",
+      "labels": {
+        "fr": "Exporter une zone DNS au format brut",
+        "en": "Export a raw DNS zone"
+      },
+      "input": {
+        "fields": {
+          "dns_zone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "format": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "unknown_raw_format",
+                    "bind"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "domain",
+          "v2beta1",
+          "dns-zones",
+          "input.dns_zone",
+          "raw"
+        ],
+        "query": {
+          "format": "input.format"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "dns_zone_record_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les enregistrements d'une zone DNS",
+        "en": "List records within a DNS zone"
+      },
+      "input": {
+        "fields": {
+          "dns_zone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "name_asc",
+                    "name_desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "unknown",
+                    "A",
+                    "AAAA",
+                    "CNAME",
+                    "TXT",
+                    "SRV",
+                    "TLSA",
+                    "MX",
+                    "NS",
+                    "PTR",
+                    "CAA",
+                    "ALIAS",
+                    "LOC",
+                    "SSHFP",
+                    "HINFO",
+                    "RP",
+                    "URI",
+                    "DS",
+                    "NAPTR",
+                    "DNAME",
+                    "SVCB",
+                    "HTTPS"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "domain",
+          "v2beta1",
+          "dns-zones",
+          "input.dns_zone",
+          "records"
+        ],
+        "query": {
+          "project_id": "input.project_id",
+          "order_by": "input.order_by",
+          "page": "input.page",
+          "page_size": "input.page_size",
+          "name": "input.name",
+          "type": "input.type",
+          "id": "input.id"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/records",
+        "key": "records"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "dns_zone_record_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier les enregistrements d'une zone DNS",
+        "en": "Update records within a DNS zone"
+      },
+      "input": {
+        "fields": {
+          "dns_zone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "changes": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "add": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "records": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "array_objects",
+                                              "options": {
+                                                "allow_empty_objects": true
+                                              }
+                                            },
+                                            {
+                                              "rule": "array_length",
+                                              "options": {
+                                                "max_length": 1000
+                                              }
+                                            },
+                                            {
+                                              "rule": "each",
+                                              "options": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "is_object"
+                                                  },
+                                                  {
+                                                    "rule": "max_serialized_length",
+                                                    "options": {
+                                                      "max_length": 65536
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "set": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "id": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "id_fields": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "is_object"
+                                            },
+                                            {
+                                              "rule": "object",
+                                              "options": {
+                                                "schema": {
+                                                  "fields": {
+                                                    "name": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ]
+                                                    },
+                                                    "type": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "enum",
+                                                          "options": {
+                                                            "allowed": [
+                                                              "unknown",
+                                                              "A",
+                                                              "AAAA",
+                                                              "CNAME",
+                                                              "TXT",
+                                                              "SRV",
+                                                              "TLSA",
+                                                              "MX",
+                                                              "NS",
+                                                              "PTR",
+                                                              "CAA",
+                                                              "ALIAS",
+                                                              "LOC",
+                                                              "SSHFP",
+                                                              "HINFO",
+                                                              "RP",
+                                                              "URI",
+                                                              "DS",
+                                                              "NAPTR",
+                                                              "DNAME",
+                                                              "SVCB",
+                                                              "HTTPS"
+                                                            ],
+                                                            "case_sensitive": true
+                                                          }
+                                                        }
+                                                      ]
+                                                    },
+                                                    "data": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    },
+                                                    "ttl": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "integer"
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    }
+                                                  },
+                                                  "unknown_keys": "reject"
+                                                }
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "records": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "array_objects",
+                                              "options": {
+                                                "allow_empty_objects": true
+                                              }
+                                            },
+                                            {
+                                              "rule": "array_length",
+                                              "options": {
+                                                "max_length": 1000
+                                              }
+                                            },
+                                            {
+                                              "rule": "each",
+                                              "options": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "is_object"
+                                                  },
+                                                  {
+                                                    "rule": "max_serialized_length",
+                                                    "options": {
+                                                      "max_length": 65536
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "delete": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "id": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "id_fields": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "is_object"
+                                            },
+                                            {
+                                              "rule": "object",
+                                              "options": {
+                                                "schema": {
+                                                  "fields": {
+                                                    "name": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ]
+                                                    },
+                                                    "type": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "enum",
+                                                          "options": {
+                                                            "allowed": [
+                                                              "unknown",
+                                                              "A",
+                                                              "AAAA",
+                                                              "CNAME",
+                                                              "TXT",
+                                                              "SRV",
+                                                              "TLSA",
+                                                              "MX",
+                                                              "NS",
+                                                              "PTR",
+                                                              "CAA",
+                                                              "ALIAS",
+                                                              "LOC",
+                                                              "SSHFP",
+                                                              "HINFO",
+                                                              "RP",
+                                                              "URI",
+                                                              "DS",
+                                                              "NAPTR",
+                                                              "DNAME",
+                                                              "SVCB",
+                                                              "HTTPS"
+                                                            ],
+                                                            "case_sensitive": true
+                                                          }
+                                                        }
+                                                      ]
+                                                    },
+                                                    "data": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    },
+                                                    "ttl": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "integer"
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    }
+                                                  },
+                                                  "unknown_keys": "reject"
+                                                }
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "clear": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "return_all_records": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "disallow_new_zone_creation": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "serial": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "domain",
+          "v2beta1",
+          "dns-zones",
+          "input.dns_zone",
+          "records"
+        ],
+        "body": {
+          "json": {
+            "changes": "input.changes",
+            "return_all_records": "input.return_all_records",
+            "disallow_new_zone_creation": "input.disallow_new_zone_creation",
+            "serial": "input.serial"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "dns_zone_record_clear",
+      "effect": "write",
+      "labels": {
+        "fr": "Effacer tous les enregistrements d'une zone DNS",
+        "en": "Clear records within a DNS zone"
+      },
+      "input": {
+        "fields": {
+          "dns_zone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "domain",
+          "v2beta1",
+          "dns-zones",
+          "input.dns_zone",
+          "records"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "dns_zone_refresh",
+      "effect": "write",
+      "labels": {
+        "fr": "Rafraîchir une zone DNS",
+        "en": "Refresh a DNS zone"
+      },
+      "input": {
+        "fields": {
+          "dns_zone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "recreate_dns_zone": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "recreate_sub_dns_zone": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "domain",
+          "v2beta1",
+          "dns-zones",
+          "input.dns_zone",
+          "refresh"
+        ],
+        "body": {
+          "json": {
+            "recreate_dns_zone": "input.recreate_dns_zone",
+            "recreate_sub_dns_zone": "input.recreate_sub_dns_zone"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "dns_zone_version_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les versions d'une zone DNS",
+        "en": "List versions of a DNS zone"
+      },
+      "input": {
+        "fields": {
+          "dns_zone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "domain",
+          "v2beta1",
+          "dns-zones",
+          "input.dns_zone",
+          "versions"
+        ],
+        "query": {
+          "page": "input.page",
+          "page_size": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/versions",
+        "key": "versions"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

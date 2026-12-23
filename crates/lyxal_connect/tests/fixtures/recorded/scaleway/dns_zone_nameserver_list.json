@@ -1,0 +1,41 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "dns_zone": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/domain/v2beta1/dns-zones/exemple/nameservers",
+    "query": {},
+    "headers": {
+      "x-auth-token": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ns": [
+        {
+          "name": "exemple",
+          "ip": [
+            "exemple"
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "nameservers": [
+      {
+        "name": "exemple",
+        "ip": [
+          "exemple"
+        ]
+      }
+    ]
+  }
+}

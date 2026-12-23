@@ -1,0 +1,816 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur infomaniak (lot C7 quater ;
+# plan §17.25). API d'Infomaniak (api.infomaniak.com), générée depuis la description OpenAPI 3.1
+# servie sans compte par Infomaniak (1 661 opérations), puis relue (plan §6.3).
+#
+# La description déclare « MIT License » mais l'adresse de licence qu'elle donne
+# (https://developer.infomaniak.com/license) ne répond pas (404, 2026-12-23) : texte de licence
+# introuvable, description non recopiée dans le dépôt par prudence. Régénérer : télécharger
+# [source] download puis
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/infomaniak --spec <fichier>
+# (scripts/connect/spec_watch.py --fetch compare son empreinte à celle notée dans coverage.md).
+#
+# Périmètre ([scope], par chemins) : l'hébergement — compte, équipes et profil, noms de domaine,
+# zones DNS, service de courrier (boîtes, alias, transferts, redirections, listes de diffusion,
+# réponses automatiques), hébergement web (lecture), Public Cloud (projets, utilisateurs, bases de
+# données, Kubernetes, stockage objet), Swiss Backup et référentiels. Le reste de l'API (kDrive,
+# kChat, kMeet, kSuite, lettres d'information, billetterie, vidéo et radio en flux, IA, URL
+# courtes, certificats, filtres et signatures du courrier, accès aux boîtes, conversion de médias)
+# est hors du périmètre de ce lot (ROADMAP).
+#
+# Authentification : jeton d'API créé dans le Manager d'Infomaniak (portées choisies à la
+# création), envoyé en Bearer. La description déclare aussi OAuth 2.0 par code
+# (login.infomaniak.com) ; ses portées par opération sont dans l'extension x-scopes, que le
+# générateur ne lit pas : moyen reporté (ROADMAP).
+
+[connector]
+id = "infomaniak"
+version = "0.1.0"
+stability = "beta"
+categories = ["hosting"]
+documentation = "https://developer.infomaniak.com/docs/api"
+
+[source]
+url = "https://developer.infomaniak.com/openapi.json (« API Reference - Developer tools », version 1.0.0, téléchargée le 2026-12-23, non recopiée)"
+download = "https://developer.infomaniak.com/openapi.json"
+license = "« MIT License » déclarée par la description, texte de licence introuvable à l'adresse donnée (404) : non recopiée dans le dépôt, lue pour les noms, chemins et schémas"
+
+[services.labels.account]
+fr = "Compte : comptes, équipes, utilisateurs et profil"
+en = "Account: accounts, teams, users and profile"
+
+[services.labels.reference]
+fr = "Référentiels : produits, tâches, pays, langues, fuseaux et événements de service"
+en = "Reference data: products, tasks, countries, languages, time zones and service events"
+
+[services.labels.domains]
+fr = "Noms de domaine : domaines, contacts, DNSSEC et extensions"
+en = "Domain names: domains, contacts, DNSSEC and TLDs"
+
+[services.labels.dns]
+fr = "DNS : zones et enregistrements"
+en = "DNS: zones and records"
+
+[services.labels.mail]
+fr = "Service de courrier : boîtes, alias, transferts, redirections et listes de diffusion"
+en = "Mail service: mailboxes, aliases, forwarding, redirections and mailing lists"
+
+[services.labels.web_hosting]
+fr = "Hébergement web : hébergements et sites (lecture)"
+en = "Web hosting: hostings and sites (read only)"
+
+[services.labels.public_cloud]
+fr = "Public Cloud : projets, bases de données, Kubernetes et stockage objet"
+en = "Public Cloud: projects, databases, Kubernetes and object storage"
+
+[services.labels.swiss_backup]
+fr = "Swiss Backup : produits et espaces de sauvegarde"
+en = "Swiss Backup: products and backup slots"
+
+[scope]
+reason = "hors du périmètre retenu au lot C7 quater (hébergement : compte, domaines, DNS, courrier, hébergement web, Public Cloud, Swiss Backup ; le reste de l'API d'Infomaniak : ROADMAP)"
+
+[[scope.rules]]
+path = "/1/public_clouds/media_conversion.*"
+keep = false
+reason = "conversion de médias du Public Cloud : hors du périmètre retenu au lot C7 quater (ROADMAP)"
+
+[[scope.rules]]
+path = "/1/accounts/\\{account\\}/invitations.*"
+keep = false
+reason = "invitations d'utilisateurs et leurs accès aux produits : hors du périmètre retenu au lot C7 quater (ROADMAP)"
+
+[[scope.rules]]
+path = "/[12]/accounts.*"
+service = "account"
+
+[[scope.rules]]
+path = "/2/profile.*"
+service = "account"
+
+[[scope.rules]]
+path = "/1/(products|actions|async/tasks|countries|languages|timezones).*"
+service = "reference"
+
+[[scope.rules]]
+path = "/2/events.*"
+service = "reference"
+
+[[scope.rules]]
+path = "/2/(domains|tld).*"
+service = "domains"
+
+[[scope.rules]]
+path = "/2/zones.*"
+service = "dns"
+
+[[scope.rules]]
+path = "/1/web_hostings.*"
+service = "web_hosting"
+
+[[scope.rules]]
+path = "/1/public_clouds.*"
+service = "public_cloud"
+
+[[scope.rules]]
+path = "/1/swiss_backups.*"
+service = "swiss_backup"
+
+[[scope.rules]]
+path = "/2/mail_hostings.*"
+service = "mail"
+
+# Courrier : boîtes, transferts, réponses automatiques, redirections, listes de diffusion et
+# préférences ; filtres, signatures, dossiers, journaux et accès aux boîtes hors du périmètre
+[[scope.rules]]
+path = "/1/mail_hostings/\\{[a-z_]+\\}/(mailboxes|redirections(/.*)?|mailing_lists(/.*)?|auto_replies(/.*)?|preferences|addresses|accounts|mailboxes/\\{[a-z_]+\\}(/(forwarding_addresses(/.*)?|auto_reply/.*))?)"
+service = "mail"
+
+[auth]
+entries = [
+    { kind = "bearer", apply = "bearer" },
+]
+
+# Débit documenté : 60 requêtes par minute (429 au-delà)
+[rate_limit]
+per_second = 1
+
+# Erreurs : { result: "error", error: { code, description } } sur toutes les routes décrites
+[errors]
+style = "json_pointer"
+code = "/error/code"
+
+# order_for (objet de tri par colonne) et return=total (réponse réduite à un nombre) : non repris ;
+# limit et skip : même découpage que page et per_page, seuls gardés (pagination page_number)
+[inputs]
+query_omitted = ["order_for", "return", "limit", "skip"]
+# Listes de valeurs de la description qui ne sont qu'un exemple (gabarit « see link below »,
+# formule 1, région dc4-a, version 8.0.42) : type seul contrôlé
+open_values = ["flavor", "pack_id", "region", "version"]
+# Téléphone et télécopie d'un contact de nom de domaine au format EPP (+41.220000000) : texte
+plain = ["phone"]
+
+# Nom d'un enregistrement DNS : le motif de la description emploie des anticipations, que les
+# expressions de SurrealDB refusent ; motif sans anticipation (étiquettes de 63 caractères au
+# plus séparées par des points, ou « . »), le reste contrôlé par Infomaniak
+[inputs.body_patterns]
+source = '^([A-Za-z0-9_*][A-Za-z0-9_*-]{0,62}([.][A-Za-z0-9_*][A-Za-z0-9_*-]{0,62})*|[.])$'
+
+# Listes : pages page (depuis 1) et per_page ; limit et skip, même découpage, non repris
+[pagination]
+default = { style = "page_number", param = "page", size = "input.per_page" }
+
+# Exemples de la description contraires à leur propre schéma (nombres, booléens et listes écrits
+# en texte) : entrées des cas fixées
+[cases.input.auto_reply_create]
+dont_reply_to = ["essai@exemple.test"]
+
+[cases.input.auto_reply_update]
+dont_reply_to = ["essai@exemple.test"]
+
+[cases.input.mailbox_auto_reply_model_create]
+dont_reply_to = ["essai@exemple.test"]
+
+[cases.input.mailbox_auto_reply_model_update]
+dont_reply_to = ["essai@exemple.test"]
+
+[cases.input.database_backup_schedule_create]
+is_pitr_enabled = true
+retention = 7
+
+[cases.input.database_backup_schedule_update]
+is_pitr_enabled = true
+retention = 7
+
+[cases.input.domain_nameserver_update]
+use_infomaniak_ns = true
+
+[cases.input.kubernetes_pool_create]
+maximum_instances = 3
+minimum_instances = 1
+
+[cases.input.kubernetes_pool_update]
+maximum_instances = 3
+minimum_instances = 1
+
+[cases.input.swiss_backup_price_calculate]
+size = 200000000000
+
+[cases.input.swiss_backup_slot_create]
+lang = 1
+size = 200000000000
+
+[cases.input.swiss_backup_slot_update]
+activate_notifications = true
+lang = 1
+size = 200000000000
+
+[cases.input.swiss_backup_update]
+storage_reserved_acronis = 100000000
+
+[cases.input.zone_flatify]
+sub_zones = ["_domainkey.exemple.test"]
+
+[cases.input.account_product_assignment_search]
+assignments = [{ assignment_id = 1, assignment_type = "backup_slot" }]
+
+[cases.input.account_team_assignment_add]
+team_assignment_type = "backup_slot"
+
+[cases.input.account_team_assignment_remove]
+team_assignment_type = "backup_slot"
+
+[cases.input.domain_contact_create]
+type = "Association"
+
+[cases.input.zone_record_create]
+ttl = 3600
+
+[cases.input.zone_record_update]
+ttl = 3600
+
+# Essai de la connexion : profil de l'utilisateur du jeton (portée user_info)
+[test]
+operation = "profile_get"
+
+[effects]
+"POST /1/accounts/{account}/products/assignments" = "read"
+"POST /2/domains/accounts/{account}/check" = "read"
+
+# Écritures sensibles : suppressions, DNS et serveurs de noms, transferts et redirections du
+# courrier (détournement possible), envoi à une liste, ressources facturées à l'usage du Public
+# Cloud, restauration et réglages d'accès réseau
+[writes]
+sensitive = [
+    "account_tag_delete",
+    "account_team_assignment_remove",
+    "account_team_delete",
+    "account_team_user_remove",
+    "auto_reply_delete",
+    "cloud_credential_delete",
+    "cloud_project_create_with_invitation",
+    "cloud_project_delete",
+    "cloud_user_delete",
+    "cloud_user_reinvite",
+    "database_backup_delete",
+    "database_backup_schedule_delete",
+    "database_configuration_remove",
+    "database_configuration_set",
+    "database_delete",
+    "database_ip_filter_remove",
+    "database_ip_filter_set",
+    "database_restore_create",
+    "domain_dnssec_disable",
+    "domain_nameserver_update",
+    "kubernetes_apiserver_update",
+    "kubernetes_create",
+    "kubernetes_delete",
+    "kubernetes_ip_filter_remove",
+    "kubernetes_ip_filter_set",
+    "kubernetes_pool_create",
+    "kubernetes_pool_delete",
+    "kubernetes_pool_update",
+    "mailbox_alias_delete",
+    "mailbox_auto_reply_model_delete",
+    "mailbox_delete",
+    "mailbox_forwarding_add",
+    "mailbox_forwarding_delete",
+    "mailbox_forwarding_delete_all",
+    "mailbox_forwarding_update",
+    "mailing_list_delete",
+    "mailing_list_send",
+    "mailing_list_subscriber_remove",
+    "object_storage_create",
+    "object_storage_delete",
+    "object_storage_update",
+    "profile_email_delete",
+    "profile_mailbox_unlink",
+    "profile_phone_delete",
+    "redirection_create",
+    "redirection_delete",
+    "redirection_enable",
+    "redirection_target_add",
+    "redirection_target_remove",
+    "redirection_update",
+    "swiss_backup_slot_delete",
+    "swiss_backup_slot_disable",
+    "swiss_backup_update",
+    "zone_delete",
+    "zone_flatify",
+    "zone_record_delete",
+    "zone_record_update",
+    "zone_update",
+]
+
+[exclude]
+"POST /1/swiss_backups/{swiss_backup_id}/admin/request_password" = "rend un jeton de réinitialisation du mot de passe de l'administrateur Acronis"
+"POST /1/swiss_backups/{swiss_backup_id}/slots/{slot_id}/request_password" = "rend un jeton de réinitialisation du mot de passe de l'espace de sauvegarde"
+"GET /1/swiss_backups/{swiss_backup_id}/slots/{slot_id}/rclone" = "rend la configuration rclone de l'espace en texte (accès au stockage, forme non décrite)"
+"POST /1/public_clouds/{public_cloud_id}/projects" = "reçoit le mot de passe du premier utilisateur OpenStack (user_password) ; création par invitation gardée"
+"POST /1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/users" = "reçoit le mot de passe de l'utilisateur OpenStack ; invitation gardée"
+"PATCH /1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/users/{public_cloud_user_id}" = "reçoit le mot de passe de l'utilisateur OpenStack ; mise à jour par invitation gardée"
+"GET /1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/users/{public_cloud_user_id}/authentication/{type}" = "rend le fichier d'authentification OpenStack de l'utilisateur (binaire, identifiants)"
+"GET /1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/users/{public_cloud_user_id}/openrc" = "rend le fichier d'authentification OpenStack de l'utilisateur (binaire, identifiants)"
+"GET /1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/kaas/{kaas_id}/kube_config" = "rend le kubeconfig d'administration du cluster"
+"POST /1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/dbaas" = "rend le mot de passe de l'administrateur de la base (admin_password)"
+"POST /1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/dbaas/{dbaas_id}/reset_password" = "rend le nouveau mot de passe de la base"
+"GET /1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/dbaas/{dbaas_id}/logs/download" = "journaux de la base rendus en bloc (contenu ou adresse de téléchargement, forme non décrite)"
+"GET /1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/credentials" = "rend les identifiants S3 du projet (secret)"
+"POST /1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/credentials" = "rend les identifiants S3 créés (secret)"
+"GET /1/web_hostings/sites" = "rend le mot de passe de la base de données des applications de chaque site"
+"PATCH /1/web_hostings/{web_hosting_id}/sites/{site_id}" = "rend le mot de passe de la base de données des applications du site"
+"DELETE /1/web_hostings/{web_hosting_id}/sites/{site_id}" = "rend un mot de passe (mqtt.password) dans sa réponse"
+"PATCH /2/profile" = "reçoit le mot de passe actuel et le nouveau mot de passe de l'utilisateur"
+"GET /2/profile/applications/passwords" = "mots de passe d'application de l'utilisateur : hors d'un connecteur"
+"POST /2/profile/applications/passwords" = "rend le mot de passe d'application créé"
+"GET /2/profile/applications/passwords/{password_id}" = "mots de passe d'application de l'utilisateur : hors d'un connecteur"
+"POST /2/profile/ksuites/mailboxes" = "reçoit le mot de passe de la boîte à rattacher"
+"PUT /2/profile/ksuites/mailboxes/{mailbox_id}/update_password" = "reçoit le mot de passe de la boîte"
+"POST /2/profile/avatar" = "téléversement d'une image encodée dans le corps : hors du périmètre"
+"POST /2/domains/accounts/{account}/contacts/emails/verifications/{uuid}/verify" = "reçoit le jeton de vérification envoyé au contact"
+"POST /2/domains/accounts/{account}/create" = "achat d'un nom de domaine (commande facturée)"
+"POST /2/domains/accounts/{account}/create/{domain}" = "achat d'un nom de domaine (commande facturée, nouvelle tentative)"
+"POST /2/domains/accounts/{account}/transfer" = "transfert d'un nom de domaine (commande facturée, code d'autorisation du domaine en entrée)"
+"POST /2/domains/accounts/{account}/transfer/{domain}" = "transfert d'un nom de domaine (commande facturée, nouvelle tentative)"
+"POST /2/domains/accounts/{account}/documents" = "téléversement d'une pièce justificative (document d'identité encodé dans le corps)"
+"PUT /1/mail_hostings/{service_mail}/mailboxes/{mailbox}" = "même mise à jour que PATCH (mailbox_update)"
+
+[cases]
+auth = "bearer"
+
+# Exemples de la description : personnes, adresses et numéros remplacés par des valeurs fictives
+[cases.replace]
+"john.doe@infomaniak.com" = "camille.exemple@exemple.test"
+"riccardeau@infomaniak.com" = "camille.exemple@exemple.test"
+"contact@mydomain.ch" = "contact@exemple.test"
+"myemail@mydomain.com" = "contact@exemple.test"
+"contact@example.com" = "contact@exemple.test"
+"example@example.com" = "contact@exemple.test"
+"mail@example.com" = "contact@exemple.test"
+"moderator@example.com" = "moderation@exemple.test"
+"admin@domain.com" = "admin@exemple.test"
+"no_reply@domain.com" = "ne-pas-repondre@exemple.test"
+"test@tests.ch" = "essai@exemple.test"
+"John" = "Camille"
+"Doe" = "Exemple"
+"Jean" = "Camille"
+"Paul" = "Exemple"
+"Rue Eugène-Marziano 25" = "1 rue de l'Exemple"
+"+41.223456789" = "+41.220000000"
+"+41123456789" = "+41220000000"
+"+41790000000" = "+41220000000"
+"+33612345678" = "+33199000000"
+
+[labels_fr]
+account_basic_team_list = "Lister les équipes d'un compte (résumé)"
+account_current_product_list = "Lister les produits du compte courant"
+account_get = "Lire un compte"
+account_list = "Lister les comptes"
+account_product_assignment_search = "Lister les équipes affectées à des produits"
+account_product_get = "Lire un produit d'un compte"
+account_product_list = "Lister les produits d'un compte"
+account_service_list = "Lister les services d'un compte"
+account_tag_create = "Créer une étiquette"
+account_tag_delete = "Supprimer une étiquette"
+account_tag_list = "Lister les étiquettes d'un compte"
+account_tag_update = "Modifier une étiquette"
+account_team_assignment_add = "Affecter un produit à une équipe"
+account_team_assignment_remove = "Retirer une affectation d'une équipe"
+account_team_create = "Créer une équipe"
+account_team_delete = "Supprimer une équipe"
+account_team_get = "Lire une équipe"
+account_team_list = "Lister les équipes"
+account_team_role_list = "Lister les rôles des utilisateurs dans les équipes"
+account_team_update = "Modifier une équipe"
+account_team_user_add = "Ajouter des utilisateurs à une équipe"
+account_team_user_list = "Lister les utilisateurs d'une équipe"
+account_team_user_remove = "Retirer des utilisateurs d'une équipe"
+account_user_app_access_list = "Lister les accès d'un utilisateur aux applications"
+account_user_list = "Lister les utilisateurs d'un compte"
+action_get = "Lire une action"
+action_list = "Lister les actions"
+auto_reply_create = "Créer une réponse automatique"
+auto_reply_delete = "Supprimer une réponse automatique"
+auto_reply_get = "Lire une réponse automatique"
+auto_reply_list = "Lister les réponses automatiques"
+auto_reply_update = "Modifier une réponse automatique"
+cloud_access_list = "Lister les accès aux services du Public Cloud"
+cloud_config_get = "Lire la configuration du Public Cloud"
+cloud_credential_delete = "Supprimer des identifiants S3 d'un projet"
+cloud_get = "Lire un Public Cloud"
+cloud_list = "Lister les Public Clouds"
+cloud_project_create_with_invitation = "Créer un projet avec invitation de son utilisateur"
+cloud_project_delete = "Supprimer un projet"
+cloud_project_get = "Lire un projet"
+cloud_project_list = "Lister les projets d'un Public Cloud"
+cloud_project_list_all = "Lister tous les projets"
+cloud_project_update = "Modifier un projet"
+cloud_update = "Modifier un Public Cloud"
+cloud_user_delete = "Supprimer un utilisateur d'un projet"
+cloud_user_get = "Lire un utilisateur d'un projet"
+cloud_user_invite = "Inviter un utilisateur dans un projet"
+cloud_user_list = "Lister les utilisateurs d'un projet"
+cloud_user_reinvite = "Modifier un utilisateur et lui envoyer une invitation"
+country_get = "Lire un pays"
+country_list = "Lister les pays"
+database_backup_delete = "Supprimer une sauvegarde de base de données"
+database_backup_get = "Lire une sauvegarde de base de données"
+database_backup_list = "Lister les sauvegardes d'une base de données"
+database_backup_schedule_create = "Créer une planification de sauvegarde"
+database_backup_schedule_delete = "Supprimer une planification de sauvegarde"
+database_backup_schedule_get = "Lire une planification de sauvegarde"
+database_backup_schedule_list = "Lister les planifications de sauvegarde d'une base"
+database_backup_schedule_update = "Modifier une planification de sauvegarde"
+database_configuration_list = "Lister la configuration d'une base de données"
+database_configuration_reference_get = "Lire les paramètres de configuration des bases de données"
+database_configuration_remove = "Retirer des paramètres de configuration d'une base"
+database_configuration_set = "Définir la configuration d'une base de données"
+database_delete = "Supprimer un service de base de données"
+database_get = "Lire un service de base de données"
+database_ip_filter_list = "Lister les filtres d'adresses IP d'une base de données"
+database_ip_filter_remove = "Retirer les filtres d'adresses IP d'une base de données"
+database_ip_filter_set = "Définir les filtres d'adresses IP d'une base de données"
+database_list = "Lister les services de base de données d'un projet"
+database_list_all = "Lister tous les services de base de données"
+database_log_list = "Lister les journaux d'une base de données"
+database_pack_filter_list = "Lister les filtres des offres de base de données"
+database_pack_list = "Lister les offres de base de données"
+database_region_list = "Lister les régions des bases de données"
+database_restore_create = "Restaurer une base de données"
+database_restore_get = "Lire une restauration de base de données"
+database_slow_log_toggle = "Activer ou désactiver les journaux de requêtes lentes"
+database_type_list = "Lister les types de base de données"
+database_update = "Modifier un service de base de données"
+domain_check = "Vérifier la disponibilité d'un nom de domaine"
+domain_contact_create = "Créer un contact de domaine"
+domain_contact_email_verification_create = "Demander la vérification de l'adresse d'un contact"
+domain_contact_email_verification_resend = "Renvoyer la demande de vérification d'une adresse"
+domain_contact_list = "Lister les contacts de domaine"
+domain_contact_phone_verification_create = "Demander la vérification du téléphone d'un contact"
+domain_contact_update = "Modifier un contact de domaine"
+domain_dnssec_check = "Vérifier DNSSEC pour un domaine"
+domain_dnssec_disable = "Désactiver DNSSEC pour un domaine"
+domain_dnssec_enable = "Activer DNSSEC pour un domaine"
+domain_document_get = "Lire une pièce justificative de domaine"
+domain_document_list = "Lister les pièces justificatives de domaine"
+domain_get = "Lire un nom de domaine"
+domain_list = "Lister les noms de domaine"
+domain_nameserver_update = "Modifier les serveurs de noms d'un domaine"
+domain_zone_list = "Lister les zones d'un nom de domaine"
+event_get = "Lire un événement de service"
+event_list = "Lister les événements de service"
+event_public_cloud_status_list = "Lister l'état des services du Public Cloud"
+kubernetes_apiserver_get = "Lire les paramètres du serveur d'API d'un cluster"
+kubernetes_apiserver_update = "Modifier les paramètres du serveur d'API d'un cluster"
+kubernetes_availability_zone_list = "Lister les zones de disponibilité de Kubernetes"
+kubernetes_create = "Créer un service Kubernetes"
+kubernetes_delete = "Supprimer un service Kubernetes"
+kubernetes_flavor_filter_list = "Lister les filtres des gabarits de Kubernetes"
+kubernetes_flavor_list = "Lister les gabarits d'instance de Kubernetes"
+kubernetes_get = "Lire un service Kubernetes"
+kubernetes_ip_filter_list = "Lister les filtres d'adresses IP d'un cluster"
+kubernetes_ip_filter_remove = "Retirer les filtres d'adresses IP d'un cluster"
+kubernetes_ip_filter_set = "Définir les filtres d'adresses IP d'un cluster"
+kubernetes_list = "Lister les services Kubernetes d'un projet"
+kubernetes_list_all = "Lister tous les services Kubernetes"
+kubernetes_pack_list = "Lister les offres Kubernetes"
+kubernetes_pool_create = "Créer un groupe d'instances"
+kubernetes_pool_delete = "Supprimer un groupe d'instances"
+kubernetes_pool_get = "Lire un groupe d'instances"
+kubernetes_pool_list = "Lister les groupes d'instances d'un cluster"
+kubernetes_pool_update = "Modifier un groupe d'instances"
+kubernetes_region_list = "Lister les régions de Kubernetes"
+kubernetes_update = "Modifier un service Kubernetes"
+kubernetes_version_list = "Lister les versions de Kubernetes"
+language_get = "Lire une langue"
+language_list = "Lister les langues"
+mail_account_list = "Lister les comptes d'un service de courrier"
+mail_address_list = "Lister les adresses d'un service de courrier"
+mail_dns_status_get = "Lire l'état DNS d'un service de courrier"
+mail_hosting_list = "Lister les services de courrier"
+mail_preference_get = "Lire les préférences d'un service de courrier"
+mail_preference_update = "Modifier les préférences d'un service de courrier"
+mailbox_alias_create = "Créer des alias de boîte aux lettres"
+mailbox_alias_delete = "Supprimer un alias de boîte aux lettres"
+mailbox_alias_list = "Lister les alias d'une boîte aux lettres"
+mailbox_auto_reply_model_create = "Créer un modèle de réponse automatique d'une boîte"
+mailbox_auto_reply_model_delete = "Supprimer un modèle de réponse automatique d'une boîte"
+mailbox_auto_reply_model_get = "Lire un modèle de réponse automatique d'une boîte"
+mailbox_auto_reply_model_list = "Lister les modèles de réponse automatique d'une boîte"
+mailbox_auto_reply_model_update = "Modifier un modèle de réponse automatique d'une boîte"
+mailbox_auto_reply_reset = "Réinitialiser la réponse automatique d'une boîte"
+mailbox_create = "Créer une boîte aux lettres"
+mailbox_delete = "Supprimer une boîte aux lettres"
+mailbox_forwarding_add = "Ajouter un transfert à une boîte aux lettres"
+mailbox_forwarding_delete = "Supprimer un transfert d'une boîte aux lettres"
+mailbox_forwarding_delete_all = "Supprimer tous les transferts d'une boîte aux lettres"
+mailbox_forwarding_list = "Lister les transferts d'une boîte aux lettres"
+mailbox_forwarding_update = "Modifier les transferts d'une boîte aux lettres"
+mailbox_get = "Lire une boîte aux lettres"
+mailbox_list = "Lister les boîtes aux lettres"
+mailbox_update = "Modifier une boîte aux lettres"
+mailing_list_create = "Créer une liste de diffusion"
+mailing_list_delete = "Supprimer une liste de diffusion"
+mailing_list_form_generate = "Générer le formulaire d'inscription d'une liste de diffusion"
+mailing_list_get = "Lire une liste de diffusion"
+mailing_list_list = "Lister les listes de diffusion"
+mailing_list_send = "Envoyer un message à une liste de diffusion"
+mailing_list_subscriber_add = "Ajouter un abonné à une liste de diffusion"
+mailing_list_subscriber_import = "Importer des abonnés dans une liste de diffusion"
+mailing_list_subscriber_list = "Lister les abonnés d'une liste de diffusion"
+mailing_list_subscriber_remove = "Retirer un abonné d'une liste de diffusion"
+mailing_list_subscriber_update = "Modifier un abonné d'une liste de diffusion"
+mailing_list_update = "Modifier une liste de diffusion"
+object_storage_create = "Créer un stockage objet"
+object_storage_delete = "Supprimer un stockage objet"
+object_storage_get = "Lire un stockage objet"
+object_storage_list = "Lister les stockages objet d'un projet"
+object_storage_list_all = "Lister tous les stockages objet"
+object_storage_price_list = "Lister les prix du stockage objet"
+object_storage_region_list = "Lister les régions du stockage objet"
+object_storage_update = "Modifier un stockage objet"
+product_list = "Lister les produits"
+profile_avatar_delete = "Supprimer l'avatar du profil"
+profile_email_delete = "Supprimer une adresse électronique du profil"
+profile_email_get = "Lire une adresse électronique du profil"
+profile_email_list = "Lister les adresses électroniques du profil"
+profile_get = "Lire le profil de l'utilisateur"
+profile_mailbox_list = "Lister les boîtes rattachées à l'utilisateur"
+profile_mailbox_set_primary = "Définir la boîte principale de l'utilisateur"
+profile_mailbox_unlink = "Détacher une boîte de l'utilisateur"
+profile_phone_delete = "Supprimer un numéro de téléphone du profil"
+profile_phone_get = "Lire un numéro de téléphone du profil"
+profile_phone_list = "Lister les numéros de téléphone du profil"
+redirection_confirmation_send = "Envoyer les demandes de confirmation d'une redirection"
+redirection_create = "Créer une redirection de courrier"
+redirection_delete = "Supprimer une redirection de courrier"
+redirection_enable = "Activer une redirection de courrier"
+redirection_get = "Lire une redirection de courrier"
+redirection_list = "Lister les redirections de courrier"
+redirection_target_add = "Ajouter une destination à une redirection"
+redirection_target_confirmation_resend = "Renvoyer la demande de confirmation d'une destination"
+redirection_target_list = "Lister les destinations d'une redirection"
+redirection_target_remove = "Retirer une destination d'une redirection"
+redirection_update = "Modifier une redirection de courrier"
+swiss_backup_acronis_get = "Lire les informations Acronis d'un Swiss Backup"
+swiss_backup_admin_create = "Créer l'administrateur Acronis"
+swiss_backup_admin_update = "Modifier l'administrateur Acronis"
+swiss_backup_get = "Lire un Swiss Backup"
+swiss_backup_list = "Lister les Swiss Backups"
+swiss_backup_price_calculate = "Calculer le prix d'un Swiss Backup"
+swiss_backup_pricing_list = "Lister les prix de Swiss Backup"
+swiss_backup_slot_create = "Créer un espace de sauvegarde"
+swiss_backup_slot_delete = "Supprimer un espace de sauvegarde"
+swiss_backup_slot_disable = "Désactiver un espace de sauvegarde"
+swiss_backup_slot_enable = "Activer un espace de sauvegarde"
+swiss_backup_slot_get = "Lire un espace de sauvegarde"
+swiss_backup_slot_list = "Lister les espaces de sauvegarde"
+swiss_backup_slot_update = "Modifier un espace de sauvegarde"
+swiss_backup_update = "Modifier un Swiss Backup"
+task_get = "Lire une tâche asynchrone"
+task_list = "Lister les tâches asynchrones"
+timezone_get = "Lire un fuseau horaire"
+timezone_list = "Lister les fuseaux horaires"
+tld_get = "Lire une extension de domaine"
+tld_list = "Lister les extensions de domaine"
+web_hosting_get = "Lire un hébergement web"
+web_hosting_site_get = "Lire un site d'un hébergement web"
+zone_create = "Créer une zone DNS"
+zone_delete = "Supprimer une zone DNS"
+zone_exists = "Vérifier l'existence d'une zone DNS"
+zone_flatify = "Aplatir une zone DNS"
+zone_get = "Lire une zone DNS"
+zone_record_check = "Vérifier la publication d'un enregistrement DNS"
+zone_record_create = "Créer un enregistrement DNS"
+zone_record_delete = "Supprimer un enregistrement DNS"
+zone_record_get = "Lire un enregistrement DNS"
+zone_record_list = "Lister les enregistrements d'une zone DNS"
+zone_record_update = "Modifier un enregistrement DNS"
+zone_update = "Modifier une zone DNS"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /1/accounts/{account}/tags/{tag}" = "account_tag_delete"
+"DELETE /1/accounts/{account}/teams/{team}" = "account_team_delete"
+"DELETE /1/accounts/{account}/teams/{team}/assignments" = "account_team_assignment_remove"
+"DELETE /1/accounts/{account}/teams/{team}/users" = "account_team_user_remove"
+"DELETE /1/mail_hostings/{mail_hosting_id}/auto_replies/{auto_reply_id}" = "auto_reply_delete"
+"DELETE /1/mail_hostings/{mail_hosting_id}/mailboxes/{mailbox_name}" = "mailbox_delete"
+"DELETE /1/mail_hostings/{mail_hosting_id}/mailboxes/{mailbox_name}/auto_reply/model/{model_id}" = "mailbox_auto_reply_model_delete"
+"DELETE /1/mail_hostings/{mail_hosting_id}/mailboxes/{mailbox_name}/forwarding_addresses" = "mailbox_forwarding_delete_all"
+"DELETE /1/mail_hostings/{mail_hosting_id}/mailboxes/{mailbox_name}/forwarding_addresses/{redirect_addresses}" = "mailbox_forwarding_delete"
+"DELETE /1/mail_hostings/{mail_hosting_id}/mailing_lists/{mailing_list_name}" = "mailing_list_delete"
+"DELETE /1/mail_hostings/{mail_hosting_id}/mailing_lists/{mailing_list_name}/subscribers" = "mailing_list_subscriber_remove"
+"DELETE /1/mail_hostings/{service_mail}/redirections/{redirection_id}" = "redirection_delete"
+"DELETE /1/mail_hostings/{service_mail}/redirections/{redirection_id}/targets/{redirection_target_id}" = "redirection_target_remove"
+"DELETE /1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}" = "cloud_project_delete"
+"DELETE /1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/credentials/{access_id}" = "cloud_credential_delete"
+"DELETE /1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/dbaas/{dbaas_id}" = "database_delete"
+"DELETE /1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/dbaas/{dbaas_id}/backup_schedules/{backup_schedule_id}" = "database_backup_schedule_delete"
+"DELETE /1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/dbaas/{dbaas_id}/backups/{backup_id}" = "database_backup_delete"
+"DELETE /1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/dbaas/{dbaas_id}/configurations" = "database_configuration_remove"
+"DELETE /1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/dbaas/{dbaas_id}/ip_filters" = "database_ip_filter_remove"
+"DELETE /1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/kaas/{kaas_id}" = "kubernetes_delete"
+"DELETE /1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/kaas/{kaas_id}/instance_pools/{kaas_worker_pool_id}" = "kubernetes_pool_delete"
+"DELETE /1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/kaas/{kaas_id}/ip_filters" = "kubernetes_ip_filter_remove"
+"DELETE /1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/s3aas/{s3aas_id}" = "object_storage_delete"
+"DELETE /1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/users/{public_cloud_user_id}" = "cloud_user_delete"
+"DELETE /1/swiss_backups/{swiss_backup_id}/slots/{slot_id}" = "swiss_backup_slot_delete"
+"DELETE /2/mail_hostings/{service_mail}/mailboxes/{mailbox}/aliases/{alias}" = "mailbox_alias_delete"
+"DELETE /2/profile/avatar" = "profile_avatar_delete"
+"DELETE /2/profile/emails/{email_type}/{email_id}" = "profile_email_delete"
+"DELETE /2/profile/ksuites/mailboxes/{mailbox_id}" = "profile_mailbox_unlink"
+"DELETE /2/profile/phones/{phone_id}" = "profile_phone_delete"
+"DELETE /2/zones/{zone}" = "zone_delete"
+"DELETE /2/zones/{zone}/records/{record}" = "zone_record_delete"
+"GET /1/accounts" = "account_list"
+"GET /1/accounts/current/products" = "account_current_product_list"
+"GET /1/accounts/{account_id}" = "account_get"
+"GET /1/accounts/{account_id}/basic/teams" = "account_basic_team_list"
+"GET /1/accounts/{account_id}/products" = "account_product_list"
+"GET /1/accounts/{account_id}/services" = "account_service_list"
+"GET /1/accounts/{account_id}/tags" = "account_tag_list"
+"GET /1/accounts/{account}/ksuite/teams/users-teams" = "account_team_role_list"
+"GET /1/accounts/{account}/products/{product}" = "account_product_get"
+"GET /1/accounts/{account}/teams" = "account_team_list"
+"GET /1/accounts/{account}/teams/{team}" = "account_team_get"
+"GET /1/accounts/{account}/teams/{team}/users" = "account_team_user_list"
+"GET /1/actions" = "action_list"
+"GET /1/actions/{action_id}" = "action_get"
+"GET /1/async/tasks" = "task_list"
+"GET /1/async/tasks/{task_uuid}" = "task_get"
+"GET /1/countries" = "country_list"
+"GET /1/countries/{country_id}" = "country_get"
+"GET /1/languages" = "language_list"
+"GET /1/languages/{language_id}" = "language_get"
+"GET /1/mail_hostings/{mail_hosting_id}/auto_replies" = "auto_reply_list"
+"GET /1/mail_hostings/{mail_hosting_id}/auto_replies/{auto_reply_id}" = "auto_reply_get"
+"GET /1/mail_hostings/{mail_hosting_id}/mailboxes" = "mailbox_list"
+"GET /1/mail_hostings/{mail_hosting_id}/mailboxes/{mailbox_name}" = "mailbox_get"
+"GET /1/mail_hostings/{mail_hosting_id}/mailboxes/{mailbox_name}/auto_reply/model" = "mailbox_auto_reply_model_list"
+"GET /1/mail_hostings/{mail_hosting_id}/mailboxes/{mailbox_name}/auto_reply/model/{model_id}" = "mailbox_auto_reply_model_get"
+"GET /1/mail_hostings/{mail_hosting_id}/mailboxes/{mailbox_name}/forwarding_addresses" = "mailbox_forwarding_list"
+"GET /1/mail_hostings/{mail_hosting_id}/mailing_lists" = "mailing_list_list"
+"GET /1/mail_hostings/{mail_hosting_id}/mailing_lists/{mailing_list_name}" = "mailing_list_get"
+"GET /1/mail_hostings/{mail_hosting_id}/mailing_lists/{mailing_list_name}/subscribers" = "mailing_list_subscriber_list"
+"GET /1/mail_hostings/{service_mail}/accounts" = "mail_account_list"
+"GET /1/mail_hostings/{service_mail}/addresses" = "mail_address_list"
+"GET /1/mail_hostings/{service_mail}/preferences" = "mail_preference_get"
+"GET /1/mail_hostings/{service_mail}/redirections" = "redirection_list"
+"GET /1/mail_hostings/{service_mail}/redirections/{redirection_id}" = "redirection_get"
+"GET /1/mail_hostings/{service_mail}/redirections/{redirection_id}/targets" = "redirection_target_list"
+"GET /1/products" = "product_list"
+"GET /1/public_clouds" = "cloud_list"
+"GET /1/public_clouds/accesses" = "cloud_access_list"
+"GET /1/public_clouds/config" = "cloud_config_get"
+"GET /1/public_clouds/dbaas" = "database_list_all"
+"GET /1/public_clouds/dbaas/configurations" = "database_configuration_reference_get"
+"GET /1/public_clouds/dbaas/packs" = "database_pack_list"
+"GET /1/public_clouds/dbaas/packs/filters" = "database_pack_filter_list"
+"GET /1/public_clouds/dbaas/regions" = "database_region_list"
+"GET /1/public_clouds/dbaas/types" = "database_type_list"
+"GET /1/public_clouds/kaas" = "kubernetes_list_all"
+"GET /1/public_clouds/kaas/availability_zones" = "kubernetes_availability_zone_list"
+"GET /1/public_clouds/kaas/packs" = "kubernetes_pack_list"
+"GET /1/public_clouds/kaas/regions" = "kubernetes_region_list"
+"GET /1/public_clouds/kaas/versions" = "kubernetes_version_list"
+"GET /1/public_clouds/projects" = "cloud_project_list_all"
+"GET /1/public_clouds/s3aas" = "object_storage_list_all"
+"GET /1/public_clouds/s3aas/prices" = "object_storage_price_list"
+"GET /1/public_clouds/s3aas/regions" = "object_storage_region_list"
+"GET /1/public_clouds/{public_cloud_id}" = "cloud_get"
+"GET /1/public_clouds/{public_cloud_id}/projects" = "cloud_project_list"
+"GET /1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}" = "cloud_project_get"
+"GET /1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/dbaas" = "database_list"
+"GET /1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/dbaas/{dbaas_id}" = "database_get"
+"GET /1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/dbaas/{dbaas_id}/backup_schedules" = "database_backup_schedule_list"
+"GET /1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/dbaas/{dbaas_id}/backup_schedules/{backup_schedule_id}" = "database_backup_schedule_get"
+"GET /1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/dbaas/{dbaas_id}/backups" = "database_backup_list"
+"GET /1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/dbaas/{dbaas_id}/backups/{backup_id}" = "database_backup_get"
+"GET /1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/dbaas/{dbaas_id}/configurations" = "database_configuration_list"
+"GET /1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/dbaas/{dbaas_id}/ip_filters" = "database_ip_filter_list"
+"GET /1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/dbaas/{dbaas_id}/logs" = "database_log_list"
+"GET /1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/dbaas/{dbaas_id}/restores/{restore_id}" = "database_restore_get"
+"GET /1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/kaas" = "kubernetes_list"
+"GET /1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/kaas/flavors" = "kubernetes_flavor_list"
+"GET /1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/kaas/flavors/filters" = "kubernetes_flavor_filter_list"
+"GET /1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/kaas/{kaas_id}" = "kubernetes_get"
+"GET /1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/kaas/{kaas_id}/apiserver" = "kubernetes_apiserver_get"
+"GET /1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/kaas/{kaas_id}/instance_pools" = "kubernetes_pool_list"
+"GET /1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/kaas/{kaas_id}/instance_pools/{kaas_worker_pool_id}" = "kubernetes_pool_get"
+"GET /1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/kaas/{kaas_id}/ip_filters" = "kubernetes_ip_filter_list"
+"GET /1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/s3aas" = "object_storage_list"
+"GET /1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/s3aas/{s3aas_id}" = "object_storage_get"
+"GET /1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/users" = "cloud_user_list"
+"GET /1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/users/{public_cloud_user_id}" = "cloud_user_get"
+"GET /1/swiss_backups" = "swiss_backup_list"
+"GET /1/swiss_backups/calculate" = "swiss_backup_price_calculate"
+"GET /1/swiss_backups/pricing" = "swiss_backup_pricing_list"
+"GET /1/swiss_backups/{swiss_backup_id}" = "swiss_backup_get"
+"GET /1/swiss_backups/{swiss_backup_id}/acronis_informations" = "swiss_backup_acronis_get"
+"GET /1/swiss_backups/{swiss_backup_id}/slots" = "swiss_backup_slot_list"
+"GET /1/swiss_backups/{swiss_backup_id}/slots/{slot_id}" = "swiss_backup_slot_get"
+"GET /1/timezones" = "timezone_list"
+"GET /1/timezones/{timezone_id}" = "timezone_get"
+"GET /1/web_hostings/{web_hosting_id}" = "web_hosting_get"
+"GET /1/web_hostings/{web_hosting_id}/sites/{site_id}" = "web_hosting_site_get"
+"GET /2/accounts/{account}/users" = "account_user_list"
+"GET /2/accounts/{account}/users/{user}/app_accesses" = "account_user_app_access_list"
+"GET /2/domains/accounts/{account}/contacts" = "domain_contact_list"
+"GET /2/domains/accounts/{account}/documents" = "domain_document_list"
+"GET /2/domains/accounts/{account}/documents/{document_id}" = "domain_document_get"
+"GET /2/domains/domains" = "domain_list"
+"GET /2/domains/domains/{domain}" = "domain_get"
+"GET /2/domains/domains/{domain}/dnssec/check" = "domain_dnssec_check"
+"GET /2/domains/domains/{domain}/zones" = "domain_zone_list"
+"GET /2/events" = "event_list"
+"GET /2/events/public-cloud-status" = "event_public_cloud_status_list"
+"GET /2/events/{event_id}" = "event_get"
+"GET /2/mail_hostings" = "mail_hosting_list"
+"GET /2/mail_hostings/{service_mail}/dns-status" = "mail_dns_status_get"
+"GET /2/mail_hostings/{service_mail}/mailboxes/{mailbox}/aliases" = "mailbox_alias_list"
+"GET /2/profile" = "profile_get"
+"GET /2/profile/emails" = "profile_email_list"
+"GET /2/profile/emails/{email_type}/{email_id}" = "profile_email_get"
+"GET /2/profile/ksuites/mailboxes" = "profile_mailbox_list"
+"GET /2/profile/phones" = "profile_phone_list"
+"GET /2/profile/phones/{phone_id}" = "profile_phone_get"
+"GET /2/tld" = "tld_list"
+"GET /2/tld/{tld}" = "tld_get"
+"GET /2/zones/{zone}" = "zone_get"
+"GET /2/zones/{zone}/exists" = "zone_exists"
+"GET /2/zones/{zone}/records" = "zone_record_list"
+"GET /2/zones/{zone}/records/{record}" = "zone_record_get"
+"GET /2/zones/{zone}/records/{record}/check" = "zone_record_check"
+"PATCH /1/accounts/{account}/teams/{team}" = "account_team_update"
+"PATCH /1/mail_hostings/{mail_hosting_id}/auto_replies/{auto_reply_id}" = "auto_reply_update"
+"PATCH /1/mail_hostings/{mail_hosting_id}/mailboxes/{mailbox_name}/auto_reply/model/{model_id}" = "mailbox_auto_reply_model_update"
+"PATCH /1/mail_hostings/{mail_hosting_id}/mailing_lists/{mailing_list_name}" = "mailing_list_update"
+"PATCH /1/mail_hostings/{mail_hosting_id}/mailing_lists/{mailing_list_name}/subscribers" = "mailing_list_subscriber_update"
+"PATCH /1/mail_hostings/{service_mail}/mailboxes/{mailbox}" = "mailbox_update"
+"PATCH /1/mail_hostings/{service_mail}/preferences" = "mail_preference_update"
+"PATCH /1/public_clouds/{public_cloud_id}" = "cloud_update"
+"PATCH /1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}" = "cloud_project_update"
+"PATCH /1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/dbaas/{dbaas_id}" = "database_update"
+"PATCH /1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/dbaas/{dbaas_id}/backup_schedules/{backup_schedule_id}" = "database_backup_schedule_update"
+"PATCH /1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/kaas/{kaas_id}" = "kubernetes_update"
+"PATCH /1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/kaas/{kaas_id}/apiserver" = "kubernetes_apiserver_update"
+"PATCH /1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/kaas/{kaas_id}/instance_pools/{kaas_worker_pool_id}" = "kubernetes_pool_update"
+"PATCH /1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/s3aas/{s3aas_id}" = "object_storage_update"
+"POST /1/accounts/{account}/products/assignments" = "account_product_assignment_search"
+"POST /1/accounts/{account}/tags" = "account_tag_create"
+"POST /1/accounts/{account}/teams" = "account_team_create"
+"POST /1/accounts/{account}/teams/{team}/assignments" = "account_team_assignment_add"
+"POST /1/accounts/{account}/teams/{team}/users" = "account_team_user_add"
+"POST /1/mail_hostings/{mail_hosting_id}/auto_replies" = "auto_reply_create"
+"POST /1/mail_hostings/{mail_hosting_id}/mailboxes/{mailbox_name}/auto_reply/model" = "mailbox_auto_reply_model_create"
+"POST /1/mail_hostings/{mail_hosting_id}/mailboxes/{mailbox_name}/forwarding_addresses" = "mailbox_forwarding_add"
+"POST /1/mail_hostings/{mail_hosting_id}/mailing_lists" = "mailing_list_create"
+"POST /1/mail_hostings/{mail_hosting_id}/mailing_lists/{mailing_list_name}/subscribers" = "mailing_list_subscriber_add"
+"POST /1/mail_hostings/{mail_hosting_id}/mailing_lists/{mailing_list_name}/subscribers/import" = "mailing_list_subscriber_import"
+"POST /1/mail_hostings/{service_mail}/mailboxes" = "mailbox_create"
+"POST /1/mail_hostings/{service_mail}/redirections" = "redirection_create"
+"POST /1/mail_hostings/{service_mail}/redirections/{redirection_id}/targets" = "redirection_target_add"
+"POST /1/public_clouds/{public_cloud_id}/projects/invite" = "cloud_project_create_with_invitation"
+"POST /1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/dbaas/{dbaas_id}/backup_schedules" = "database_backup_schedule_create"
+"POST /1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/dbaas/{dbaas_id}/restores" = "database_restore_create"
+"POST /1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/dbaas/{dbaas_id}/toggle_slow_logs" = "database_slow_log_toggle"
+"POST /1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/kaas" = "kubernetes_create"
+"POST /1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/kaas/{kaas_id}/instance_pools" = "kubernetes_pool_create"
+"POST /1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/s3aas" = "object_storage_create"
+"POST /1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/users/invite" = "cloud_user_invite"
+"POST /1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/users/{public_cloud_user_id}/invite" = "cloud_user_reinvite"
+"POST /1/swiss_backups/{swiss_backup_id}/admin" = "swiss_backup_admin_create"
+"POST /1/swiss_backups/{swiss_backup_id}/slots" = "swiss_backup_slot_create"
+"POST /1/swiss_backups/{swiss_backup_id}/slots/{slot_id}/disable" = "swiss_backup_slot_disable"
+"POST /1/swiss_backups/{swiss_backup_id}/slots/{slot_id}/enable" = "swiss_backup_slot_enable"
+"POST /2/domains/accounts/{account}/check" = "domain_check"
+"POST /2/domains/accounts/{account}/contacts" = "domain_contact_create"
+"POST /2/domains/accounts/{account}/contacts/emails/verifications" = "domain_contact_email_verification_create"
+"POST /2/domains/accounts/{account}/contacts/emails/verifications/{uuid}/resend" = "domain_contact_email_verification_resend"
+"POST /2/domains/accounts/{account}/contacts/phones/verifications" = "domain_contact_phone_verification_create"
+"POST /2/domains/domains/{domain}/dnssec/disable" = "domain_dnssec_disable"
+"POST /2/domains/domains/{domain}/dnssec/enable" = "domain_dnssec_enable"
+"POST /2/mail_hostings/{service_mail}/mailboxes/{mailbox}/aliases" = "mailbox_alias_create"
+"POST /2/zones/{zone}" = "zone_create"
+"POST /2/zones/{zone}/flatify" = "zone_flatify"
+"POST /2/zones/{zone}/records" = "zone_record_create"
+"PUT /1/accounts/{account}/tags/{tag}" = "account_tag_update"
+"PUT /1/mail_hostings/{mail_hosting_id}/mailboxes/{mailbox_name}/auto_reply/reset" = "mailbox_auto_reply_reset"
+"PUT /1/mail_hostings/{mail_hosting_id}/mailboxes/{mailbox_name}/forwarding_addresses" = "mailbox_forwarding_update"
+"PUT /1/mail_hostings/{mail_hosting_id}/mailing_lists/{mailing_list_name}/form" = "mailing_list_form_generate"
+"PUT /1/mail_hostings/{mail_hosting_id}/mailing_lists/{mailing_list_name}/send" = "mailing_list_send"
+"PUT /1/mail_hostings/{service_mail}/redirections/{redirection_id}" = "redirection_update"
+"PUT /1/mail_hostings/{service_mail}/redirections/{redirection_id}/enable" = "redirection_enable"
+"PUT /1/mail_hostings/{service_mail}/redirections/{redirection_id}/send-confirmation-requests" = "redirection_confirmation_send"
+"PUT /1/mail_hostings/{service_mail}/redirections/{redirection_id}/targets/{target_id}/resend-confirmation-request" = "redirection_target_confirmation_resend"
+"PUT /1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/dbaas/{dbaas_id}/configurations" = "database_configuration_set"
+"PUT /1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/dbaas/{dbaas_id}/ip_filters" = "database_ip_filter_set"
+"PUT /1/public_clouds/{public_cloud_id}/projects/{public_cloud_project_id}/kaas/{kaas_id}/ip_filters" = "kubernetes_ip_filter_set"
+"PUT /1/swiss_backups/{swiss_backup_id}" = "swiss_backup_update"
+"PUT /1/swiss_backups/{swiss_backup_id}/admin" = "swiss_backup_admin_update"
+"PUT /1/swiss_backups/{swiss_backup_id}/slots/{slot_id}" = "swiss_backup_slot_update"
+"PUT /2/domains/accounts/{account}/contacts/{contact}" = "domain_contact_update"
+"PUT /2/domains/domains/{domain}/nameservers" = "domain_nameserver_update"
+"PUT /2/profile/ksuites/mailboxes/{mailbox_id}/set_primary" = "profile_mailbox_set_primary"
+"PUT /2/zones/{zone}" = "zone_update"
+"PUT /2/zones/{zone}/records/{record}" = "zone_record_update"

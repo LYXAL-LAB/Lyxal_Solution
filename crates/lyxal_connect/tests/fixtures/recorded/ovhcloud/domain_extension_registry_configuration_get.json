@@ -1,0 +1,91 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "name": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/domain/extensions/exemple/registryConfigurations",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "dns": {
+        "isDNSSECSupported": false,
+        "maxNumber": 1,
+        "minNumber": 1
+      },
+      "domain": {
+        "extension_type": "cctld",
+        "isAuthInfoSupported": false,
+        "isPremiumSupported": false,
+        "label": {
+          "isIDNSupported": false,
+          "maxLength": 1,
+          "minLength": 1
+        }
+      },
+      "lifecycle": {
+        "create": {
+          "allowedPeriodsInMonths": [
+            1
+          ]
+        },
+        "order": {
+          "active": false,
+          "maxMonths": 1,
+          "minMonths": 1
+        },
+        "renew": {
+          "allowedPeriodsInMonths": [
+            1
+          ],
+          "gracePeriodInDays": 1
+        },
+        "restore": {
+          "gracePeriodInDays": 1
+        },
+        "transfer": {
+          "allowedPeriodsInMonths": [
+            1
+          ],
+          "includeRenew": false,
+          "incomingTransferDelayMaxDays": 1,
+          "incomingTransferDelayMinDays": 1,
+          "isAuthInfoRequired": false,
+          "transferBlockDelayInDays": 1
+        }
+      },
+      "orderMessages": [
+        {
+          "code": "exemple",
+          "placement": "exemple",
+          "text": {},
+          "when": [
+            "exemple"
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "registry_configurations": [
+      {
+        "code": "exemple",
+        "placement": "exemple",
+        "text": {},
+        "when": [
+          "exemple"
+        ]
+      }
+    ]
+  }
+}

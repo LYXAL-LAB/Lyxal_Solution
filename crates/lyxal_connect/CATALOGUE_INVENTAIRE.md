@@ -280,11 +280,11 @@ site de l'éditeur et par recherche ; les autres datent du 2026-12-01.
 | Kaspr | CRM, ventes, prospection | clé | https://developers.kaspr.io/ | nj | aucune description publique trouvée (2026-12-23) | — | enrichissement de contacts ; reporté au lot C7 ter |
 | Dropcontact | CRM, ventes, prospection | clé | https://developer.dropcontact.com/ | doc | OpenAPI ✓ (connecteur `dropcontact`, lot C1) | — | enrichissement d'adresses e-mail (RGPD) |
 | Plezi | Marketing, e-mailing, SMS | clé | https://www.plezi.co/ | nj | portail des développeurs injoignable, description de l'application en erreur (500 le 2026-12-23) | webhooks | marketing automation des PME ; reporté au lot C7 ter |
-| OVHcloud | Développement, hébergement, supervision | clé applicative signée (SHA1) / OAuth2 | https://api.ovh.com/ | doc | schémas JSON (v1) et OpenAPI (v2) | — | signature SHA1 des requêtes v1 : besoin crypto à étudier ; OAuth2 en v2 |
-| Scaleway | Développement, hébergement, supervision | clé (X-Auth-Token) | https://www.scaleway.com/en/developers/api/ | nj | OpenAPI publiée par produit | — | déjà utilisé par lyxal_infra |
-| Gandi | Développement, hébergement, supervision | jeton (PAT) | https://api.gandi.net/docs/ | doc | OpenAPI publiée | webhooks | noms de domaine |
-| Infomaniak | Développement, hébergement, supervision | jeton | https://developer.infomaniak.com/ | doc | OpenAPI (à confirmer) | — | hébergement suisse très utilisé en France |
-| IONOS | Développement, hébergement, supervision | clé | https://developer.hosting.ionos.fr/ | nj | OpenAPI (à confirmer) | — |  |
+| OVHcloud | Développement, hébergement, supervision | compte de service OAuth 2.0 `client_credentials` (retenu) ; clé applicative signée (SHA-1) ; OAuth 2.0 par code | https://eu.api.ovh.com/console/ | doc | OpenAPI 3.0 par API (v1, sans licence) ✓ (connecteur `ovhcloud`, lot C7 quater) ; OpenAPI (v2) | — | signature SHA-1 des requêtes v1 non écrite (besoin crypto réservé au CTO) ; API v2 reportée (pagination par en-tête) |
+| Scaleway | Développement, hébergement, supervision | clé (X-Auth-Token) | https://www.scaleway.com/en/developers/api/ | nj | OpenAPI 3.1 par produit (sans licence) ✓ (connecteur `scaleway`, lot C7 quater) | — | 13 produits retenus ; adaptateur propre de lyxal_infra à part |
+| Gandi | Développement, hébergement, supervision | jeton (PAT) | https://api.gandi.net/docs/ | doc | référence en pages HTML (sources RAML non publiées), `openapi.json` servi 401 sans clé (2026-12-23) | webhooks | noms de domaine ; reporté au lot C7 quater |
+| Infomaniak | Développement, hébergement, supervision | jeton d'API (retenu) ; OAuth 2.0 par code | https://developer.infomaniak.com/ | doc | OpenAPI 3.1.0 publique (`developer.infomaniak.com/openapi.json`, « MIT License » déclarée, texte introuvable) ✓ (connecteur `infomaniak`, lot C7 quater) | — | hébergement suisse très utilisé en France ; 8 services retenus |
+| IONOS | Développement, hébergement, supervision | clé | https://developer.hosting.ionos.fr/ | nj | descriptions servies 401 sans compte (2026-12-23) | — | reporté au lot C7 quater |
 | Doctolib | Santé | — | https://www.doctolib.fr/ | priv | — | — | pas d'API publique (intégrations réservées aux éditeurs partenaires) |
 | Maiia | Santé | — | https://www.maiia.com/ | priv | — | — | pas d'API publique |
 | Planity | Agenda, rendez-vous, réservation | — | https://www.planity.com/ | priv | — | — | pas d'API publique |
@@ -515,11 +515,11 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 189 | Axeptio | Marketing, e-mailing, SMS | à vérifier | aucune description publique trouvée | webhooks | 0 : — |  | très fort | C7 ter reporté (aucune description publique) |
 | 190 | Contralia (Docapost) | Signature électronique | Basic | aucune description publique trouvée | à vérifier | 0 : — |  | très fort | C7 ter reporté (aucune description publique) |
 | 191 | Kaspr | CRM, ventes, prospection | clé | aucune description publique trouvée | — | 0 : — |  | très fort | C7 ter reporté (aucune description publique) |
-| 192 | IONOS | Développement, hébergement, supervision | — | OpenAPI (à confirmer) | — | 1 : MK |  | très fort | C7 quater |
-| 193 | Gandi | Développement, hébergement, supervision | jeton (PAT) | OpenAPI publiée | webhooks | 0 : — |  | très fort | C7 quater |
-| 194 | Infomaniak | Développement, hébergement, supervision | jeton | OpenAPI (à confirmer) | — | 0 : — |  | très fort | C7 quater |
-| 195 | OVHcloud | Développement, hébergement, supervision | clé applicative signée (SHA1) / OAuth2 | schémas JSON (v1) et OpenAPI (v2) | — | 0 : — |  | très fort | C7 quater |
-| 196 | Scaleway | Développement, hébergement, supervision | clé (X-Auth-Token) | OpenAPI publiée par produit | — | 0 : — |  | très fort | C7 quater |
+| 192 | IONOS | Développement, hébergement, supervision | — | descriptions servies à un compte | — | 1 : MK |  | très fort | C7 quater reporté (aucune description lisible sans compte) |
+| 193 | Gandi | Développement, hébergement, supervision | jeton (PAT) | référence en pages HTML | webhooks | 0 : — |  | très fort | C7 quater reporté (aucune description lisible sans compte) |
+| 194 | Infomaniak | Développement, hébergement, supervision | jeton | OpenAPI 3.1.0 (MIT déclarée, texte introuvable) | — | 0 : — |  | très fort | C7 quater (infomaniak : 225 opérations ; reste de l'API reporté) |
+| 195 | OVHcloud | Développement, hébergement, supervision | compte de service OAuth2 | OpenAPI 3.0 par API (v1, sans licence) | — | 0 : — |  | très fort | C7 quater (ovhcloud : 165 opérations ; signature v1 et API v2 reportées) |
+| 196 | Scaleway | Développement, hébergement, supervision | clé (X-Auth-Token) | OpenAPI 3.1 par produit (sans licence) | — | 0 : — |  | très fort | C7 quater (scaleway : 331 opérations ; autres produits reportés) |
 | 197 | Telegram | Messagerie, chat, visio | clé/jeton | [APIs.guru : telegram.org](https://api.apis.guru/v2/specs/telegram.org/5.0.0/openapi.json) | jeton partagé (secret_token) | 6 : AP MK N8 NG PD ZP | 57 | fort | C8 |
 | 198 | Airtable | Bureautique, notes, tableurs, bases | OAuth2 / clé/jeton | par base (métadonnées) | X-Airtable-Content-MAC (hmac-sha256=) | 6 : AP MK N8 NG PD ZP | 28 | fort | C8 |
 | 199 | Mailchimp | Marketing, e-mailing, SMS | OAuth2 / clé/jeton | à confirmer | sans signature (secret dans l'adresse) | 6 : AP MK N8 NG PD ZP | 19 | fort | C8 |

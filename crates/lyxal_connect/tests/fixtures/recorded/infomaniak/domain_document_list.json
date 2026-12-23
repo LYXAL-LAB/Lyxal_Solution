@@ -1,0 +1,68 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "account": "exemple",
+    "page": 5,
+    "per_page": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/2/domains/accounts/exemple/documents",
+    "query": {
+      "page": "5",
+      "per_page": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "result": "success",
+      "data": [
+        {
+          "id": 12345,
+          "name": "additional_field",
+          "document": {
+            "id": 1,
+            "name": "exemple",
+            "size": 1,
+            "saved": false,
+            "type": "exemple",
+            "extension": "exemple",
+            "URL": "exemple"
+          }
+        }
+      ],
+      "total": 221,
+      "page": 2,
+      "pages": 15,
+      "items_per_page": 15
+    }
+  },
+  "output": {
+    "documents": [
+      {
+        "id": 12345,
+        "name": "additional_field",
+        "document": {
+          "id": 1,
+          "name": "exemple",
+          "size": 1,
+          "saved": false,
+          "type": "exemple",
+          "extension": "exemple",
+          "URL": "exemple"
+        }
+      }
+    ]
+  },
+  "next": {
+    "page": 6
+  }
+}

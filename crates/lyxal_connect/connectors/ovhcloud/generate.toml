@@ -1,0 +1,517 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur ovhcloud (lot C7 quater ;
+# plan §17.25). API v1 d'OVHcloud, point d'accès Europe (eu.api.ovh.com), générée depuis les
+# descriptions OpenAPI 3.0 servies sans compte par OVHcloud (une par API), réunies par
+# merge_openapi, puis relue (plan §6.3).
+#
+# Les descriptions ne portent aucune licence : elles ne sont pas recopiées dans le dépôt.
+# Spécification lue : répertoire des trois descriptions retenues, chacune téléchargée depuis
+#   https://eu.api.ovh.com/v1/<api>.json?format=openapi3
+# et enregistrée sous le nom donné par [services.files] (suffixe .json) :
+#   domain   domain.json   noms de domaine et zones DNS
+#   vps      vps.json      serveurs privés virtuels
+#   me       me.json       compte (GET /me seul : essai de la connexion)
+# Régénérer :
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/ovhcloud --spec <répertoire>
+# (empreinte du répertoire notée dans coverage.md : SHA-256 de la liste triée « nom:SHA-256 »).
+# Les descriptions portent l'identifiant et le secret du client OAuth de la console d'OVHcloud
+# (x-client-id, x-client-secret) : jamais repris, ni dans le paquet ni dans les cas.
+#
+# Authentification : compte de service OAuth 2.0 (client_credentials, portée all), jeton demandé
+# à https://www.ovh.com/auth/oauth2/token (documentation « Using service accounts to connect to
+# OVHcloud APIs »), droits donnés par les politiques IAM d'OVHcloud. La signature propre des
+# requêtes de l'API v1 (clé d'application, secret et clé de consommateur, empreinte SHA-1) n'est
+# pas offerte : besoin de lyxal_crypto signalé au CTO, rien d'écrit. OAuth 2.0 par code déclaré
+# par les descriptions (auth.eu.ovhcloud.com) : reporté (ROADMAP), parcours non documenté.
+#
+# Périmètre (décision du lot, plan §17.25) : Europe seulement (les points d'accès Canada et
+# États-Unis sont d'autres hôtes et d'autres comptes : ROADMAP) ; API domain et vps, et GET /me.
+# Les autres API de la v1 (cloud, dedicated, ip, hosting, email, sms, me, order…) et l'API v2
+# (suite des listes dans un en-tête de réponse : style de pagination absent) sont hors du
+# périmètre de ce lot (ROADMAP).
+
+[connector]
+id = "ovhcloud"
+version = "0.1.0"
+stability = "beta"
+categories = ["hosting"]
+documentation = "https://eu.api.ovh.com/console/"
+
+[source]
+url = "https://eu.api.ovh.com/v1/ (descriptions OpenAPI 3.0 des API domain, vps et me, téléchargées le 2026-12-23, non recopiées)"
+download = "https://eu.api.ovh.com/v1/"
+license = "aucune licence déclarée par les descriptions : non recopiées dans le dépôt, lues pour les noms, chemins et schémas"
+
+[services.files]
+domain = "domains"
+vps = "vps"
+me = "account"
+
+[services.labels.account]
+fr = "Compte : identité du compte OVHcloud"
+en = "Account: OVHcloud account identity"
+
+[services.labels.domains]
+fr = "Noms de domaine : domaines, contacts, serveurs de noms, DS et extensions"
+en = "Domain names: domains, contacts, name servers, DS records and extensions"
+
+[services.labels.dns]
+fr = "Zones DNS : enregistrements, redirections, DynHost, DNSSEC et historique"
+en = "DNS zones: records, redirections, DynHost, DNSSEC and history"
+
+[services.labels.vps]
+fr = "VPS : serveurs, disques, adresses IP, instantanés et sauvegardes"
+en = "VPS: servers, disks, IP addresses, snapshots and backups"
+
+[scope]
+reason = "hors du périmètre retenu au lot C7 quater (API domain et vps d'OVHcloud ; le reste : ROADMAP)"
+
+[[scope.rules]]
+path = "/me"
+methods = ["GET"]
+service = "account"
+
+[[scope.rules]]
+path = "/me(/.*)?"
+keep = false
+reason = "API me (compte, facturation, identités, clés d'API, clés SSH) : hors du périmètre retenu au lot C7 quater, GET /me seul gardé pour l'essai de la connexion (ROADMAP)"
+
+[[scope.rules]]
+path = "/domain/zone(/.*)?"
+service = "dns"
+
+[[scope.rules]]
+path = "/domain(/.*)?"
+service = "domains"
+
+[[scope.rules]]
+path = "/vps(/.*)?"
+service = "vps"
+
+[auth]
+entries = [
+    { kind = "oauth2_client_credentials", apply = "bearer", token_url = "https://www.ovh.com/auth/oauth2/token", client_auth = "client_secret_post", default_scopes = ["all"] },
+]
+
+# Erreurs : codes HTTP (corps { class, message } non décrit par les descriptions)
+[errors]
+style = "http_status"
+
+# Numéros de téléphone au format des registres (« +33.123456789 »), que la règle phone du Core
+# (E.164) refuserait : texte
+[inputs]
+plain = ["phone"]
+
+# Essai de la connexion : identité du compte
+[test]
+operation = "me_get"
+
+# Écritures sensibles : suppressions, zone DNS (enregistrements, SOA, import, restauration,
+# réinitialisation, publication), serveurs de noms et DS, contacts et renouvellement
+# (facturation), résiliations, alimentation et réinstallation d'un VPS, restaurations
+[writes]
+sensitive = [
+    "domain_contact_change",
+    "domain_ds_record_set",
+    "domain_glue_record_delete",
+    "domain_glue_record_update",
+    "domain_name_server_add",
+    "domain_name_server_delete",
+    "domain_name_server_set",
+    "domain_optin_update",
+    "domain_option_delete",
+    "domain_service_info_update",
+    "domain_smd_delete",
+    "domain_task_cancel",
+    "domain_uk_outgoing_transfer",
+    "domain_update",
+    "vps_automated_backup_detach",
+    "vps_automated_backup_restore",
+    "vps_backup_ftp_access_create",
+    "vps_backup_ftp_access_delete",
+    "vps_backup_ftp_access_update",
+    "vps_contact_change",
+    "vps_ip_release",
+    "vps_ip_update",
+    "vps_migration_cancel",
+    "vps_migration_request",
+    "vps_migration_update",
+    "vps_reboot",
+    "vps_rebuild",
+    "vps_secondary_dns_domain_remove",
+    "vps_service_info_update",
+    "vps_snapshot_abort",
+    "vps_snapshot_delete",
+    "vps_snapshot_revert",
+    "vps_stop",
+    "vps_terminate",
+    "zone_contact_change",
+    "zone_dnssec_disable",
+    "zone_dynhost_login_delete",
+    "zone_dynhost_record_delete",
+    "zone_dynhost_record_update",
+    "zone_history_restore",
+    "zone_import",
+    "zone_option_service_info_update",
+    "zone_record_delete",
+    "zone_record_update",
+    "zone_redirection_delete",
+    "zone_redirection_update",
+    "zone_refresh",
+    "zone_reset",
+    "zone_service_info_update",
+    "zone_soa_update",
+    "zone_task_cancel",
+    "zone_terminate",
+]
+
+[exclude]
+"POST /domain/zone/{zoneName}/confirmTermination" = "reçoit le jeton de résiliation envoyé au titulaire"
+"POST /vps/{serviceName}/confirmTermination" = "reçoit le jeton de résiliation envoyé au titulaire"
+"POST /domain/zone/{zoneName}/dynHost/login" = "reçoit le mot de passe de l'identifiant DynHost"
+"POST /domain/zone/{zoneName}/dynHost/login/{login}/changePassword" = "reçoit le mot de passe de l'identifiant DynHost"
+"GET /domain/{serviceName}/authInfo" = "rend le code d'autorisation de transfert du nom de domaine"
+"POST /domain/order/create" = "achat d'un nom de domaine (commande facturée)"
+"GET /domain/data/smd/{smdId}" = "rend le fichier SMD (jeton signé d'une marque déposée)"
+"POST /domain/data/smd" = "reçoit le fichier SMD (jeton signé d'une marque déposée)"
+"PUT /domain/data/smd/{smdId}" = "reçoit le fichier SMD (jeton signé d'une marque déposée)"
+"POST /vps/{serviceName}/getConsoleUrl" = "rend l'adresse d'accès à la console du serveur (accès direct)"
+"GET /vps/{serviceName}/snapshot/download" = "rend l'adresse de téléchargement signée de l'instantané"
+"POST /vps/{serviceName}/backupftp/password" = "change le mot de passe du FTP de sauvegarde, envoyé au titulaire : hors d'un connecteur"
+
+[cases]
+auth = "oauth2_client_credentials"
+
+[labels_fr]
+domain_claim_notice_get = "Lire les avis de revendication d'un domaine"
+domain_configuration_rule_check = "Vérifier des données contre les règles d'un domaine"
+domain_configuration_rule_get = "Lire les règles de configuration d'un domaine"
+domain_contact_change = "Changer les contacts d'un nom de domaine"
+domain_contact_create = "Créer un contact de domaine"
+domain_contact_get = "Lire un contact de domaine"
+domain_contact_list = "Lister les contacts de domaine"
+domain_contact_update = "Modifier un contact de domaine"
+domain_ds_record_get = "Lire un enregistrement DS"
+domain_ds_record_list = "Lister les enregistrements DS d'un domaine"
+domain_ds_record_set = "Remplacer les enregistrements DS d'un domaine"
+domain_extension_get = "Lire une extension de domaine"
+domain_extension_list = "Lister les extensions de domaine"
+domain_extension_list_by_category = "Lister les extensions par catégorie"
+domain_extension_list_highlighted = "Lister les extensions mises en avant"
+domain_extension_pricing_list = "Lister les attributs de prix des extensions"
+domain_extension_registry_configuration_get = "Lire la configuration du registre d'une extension"
+domain_get = "Lire un nom de domaine"
+domain_glue_record_create = "Créer un enregistrement glue"
+domain_glue_record_delete = "Supprimer un enregistrement glue"
+domain_glue_record_get = "Lire un enregistrement glue"
+domain_glue_record_list = "Lister les enregistrements glue d'un domaine"
+domain_glue_record_update = "Modifier un enregistrement glue"
+domain_list = "Lister les noms de domaine"
+domain_name_server_add = "Ajouter des serveurs de noms à un domaine"
+domain_name_server_delete = "Supprimer un serveur de noms"
+domain_name_server_get = "Lire un serveur de noms"
+domain_name_server_list = "Lister les serveurs de noms d'un domaine"
+domain_name_server_set = "Remplacer les serveurs de noms d'un domaine"
+domain_name_server_status_get = "Lire l'état d'un serveur de noms"
+domain_obfuscated_emails_get = "Lire le masquage des adresses d'un domaine"
+domain_obfuscated_emails_refresh = "Renouveler les adresses masquées d'un domaine"
+domain_obfuscated_emails_rule_get = "Lire la règle de masquage des adresses"
+domain_obfuscated_emails_update = "Modifier le masquage des adresses d'un domaine"
+domain_optin_get = "Lire la diffusion des données d'un domaine"
+domain_optin_rule_get = "Lire la règle de diffusion des données"
+domain_optin_update = "Modifier la diffusion des données d'un domaine"
+domain_option_delete = "Retirer une option d'un domaine"
+domain_option_detail_list = "Lister le détail des options d'un domaine"
+domain_option_get = "Lire une option d'un domaine"
+domain_option_list = "Lister les options d'un domaine"
+domain_service_info_get = "Lire l'abonnement d'un nom de domaine"
+domain_service_info_update = "Modifier le renouvellement d'un nom de domaine"
+domain_smd_delete = "Supprimer un fichier SMD"
+domain_smd_list = "Lister les fichiers SMD"
+domain_task_accelerate = "Accélérer une tâche d'un nom de domaine"
+domain_task_cancel = "Annuler une tâche d'un nom de domaine"
+domain_task_get = "Lire une tâche d'un nom de domaine"
+domain_task_list = "Lister les tâches d'un nom de domaine"
+domain_task_relaunch = "Relancer une tâche d'un nom de domaine"
+domain_uk_outgoing_transfer = "Programmer le transfert sortant d'un domaine .uk"
+domain_uk_registrar_list = "Lister les bureaux d'enregistrement .uk"
+domain_update = "Modifier un nom de domaine"
+me_get = "Lire le compte OVHcloud"
+vps_automated_backup_attached_list = "Lister les sauvegardes attachées à un VPS"
+vps_automated_backup_detach = "Détacher une sauvegarde restaurée d'un VPS"
+vps_automated_backup_get = "Lire la sauvegarde automatique d'un VPS"
+vps_automated_backup_reschedule = "Changer l'heure de la sauvegarde automatique"
+vps_automated_backup_restore = "Restaurer un VPS depuis une sauvegarde automatique"
+vps_automated_backup_restore_point_list = "Lister les points de restauration d'un VPS"
+vps_available_upgrade_list = "Lister les modèles vers lesquels faire évoluer un VPS"
+vps_backup_ftp_access_create = "Créer un accès au FTP de sauvegarde"
+vps_backup_ftp_access_delete = "Révoquer un accès au FTP de sauvegarde"
+vps_backup_ftp_access_get = "Lire un accès au FTP de sauvegarde"
+vps_backup_ftp_access_list = "Lister les accès au FTP de sauvegarde"
+vps_backup_ftp_access_update = "Modifier un accès au FTP de sauvegarde"
+vps_backup_ftp_authorizable_block_list = "Lister les blocs d'adresses autorisables au FTP de sauvegarde"
+vps_backup_ftp_get = "Lire la configuration du FTP de sauvegarde"
+vps_contact_change = "Changer les contacts d'un VPS"
+vps_datacenter_get = "Lire le centre de données d'un VPS"
+vps_datacenter_list = "Lister les centres de données des VPS"
+vps_disk_get = "Lire un disque d'un VPS"
+vps_disk_list = "Lister les disques d'un VPS"
+vps_disk_monitoring_get = "Lire les statistiques d'un disque"
+vps_disk_update = "Modifier un disque d'un VPS"
+vps_disk_use_get = "Lire l'occupation d'un disque"
+vps_get = "Lire un VPS"
+vps_image_available_get = "Lire une image disponible pour un VPS"
+vps_image_available_list = "Lister les images disponibles pour un VPS"
+vps_image_current_get = "Lire l'image installée sur un VPS"
+vps_ip_country_list = "Lister les pays de géolocalisation d'adresse IP"
+vps_ip_get = "Lire une adresse IP d'un VPS"
+vps_ip_list = "Lister les adresses IP d'un VPS"
+vps_ip_release = "Libérer une adresse IP supplémentaire d'un VPS"
+vps_ip_update = "Modifier une adresse IP d'un VPS"
+vps_list = "Lister les VPS"
+vps_migration_cancel = "Annuler la migration d'un VPS 2020 vers 2025"
+vps_migration_get = "Lire la migration d'un VPS 2020 vers 2025"
+vps_migration_request = "Demander la migration d'un VPS 2020 vers 2025"
+vps_migration_update = "Modifier la migration d'un VPS 2020 vers 2025"
+vps_option_get = "Lire une option d'un VPS"
+vps_option_list = "Lister les options d'un VPS"
+vps_order_datacenter_list = "Lister les centres de données d'une commande de VPS"
+vps_order_datacenter_list_all = "Lister les centres de données de tous les modèles de VPS"
+vps_order_os_choice_list = "Lister les systèmes proposés à la commande d'un VPS"
+vps_reboot = "Redémarrer un VPS"
+vps_rebuild = "Réinstaller un VPS"
+vps_secondary_dns_domain_add = "Ajouter un domaine au DNS secondaire d'un VPS"
+vps_secondary_dns_domain_get = "Lire un domaine du DNS secondaire d'un VPS"
+vps_secondary_dns_domain_list = "Lister les domaines du DNS secondaire d'un VPS"
+vps_secondary_dns_domain_remove = "Retirer un domaine du DNS secondaire d'un VPS"
+vps_secondary_dns_domain_server_get = "Lire le serveur de noms d'un domaine du DNS secondaire"
+vps_secondary_dns_name_server_get = "Lire le serveur de noms secondaire disponible"
+vps_service_info_get = "Lire l'abonnement d'un VPS"
+vps_service_info_update = "Modifier le renouvellement d'un VPS"
+vps_snapshot_abort = "Interrompre un instantané ou une sauvegarde en cours"
+vps_snapshot_create = "Créer un instantané d'un VPS"
+vps_snapshot_delete = "Supprimer l'instantané d'un VPS"
+vps_snapshot_get = "Lire l'instantané d'un VPS"
+vps_snapshot_revert = "Rétablir un VPS depuis son instantané"
+vps_snapshot_update = "Modifier l'instantané d'un VPS"
+vps_start = "Démarrer un VPS"
+vps_stop = "Arrêter un VPS"
+vps_task_get = "Lire une tâche d'un VPS"
+vps_task_list = "Lister les tâches d'un VPS"
+vps_terminate = "Demander la résiliation d'un VPS"
+vps_update = "Modifier un VPS"
+zone_capabilities_get = "Lire les capacités d'une zone DNS"
+zone_contact_change = "Changer les contacts d'une zone DNS"
+zone_dnssec_disable = "Désactiver DNSSEC sur une zone"
+zone_dnssec_enable = "Activer DNSSEC sur une zone"
+zone_dnssec_get = "Lire l'état DNSSEC d'une zone"
+zone_dynhost_login_delete = "Supprimer un identifiant DynHost"
+zone_dynhost_login_get = "Lire un identifiant DynHost"
+zone_dynhost_login_list = "Lister les identifiants DynHost"
+zone_dynhost_login_update = "Modifier un identifiant DynHost"
+zone_dynhost_record_create = "Créer un enregistrement DynHost"
+zone_dynhost_record_delete = "Supprimer un enregistrement DynHost"
+zone_dynhost_record_get = "Lire un enregistrement DynHost"
+zone_dynhost_record_list = "Lister les enregistrements DynHost"
+zone_dynhost_record_update = "Modifier un enregistrement DynHost"
+zone_export = "Exporter une zone DNS"
+zone_get = "Lire une zone DNS"
+zone_history_get = "Lire un point de restauration d'une zone"
+zone_history_list = "Lister les points de restauration d'une zone"
+zone_history_restore = "Restaurer une zone DNS"
+zone_import = "Importer un fichier de zone DNS"
+zone_list = "Lister les zones DNS"
+zone_option_get = "Lire une option d'une zone DNS"
+zone_option_list = "Lister les options d'une zone DNS"
+zone_option_service_info_get = "Lire l'abonnement d'une option de zone"
+zone_option_service_info_update = "Modifier le renouvellement d'une option de zone"
+zone_record_create = "Créer un enregistrement DNS"
+zone_record_delete = "Supprimer un enregistrement DNS"
+zone_record_get = "Lire un enregistrement DNS"
+zone_record_list = "Lister les enregistrements d'une zone DNS"
+zone_record_update = "Modifier un enregistrement DNS"
+zone_redirection_create = "Créer une redirection"
+zone_redirection_delete = "Supprimer une redirection"
+zone_redirection_get = "Lire une redirection"
+zone_redirection_list = "Lister les redirections d'une zone"
+zone_redirection_update = "Modifier une redirection"
+zone_refresh = "Appliquer les modifications d'une zone DNS"
+zone_reset = "Réinitialiser une zone DNS"
+zone_service_info_get = "Lire l'abonnement d'une zone DNS"
+zone_service_info_update = "Modifier le renouvellement d'une zone DNS"
+zone_soa_get = "Lire l'enregistrement SOA d'une zone"
+zone_soa_update = "Modifier l'enregistrement SOA d'une zone"
+zone_status_get = "Lire l'état d'une zone DNS"
+zone_task_accelerate = "Accélérer une tâche d'une zone DNS"
+zone_task_cancel = "Annuler une tâche d'une zone DNS"
+zone_task_get = "Lire une tâche d'une zone DNS"
+zone_task_list = "Lister les tâches d'une zone DNS"
+zone_task_relaunch = "Relancer une tâche d'une zone DNS"
+zone_terminate = "Demander la résiliation d'une zone DNS"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /domain/data/smd/{smdId}" = "domain_smd_delete"
+"DELETE /domain/zone/{zoneName}/dnssec" = "zone_dnssec_disable"
+"DELETE /domain/zone/{zoneName}/dynHost/login/{login}" = "zone_dynhost_login_delete"
+"DELETE /domain/zone/{zoneName}/dynHost/record/{id}" = "zone_dynhost_record_delete"
+"DELETE /domain/zone/{zoneName}/record/{id}" = "zone_record_delete"
+"DELETE /domain/zone/{zoneName}/redirection/{id}" = "zone_redirection_delete"
+"DELETE /domain/{serviceName}/glueRecord/{host}" = "domain_glue_record_delete"
+"DELETE /domain/{serviceName}/nameServer/{id}" = "domain_name_server_delete"
+"DELETE /domain/{serviceName}/option/{option}" = "domain_option_delete"
+"DELETE /vps/{serviceName}/backupftp/access/{ipBlock}" = "vps_backup_ftp_access_delete"
+"DELETE /vps/{serviceName}/ips/{ipAddress}" = "vps_ip_release"
+"DELETE /vps/{serviceName}/migration2020" = "vps_migration_cancel"
+"DELETE /vps/{serviceName}/secondaryDnsDomains/{domain}" = "vps_secondary_dns_domain_remove"
+"DELETE /vps/{serviceName}/snapshot" = "vps_snapshot_delete"
+"GET /domain" = "domain_list"
+"GET /domain/configurationRule" = "domain_configuration_rule_get"
+"GET /domain/contact" = "domain_contact_list"
+"GET /domain/contact/{contactId}" = "domain_contact_get"
+"GET /domain/data/claimNotice" = "domain_claim_notice_get"
+"GET /domain/data/smd" = "domain_smd_list"
+"GET /domain/extensions" = "domain_extension_list"
+"GET /domain/extensions/byCategory" = "domain_extension_list_by_category"
+"GET /domain/extensions/highlighted" = "domain_extension_list_highlighted"
+"GET /domain/extensions/pricingAttributes" = "domain_extension_pricing_list"
+"GET /domain/extensions/{name}" = "domain_extension_get"
+"GET /domain/extensions/{name}/registryConfigurations" = "domain_extension_registry_configuration_get"
+"GET /domain/zone" = "zone_list"
+"GET /domain/zone/{zoneName}" = "zone_get"
+"GET /domain/zone/{zoneName}/capabilities" = "zone_capabilities_get"
+"GET /domain/zone/{zoneName}/dnssec" = "zone_dnssec_get"
+"GET /domain/zone/{zoneName}/dynHost/login" = "zone_dynhost_login_list"
+"GET /domain/zone/{zoneName}/dynHost/login/{login}" = "zone_dynhost_login_get"
+"GET /domain/zone/{zoneName}/dynHost/record" = "zone_dynhost_record_list"
+"GET /domain/zone/{zoneName}/dynHost/record/{id}" = "zone_dynhost_record_get"
+"GET /domain/zone/{zoneName}/export" = "zone_export"
+"GET /domain/zone/{zoneName}/history" = "zone_history_list"
+"GET /domain/zone/{zoneName}/history/{creationDate}" = "zone_history_get"
+"GET /domain/zone/{zoneName}/option" = "zone_option_list"
+"GET /domain/zone/{zoneName}/option/{name}" = "zone_option_get"
+"GET /domain/zone/{zoneName}/option/{name}/serviceInfos" = "zone_option_service_info_get"
+"GET /domain/zone/{zoneName}/record" = "zone_record_list"
+"GET /domain/zone/{zoneName}/record/{id}" = "zone_record_get"
+"GET /domain/zone/{zoneName}/redirection" = "zone_redirection_list"
+"GET /domain/zone/{zoneName}/redirection/{id}" = "zone_redirection_get"
+"GET /domain/zone/{zoneName}/serviceInfos" = "zone_service_info_get"
+"GET /domain/zone/{zoneName}/soa" = "zone_soa_get"
+"GET /domain/zone/{zoneName}/status" = "zone_status_get"
+"GET /domain/zone/{zoneName}/task" = "zone_task_list"
+"GET /domain/zone/{zoneName}/task/{id}" = "zone_task_get"
+"GET /domain/{serviceName}" = "domain_get"
+"GET /domain/{serviceName}/configurations/obfuscatedEmails" = "domain_obfuscated_emails_get"
+"GET /domain/{serviceName}/configurations/optin" = "domain_optin_get"
+"GET /domain/{serviceName}/dsRecord" = "domain_ds_record_list"
+"GET /domain/{serviceName}/dsRecord/{id}" = "domain_ds_record_get"
+"GET /domain/{serviceName}/glueRecord" = "domain_glue_record_list"
+"GET /domain/{serviceName}/glueRecord/{host}" = "domain_glue_record_get"
+"GET /domain/{serviceName}/nameServer" = "domain_name_server_list"
+"GET /domain/{serviceName}/nameServer/{id}" = "domain_name_server_get"
+"GET /domain/{serviceName}/nameServer/{id}/status" = "domain_name_server_status_get"
+"GET /domain/{serviceName}/option" = "domain_option_list"
+"GET /domain/{serviceName}/option/{option}" = "domain_option_get"
+"GET /domain/{serviceName}/options" = "domain_option_detail_list"
+"GET /domain/{serviceName}/rules/emailsObfuscation" = "domain_obfuscated_emails_rule_get"
+"GET /domain/{serviceName}/rules/optin" = "domain_optin_rule_get"
+"GET /domain/{serviceName}/serviceInfos" = "domain_service_info_get"
+"GET /domain/{serviceName}/task" = "domain_task_list"
+"GET /domain/{serviceName}/task/{id}" = "domain_task_get"
+"GET /domain/{serviceName}/ukRegistrars" = "domain_uk_registrar_list"
+"GET /me" = "me_get"
+"GET /vps" = "vps_list"
+"GET /vps/datacenter" = "vps_datacenter_list"
+"GET /vps/order/rule/datacenter" = "vps_order_datacenter_list"
+"GET /vps/order/rule/datacenter/aggregated" = "vps_order_datacenter_list_all"
+"GET /vps/order/rule/osChoices" = "vps_order_os_choice_list"
+"GET /vps/{serviceName}" = "vps_get"
+"GET /vps/{serviceName}/automatedBackup" = "vps_automated_backup_get"
+"GET /vps/{serviceName}/automatedBackup/attachedBackup" = "vps_automated_backup_attached_list"
+"GET /vps/{serviceName}/automatedBackup/restorePoints" = "vps_automated_backup_restore_point_list"
+"GET /vps/{serviceName}/availableUpgrade" = "vps_available_upgrade_list"
+"GET /vps/{serviceName}/backupftp" = "vps_backup_ftp_get"
+"GET /vps/{serviceName}/backupftp/access" = "vps_backup_ftp_access_list"
+"GET /vps/{serviceName}/backupftp/access/{ipBlock}" = "vps_backup_ftp_access_get"
+"GET /vps/{serviceName}/backupftp/authorizableBlocks" = "vps_backup_ftp_authorizable_block_list"
+"GET /vps/{serviceName}/datacenter" = "vps_datacenter_get"
+"GET /vps/{serviceName}/disks" = "vps_disk_list"
+"GET /vps/{serviceName}/disks/{id}" = "vps_disk_get"
+"GET /vps/{serviceName}/disks/{id}/monitoring" = "vps_disk_monitoring_get"
+"GET /vps/{serviceName}/disks/{id}/use" = "vps_disk_use_get"
+"GET /vps/{serviceName}/images/available" = "vps_image_available_list"
+"GET /vps/{serviceName}/images/available/{id}" = "vps_image_available_get"
+"GET /vps/{serviceName}/images/current" = "vps_image_current_get"
+"GET /vps/{serviceName}/ipCountryAvailable" = "vps_ip_country_list"
+"GET /vps/{serviceName}/ips" = "vps_ip_list"
+"GET /vps/{serviceName}/ips/{ipAddress}" = "vps_ip_get"
+"GET /vps/{serviceName}/migration2020" = "vps_migration_get"
+"GET /vps/{serviceName}/option" = "vps_option_list"
+"GET /vps/{serviceName}/option/{option}" = "vps_option_get"
+"GET /vps/{serviceName}/secondaryDnsDomains" = "vps_secondary_dns_domain_list"
+"GET /vps/{serviceName}/secondaryDnsDomains/{domain}" = "vps_secondary_dns_domain_get"
+"GET /vps/{serviceName}/secondaryDnsDomains/{domain}/dnsServer" = "vps_secondary_dns_domain_server_get"
+"GET /vps/{serviceName}/secondaryDnsNameServerAvailable" = "vps_secondary_dns_name_server_get"
+"GET /vps/{serviceName}/serviceInfos" = "vps_service_info_get"
+"GET /vps/{serviceName}/snapshot" = "vps_snapshot_get"
+"GET /vps/{serviceName}/tasks" = "vps_task_list"
+"GET /vps/{serviceName}/tasks/{id}" = "vps_task_get"
+"POST /domain/configurationRule/check" = "domain_configuration_rule_check"
+"POST /domain/contact" = "domain_contact_create"
+"POST /domain/zone/{zoneName}/changeContact" = "zone_contact_change"
+"POST /domain/zone/{zoneName}/dnssec" = "zone_dnssec_enable"
+"POST /domain/zone/{zoneName}/dynHost/record" = "zone_dynhost_record_create"
+"POST /domain/zone/{zoneName}/history/{creationDate}/restore" = "zone_history_restore"
+"POST /domain/zone/{zoneName}/import" = "zone_import"
+"POST /domain/zone/{zoneName}/record" = "zone_record_create"
+"POST /domain/zone/{zoneName}/redirection" = "zone_redirection_create"
+"POST /domain/zone/{zoneName}/refresh" = "zone_refresh"
+"POST /domain/zone/{zoneName}/reset" = "zone_reset"
+"POST /domain/zone/{zoneName}/task/{id}/accelerate" = "zone_task_accelerate"
+"POST /domain/zone/{zoneName}/task/{id}/cancel" = "zone_task_cancel"
+"POST /domain/zone/{zoneName}/task/{id}/relaunch" = "zone_task_relaunch"
+"POST /domain/zone/{zoneName}/terminate" = "zone_terminate"
+"POST /domain/{serviceName}/changeContact" = "domain_contact_change"
+"POST /domain/{serviceName}/configurations/obfuscatedEmails/refresh" = "domain_obfuscated_emails_refresh"
+"POST /domain/{serviceName}/dsRecord" = "domain_ds_record_set"
+"POST /domain/{serviceName}/glueRecord" = "domain_glue_record_create"
+"POST /domain/{serviceName}/glueRecord/{host}/update" = "domain_glue_record_update"
+"POST /domain/{serviceName}/nameServer" = "domain_name_server_add"
+"POST /domain/{serviceName}/nameServers/update" = "domain_name_server_set"
+"POST /domain/{serviceName}/task/{id}/accelerate" = "domain_task_accelerate"
+"POST /domain/{serviceName}/task/{id}/cancel" = "domain_task_cancel"
+"POST /domain/{serviceName}/task/{id}/relaunch" = "domain_task_relaunch"
+"POST /domain/{serviceName}/ukOutgoingTransfer" = "domain_uk_outgoing_transfer"
+"POST /vps/{serviceName}/abortSnapshot" = "vps_snapshot_abort"
+"POST /vps/{serviceName}/automatedBackup/detachBackup" = "vps_automated_backup_detach"
+"POST /vps/{serviceName}/automatedBackup/reschedule" = "vps_automated_backup_reschedule"
+"POST /vps/{serviceName}/automatedBackup/restore" = "vps_automated_backup_restore"
+"POST /vps/{serviceName}/backupftp/access" = "vps_backup_ftp_access_create"
+"POST /vps/{serviceName}/changeContact" = "vps_contact_change"
+"POST /vps/{serviceName}/createSnapshot" = "vps_snapshot_create"
+"POST /vps/{serviceName}/migration2020" = "vps_migration_request"
+"POST /vps/{serviceName}/reboot" = "vps_reboot"
+"POST /vps/{serviceName}/rebuild" = "vps_rebuild"
+"POST /vps/{serviceName}/secondaryDnsDomains" = "vps_secondary_dns_domain_add"
+"POST /vps/{serviceName}/snapshot/revert" = "vps_snapshot_revert"
+"POST /vps/{serviceName}/start" = "vps_start"
+"POST /vps/{serviceName}/stop" = "vps_stop"
+"POST /vps/{serviceName}/terminate" = "vps_terminate"
+"PUT /domain/contact/{contactId}" = "domain_contact_update"
+"PUT /domain/zone/{zoneName}/dynHost/login/{login}" = "zone_dynhost_login_update"
+"PUT /domain/zone/{zoneName}/dynHost/record/{id}" = "zone_dynhost_record_update"
+"PUT /domain/zone/{zoneName}/option/{name}/serviceInfos" = "zone_option_service_info_update"
+"PUT /domain/zone/{zoneName}/record/{id}" = "zone_record_update"
+"PUT /domain/zone/{zoneName}/redirection/{id}" = "zone_redirection_update"
+"PUT /domain/zone/{zoneName}/serviceInfos" = "zone_service_info_update"
+"PUT /domain/zone/{zoneName}/soa" = "zone_soa_update"
+"PUT /domain/{serviceName}" = "domain_update"
+"PUT /domain/{serviceName}/configurations/obfuscatedEmails" = "domain_obfuscated_emails_update"
+"PUT /domain/{serviceName}/configurations/optin" = "domain_optin_update"
+"PUT /domain/{serviceName}/serviceInfos" = "domain_service_info_update"
+"PUT /vps/{serviceName}" = "vps_update"
+"PUT /vps/{serviceName}/backupftp/access/{ipBlock}" = "vps_backup_ftp_access_update"
+"PUT /vps/{serviceName}/disks/{id}" = "vps_disk_update"
+"PUT /vps/{serviceName}/ips/{ipAddress}" = "vps_ip_update"
+"PUT /vps/{serviceName}/migration2020" = "vps_migration_update"
+"PUT /vps/{serviceName}/serviceInfos" = "vps_service_info_update"
+"PUT /vps/{serviceName}/snapshot" = "vps_snapshot_update"

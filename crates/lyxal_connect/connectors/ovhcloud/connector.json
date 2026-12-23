@@ -1,0 +1,65 @@
+{
+  "id": "ovhcloud",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.ovhcloud.name",
+    "description": "connect.ovhcloud.description"
+  },
+  "categories": [
+    "hosting"
+  ],
+  "stability": "beta",
+  "documentation": "https://eu.api.ovh.com/console/",
+  "hosts": {
+    "exact": [
+      "eu.api.ovh.com",
+      "www.ovh.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://eu.api.ovh.com/v1",
+  "auth": [
+    {
+      "kind": "oauth2_client_credentials",
+      "apply": "bearer",
+      "token_url": "https://www.ovh.com/auth/oauth2/token",
+      "client_auth": "client_secret_post",
+      "default_scopes": [
+        "all"
+      ]
+    }
+  ],
+  "test": {
+    "operation": "me_get"
+  },
+  "services": [
+    {
+      "id": "account",
+      "labels": {
+        "fr": "Compte : identité du compte OVHcloud",
+        "en": "Account: OVHcloud account identity"
+      }
+    },
+    {
+      "id": "domains",
+      "labels": {
+        "fr": "Noms de domaine : domaines, contacts, serveurs de noms, DS et extensions",
+        "en": "Domain names: domains, contacts, name servers, DS records and extensions"
+      }
+    },
+    {
+      "id": "dns",
+      "labels": {
+        "fr": "Zones DNS : enregistrements, redirections, DynHost, DNSSEC et historique",
+        "en": "DNS zones: records, redirections, DynHost, DNSSEC and history"
+      }
+    },
+    {
+      "id": "vps",
+      "labels": {
+        "fr": "VPS : serveurs, disques, adresses IP, instantanés et sauvegardes",
+        "en": "VPS: servers, disks, IP addresses, snapshots and backups"
+      }
+    }
+  ]
+}

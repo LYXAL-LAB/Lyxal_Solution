@@ -1,0 +1,55 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "organization_id": "exemple",
+    "page_size": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/iam/v1alpha1/permission-sets",
+    "query": {
+      "page_size": "1",
+      "organization_id": "exemple"
+    },
+    "headers": {
+      "x-auth-token": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "permission_sets": [
+        {
+          "id": "exemple",
+          "name": "exemple",
+          "scope_type": "unknown_scope_type",
+          "description": "exemple",
+          "categories": [
+            {}
+          ]
+        }
+      ],
+      "total_count": 1
+    }
+  },
+  "output": {
+    "permission_sets": [
+      {
+        "id": "exemple",
+        "name": "exemple",
+        "scope_type": "unknown_scope_type",
+        "description": "exemple",
+        "categories": [
+          {}
+        ]
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

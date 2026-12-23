@@ -1,0 +1,63 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "created_after": "2022-03-22T12:34:56.123456Z",
+    "created_before": "2022-03-22T12:34:56.123456Z",
+    "page_size": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/iam/v1alpha1/logs",
+    "query": {
+      "page_size": "1",
+      "created_after": "2022-03-22T12:34:56.123456Z",
+      "created_before": "2022-03-22T12:34:56.123456Z"
+    },
+    "headers": {
+      "x-auth-token": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "logs": [
+        {
+          "id": "6170692e-7363-616c-6577-61792e636f6d",
+          "created_at": "2022-03-22T12:34:56.123456Z",
+          "ip": "1.2.3.4",
+          "user_agent": "exemple",
+          "action": "unknown_action",
+          "bearer_id": "6170692e-7363-616c-6577-61792e636f6d",
+          "organization_id": "6170692e-7363-616c-6577-61792e636f6d",
+          "resource_type": "unknown_resource_type",
+          "resource_id": "exemple",
+          "srn": "exemple"
+        }
+      ],
+      "total_count": 1
+    }
+  },
+  "output": {
+    "logs": [
+      {
+        "id": "6170692e-7363-616c-6577-61792e636f6d",
+        "created_at": "2022-03-22T12:34:56.123456Z",
+        "ip": "1.2.3.4",
+        "user_agent": "exemple",
+        "action": "unknown_action",
+        "bearer_id": "6170692e-7363-616c-6577-61792e636f6d",
+        "organization_id": "6170692e-7363-616c-6577-61792e636f6d",
+        "resource_type": "unknown_resource_type",
+        "resource_id": "exemple",
+        "srn": "exemple"
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

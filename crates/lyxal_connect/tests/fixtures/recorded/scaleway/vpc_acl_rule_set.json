@@ -1,0 +1,87 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "region": "fr-par",
+    "vpc_id": "6170692e-7363-616c-6577-61792e636f6d",
+    "rules": [
+      {
+        "protocol": "ANY",
+        "source": "1.2.3.4/32",
+        "src_port_low": 1,
+        "src_port_high": 1,
+        "destination": "1.2.3.4/32",
+        "dst_port_low": 1,
+        "dst_port_high": 1,
+        "action": "unknown_action",
+        "description": "exemple"
+      }
+    ],
+    "is_ipv6": false,
+    "default_policy": "unknown_action"
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/vpc/v2/regions/fr-par/vpcs/6170692e-7363-616c-6577-61792e636f6d/acl-rules",
+    "query": {},
+    "body_json": {
+      "rules": [
+        {
+          "protocol": "ANY",
+          "source": "1.2.3.4/32",
+          "src_port_low": 1,
+          "src_port_high": 1,
+          "destination": "1.2.3.4/32",
+          "dst_port_low": 1,
+          "dst_port_high": 1,
+          "action": "unknown_action",
+          "description": "exemple"
+        }
+      ],
+      "is_ipv6": false,
+      "default_policy": "unknown_action"
+    },
+    "headers": {
+      "x-auth-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "rules": [
+        {
+          "protocol": "ANY",
+          "source": "1.2.3.4/32",
+          "src_port_low": 1,
+          "src_port_high": 1,
+          "destination": "1.2.3.4/32",
+          "dst_port_low": 1,
+          "dst_port_high": 1,
+          "action": "unknown_action",
+          "description": "exemple"
+        }
+      ],
+      "default_policy": "unknown_action"
+    }
+  },
+  "output": {
+    "rules": [
+      {
+        "protocol": "ANY",
+        "source": "1.2.3.4/32",
+        "src_port_low": 1,
+        "src_port_high": 1,
+        "destination": "1.2.3.4/32",
+        "dst_port_low": 1,
+        "dst_port_high": 1,
+        "action": "unknown_action",
+        "description": "exemple"
+      }
+    ],
+    "default_policy": "unknown_action"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "public_cloud_id": 1,
+    "public_cloud_project_id": 1,
+    "dbaas_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/1/public_clouds/1/projects/1/dbaas/1/backup_schedules",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "result": "success",
+      "data": [
+        {
+          "id": 1,
+          "name": "exemple",
+          "scheduled_at": "exemple",
+          "retention": 1,
+          "is_pitr_enabled": "true"
+        }
+      ]
+    }
+  },
+  "output": {
+    "backup_schedules": [
+      {
+        "id": 1,
+        "name": "exemple",
+        "scheduled_at": "exemple",
+        "retention": 1,
+        "is_pitr_enabled": "true"
+      }
+    ]
+  }
+}

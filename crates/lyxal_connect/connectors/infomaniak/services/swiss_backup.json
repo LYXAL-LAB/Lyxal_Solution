@@ -1,0 +1,972 @@
+{
+  "operations": [
+    {
+      "id": "swiss_backup_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les Swiss Backups",
+        "en": "List all Swiss Backups"
+      },
+      "input": {
+        "fields": {
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "customer_name",
+                    "internal_name",
+                    "expired_at"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "swiss_backups"
+        ],
+        "query": {
+          "account_id": "input.account_id",
+          "page": "input.page",
+          "per_page": "input.per_page",
+          "order_by": "input.order_by",
+          "order": "input.order"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "swiss_backups"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "swiss_backup_price_calculate",
+      "effect": "read",
+      "labels": {
+        "fr": "Calculer le prix d'un Swiss Backup",
+        "en": "Calculate the price"
+      },
+      "input": {
+        "fields": {
+          "currency_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "due_at": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "is_demo": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "slot": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "slot_mobile": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "slot_server": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "slot_virtual": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "slot_workstation": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "swiss_backups",
+          "calculate"
+        ],
+        "query": {
+          "currency_id": "input.currency_id",
+          "due_at": "input.due_at",
+          "is_demo": "input.is_demo",
+          "size": "input.size",
+          "slot": "input.slot",
+          "slot_mobile": "input.slot_mobile",
+          "slot_server": "input.slot_server",
+          "slot_virtual": "input.slot_virtual",
+          "slot_workstation": "input.slot_workstation"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "swiss_backup_pricing_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les prix de Swiss Backup",
+        "en": "List prices and discounts"
+      },
+      "input": {
+        "fields": {
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "currency_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "swiss_backup_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "with_renewal": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "swiss_backups",
+          "pricing"
+        ],
+        "query": {
+          "account_id": "input.account_id",
+          "currency_id": "input.currency_id",
+          "swiss_backup_id": "input.swiss_backup_id",
+          "with_renewal": "input.with_renewal"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "swiss_backup_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un Swiss Backup",
+        "en": "Swiss Backup information"
+      },
+      "input": {
+        "fields": {
+          "swiss_backup_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "swiss_backups",
+          "input.swiss_backup_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "swiss_backup_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un Swiss Backup",
+        "en": "Update a Swiss Backup"
+      },
+      "input": {
+        "fields": {
+          "swiss_backup_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "periodicity": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "0",
+                    "1",
+                    "2",
+                    "3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "storage_reserved_acronis": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "1",
+          "swiss_backups",
+          "input.swiss_backup_id"
+        ],
+        "query": {
+          "account_id": "input.account_id"
+        },
+        "body": {
+          "json": {
+            "periodicity": "input.periodicity",
+            "storage_reserved_acronis": "input.storage_reserved_acronis"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "swiss_backup_acronis_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les informations Acronis d'un Swiss Backup",
+        "en": "Acronis information"
+      },
+      "input": {
+        "fields": {
+          "swiss_backup_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "swiss_backups",
+          "input.swiss_backup_id",
+          "acronis_informations"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "swiss_backup_admin_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer l'administrateur Acronis",
+        "en": "Create administrator"
+      },
+      "input": {
+        "fields": {
+          "swiss_backup_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "1",
+          "swiss_backups",
+          "input.swiss_backup_id",
+          "admin"
+        ],
+        "body": {
+          "json": {
+            "email": "input.email"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "swiss_backup_admin_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier l'administrateur Acronis",
+        "en": "Update administrator"
+      },
+      "input": {
+        "fields": {
+          "swiss_backup_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "1",
+          "swiss_backups",
+          "input.swiss_backup_id",
+          "admin"
+        ],
+        "body": {
+          "json": {
+            "email": "input.email"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "swiss_backup_slot_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les espaces de sauvegarde",
+        "en": "List all slots"
+      },
+      "input": {
+        "fields": {
+          "swiss_backup_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "swiss_backups",
+          "input.swiss_backup_id",
+          "slots"
+        ]
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "slots"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "swiss_backup_slot_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un espace de sauvegarde",
+        "en": "Create"
+      },
+      "input": {
+        "fields": {
+          "swiss_backup_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "connection_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ftp",
+                    "s3",
+                    "swift"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "customer_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 2,
+                  "max_length": 255
+                }
+              }
+            ],
+            "required": true
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "firstname": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "lang": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "lastname": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1000000000
+                }
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "acronis",
+                    "linux",
+                    "mobile",
+                    "office",
+                    "other",
+                    "qnap",
+                    "server",
+                    "synology",
+                    "virtual",
+                    "workstation"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "1",
+          "swiss_backups",
+          "input.swiss_backup_id",
+          "slots"
+        ],
+        "body": {
+          "json": {
+            "connection_type": "input.connection_type",
+            "customer_name": "input.customer_name",
+            "email": "input.email",
+            "firstname": "input.firstname",
+            "lang": "input.lang",
+            "lastname": "input.lastname",
+            "size": "input.size",
+            "type": "input.type"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "swiss_backup_slot_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un espace de sauvegarde",
+        "en": "Slot information"
+      },
+      "input": {
+        "fields": {
+          "swiss_backup_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "slot_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "swiss_backups",
+          "input.swiss_backup_id",
+          "slots",
+          "input.slot_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "swiss_backup_slot_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un espace de sauvegarde",
+        "en": "Update"
+      },
+      "input": {
+        "fields": {
+          "swiss_backup_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "slot_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "activate_notifications": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "customer_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 2,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "lang": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "send_mail": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1000000000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "1",
+          "swiss_backups",
+          "input.swiss_backup_id",
+          "slots",
+          "input.slot_id"
+        ],
+        "body": {
+          "json": {
+            "activate_notifications": "input.activate_notifications",
+            "customer_name": "input.customer_name",
+            "email": "input.email",
+            "lang": "input.lang",
+            "send_mail": "input.send_mail",
+            "size": "input.size"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "swiss_backup_slot_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un espace de sauvegarde",
+        "en": "Delete"
+      },
+      "input": {
+        "fields": {
+          "swiss_backup_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "slot_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "1",
+          "swiss_backups",
+          "input.swiss_backup_id",
+          "slots",
+          "input.slot_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "swiss_backup_slot_disable",
+      "effect": "write",
+      "labels": {
+        "fr": "Désactiver un espace de sauvegarde",
+        "en": "Disable"
+      },
+      "input": {
+        "fields": {
+          "swiss_backup_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "slot_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "1",
+          "swiss_backups",
+          "input.swiss_backup_id",
+          "slots",
+          "input.slot_id",
+          "disable"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "swiss_backup_slot_enable",
+      "effect": "write",
+      "labels": {
+        "fr": "Activer un espace de sauvegarde",
+        "en": "Enable"
+      },
+      "input": {
+        "fields": {
+          "swiss_backup_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "slot_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "1",
+          "swiss_backups",
+          "input.swiss_backup_id",
+          "slots",
+          "input.slot_id",
+          "enable"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    }
+  ]
+}

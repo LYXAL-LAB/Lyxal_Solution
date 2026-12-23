@@ -1,0 +1,38 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "zone": "exemple",
+    "sub_zones": [
+      "_domainkey.exemple.test"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/2/zones/exemple/flatify",
+    "query": {},
+    "body_json": {
+      "sub_zones": [
+        "_domainkey.exemple.test"
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "result": "success",
+      "data": false
+    }
+  },
+  "output": {
+    "result": "success",
+    "data": false
+  }
+}

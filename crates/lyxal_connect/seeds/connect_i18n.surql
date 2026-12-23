@@ -17,7 +17,8 @@
 -- paiement : sumup, helloasso, spendesk) et du lot C6 bis (banque : swan) et du lot CM1 (evoliz, alma,
 -- inpi_rne) et du lot CM2 (chorus_pro, bridge) et du lot C7 (BTP et comptabilité : procore, inqom) et du lot C7 bis
 -- (commerce et logistique : sendcloud, boxtal, weezevent) et du lot C7 ter (téléphonie et
--- messagerie conversationnelle : ringover, iadvize) : nom, description, déclencheurs. Les libellés d'un connecteur publié à chaud sont
+-- messagerie conversationnelle : ringover, iadvize) et du lot C7 quater (hébergeurs : scaleway, infomaniak,
+-- ovhcloud) : nom, description, déclencheurs. Les libellés d'un connecteur publié à chaud sont
 -- des clés de cet espace, ajoutées par lyxal_i18n (CONNECTORS.md).
 
 IF !record::exists(i18n_namespace:connect) THEN (
@@ -1986,4 +1987,76 @@ IF !record::exists(i18n_translation:["connect.iadvize.description", "fr", "insta
 ) END;
 IF !record::exists(i18n_translation:["connect.iadvize.description", "en", "installation"]) THEN (
     CREATE i18n_translation:["connect.iadvize.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.iadvize.description⟩, locale: i18n_locale:⟨en⟩, text: "iAdvize conversational messaging (GraphQL API): projects, closed conversations, tags, conversions and visitors, users and skills, routing groups and rules, engagement campaigns, assistant knowledge sources, outbound SMS and WhatsApp messages.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Messagerie conversationnelle iAdvize (API GraphQL) : projets, conversations closes, étiquettes, conversions et visiteurs, utilisateurs et compétences, groupes et règles de distribution, campagnes d'engagement, bases de connaissances des assistants, messages sortants SMS et WhatsApp."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+-- Lot C7 quater (hébergeurs français) : catégorie « hosting », scaleway, infomaniak, ovhcloud
+
+IF !record::exists(i18n_key:⟨connect.category.hosting⟩) THEN (
+    CREATE i18n_key:⟨connect.category.hosting⟩ CONTENT { namespace: i18n_namespace:connect, name: "category.hosting", full_key: "connect.category.hosting", description: "Catégorie de connecteurs", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.category.hosting", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.category.hosting", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.category.hosting⟩, locale: i18n_locale:⟨fr⟩, text: "Hébergement", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Hébergement"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.category.hosting", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.category.hosting", "en", "installation"] CONTENT { key: i18n_key:⟨connect.category.hosting⟩, locale: i18n_locale:⟨en⟩, text: "Hosting", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Hébergement"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.scaleway.name⟩) THEN (
+    CREATE i18n_key:⟨connect.scaleway.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "scaleway.name", full_key: "connect.scaleway.name", description: "Nom du connecteur scaleway", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.scaleway.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.scaleway.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.scaleway.name⟩, locale: i18n_locale:⟨fr⟩, text: "Scaleway", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Scaleway"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.scaleway.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.scaleway.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.scaleway.name⟩, locale: i18n_locale:⟨en⟩, text: "Scaleway", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Scaleway"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.scaleway.description⟩) THEN (
+    CREATE i18n_key:⟨connect.scaleway.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "scaleway.description", full_key: "connect.scaleway.description", description: "Description du connecteur scaleway", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.scaleway.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.scaleway.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.scaleway.description⟩, locale: i18n_locale:⟨fr⟩, text: "Hébergeur Scaleway : volumes et instantanés de stockage bloc, zones DNS, IAM, adresses IP privées (IPAM), clusters Kubernetes, répartiteurs de charge, bases de données gérées, catalogue d'images, passerelles publiques, registre de conteneurs, courriels transactionnels, VPC et facturation.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Hébergeur Scaleway : volumes et instantanés de stockage bloc, zones DNS, IAM, adresses IP privées (IPAM), clusters Kubernetes, répartiteurs de charge, bases de données gérées, catalogue d'images, passerelles publiques, registre de conteneurs, courriels transactionnels, VPC et facturation."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.scaleway.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.scaleway.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.scaleway.description⟩, locale: i18n_locale:⟨en⟩, text: "Scaleway cloud provider: block storage volumes and snapshots, DNS zones, IAM, private IP addresses (IPAM), Kubernetes clusters, load balancers, managed databases, image catalogue, public gateways, container registry, transactional email, VPC and billing.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Hébergeur Scaleway : volumes et instantanés de stockage bloc, zones DNS, IAM, adresses IP privées (IPAM), clusters Kubernetes, répartiteurs de charge, bases de données gérées, catalogue d'images, passerelles publiques, registre de conteneurs, courriels transactionnels, VPC et facturation."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.infomaniak.name⟩) THEN (
+    CREATE i18n_key:⟨connect.infomaniak.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "infomaniak.name", full_key: "connect.infomaniak.name", description: "Nom du connecteur infomaniak", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.infomaniak.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.infomaniak.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.infomaniak.name⟩, locale: i18n_locale:⟨fr⟩, text: "Infomaniak", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Infomaniak"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.infomaniak.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.infomaniak.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.infomaniak.name⟩, locale: i18n_locale:⟨en⟩, text: "Infomaniak", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Infomaniak"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.infomaniak.description⟩) THEN (
+    CREATE i18n_key:⟨connect.infomaniak.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "infomaniak.description", full_key: "connect.infomaniak.description", description: "Description du connecteur infomaniak", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.infomaniak.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.infomaniak.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.infomaniak.description⟩, locale: i18n_locale:⟨fr⟩, text: "Hébergeur Infomaniak : comptes, équipes et profil, noms de domaine, zones DNS, service de courrier (boîtes, alias, transferts, redirections, listes de diffusion), hébergement web, Public Cloud (projets, bases de données, Kubernetes, stockage objet) et Swiss Backup.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Hébergeur Infomaniak : comptes, équipes et profil, noms de domaine, zones DNS, service de courrier (boîtes, alias, transferts, redirections, listes de diffusion), hébergement web, Public Cloud (projets, bases de données, Kubernetes, stockage objet) et Swiss Backup."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.infomaniak.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.infomaniak.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.infomaniak.description⟩, locale: i18n_locale:⟨en⟩, text: "Infomaniak hosting provider: accounts, teams and profile, domain names, DNS zones, mail service (mailboxes, aliases, forwarding, redirections, mailing lists), web hosting, Public Cloud (projects, databases, Kubernetes, object storage) and Swiss Backup.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Hébergeur Infomaniak : comptes, équipes et profil, noms de domaine, zones DNS, service de courrier (boîtes, alias, transferts, redirections, listes de diffusion), hébergement web, Public Cloud (projets, bases de données, Kubernetes, stockage objet) et Swiss Backup."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.ovhcloud.name⟩) THEN (
+    CREATE i18n_key:⟨connect.ovhcloud.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "ovhcloud.name", full_key: "connect.ovhcloud.name", description: "Nom du connecteur ovhcloud", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.ovhcloud.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.ovhcloud.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.ovhcloud.name⟩, locale: i18n_locale:⟨fr⟩, text: "OVHcloud", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("OVHcloud"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.ovhcloud.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.ovhcloud.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.ovhcloud.name⟩, locale: i18n_locale:⟨en⟩, text: "OVHcloud", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("OVHcloud"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.ovhcloud.description⟩) THEN (
+    CREATE i18n_key:⟨connect.ovhcloud.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "ovhcloud.description", full_key: "connect.ovhcloud.description", description: "Description du connecteur ovhcloud", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.ovhcloud.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.ovhcloud.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.ovhcloud.description⟩, locale: i18n_locale:⟨fr⟩, text: "Hébergeur OVHcloud (API v1, Europe) : noms de domaine, contacts et serveurs de noms, zones DNS (enregistrements, redirections, DynHost, DNSSEC, historique) et serveurs privés virtuels (VPS : disques, adresses IP, instantanés, sauvegardes).", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Hébergeur OVHcloud (API v1, Europe) : noms de domaine, contacts et serveurs de noms, zones DNS (enregistrements, redirections, DynHost, DNSSEC, historique) et serveurs privés virtuels (VPS : disques, adresses IP, instantanés, sauvegardes)."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.ovhcloud.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.ovhcloud.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.ovhcloud.description⟩, locale: i18n_locale:⟨en⟩, text: "OVHcloud hosting provider (API v1, Europe): domain names, contacts and name servers, DNS zones (records, redirections, DynHost, DNSSEC, history) and virtual private servers (VPS: disks, IP addresses, snapshots, backups).", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Hébergeur OVHcloud (API v1, Europe) : noms de domaine, contacts et serveurs de noms, zones DNS (enregistrements, redirections, DynHost, DNSSEC, historique) et serveurs privés virtuels (VPS : disques, adresses IP, instantanés, sauvegardes)."), created_at: time::now(), updated_at: time::now() }
 ) END;
