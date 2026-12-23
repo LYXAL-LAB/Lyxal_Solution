@@ -1,0 +1,305 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth2/token",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 43200
+      }
+    }
+  },
+  "input": {
+    "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query Conversation($id: UUID!) {\n  conversation(id: $id) {\n    channel\n    closedAt\n    closingFormValues { connectorVersion { id } fieldId value }\n    conversions { transactions { id } }\n    createdAt\n    duration\n    id\n    language\n    legacyId\n    project { archivedAt currency deskIdentifier id name url }\n    resolutionStatus\n    routingEvents { createdAt routingGroup { id } routingRule { id } }\n    satisfactionSurvey { comment customerSatisfaction netPromoterScore }\n    tags { availableFor category { id } id name project { id } }\n    targetingRule { createdAt deletedAt enabled engagementCampaign { id } id name routingRule { id } updatedAt }\n    topicLabel\n    users { avatar createdAt deletedAt email firstName id isDeleted lastName skills { id } userName }\n    visitor { address avatarUrl city country createdAt email externalId externalUserId firstName id lastName phoneNumber profileUrl project { id } source updatedAt username zipCode }\n  }\n}",
+      "variables": {
+        "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+      },
+      "operationName": "Conversation"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "conversation": {
+          "channel": "exemple",
+          "closedAt": "2026-01-15T10:00:00Z",
+          "closingFormValues": [
+            {
+              "connectorVersion": {
+                "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+              },
+              "fieldId": "exemple",
+              "value": "exemple"
+            }
+          ],
+          "conversions": {
+            "transactions": [
+              {
+                "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+              }
+            ]
+          },
+          "createdAt": "2026-01-15T10:00:00Z",
+          "duration": "exemple",
+          "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+          "language": "aa",
+          "legacyId": "exemple",
+          "project": {
+            "archivedAt": "2026-01-15T10:00:00Z",
+            "currency": "ADP",
+            "deskIdentifier": "exemple",
+            "id": "exemple",
+            "name": "exemple",
+            "url": "exemple"
+          },
+          "resolutionStatus": "MISSING_INFORMATION_OR_TRANSFERT",
+          "routingEvents": [
+            {
+              "createdAt": "2026-01-15T10:00:00Z",
+              "routingGroup": {
+                "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+              },
+              "routingRule": {
+                "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+              }
+            }
+          ],
+          "satisfactionSurvey": {
+            "comment": "exemple",
+            "customerSatisfaction": 1,
+            "netPromoterScore": 1
+          },
+          "tags": [
+            {
+              "availableFor": [
+                "EXPERT"
+              ],
+              "category": {
+                "id": 1
+              },
+              "id": 1,
+              "name": "exemple",
+              "project": {
+                "id": "exemple"
+              }
+            }
+          ],
+          "targetingRule": {
+            "createdAt": "2026-01-15T10:00:00Z",
+            "deletedAt": "2026-01-15T10:00:00Z",
+            "enabled": false,
+            "engagementCampaign": {
+              "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+            },
+            "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+            "name": "exemple",
+            "routingRule": {
+              "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+            },
+            "updatedAt": "2026-01-15T10:00:00Z"
+          },
+          "topicLabel": "POST_SALES",
+          "users": [
+            {
+              "avatar": "https://exemple.test/a",
+              "createdAt": "2026-01-15T10:00:00Z",
+              "deletedAt": "2026-01-15T10:00:00Z",
+              "email": "exemple",
+              "firstName": "exemple",
+              "id": "exemple",
+              "isDeleted": false,
+              "lastName": "exemple",
+              "skills": [
+                {
+                  "id": "exemple"
+                }
+              ],
+              "userName": "exemple"
+            }
+          ],
+          "visitor": {
+            "address": "exemple",
+            "avatarUrl": "https://exemple.test/a",
+            "city": "exemple",
+            "country": "exemple",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "email": "exemple",
+            "externalId": "exemple",
+            "externalUserId": "exemple",
+            "firstName": "exemple",
+            "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+            "lastName": "exemple",
+            "phoneNumber": "exemple",
+            "profileUrl": "exemple",
+            "project": {
+              "id": "exemple"
+            },
+            "source": "APPLE_BUSINESS_CHAT",
+            "updatedAt": "2026-01-15T10:00:00Z",
+            "username": "exemple",
+            "zipCode": "exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "conversation": {
+      "channel": "exemple",
+      "closedAt": "2026-01-15T10:00:00Z",
+      "closingFormValues": [
+        {
+          "connectorVersion": {
+            "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+          },
+          "fieldId": "exemple",
+          "value": "exemple"
+        }
+      ],
+      "conversions": {
+        "transactions": [
+          {
+            "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+          }
+        ]
+      },
+      "createdAt": "2026-01-15T10:00:00Z",
+      "duration": "exemple",
+      "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+      "language": "aa",
+      "legacyId": "exemple",
+      "project": {
+        "archivedAt": "2026-01-15T10:00:00Z",
+        "currency": "ADP",
+        "deskIdentifier": "exemple",
+        "id": "exemple",
+        "name": "exemple",
+        "url": "exemple"
+      },
+      "resolutionStatus": "MISSING_INFORMATION_OR_TRANSFERT",
+      "routingEvents": [
+        {
+          "createdAt": "2026-01-15T10:00:00Z",
+          "routingGroup": {
+            "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+          },
+          "routingRule": {
+            "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+          }
+        }
+      ],
+      "satisfactionSurvey": {
+        "comment": "exemple",
+        "customerSatisfaction": 1,
+        "netPromoterScore": 1
+      },
+      "tags": [
+        {
+          "availableFor": [
+            "EXPERT"
+          ],
+          "category": {
+            "id": 1
+          },
+          "id": 1,
+          "name": "exemple",
+          "project": {
+            "id": "exemple"
+          }
+        }
+      ],
+      "targetingRule": {
+        "createdAt": "2026-01-15T10:00:00Z",
+        "deletedAt": "2026-01-15T10:00:00Z",
+        "enabled": false,
+        "engagementCampaign": {
+          "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+        },
+        "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+        "name": "exemple",
+        "routingRule": {
+          "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+        },
+        "updatedAt": "2026-01-15T10:00:00Z"
+      },
+      "topicLabel": "POST_SALES",
+      "users": [
+        {
+          "avatar": "https://exemple.test/a",
+          "createdAt": "2026-01-15T10:00:00Z",
+          "deletedAt": "2026-01-15T10:00:00Z",
+          "email": "exemple",
+          "firstName": "exemple",
+          "id": "exemple",
+          "isDeleted": false,
+          "lastName": "exemple",
+          "skills": [
+            {
+              "id": "exemple"
+            }
+          ],
+          "userName": "exemple"
+        }
+      ],
+      "visitor": {
+        "address": "exemple",
+        "avatarUrl": "https://exemple.test/a",
+        "city": "exemple",
+        "country": "exemple",
+        "createdAt": "2026-01-15T10:00:00Z",
+        "email": "exemple",
+        "externalId": "exemple",
+        "externalUserId": "exemple",
+        "firstName": "exemple",
+        "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+        "lastName": "exemple",
+        "phoneNumber": "exemple",
+        "profileUrl": "exemple",
+        "project": {
+          "id": "exemple"
+        },
+        "source": "APPLE_BUSINESS_CHAT",
+        "updatedAt": "2026-01-15T10:00:00Z",
+        "username": "exemple",
+        "zipCode": "exemple"
+      }
+    }
+  }
+}

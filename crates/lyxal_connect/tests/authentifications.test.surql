@@ -328,6 +328,14 @@ RETURN fn::connect_connection_create({ tenant: "auth_organization:alpha", connec
         AND count(SELECT id FROM connect_connection WHERE auth_mode = "oauth2_client_credentials") = 1;
 };
 
+-- test: le rattachement d'une connexion écrit la ligne de l'application (garde, sans le droit connect.app.manage du membre), sans journal ni événement de modification
+{
+    LET $app = <record> (SELECT * FROM ONLY passe:c).app;
+    RETURN (SELECT VALUE guarded_at FROM ONLY $app) IS NOT NONE AND (SELECT VALUE state FROM ONLY $app) = "active"
+        AND count(SELECT id FROM connect_audit WHERE event.action = "app.updated" AND event.target = <string> $app) = 0
+        AND count(SELECT id FROM event_outbox WHERE event_type = "connect.app.updated" AND payload.app = <string> $app) = 0;
+};
+
 -- test: création d'une connexion GitHub refusée à un membre sans connect.connection.manage
 -- en tant que: membre
 RETURN fn::connect_connection_create({ tenant: "auth_organization:alpha", connector: "test_auth", auth_mode: "github_app_installation", label: "Dépôts", config: { installation_id: "42" }, app_installation: { app_id: "123456" } }).error.code = "CONNECT_PERMISSION_DENIED";
@@ -634,6 +642,9 @@ RETURN fn::connect_app_secret_destroy({ app: (SELECT VALUE app FROM ONLY passe:s
     LET $app = (SELECT VALUE app FROM ONLY passe:s);
     LET $row = (SELECT * FROM ONLY type::record($app));
     LET $fiche = fn::secrets_secret_create({ tenant: "auth_organization:alpha", path: $row.secret_path, kind: "oauth_client", consumers: ["lyxal_connect"], visibility: "restricted" });
+    -- Fermée par la destruction de sa clé de signature : rouverte pour servir une connexion
+    LET $was_closed = $row.state = "disabled";
+    LET $reopened = fn::connect_app_update({ app: $app, state: "active" });
     CREATE connect_connection:servie CONTENT { tenant: auth_organization:alpha, connector: "test_auth", major: 0, auth_mode: "oauth2_code", app: $row.id, owner: auth_identity:membre, label: "Servie", secret_path: "connect/connections/servie/credentials", state: "active", created_by: "system" };
     LET $served = fn::connect_app_secret_destroy({ app: $app });
     LET $kept = fn::secrets_secret_get({ tenant: "auth_organization:alpha", path: $row.secret_path });
@@ -648,8 +659,8 @@ RETURN fn::connect_app_secret_destroy({ app: (SELECT VALUE app FROM ONLY passe:s
     CREATE connect_app:propre CONTENT { tenant: auth_organization:alpha, connector: "autre", label: "Propre", client_id: "x", dedicated: true, secret_path: "connect/apps/propre/client_secret", created_by: "system" };
     LET $dedicated = fn::connect_app_secret_destroy({ app: "connect_app:propre" });
     DELETE connect_app:propre;
-    RETURN $fiche.ok AND $served.error.code = "CONNECT_APP_IN_USE" AND $kept.ok
-        AND $destroyed.ok AND $destroyed.data.destroyed = true
+    RETURN $fiche.ok AND $was_closed AND $reopened.data.state = "active" AND $served.error.code = "CONNECT_APP_IN_USE" AND $kept.ok
+        AND $destroyed.ok AND $destroyed.data.destroyed = true AND (SELECT VALUE state FROM ONLY type::record($app)) = "disabled"
         AND $gone.error.code = "SECRETS_SECRET_NOT_FOUND"
         AND $again.ok AND $again.data.destroyed = false
         AND $shared.ok AND $foreign.ok AND $foreign.data.destroyed = false AND $foreign_kept.ok
@@ -664,4 +675,51 @@ RETURN fn::connect_app_secret_destroy({ app: (SELECT VALUE app FROM ONLY passe:s
     LET $app = (SELECT VALUE app FROM ONLY passe:s);
     LET $deleted = fn::connect_app_delete({ app: $app });
     RETURN $deleted.ok AND $deleted.data.secret_path IS NONE AND !record::exists(type::record($app));
+};
+
+-- test: fermeture avant destruction : application servie laissée active ; libre, fermée (disabled) dans l'écriture du contrôle, une seule fois journalisée ; fermeture réservée à la session système
+{
+    LET $app = <record> (SELECT * FROM ONLY passe:c).app;
+    LET $row = (SELECT * FROM ONLY $app);
+    LET $served = fn::connect_app_secret_destroy({ app: <string> $app });
+    LET $still = (SELECT VALUE state FROM ONLY $app);
+    UPDATE connect_connection SET state = "deleted" WHERE app = $app;
+    LET $closed = fn::connect_app_secret_destroy({ app: <string> $app });
+    LET $again = fn::connect_app_secret_destroy({ app: <string> $app });
+    LET $direct = fn::connect_app_close($row);
+    RETURN $served.error.code = "CONNECT_APP_IN_USE" AND $still = "active"
+        AND $closed.ok AND $again.ok AND $direct == { closed: true, code: NONE }
+        AND (SELECT VALUE state FROM ONLY $app) = "disabled"
+        AND count(SELECT id FROM connect_audit WHERE event.action = "app.disabled" AND event.target = <string> $app) = 1
+        AND count(SELECT id FROM connect_audit WHERE event.action = "app.updated" AND event.target = <string> $app) = 0;
+};
+
+-- test: fermeture d'une application hors session système : refusée
+-- en tant que: gestionnaire
+RETURN fn::connect_app_close((SELECT * FROM ONLY <record> (SELECT * FROM ONLY passe:c).app)) == { closed: false, code: "CONNECT_PERMISSION_DENIED" };
+
+-- test: application fermée : plus aucune connexion d'application créée sur elle
+-- en tant que: membre
+RETURN fn::connect_connection_create({ tenant: "auth_organization:alpha", connector: "test_auth", auth_mode: "oauth2_client_credentials", label: "Trop tard", app: (SELECT * FROM ONLY passe:c).app, credential_parts: ["password", "login"] }).error.code = "CONNECT_APP_DISABLED";
+
+-- test: connexion écrite directement sur une application fermée : refusée par la garde
+-- attendu-erreur: CONNECT_APP_DISABLED
+CREATE connect_connection:tardive CONTENT { tenant: auth_organization:alpha, connector: "test_auth", major: 0, auth_mode: "oauth2_code", app: <record> (SELECT * FROM ONLY passe:c).app, owner: auth_identity:membre, label: "Tardive", secret_path: "connect/connections/tardive/credentials", state: "active", created_by: "system" };
+
+-- test: connexion existante rattachée directement à une application fermée : refusée par la garde
+-- attendu-erreur: CONNECT_APP_DISABLED
+{
+    CREATE connect_connection:deplacee CONTENT { tenant: auth_organization:alpha, connector: "test_auth", major: 0, auth_mode: "bearer", owner: auth_identity:membre, label: "Déplacée", secret_path: "connect/connections/deplacee/credentials", state: "active", created_by: "system" };
+    UPDATE connect_connection:deplacee SET app = <record> (SELECT * FROM ONLY passe:c).app;
+};
+
+-- test: aucune connexion rattachée à l'application fermée ; rouverte par son gestionnaire, elle sert de nouveau
+{
+    LET $app = <record> (SELECT * FROM ONLY passe:c).app;
+    LET $none = count(SELECT id FROM connect_connection WHERE app = $app AND state != "deleted");
+    LET $reopened = fn::connect_app_update({ app: <string> $app, state: "active" });
+    LET $created = fn::connect_connection_create({ tenant: "auth_organization:alpha", connector: "test_auth", auth_mode: "oauth2_client_credentials", label: "Rouverte", app: <string> $app, credential_parts: ["password", "login"] });
+    RETURN $none = 0 AND !record::exists(connect_connection:tardive) AND $reopened.data.state = "active" AND $created.ok
+        AND fn::connect_app_secret_destroy({ app: <string> $app }).error.code = "CONNECT_APP_IN_USE"
+        AND (SELECT VALUE state FROM ONLY $app) = "active";
 };

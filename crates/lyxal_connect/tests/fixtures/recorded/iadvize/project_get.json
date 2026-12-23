@@ -1,0 +1,185 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth2/token",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 43200
+      }
+    }
+  },
+  "input": {
+    "project_id": 1
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query Project($projectId: LegacyId!) {\n  project(projectId: $projectId) {\n    answersAssistanceSettings { cannedAnswersCategoryOrder cannedAnswersOrder isCannedAnswersAutocompleteEnabled isEndMessageEnabled isEndMessageVisioEnabled isSmartAnswersEnabled isStartMessageEnabled isStartMessageVisioEnabled }\n    archivedAt\n    authenticatedMessagingSettings { sessionDuration }\n    callSettings { isAutomaticPickupEnabled }\n    communitySettings { communityFaqUrl isCommunityEnabled isCommunityStartMessageEnabled }\n    currency\n    deskIdentifier\n    id\n    linkSettings { linkCategoryOrder linkOrder }\n    mirroringSettings { isCobrowsingClickEnabled isCobrowsingEnabled isMirroringEnabled }\n    name\n    notesSettings { isManualNotesEnabled isSmartSummaryEnabled }\n    notificationSettings { isCallVisualNotificationEnabled isChatVisualNotificationEnabled isVideoVisualNotificationEnable notificationSoundFile }\n    offerSettings { offerCategoryOrder offerOrder }\n    settings { isSatisfactionSurveyEnabled }\n    tagSettings { userCanCreateTag userCanTag userMustTag }\n    url\n  }\n}",
+      "variables": {
+        "projectId": 1
+      },
+      "operationName": "Project"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "project": {
+          "answersAssistanceSettings": {
+            "cannedAnswersCategoryOrder": "ALPHABETICAL_CATEGORY_ORDER",
+            "cannedAnswersOrder": "ALPHABETICAL_ORDER",
+            "isCannedAnswersAutocompleteEnabled": false,
+            "isEndMessageEnabled": false,
+            "isEndMessageVisioEnabled": false,
+            "isSmartAnswersEnabled": false,
+            "isStartMessageEnabled": false,
+            "isStartMessageVisioEnabled": false
+          },
+          "archivedAt": "2026-01-15T10:00:00Z",
+          "authenticatedMessagingSettings": {
+            "sessionDuration": "exemple"
+          },
+          "callSettings": {
+            "isAutomaticPickupEnabled": false
+          },
+          "communitySettings": {
+            "communityFaqUrl": "exemple",
+            "isCommunityEnabled": false,
+            "isCommunityStartMessageEnabled": false
+          },
+          "currency": "ADP",
+          "deskIdentifier": "exemple",
+          "id": "exemple",
+          "linkSettings": {
+            "linkCategoryOrder": "ALPHABETICAL_CATEGORY_ORDER",
+            "linkOrder": "ALPHABETICAL_ORDER"
+          },
+          "mirroringSettings": {
+            "isCobrowsingClickEnabled": false,
+            "isCobrowsingEnabled": false,
+            "isMirroringEnabled": false
+          },
+          "name": "exemple",
+          "notesSettings": {
+            "isManualNotesEnabled": false,
+            "isSmartSummaryEnabled": false
+          },
+          "notificationSettings": {
+            "isCallVisualNotificationEnabled": false,
+            "isChatVisualNotificationEnabled": false,
+            "isVideoVisualNotificationEnable": false,
+            "notificationSoundFile": "exemple"
+          },
+          "offerSettings": {
+            "offerCategoryOrder": "ALPHABETICAL_CATEGORY_ORDER",
+            "offerOrder": "ALPHABETICAL_ORDER"
+          },
+          "settings": {
+            "isSatisfactionSurveyEnabled": false
+          },
+          "tagSettings": {
+            "userCanCreateTag": false,
+            "userCanTag": false,
+            "userMustTag": false
+          },
+          "url": "exemple"
+        }
+      }
+    }
+  },
+  "output": {
+    "project": {
+      "answersAssistanceSettings": {
+        "cannedAnswersCategoryOrder": "ALPHABETICAL_CATEGORY_ORDER",
+        "cannedAnswersOrder": "ALPHABETICAL_ORDER",
+        "isCannedAnswersAutocompleteEnabled": false,
+        "isEndMessageEnabled": false,
+        "isEndMessageVisioEnabled": false,
+        "isSmartAnswersEnabled": false,
+        "isStartMessageEnabled": false,
+        "isStartMessageVisioEnabled": false
+      },
+      "archivedAt": "2026-01-15T10:00:00Z",
+      "authenticatedMessagingSettings": {
+        "sessionDuration": "exemple"
+      },
+      "callSettings": {
+        "isAutomaticPickupEnabled": false
+      },
+      "communitySettings": {
+        "communityFaqUrl": "exemple",
+        "isCommunityEnabled": false,
+        "isCommunityStartMessageEnabled": false
+      },
+      "currency": "ADP",
+      "deskIdentifier": "exemple",
+      "id": "exemple",
+      "linkSettings": {
+        "linkCategoryOrder": "ALPHABETICAL_CATEGORY_ORDER",
+        "linkOrder": "ALPHABETICAL_ORDER"
+      },
+      "mirroringSettings": {
+        "isCobrowsingClickEnabled": false,
+        "isCobrowsingEnabled": false,
+        "isMirroringEnabled": false
+      },
+      "name": "exemple",
+      "notesSettings": {
+        "isManualNotesEnabled": false,
+        "isSmartSummaryEnabled": false
+      },
+      "notificationSettings": {
+        "isCallVisualNotificationEnabled": false,
+        "isChatVisualNotificationEnabled": false,
+        "isVideoVisualNotificationEnable": false,
+        "notificationSoundFile": "exemple"
+      },
+      "offerSettings": {
+        "offerCategoryOrder": "ALPHABETICAL_CATEGORY_ORDER",
+        "offerOrder": "ALPHABETICAL_ORDER"
+      },
+      "settings": {
+        "isSatisfactionSurveyEnabled": false
+      },
+      "tagSettings": {
+        "userCanCreateTag": false,
+        "userCanTag": false,
+        "userMustTag": false
+      },
+      "url": "exemple"
+    }
+  }
+}

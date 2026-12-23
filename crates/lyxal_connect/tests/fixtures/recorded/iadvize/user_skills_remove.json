@@ -1,0 +1,155 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth2/token",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 43200
+      }
+    }
+  },
+  "input": {
+    "user_id": 1,
+    "skill_ids": [
+      1
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation UserSkillsRemove($userId: LegacyId!, $skillIds: [LegacyId!]!) {\n  userSkillsRemove(userId: $userId, skillIds: $skillIds) {\n    avatar\n    countryPreferences { dateFormat interfaceLanguage languages timeFormat timezone }\n    createdAt\n    deletedAt\n    email\n    firstName\n    id\n    isDeleted\n    lastName\n    presence { isOnline }\n    skills { createdAt id location { id } name parent { id } root { id } telephoneNumber updatedAt userCount }\n    userName\n  }\n}",
+      "variables": {
+        "userId": 1,
+        "skillIds": [
+          1
+        ]
+      },
+      "operationName": "UserSkillsRemove"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "userSkillsRemove": {
+          "avatar": "https://exemple.test/a",
+          "countryPreferences": {
+            "dateFormat": "DMY",
+            "interfaceLanguage": "af",
+            "languages": [
+              "exemple"
+            ],
+            "timeFormat": "CLASSIC",
+            "timezone": "exemple"
+          },
+          "createdAt": "2026-01-15T10:00:00Z",
+          "deletedAt": "2026-01-15T10:00:00Z",
+          "email": "exemple",
+          "firstName": "exemple",
+          "id": "exemple",
+          "isDeleted": false,
+          "lastName": "exemple",
+          "presence": {
+            "isOnline": false
+          },
+          "skills": [
+            {
+              "createdAt": "2026-01-15T10:00:00Z",
+              "id": "exemple",
+              "location": {
+                "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+              },
+              "name": "exemple",
+              "parent": {
+                "id": "exemple"
+              },
+              "root": {
+                "id": "exemple"
+              },
+              "telephoneNumber": "exemple",
+              "updatedAt": "2026-01-15T10:00:00Z",
+              "userCount": 1
+            }
+          ],
+          "userName": "exemple"
+        }
+      }
+    }
+  },
+  "output": {
+    "user_skills_remove": {
+      "avatar": "https://exemple.test/a",
+      "countryPreferences": {
+        "dateFormat": "DMY",
+        "interfaceLanguage": "af",
+        "languages": [
+          "exemple"
+        ],
+        "timeFormat": "CLASSIC",
+        "timezone": "exemple"
+      },
+      "createdAt": "2026-01-15T10:00:00Z",
+      "deletedAt": "2026-01-15T10:00:00Z",
+      "email": "exemple",
+      "firstName": "exemple",
+      "id": "exemple",
+      "isDeleted": false,
+      "lastName": "exemple",
+      "presence": {
+        "isOnline": false
+      },
+      "skills": [
+        {
+          "createdAt": "2026-01-15T10:00:00Z",
+          "id": "exemple",
+          "location": {
+            "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+          },
+          "name": "exemple",
+          "parent": {
+            "id": "exemple"
+          },
+          "root": {
+            "id": "exemple"
+          },
+          "telephoneNumber": "exemple",
+          "updatedAt": "2026-01-15T10:00:00Z",
+          "userCount": 1
+        }
+      ],
+      "userName": "exemple"
+    }
+  }
+}

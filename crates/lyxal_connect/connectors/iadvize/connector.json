@@ -1,0 +1,91 @@
+{
+  "id": "iadvize",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.iadvize.name",
+    "description": "connect.iadvize.description"
+  },
+  "categories": [
+    "marketing",
+    "communication"
+  ],
+  "stability": "beta",
+  "documentation": "https://docs.iadvize.dev/technologies/graphql-api",
+  "hosts": {
+    "exact": [
+      "api.iadvize.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.iadvize.com",
+  "auth": [
+    {
+      "kind": "session",
+      "apply": "bearer",
+      "parts": [
+        "username",
+        "password"
+      ],
+      "login": {
+        "url": "https://api.iadvize.com/oauth2/token",
+        "body": {
+          "form": {
+            "grant_type": "password",
+            "username": "secret.username",
+            "password": "secret.password"
+          }
+        },
+        "token": "/access_token",
+        "expires_in": "/expires_in",
+        "ttl_seconds": 43200
+      }
+    }
+  ],
+  "test": {
+    "operation": "project_list"
+  },
+  "services": [
+    {
+      "id": "projects",
+      "labels": {
+        "fr": "Projets, connecteurs et indicateurs",
+        "en": "Projects, connectors and indicators"
+      }
+    },
+    {
+      "id": "conversations",
+      "labels": {
+        "fr": "Conversations closes, étiquettes, conversions et visiteurs",
+        "en": "Closed conversations, tags, conversions and visitors"
+      }
+    },
+    {
+      "id": "users",
+      "labels": {
+        "fr": "Utilisateurs, groupes, rôles et compétences",
+        "en": "Users, groups, roles and skills"
+      }
+    },
+    {
+      "id": "routing",
+      "labels": {
+        "fr": "Groupes et règles de distribution, campagnes d'engagement",
+        "en": "Routing groups and rules, engagement campaigns"
+      }
+    },
+    {
+      "id": "knowledge",
+      "labels": {
+        "fr": "Bases de connaissances des assistants (produits et FAQ)",
+        "en": "Assistant knowledge sources (products and FAQs)"
+      }
+    },
+    {
+      "id": "messages",
+      "labels": {
+        "fr": "Messages sortants SMS et WhatsApp",
+        "en": "Outbound SMS and WhatsApp messages"
+      }
+    }
+  ]
+}

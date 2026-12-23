@@ -1,0 +1,82 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth2/token",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 43200
+      }
+    }
+  },
+  "input": {
+    "sms_outbound_message_send_input": {
+      "senderId": "exemple",
+      "recipientId": "exemple",
+      "text": "exemple",
+      "campaignId": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation SmsOutboundMessageSend($smsOutboundMessageSendInput: SMSOutboundSendMessage!) {\n  smsOutboundMessageSend(smsOutboundMessageSendInput: $smsOutboundMessageSendInput) {\n    messageId\n    messageText\n  }\n}",
+      "variables": {
+        "smsOutboundMessageSendInput": {
+          "senderId": "exemple",
+          "recipientId": "exemple",
+          "text": "exemple",
+          "campaignId": "exemple"
+        }
+      },
+      "operationName": "SmsOutboundMessageSend"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "errors": [
+        {
+          "message": "Erreur d'essai",
+          "extensions": {
+            "code": "THROTTLED"
+          }
+        }
+      ]
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

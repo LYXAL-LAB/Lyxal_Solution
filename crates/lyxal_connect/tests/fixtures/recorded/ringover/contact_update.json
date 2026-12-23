@@ -1,0 +1,59 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "public-api"
+  },
+  "input": {
+    "contact_id": 123456,
+    "firstname": "John",
+    "lastname": "Doe",
+    "company": "DoeCompany",
+    "is_shared": false
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/v2/contacts/123456",
+    "query": {},
+    "body_json": {
+      "firstname": "John",
+      "lastname": "Doe",
+      "company": "DoeCompany",
+      "is_shared": false
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "firstname": "John",
+      "lastname": "Doe",
+      "company": "DoeCompany",
+      "is_shared": false,
+      "numbers": [
+        {
+          "number": 33184800000,
+          "type": "mobile"
+        }
+      ]
+    }
+  },
+  "output": {
+    "firstname": "John",
+    "lastname": "Doe",
+    "company": "DoeCompany",
+    "is_shared": false,
+    "numbers": [
+      {
+        "number": 33184800000,
+        "type": "mobile"
+      }
+    ]
+  }
+}

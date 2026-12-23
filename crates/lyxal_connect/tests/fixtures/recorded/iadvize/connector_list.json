@@ -1,0 +1,184 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth2/token",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 43200
+      }
+    }
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query Connectors($connectorIds: [UUID!], $before: String, $after: String, $first: Int, $last: Int) {\n  connectors(connectorIds: $connectorIds, before: $before, after: $after, first: $first, last: $last) {\n    edges { cursor node { client { id name } clientId connectorVersions { changes connector { id } createdAt description id isPrivate logo name publishedAt status submittedAt updatedAt version } createdAt creatorId currentVersion { changes connector { id } createdAt description id isPrivate logo name publishedAt status submittedAt updatedAt version } id isPremium isPrivate isShowcase name updatedAt } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+      "variables": {},
+      "operationName": "Connectors"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "connectors": {
+          "edges": [
+            {
+              "cursor": "exemple",
+              "node": {
+                "client": {
+                  "id": "exemple",
+                  "name": "exemple"
+                },
+                "clientId": "exemple",
+                "connectorVersions": [
+                  {
+                    "changes": "exemple",
+                    "connector": {
+                      "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+                    },
+                    "createdAt": "2026-01-15T10:00:00Z",
+                    "description": "exemple",
+                    "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+                    "isPrivate": false,
+                    "logo": "https://exemple.test/a",
+                    "name": "exemple",
+                    "publishedAt": "2026-01-15T10:00:00Z",
+                    "status": "PUBLISHED",
+                    "submittedAt": "2026-01-15T10:00:00Z",
+                    "updatedAt": "2026-01-15T10:00:00Z",
+                    "version": "exemple"
+                  }
+                ],
+                "createdAt": "2026-01-15T10:00:00Z",
+                "creatorId": "exemple",
+                "currentVersion": {
+                  "changes": "exemple",
+                  "connector": {
+                    "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+                  },
+                  "createdAt": "2026-01-15T10:00:00Z",
+                  "description": "exemple",
+                  "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+                  "isPrivate": false,
+                  "logo": "https://exemple.test/a",
+                  "name": "exemple",
+                  "publishedAt": "2026-01-15T10:00:00Z",
+                  "status": "PUBLISHED",
+                  "submittedAt": "2026-01-15T10:00:00Z",
+                  "updatedAt": "2026-01-15T10:00:00Z",
+                  "version": "exemple"
+                },
+                "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+                "isPremium": false,
+                "isPrivate": false,
+                "isShowcase": false,
+                "name": "exemple",
+                "updatedAt": "2026-01-15T10:00:00Z"
+              }
+            }
+          ],
+          "pageInfo": {
+            "endCursor": "exemple",
+            "hasNextPage": true,
+            "hasPreviousPage": false,
+            "startCursor": "exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "connectors": [
+      {
+        "cursor": "exemple",
+        "node": {
+          "client": {
+            "id": "exemple",
+            "name": "exemple"
+          },
+          "clientId": "exemple",
+          "connectorVersions": [
+            {
+              "changes": "exemple",
+              "connector": {
+                "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+              },
+              "createdAt": "2026-01-15T10:00:00Z",
+              "description": "exemple",
+              "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+              "isPrivate": false,
+              "logo": "https://exemple.test/a",
+              "name": "exemple",
+              "publishedAt": "2026-01-15T10:00:00Z",
+              "status": "PUBLISHED",
+              "submittedAt": "2026-01-15T10:00:00Z",
+              "updatedAt": "2026-01-15T10:00:00Z",
+              "version": "exemple"
+            }
+          ],
+          "createdAt": "2026-01-15T10:00:00Z",
+          "creatorId": "exemple",
+          "currentVersion": {
+            "changes": "exemple",
+            "connector": {
+              "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+            },
+            "createdAt": "2026-01-15T10:00:00Z",
+            "description": "exemple",
+            "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+            "isPrivate": false,
+            "logo": "https://exemple.test/a",
+            "name": "exemple",
+            "publishedAt": "2026-01-15T10:00:00Z",
+            "status": "PUBLISHED",
+            "submittedAt": "2026-01-15T10:00:00Z",
+            "updatedAt": "2026-01-15T10:00:00Z",
+            "version": "exemple"
+          },
+          "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+          "isPremium": false,
+          "isPrivate": false,
+          "isShowcase": false,
+          "name": "exemple",
+          "updatedAt": "2026-01-15T10:00:00Z"
+        }
+      }
+    ]
+  },
+  "next": {
+    "after": "exemple"
+  }
+}

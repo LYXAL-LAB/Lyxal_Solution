@@ -3758,6 +3758,105 @@ taille de clé exigée, statut rendu pour une signature refusée, forme de `link
 liste des transactions (la référence montre un chemin `/v1/transactions`), débit toléré (non
 documenté), `PATCH` d'un paiement hors de l'annulation.
 
+### 17.24. Lot C7 ter et fermeture d'une application avant la destruction de ses secrets (faits) — décisions hors plan **à valider par le CTO**
+
+Deux travaux dans un même changement. Ce qui existe est décrit par le `README.md` (« Fermeture
+d'une application avant la destruction de ses secrets », « Connecteurs du lot C7 ter »,
+« Décisions prises au lot C7 ter »), `CONNECTORS.md` (§13) et `ROADMAP.md` (« Compléments du lot
+C7 ter »). **Rien n'est changé dans `lyxal_secrets`, `lyxal_crypto`, `lyxal_core` ni
+`lyxal_outbound`** ; aucune dépendance nouvelle ; ni le format de paquet ni le code Rust
+d'exécution ne changent ; aucun compte créé, aucune API appelée avec des identifiants.
+
+**A. Correction : application fermée avant la destruction de ses secrets.** Constat sur CM3
+(§17.23, point 9) : entre `fn::connect_app_signing_key_destroy` / `fn::connect_app_secret_destroy`
+(session système) et `fn::connect_app_delete`, `fn::connect_connection_create` acceptait encore
+l'application.
+
+1. `fn::connect_app_close($app)` (interne, session système) : `CONNECT_APP_IN_USE` si une
+   connexion non supprimée se sert de l'application, sinon `state = "disabled"` et `guarded_at`
+   posés ; appelée en tête des deux fonctions de destruction, donc dans la transaction du
+   contrôle et avant tout appel au coffre-fort. **À valider** : une destruction en échec laisse
+   l'application désactivée (rouverte par `fn::connect_app_update`).
+2. Champ `connect_app.guarded_at` (`option<datetime>`) et événement
+   `connect_connection_app_guard` sur `connect_connection` : une connexion non supprimée qui se
+   rattache à une application (création ; changement d'application à la réautorisation) écrit
+   la ligne de l'application (`WHERE state = "active"`), sinon `THROW "CONNECT_APP_DISABLED"`.
+   **À valider** : un `DEFINE EVENT` d'une table du module écrit une autre table du même module
+   (aucun autre module touché, aucun effet de bord externe) ; c'est la seule façon trouvée de
+   faire entrer en conflit deux transactions qui, sinon, ne font que se lire (isolation par
+   instantané : les deux étaient validées), l'auteur d'une connexion n'ayant pas le droit
+   d'écrire l'application.
+3. `connect_app_event` ignore une écriture de garde seule (ni journal ni événement
+   `connect.app.*`). **À valider.**
+4. Parcours OAuth : `fn::connect_oauth_consume` et `fn::connect_oauth_complete` refusent
+   `CONNECT_APP_DISABLED` (code existant) quand l'application du parcours n'est plus active.
+   **À valider** : changement de comportement pour une application désactivée à la main pendant
+   un parcours (il concluait).
+5. Contrats : aucune signature publique changée ; aucun code d'erreur nouveau ; `Connections::delete_app`
+   inchangée (documentation seulement) ; aucune migration (schéma déclaré par `schema/`, base
+   de développement recréée, §0).
+
+**Prouvé** (binaire `surreal` 3.3.4, module installé, hors dépôt) : moteurs `memory`, `rocksdb`
+et `surrealkv` — courses dirigées (les deux transactions ont lu avant l'écriture de l'autre) :
+une seule validée, l'autre en conflit ; courses libres (300 sur `memory`, 100 par moteur de
+disque) : jamais de connexion vivante sur une application fermée ; la même course sans la garde
+laisse cet état dans plus de 97 % des tirages. **Non prouvé** : TiKV (indisponible) ; la garde
+repose sur la détection des conflits écriture-écriture du moteur. **Résiduel connu** : une
+réautorisation qui bascule une connexion vers une autre application, fermée pendant l'échange,
+est refusée par la garde (la connexion garde son ancienne application) ; les jetons obtenus
+sont détruits par l'hôte comme pour tout parcours refusé.
+
+*Possibilités SurrealDB évaluées* : événement de table (`DEFINE EVENT`) — **utilisé** pour la
+garde (s'exécute sans les permissions de l'appelant, dans sa transaction) ; champ `VALUE` ou
+`COMPUTED` — non retenu (n'écrit pas une autre ligne) ; index unique — non retenu (interdit deux
+lignes, pas « une connexion vivante et une application fermée ») ; table de relation, plein
+texte, `LIVE`, `CHANGEFEED`, séquences, vues, accès, champs souples — sans objet ; transactions
+— la garde et le contrôle sont dans la transaction de l'appel ; permissions — inchangées.
+
+**B. Lot C7 ter** (programme France, §8.2 ; quinze services visés).
+
+1. **Livrés** : `ringover` (OpenAPI 3.1.1 « Ringover Public API » 2.1.0, licence propriétaire,
+   non recopiée ; clé d'API posée telle quelle, `token_template` `{token}` ; région en étiquette
+   d'adresse ; 165 opérations dans 10 services, 36 exclues) et `iadvize` (schéma GraphQL sans
+   licence, non recopié, chaîne G2 ; moyen `session` par adresse électronique et mot de passe ;
+   55 opérations dans 6 services, 23 exclues). Un cas enregistré par opération, rejoué
+   (`recorded_cases_lot_c7_ter`).
+2. **À valider — périmètre** : deux connecteurs au lieu des trois à cinq attendus. Didomi et
+   Docage ont une description publique mais pas de connecteur honnête avec les formats
+   existants (ROADMAP) ; onze services sans description publique lisible par machine.
+3. **À valider — catégorie** `telephony` nouvelle (libellés dans `seeds/connect_i18n.surql`).
+4. **À valider — Ringover** : région en étiquette d'adresse `config` (liste fermée) ; les 7
+   opérations des webhooks exclues (clés de signature rendues) et aucun déclencheur ; codes
+   d'accès des conférences et des réunions exclus comme des secrets ; numéros d'exemple
+   **entiers** de la description gardés dans les cas (numéros de démonstration du fournisseur,
+   que `[cases.replace]` ne remplace pas), adresses, noms et numéros en texte remplacés.
+5. **À valider — iAdvize** : texte SDL extrait hors dépôt du script de la documentation
+   statique publique (aucun fichier de schéma servi seul) ; moyen `session` employé pour un
+   échange OAuth 2.0 par mot de passe ; 8 mutations à `userErrors` et 2 anonymisations exclues
+   (un refus sortirait comme un succès) ; `publicKey` de la messagerie authentifiée traité comme
+   une clé (mutation exclue, champ jamais sélectionné).
+6. **À valider — générateur** (seul changement, testé par `scripts/connect/tests`) : un entier
+   d'exemple hors de l'intervalle signé de 64 bits est écarté des cas enregistrés (valeur
+   minimale du schéma à la place) : l'exemple `uint64` d'un identifiant de Ringover était lu
+   par SurrealDB comme un flottant arrondi et le cas ne se rejouait pas à l'identique. Sortie
+   des connecteurs existants inchangée (`check_connectors.py`).
+7. **Signalé, rien d'écrit** : un identifiant `uint64` au-delà de 2^63 − 1 rendu en nombre JSON
+   par un service est arrondi par la base dans la sortie d'une opération (limite du format,
+   pas propre à Ringover) : à confirmer aux essais réels de Ringover (`call_id`, `channel_id`)
+   et, s'il se produit, à porter au CTO (lecture en texte par le transport) ; corps de requête
+   d'un `GET` (Docage) ; liste de refus rendue à côté d'un objet nul dans un `200` GraphQL
+   (iAdvize).
+
+**Checklist** (`lyxal_standards_and_checklist.md` §13) : *Architecture* — tout reste dans
+`lyxal_connect` ; aucune dépendance nouvelle. *Core* — aucune entrée nouvelle (fonction interne
+appelée avec la ligne lue) ; entrées des connecteurs en règles du Core ; manque déjà connu (UUID
+en texte : `regex`). *SurrealQL* — une fonction interne, un champ, un événement ; `COMMENT` ;
+écritures vérifiées (`CONNECT_WRITE_FORBIDDEN`) ; bancs sous identités. *Rust* — aucun code
+d'exécution changé ; essais `tests/it/app_close.rs`, `tests/it/oauth.rs`. *Erreurs* — aucun code
+nouveau. *Événements* — aucun événement `connect.*` nouveau. *Cryptographie* — inchangée.
+*Zéro dette* — aucune migration, aucun alias, documents à l'état actuel. *Validation CTO* —
+décisions ci-dessus **non validées**.
+
 ## Annexe A — Décisions L1 à L32 en vigueur
 
 Validées par le CTO le 2026-11-30 (L31 et L32 après la PR 1) ; textes complets dans l'historique

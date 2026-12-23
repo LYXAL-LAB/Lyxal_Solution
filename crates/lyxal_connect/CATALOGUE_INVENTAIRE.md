@@ -231,15 +231,15 @@ site de l'éditeur et par recherche ; les autres datent du 2026-12-01.
 | HelloWork | Paie, RH, temps, recrutement | — | https://www.hellowork.com/ | priv | — | — | recrutement ; diffusion par partenariat |
 | Welcome to the Jungle (Welcome Kit) | Paie, RH, temps, recrutement | jeton | https://developers.welcomekit.co/ | doc | documentation en pages, jeton sur demande ; aucune description lisible par machine (2026-12-22) | webhooks | ATS |
 | Malt | Paie, RH, temps, recrutement | — | https://www.malt.fr/ | priv | — | — | pas d'API publique connue |
-| Pappers | Administration, données publiques, entreprises | clé | https://www.pappers.fr/api/documentation | nj | à confirmer | — | données légales des entreprises |
-| Societe.com | Administration, données publiques, entreprises | clé | https://www.societe.com/ | doc | à vérifier | — | données des entreprises |
+| Pappers | Administration, données publiques, entreprises | clé | https://www.pappers.fr/api/documentation | nj | documentation refusée depuis l'environnement (403 le 2026-12-23), aucune description servie sans clé trouvée | — | données légales des entreprises ; reporté au lot C7 ter |
+| Societe.com | Administration, données publiques, entreprises | clé | https://api.societe.com/apisite/documentations/v1/documentation-api.html | doc | référence en une page HTML, aucune description lisible par machine | — | données des entreprises ; reporté au lot C7 ter |
 | Infogreffe | Administration, données publiques, entreprises | — | https://www.infogreffe.fr/ | priv | — | — | API sur contrat |
 | Yousign | Signature électronique | clé (Bearer) | https://developers.yousign.com/ | doc | OpenAPI v3 ✓ (connecteur `yousign`, lot C1) | webhooks signés (HMAC-SHA256) | signature électronique française |
-| Universign | Signature électronique | Basic / jeton | https://docs.universign.com/ | doc | à confirmer | webhooks | signature et horodatage qualifiés |
-| Docage | Signature électronique | clé | https://api.docage.com/ | doc | à confirmer | webhooks | signature électronique française |
-| Contralia (Docapost) | Signature électronique | Basic | https://www.contralia.fr/ | nj | à vérifier | à vérifier | signature électronique |
-| Oodrive Sign | Signature électronique | à vérifier | https://www.oodrive.com/ | doc | à vérifier | — | signature électronique |
-| Lex Persona | Signature électronique | à vérifier | https://www.lex-persona.com/ | doc | à vérifier | — | signature électronique |
+| Universign | Signature électronique | Basic / jeton | https://apps.universign.com/docs/api | doc | référence en pages HTML, aucune description lisible par machine | webhooks | signature et horodatage qualifiés ; reporté au lot C7 ter |
+| Docage | Signature électronique | Basic (adresse électronique et clé) | https://api.docage.com/ | doc | OpenAPI 3.1.1 publique (`api.docage.com/openapi/v2-fr.json`, sans licence) | webhooks | signature électronique française ; reporté au lot C7 ter (listes en `GET` à corps de requête, dépôts de documents en multipart) |
+| Contralia (Docapost) | Signature électronique | Basic | https://www.contralia.fr/ | nj | aucune description publique trouvée (2026-12-23) | à vérifier | signature électronique ; reporté au lot C7 ter |
+| Oodrive Sign | Signature électronique | à vérifier | https://www.oodrive.com/ | nj | aucune description publique trouvée (2026-12-23) | — | signature électronique ; reporté au lot C7 ter |
+| Lex Persona | Signature électronique | à vérifier | https://www.lex-persona.com/ | nj | aucune description publique trouvée (Goodflag ; 2026-12-23) | — | signature électronique ; reporté au lot C7 ter |
 | Batappli | BTP, chantier, terrain | — | https://www.batappli.fr/ | priv | — | — | vérifié le 2026-12-21 : aucune documentation d'API sur le site de l'éditeur ni par recherche ; partenariat à demander |
 | Obat | BTP, chantier, terrain | — | https://www.obat.fr/ | priv | — | — | vérifié le 2026-12-21 : aucune documentation d'API sur le site de l'éditeur ni par recherche ; partenariat à demander |
 | Tolteck | BTP, chantier, terrain | — | https://www.tolteck.com/ | priv | — | — | vérifié le 2026-12-21 : aucune documentation d'API sur le site de l'éditeur ni par recherche ; partenariat à demander |
@@ -271,15 +271,15 @@ site de l'éditeur et par recherche ; les autres datent du 2026-12-01.
 | HelloAsso | Paiement, encaissement | OAuth2 client_credentials | https://dev.helloasso.com/ | doc | Swagger publié (à confirmer) | notifications | associations |
 | Weezevent | Événements, webinaires, billetterie | OAuth2 client_credentials | https://docapi.weezevent.com/ | doc | OpenAPI 3.1 par API (WeezTicket, WeezAccess, WeezPay ; Apache 2.0) | webhooks créés par Weezevent, signés par PBKDF2-HMAC-SHA256 (`SIGNATURE_256`) | billetterie, contrôle d'accès, paiement sans espèces ; connecteur `weezevent` (lot C7 bis) |
 | noCRM.io | CRM, ventes, prospection | clé | https://www.nocrm.io/api | doc | à confirmer | webhooks | CRM français |
-| Axeptio | Marketing, e-mailing, SMS | à vérifier | https://www.axept.io/ | nj | à vérifier | webhooks | consentement (RGPD) |
-| Didomi | Marketing, e-mailing, SMS | OAuth2 client_credentials | https://developers.didomi.io/ | doc | OpenAPI (à confirmer) | webhooks | consentement (RGPD) |
-| Sarbacane | Marketing, e-mailing, SMS | clé | https://developers.sarbacane.com/ | doc | à confirmer | webhooks | e-mailing français |
-| iAdvize | Support client | OAuth2 | https://developers.iadvize.com/ | doc | GraphQL et REST (à confirmer) | webhooks | conversation client |
-| Ringover | Téléphonie, SMS, centre d'appels | clé | https://developer.ringover.com/ | doc | OpenAPI (à confirmer) | webhooks | téléphonie d'entreprise française |
-| Diabolocom | Téléphonie, SMS, centre d'appels | à vérifier | https://www.diabolocom.com/ | doc | à vérifier | webhooks | centre de contact |
-| Kaspr | CRM, ventes, prospection | clé | https://developers.kaspr.io/ | nj | à vérifier | — | enrichissement de contacts |
+| Axeptio | Marketing, e-mailing, SMS | à vérifier | https://www.axept.io/ | nj | aucune description publique trouvée (404 le 2026-12-23) | webhooks | consentement (RGPD) ; reporté au lot C7 ter |
+| Didomi | Marketing, e-mailing, SMS | clé d'API échangée contre un jeton d'une heure (`POST /v1/sessions`) | https://developers.didomi.io/ | doc | OpenAPI 3.0.2 publique (`api.didomi.io/docs`, sans licence), inexacte (listes, pagination, schémas manquants) | webhooks | consentement (RGPD) ; reporté au lot C7 ter (description à corriger à la main) |
+| Sarbacane | Marketing, e-mailing, SMS | clé | https://developers.sarbacane.com/ | doc | référence en pages HTML, aucune description lisible par machine | webhooks | e-mailing français ; reporté au lot C7 ter |
+| iAdvize | Support client | jeton de 12 heures par adresse électronique et mot de passe (`oauth2/token`, moyen « session ») | https://docs.iadvize.dev/ | doc | schéma GraphQL (SDL) dans la documentation statique `graphql.iadvize.dev` (38 requêtes, 40 mutations, sans licence) ; API REST historique | webhooks | conversation client ; connecteur `iadvize` (lot C7 ter) |
+| Ringover | Téléphonie, SMS, centre d'appels | clé d'API dans `Authorization` (sans préfixe) | https://developer.ringover.com/ | doc | OpenAPI 3.1.1 « Ringover Public API » 2.1.0 (201 opérations, licence propriétaire) | webhooks signés (clé de signature rendue à la création) | téléphonie d'entreprise française ; connecteur `ringover` (lot C7 ter) |
+| Diabolocom | Téléphonie, SMS, centre d'appels | à vérifier | https://www.diabolocom.com/ | doc | collection Postman seulement, aucune description OpenAPI publique | webhooks | centre de contact ; reporté au lot C7 ter |
+| Kaspr | CRM, ventes, prospection | clé | https://developers.kaspr.io/ | nj | aucune description publique trouvée (2026-12-23) | — | enrichissement de contacts ; reporté au lot C7 ter |
 | Dropcontact | CRM, ventes, prospection | clé | https://developer.dropcontact.com/ | doc | OpenAPI ✓ (connecteur `dropcontact`, lot C1) | — | enrichissement d'adresses e-mail (RGPD) |
-| Plezi | Marketing, e-mailing, SMS | clé | https://www.plezi.co/ | nj | à vérifier | webhooks | marketing automation des PME |
+| Plezi | Marketing, e-mailing, SMS | clé | https://www.plezi.co/ | nj | portail des développeurs injoignable, description de l'application en erreur (500 le 2026-12-23) | webhooks | marketing automation des PME ; reporté au lot C7 ter |
 | OVHcloud | Développement, hébergement, supervision | clé applicative signée (SHA1) / OAuth2 | https://api.ovh.com/ | doc | schémas JSON (v1) et OpenAPI (v2) | — | signature SHA1 des requêtes v1 : besoin crypto à étudier ; OAuth2 en v2 |
 | Scaleway | Développement, hébergement, supervision | clé (X-Auth-Token) | https://www.scaleway.com/en/developers/api/ | nj | OpenAPI publiée par produit | — | déjà utilisé par lyxal_infra |
 | Gandi | Développement, hébergement, supervision | jeton (PAT) | https://api.gandi.net/docs/ | doc | OpenAPI publiée | webhooks | noms de domaine |
@@ -500,21 +500,21 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 174 | leboncoin (pro) | Commerce en ligne, caisse, places de marché | à vérifier | à vérifier | — | 0 : — |  | très fort | C7 bis reporté (API réservée aux partenaires) |
 | 175 | Zelty | Commerce en ligne, caisse, places de marché | jeton | documentation non joignable sans compte | webhooks | 0 : — |  | très fort | C7 bis reporté (aucune description publique) |
 | 176 | Zenchef | Agenda, rendez-vous, réservation | jeton | documentation non joignable | webhooks | 0 : — |  | très fort | C7 bis reporté (aucune description publique) |
-| 177 | Ringover | Téléphonie, SMS, centre d'appels | clé/jeton | OpenAPI (à confirmer) | webhooks | 4 : MK NG PD ZP | 1333 | très fort | C7 ter |
-| 178 | Pappers | Administration, données publiques, entreprises | — | à confirmer | — | 2 : MK ZP | 2728 | très fort | C7 ter |
-| 179 | Sarbacane | Marketing, e-mailing, SMS | — | à confirmer | webhooks | 1 : ZP | 1644 | très fort | C7 ter |
-| 180 | Plezi | Marketing, e-mailing, SMS | — | à vérifier | webhooks | 1 : ZP | 1855 | très fort | C7 ter |
-| 181 | Diabolocom | Téléphonie, SMS, centre d'appels | — | à vérifier | webhooks | 1 : MK |  | très fort | C7 ter |
-| 182 | Societe.com | Administration, données publiques, entreprises | — | à vérifier | — | 1 : MK |  | très fort | C7 ter |
-| 183 | Didomi | Marketing, e-mailing, SMS | OAuth2 client_credentials | OpenAPI (à confirmer) | webhooks | 0 : — |  | très fort | C7 ter |
-| 184 | Docage | Signature électronique | clé | à confirmer | webhooks | 0 : — |  | très fort | C7 ter |
-| 185 | iAdvize | Support client | OAuth2 | GraphQL et REST (à confirmer) | webhooks | 0 : — |  | très fort | C7 ter |
-| 186 | Lex Persona | Signature électronique | à vérifier | à vérifier | — | 0 : — |  | très fort | C7 ter |
-| 187 | Oodrive Sign | Signature électronique | à vérifier | à vérifier | — | 0 : — |  | très fort | C7 ter |
-| 188 | Universign | Signature électronique | Basic / jeton | à confirmer | webhooks | 0 : — |  | très fort | C7 ter |
-| 189 | Axeptio | Marketing, e-mailing, SMS | à vérifier | à vérifier | webhooks | 0 : — |  | très fort | C7 ter |
-| 190 | Contralia (Docapost) | Signature électronique | Basic | à vérifier | à vérifier | 0 : — |  | très fort | C7 ter |
-| 191 | Kaspr | CRM, ventes, prospection | clé | à vérifier | — | 0 : — |  | très fort | C7 ter |
+| 177 | Ringover | Téléphonie, SMS, centre d'appels | clé | OpenAPI 3.1.1 (licence propriétaire) | webhooks | 4 : MK NG PD ZP | 1333 | très fort | C7 ter (ringover : 165 opérations ; webhooks reportés) |
+| 178 | Pappers | Administration, données publiques, entreprises | — | aucune description servie sans clé trouvée | — | 2 : MK ZP | 2728 | très fort | C7 ter reporté (aucune description publique) |
+| 179 | Sarbacane | Marketing, e-mailing, SMS | — | référence en pages HTML | webhooks | 1 : ZP | 1644 | très fort | C7 ter reporté (aucune description lisible par machine) |
+| 180 | Plezi | Marketing, e-mailing, SMS | — | portail injoignable | webhooks | 1 : ZP | 1855 | très fort | C7 ter reporté (aucune description publique) |
+| 181 | Diabolocom | Téléphonie, SMS, centre d'appels | — | collection Postman seulement | webhooks | 1 : MK |  | très fort | C7 ter reporté (aucune description OpenAPI) |
+| 182 | Societe.com | Administration, données publiques, entreprises | — | référence en une page HTML | — | 1 : MK |  | très fort | C7 ter reporté (aucune description lisible par machine) |
+| 183 | Didomi | Marketing, e-mailing, SMS | clé contre jeton (session) | OpenAPI 3.0.2 (sans licence, inexacte) | webhooks | 0 : — |  | très fort | C7 ter reporté (description à corriger à la main) |
+| 184 | Docage | Signature électronique | Basic | OpenAPI 3.1.1 (sans licence) | webhooks | 0 : — |  | très fort | C7 ter reporté (listes en GET à corps, dépôts multipart) |
+| 185 | iAdvize | Support client | session (adresse électronique et mot de passe) | schéma GraphQL (sans licence) | webhooks | 0 : — |  | très fort | C7 ter (iadvize : 55 opérations ; mutations à userErrors reportées) |
+| 186 | Lex Persona | Signature électronique | à vérifier | aucune description publique trouvée | — | 0 : — |  | très fort | C7 ter reporté (aucune description publique) |
+| 187 | Oodrive Sign | Signature électronique | à vérifier | aucune description publique trouvée | — | 0 : — |  | très fort | C7 ter reporté (aucune description publique) |
+| 188 | Universign | Signature électronique | Basic / jeton | référence en pages HTML | webhooks | 0 : — |  | très fort | C7 ter reporté (aucune description lisible par machine) |
+| 189 | Axeptio | Marketing, e-mailing, SMS | à vérifier | aucune description publique trouvée | webhooks | 0 : — |  | très fort | C7 ter reporté (aucune description publique) |
+| 190 | Contralia (Docapost) | Signature électronique | Basic | aucune description publique trouvée | à vérifier | 0 : — |  | très fort | C7 ter reporté (aucune description publique) |
+| 191 | Kaspr | CRM, ventes, prospection | clé | aucune description publique trouvée | — | 0 : — |  | très fort | C7 ter reporté (aucune description publique) |
 | 192 | IONOS | Développement, hébergement, supervision | — | OpenAPI (à confirmer) | — | 1 : MK |  | très fort | C7 quater |
 | 193 | Gandi | Développement, hébergement, supervision | jeton (PAT) | OpenAPI publiée | webhooks | 0 : — |  | très fort | C7 quater |
 | 194 | Infomaniak | Développement, hébergement, supervision | jeton | OpenAPI (à confirmer) | — | 0 : — |  | très fort | C7 quater |

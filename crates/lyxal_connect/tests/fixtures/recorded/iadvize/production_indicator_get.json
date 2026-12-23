@@ -1,0 +1,71 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth2/token",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 43200
+      }
+    }
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query ProductionIndicator($projectIds: [LegacyId!], $channels: [Channel!], $resourceFilters: OpenConversationFilters) {\n  productionIndicator(projectIds: $projectIds, channels: $channels, resourceFilters: $resourceFilters) {\n    onGoingConversationsCount\n    pendingConversationsCount\n    snoozedConversationsCount\n  }\n}",
+      "variables": {},
+      "operationName": "ProductionIndicator"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "productionIndicator": {
+          "onGoingConversationsCount": 1,
+          "pendingConversationsCount": 1,
+          "snoozedConversationsCount": 1
+        }
+      }
+    }
+  },
+  "output": {
+    "production_indicator": {
+      "onGoingConversationsCount": 1,
+      "pendingConversationsCount": 1,
+      "snoozedConversationsCount": 1
+    }
+  }
+}

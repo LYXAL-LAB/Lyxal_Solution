@@ -1,0 +1,140 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth2/token",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 43200
+      }
+    }
+  },
+  "input": {
+    "project_id": 1
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query Visitors($before: String, $after: String, $first: Int, $last: Int, $projectId: Int!, $phoneNumber: String, $email: String) {\n  visitors(before: $before, after: $after, first: $first, last: $last, projectId: $projectId, phoneNumber: $phoneNumber, email: $email) {\n    edges { cursor node { address avatarUrl city country createdAt email externalId externalUserId firstName id lastName phoneNumber profileUrl project { archivedAt currency deskIdentifier id name url } source updatedAt username zipCode } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+      "variables": {
+        "projectId": 1
+      },
+      "operationName": "Visitors"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "visitors": {
+          "edges": [
+            {
+              "cursor": "exemple",
+              "node": {
+                "address": "exemple",
+                "avatarUrl": "https://exemple.test/a",
+                "city": "exemple",
+                "country": "exemple",
+                "createdAt": "2026-01-15T10:00:00Z",
+                "email": "exemple",
+                "externalId": "exemple",
+                "externalUserId": "exemple",
+                "firstName": "exemple",
+                "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+                "lastName": "exemple",
+                "phoneNumber": "exemple",
+                "profileUrl": "exemple",
+                "project": {
+                  "archivedAt": "2026-01-15T10:00:00Z",
+                  "currency": "ADP",
+                  "deskIdentifier": "exemple",
+                  "id": "exemple",
+                  "name": "exemple",
+                  "url": "exemple"
+                },
+                "source": "APPLE_BUSINESS_CHAT",
+                "updatedAt": "2026-01-15T10:00:00Z",
+                "username": "exemple",
+                "zipCode": "exemple"
+              }
+            }
+          ],
+          "pageInfo": {
+            "endCursor": "exemple",
+            "hasNextPage": true,
+            "hasPreviousPage": false,
+            "startCursor": "exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "visitors": [
+      {
+        "cursor": "exemple",
+        "node": {
+          "address": "exemple",
+          "avatarUrl": "https://exemple.test/a",
+          "city": "exemple",
+          "country": "exemple",
+          "createdAt": "2026-01-15T10:00:00Z",
+          "email": "exemple",
+          "externalId": "exemple",
+          "externalUserId": "exemple",
+          "firstName": "exemple",
+          "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+          "lastName": "exemple",
+          "phoneNumber": "exemple",
+          "profileUrl": "exemple",
+          "project": {
+            "archivedAt": "2026-01-15T10:00:00Z",
+            "currency": "ADP",
+            "deskIdentifier": "exemple",
+            "id": "exemple",
+            "name": "exemple",
+            "url": "exemple"
+          },
+          "source": "APPLE_BUSINESS_CHAT",
+          "updatedAt": "2026-01-15T10:00:00Z",
+          "username": "exemple",
+          "zipCode": "exemple"
+        }
+      }
+    ]
+  },
+  "next": {
+    "after": "exemple"
+  }
+}

@@ -1,0 +1,2193 @@
+{
+  "operations": [
+    {
+      "id": "callback_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Lancer un rappel entre deux numéros",
+        "en": "Initiate a callback between two numbers"
+      },
+      "input": {
+        "fields": {
+          "from_number": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "to_number": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "timeout": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 10,
+                  "max_value": 300
+                }
+              }
+            ]
+          },
+          "device": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ALL",
+                    "APP",
+                    "WEB",
+                    "SIP",
+                    "MOB",
+                    "EXT"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "clir": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "callback"
+        ],
+        "body": {
+          "json": {
+            "from_number": "input.from_number",
+            "to_number": "input.to_number",
+            "timeout": "input.timeout",
+            "device": "input.device",
+            "clir": "input.clir"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "call_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les appels terminés",
+        "en": "List terminated calls"
+      },
+      "input": {
+        "fields": {
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "limit_count": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "limit_offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 9000
+                }
+              }
+            ]
+          },
+          "last_id_returned": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "call_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ANSWERED",
+                    "MISSED",
+                    "OUT",
+                    "VOICEMAIL"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "ascending_order": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "summary",
+                          "transcription"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "calls"
+        ],
+        "query": {
+          "start_date": "input.start_date",
+          "end_date": "input.end_date",
+          "limit_count": "input.limit_count",
+          "limit_offset": "input.limit_offset",
+          "last_id_returned": "input.last_id_returned",
+          "call_type": "input.call_type",
+          "ascending_order": "input.ascending_order",
+          "expand": "input.expand"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "limit_offset",
+        "size": "input.limit_count"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/call_list",
+        "key": "calls"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "call_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les appels terminés par filtres avancés",
+        "en": "Search terminated calls with advanced filters"
+      },
+      "input": {
+        "fields": {
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "summary",
+                          "transcription"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ALL",
+                    "DIRECT",
+                    "IVR",
+                    "ADVANCED"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "ascending_order": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "call_type": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "ANSWERED",
+                          "MISSED",
+                          "OUT",
+                          "VOICEMAIL"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "advanced": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "ivrs": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "ivr_id": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "integer"
+                                            }
+                                          ]
+                                        },
+                                        "numbers": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "array_integers"
+                                            },
+                                            {
+                                              "rule": "array_length",
+                                              "options": {
+                                                "max_length": 1000
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "scenarios": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "array_integers"
+                                            },
+                                            {
+                                              "rule": "array_length",
+                                              "options": {
+                                                "max_length": 1000
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "groups": {
+                        "pipeline": [
+                          {
+                            "rule": "array_integers"
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "users": {
+                        "pipeline": [
+                          {
+                            "rule": "array_integers"
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "ext_numbers": {
+                        "pipeline": [
+                          {
+                            "rule": "array_integers"
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "int_numbers": {
+                        "pipeline": [
+                          {
+                            "rule": "array_integers"
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "stars": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "STAR1",
+                          "STAR2",
+                          "STAR3",
+                          "CHECK",
+                          "WARNING"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "contacts": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "tags": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "out_planning": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "no_digit": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "ringing": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "note": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "tag": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "short": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "long": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "amd": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "exclude_short_value": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "exclude_long_value": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "limit_count": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "limit_offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 9000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "last_id_returned": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "calls"
+        ],
+        "query": {
+          "expand": "input.expand"
+        },
+        "body": {
+          "json": {
+            "filter": "input.filter",
+            "start_date": "input.start_date",
+            "end_date": "input.end_date",
+            "ascending_order": "input.ascending_order",
+            "call_type": "input.call_type",
+            "advanced": "input.advanced",
+            "stars": "input.stars",
+            "contacts": "input.contacts",
+            "tags": "input.tags",
+            "out_planning": "input.out_planning",
+            "no_digit": "input.no_digit",
+            "ringing": "input.ringing",
+            "note": "input.note",
+            "tag": "input.tag",
+            "short": "input.short",
+            "long": "input.long",
+            "amd": "input.amd",
+            "exclude_short_value": "input.exclude_short_value",
+            "exclude_long_value": "input.exclude_long_value",
+            "limit_count": "input.limit_count",
+            "limit_offset": "input.limit_offset",
+            "last_id_returned": "input.last_id_returned"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/call_list",
+        "key": "calls"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "call_current_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les appels en cours",
+        "en": "List current (live) calls"
+      },
+      "input": {
+        "fields": {
+          "status": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "ANSWERED",
+                          "RINGING"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "interface": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "WEBRTC",
+                          "SIP",
+                          "MOBILE",
+                          "APP"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "direction": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "IN",
+                    "OUT"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "advanced": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "ivrs": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "ivr_id": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "integer"
+                                            }
+                                          ]
+                                        },
+                                        "numbers": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "array_integers"
+                                            },
+                                            {
+                                              "rule": "array_length",
+                                              "options": {
+                                                "max_length": 1000
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "scenarios": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "array_integers"
+                                            },
+                                            {
+                                              "rule": "array_length",
+                                              "options": {
+                                                "max_length": 1000
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "groups": {
+                        "pipeline": [
+                          {
+                            "rule": "array_integers"
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "users": {
+                        "pipeline": [
+                          {
+                            "rule": "array_integers"
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "limit_count": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "limit_offset": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "calls",
+          "current"
+        ],
+        "body": {
+          "json": {
+            "status": "input.status",
+            "interface": "input.interface",
+            "direction": "input.direction",
+            "advanced": "input.advanced",
+            "limit_count": "input.limit_count",
+            "limit_offset": "input.limit_offset"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/current_calls_list",
+        "key": "current"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "call_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un appel",
+        "en": "Get a specific call by ID"
+      },
+      "input": {
+        "fields": {
+          "call_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "calls",
+          "input.call_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "call_archive",
+      "effect": "write",
+      "labels": {
+        "fr": "Archiver un appel",
+        "en": "Archive a call by call ID"
+      },
+      "input": {
+        "fields": {
+          "call_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "calls",
+          "input.call_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "call_channel_recording_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'enregistrement d'un canal d'un appel",
+        "en": "Get call recording for a specific channel"
+      },
+      "input": {
+        "fields": {
+          "call_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "channel_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "calls",
+          "input.call_id",
+          "channels",
+          "input.channel_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "call_channel_archive",
+      "effect": "write",
+      "labels": {
+        "fr": "Archiver un canal d'un appel",
+        "en": "Archive a specific call channel"
+      },
+      "input": {
+        "fields": {
+          "call_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "channel_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "calls",
+          "input.call_id",
+          "channels",
+          "input.channel_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "call_survey_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les réponses au sondage d'un appel",
+        "en": "Get survey answers for a call"
+      },
+      "input": {
+        "fields": {
+          "call_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "calls",
+          "input.call_id",
+          "surveys"
+        ]
+      },
+      "output": {
+        "pointer": "/survey_list",
+        "key": "surveys"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "channel_dtmf_send",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer des tonalités DTMF pendant un appel en cours",
+        "en": "Send DTMF tones during a live call"
+      },
+      "input": {
+        "fields": {
+          "channel_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "dtmf": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "channels",
+          "input.channel_id",
+          "events",
+          "dtmf"
+        ],
+        "body": {
+          "json": {
+            "dtmf": "input.dtmf"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "channel_hangup",
+      "effect": "write",
+      "labels": {
+        "fr": "Raccrocher un canal d'un appel en cours",
+        "en": "Hang up a live call channel"
+      },
+      "input": {
+        "fields": {
+          "channel_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "channels",
+          "input.channel_id",
+          "events",
+          "hangup"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "channel_hold_toggle",
+      "effect": "write",
+      "labels": {
+        "fr": "Basculer la mise en attente d'un canal d'un appel en cours",
+        "en": "Toggle hold on a live call channel"
+      },
+      "input": {
+        "fields": {
+          "channel_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "channels",
+          "input.channel_id",
+          "events",
+          "hold",
+          "toggle"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "channel_mute_toggle",
+      "effect": "write",
+      "labels": {
+        "fr": "Basculer le micro d'un canal d'un appel en cours",
+        "en": "Toggle mute on a live call channel"
+      },
+      "input": {
+        "fields": {
+          "channel_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "channels",
+          "input.channel_id",
+          "events",
+          "mute",
+          "toggle"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "channel_record_toggle",
+      "effect": "write",
+      "labels": {
+        "fr": "Basculer l'enregistrement d'un canal d'un appel en cours",
+        "en": "Toggle recording on a live call channel"
+      },
+      "input": {
+        "fields": {
+          "channel_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "channels",
+          "input.channel_id",
+          "events",
+          "record",
+          "toggle"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "channel_transfer",
+      "effect": "write",
+      "labels": {
+        "fr": "Transférer un appel en cours vers un numéro ou un utilisateur",
+        "en": "Transfer a live call to another number or user"
+      },
+      "input": {
+        "fields": {
+          "channel_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "phone_number": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "channels",
+          "input.channel_id",
+          "events",
+          "transfer"
+        ],
+        "body": {
+          "json": {
+            "phone_number": "input.phone_number"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ivr_callback_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Lancer un rappel par un serveur vocal",
+        "en": "Initiate a callback through an IVR"
+      },
+      "input": {
+        "fields": {
+          "ivr_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "from_number": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "clir": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "to_number": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "timeout": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 20,
+                  "max_value": 300
+                }
+              }
+            ]
+          },
+          "integrations": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "salesforce": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "object": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "object_id": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "ivrs",
+          "input.ivr_id",
+          "callback"
+        ],
+        "body": {
+          "json": {
+            "from_number": "input.from_number",
+            "clir": "input.clir",
+            "to_number": "input.to_number",
+            "timeout": "input.timeout",
+            "integrations": "input.integrations"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "call_log_archive",
+      "effect": "write",
+      "labels": {
+        "fr": "Archiver des journaux d'appels",
+        "en": "Archive call logs"
+      },
+      "input": {
+        "fields": {
+          "channel_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "archive_cdr": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "log"
+        ],
+        "body": {
+          "json": {
+            "channel_ids": "input.channel_ids",
+            "archive_cdr": "input.archive_cdr"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "tag_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les étiquettes d'appel",
+        "en": "List all call tags"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "tags"
+        ]
+      },
+      "output": {
+        "pointer": "/list",
+        "key": "tags"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "tag_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une étiquette d'appel",
+        "en": "Create a new call tag"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "color": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ff6b6b",
+                    "F06292",
+                    "BA68C8",
+                    "9575CD",
+                    "7986CB",
+                    "64B5F6",
+                    "4FC3F7",
+                    "4DD0E1",
+                    "4DB6AC",
+                    "81C784",
+                    "AED581",
+                    "DCE775",
+                    "FFD54F",
+                    "FFB74D",
+                    "FF8A65",
+                    "A1887F",
+                    "E0E0E0",
+                    "90A4AE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "tags"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "color": "input.color",
+            "description": "input.description"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "tag_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une étiquette d'appel",
+        "en": "Get a tag by ID"
+      },
+      "input": {
+        "fields": {
+          "tag_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "tags",
+          "input.tag_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "task_team_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les tâches de l'équipe",
+        "en": "List team tasks"
+      },
+      "input": {
+        "fields": {
+          "type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "group_ids": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "user_ids": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "creation_date_start": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "creation_date_end": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit_count": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "limit_offset": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "order_direction": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "tasks",
+          "team"
+        ],
+        "body": {
+          "json": {
+            "type": "input.type",
+            "status": "input.status",
+            "group_ids": "input.group_ids",
+            "user_ids": "input.user_ids",
+            "creation_date_start": "input.creation_date_start",
+            "creation_date_end": "input.creation_date_end",
+            "limit_count": "input.limit_count",
+            "limit_offset": "input.limit_offset",
+            "order_by": "input.order_by",
+            "order_direction": "input.order_direction"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "task_team_batch_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un lot de tâches depuis une liste de numéros",
+        "en": "Create a batch of tasks from a list of numbers"
+      },
+      "input": {
+        "fields": {
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "CALL",
+                    "SMS",
+                    "MEET"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "data": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "IN_PROGRESS",
+                    "PENDING",
+                    "DONE",
+                    "DELETED"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "details": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "priority": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    1
+                  ]
+                }
+              }
+            ]
+          },
+          "scheduled_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "numbers": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "call_uuid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "tasks",
+          "team",
+          "create_batch"
+        ],
+        "body": {
+          "json": {
+            "type": "input.type",
+            "data": "input.data",
+            "status": "input.status",
+            "details": "input.details",
+            "priority": "input.priority",
+            "scheduled_date": "input.scheduled_date",
+            "numbers": "input.numbers",
+            "call_uuid": "input.call_uuid",
+            "user_id": "input.user_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "transcription_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les transcriptions d'appels",
+        "en": "List call transcriptions"
+      },
+      "input": {
+        "fields": {
+          "limit_count": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "limit_offset": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "audio_duration_from": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "audio_duration_to": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "created_from": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "created_to": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "transcriptions"
+        ],
+        "query": {
+          "limit_count": "input.limit_count",
+          "limit_offset": "input.limit_offset",
+          "search": "input.search",
+          "audio_duration_from": "input.audio_duration_from",
+          "audio_duration_to": "input.audio_duration_to",
+          "created_from": "input.created_from",
+          "created_to": "input.created_to"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "transcription_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la transcription d'un appel",
+        "en": "Get a single transcription by call ID"
+      },
+      "input": {
+        "fields": {
+          "call_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "transcriptions",
+          "input.call_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

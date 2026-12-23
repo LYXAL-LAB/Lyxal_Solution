@@ -1,0 +1,122 @@
+{
+  "id": "ringover",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.ringover.name",
+    "description": "connect.ringover.description"
+  },
+  "categories": [
+    "telephony"
+  ],
+  "stability": "beta",
+  "documentation": "https://developer.ringover.com/",
+  "hosts": {
+    "exact": [],
+    "suffixes": [
+      "ringover.com"
+    ]
+  },
+  "base_url": "https://{region}.ringover.com/v2",
+  "address_labels": {
+    "region": {
+      "source": "config",
+      "pipeline": [
+        {
+          "rule": "enum",
+          "options": {
+            "allowed": [
+              "public-api",
+              "public-api-us"
+            ],
+            "case_sensitive": true
+          }
+        }
+      ]
+    }
+  },
+  "auth": [
+    {
+      "kind": "bearer",
+      "apply": "bearer",
+      "token_template": "{token}"
+    }
+  ],
+  "rate_limit": {
+    "per_second": 2
+  },
+  "test": {
+    "operation": "team_get"
+  },
+  "services": [
+    {
+      "id": "team",
+      "labels": {
+        "fr": "Équipe, groupes, numéros, serveurs vocaux, salles de conférence et profils",
+        "en": "Team, groups, numbers, IVRs, conference rooms and profiles"
+      }
+    },
+    {
+      "id": "users",
+      "labels": {
+        "fr": "Utilisateurs, plannings, présences et pauses",
+        "en": "Users, plannings, presences and snoozes"
+      }
+    },
+    {
+      "id": "calls",
+      "labels": {
+        "fr": "Appels, appels en cours, rappels, étiquettes, transcriptions et tâches",
+        "en": "Calls, live calls, callbacks, tags, transcriptions and tasks"
+      }
+    },
+    {
+      "id": "campaigns",
+      "labels": {
+        "fr": "Campagnes d'appels sortants",
+        "en": "Outbound call campaigns"
+      }
+    },
+    {
+      "id": "workflow",
+      "labels": {
+        "fr": "Campagnes et modèles de parcours (workflow)",
+        "en": "Workflow campaigns and templates"
+      }
+    },
+    {
+      "id": "empower",
+      "labels": {
+        "fr": "Empower : appels analysés, résumés, moments clés et marqueurs",
+        "en": "Empower: analyzed calls, summaries, key moments and flags"
+      }
+    },
+    {
+      "id": "contacts",
+      "labels": {
+        "fr": "Contacts et numéros bloqués",
+        "en": "Contacts and blacklisted numbers"
+      }
+    },
+    {
+      "id": "conversations",
+      "labels": {
+        "fr": "Conversations, messages et SMS",
+        "en": "Conversations, messages and SMS"
+      }
+    },
+    {
+      "id": "whatsapp",
+      "labels": {
+        "fr": "WhatsApp : comptes, modèles, conversations et messages",
+        "en": "WhatsApp: accounts, templates, conversations and messages"
+      }
+    },
+    {
+      "id": "meets",
+      "labels": {
+        "fr": "Réunions (Meet) : sessions et participants",
+        "en": "Meets: sessions and participants"
+      }
+    }
+  ]
+}

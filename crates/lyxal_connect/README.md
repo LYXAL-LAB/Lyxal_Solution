@@ -32,8 +32,9 @@ relative), le **lot F2** (membre rendu d'une union GraphQL : rejets typés de Sw
 **lot M3** (signature HTTP de chaque requête par la clé de l'application), le
 **lot CM3** (connecteur Fintecture ; champs supplémentaires de la demande de jeton ; secret
 client d'une application détruit à sa suppression), le
-**lot C7** (connecteurs Procore et Inqom) et le **lot C7 bis** (connecteurs Sendcloud, Boxtal
-et Weezevent) ; la suite
+**lot C7** (connecteurs Procore et Inqom), le **lot C7 bis** (connecteurs Sendcloud, Boxtal
+et Weezevent) et le **lot C7 ter** (connecteurs Ringover et iAdvize ; application fermée aux
+nouveaux usages avant la destruction de ses secrets) ; la suite
 est dans
 [`ROADMAP.md`](ROADMAP.md). Écrire ou publier un connecteur :
 [`CONNECTORS.md`](CONNECTORS.md).
@@ -1175,6 +1176,10 @@ aucun code d'erreur nouveau ; `lyxal_crypto` et `lyxal_core` ne sont pas touché
   `Basic` vérifiés) ; paquet refusé `tests/fixtures/packages_refused/jeton_champ_secret`.
 * **Suppression d'une application** (`Connections::delete_app`, route
   `DELETE /api/v1/connect/apps/{id}`) : droit de l'appelant vérifié (`fn::connect_app_get`),
+  application **fermée aux nouveaux usages avant toute destruction** (lot C7 ter : les deux
+  fonctions de destruction passent l'application à `disabled` par `fn::connect_app_close`, dans
+  l'écriture même où elles contrôlent qu'aucune connexion non supprimée ne s'en sert ; voir
+  « Fermeture d'une application avant la destruction de ses secrets »),
   clé de signature détruite si elle est rangée, puis **secret client détruit**
   (`fn::connect_app_secret_destroy`, session système : `CONNECT_APP_IN_USE` tant qu'une
   connexion non supprimée se sert de l'application ; destruction immédiate de la fiche au
@@ -1816,6 +1821,152 @@ autres connecteurs (`--check` rejoué sur tous les connecteurs générés) :
 | Sorties des ressources uniques | `[output] list_keys = ["value"]` : une lecture sans réponse de collection (lecteur, plan Planner, profil, rapports…) rend tout son corps ; 39 opérations (`me_default_drive_get`, `user_drive_get`, `group_planner_get`, `todo_get`…) ne projettent plus une de leurs propriétés de liste |
 | Suivi | `spec_watch.py --fetch` demande `--max-bytes` (description de 45 Mio, 32 Mio permis par défaut) |
 | Version | `0.1.1` (régénération sur la `0.1.0` de la V1) |
+
+## Fermeture d'une application avant la destruction de ses secrets (lot C7 ter)
+
+Constat sur le lot CM3 : entre la destruction du secret client (ou de la clé de signature) en
+session système et `fn::connect_app_delete`, `fn::connect_connection_create` acceptait encore
+l'application ; une connexion pouvait donc naître sur une application dont le secret venait
+d'être détruit. Corrigé ainsi :
+
+* **Fermeture dans la même écriture que le contrôle** : `fn::connect_app_signing_key_destroy` et
+  `fn::connect_app_secret_destroy` appellent d'abord `fn::connect_app_close` (interne, session
+  système), qui refuse `CONNECT_APP_IN_USE` si une connexion non supprimée se sert de
+  l'application et, sinon, la passe à `disabled` (`guarded_at` posé) **dans la même
+  transaction**, avant toute destruction dans le coffre-fort. La ligne est écrite même si
+  l'application est déjà désactivée.
+* **Garde du rattachement** (`DEFINE EVENT connect_connection_app_guard` sur
+  `connect_connection`) : toute connexion non supprimée qui se rattache à une application
+  (création, ou changement d'application à la réautorisation) **écrit la ligne de
+  l'application** (`UPDATE … SET guarded_at = time::now() WHERE state = "active"`) ; application
+  absente ou désactivée : `THROW "CONNECT_APP_DISABLED"`, la connexion n'est pas écrite.
+  L'écriture se fait dans un événement de table parce que l'auteur d'une connexion n'a pas le
+  droit de modifier l'application (`connect.app.manage`).
+* **Pourquoi une écriture** : sur SurrealDB 3.3.4 (isolation par instantané), une création qui ne
+  fait que *lire* l'application et une fermeture qui ne fait que *lire* les connexions sont
+  toutes deux validées quand elles sont simultanées. Deux transactions qui *écrivent la même
+  ligne* entrent en conflit : une seule est validée, l'autre reçoit l'erreur de conflit
+  passagère de la base ; rejouée, elle lit l'état validé (application désactivée :
+  `CONNECT_APP_DISABLED` ; connexion vivante : `CONNECT_APP_IN_USE`).
+* **Parcours OAuth** : `fn::connect_oauth_consume` (avant tout échange du code) et
+  `fn::connect_oauth_complete` (après l'échange) refusent `CONNECT_APP_DISABLED` quand
+  l'application du parcours n'est plus active (issue notée sur la session d'autorisation ;
+  l'hôte détruit les jetons obtenus, comme pour tout parcours refusé) ; la garde départage une
+  fermeture simultanée de la conclusion.
+* **Journal et événements** : une écriture de garde seule (`guarded_at` sans changement d'état)
+  n'est ni journalisée ni publiée (`connect_app_event`) ; la désactivation par la fermeture
+  l'est, comme toute désactivation.
+* **Échec de la destruction** : un refus du coffre-fort après la fermeture laisse l'application
+  **désactivée** (aucune connexion ne peut s'y rattacher) ; la suppression se rejoue, ou
+  `fn::connect_app_update` (`state: "active"`) la rouvre.
+
+Vérifié sur le binaire `surreal` 3.3.4 avec le module installé : sur les moteurs `memory`,
+`rocksdb` et `surrealkv`, des courses dirigées (création d'une connexion et fermeture lancées
+ensemble, chacune ayant lu avant l'écriture de l'autre) ne valident qu'une des deux
+transactions, et 300 (`memory`) puis 100 courses libres par moteur de disque ne laissent jamais
+une connexion vivante sur une application fermée ; sans la garde, la même course laisse cet état
+dans plus de 97 % des tirages. **Non vérifié** : TiKV (moteur distribué, non disponible dans
+l'environnement). Essais : `tests/authentifications.test.surql`, `tests/autorisation.test.surql`,
+`tests/it/app_close.rs`, `tests/it/oauth.rs`
+(`a_flow_opened_before_its_application_is_closed_concludes_no_connection`).
+
+## Connecteurs du lot C7 ter : téléphonie et messagerie conversationnelle
+
+Deux connecteurs **générés** par `scripts/connect/generate.py` depuis une description publique,
+lue sans compte, relus (points de `coverage.md` cochés), en version `0.1.0`. Aucun compte n'a été
+créé et aucune API appelée avec une clé : les essais réels viennent à l'étape finale. Un cas
+enregistré par opération (plus un `404` et un `429` par service), rejoué par
+`tests/it/execute.rs` (`recorded_cases_lot_c7_ter`, groupe propre) ; données et opérations
+déclarées jouées par `tests/connectors/<id>.test.surql`. Libellés français écrits à la
+relecture ; noms, descriptions et catégorie `telephony` dans `seeds/connect_i18n.surql`. Aucune
+des deux descriptions ne porte de licence ouverte : elles ne sont **pas recopiées** (empreinte
+dans `coverage.md`). Chaque connecteur a une opération d'essai appelable sans entrée ; aucun n'a
+de « qui suis-je ». **Aucun** moyen d'authentification ni format déclaré nouveau ; un seul
+changement du générateur : un entier d'exemple hors de l'intervalle signé de 64 bits est écarté
+des cas enregistrés (identifiants `uint64` de Ringover).
+
+| Connecteur | Description | Authentification | Opérations | Points propres |
+| :--- | :--- | :--- | :--- | :--- |
+| `ringover` | OpenAPI 3.1.1 « Ringover Public API » 2.1.0 (`developer.ringover.com/web/openapi_public.yml`), licence propriétaire | Clé d'API posée telle quelle dans `Authorization` (moyen `bearer`, `token_template` `{token}`) ; région en étiquette d'adresse `region` de la configuration (`public-api` Europe, `public-api-us` États-Unis) | 165 dans 10 services (équipe, groupes, numéros et serveurs vocaux ; utilisateurs ; appels, rappels, étiquettes et transcriptions ; campagnes d'appels ; campagnes de parcours ; Empower ; contacts et numéros bloqués ; conversations et SMS ; WhatsApp ; réunions) ; 36 exclues | Listes par décalage (10, dont 9 par `limit_offset` / `limit_count`), par curseur (4) ; 6 `POST` qui ne font que lire (recherche d'appels, appels en cours, tâches, journaux et appels d'Empower, conversations WhatsApp) ; erreurs lues dans le statut HTTP ; débit déclaré de 2 appels par seconde |
+| `iadvize` | Schéma GraphQL (SDL) d'iAdvize, lu dans le script de sa documentation statique (`graphql.iadvize.dev`), sans licence ; chaîne G2 | Moyen `session` : adresse électronique et mot de passe d'un utilisateur échangés au point `oauth2/token` (formulaire `grant_type=password`) contre un jeton de 12 heures, les deux valeurs rangées dans `lyxal_secrets` | 55 dans 6 services (projets, connecteurs et indicateurs ; conversations closes, étiquettes, conversions et visiteurs ; utilisateurs, groupes, rôles et compétences ; distribution et campagnes d'engagement ; bases de connaissances ; messages sortants SMS et WhatsApp) ; 23 exclues | 31 requêtes et 24 mutations, toutes en `POST /graphql` ; 14 listes par curseur `pageInfo` (`graphql_cursor`), nœuds des arêtes sélectionnés (`edge_nodes`), connexions imbriquées non sélectionnées ; erreurs `graphql_errors` |
+
+Opérations **exclues parce qu'un secret y passerait** (entrées et réponses décrites cherchées sur
+`password`, `secret`, `token`, `key`, `totp`, `pin`) : Ringover — les 7 opérations des webhooks
+(les réponses portent les clés de signature `signing_key` et `event_signing_keys` ; la
+suppression part avec elles : cycle de vie à tenir en Rust), `POST /mcp/{token}` (clé d'API dans
+le chemin), code d'accès d'une salle de conférence (`pincode` dans le chemin), création et listes
+des réunions (code `pin` rendu) ; iAdvize — création et modification d'un utilisateur
+(`password` en entrée : `userCreate`, `userUpdate`, `professionalCreate`, `professionalUpdate`),
+authentification d'un visiteur d'essai (identifiants en entrée, `accessToken` rendu), réglage de
+la messagerie authentifiée d'un projet (`publicKey`, exclu par prudence ; le champ n'est jamais
+sélectionné par les lectures d'un projet, `[graphql] omit_fields`). Les champs nommés `key` qui
+restent (données personnalisées d'iAdvize) sont des noms de paires clé / valeur, pas des secrets.
+
+Autres exclusions : Ringover — provisionnement SCIM 2.0 (17 opérations destinées à un
+fournisseur d'identité), point MCP, envoi `multipart/form-data` d'un appel à Empower et import
+CSV de prospects (automatiques), téléchargement d'un fichier du CDN, statistiques d'Empower à
+sortie JSON ou CSV, `POST /contacts` (corps à deux formes : filtre ou création), `POST /users`
+(dépréciée, remplacée par l'invitation, reprise) ; iAdvize — 4 requêtes dépréciées
+(automatiques), 8 mutations dont les refus sont rendus dans `userErrors` d'une réponse `200`
+(liste d'une union, que le format déclaré ne lit pas : un refus sortirait comme un succès vide),
+2 anonymisations dont l'issue est rendue par `succeeded` à côté de l'objet, 3 requêtes que le
+document généré ne sait pas sélectionner (`metrics`, `visitorConversationCustomData`,
+`satisfactionSurveyResponses`).
+
+Écritures marquées sensibles en plus des suppressions : Ringover — rappels et appels lancés,
+actions sur un appel en cours (tonalités, raccrochage, transfert), démarrage et remise à zéro
+d'une campagne, envoi de SMS et de messages WhatsApp, attribution d'un numéro ; iAdvize — envoi
+de SMS et de messages WhatsApp sortants.
+
+Points **à confirmer aux essais réels** : Ringover — clé acceptée sans préfixe dans
+`Authorization` (la référence l'écrit ainsi), hôte de la région des États-Unis, fin des listes
+par décalage (page vide ou plus courte que `limit_count`), plafond `limit_offset` des appels
+(9 000), débit (2 par seconde déclarés), forme des corps d'erreur, grandeur réelle des
+identifiants `uint64` rendus (`call_id`, `channel_id` : arrondis par la base au-delà de
+2^63 − 1) ; iAdvize — demande de jeton
+(`grant_type=password`, champ `expires_in` rendu, limite de 10 connexions par minute et par
+utilisateur), absence de point de déconnexion, taille de page par défaut et plafond de `first`
+(100 d'après la documentation), forme de `errors[].extensions.code`, débit (non publié),
+sélections générées (profondeur 2) acceptées par le serveur.
+
+Services prévus au lot C7 ter **reportés** (ROADMAP, « Compléments du lot C7 ter »), avec leur
+raison :
+
+| Service | Raison du report |
+| :--- | :--- |
+| Didomi | Description OpenAPI 3.0.2 publique (`api.didomi.io/docs`, sans licence) et moyen `session` suffisant (`POST /v1/sessions`, clé d'API contre un jeton d'une heure), mais description trop inexacte pour générer : listes décrites en tableaux quand le service rend `{ total, limit, skip, data }`, `$limit` et `$skip` absents de la plupart des listes, schémas référencés manquants, paramètre de chemin non déclaré ; à reprendre avec des corrections écrites à la main |
+| Docage | Description OpenAPI 3.1.1 publique (`api.docage.com/openapi/v2-fr.json`, sans licence, Basic adresse électronique et clé) : toutes les listes sont des `GET` à corps de requête (que le transport déclaré n'envoie pas) et le dépôt des documents d'un parcours de signature est en `multipart/form-data` de fichiers : formats manquants, connecteur réduit à des lectures unitaires sans intérêt |
+| Diabolocom | Collection Postman seulement, aucune description OpenAPI publique |
+| Universign | Référence en pages HTML (`apps.universign.com/docs/api`), aucune description lisible par machine |
+| Sarbacane | Référence en pages HTML (`developers.sarbacane.com`), aucune description lisible par machine |
+| Societe.com | Référence en une page HTML (`api.societe.com`), aucune description lisible par machine |
+| Pappers | Documentation refusée depuis l'environnement (`403`) ; aucune description servie sans clé trouvée |
+| Plezi | Portail des développeurs injoignable le 2026-12-23 ; description de l'application en erreur (`500`) |
+| Kaspr, Axeptio, Lex Persona (Goodflag), Oodrive Sign, Contralia | Aucune description publique trouvée (hôtes de documentation injoignables, `404` ou `401`) |
+| Ringover, compléments | Webhooks (18 événements décrits : abonnement à tenir en Rust, clés de signature rendues à la création) ; création d'un contact (`POST /contacts`, à écrire à la main) ; envoi d'un enregistrement à Empower (multipart) ; import CSV de prospects ; SCIM |
+| iAdvize, compléments | Mutations à `userErrors` et anonymisations (style d'erreur lisant une liste de refus dans un `200`, ou fonctions propres) ; création d'utilisateurs (mot de passe en entrée : chemin Rust) ; indicateurs `metrics` et réponses aux enquêtes ; webhooks et API REST historique |
+
+## Décisions prises au lot C7 ter, absentes du plan (à valider par le CTO)
+
+| Point | Décision |
+| :--- | :--- |
+| Périmètre du lot | Deux connecteurs livrés sur quinze services visés (trois à cinq étaient attendus) : Didomi et Docage ont une description publique mais ne donnent pas un connecteur honnête avec les formats existants ; les onze autres n'ont aucune description publique lisible par machine |
+| Garde du rattachement | L'événement de table `connect_connection_app_guard` **écrit** `connect_app.guarded_at` (champ nouveau) à chaque rattachement d'une connexion : seule façon trouvée, sur SurrealDB 3.3.4, de faire entrer en conflit la création d'une connexion et la fermeture de son application ; l'écriture passe par un événement parce que l'auteur d'une connexion n'a pas `connect.app.manage` |
+| Fermeture avant destruction | `fn::connect_app_close` (interne) désactive l'application dans les deux fonctions de destruction ; une destruction en échec laisse l'application désactivée (rouverte par `fn::connect_app_update`) plutôt que de la rouvrir d'elle-même |
+| Journal de l'application | `connect_app_event` ignore une écriture de garde seule (`guarded_at` changé sans changement d'état) : ni ligne de journal ni événement `connect.app.*` à chaque connexion créée |
+| Parcours OAuth | `fn::connect_oauth_consume` et `fn::connect_oauth_complete` refusent `CONNECT_APP_DISABLED` (code existant) quand l'application n'est plus active ; auparavant une application désactivée après le début d'un parcours le laissait conclure |
+| Catégorie | Catégorie nouvelle `telephony` (Ringover), libellés français et anglais ; iAdvize rangé dans `marketing` et `communication` |
+| Ringover, région | Étiquette d'adresse `region` de source `config` (liste fermée `public-api`, `public-api-us`) plutôt que deux connecteurs : une clé d'API ne vaut que pour sa région |
+| Ringover, clé | Moyen `bearer` avec `token_template` `{token}` : la clé est posée seule dans `Authorization`, sans le mot `Bearer` |
+| Ringover, cas enregistrés | Adresses électroniques, noms et numéros en texte des exemples remplacés (`[cases.replace]` : `@exemple.test`, tranches de numéros fictifs de l'Arcep) ; les numéros d'exemple **entiers** du fournisseur (numéros de démonstration de la description, que `[cases.replace]` ne remplace pas) et quelques prénoms et noms génériques d'exemple restent |
+| Générateur, entiers d'exemple | Un entier d'exemple hors de l'intervalle signé de 64 bits (exemple `uint64` d'un identifiant de Ringover) est écarté des cas enregistrés, la valeur minimale du schéma prise à la place : SurrealDB le lit comme un flottant arrondi et le cas ne se rejouait pas à l'identique ; essai unitaire ; génération des autres connecteurs identique (contrôlée par `check_connectors.py`) |
+| Identifiants `uint64` | Signalé, rien d'écrit : un identifiant au-delà de 2^63 − 1 rendu en nombre JSON serait arrondi par la base dans la sortie d'une opération (limite du format, pas propre à Ringover) ; les entrées d'identifiant d'appel et de canal de Ringover sont des textes ; à confirmer aux essais réels, puis à porter au CTO s'il se produit |
+| Ringover, webhooks | Aucun déclencheur : créer un webhook rend sa clé de signature ; les 7 opérations des webhooks sont exclues (suppression comprise) jusqu'à l'abonnement tenu en Rust |
+| iAdvize, source | Le schéma n'est pas servi seul : le texte SDL est extrait, hors dépôt, du script de la documentation statique publique (`graphql.iadvize.dev`) ; sans licence, non recopié, pas de `[source] download` (`spec_watch.py` le dit indisponible) |
+| iAdvize, moyen | Moyen `session` existant pour un échange OAuth 2.0 par mot de passe (`grant_type=password`) : adresse électronique et mot de passe d'un utilisateur d'iAdvize rangés dans `lyxal_secrets`, jeton de 12 heures gardé en mémoire par nœud ; aucun moyen nouveau |
+| iAdvize, refus dans un succès | Les mutations qui rendent leurs refus dans `userErrors` (liste d'une union) sont exclues plutôt que livrées : le style `graphql_errors` lit `errors` et le membre rendu d'une union (`errors.rejection`), pas une liste de refus à côté d'un objet nul |
+| iAdvize, clé publique | `AuthenticatedMessagingSettings.publicKey` jamais sélectionné et sa mutation exclue : ce n'est pas un secret au sens strict, mais un réglage d'authentification nommé « key » |
+| iAdvize, scalaires | `LegacyId` contrôlé comme un entier, `Duration` comme un texte (`[graphql.scalars]`) |
 
 ## Connecteurs du lot C7 bis : commerce et logistique
 

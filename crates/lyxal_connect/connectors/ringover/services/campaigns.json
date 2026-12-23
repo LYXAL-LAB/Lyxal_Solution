@@ -1,0 +1,1591 @@
+{
+  "operations": [
+    {
+      "id": "campaign_call_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les campagnes d'appels sortants",
+        "en": "List all outbound call campaigns"
+      },
+      "input": {
+        "fields": {
+          "limit_count": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "limit_offset": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "ascending_order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "is_running": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "campaigns",
+          "call"
+        ],
+        "query": {
+          "limit_count": "input.limit_count",
+          "limit_offset": "input.limit_offset",
+          "ascending_order": "input.ascending_order",
+          "is_running": "input.is_running"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "limit_offset",
+        "size": "input.limit_count"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/campaign_calllist_list",
+        "key": "call"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "campaign_call_list_mine",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les campagnes actives attribuées à l'utilisateur de la clé",
+        "en": "List active campaigns assigned to the user of the key"
+      },
+      "input": {
+        "fields": {
+          "limit_count": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "limit_offset": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "campaigns",
+          "call",
+          "user"
+        ],
+        "query": {
+          "limit_count": "input.limit_count",
+          "limit_offset": "input.limit_offset"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "limit_offset",
+        "size": "input.limit_count"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/campaign_calllist_list",
+        "key": "user"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "campaign_call_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une campagne d'appels",
+        "en": "Get a specific campaign by UUID"
+      },
+      "input": {
+        "fields": {
+          "campaignscalllistuuid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "campaigns",
+          "call",
+          "input.campaignscalllistuuid"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "campaign_call_group_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les groupes d'une campagne d'appels",
+        "en": "List groups assigned to a campaign"
+      },
+      "input": {
+        "fields": {
+          "campaignscalllistuuid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "limit_count": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "limit_offset": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "campaigns",
+          "call",
+          "input.campaignscalllistuuid",
+          "groups"
+        ],
+        "query": {
+          "limit_count": "input.limit_count",
+          "limit_offset": "input.limit_offset"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "campaign_call_group_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Attribuer des groupes à une campagne d'appels",
+        "en": "Assign groups to a campaign"
+      },
+      "input": {
+        "fields": {
+          "campaignscalllistuuid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "to_groups": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "campaigns",
+          "call",
+          "input.campaignscalllistuuid",
+          "groups"
+        ],
+        "body": {
+          "json": {
+            "to_groups": "input.to_groups"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "campaign_call_group_remove",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer des groupes d'une campagne d'appels",
+        "en": "Remove groups from a campaign"
+      },
+      "input": {
+        "fields": {
+          "campaignscalllistuuid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "to_groups": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "campaigns",
+          "call",
+          "input.campaignscalllistuuid",
+          "groups"
+        ],
+        "query": {
+          "to_groups": "input.to_groups"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "campaign_call_log_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister le journal d'audit d'une campagne d'appels",
+        "en": "Get campaign audit logs"
+      },
+      "input": {
+        "fields": {
+          "campaignscalllistuuid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "campaigns",
+          "call",
+          "input.campaignscalllistuuid",
+          "logs"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "campaign_call_maxretry_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier le nombre maximal de tentatives d'une campagne d'appels",
+        "en": "Update maximum retry attempts"
+      },
+      "input": {
+        "fields": {
+          "campaignscalllistuuid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "new_max_retry": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "campaigns",
+          "call",
+          "input.campaignscalllistuuid",
+          "maxretry",
+          "input.new_max_retry"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "campaign_call_rename",
+      "effect": "write",
+      "labels": {
+        "fr": "Renommer une campagne d'appels",
+        "en": "Rename a campaign"
+      },
+      "input": {
+        "fields": {
+          "campaignscalllistuuid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "newname": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "campaigns",
+          "call",
+          "input.campaignscalllistuuid",
+          "name",
+          "input.newname"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "campaign_call_number_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les contacts de la file d'une campagne d'appels",
+        "en": "List contacts in a campaign's call queue"
+      },
+      "input": {
+        "fields": {
+          "campaignscalllistuuid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "limit_count": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "limit_offset": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "campaigns",
+          "call",
+          "input.campaignscalllistuuid",
+          "numbers"
+        ],
+        "query": {
+          "limit_count": "input.limit_count",
+          "limit_offset": "input.limit_offset"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "campaign_call_number_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter des contacts à la file d'une campagne d'appels",
+        "en": "Add contacts to a campaign's call queue"
+      },
+      "input": {
+        "fields": {
+          "campaignscalllistuuid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "to_numbers": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "to_number": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "priority_order": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "json_csv_infos": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "campaigns",
+          "call",
+          "input.campaignscalllistuuid",
+          "numbers"
+        ],
+        "body": {
+          "json": {
+            "to_numbers": "input.to_numbers"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "campaign_call_number_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier les données des contacts d'une campagne d'appels",
+        "en": "Update metadata for campaign contacts"
+      },
+      "input": {
+        "fields": {
+          "campaignscalllistuuid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "to_numbers": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "to_number": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "json_csv_infos": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "campaigns",
+          "call",
+          "input.campaignscalllistuuid",
+          "numbers"
+        ],
+        "body": {
+          "json": {
+            "to_numbers": "input.to_numbers"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "campaign_call_number_remove",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer des contacts de la file d'une campagne d'appels",
+        "en": "Remove contacts from a campaign's call queue"
+      },
+      "input": {
+        "fields": {
+          "campaignscalllistuuid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "to_numbers": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000,
+                  "min_length": 1
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "campaigns",
+          "call",
+          "input.campaignscalllistuuid",
+          "numbers"
+        ],
+        "query": {
+          "to_numbers": "input.to_numbers"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "campaign_call_number_column_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter une colonne de données aux contacts d'une campagne d'appels",
+        "en": "Add a custom data column to campaign contacts"
+      },
+      "input": {
+        "fields": {
+          "campaignscalllistuuid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "numbers_data": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "campaigns",
+          "call",
+          "input.campaignscalllistuuid",
+          "numbers",
+          "columns"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "numbers_data": "input.numbers_data"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "campaign_call_number_column_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une colonne de données des contacts d'une campagne d'appels",
+        "en": "Delete a custom data column from campaign contacts"
+      },
+      "input": {
+        "fields": {
+          "campaignscalllistuuid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "campaigns",
+          "call",
+          "input.campaignscalllistuuid",
+          "numbers",
+          "columns"
+        ],
+        "query": {
+          "name": "input.name"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "campaign_call_number_column_rename",
+      "effect": "write",
+      "labels": {
+        "fr": "Renommer une colonne de données des contacts d'une campagne d'appels",
+        "en": "Rename a custom data column in campaign contacts"
+      },
+      "input": {
+        "fields": {
+          "campaignscalllistuuid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "old_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "new_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "campaigns",
+          "call",
+          "input.campaignscalllistuuid",
+          "numbers",
+          "columns",
+          "rename"
+        ],
+        "body": {
+          "json": {
+            "old_name": "input.old_name",
+            "new_name": "input.new_name"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "campaign_call_number_column_switch",
+      "effect": "write",
+      "labels": {
+        "fr": "Échanger la position de deux colonnes de données d'une campagne d'appels",
+        "en": "Swap the position of two custom columns"
+      },
+      "input": {
+        "fields": {
+          "campaignscalllistuuid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "column1": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "in_social_data": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "column2": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "in_social_data": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "campaigns",
+          "call",
+          "input.campaignscalllistuuid",
+          "numbers",
+          "columns",
+          "switch"
+        ],
+        "body": {
+          "json": {
+            "column1": "input.column1",
+            "column2": "input.column2"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "campaign_call_reset",
+      "effect": "write",
+      "labels": {
+        "fr": "Remettre une campagne d'appels à son état initial",
+        "en": "Reset a campaign to its initial state"
+      },
+      "input": {
+        "fields": {
+          "campaignscalllistuuid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "campaigns",
+          "call",
+          "input.campaignscalllistuuid",
+          "reset"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "campaign_call_script_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Attribuer ou retirer le script d'appel d'une campagne",
+        "en": "Assign or remove a call script"
+      },
+      "input": {
+        "fields": {
+          "campaignscalllistuuid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "script_uuid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "campaigns",
+          "call",
+          "input.campaignscalllistuuid",
+          "script"
+        ],
+        "body": {
+          "json": {
+            "script_uuid": "input.script_uuid"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "campaign_call_start",
+      "effect": "write",
+      "labels": {
+        "fr": "Démarrer une campagne d'appels",
+        "en": "Start a campaign"
+      },
+      "input": {
+        "fields": {
+          "campaignscalllistuuid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "campaigns",
+          "call",
+          "input.campaignscalllistuuid",
+          "start"
+        ],
+        "body": {
+          "json": {
+            "start_date": "input.start_date"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "campaign_call_start_date_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier la date de démarrage prévue d'une campagne d'appels",
+        "en": "Edit a campaign's scheduled start date"
+      },
+      "input": {
+        "fields": {
+          "campaignscalllistuuid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "campaigns",
+          "call",
+          "input.campaignscalllistuuid",
+          "start",
+          "edit"
+        ],
+        "body": {
+          "json": {
+            "start_date": "input.start_date"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "campaign_call_stop",
+      "effect": "write",
+      "labels": {
+        "fr": "Arrêter une campagne d'appels",
+        "en": "Stop a running campaign"
+      },
+      "input": {
+        "fields": {
+          "campaignscalllistuuid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "campaigns",
+          "call",
+          "input.campaignscalllistuuid",
+          "stop"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "campaign_call_tag_replace",
+      "effect": "write",
+      "labels": {
+        "fr": "Remplacer les étiquettes d'une campagne d'appels",
+        "en": "Replace all tags on a campaign"
+      },
+      "input": {
+        "fields": {
+          "campaignscalllistuuid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "tags": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "campaigns",
+          "call",
+          "input.campaignscalllistuuid",
+          "tags"
+        ],
+        "body": {
+          "json": {
+            "tags": "input.tags"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "campaign_call_tag_clear",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer toutes les étiquettes d'une campagne d'appels",
+        "en": "Remove all tags from a campaign"
+      },
+      "input": {
+        "fields": {
+          "campaignscalllistuuid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "campaigns",
+          "call",
+          "input.campaignscalllistuuid",
+          "tags"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "campaign_call_tag_remove",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer une étiquette d'une campagne d'appels",
+        "en": "Remove a specific tag from a campaign"
+      },
+      "input": {
+        "fields": {
+          "campaignscalllistuuid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "tag_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "campaigns",
+          "call",
+          "input.campaignscalllistuuid",
+          "tags",
+          "input.tag_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "campaign_call_user_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les utilisateurs d'une campagne d'appels",
+        "en": "List users assigned to a campaign"
+      },
+      "input": {
+        "fields": {
+          "campaignscalllistuuid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "limit_count": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "limit_offset": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "campaigns",
+          "call",
+          "input.campaignscalllistuuid",
+          "users"
+        ],
+        "query": {
+          "limit_count": "input.limit_count",
+          "limit_offset": "input.limit_offset"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "campaign_call_user_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Attribuer des utilisateurs à une campagne d'appels",
+        "en": "Assign individual users to a campaign"
+      },
+      "input": {
+        "fields": {
+          "campaignscalllistuuid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "to_users": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "campaigns",
+          "call",
+          "input.campaignscalllistuuid",
+          "users"
+        ],
+        "body": {
+          "json": {
+            "to_Users": "input.to_users"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "campaign_call_user_remove",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer des utilisateurs d'une campagne d'appels",
+        "en": "Remove users from a campaign"
+      },
+      "input": {
+        "fields": {
+          "campaignscalllistuuid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "to_users": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "campaigns",
+          "call",
+          "input.campaignscalllistuuid",
+          "users"
+        ],
+        "query": {
+          "to_Users": "input.to_users"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

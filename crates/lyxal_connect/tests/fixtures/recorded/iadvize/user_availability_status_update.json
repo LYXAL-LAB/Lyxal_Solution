@@ -1,0 +1,89 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth2/token",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 43200
+      }
+    }
+  },
+  "input": {
+    "input": {
+      "operatorId": 1,
+      "origin": "exemple",
+      "availabilities": [
+        {
+          "channel": "CALL",
+          "status": "AVAILABLE"
+        }
+      ]
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation UserAvailabilityStatusUpdate($input: UserAvailabilityInput!) {\n  userAvailabilityStatusUpdate(input: $input) {\n    _unusedField\n  }\n}",
+      "variables": {
+        "input": {
+          "operatorId": 1,
+          "origin": "exemple",
+          "availabilities": [
+            {
+              "channel": "CALL",
+              "status": "AVAILABLE"
+            }
+          ]
+        }
+      },
+      "operationName": "UserAvailabilityStatusUpdate"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "userAvailabilityStatusUpdate": {
+          "_unusedField": false
+        }
+      }
+    }
+  },
+  "output": {
+    "user_availability_status_update": {
+      "_unusedField": false
+    }
+  }
+}

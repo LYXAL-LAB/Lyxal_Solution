@@ -1,0 +1,1375 @@
+{
+  "operations": [
+    {
+      "id": "skill_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une compétence",
+        "en": "Create a skill"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "parentId": {
+                        "pipeline": [
+                          {
+                            "rule": "integer",
+                            "options": {
+                              "min_value": -2147483648,
+                              "max_value": 2147483647
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "address": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "telephoneNumber": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "location": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "address": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "lat": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "number"
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "long": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "number"
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "coordinatesOrigin": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "MAPBOX_GEOCODING",
+                                            "PROVIDED"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation SkillCreate($input: SkillCreateInput!) {\n  skillCreate(input: $input) {\n    skill { createdAt id location { id } name parent { id } root { id } telephoneNumber updatedAt userCount }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "SkillCreate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/skillCreate/skill",
+        "key": "skill"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "skill_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une compétence",
+        "en": "Delete a skill"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "skillId": {
+                        "pipeline": [
+                          {
+                            "rule": "integer",
+                            "options": {
+                              "min_value": -2147483648,
+                              "max_value": 2147483647
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation SkillDelete($input: SkillDeleteInput!) {\n  skillDelete(input: $input) {\n    skillId\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "SkillDelete"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/skillDelete",
+        "key": "skill_delete"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "skill_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une compétence",
+        "en": "Update a skill"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "skillId": {
+                        "pipeline": [
+                          {
+                            "rule": "integer",
+                            "options": {
+                              "min_value": -2147483648,
+                              "max_value": 2147483647
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "parentId": {
+                        "pipeline": [
+                          {
+                            "rule": "integer",
+                            "options": {
+                              "min_value": -2147483648,
+                              "max_value": 2147483647
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "address": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "telephoneNumber": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "location": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "address": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "lat": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "number"
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "long": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "number"
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "coordinatesOrigin": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "MAPBOX_GEOCODING",
+                                            "PROVIDED"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation SkillUpdate($input: SkillUpdateInput!) {\n  skillUpdate(input: $input) {\n    skill { createdAt id location { id } name parent { id } root { id } telephoneNumber updatedAt userCount }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "SkillUpdate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/skillUpdate/skill",
+        "key": "skill"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "user_availability_status_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier la disponibilité d'un opérateur sur ses canaux",
+        "en": "Update the availability of the operator on one or more channels"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "operatorId": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "origin": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "availabilities": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "channel": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "CALL",
+                                                  "CHAT",
+                                                  "THIRD_PARTY",
+                                                  "VIDEO"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "status": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "AVAILABLE",
+                                                  "UNAVAILABLE"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation UserAvailabilityStatusUpdate($input: UserAvailabilityInput!) {\n  userAvailabilityStatusUpdate(input: $input) {\n    _unusedField\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "UserAvailabilityStatusUpdate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/userAvailabilityStatusUpdate",
+        "key": "user_availability_status_update"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "user_cancel_extended_presence",
+      "effect": "write",
+      "labels": {
+        "fr": "Annuler la présence prolongée d'un utilisateur",
+        "en": "Remove the online extension duration and make the authenticated user offline"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation UserCancelExtendedPresence {\n  userCancelExtendedPresence {\n    _unusedField\n  }\n}",
+            "operation_name": "UserCancelExtendedPresence"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/userCancelExtendedPresence",
+        "key": "user_cancel_extended_presence"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "user_skills_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter des compétences à un utilisateur",
+        "en": "Add given skills to the given user"
+      },
+      "input": {
+        "fields": {
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "skill_ids": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation UserSkillsAdd($userId: LegacyId!, $skillIds: [LegacyId!]!) {\n  userSkillsAdd(userId: $userId, skillIds: $skillIds) {\n    avatar\n    countryPreferences { dateFormat interfaceLanguage languages timeFormat timezone }\n    createdAt\n    deletedAt\n    email\n    firstName\n    id\n    isDeleted\n    lastName\n    presence { isOnline }\n    skills { createdAt id location { id } name parent { id } root { id } telephoneNumber updatedAt userCount }\n    userName\n  }\n}",
+            "variables": {
+              "userId": "input.user_id",
+              "skillIds": "input.skill_ids"
+            },
+            "operation_name": "UserSkillsAdd"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/userSkillsAdd",
+        "key": "user_skills_add"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "user_skills_remove",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer des compétences d'un utilisateur",
+        "en": "Remove given skills for the given user"
+      },
+      "input": {
+        "fields": {
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "skill_ids": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation UserSkillsRemove($userId: LegacyId!, $skillIds: [LegacyId!]!) {\n  userSkillsRemove(userId: $userId, skillIds: $skillIds) {\n    avatar\n    countryPreferences { dateFormat interfaceLanguage languages timeFormat timezone }\n    createdAt\n    deletedAt\n    email\n    firstName\n    id\n    isDeleted\n    lastName\n    presence { isOnline }\n    skills { createdAt id location { id } name parent { id } root { id } telephoneNumber updatedAt userCount }\n    userName\n  }\n}",
+            "variables": {
+              "userId": "input.user_id",
+              "skillIds": "input.skill_ids"
+            },
+            "operation_name": "UserSkillsRemove"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/userSkillsRemove",
+        "key": "user_skills_remove"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "user_skills_set",
+      "effect": "write",
+      "labels": {
+        "fr": "Remplacer les compétences d'un utilisateur",
+        "en": "Replace user's skills with given skills"
+      },
+      "input": {
+        "fields": {
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "skill_ids": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation UserSkillsSet($userId: LegacyId!, $skillIds: [LegacyId!]!) {\n  userSkillsSet(userId: $userId, skillIds: $skillIds) {\n    avatar\n    countryPreferences { dateFormat interfaceLanguage languages timeFormat timezone }\n    createdAt\n    deletedAt\n    email\n    firstName\n    id\n    isDeleted\n    lastName\n    presence { isOnline }\n    skills { createdAt id location { id } name parent { id } root { id } telephoneNumber updatedAt userCount }\n    userName\n  }\n}",
+            "variables": {
+              "userId": "input.user_id",
+              "skillIds": "input.skill_ids"
+            },
+            "operation_name": "UserSkillsSet"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/userSkillsSet",
+        "key": "user_skills_set"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "professional_base_role_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les rôles de base des utilisateurs",
+        "en": "List the base roles that can be used to create new roles"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query ProfessionalBaseRoles {\n  professionalBaseRoles {\n    baseRoleName\n    description\n    id\n    name\n    userCount\n  }\n}",
+            "operation_name": "ProfessionalBaseRoles"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/professionalBaseRoles",
+        "key": "professional_base_roles"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "professional_role_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les rôles des utilisateurs",
+        "en": "List the roles available to the client"
+      },
+      "input": {
+        "fields": {
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "last": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query ProfessionalRoles($before: String, $after: String, $first: Int, $last: Int) {\n  professionalRoles(before: $before, after: $after, first: $first, last: $last) {\n    edges { cursor node { baseRoleName description id name userCount } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "before": "input.before",
+              "first": "input.first",
+              "last": "input.last"
+            },
+            "operation_name": "ProfessionalRoles"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/professionalRoles/pageInfo/endCursor",
+        "has_more": "/data/professionalRoles/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/professionalRoles/edges",
+        "key": "professional_roles"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "skill_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une compétence",
+        "en": "Fetch a skill"
+      },
+      "input": {
+        "fields": {
+          "skill_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query Skill($skillId: LegacyId!) {\n  skill(skillId: $skillId) {\n    createdAt\n    id\n    location { address coordinatesOrigin createdAt id lat long updatedAt }\n    name\n    parent { createdAt id location { id } name parent { id } root { id } telephoneNumber updatedAt userCount }\n    root { createdAt id location { id } name parent { id } root { id } telephoneNumber updatedAt userCount }\n    telephoneNumber\n    updatedAt\n    userCount\n  }\n}",
+            "variables": {
+              "skillId": "input.skill_id"
+            },
+            "operation_name": "Skill"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/skill",
+        "key": "skill"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "skill_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les compétences",
+        "en": "List skills"
+      },
+      "input": {
+        "fields": {
+          "skill_ids": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "parent_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "has_location_in_tree": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "has_descendants": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "last": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query Skills($skillIds: [LegacyId!], $parentId: Int, $name: String, $hasLocationInTree: Boolean, $hasDescendants: Boolean, $before: String, $after: String, $first: Int, $last: Int) {\n  skills(skillIds: $skillIds, parentId: $parentId, name: $name, hasLocationInTree: $hasLocationInTree, hasDescendants: $hasDescendants, before: $before, after: $after, first: $first, last: $last) {\n    edges { cursor node { createdAt id location { address coordinatesOrigin createdAt id lat long updatedAt } name parent { createdAt id location { id } name parent { id } root { id } telephoneNumber updatedAt userCount } root { createdAt id location { id } name parent { id } root { id } telephoneNumber updatedAt userCount } telephoneNumber updatedAt userCount } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "skillIds": "input.skill_ids",
+              "parentId": "input.parent_id",
+              "name": "input.name",
+              "hasLocationInTree": "input.has_location_in_tree",
+              "hasDescendants": "input.has_descendants",
+              "before": "input.before",
+              "first": "input.first",
+              "last": "input.last"
+            },
+            "operation_name": "Skills"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/skills/pageInfo/endCursor",
+        "has_more": "/data/skills/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/skills/edges",
+        "key": "skills"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "user_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un utilisateur",
+        "en": "If a `userId` is passed, look up the given user"
+      },
+      "input": {
+        "fields": {
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query User($userId: LegacyId) {\n  user(userId: $userId) {\n    avatar\n    countryPreferences { dateFormat interfaceLanguage languages timeFormat timezone }\n    createdAt\n    deletedAt\n    email\n    firstName\n    id\n    isDeleted\n    lastName\n    presence { isOnline }\n    skills { createdAt id location { id } name parent { id } root { id } telephoneNumber updatedAt userCount }\n    userName\n  }\n}",
+            "variables": {
+              "userId": "input.user_id"
+            },
+            "operation_name": "User"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/user",
+        "key": "user"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "user_group_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les groupes d'utilisateurs",
+        "en": "List user groups"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "integer",
+                      "options": {
+                        "min_value": -2147483648,
+                        "max_value": 2147483647
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "last": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query UserGroups($ids: [Int!], $before: String, $after: String, $first: Int, $last: Int) {\n  userGroups(ids: $ids, before: $before, after: $after, first: $first, last: $last) {\n    edges { cursor node { id name } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "ids": "input.ids",
+              "before": "input.before",
+              "first": "input.first",
+              "last": "input.last"
+            },
+            "operation_name": "UserGroups"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/userGroups/pageInfo/endCursor",
+        "has_more": "/data/userGroups/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/userGroups/edges",
+        "key": "user_groups"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "user_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les utilisateurs",
+        "en": "Look up users"
+      },
+      "input": {
+        "fields": {
+          "user_ids": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "project_ids": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "emails": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "parent_group_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "external_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "skill_ids": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "last": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query Users($userIds: [LegacyId!], $projectIds: [LegacyId!], $emails: [String!], $parentGroupId: LegacyId, $externalIds: [String!], $skillIds: [LegacyId!], $name: String, $before: String, $after: String, $first: Int, $last: Int) {\n  users(userIds: $userIds, projectIds: $projectIds, emails: $emails, parentGroupId: $parentGroupId, externalIds: $externalIds, skillIds: $skillIds, name: $name, before: $before, after: $after, first: $first, last: $last) {\n    edges { cursor node { avatar countryPreferences { dateFormat interfaceLanguage languages timeFormat timezone } createdAt deletedAt email firstName id isDeleted lastName presence { isOnline } skills { createdAt id location { id } name parent { id } root { id } telephoneNumber updatedAt userCount } userName } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "userIds": "input.user_ids",
+              "projectIds": "input.project_ids",
+              "emails": "input.emails",
+              "parentGroupId": "input.parent_group_id",
+              "externalIds": "input.external_ids",
+              "skillIds": "input.skill_ids",
+              "name": "input.name",
+              "before": "input.before",
+              "first": "input.first",
+              "last": "input.last"
+            },
+            "operation_name": "Users"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/users/pageInfo/endCursor",
+        "has_more": "/data/users/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/users/edges",
+        "key": "users"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth2/token",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 43200
+      }
+    }
+  },
+  "input": {
+    "channel": "APPLE_BUSINESS_CHAT",
+    "project_id": 1,
+    "legacy_visitor_id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query VisitorCustomData($channel: Channel!, $projectId: Int!, $legacyVisitorId: String!) {\n  visitorCustomData(channel: $channel, projectId: $projectId, legacyVisitorId: $legacyVisitorId) {\n    __typename\n    ... on VisitorCustomDataString { key stringValue }\n    ... on VisitorCustomDataInt { intValue key }\n    ... on VisitorCustomDataFloat { floatValue key }\n    ... on VisitorCustomDataBoolean { booleanValue key }\n  }\n}",
+      "variables": {
+        "channel": "APPLE_BUSINESS_CHAT",
+        "projectId": 1,
+        "legacyVisitorId": "exemple"
+      },
+      "operationName": "VisitorCustomData"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "visitorCustomData": [
+          {
+            "__typename": "VisitorCustomDataString",
+            "key": "exemple",
+            "stringValue": "exemple"
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "visitor_custom_data": [
+      {
+        "__typename": "VisitorCustomDataString",
+        "key": "exemple",
+        "stringValue": "exemple"
+      }
+    ]
+  }
+}

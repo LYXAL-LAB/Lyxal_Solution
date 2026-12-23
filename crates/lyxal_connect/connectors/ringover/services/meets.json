@@ -1,0 +1,180 @@
+{
+  "operations": [
+    {
+      "id": "meet_participant_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les participants d'une réunion",
+        "en": "List participants of one meeting"
+      },
+      "input": {
+        "fields": {
+          "host_user_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "event_uuid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "meets",
+          "participants"
+        ],
+        "query": {
+          "host_user_id": "input.host_user_id",
+          "event_uuid": "input.event_uuid"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "meet_session_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une session d'une réunion",
+        "en": "Get one live session of a meet"
+      },
+      "input": {
+        "fields": {
+          "event_sync_uuid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "host_user_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "meets",
+          "sessions",
+          "input.event_sync_uuid"
+        ],
+        "query": {
+          "host_user_id": "input.host_user_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "meet_today_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les réunions du jour de l'hôte",
+        "en": "List the host's meetings for today"
+      },
+      "input": {
+        "fields": {
+          "host_user_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "meets",
+          "today"
+        ],
+        "query": {
+          "host_user_id": "input.host_user_id"
+        }
+      },
+      "output": {
+        "pointer": "/list",
+        "key": "today"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "meet_session_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les sessions d'une réunion",
+        "en": "List live sessions of one meet"
+      },
+      "input": {
+        "fields": {
+          "event_uuid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "host_user_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "meets",
+          "input.event_uuid",
+          "sessions"
+        ],
+        "query": {
+          "host_user_id": "input.host_user_id"
+        }
+      },
+      "output": {
+        "pointer": "/list",
+        "key": "sessions"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

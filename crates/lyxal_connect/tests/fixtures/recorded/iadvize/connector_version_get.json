@@ -1,0 +1,173 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth2/token",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 43200
+      }
+    }
+  },
+  "input": {
+    "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query ConnectorVersion($id: UUID!) {\n  connectorVersion(id: $id) {\n    changes\n    connector { client { id } clientId connectorVersions { id } createdAt creatorId currentVersion { id } id isPremium isPrivate isShowcase name updatedAt }\n    createdAt\n    description\n    id\n    isPrivate\n    logo\n    name\n    parameters { connectorVersion { id } createdAt isMandatory key name type valueType }\n    publishedAt\n    screenshots { url }\n    status\n    submittedAt\n    updatedAt\n    version\n  }\n}",
+      "variables": {
+        "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+      },
+      "operationName": "ConnectorVersion"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "connectorVersion": {
+          "changes": "exemple",
+          "connector": {
+            "client": {
+              "id": "exemple"
+            },
+            "clientId": "exemple",
+            "connectorVersions": [
+              {
+                "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+              }
+            ],
+            "createdAt": "2026-01-15T10:00:00Z",
+            "creatorId": "exemple",
+            "currentVersion": {
+              "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+            },
+            "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+            "isPremium": false,
+            "isPrivate": false,
+            "isShowcase": false,
+            "name": "exemple",
+            "updatedAt": "2026-01-15T10:00:00Z"
+          },
+          "createdAt": "2026-01-15T10:00:00Z",
+          "description": "exemple",
+          "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+          "isPrivate": false,
+          "logo": "https://exemple.test/a",
+          "name": "exemple",
+          "parameters": [
+            {
+              "connectorVersion": {
+                "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+              },
+              "createdAt": "2026-01-15T10:00:00Z",
+              "isMandatory": false,
+              "key": "exemple",
+              "name": "exemple",
+              "type": "AUTHENTICATION",
+              "valueType": "exemple"
+            }
+          ],
+          "publishedAt": "2026-01-15T10:00:00Z",
+          "screenshots": [
+            {
+              "url": "https://exemple.test/a"
+            }
+          ],
+          "status": "PUBLISHED",
+          "submittedAt": "2026-01-15T10:00:00Z",
+          "updatedAt": "2026-01-15T10:00:00Z",
+          "version": "exemple"
+        }
+      }
+    }
+  },
+  "output": {
+    "connector_version": {
+      "changes": "exemple",
+      "connector": {
+        "client": {
+          "id": "exemple"
+        },
+        "clientId": "exemple",
+        "connectorVersions": [
+          {
+            "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+          }
+        ],
+        "createdAt": "2026-01-15T10:00:00Z",
+        "creatorId": "exemple",
+        "currentVersion": {
+          "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+        },
+        "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+        "isPremium": false,
+        "isPrivate": false,
+        "isShowcase": false,
+        "name": "exemple",
+        "updatedAt": "2026-01-15T10:00:00Z"
+      },
+      "createdAt": "2026-01-15T10:00:00Z",
+      "description": "exemple",
+      "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+      "isPrivate": false,
+      "logo": "https://exemple.test/a",
+      "name": "exemple",
+      "parameters": [
+        {
+          "connectorVersion": {
+            "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+          },
+          "createdAt": "2026-01-15T10:00:00Z",
+          "isMandatory": false,
+          "key": "exemple",
+          "name": "exemple",
+          "type": "AUTHENTICATION",
+          "valueType": "exemple"
+        }
+      ],
+      "publishedAt": "2026-01-15T10:00:00Z",
+      "screenshots": [
+        {
+          "url": "https://exemple.test/a"
+        }
+      ],
+      "status": "PUBLISHED",
+      "submittedAt": "2026-01-15T10:00:00Z",
+      "updatedAt": "2026-01-15T10:00:00Z",
+      "version": "exemple"
+    }
+  }
+}

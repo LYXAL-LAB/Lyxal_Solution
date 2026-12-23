@@ -1,0 +1,789 @@
+{
+  "operations": [
+    {
+      "id": "conference_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les salles de conférence",
+        "en": "List all conference rooms"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "conferences"
+        ]
+      },
+      "output": {
+        "pointer": "/list",
+        "key": "conferences"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "conference_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une salle de conférence",
+        "en": "Get a conference room by ID"
+      },
+      "input": {
+        "fields": {
+          "conference_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "conferences",
+          "input.conference_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "group_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les groupes",
+        "en": "List groups"
+      },
+      "input": {
+        "fields": {
+          "limit_count": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "limit_offset": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "groups"
+        ],
+        "query": {
+          "limit_count": "input.limit_count",
+          "limit_offset": "input.limit_offset"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "limit_offset",
+        "size": "input.limit_count"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/list",
+        "key": "groups"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "group_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un groupe",
+        "en": "Get a group by ID"
+      },
+      "input": {
+        "fields": {
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "limit_count": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "limit_offset": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "groups",
+          "input.group_id"
+        ],
+        "query": {
+          "limit_count": "input.limit_count",
+          "limit_offset": "input.limit_offset"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "group_free_access_toggle",
+      "effect": "write",
+      "labels": {
+        "fr": "Basculer l'accès libre d'un groupe",
+        "en": "Toggle free access on a group"
+      },
+      "input": {
+        "fields": {
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "groups",
+          "input.group_id",
+          "isjumper",
+          "toggle"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "group_user_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter un utilisateur à un groupe",
+        "en": "Add a user to a group"
+      },
+      "input": {
+        "fields": {
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "groups",
+          "input.group_id",
+          "users"
+        ],
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "group_user_remove",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer des utilisateurs d'un groupe",
+        "en": "Remove users from a group"
+      },
+      "input": {
+        "fields": {
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "groups",
+          "input.group_id",
+          "users"
+        ],
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "group_user_ring_duration_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier la durée de sonnerie d'un utilisateur dans un groupe",
+        "en": "Update ring duration for a user in a group"
+      },
+      "input": {
+        "fields": {
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "ring_duration": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "groups",
+          "input.group_id",
+          "users",
+          "input.user_id",
+          "ring_duration",
+          "input.ring_duration"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ivr_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les serveurs vocaux",
+        "en": "List IVRs (Interactive Voice Response)"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ivrs"
+        ]
+      },
+      "output": {
+        "pointer": "/list",
+        "key": "ivrs"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ivr_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un serveur vocal",
+        "en": "Get an IVR by ID"
+      },
+      "input": {
+        "fields": {
+          "ivr_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ivrs",
+          "input.ivr_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ivr_scenario_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les scénarios d'un serveur vocal",
+        "en": "List scenarios for a specific IVR"
+      },
+      "input": {
+        "fields": {
+          "ivr_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ivrs",
+          "input.ivr_id",
+          "scenarios"
+        ]
+      },
+      "output": {
+        "pointer": "/list",
+        "key": "scenarios"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ivr_scenario_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un scénario d'un serveur vocal",
+        "en": "Get a specific scenario for an IVR"
+      },
+      "input": {
+        "fields": {
+          "ivr_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "scenario_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ivrs",
+          "input.ivr_id",
+          "scenarios",
+          "input.scenario_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "number_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les numéros de l'équipe",
+        "en": "List team phone numbers"
+      },
+      "input": {
+        "fields": {
+          "is_user": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "is_ivr": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "is_fax": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "is_conference": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "is_available": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "numbers"
+        ],
+        "query": {
+          "is_user": "input.is_user",
+          "is_ivr": "input.is_ivr",
+          "is_fax": "input.is_fax",
+          "is_conference": "input.is_conference",
+          "is_available": "input.is_available"
+        }
+      },
+      "output": {
+        "pointer": "/list",
+        "key": "numbers"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "number_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un numéro",
+        "en": "Get a specific phone number's details"
+      },
+      "input": {
+        "fields": {
+          "number": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "numbers",
+          "input.number"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "number_assign",
+      "effect": "write",
+      "labels": {
+        "fr": "Attribuer un numéro à un utilisateur, un serveur vocal ou une conférence",
+        "en": "Assign a phone number to a user, IVR, or conference"
+      },
+      "input": {
+        "fields": {
+          "number": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "ivr_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "conference_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "numbers",
+          "input.number"
+        ],
+        "body": {
+          "json": {
+            "user_id": "input.user_id",
+            "ivr_id": "input.ivr_id",
+            "conference_id": "input.conference_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "profile_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les profils de l'équipe",
+        "en": "List all team profiles"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "profiles"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "profile_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un profil",
+        "en": "Get a profile by ID"
+      },
+      "input": {
+        "fields": {
+          "profile_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "profiles",
+          "input.profile_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "scenario_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les scénarios de tous les serveurs vocaux",
+        "en": "List all scenarios across all IVRs"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "scenarios"
+        ]
+      },
+      "output": {
+        "pointer": "/list",
+        "key": "scenarios"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "scenario_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un scénario",
+        "en": "Get a specific scenario by ID"
+      },
+      "input": {
+        "fields": {
+          "scenario_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "scenarios",
+          "input.scenario_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "team_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'équipe (numéros, utilisateurs, serveurs vocaux, conférences, étiquettes et groupes)",
+        "en": "Get the team (numbers, users, IVRs, conferences, tags and groups)"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "teams"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "team_plans_data_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les abonnements de l'équipe",
+        "en": "Get team subscription plans"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "teams",
+          "plans_data"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

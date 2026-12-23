@@ -18,6 +18,12 @@
 -- Suppression d'une application partagée : l'hôte (Connections::delete_app) détruit d'abord, en
 -- session système, sa clé de signature puis son secret client (fn::connect_app_secret_destroy),
 -- et supprime ensuite la ligne au nom de l'appelant (fn::connect_app_delete).
+-- Fermeture avant destruction : chacune de ces deux destructions ferme d'abord l'application
+-- (fn::connect_app_close : disabled) dans la transaction où elle contrôle qu'aucune connexion non
+-- supprimée ne s'en sert ; une connexion ne se rattache qu'à une application active et écrit sa
+-- ligne (garde connect_connection_app_guard) : la création simultanée d'une connexion et la
+-- fermeture entrent en conflit, une seule est validée. Une destruction en échec laisse
+-- l'application désactivée ; fn::connect_app_update (state : active) la rouvre.
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_app_view (interne)
@@ -398,6 +404,20 @@ DEFINE FUNCTION OVERWRITE fn::connect_app_discard($params: object) {
 } COMMENT "Session système : retire une application propre à une connexion ({ app }) qu'aucune connexion non supprimée ne sert (connexion qui n'a pas pu être créée ou parcours abandonné) : secret client détruit aussitôt, puis la ligne. CONNECT_APP_IN_USE, CONNECT_INVALID_PARAMETERS (application partagée), refus du coffre-fort : CONNECT_SECRET_UNAVAILABLE (details.cause)";
 
 -- ----------------------------------------------------------------------------
+-- fn::connect_app_close (interne)
+-- ----------------------------------------------------------------------------
+-- Session système seulement. L'écriture de la ligne est faite même si l'application est déjà
+-- désactivée : c'est elle qui entre en conflit avec le rattachement simultané d'une connexion.
+
+DEFINE FUNCTION OVERWRITE fn::connect_app_close($app: object) -> object {
+    IF !fn::connect_caller().system { RETURN { closed: false, code: "CONNECT_PERMISSION_DENIED" }; };
+    IF array::len(SELECT VALUE id FROM connect_connection WHERE app = $app.id AND state != "deleted" LIMIT 1) > 0 { RETURN { closed: false, code: "CONNECT_APP_IN_USE" }; };
+    LET $closed = (UPDATE ONLY $app.id SET state = "disabled", guarded_at = time::now() RETURN AFTER);
+    IF $closed == NONE { RETURN { closed: false, code: "CONNECT_WRITE_FORBIDDEN" }; };
+    RETURN { closed: true, code: NONE };
+} COMMENT "Interne (session système) : ferme une application ($app) aux nouveaux usages avant la destruction de ses secrets : contrôle qu'aucune connexion non supprimée ne s'en sert (CONNECT_APP_IN_USE) et la passe à disabled dans la même écriture ; la ligne est écrite même déjà désactivée, pour entrer en conflit avec le rattachement simultané d'une connexion (garde connect_connection_app_guard). { closed, code }";
+
+-- ----------------------------------------------------------------------------
 -- fn::connect_app_signing_key_stored
 -- ----------------------------------------------------------------------------
 -- Session système seulement : l'hôte vient de ranger la clé importée par lyxal_crypto ; le droit
@@ -437,10 +457,10 @@ DEFINE FUNCTION OVERWRITE fn::connect_app_signing_key_destroy($params: object) {
     LET $app = (SELECT * FROM ONLY $p.app);
     IF $app == NONE { RETURN fn::error_result("CONNECT_APP_NOT_FOUND", $p.language, {}); };
     IF $app.signing_key_path IS NONE { RETURN fn::connect_invalid($params, { app: ["CORE_VALIDATION_NOT_ALLOWED"] }); };
-    -- Une application qui sert encore une connexion non supprimée garde sa clé
-    IF array::len(SELECT VALUE id FROM connect_connection WHERE app = $app.id AND state != "deleted" LIMIT 1) > 0 {
-        RETURN fn::error_result("CONNECT_APP_IN_USE", $p.language, {});
-    };
+    -- Une application qui sert encore une connexion non supprimée garde sa clé ; sinon elle est
+    -- fermée aux nouveaux usages dans cette même écriture, avant la destruction
+    LET $close = fn::connect_app_close($app);
+    IF !$close.closed { RETURN fn::error_result($close.code, $p.language, {}); };
     LET $scope = IF $app.tenant IS NONE { {} } ELSE { { tenant: <string> $app.tenant } };
     LET $fiche = fn::secrets_secret_get(object::extend($scope, { path: $app.signing_key_path }));
     IF !$fiche.ok AND $fiche.error.code != "SECRETS_SECRET_NOT_FOUND" { RETURN fn::error_result("CONNECT_SECRET_UNAVAILABLE", $p.language, { cause: $fiche.error.code }); };
@@ -449,7 +469,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_app_signing_key_destroy($params: object) {
     LET $updated = (UPDATE ONLY $app.id SET signing_key_configured = false RETURN AFTER);
     IF $updated == NONE { RETURN fn::error_result("CONNECT_WRITE_FORBIDDEN", $p.language, { table: "connect_app" }); };
     RETURN fn::result_ok(fn::connect_app_view($updated));
-} COMMENT "Session système : détruit aussitôt la clé de signature des requêtes d'une application ({ app }) qu'aucune connexion non supprimée ne sert (CONNECT_APP_IN_USE), par le contrat public de lyxal_secrets (fiche absente : rien à faire), avant la suppression de l'application ; rend l'application (signing_key_configured faux). Application d'un connecteur qui ne signe pas ses requêtes : CONNECT_INVALID_PARAMETERS ; refus du coffre-fort : CONNECT_SECRET_UNAVAILABLE (details.cause) ; CONNECT_APP_NOT_FOUND";
+} COMMENT "Session système : détruit aussitôt la clé de signature des requêtes d'une application ({ app }) qu'aucune connexion non supprimée ne sert (CONNECT_APP_IN_USE), par le contrat public de lyxal_secrets (fiche absente : rien à faire), avant la suppression de l'application ; l'application est d'abord fermée aux nouveaux usages (state disabled) dans la même écriture que ce contrôle, et le reste si la destruction échoue (fn::connect_app_update la rouvre) ; rend l'application (signing_key_configured faux, state disabled). Application d'un connecteur qui ne signe pas ses requêtes : CONNECT_INVALID_PARAMETERS ; refus du coffre-fort : CONNECT_SECRET_UNAVAILABLE (details.cause) ; CONNECT_APP_NOT_FOUND";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_app_secret_destroy
@@ -469,10 +489,10 @@ DEFINE FUNCTION OVERWRITE fn::connect_app_secret_destroy($params: object) {
     IF $app == NONE { RETURN fn::error_result("CONNECT_APP_NOT_FOUND", $p.language, {}); };
     -- Application propre à une connexion : secret détruit avec elle (fn::connect_app_cleanup)
     IF $app.dedicated { RETURN fn::connect_invalid($params, { app: ["CORE_VALIDATION_NOT_ALLOWED"] }); };
-    -- Une application qui sert encore une connexion non supprimée garde son secret client
-    IF array::len(SELECT VALUE id FROM connect_connection WHERE app = $app.id AND state != "deleted" LIMIT 1) > 0 {
-        RETURN fn::error_result("CONNECT_APP_IN_USE", $p.language, {});
-    };
+    -- Une application qui sert encore une connexion non supprimée garde son secret client ;
+    -- sinon elle est fermée aux nouveaux usages dans cette même écriture, avant la destruction
+    LET $close = fn::connect_app_close($app);
+    IF !$close.closed { RETURN fn::error_result($close.code, $p.language, {}); };
     LET $scope = IF $app.tenant IS NONE { {} } ELSE { { tenant: <string> $app.tenant } };
     LET $fiche = fn::secrets_secret_get(object::extend($scope, { path: $app.secret_path }));
     IF !$fiche.ok AND $fiche.error.code != "SECRETS_SECRET_NOT_FOUND" { RETURN fn::error_result("CONNECT_SECRET_UNAVAILABLE", $p.language, { cause: $fiche.error.code }); };
@@ -486,4 +506,4 @@ DEFINE FUNCTION OVERWRITE fn::connect_app_secret_destroy($params: object) {
     LET $destroyed = fn::secrets_consumer_secret_destroy({ secret: <string> $fiche.data.id, consumer: "lyxal_connect" });
     IF !$destroyed.ok { RETURN fn::error_result("CONNECT_SECRET_UNAVAILABLE", $p.language, { cause: $destroyed.error.code }); };
     RETURN fn::result_ok({ app: $app.id, destroyed: true });
-} COMMENT "Session système : détruit aussitôt le secret client d'une application partagée ({ app }) qu'aucune connexion non supprimée ne sert (CONNECT_APP_IN_USE), par le contrat public de lyxal_secrets, avant la suppression de l'application (Connections::delete_app) ; rend { app, destroyed }. destroyed faux : aucune fiche à son chemin (rejouable), ou fiche que lyxal_connect ne possède pas seul (autre consommateur, visibilité non restricted), jamais détruite. Application propre à une connexion : CONNECT_INVALID_PARAMETERS (détruite avec sa connexion) ; refus du coffre-fort : CONNECT_SECRET_UNAVAILABLE (details.cause) ; CONNECT_APP_NOT_FOUND";
+} COMMENT "Session système : détruit aussitôt le secret client d'une application partagée ({ app }) qu'aucune connexion non supprimée ne sert (CONNECT_APP_IN_USE), par le contrat public de lyxal_secrets, avant la suppression de l'application (Connections::delete_app) ; l'application est d'abord fermée aux nouveaux usages (state disabled) dans la même écriture que ce contrôle : aucune connexion ne s'y rattache plus (CONNECT_APP_DISABLED), et elle le reste si la destruction échoue (fn::connect_app_update la rouvre) ; rend { app, destroyed }. destroyed faux : aucune fiche à son chemin (rejouable), ou fiche que lyxal_connect ne possède pas seul (autre consommateur, visibilité non restricted), jamais détruite. Application propre à une connexion : CONNECT_INVALID_PARAMETERS (détruite avec sa connexion) ; refus du coffre-fort : CONNECT_SECRET_UNAVAILABLE (details.cause) ; CONNECT_APP_NOT_FOUND";

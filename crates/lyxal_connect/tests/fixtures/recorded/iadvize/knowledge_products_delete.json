@@ -1,0 +1,105 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth2/token",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 43200
+      }
+    }
+  },
+  "input": {
+    "input": {
+      "productIds": [
+        "exemple"
+      ],
+      "knowledgeSourceId": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation KnowledgeProductsDelete($input: KnowledgeProductsDeleteInput!) {\n  knowledgeProductsDelete(input: $input) {\n    deletedProducts { productId status }\n    knowledgeSource { id name project { id } }\n  }\n}",
+      "variables": {
+        "input": {
+          "productIds": [
+            "exemple"
+          ],
+          "knowledgeSourceId": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+        }
+      },
+      "operationName": "KnowledgeProductsDelete"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "knowledgeProductsDelete": {
+          "deletedProducts": [
+            {
+              "productId": "exemple",
+              "status": "DELETING"
+            }
+          ],
+          "knowledgeSource": {
+            "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+            "name": "exemple",
+            "project": {
+              "id": "exemple"
+            }
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "knowledge_products_delete": {
+      "deletedProducts": [
+        {
+          "productId": "exemple",
+          "status": "DELETING"
+        }
+      ],
+      "knowledgeSource": {
+        "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+        "name": "exemple",
+        "project": {
+          "id": "exemple"
+        }
+      }
+    }
+  }
+}

@@ -36,8 +36,10 @@ THEN {
 -- connect.app.created, connect.app.updated, connect.app.disabled ; suppression journalisée
 -- ----------------------------------------------------------------------------
 
+-- Une écriture de garde seule (guarded_at : rattachement d'une connexion, fermeture rejouée d'une
+-- application déjà désactivée) n'est ni journalisée ni publiée
 DEFINE EVENT OVERWRITE connect_app_event ON TABLE connect_app
-WHEN $event IN ["CREATE", "UPDATE", "DELETE"]
+WHEN $event IN ["CREATE", "DELETE"] OR ($event = "UPDATE" AND ($before.guarded_at == $after.guarded_at OR $before.state != $after.state))
 THEN {
     LET $row = IF $event = "DELETE" { $before } ELSE { $after };
     LET $kind = IF $event = "CREATE" { "created" }

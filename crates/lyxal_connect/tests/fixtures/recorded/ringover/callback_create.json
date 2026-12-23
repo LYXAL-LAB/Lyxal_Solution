@@ -1,0 +1,44 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "public-api"
+  },
+  "input": {
+    "from_number": 33744332211,
+    "to_number": 33611223344,
+    "timeout": 45,
+    "device": "ALL",
+    "clir": false
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/callback",
+    "query": {},
+    "body_json": {
+      "from_number": 33744332211,
+      "to_number": 33611223344,
+      "timeout": 45,
+      "device": "ALL",
+      "clir": false
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "call_id": 1234567890987654321,
+      "channel_id": 1
+    }
+  },
+  "output": {
+    "call_id": 1234567890987654321,
+    "channel_id": 1
+  }
+}

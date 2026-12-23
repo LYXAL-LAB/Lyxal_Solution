@@ -262,3 +262,51 @@ RETURN fn::connect_oauth_begin({ tenant: "auth_organization:alpha", connector: "
 RETURN count(SELECT id FROM event_outbox WHERE event_type = "connect.connection.created") = 1
     AND "connection.scopes" IN (SELECT VALUE event.action FROM connect_audit WHERE scope_key = "alpha")
     AND !string::contains(<string> (SELECT VALUE payload FROM event_outbox WHERE event_type CONTAINS "connect.connection."), "marie@echo.test");
+
+-- préparation: application de l'organisation, active (préférée à celle de l'installation)
+{
+    CREATE connect_app:fermee CONTENT { tenant: auth_organization:alpha, connector: "test_echo", label: "Fermée", client_id: "alpha-fermee", secret_path: "connect/apps/fermee/client_secret", created_by: "system" };
+};
+
+-- test: trois parcours ouverts par le membre avec l'application de l'organisation
+-- en tant que: membre
+{
+    LET $begin = |$h: string| fn::connect_oauth_begin({ tenant: "auth_organization:alpha", connector: "test_echo", state_hash: string::repeat($h, 32), browser_hash: string::repeat($h, 32), code_verifier: string::repeat("v", 43) });
+    LET $one = $begin("1a");
+    LET $two = $begin("2b");
+    LET $three = $begin("3c");
+    RETURN $one.ok AND $two.ok AND $three.ok AND $one.data.authorize.client_id = "alpha-fermee" AND $three.data.authorize.client_id = "alpha-fermee";
+};
+
+-- test: application fermée entre le retour et la conclusion (suppression en cours) : conclusion refusée, issue notée, aucune connexion
+{
+    LET $consumed = fn::connect_oauth_consume({ state_hash: string::repeat("1a", 32), browser_hash: string::repeat("1a", 32) });
+    LET $closed = fn::connect_app_secret_destroy({ app: "connect_app:fermee" });
+    LET $completed = fn::connect_oauth_complete({ session: <string> $consumed.data.session, account_id: "acct-fermee" });
+    RETURN $consumed.ok AND $consumed.data.app = connect_app:fermee
+        AND $closed.ok AND $closed.data.destroyed = false AND (SELECT VALUE state FROM ONLY connect_app:fermee) = "disabled"
+        AND $completed.error.code = "CONNECT_APP_DISABLED"
+        AND (SELECT VALUE outcome FROM ONLY $consumed.data.session) = "CONNECT_APP_DISABLED"
+        AND count(SELECT id FROM connect_connection WHERE app = connect_app:fermee) = 0;
+};
+
+-- test: application fermée avant le retour : refusé avant tout échange du code, parcours consommé et issue notée
+{
+    LET $consumed = fn::connect_oauth_consume({ state_hash: string::repeat("2b", 32), browser_hash: string::repeat("2b", 32) });
+    LET $flow = (SELECT * FROM ONLY connect_oauth_session WHERE state_hash = string::repeat("2b", 32) LIMIT 1);
+    RETURN $consumed.error.code = "CONNECT_APP_DISABLED" AND $flow.consumed_at IS NOT NONE AND $flow.outcome = "CONNECT_APP_DISABLED"
+        AND fn::connect_oauth_consume({ state_hash: string::repeat("2b", 32), browser_hash: string::repeat("2b", 32) }).error.code = "CONNECT_OAUTH_STATE_INVALID";
+};
+
+-- test: application rouverte : le parcours restant se conclut, la connexion la marque (garde) et la destruction de son secret est refusée
+{
+    LET $reopened = fn::connect_app_update({ app: "connect_app:fermee", state: "active" });
+    LET $garde_avant = (SELECT VALUE guarded_at FROM ONLY connect_app:fermee);
+    LET $consumed = fn::connect_oauth_consume({ state_hash: string::repeat("3c", 32), browser_hash: string::repeat("3c", 32) });
+    LET $completed = fn::connect_oauth_complete({ session: <string> $consumed.data.session, account_id: "acct-fermee" });
+    RETURN $reopened.data.state = "active" AND $consumed.ok AND $completed.ok AND $completed.data.connection.state = "active"
+        AND (SELECT VALUE guarded_at FROM ONLY connect_app:fermee) > $garde_avant
+        AND fn::connect_app_secret_destroy({ app: "connect_app:fermee" }).error.code = "CONNECT_APP_IN_USE"
+        AND (SELECT VALUE state FROM ONLY connect_app:fermee) = "active"
+        AND (SELECT VALUE event.action FROM connect_audit WHERE event.target = "connect_app:fermee" ORDER BY seq ASC) == ["app.created", "app.disabled", "app.updated"];
+};

@@ -1,0 +1,89 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "public-api"
+  },
+  "input": {
+    "is_user": false,
+    "is_ivr": false,
+    "is_fax": false,
+    "is_conference": false,
+    "is_available": false
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/numbers",
+    "query": {
+      "is_user": "false",
+      "is_ivr": "false",
+      "is_fax": "false",
+      "is_conference": "false",
+      "is_available": "false"
+    },
+    "headers": {
+      "authorization": "jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "list_count": 1,
+      "list": [
+        {
+          "number": 33184800000,
+          "label": "myfavoritenumber",
+          "type": "PHONE",
+          "user_id": 60907,
+          "ivr_id": 60908,
+          "conference_id": 60908,
+          "is_sms": false,
+          "is_sms_write": false,
+          "is_callable": false,
+          "format": {
+            "raw": 184800000,
+            "country_code": "33",
+            "country": "FR",
+            "e164": "+33199000000",
+            "international": "+33 1 84 80 00 00",
+            "international_alt": "33199000000",
+            "national": "01 84 80 00 00",
+            "national_alt": "0199000000",
+            "rfc3966": "tel:+33-1-84-80-00-00",
+            "is_short_code": false
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "numbers": [
+      {
+        "number": 33184800000,
+        "label": "myfavoritenumber",
+        "type": "PHONE",
+        "user_id": 60907,
+        "ivr_id": 60908,
+        "conference_id": 60908,
+        "is_sms": false,
+        "is_sms_write": false,
+        "is_callable": false,
+        "format": {
+          "raw": 184800000,
+          "country_code": "33",
+          "country": "FR",
+          "e164": "+33199000000",
+          "international": "+33 1 84 80 00 00",
+          "international_alt": "33199000000",
+          "national": "01 84 80 00 00",
+          "national_alt": "0199000000",
+          "rfc3966": "tel:+33-1-84-80-00-00",
+          "is_short_code": false
+        }
+      }
+    ]
+  }
+}

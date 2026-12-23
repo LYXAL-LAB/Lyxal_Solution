@@ -1,0 +1,775 @@
+{
+  "operations": [
+    {
+      "id": "conversation_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les conversations",
+        "en": "List conversations"
+      },
+      "input": {
+        "fields": {
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "ALL",
+                          "INTERNAL",
+                          "EXTERNAL",
+                          "COLLABORATIVE"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "limit_count": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "limit_offset": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "conversations"
+        ],
+        "query": {
+          "filter": "input.filter",
+          "limit_count": "input.limit_count",
+          "limit_offset": "input.limit_offset"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "limit_offset",
+        "size": "input.limit_count"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/conversation_list",
+        "key": "conversations"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "conversation_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une conversation",
+        "en": "Get a specific conversation"
+      },
+      "input": {
+        "fields": {
+          "conv_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "conversations",
+          "input.conv_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "conversation_archive",
+      "effect": "write",
+      "labels": {
+        "fr": "Archiver une conversation",
+        "en": "Archive a conversation (level 1 — soft)"
+      },
+      "input": {
+        "fields": {
+          "conv_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "conversations",
+          "input.conv_id",
+          "archive"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "conversation_archive_permanent",
+      "effect": "write",
+      "labels": {
+        "fr": "Archiver définitivement une conversation",
+        "en": "Permanently archive a conversation (level 2)"
+      },
+      "input": {
+        "fields": {
+          "conv_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "conversations",
+          "input.conv_id",
+          "archive"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "conversation_member_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les membres d'une conversation",
+        "en": "List members of a conversation"
+      },
+      "input": {
+        "fields": {
+          "conv_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "conversations",
+          "input.conv_id",
+          "members"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "conversation_message_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les messages d'une conversation",
+        "en": "List messages from a conversation"
+      },
+      "input": {
+        "fields": {
+          "limit_count": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "last_id_returned": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "display_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "conv_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "conversations",
+          "input.conv_id",
+          "messages"
+        ],
+        "query": {
+          "limit_count": "input.limit_count",
+          "last_id_returned": "input.last_id_returned",
+          "display_archived": "input.display_archived"
+        }
+      },
+      "output": {
+        "pointer": "/message_list",
+        "key": "messages"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "conversation_message_archive",
+      "effect": "write",
+      "labels": {
+        "fr": "Archiver un message",
+        "en": "Archive a message (level 1 — soft)"
+      },
+      "input": {
+        "fields": {
+          "conv_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "message_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "conversations",
+          "input.conv_id",
+          "messages",
+          "input.message_id",
+          "archive"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "conversation_message_archive_permanent",
+      "effect": "write",
+      "labels": {
+        "fr": "Archiver définitivement un message",
+        "en": "Permanently archive a message (level 2)"
+      },
+      "input": {
+        "fields": {
+          "conv_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "message_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "conversations",
+          "input.conv_id",
+          "messages",
+          "input.message_id",
+          "archive"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "conversation_message_unarchive",
+      "effect": "write",
+      "labels": {
+        "fr": "Restaurer un message archivé",
+        "en": "Unarchive a message"
+      },
+      "input": {
+        "fields": {
+          "conv_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "message_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "conversations",
+          "input.conv_id",
+          "messages",
+          "input.message_id",
+          "unarchive"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "conversation_purpose_set",
+      "effect": "write",
+      "labels": {
+        "fr": "Fixer l'objet d'une conversation",
+        "en": "Set the purpose of a conversation"
+      },
+      "input": {
+        "fields": {
+          "conv_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "purpose": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "conversations",
+          "input.conv_id",
+          "purpose"
+        ],
+        "body": {
+          "json": {
+            "purpose": "input.purpose"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "conversation_rename",
+      "effect": "write",
+      "labels": {
+        "fr": "Renommer une conversation",
+        "en": "Rename a conversation"
+      },
+      "input": {
+        "fields": {
+          "conv_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "new_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "conversations",
+          "input.conv_id",
+          "rename",
+          "input.new_name"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "conversation_unarchive",
+      "effect": "write",
+      "labels": {
+        "fr": "Restaurer une conversation archivée",
+        "en": "Unarchive a conversation"
+      },
+      "input": {
+        "fields": {
+          "conv_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "conversations",
+          "input.conv_id",
+          "unarchive"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "sms_send",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer un SMS",
+        "en": "Send an SMS"
+      },
+      "input": {
+        "fields": {
+          "archived_auto": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "from_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "to_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "content": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "user_id_forced": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "scheduled_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "push",
+          "sms"
+        ],
+        "body": {
+          "json": {
+            "archived_auto": "input.archived_auto",
+            "from_number": "input.from_number",
+            "to_number": "input.to_number",
+            "content": "input.content",
+            "user_id_forced": "input.user_id_forced",
+            "scheduled_at": "input.scheduled_at"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "sms_one_way_send",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer un SMS sans réponse possible",
+        "en": "Send a one-way SMS (admin only)"
+      },
+      "input": {
+        "fields": {
+          "from_alphanum": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "to_number": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "content": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "push",
+          "sms",
+          "v1"
+        ],
+        "body": {
+          "json": {
+            "from_alphanum": "input.from_alphanum",
+            "to_number": "input.to_number",
+            "content": "input.content",
+            "user_id": "input.user_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "sms_opt_in",
+      "effect": "write",
+      "labels": {
+        "fr": "Réinscrire un numéro aux SMS",
+        "en": "Opt a number back in to SMS"
+      },
+      "input": {
+        "fields": {
+          "phone_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sms",
+          "opt-in"
+        ],
+        "body": {
+          "json": {
+            "phone_number": "input.phone_number"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "sms_opt_out",
+      "effect": "write",
+      "labels": {
+        "fr": "Désinscrire un numéro des SMS",
+        "en": "Opt a number out of SMS"
+      },
+      "input": {
+        "fields": {
+          "phone_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sms",
+          "opt-out"
+        ],
+        "body": {
+          "json": {
+            "phone_number": "input.phone_number"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

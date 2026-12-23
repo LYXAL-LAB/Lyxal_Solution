@@ -1,0 +1,827 @@
+{
+  "operations": [
+    {
+      "id": "connected_users_indicator_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'indicateur des utilisateurs connectés",
+        "en": "Connected users KPI"
+      },
+      "input": {
+        "fields": {
+          "resource_filters": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "projectIds": {
+                        "pipeline": [
+                          {
+                            "rule": "array_integers"
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "routingGroupIds": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "groupIds": {
+                        "pipeline": [
+                          {
+                            "rule": "array_integers"
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "userIds": {
+                        "pipeline": [
+                          {
+                            "rule": "array_integers"
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "roles": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "chatAvailability": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "AVAILABLE",
+                                      "BUSY",
+                                      "TOGGLE_OFF"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "availabilityStatus": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "AVAILABLE",
+                                      "BUSY",
+                                      "TOGGLE_OFF"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query ConnectedUsersIndicator($resourceFilters: ConnectedUserFilters) {\n  connectedUsersIndicator(resourceFilters: $resourceFilters) {\n    connectedUsersCount\n    countByChatAvailabilityStatus { available busy toggleOff }\n    usersInProductionChatOccupancy { maximumSimultaneousConversationAverage occupancyRate simultaneousConversationAverage }\n  }\n}",
+            "variables": {
+              "resourceFilters": "input.resource_filters"
+            },
+            "operation_name": "ConnectedUsersIndicator"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/connectedUsersIndicator",
+        "key": "connected_users_indicator"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "connector_version_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une version d'un connecteur",
+        "en": "The details of the version of a connector"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query ConnectorVersion($id: UUID!) {\n  connectorVersion(id: $id) {\n    changes\n    connector { client { id } clientId connectorVersions { id } createdAt creatorId currentVersion { id } id isPremium isPrivate isShowcase name updatedAt }\n    createdAt\n    description\n    id\n    isPrivate\n    logo\n    name\n    parameters { connectorVersion { id } createdAt isMandatory key name type valueType }\n    publishedAt\n    screenshots { url }\n    status\n    submittedAt\n    updatedAt\n    version\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "ConnectorVersion"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/connectorVersion",
+        "key": "connector_version"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "connector_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les connecteurs",
+        "en": "List connectors which can be filtered by ids"
+      },
+      "input": {
+        "fields": {
+          "connector_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "last": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query Connectors($connectorIds: [UUID!], $before: String, $after: String, $first: Int, $last: Int) {\n  connectors(connectorIds: $connectorIds, before: $before, after: $after, first: $first, last: $last) {\n    edges { cursor node { client { id name } clientId connectorVersions { changes connector { id } createdAt description id isPrivate logo name publishedAt status submittedAt updatedAt version } createdAt creatorId currentVersion { changes connector { id } createdAt description id isPrivate logo name publishedAt status submittedAt updatedAt version } id isPremium isPrivate isShowcase name updatedAt } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "connectorIds": "input.connector_ids",
+              "before": "input.before",
+              "first": "input.first",
+              "last": "input.last"
+            },
+            "operation_name": "Connectors"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/connectors/pageInfo/endCursor",
+        "has_more": "/data/connectors/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/connectors/edges",
+        "key": "connectors"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "production_indicator_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'indicateur des conversations en cours, en attente et reportées",
+        "en": "Production KPI"
+      },
+      "input": {
+        "fields": {
+          "project_ids": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "channels": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "APPLE_BUSINESS_CHAT",
+                          "CALL",
+                          "CHAT",
+                          "FACEBOOK",
+                          "FACEBOOK_BUSINESS_ON_MESSENGER",
+                          "GOOGLE_BUSINESS_MESSAGES",
+                          "INSTAGRAM",
+                          "MOBILE_APP",
+                          "SMS",
+                          "TWITTER",
+                          "VIDEO",
+                          "WHATSAPP"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "resource_filters": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "projectIds": {
+                        "pipeline": [
+                          {
+                            "rule": "array_integers"
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "routingGroupIds": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "channels": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "APPLE_BUSINESS_CHAT",
+                                      "CALL",
+                                      "CHAT",
+                                      "FACEBOOK",
+                                      "FACEBOOK_BUSINESS_ON_MESSENGER",
+                                      "GOOGLE_BUSINESS_MESSAGES",
+                                      "INSTAGRAM",
+                                      "MOBILE_APP",
+                                      "SMS",
+                                      "TWITTER",
+                                      "VIDEO",
+                                      "WHATSAPP"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "groupIds": {
+                        "pipeline": [
+                          {
+                            "rule": "array_integers"
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "userIds": {
+                        "pipeline": [
+                          {
+                            "rule": "array_integers"
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "assigned": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "distributionStatus": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "PENDING",
+                                      "PUSHED",
+                                      "SNOOZED"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "conversationIds": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "visitorIds": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query ProductionIndicator($projectIds: [LegacyId!], $channels: [Channel!], $resourceFilters: OpenConversationFilters) {\n  productionIndicator(projectIds: $projectIds, channels: $channels, resourceFilters: $resourceFilters) {\n    onGoingConversationsCount\n    pendingConversationsCount\n    snoozedConversationsCount\n  }\n}",
+            "variables": {
+              "projectIds": "input.project_ids",
+              "channels": "input.channels",
+              "resourceFilters": "input.resource_filters"
+            },
+            "operation_name": "ProductionIndicator"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/productionIndicator",
+        "key": "production_indicator"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "project_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un projet",
+        "en": "The project details"
+      },
+      "input": {
+        "fields": {
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query Project($projectId: LegacyId!) {\n  project(projectId: $projectId) {\n    answersAssistanceSettings { cannedAnswersCategoryOrder cannedAnswersOrder isCannedAnswersAutocompleteEnabled isEndMessageEnabled isEndMessageVisioEnabled isSmartAnswersEnabled isStartMessageEnabled isStartMessageVisioEnabled }\n    archivedAt\n    authenticatedMessagingSettings { sessionDuration }\n    callSettings { isAutomaticPickupEnabled }\n    communitySettings { communityFaqUrl isCommunityEnabled isCommunityStartMessageEnabled }\n    currency\n    deskIdentifier\n    id\n    linkSettings { linkCategoryOrder linkOrder }\n    mirroringSettings { isCobrowsingClickEnabled isCobrowsingEnabled isMirroringEnabled }\n    name\n    notesSettings { isManualNotesEnabled isSmartSummaryEnabled }\n    notificationSettings { isCallVisualNotificationEnabled isChatVisualNotificationEnabled isVideoVisualNotificationEnable notificationSoundFile }\n    offerSettings { offerCategoryOrder offerOrder }\n    settings { isSatisfactionSurveyEnabled }\n    tagSettings { userCanCreateTag userCanTag userMustTag }\n    url\n  }\n}",
+            "variables": {
+              "projectId": "input.project_id"
+            },
+            "operation_name": "Project"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/project",
+        "key": "project"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "project_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les projets",
+        "en": "List the projects"
+      },
+      "input": {
+        "fields": {
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "last": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query Projects($before: String, $after: String, $first: Int, $last: Int) {\n  projects(before: $before, after: $after, first: $first, last: $last) {\n    edges { cursor node { answersAssistanceSettings { cannedAnswersCategoryOrder cannedAnswersOrder isCannedAnswersAutocompleteEnabled isEndMessageEnabled isEndMessageVisioEnabled isSmartAnswersEnabled isStartMessageEnabled isStartMessageVisioEnabled } archivedAt authenticatedMessagingSettings { sessionDuration } callSettings { isAutomaticPickupEnabled } communitySettings { communityFaqUrl isCommunityEnabled isCommunityStartMessageEnabled } currency deskIdentifier id linkSettings { linkCategoryOrder linkOrder } mirroringSettings { isCobrowsingClickEnabled isCobrowsingEnabled isMirroringEnabled } name notesSettings { isManualNotesEnabled isSmartSummaryEnabled } notificationSettings { isCallVisualNotificationEnabled isChatVisualNotificationEnabled isVideoVisualNotificationEnable notificationSoundFile } offerSettings { offerCategoryOrder offerOrder } settings { isSatisfactionSurveyEnabled } tagSettings { userCanCreateTag userCanTag userMustTag } url } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "before": "input.before",
+              "first": "input.first",
+              "last": "input.last"
+            },
+            "operation_name": "Projects"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/projects/pageInfo/endCursor",
+        "has_more": "/data/projects/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/projects/edges",
+        "key": "projects"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    }
+  ]
+}
