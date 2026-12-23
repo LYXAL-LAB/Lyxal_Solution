@@ -1,6 +1,7 @@
 //! Heure UTC des mécanismes d'authentification : secondes Unix du système, date civile
-//! (calendrier grégorien proleptique, algorithme de H. Hinnant) pour la date d'une signature AWS
-//! et l'échéance d'un jeton d'installation GitHub, sans dépendance de date.
+//! (calendrier grégorien proleptique, algorithme de H. Hinnant) pour la date d'une signature AWS,
+//! l'en-tête `Date` d'une signature HTTP et l'échéance d'un jeton d'installation GitHub, sans
+//! dépendance de date.
 
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -47,6 +48,27 @@ pub(crate) fn compact_utc(unix: i64) -> String {
     let seconds = unix.rem_euclid(86_400);
     format!(
         "{year:04}{month:02}{day:02}T{:02}{:02}{:02}Z",
+        seconds / 3600,
+        (seconds % 3600) / 60,
+        seconds % 60
+    )
+}
+
+/// Date HTTP (`IMF-fixdate` de la RFC 9110 : `Sun, 06 Nov 1994 08:49:37 GMT`) de `unix`
+/// secondes, pour l'en-tête `Date` d'une requête signée.
+pub(crate) fn http_date(unix: i64) -> String {
+    const DAYS: [&str; 7] = ["Thu", "Fri", "Sat", "Sun", "Mon", "Tue", "Wed"];
+    const MONTHS: [&str; 12] = [
+        "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+    ];
+    let days = unix.div_euclid(86_400);
+    let (year, month, day) = civil_from_days(days);
+    let seconds = unix.rem_euclid(86_400);
+    // Le 1970-01-01 est un jeudi ; indices bornés par construction (0 à 6, 0 à 11)
+    let weekday = DAYS[usize::try_from(days.rem_euclid(7)).unwrap_or(0)];
+    let month = MONTHS[usize::try_from(month.saturating_sub(1)).unwrap_or(0) % 12];
+    format!(
+        "{weekday}, {day:02} {month} {year:04} {:02}:{:02}:{:02} GMT",
         seconds / 3600,
         (seconds % 3600) / 60,
         seconds % 60
@@ -103,6 +125,11 @@ mod tests {
         // Vecteur de la suite d'essais SigV4 d'AWS
         assert_eq!(compact_utc(1_440_938_160), "20150830T123600Z");
         assert_eq!(compact_utc(951_825_600), "20000229T120000Z");
+        // Exemples de la RFC 9110 §5.6.7 et du brouillon « HTTP Signatures » (annexe C)
+        assert_eq!(http_date(784_111_777), "Sun, 06 Nov 1994 08:49:37 GMT");
+        assert_eq!(http_date(1_388_957_500), "Sun, 05 Jan 2014 21:31:40 GMT");
+        assert_eq!(http_date(0), "Thu, 01 Jan 1970 00:00:00 GMT");
+        assert_eq!(http_date(951_825_600), "Tue, 29 Feb 2000 12:00:00 GMT");
         assert_eq!(parse_utc("2015-08-30T12:36:00Z"), Some(1_440_938_160));
         assert_eq!(parse_utc("2000-02-29T12:00:00.250Z"), Some(951_825_600));
         for refused in [

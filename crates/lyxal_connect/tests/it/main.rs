@@ -14,6 +14,7 @@ mod runner;
 mod scale;
 mod service_account;
 mod session;
+mod signed;
 mod store;
 mod support;
 mod usage;

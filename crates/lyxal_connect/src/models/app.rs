@@ -25,6 +25,12 @@ pub struct AppView {
     pub dedicated: bool,
     /// Chemin du secret client.
     pub secret_path: String,
+    /// Chemin de la clé de signature des requêtes dans `lyxal_secrets`, quand un moyen du
+    /// connecteur déclare `request_signature` (lot M3) ; `None` : le connecteur ne signe pas.
+    pub signing_key_path: Option<String>,
+    /// La clé de signature est rangée (jamais la clé).
+    #[surreal(default)]
+    pub signing_key_configured: bool,
     /// `active` ou `disabled`.
     pub state: String,
     /// Création.
@@ -67,7 +73,8 @@ pub struct AppUpdateParams {
     pub language: Option<String>,
 }
 
-/// Paramètres de `fn::connect_app_get`, `_disable`, `_delete`, `_discard`.
+/// Paramètres de `fn::connect_app_get`, `_disable`, `_delete`, `_discard`,
+/// `_signing_key_stored`, `_signing_key_destroy`.
 #[derive(Debug, Clone, Default, SurrealValue)]
 pub struct AppRefParams {
     /// Application.

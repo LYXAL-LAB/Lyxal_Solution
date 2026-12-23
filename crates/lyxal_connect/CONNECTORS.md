@@ -494,6 +494,47 @@ moyen `oauth2_client_credentials` d'un connecteur à adresse choisie
 les saisir (`CONNECT_INVALID_PARAMETERS` sinon). Une valeur saisie hors ASCII n'est utilisable
 que dans un en-tête encodé : posée telle quelle dans un en-tête, elle est refusée à l'appel.
 
+### 8.3. Signature HTTP de chaque requête (`request_signature`, lot M3)
+
+Un moyen `oauth2_code` ou `oauth2_client_credentials` d'un connecteur à hôtes déclarés peut
+exiger que chaque requête soit signée par la clé privée RSA de l'application, **en plus** de son
+jeton. Aucune fonction du connecteur ne voit la clé ni ne pose les en-têtes de la signature.
+
+```json
+{
+  "kind": "oauth2_code",
+  "apply": "bearer",
+  "authorize_url": "https://api.fournisseur.example/oauth/authorize",
+  "token_url": "https://api.fournisseur.example/oauth/token",
+  "request_signature": {
+    "scheme": "http_signature_rsa_sha256",
+    "key_id": "app.client_id",
+    "digest": "sha-256",
+    "request_id_header": "x-request-id"
+  }
+}
+```
+
+| Clé | Règle |
+| :--- | :--- |
+| `scheme` | liste fermée du binaire (famille `signature`) : `http_signature_rsa_sha256` (brouillon « HTTP Signatures », `rsa-sha256`) |
+| `key_id` | liste fermée : `app.client_id` (identifiant du client de l'application, annoncé dans `keyId`) |
+| `digest` | liste fermée : `sha-256` (`Digest: SHA-256=<Base64>` posé et signé quand la requête a un corps) |
+| `request_id_header` | facultatif : nom en minuscules de l'en-tête d'un identifiant de requête (UUID v4) tiré par Lyxal, posé et signé ; ni réservé, ni `signature`, `digest`, `date`, ni l'en-tête du jeton ou d'un en-tête joint |
+
+Composants signés, fixés par le schéma : `(request-target)`, `date`, `digest` (s'il y a un
+corps), l'identifiant de requête (s'il est déclaré). Les en-têtes `signature`, `digest`, `date`
+et celui de l'identifiant sont refusés à une fonction de requête. La demande de jeton n'est pas
+signée. La clé (PEM PKCS#8 ou PKCS#1, RSA de 2048 à 4096 bits) se remet à l'application par
+`PUT /api/v1/connect/apps/{id}/signing-key` ; sans elle, tout appel est refusé
+(`CONNECT_SIGNING_KEY_INVALID`). Refusé : `request_signature` sur un autre moyen ou un
+connecteur à adresse choisie (`CONNECT_AUTH_MODE_UNSUPPORTED`).
+
+Cas enregistré d'une opération signée : `"connection": "oauth"`, `"auth_mode": "oauth2_code"` et
+`"signature": { "key_id": "<identifiant du client>", "headers": "(request-target) date digest
+x-request-id" }` ; le rejeu range la clé d'essai sur une application, puis vérifie la signature
+reçue par la clé publique.
+
 ## 9. Ce que fait l'exécution
 
 `ConnectClient::execute` (README, « Exécution d'une opération ») ; à savoir pour écrire un

@@ -1,0 +1,44 @@
+{
+  "connection": "oauth",
+  "auth_mode": "oauth2_code",
+  "scopes": [],
+  "signature": {
+    "key_id": "client-essai",
+    "headers": "(request-target) date digest x-request-id"
+  },
+  "input": {
+    "text": "Devis signé"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/notes",
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    },
+    "headers_present": [
+      "date",
+      "digest",
+      "x-request-id",
+      "signature"
+    ],
+    "body_json": {
+      "text": "Devis signé"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "n1",
+      "text": "Devis signé"
+    }
+  },
+  "output": {
+    "note": {
+      "id": "n1",
+      "text": "Devis signé"
+    }
+  }
+}

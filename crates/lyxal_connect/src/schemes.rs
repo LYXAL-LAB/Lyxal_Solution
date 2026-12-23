@@ -5,8 +5,8 @@
 //! PR de `lyxal_connect` relue, jamais une publication à chaud.
 //!
 //! Exécutés par : OAuth et jetons ([`crate::oauth`], [`crate::tokens`]), moyens appliqués aux
-//! requêtes et encodeurs ([`crate::client`], [`crate::encoder`]), webhooks et abonnements
-//! ([`crate::webhook`], [`crate::subscriptions`]).
+//! requêtes et encodeurs ([`crate::client`], [`crate::encoder`]), signature des requêtes
+//! ([`crate::signing`]), webhooks et abonnements ([`crate::webhook`], [`crate::subscriptions`]).
 
 use lyxal_surreal::SurrealValue;
 
@@ -81,6 +81,10 @@ pub const SUBSCRIPTION: &[&str] = &[
     "qonto_webhook_subscription",
     "pennylane_webhook_subscription",
 ];
+/// Signatures de chaque requête, en plus du jeton (`request_signature.scheme` d'un moyen,
+/// [`crate::signing`], décision L50) : signature HTTP `rsa-sha256` du brouillon « Signing HTTP
+/// Messages » (`lyxal_outbound::HttpSignature`), par la clé privée de l'application.
+pub const SIGNATURE: &[&str] = &["http_signature_rsa_sha256"];
 
 /// Schémas spéciaux connus du binaire, remis à `fn::connect_definition_register`.
 #[derive(Debug, Clone, PartialEq, Eq, SurrealValue)]
@@ -97,6 +101,8 @@ pub struct Schemes {
     pub encoder: Vec<String>,
     /// Cycles de vie d'abonnement.
     pub subscription: Vec<String>,
+    /// Signatures des requêtes.
+    pub signature: Vec<String>,
 }
 
 impl Schemes {
@@ -110,6 +116,7 @@ impl Schemes {
             handshake: own(HANDSHAKE),
             encoder: own(ENCODER),
             subscription: own(SUBSCRIPTION),
+            signature: own(SIGNATURE),
         }
     }
 }

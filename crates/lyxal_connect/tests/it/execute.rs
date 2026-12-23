@@ -1919,7 +1919,7 @@ async fn replay_group(index: usize) {
                         // Adresse de base à étiquettes (Lucca) : valeurs du cas. Le jeton
                         // client_credentials d'une connexion d'application est rejoué comme un
                         // jeton OAuth rangé (demande au point de jeton : tests/it/addresses.rs)
-                        world
+                        let made = world
                             .oauth_connection_at(
                                 &key,
                                 &connector,
@@ -1927,7 +1927,30 @@ async fn replay_group(index: usize) {
                                 "jeton-essai",
                                 case.get("config").unwrap_or(&json!({})),
                             )
-                            .await
+                            .await;
+                        // Requêtes signées (`signature`) : application de l'installation dont
+                        // la clé de signature d'essai est rangée, donnée à la connexion
+                        if let Some(signature) = case.get("signature") {
+                            let app = match apps.get(&connector) {
+                                Some(app) => app.clone(),
+                                None => {
+                                    let app = crate::signed::signing_app(
+                                        &world,
+                                        &connector,
+                                        signature["key_id"].as_str().expect("identifiant"),
+                                    )
+                                    .await;
+                                    apps.insert(connector.clone(), app.clone());
+                                    app
+                                }
+                            };
+                            run(
+                                &world.bench.client,
+                                &format!("UPDATE {made} SET app = {app};"),
+                            )
+                            .await;
+                        }
+                        made
                     }
                     _ if case["auth_mode"].as_str() == Some("none") => {
                         world
@@ -2028,6 +2051,15 @@ async fn replay_group(index: usize) {
                     .map(|e| (e.code(), e.details.clone()))
             );
             check_recorded(&name, &case, &seen[before]);
+            // Signature HTTP de la requête (`signature` : identifiant de la clé et composants
+            // signés attendus), vérifiée par la clé publique de la clé d'essai
+            if let Some(signature) = case.get("signature") {
+                crate::signed::verify(
+                    &seen[before],
+                    signature["key_id"].as_str().expect("identifiant"),
+                    signature["headers"].as_str().expect("composants"),
+                );
+            }
             if let Some((before, path)) = login {
                 let seen = world.provider.received(&path);
                 assert_eq!(seen.len(), before + 1, "{name} : un appel de connexion");

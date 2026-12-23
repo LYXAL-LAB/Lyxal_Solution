@@ -29,6 +29,12 @@
 //! * `POST /connections/{id}/revoke` et `DELETE /connections/{id}` (session) : révocation au
 //!   mieux chez le fournisseur ; suppression (abonnements de ses points d'arrivée supprimés
 //!   d'abord chez le fournisseur, au mieux), révocation, destruction des secrets ;
+//! * `PUT /apps/{id}/signing-key` (session : `connect.app.manage`) : clé de signature des
+//!   requêtes d'une application dont le connecteur signe ses requêtes (`{ private_key }` : PEM
+//!   PKCS#8 ou PKCS#1, RSA de 2048 à 4096 bits), importée par `lyxal_crypto` et rangée dans
+//!   `lyxal_secrets` ; rend l'application (`signing_key_configured`), jamais la clé ;
+//! * `DELETE /apps/{id}` (session : `connect.app.manage`) : application supprimée, clé de
+//!   signature détruite d'abord (refus tant qu'une connexion s'en sert) ;
 //! * `POST /definitions` (session : `connect.definition.publish` et assurance la plus haute et
 //!   récente) : publication à chaud d'un paquet de connecteur (fichiers du répertoire dans le
 //!   corps JSON `{ files: { <chemin>: <texte> } }`, 16 Mio de fichiers au plus) ; rend la
@@ -80,7 +86,7 @@ use axum::extract::{ConnectInfo, DefaultBodyLimit, Path, Query, RawQuery, State}
 use axum::http::header::{CONTENT_LENGTH, CONTENT_TYPE, LOCATION, SET_COOKIE};
 use axum::http::{HeaderMap, HeaderName, HeaderValue, Method, StatusCode};
 use axum::response::{IntoResponse, Response};
-use axum::routing::{delete, get, post};
+use axum::routing::{delete, get, post, put};
 use axum::Router;
 use lyxal_connect::models::{
     AppCreateParams, ConnectionCreateParams, ConnectionView, InstallAction, Subscriber,
@@ -115,6 +121,8 @@ pub fn routes() -> Router<AppContext> {
         .route("/connections/:id", delete(connection_delete))
         .route("/connections/:id/revoke", post(connection_revoke))
         .route("/connections/:id/test", post(connection_test))
+        .route("/apps/:id", delete(app_delete))
+        .route("/apps/:id/signing-key", put(app_signing_key))
         .route(
             "/definitions",
             post(definition_publish).layer(DefaultBodyLimit::max(DEFINITION_BODY_LIMIT)),
@@ -802,6 +810,46 @@ async fn connection_delete(
     handle(context, headers, |host, _, user| async move {
         let deleted = host.connections.delete(&user, &record(&id)).await?;
         ok(StatusCode::OK, connection_json(deleted))
+    })
+    .await
+}
+
+/// `PUT /connect/apps/{id}/signing-key` : `{ private_key }` (PEM PKCS#8 ou PKCS#1) → clé de
+/// signature des requêtes de l'application importée et rangée dans `lyxal_secrets` ; rend
+/// l'application (`signing_key_configured` vrai), jamais la clé. Clé illisible :
+/// `CONNECT_SIGNING_KEY_INVALID`.
+async fn app_signing_key(
+    State(context): State<AppContext>,
+    headers: HeaderMap,
+    Path(id): Path<String>,
+    bytes: Bytes,
+) -> Response {
+    handle(context, headers, |host, _, user| async move {
+        let object = body(&bytes)?;
+        let private_key = secret(required(&object, "private_key")?)?;
+        let view = host
+            .connections
+            .store_app_signing_key(&user, &record_of("connect_app", &id), &private_key)
+            .await?;
+        ok(StatusCode::OK, view.into_value().into_json_value())
+    })
+    .await
+}
+
+/// `DELETE /connect/apps/{id}` : application supprimée au nom de l'appelant ; sa clé de
+/// signature des requêtes est détruite d'abord (`CONNECT_APP_IN_USE` tant qu'une connexion non
+/// supprimée s'en sert) → `{ app, secret_path }` (chemin du secret client).
+async fn app_delete(
+    State(context): State<AppContext>,
+    headers: HeaderMap,
+    Path(id): Path<String>,
+) -> Response {
+    handle(context, headers, |host, _, user| async move {
+        let deleted = host
+            .connections
+            .delete_app(&user, &record_of("connect_app", &id))
+            .await?;
+        ok(StatusCode::OK, deleted.into_value().into_json_value())
     })
     .await
 }

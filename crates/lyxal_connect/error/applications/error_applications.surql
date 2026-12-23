@@ -137,3 +137,30 @@ IF !record::exists(error_definition:CONNECT_TENANT_REQUIRED) THEN (
         }
     }
 ) END;
+
+IF !record::exists(error_definition:CONNECT_SIGNING_KEY_INVALID) THEN (
+    CREATE error_definition:CONNECT_SIGNING_KEY_INVALID CONTENT {
+        code: "CONNECT_SIGNING_KEY_INVALID",
+        module: "connect",
+        domain: "applications",
+        category: "validation",
+        severity: "error",
+        message: "Request signing key of the application invalid or missing",
+        default_language: "fr",
+        http_status: 400,
+        retryable: false,
+        enabled: true,
+        translations: {
+            fr: {
+                label: "Clé de signature de l'application invalide ou absente",
+                description: "Le connecteur signe chaque requête avec la clé privée de l'application. La clé remise est refusée (clé RSA illisible, trop longue ou hors de 2048 à 4096 bits ; seuls les formats PKCS#8 BEGIN PRIVATE KEY et PKCS#1 BEGIN RSA PRIVATE KEY sont lus), ou aucune clé n'est rangée pour cette application.",
+                resolution: "Remettez la clé privée de l'application téléchargée chez le fournisseur telle quelle, non chiffrée (PEM PKCS#8 ou PKCS#1), dans les réglages de l'application."
+            },
+            en: {
+                label: "Application signing key invalid or missing",
+                description: "The connector signs every request with the private key of the application. The given key is refused (unreadable RSA key, key too long or outside 2048 to 4096 bits; only the PKCS#8 BEGIN PRIVATE KEY and PKCS#1 BEGIN RSA PRIVATE KEY formats are read), or no key is stored for this application.",
+                resolution: "Provide the private key of the application downloaded from the provider as is, unencrypted (PEM PKCS#8 or PKCS#1), in the application settings."
+            }
+        }
+    }
+) END;

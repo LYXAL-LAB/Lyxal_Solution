@@ -29,6 +29,7 @@ secrets joints à un jeton, encodage Base64 d'un en-tête composé), le **lot CM
 Chorus Pro et Bridge), le **lot F1** (formats hors authentification : vérification Svix,
 pagination par total, fin par page vide, refus rendu dans un succès, page suivante en adresse
 relative), le **lot F2** (membre rendu d'une union GraphQL : rejets typés de Swan), le
+**lot M3** (signature HTTP de chaque requête par la clé de l'application), le
 **lot C7** (connecteurs Procore et Inqom) et le **lot C7 bis** (connecteurs Sendcloud, Boxtal
 et Weezevent) ; la suite
 est dans
@@ -39,7 +40,7 @@ est dans
 
 | Partie | Contenu |
 | :--- | :--- |
-| SurrealQL (`schema/`, `functions/`, `events/`, `error/`, `seeds/`) | Tables, fonctions publiques `fn::connect_*`, événements `connect.*`, 73 codes `CONNECT_*` (`fr`, `en`), 12 permissions `connect.*`, libellés `lyxal_i18n` de l'espace `connect` (catégories, connecteurs de la V1 et leurs opérations) |
+| SurrealQL (`schema/`, `functions/`, `events/`, `error/`, `seeds/`) | Tables, fonctions publiques `fn::connect_*`, événements `connect.*`, 74 codes `CONNECT_*` (`fr`, `en`), 12 permissions `connect.*`, libellés `lyxal_i18n` de l'espace `connect` (catégories, connecteurs de la V1 et leurs opérations) |
 | Connecteurs (`connectors/<id>/`) | Paquets (`connector.json`, `services/*.json`, `functions/*.surql`) de la V1, enregistrés au catalogue par la release et installés à l'activation : `http` (HTTP générique), `webhook` (webhook entrant générique, réception seule), `google` (services `account`, `calendar`, `drive`, `gmail` ; compte de service avec délégation à l'échelle du domaine ; canal `watch` de l'agenda ; interrogation de l'historique Gmail, de l'agenda et des changements de Drive), `microsoft` (Microsoft Graph v1.0 généré depuis `msgraph-metadata` : 2 669 opérations dans 29 services, dont Outlook, agenda, OneDrive, SharePoint, Excel, Teams, Planner, To Do, OneNote, Entra ID, Intune et sécurité ; abonnements aux messages et à l'agenda ; interrogation du courrier, de l'agenda et de OneDrive par requête delta ; connexion d'application `client_credentials` au point de jeton de son locataire), `slack` (Web API complète générée depuis la documentation de Slack, 35 services ; Events API), `stripe` (toute l'API, générée depuis `stripe/openapi` : 562 opérations dans 38 services ; événements reçus par webhook et interrogés), et ceux du lot B
 générés par `scripts/connect/generate.py` puis relus : `github` (API REST complète, 45 services ;
 webhooks de dépôt et d'organisation, interrogation des notifications et des événements),
@@ -1070,6 +1071,62 @@ pas touché.
   suivante), remplacement des
   parties d'une connexion existante (aucune fonction ne le fait), en-têtes joints à un jeton
   `oauth2_code`, signature HTTP (M3).
+
+## Signature HTTP des requêtes (lot M3)
+
+Plan §17.4.4 (décision L50, validée par le CTO le 2026-12-23) et §17.22. Un service peut exiger
+que **chaque requête** soit signée par la clé privée de l'application, en plus du jeton
+(Fintecture). **Aucune primitive nouvelle dans `lyxal_crypto`** : la signature est
+`RsaSigningKey::sign_rs256` (RSASSA-PKCS1-v1_5 SHA-256, l'algorithme `rsa-sha256` du brouillon
+« HTTP Signatures »), l'empreinte du corps `sha256`.
+
+* **Déclaration** (`request_signature` d'un moyen, `src/signing.rs`) :
+  `{ "scheme": "http_signature_rsa_sha256", "key_id": "app.client_id", "digest": "sha-256",
+  "request_id_header": "x-request-id" }`. Famille `signature` des schémas spéciaux
+  (`src/schemes.rs`, une valeur). Admis pour `oauth2_code` et `oauth2_client_credentials` d'un
+  connecteur à hôtes déclarés ; listes fermées pour `key_id` (identifiant du client de
+  l'application) et `digest` ; `request_id_header` facultatif, en minuscules, ni réservé ni
+  posé par le moyen. Contrôlé par `ConnectorPackage` et, à la publication, par
+  `fn::connect_definition_check` (forme par `lyxal_core`, `CONNECT_AUTH_MODE_UNSUPPORTED` pour
+  un autre moyen ou une adresse choisie).
+* **Clé de l'application** : `connect_app.signing_key_path` (`READONLY`,
+  `connect/apps/<clé>/signing_key`) est posé à la création d'une application dont le connecteur
+  déclare une signature ; `signing_key_configured` dit si la clé est rangée (changé en session
+  système seulement, gardé par l'événement de la table ; projeté par `fn::connect_app_view`).
+  La clé est remise à part : `Connections::store_app_signing_key` (route
+  `PUT /api/v1/connect/apps/{id}/signing-key`, corps `{ private_key }`, droit
+  `connect.app.manage` de l'appelant vérifié par `fn::connect_app_get`) lit un PEM PKCS#8 ou
+  PKCS#1 (RSA de 2048 à 4096 bits, 16 Kio au plus) par `lyxal_crypto`
+  (`RsaSigningKey::import_pkcs8`, `import_pkcs1` ; refus : `CONNECT_SIGNING_KEY_INVALID`, sans
+  détail), la range en PEM PKCS#8 dans `lyxal_secrets` (sorte `signing_key`, fiche `restricted`
+  du seul consommateur `lyxal_connect`), puis note l'état par
+  `fn::connect_app_signing_key_stored` (session système). Une nouvelle clé remplace l'ancienne.
+  La clé n'est jamais en base, dans un événement, un journal, une mesure ou une erreur.
+* **Appel** (`ConnectClient`) : pour un moyen qui signe, l'application est lue en session
+  système et la clé dans `lyxal_secrets` **à chaque appel** (jamais gardée en mémoire ; une
+  lecture à la fois par application et par nœud). Application ou clé absente : appel refusé en
+  `CONNECT_SIGNING_KEY_INVALID` avant tout envoi. Chaque requête authentifiée (opération, essai,
+  « qui suis-je », y compris celui du retour d'un parcours OAuth) porte
+  `lyxal_outbound::HttpSignature` ; la demande de jeton n'est pas signée.
+* **Signature** (`lyxal_outbound::auth::http_signature`, calculée par `OutboundClient` à
+  **chaque essai**) : en-têtes `Date` (IMF-fixdate de l'essai), `Digest: SHA-256=<Base64>` quand
+  la requête a un corps (octets envoyés), identifiant de requête (UUID v4 par `OsRng`, le même
+  pour les essais d'un envoi) et `Signature: keyId="…",algorithm="rsa-sha256",headers="(request-target)
+  date [digest] [<en-tête>]",signature="<Base64>"`. Ces en-têtes sont refusés aux fonctions de
+  requête du connecteur.
+* **Suppression** : `fn::connect_app_delete` refuse (`CONNECT_INVALID_PARAMETERS`) tant que la
+  clé est rangée ; `Connections::delete_app` (route `DELETE /api/v1/connect/apps/{id}`)
+  détruit d'abord la clé (`fn::connect_app_signing_key_destroy`, session système :
+  `CONNECT_APP_IN_USE` tant qu'une connexion non supprimée se sert de l'application ;
+  destruction immédiate par `fn::secrets_consumer_secret_destroy`), puis supprime l'application
+  au nom de l'appelant.
+* **Connecteur d'essai** `test_auth` : moyen `oauth2_code` signé (`x-request-id`) ; cas
+  enregistrés `me_get.signed` et `note_create.signed` (clé `signature` d'un cas, vérifiée au
+  rejeu par la clé publique) ; essais `tests/it/signed.rs` (faux fournisseur qui vérifie chaque
+  signature par `RsaPublicKey::verify_rs256`), `tests/authentifications.test.surql`.
+* **Non fait dans ce lot** : connecteur `fintecture` (lot CM3), signature de la demande de
+  jeton, autre identifiant de clé que celui du client, rotation avec chevauchement, cache de la
+  clé par nœud, journal de l'enregistrement de la clé. Décisions hors plan, validées par le CTO le 2026-12-23 (délégation) : plan §17.22.
 
 ## Membre rendu d'une union GraphQL (lot F2)
 
@@ -3015,7 +3072,10 @@ de X par `sign_external_hmac_sha256` ; PKCE et assertions par `lyxal_outbound`).
   reçu à la poignée de main (une fois, réservation levée, rotation refusée), secrets d'un point
   retiré détruits ensemble, incohérences des déclarations (HMAC paramétré, signatures
   asymétriques, jeton à préfixe, origine `handshake`, `body_format`) ;
-  `tests/authentifications.test.surql` (PR A7, lot M1) : moyens du catalogue déclarés et
+  `tests/authentifications.test.surql` (PR A7, lots M1, M2 et M3 : signature des requêtes
+  contrôlée à la publication, chemin et état de la clé de signature d'une application, fonctions
+  de session système refusées aux autres, garde des écritures directes, clé détruite avant la
+  suppression) : moyens du catalogue déclarés et
   contrôlés à la publication, jeton de session (appel de connexion exigé, hôtes, points OAuth
   refusés, création sous identité permise et refusée, parties inconnues, écriture directe
   refusée, contexte et gabarit du jeton rendus à Rust, moyen rendu pour la déconnexion) ;
@@ -3137,7 +3197,7 @@ de X par `sign_external_hmac_sha256` ; PKCE et assertions par `lyxal_outbound`).
 * Hôte : `apps/lyxal-server/tests/connect_http.rs` (routes, cookie, redirection, base stricte,
   planifications, sonde, connecteurs de la V1 au catalogue sans installation, connexion par jeton
   activée par son essai, route d'essai, connexion d'application Microsoft (`client_credentials`)
-  créée sans identifiant propre, essayée au point de jeton de son locataire et activée, compte de service Google créé par la route (clé mal formée refusée, assertion échangée, activé par « qui suis-je »), publication à chaud d'un paquet : droit exigé, version
+  créée sans identifiant propre, essayée au point de jeton de son locataire et activée, clé de signature d'une application remise par sa route (clé illisible et appel sans session refusés, clé jamais rendue) puis détruite avec l'application par la route de suppression, compte de service Google créé par la route (clé mal formée refusée, assertion échangée, activé par « qui suis-je »), publication à chaud d'un paquet : droit exigé, version
   installée, fichier refusé avec sa règle, son fichier et sa ligne ; webhooks : point d'arrivée par la route, message signé, doublon, signature fausse
   et expirée, taille dépassée, adresse inconnue et retirée, défi de Slack, abonnement Microsoft et
   sa poignée de main, adresse réaffichée (session exigée), rotation par la route (deux secrets

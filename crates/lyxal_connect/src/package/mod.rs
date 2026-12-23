@@ -407,6 +407,11 @@ impl ConnectorPackage {
             for detail in crate::composite::auth_problems(index, auth, &header.address_labels)
                 .into_iter()
                 .chain(crate::session::auth_problems(index, auth))
+                .chain(crate::signing::auth_problems(
+                    index,
+                    auth,
+                    header.destination.as_deref(),
+                ))
             {
                 violations.push(rule("declaration", "connector.json", detail));
             }

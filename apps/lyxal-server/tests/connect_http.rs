@@ -1283,6 +1283,83 @@ async fn connectors_are_hosted_and_served_through_http() {
         "-----BEGIN PRIVATE KEY-----\n{}\n-----END PRIVATE KEY-----\n",
         STANDARD.encode(rsa.export_pkcs8().expose_secret())
     );
+    // --- Clé de signature des requêtes d'une application (lot M3) -----------------------------
+    // Le moyen oauth2_code de test_auth signe ses requêtes : la clé de l'application est remise
+    // par sa route, importée par lyxal_crypto et rangée dans le coffre-fort ; jamais rendue
+    let signed_app = ConnectStore::new(client.clone())
+        .app_create(AppCreateParams {
+            tenant: Some("auth_organization:alpha".into()),
+            connector: "test_auth".into(),
+            label: "Signée".into(),
+            client_id: "lyxal-signe".into(),
+            ..Default::default()
+        })
+        .await
+        .expect("application signée");
+    let signed_id = lyxal_surreal::ToSql::to_sql(&signed_app.id);
+    let signed_key = signed_id.split(':').nth(1).expect("clé").to_string();
+    assert!(!signed_app.signing_key_configured);
+    let unreadable = send(
+        &router,
+        "PUT",
+        &format!("/api/v1/connect/apps/{signed_key}/signing-key"),
+        Some(&token),
+        None,
+        Some(json!({ "private_key": "pas une clé" })),
+    )
+    .await;
+    assert_eq!(
+        unreadable.json()["error"]["code"],
+        "CONNECT_SIGNING_KEY_INVALID",
+        "{}",
+        unreadable.body
+    );
+    let anonymous_key = send(
+        &router,
+        "PUT",
+        &format!("/api/v1/connect/apps/{signed_key}/signing-key"),
+        None,
+        None,
+        Some(json!({ "private_key": pem })),
+    )
+    .await;
+    assert_eq!(
+        anonymous_key.json()["error"]["code"],
+        "AUTH_SESSION_REQUIRED"
+    );
+    let stored_key = send(
+        &router,
+        "PUT",
+        &format!("/api/v1/connect/apps/{signed_key}/signing-key"),
+        Some(&token),
+        None,
+        Some(json!({ "private_key": pem })),
+    )
+    .await;
+    assert_eq!(stored_key.status, StatusCode::OK, "{}", stored_key.body);
+    assert_eq!(stored_key.header("cache-control"), "no-store");
+    assert_eq!(stored_key.json()["data"]["signing_key_configured"], true);
+    assert!(!stored_key.body.contains("PRIVATE KEY"));
+    // Suppression de l'application : clé détruite d'abord, puis application retirée
+    let removed_app = send(
+        &router,
+        "DELETE",
+        &format!("/api/v1/connect/apps/{signed_key}"),
+        Some(&token),
+        None,
+        None,
+    )
+    .await;
+    assert_eq!(removed_app.status, StatusCode::OK, "{}", removed_app.body);
+    let mut response = client
+        .query("RETURN !record::exists(type::record($app)) AND count(SELECT id FROM secrets_secret WHERE path = $path) = 0;")
+        .bind(("app", signed_id.clone()))
+        .bind(("path", signed_app.signing_key_path.clone().expect("chemin de la clé")))
+        .await
+        .expect("application supprimée");
+    let gone: Option<bool> = response.take(0).expect("application supprimée");
+    assert_eq!(gone, Some(true));
+
     let key_file = json!({
         "type": "service_account",
         "private_key_id": "k1",

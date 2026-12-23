@@ -565,7 +565,8 @@ Hors programme :
 ## Lot M — moyens d'authentification manquants (plan validé en partie le 2026-12-22, délégation : M3 validée par le CTO le 2026-12-23 ; certificat client TLS : pas maintenant ; OAuth 1.0a : non)
 
 Plan §17 : ce qui manque aux services reportés des lots C3 à C6, en deux groupes. **M1, CM1, M2,
-CM2, F1 et F2 sont réalisés** (formats hors authentification : README, « Formats hors
+CM2, F1, F2 et M3 sont réalisés** (signature HTTP de chaque requête : README, « Signature HTTP
+des requêtes (lot M3) » ; formats hors authentification : README, « Formats hors
 authentification (lot F1) » et « Membre rendu d'une union GraphQL (lot F2) » ; gabarit de l'en-tête du jeton et moyen « session » : README, « Jeton de
 session et gabarit de l'en-tête du jeton (lot M1) » ; connecteurs `evoliz`, `alma` et
 `inpi_rne` : README, « Connecteurs Evoliz, Alma et INPI RNE (lot CM1) » ; en-têtes secrets
@@ -584,13 +585,19 @@ et Bridge (lot CM2) ») ; reste à faire :
   remplace aujourd'hui) ; le jour où une connexion par clé pourra changer de secret, la
   préparation d'un appel devra rendre une marque de version du secret (`lyxal_secrets`) ; les
   parties jointes à un jeton (M2) ne sont pas concernées : elles sont relues à chaque appel ;
-* **Groupe A, sans primitive cryptographique nouvelle** :
-  * **M3** — signature HTTP de chaque requête (`Signature`, `Digest`, `Date`, identifiant de
-    requête), par `RsaSigningKey::sign_rs256` et `sha256` de `lyxal_crypto` tels qu'ils sont :
-    Fintecture.
-* **Groupe B, besoins `lyxal_crypto` signalés, décision du CTO** (plan §17.8) : certificat
-  client TLS (Treezor ; règle §11.3 n° 10 à changer) et OAuth 1.0a (signature HMAC-SHA1).
-  Recommandation du plan : ni l'un ni l'autre maintenant.
+* **CM3** — connecteur `fintecture` (blocs OpenAPI de la référence, à confirmer), que le lot M3
+  débloque ; à décider avec sa référence : signature de la demande de jeton (non signée
+  aujourd'hui), autre source de l'identifiant de clé que `app.client_id`, composants signés
+  exigés, style d'erreur qui distingue un refus de signature, clé `signature` des cas générés
+  (`scripts/connect/generate.py`) ;
+* **Compléments de M3** : rotation de la clé de signature avec chevauchement (aujourd'hui une
+  nouvelle clé remplace l'ancienne), cache de la clé par nœud (lue dans `lyxal_secrets` à
+  chaque appel), journal et événement de l'enregistrement et de la destruction de la clé,
+  fiche de la clé (et du secret client) d'une organisation supprimée laissée dans le
+  coffre-fort ; décisions hors plan de M3 validées par le CTO le 2026-12-23 (délégation) (plan §17.22) ;
+* **Groupe B, besoins `lyxal_crypto` signalés, décidés par le CTO le 2026-12-23** (plan
+  §17.8) : certificat client TLS (Treezor ; règle §11.3 n° 10 à changer) : pas maintenant ;
+  OAuth 1.0a (signature HMAC-SHA1) : non.
 
 Chaque PR de socle est suivie de la PR des connecteurs qu'elle débloque (plan §17.12).
 

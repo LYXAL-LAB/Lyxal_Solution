@@ -13,7 +13,7 @@
 //! * débit ([`RateLimiter`]), reprises et `outcome_unknown` ([`RetryPolicy`], [`Effect`]),
 //!   annulation ;
 //! * authentification sans état ([`Auth`], [`auth::oauth2`], [`auth::github_app`],
-//!   [`auth::session`], [`auth::sigv4`]) ; secrets en
+//!   [`auth::session`], [`auth::sigv4`], [`auth::http_signature`]) ; secrets en
 //!   [`lyxal_crypto::SecretString`], en-têtes sensibles, jamais journalisés.
 
 pub mod auth;
@@ -25,7 +25,8 @@ pub mod resolve;
 pub mod settings;
 
 pub use auth::{
-    basic_header, bearer_header, jws_compact, sensitive_header, Auth, SigV4Credentials,
+    basic_header, bearer_header, jws_compact, sensitive_header, Auth, HttpSignature,
+    SigV4Credentials,
 };
 pub use client::{
     AttemptObserver, Body, BodyRead, Classifier, Effect, OutboundClient, OutboundRequest,

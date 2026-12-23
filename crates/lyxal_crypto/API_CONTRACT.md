@@ -177,7 +177,10 @@ autre algorithme, PKCS#1 ou SEC1 nu, PEM d'une autre étiquette ou chiffré : `I
   depuis le scalaire par AWS-LC.
 - `RsaSigningKey::sign_rs256(data) -> Result<Vec<u8>>` : JWS RS256 (RFC 7518 §3.3),
   RSASSA-PKCS1-v1_5 SHA-256, déterministe, longueur du module ; jeton du compte de service Google
-  échangé contre un jeton d'accès FCM.
+  échangé contre un jeton d'accès FCM. Autre usage de la même fonction, sans changement d'API
+  (décision du CTO du 2026-12-23, lot M3 de `lyxal_connect`) : signature HTTP de chaque requête
+  d'un connecteur (`rsa-sha256` du brouillon « HTTP Signatures », même calcul), composée par
+  `lyxal_outbound::auth::http_signature` avec l'empreinte `sha256` du corps.
 - `webpush_encrypt(ua_public: &[u8;65], auth_secret: &[u8;16], plaintext) -> Result<Vec<u8>>` :
   RFC 8291, codage `aes128gcm` de la RFC 8188 ; paire ECDH P-256 éphémère (`aws_lc_rs::agreement`) et
   sel de 16 octets (`OsRng`) neufs par message, HKDF-SHA256 (RFC 8291 §3.3–3.4 :

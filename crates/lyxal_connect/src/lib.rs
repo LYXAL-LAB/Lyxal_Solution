@@ -81,6 +81,7 @@ pub mod request;
 pub mod runner;
 pub mod schemes;
 pub mod session;
+pub mod signing;
 pub mod store;
 pub mod subscriptions;
 pub mod tasks;

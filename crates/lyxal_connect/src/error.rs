@@ -70,6 +70,8 @@ pub const URL_UNAVAILABLE: &str = "CONNECT_WEBHOOK_URL_UNAVAILABLE";
 pub const SERVICE_ACCOUNT_INVALID: &str = "CONNECT_SERVICE_ACCOUNT_INVALID";
 /// Clé privée d'une application GitHub mal formée (PKCS#8 RSA attendu, PR A7).
 pub const APP_KEY_INVALID: &str = "CONNECT_APP_KEY_INVALID";
+/// Clé de signature des requêtes d'une application mal formée ou absente (lot M3).
+pub const SIGNING_KEY_INVALID: &str = "CONNECT_SIGNING_KEY_INVALID";
 /// Portées refusées par le fournisseur (délégation d'un compte de service non accordée).
 pub const SCOPE_MISSING: &str = "CONNECT_SCOPE_MISSING";
 

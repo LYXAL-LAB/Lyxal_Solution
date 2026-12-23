@@ -99,6 +99,9 @@ pub struct AuthEntry {
     /// Gabarit de l'en-tête `authorization` d'un jeton appliqué en `bearer` (décision L47) :
     /// exactement une étiquette `{token}` ; absent : `Bearer {token}`.
     pub token_template: Option<String>,
+    /// Signature de chaque requête par la clé privée de l'application, en plus du jeton (moyens
+    /// `oauth2_code` et `oauth2_client_credentials` à hôtes déclarés, décision L50).
+    pub request_signature: Option<RequestSignatureEntry>,
     /// Parties saisies d'une clé composée (`composite_key`, PR A7), d'un moyen `session`, ou
     /// d'un moyen `oauth2_client_credentials` qui joint des en-têtes secrets à son jeton.
     pub parts: Option<Vec<String>>,
@@ -118,6 +121,23 @@ pub struct AuthEntry {
     pub test: Option<OperationRef>,
     /// Opération « qui suis-je » propre à ce moyen.
     pub whoami: Option<OperationRef>,
+}
+
+/// Signature de chaque requête d'un moyen (décision L50). Les composants signés sont fixés par
+/// le schéma : `(request-target)`, `date`, `digest` quand la requête a un corps, puis l'en-tête
+/// de l'identifiant de requête s'il est déclaré.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RequestSignatureEntry {
+    /// Schéma (liste fermée de [`crate::schemes::SIGNATURE`]).
+    pub scheme: String,
+    /// Identifiant de la clé annoncé au service (liste fermée de [`crate::signing::KEY_IDS`] :
+    /// `app.client_id`, l'identifiant du client de l'application).
+    pub key_id: String,
+    /// Empreinte du corps (liste fermée de [`crate::signing::DIGESTS`] : `sha-256`).
+    pub digest: String,
+    /// En-tête d'un identifiant de requête tiré à chaque appel (UUID version 4), signé.
+    pub request_id_header: Option<String>,
 }
 
 /// En-tête composé des parties saisies (clé composée, en-têtes joints à un jeton, en-têtes d'un
