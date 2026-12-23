@@ -566,7 +566,7 @@ Hors programme :
 
 Plan §17 : ce qui manque aux services reportés des lots C3 à C6, en deux groupes. **M1, CM1, M2,
 CM2, F1, F2, M3 et CM3 sont réalisés** (connecteur `fintecture` : README, « Connecteur
-Fintecture (lot CM3) », décisions hors plan à valider par le CTO, plan §17.23 ; signature HTTP
+Fintecture (lot CM3) », décisions hors plan validées par le CTO le 2026-12-23 (délégation), plan §17.23 ; signature HTTP
 de chaque requête : README, « Signature HTTP des requêtes (lot M3) » ; formats hors authentification : README, « Formats hors
 authentification (lot F1) » et « Membre rendu d'une union GraphQL (lot F2) » ; gabarit de l'en-tête du jeton et moyen « session » : README, « Jeton de
 session et gabarit de l'en-tête du jeton (lot M1) » ; connecteurs `evoliz`, `alma` et
@@ -587,7 +587,7 @@ et Bridge (lot CM2) ») ; reste à faire :
   préparation d'un appel devra rendre une marque de version du secret (`lyxal_secrets`) ; les
   parties jointes à un jeton (M2) ne sont pas concernées : elles sont relues à chaque appel ;
 * **Compléments de CM3** (connecteur `fintecture`, 11 opérations PIS en production ; décisions
-  hors plan à valider par le CTO, plan §17.23) :
+  hors plan validées par le CTO le 2026-12-23 (délégation), plan §17.23) :
   * **bac à sable** (`api.sandbox.fintecture.com`, identifiants distincts) : une étiquette
     d'adresse vaut un label DNS entier (`[a-z0-9-]`) et ne peut pas ajouter ni retirer le label
     `sandbox` de l'hôte ; il faudrait soit une étiquette admettant plusieurs labels (format des

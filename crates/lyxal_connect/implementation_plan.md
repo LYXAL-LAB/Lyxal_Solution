@@ -2439,7 +2439,7 @@ la chaîne stable ; la relecture humaine des points 1, 2 et 4 du §6.3 fixe le d
 
 ## 17. Lot M — moyens d'authentification manquants (validé en partie, voir §17.13)
 
-> **État : validé en partie (§17.13), PR M1, CM1, M2, CM2, F1, F2, M3 et CM3 réalisées (CM3 : §17.23, décisions hors plan **à valider par le CTO** ; M3 : §17.22, décisions hors plan validées par le CTO le 2026-12-23 (délégation) ; F2 : §17.21, décisions hors plan validées par le CTO le 2026-12-23 (délégation) ; CM1 : §17.17, décisions hors plan validées par le CTO le 2026-12-22 (délégation) ; M2 : §17.18, décisions hors plan validées par le CTO le 2026-12-23 (délégation) ; CM2 : §17.19, décisions hors plan validées par le CTO le 2026-12-23 (délégation) ; F1 : §17.20, décisions hors plan validées par le CTO le 2026-12-23 (délégation)).** Le gabarit de l'en-tête du jeton
+> **État : validé en partie (§17.13), PR M1, CM1, M2, CM2, F1, F2, M3 et CM3 réalisées (CM3 : §17.23, décisions hors plan validées par le CTO le 2026-12-23 (délégation) ; M3 : §17.22, décisions hors plan validées par le CTO le 2026-12-23 (délégation) ; F2 : §17.21, décisions hors plan validées par le CTO le 2026-12-23 (délégation) ; CM1 : §17.17, décisions hors plan validées par le CTO le 2026-12-22 (délégation) ; M2 : §17.18, décisions hors plan validées par le CTO le 2026-12-23 (délégation) ; CM2 : §17.19, décisions hors plan validées par le CTO le 2026-12-23 (délégation) ; F1 : §17.20, décisions hors plan validées par le CTO le 2026-12-23 (délégation)).** Le gabarit de l'en-tête du jeton
 > (**L47**) et le moyen « session » (**L48**) sont écrits et décrits par le `README.md`
 > (« Jeton de session et gabarit de l'en-tête du jeton (lot M1) ») ; les écarts sont au §17.16,
 > validés par le CTO le 2026-12-22 (délégation) ; les en-têtes secrets joints à un jeton (**L49**) sont écrits et décrits
@@ -2846,7 +2846,7 @@ M1, M2, F1 et F2 n'ajoutent aucun code : ils réutilisent `CONNECT_REMOTE_AUTH_F
 | 4 | **CM2 — réalisée** (décisions hors plan : §17.19, validées par le CTO le 2026-12-23 (délégation)) | Connecteurs : `chorus_pro` (généré depuis la copie publique de betagouv de l'API « Factures », 22 opérations ; autres API reportées, portail PISTE injoignable le 2026-12-23), `bridge` (généré depuis 43 blocs de la référence, 41 opérations) | — | moyenne |
 | 5 | **F1 — réalisée** (décisions hors plan : §17.20, validées par le CTO le 2026-12-23 (délégation)) | Formats (L51) : Svix, pagination par total, fin par page vide ; reprise de `payfit` (webhooks), `spendesk` (14 listes), `helloasso` (listes à jeton, déclencheur `x-ha-signature`) ; en plus : refus rendu dans un succès et page suivante en adresse relative, `chorus_pro` et `bridge` sans fonction propre | trois connecteurs livrés complétés, deux allégés | petite |
 | 6 | **M3 — réalisée** (décisions hors plan : §17.22, validées par le CTO le 2026-12-23 (délégation)) | Signature HTTP (L50) : `lyxal_outbound`, clé de l'application, `test_auth` | **Fintecture** | moyenne |
-| 7 | **CM3 — réalisée** (décisions hors plan : §17.23, **à valider par le CTO**) | Connecteur `fintecture` (généré depuis 73 blocs de la référence, 11 opérations PIS en production) ; en plus : champs supplémentaires de la demande de jeton (`token_params`), cas signés du générateur, secret client d'une application détruit à sa suppression | — | petite |
+| 7 | **CM3 — réalisée** (décisions hors plan : §17.23, validées par le CTO le 2026-12-23 (délégation)) | Connecteur `fintecture` (généré depuis 73 blocs de la référence, 11 opérations PIS en production) ; en plus : champs supplémentaires de la demande de jeton (`token_params`), cas signés du générateur, secret client d'une application détruit à sa suppression | — | petite |
 | 8 | **F2 — réalisée** (décisions hors plan : §17.21, validées par le CTO le 2026-12-23 (délégation)) | Union GraphQL : `errors.rejection` du style `graphql_errors`, générateur, `swan` régénéré (`0.1.1`, 166 opérations, déclencheur `events`) | type des rejets de Swan rendu à l'appelant | moyenne |
 | — | **B1** | Certificat client TLS — **seulement si L52 est acceptée** | Treezor (compte nécessaire) | grande |
 | — | **B2** | OAuth 1.0a — **seulement si L53 est acceptée** | Trello, X, SmugMug, Discogs (autres moyens offerts pour trois d'entre eux) | grande |
@@ -3647,7 +3647,7 @@ leur ordre, casse et forme de `keyId`, `Digest` exigé ou non sur une requête s
 tolérance d'horloge sur `Date`, signature de la demande de jeton, taille de clé exigée, code
 rendu pour une signature refusée, points qui n'exigent pas de signature.
 
-### 17.23. Exécution de la PR CM3 (faite) — décisions hors plan de CM3 (à valider par le CTO)
+### 17.23. Exécution de la PR CM3 (faite) — décisions hors plan de CM3 (validées par le CTO le 2026-12-23 (délégation))
 
 PR CM3 (§17.12, ligne 7) : connecteur `fintecture`, généré par `scripts/connect/generate.py`
 depuis la référence publique de Fintecture puis relu. Ce qui existe est décrit par le
@@ -3679,7 +3679,7 @@ Décisions prises pendant l'exécution, absentes du plan ou qui s'en écartent, 
 le CTO** :
 
 1. **Champs supplémentaires de la demande de jeton** (`token_params`, ajout de format décidé
-   par le coordinateur pendant l'exécution, **à valider par le CTO**) : un moyen
+   par le coordinateur pendant l'exécution, validé par le CTO le 2026-12-23, délégation) : un moyen
    `oauth2_client_credentials` d'un connecteur à hôtes déclarés peut déclarer 1 à 4 champs de
    formulaire ajoutés à sa demande de jeton, `{ name, source }`. Liste fermée des sources :
    `client_id` (identifiant du client de l'application) — jamais le secret, jamais une valeur
@@ -3729,7 +3729,7 @@ le CTO** :
    d'application sans parties, clé de signature d'essai rangée au premier cas signé, demande
    de jeton jamais signée.
 9. **Secret client d'une application détruit à sa suppression** (constat sur la PR M3, ajout
-   demandé par le coordinateur, **à valider par le CTO**) : `Connections::delete_app` détruit la
+   demandé par le coordinateur, validé par le CTO le 2026-12-23, délégation) : `Connections::delete_app` détruit la
    clé de signature, puis le secret client (`fn::connect_app_secret_destroy`, session système,
    `fn::secrets_consumer_secret_destroy` de `lyxal_secrets`, inchangé), puis supprime
    l'application ; un échec du coffre-fort arrête la suppression (`CONNECT_SECRET_UNAVAILABLE`),

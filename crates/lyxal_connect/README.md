@@ -1133,7 +1133,7 @@ que **chaque requête** soit signée par la clé privée de l'application, en pl
 
 ## Connecteur Fintecture (lot CM3)
 
-Plan §17.12 (PR CM3) et §17.23 (décisions hors plan, **à valider par le CTO**). Connecteur
+Plan §17.12 (PR CM3) et §17.23 (décisions hors plan, validées par le CTO le 2026-12-23 (délégation)). Connecteur
 `fintecture` (paiement par virement, « Pay by Bank »), que le lot M3 débloque, enregistré par la
 release (`FINTECTURE` de `RELEASE_CONNECTORS`) ; aucun compte créé, aucun appel réel : tout ce
 qui suit vient de la documentation publique et reste à confirmer aux essais réels. Aucune table,
