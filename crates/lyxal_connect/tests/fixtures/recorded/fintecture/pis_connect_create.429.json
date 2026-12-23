@@ -1,0 +1,161 @@
+{
+  "connection": "application",
+  "auth_mode": "oauth2_client_credentials",
+  "token": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/accesstoken",
+      "body_contains": [
+        "grant_type=client_credentials",
+        "app_id=client-essai"
+      ]
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-essai",
+        "token_type": "Bearer",
+        "expires_in": 3600
+      }
+    }
+  },
+  "input": {
+    "x_psu_type": "all",
+    "x_country": "FR",
+    "x_language": "fr",
+    "state": "exemple",
+    "with_beneficiary": true,
+    "with_virtualbeneficiary": true,
+    "data": {
+      "attributes": {
+        "amount": "273.00",
+        "communication": "B34970692",
+        "currency": "EUR",
+        "external_reference": "2022-EA-00-7222461600001"
+      },
+      "type": "payments"
+    },
+    "meta": {
+      "cart_items": [
+        {
+          "amount": "1400",
+          "external_id": "012520",
+          "label": "Energy Battery",
+          "quantity": "1"
+        },
+        {
+          "amount": "0",
+          "external_id": "079010",
+          "label": "Shipping",
+          "quantity": "1"
+        }
+      ],
+      "delivery_address": {
+        "city": "PARIS",
+        "country": "FR",
+        "number": "2",
+        "street": "rue Marie Stuart",
+        "zip": "75002"
+      },
+      "delivery_method": "My delivery method",
+      "psu_address": {
+        "city": "PARIS",
+        "country": "FR",
+        "number": "2",
+        "street": "rue Marie Stuart",
+        "zip": "75002"
+      },
+      "psu_company": "My Business SARL",
+      "psu_email": "camille.martin@exemple.test",
+      "psu_incorporation": "123456789",
+      "psu_name": "Camille Martin",
+      "psu_phone": "0199000000"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/pis/v2/connect",
+    "query": {
+      "state": "exemple",
+      "with_beneficiary": "true",
+      "with_virtualbeneficiary": "true"
+    },
+    "body_json": {
+      "data": {
+        "attributes": {
+          "amount": "273.00",
+          "communication": "B34970692",
+          "currency": "EUR",
+          "external_reference": "2022-EA-00-7222461600001"
+        },
+        "type": "payments"
+      },
+      "meta": {
+        "cart_items": [
+          {
+            "amount": "1400",
+            "external_id": "012520",
+            "label": "Energy Battery",
+            "quantity": "1"
+          },
+          {
+            "amount": "0",
+            "external_id": "079010",
+            "label": "Shipping",
+            "quantity": "1"
+          }
+        ],
+        "delivery_address": {
+          "city": "PARIS",
+          "country": "FR",
+          "number": "2",
+          "street": "rue Marie Stuart",
+          "zip": "75002"
+        },
+        "delivery_method": "My delivery method",
+        "psu_address": {
+          "city": "PARIS",
+          "country": "FR",
+          "number": "2",
+          "street": "rue Marie Stuart",
+          "zip": "75002"
+        },
+        "psu_company": "My Business SARL",
+        "psu_email": "camille.martin@exemple.test",
+        "psu_incorporation": "123456789",
+        "psu_name": "Camille Martin",
+        "psu_phone": "0199000000"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-psu-type": "all",
+      "x-country": "FR",
+      "x-language": "fr",
+      "content-type": "application/json"
+    }
+  },
+  "signature": {
+    "key_id": "client-essai",
+    "headers": "(request-target) date digest x-request-id"
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "errors": {
+        "0": {
+          "code": "rate_limited"
+        }
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

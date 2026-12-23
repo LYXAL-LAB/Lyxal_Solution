@@ -1,0 +1,40 @@
+{
+  "id": "jeton_champ_secret",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.jeton_champ_secret.name",
+    "description": "connect.jeton_champ_secret.description"
+  },
+  "categories": [
+    "developer_tools"
+  ],
+  "hosts": {
+    "exact": [
+      "essai.lyxal.test"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://essai.lyxal.test",
+  "auth": [
+    {
+      "kind": "oauth2_client_credentials",
+      "apply": "bearer",
+      "token_url": "https://essai.lyxal.test/oauth/token",
+      "token_params": [
+        {
+          "name": "app_secret",
+          "source": "client_secret"
+        }
+      ]
+    }
+  ],
+  "services": [
+    {
+      "id": "echo",
+      "labels": {
+        "fr": "Écho",
+        "en": "Echo"
+      }
+    }
+  ]
+}

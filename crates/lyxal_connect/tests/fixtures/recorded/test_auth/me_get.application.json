@@ -1,0 +1,62 @@
+{
+  "connection": "application",
+  "auth_mode": "oauth2_client_credentials",
+  "credentials": {
+    "parts": {
+      "login": "login-essai",
+      "password": "password-essai"
+    }
+  },
+  "token": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/token",
+      "headers": {
+        "authorization": "Basic Y2xpZW50LWVzc2FpOnNlY3JldC1jbGllbnQ=",
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "client_credentials",
+        "app_id": "client-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-essai",
+        "token_type": "Bearer",
+        "expires_in": 3600
+      }
+    }
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v1/me",
+    "query": {
+      "view": "full",
+      "prefix": "x/y z"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-account": "bG9naW4tZXNzYWk6cGFzc3dvcmQtZXNzYWk="
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "login": "lyxal"
+    }
+  },
+  "output": {
+    "account": {
+      "login": "lyxal"
+    }
+  }
+}

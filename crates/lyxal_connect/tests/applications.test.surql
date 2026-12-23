@@ -148,7 +148,7 @@ RETURN fn::connect_app_delete({ app: (SELECT VALUE alpha FROM ONLY passe:apps) }
     LET $refused = fn::connect_app_delete({ app: <string> $app });
     UPDATE connect_connection:essai SET state = "deleted";
     LET $deleted = fn::connect_app_delete({ app: <string> $app });
-    RETURN $refused.error.code = "CONNECT_APP_IN_USE" AND $deleted.ok AND string::ends_with($deleted.data.secret_path, "/client_secret")
+    RETURN $refused.error.code = "CONNECT_APP_IN_USE" AND $deleted.ok AND $deleted.data.secret_path IS NONE
         AND (SELECT VALUE app FROM ONLY connect_connection:essai) IS NONE AND (SELECT VALUE app FROM ONLY connect_connection:cachee) IS NONE AND !record::exists($app);
 };
 

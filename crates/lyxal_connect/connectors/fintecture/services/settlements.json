@@ -1,0 +1,123 @@
+{
+  "operations": [
+    {
+      "id": "pis_settlement_list",
+      "effect": "read",
+      "scopes": [
+        "pis"
+      ],
+      "labels": {
+        "fr": "Lister les reversements",
+        "en": "Get completed settlements"
+      },
+      "input": {
+        "fields": {
+          "filter_date_to": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "filter_date_from": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "pis",
+          "v2",
+          "settlements"
+        ],
+        "query": {
+          "filter[date_to]": "input.filter_date_to",
+          "filter[date_from]": "input.filter_date_from"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/links/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "settlements"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "pis_settlement_get",
+      "effect": "read",
+      "scopes": [
+        "pis"
+      ],
+      "labels": {
+        "fr": "Lire un reversement",
+        "en": "Get specific settlement"
+      },
+      "input": {
+        "fields": {
+          "settlement_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "payments",
+                    "transactions"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "pis",
+          "v2",
+          "settlements",
+          "input.settlement_id"
+        ],
+        "query": {
+          "include": "input.include"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    }
+  ]
+}

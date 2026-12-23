@@ -1,7 +1,9 @@
 //! OAuth 2.0 sans état (§5.5 du plan) : l'appelant remet et garde `state`, vérificateur PKCE et
 //! jetons ; ce module fabrique les requêtes et lit les réponses.
 //!
-//! * `client_credentials` (RFC 6749 §4.4) : [`client_credentials`] ;
+//! * `client_credentials` (RFC 6749 §4.4) : [`client_credentials`], avec les champs de
+//!   formulaire non secrets qu'un fournisseur exige en plus ([`token_param_name`],
+//!   [`TOKEN_PARAMS_MAX`] : Fintecture attend `app_id`, égal à l'identifiant du client) ;
 //! * assertion JWT d'un compte de service (RFC 7523), signée RS256 par `lyxal_crypto` :
 //!   [`jwt_bearer_assertion`] puis [`jwt_bearer`] ;
 //! * code d'autorisation avec PKCE S256 (RFC 7636) : [`Pkce`], [`random_state`],
@@ -239,18 +241,70 @@ fn token_response(body: Option<Vec<u8>>) -> Result<TokenResponse, TokenError> {
     })
 }
 
-/// Jeton d'une application (`grant_type=client_credentials`).
+/// Nombre de champs de formulaire qu'une demande `client_credentials` porte au plus en sus des
+/// siens.
+pub const TOKEN_PARAMS_MAX: usize = 4;
+
+/// Champs du formulaire d'une demande de jeton posés par ce module ou réservés par OAuth 2.0 :
+/// jamais redéfinis par un champ supplémentaire.
+const RESERVED_TOKEN_PARAMS: &[&str] = &[
+    "grant_type",
+    "scope",
+    "client_id",
+    "client_secret",
+    "assertion",
+    "client_assertion",
+    "client_assertion_type",
+    "code",
+    "code_verifier",
+    "redirect_uri",
+    "refresh_token",
+    "token",
+    "token_type_hint",
+];
+
+/// Vrai si `name` peut nommer un champ supplémentaire d'une demande `client_credentials` :
+/// 1 à 64 minuscules ASCII, chiffres ou `_`, commençant par une lettre, hors des champs que la
+/// demande pose elle-même ou qu'OAuth 2.0 réserve (`grant_type`, `scope`, `client_id`,
+/// `client_secret`, `assertion`…).
+pub fn token_param_name(name: &str) -> bool {
+    (1..=64).contains(&name.len())
+        && name.starts_with(|c: char| c.is_ascii_lowercase())
+        && name
+            .bytes()
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_')
+        && !RESERVED_TOKEN_PARAMS.contains(&name)
+}
+
+/// Jeton d'une application (`grant_type=client_credentials`). `extra` : champs de formulaire
+/// **non secrets** qu'un fournisseur exige en plus (nom, valeur), [`TOKEN_PARAMS_MAX`] au plus,
+/// noms distincts acceptés par [`token_param_name`] ; sinon la demande est refusée avant tout
+/// envoi (requête invalide). L'authentification du client (`Basic` ou formulaire) est inchangée.
 pub async fn client_credentials(
     http: &OutboundClient,
     token_url: Destination<'_>,
     client: &OAuthClient<'_>,
     scopes: &[&str],
+    extra: &[(&str, &str)],
 ) -> Result<TokenResponse, TokenError> {
+    let distinct = extra
+        .iter()
+        .enumerate()
+        .all(|(index, (name, _))| extra[..index].iter().all(|(other, _)| other != name));
+    if extra.len() > TOKEN_PARAMS_MAX
+        || !distinct
+        || !extra.iter().all(|(name, _)| token_param_name(name))
+    {
+        return Err(
+            OutboundError::invalid("champ supplémentaire de la demande de jeton refusé").into(),
+        );
+    }
     let scope = scopes.join(" ");
     let mut form = vec![("grant_type", "client_credentials")];
     if !scope.is_empty() {
         form.push(("scope", &scope));
     }
+    form.extend_from_slice(extra);
     token_response(
         token_request(
             http,

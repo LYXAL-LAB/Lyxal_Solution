@@ -46,16 +46,14 @@ fn signing_key() -> RsaSigningKey {
     .expect("clé d'essai")
 }
 
-/// Application de l'installation pour `connector`, clé de signature d'essai rangée.
-pub async fn signing_app(world: &World, connector: &str, client_id: &str) -> String {
-    let app = app(world, connector, client_id, json!({})).await;
+/// Range la clé de signature d'essai de l'application `app`.
+pub async fn store_signing_key(world: &World, app: &str) {
     let view = world
         .connections()
-        .store_app_signing_key(&world.bench.store, &app, &signing_pem())
+        .store_app_signing_key(&world.bench.store, app, &signing_pem())
         .await
         .expect("clé de signature rangée");
     assert!(view.signing_key_configured);
-    app
 }
 
 /// Vérifie la signature HTTP de la requête reçue `seen` par la clé publique de la clé d'essai :
@@ -301,7 +299,10 @@ async fn an_application_key_signs_each_request_and_never_leaves_the_vault() {
         "CONNECT_INVALID_PARAMETERS"
     );
 
-    // Connexion supprimée : la clé est détruite avec l'application
+    // Secret client rangé au chemin de l'application (fiche du seul consommateur lyxal_connect)
+    let client_path = created.secret_path.clone();
+    assert!(read(client_path.clone()).await.is_ok());
+    // Connexion supprimée : la clé et le secret client sont détruits avec l'application
     run(
         &world.bench.client,
         &format!("UPDATE {connection} SET state = 'deleted';"),
@@ -312,5 +313,6 @@ async fn an_application_key_signs_each_request_and_never_leaves_the_vault() {
         .await
         .expect("application supprimée");
     assert!(read(path).await.is_err());
+    assert!(read(client_path).await.is_err());
     assert!(world.bench.store.app_get(reference(&app)).await.is_err());
 }

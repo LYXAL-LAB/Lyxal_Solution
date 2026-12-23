@@ -34,7 +34,8 @@
 //!   PKCS#8 ou PKCS#1, RSA de 2048 à 4096 bits), importée par `lyxal_crypto` et rangée dans
 //!   `lyxal_secrets` ; rend l'application (`signing_key_configured`), jamais la clé ;
 //! * `DELETE /apps/{id}` (session : `connect.app.manage`) : application supprimée, clé de
-//!   signature détruite d'abord (refus tant qu'une connexion s'en sert) ;
+//!   signature puis secret client détruits d'abord dans `lyxal_secrets` (refus tant qu'une
+//!   connexion s'en sert ; destruction en échec rendue, suppression rejouable) ;
 //! * `POST /definitions` (session : `connect.definition.publish` et assurance la plus haute et
 //!   récente) : publication à chaud d'un paquet de connecteur (fichiers du répertoire dans le
 //!   corps JSON `{ files: { <chemin>: <texte> } }`, 16 Mio de fichiers au plus) ; rend la
@@ -837,8 +838,10 @@ async fn app_signing_key(
 }
 
 /// `DELETE /connect/apps/{id}` : application supprimée au nom de l'appelant ; sa clé de
-/// signature des requêtes est détruite d'abord (`CONNECT_APP_IN_USE` tant qu'une connexion non
-/// supprimée s'en sert) → `{ app, secret_path }` (chemin du secret client).
+/// signature des requêtes puis son secret client sont détruits d'abord dans `lyxal_secrets`
+/// (`CONNECT_APP_IN_USE` tant qu'une connexion non supprimée s'en sert ;
+/// `CONNECT_SECRET_UNAVAILABLE` si le coffre-fort refuse : l'application reste, la suppression
+/// se rejoue) → `{ app }`. Aucun chemin de secret n'est rendu.
 async fn app_delete(
     State(context): State<AppContext>,
     headers: HeaderMap,

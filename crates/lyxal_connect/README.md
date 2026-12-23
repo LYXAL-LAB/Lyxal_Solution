@@ -30,6 +30,8 @@ Chorus Pro et Bridge), le **lot F1** (formats hors authentification : vérificat
 pagination par total, fin par page vide, refus rendu dans un succès, page suivante en adresse
 relative), le **lot F2** (membre rendu d'une union GraphQL : rejets typés de Swan), le
 **lot M3** (signature HTTP de chaque requête par la clé de l'application), le
+**lot CM3** (connecteur Fintecture ; champs supplémentaires de la demande de jeton ; secret
+client d'une application détruit à sa suppression), le
 **lot C7** (connecteurs Procore et Inqom) et le **lot C7 bis** (connecteurs Sendcloud, Boxtal
 et Weezevent) ; la suite
 est dans
@@ -96,7 +98,7 @@ des opérations pour les autres modules (`ConnectHost::client`, contrat Rust
 | Réglages | `connect_settings_get`, `_set` |
 | Catalogue | `connect_definition_list` (dont la recherche plein texte : `query`), `_get`, `_operation_get`, `_enable` (dit `install_required` quand le paquet le plus récent n'est pas en service), `_disable`, `_versions`, `_source_get` (liasse) ; `connect_package_list` (paquets publiés, curseur), `_get` ; `connect_operation_search` (recherche plein texte des opérations listées, par pertinence BM25 parmi les 500 premières trouvées ; `partial` au-delà) |
 | Publication | `connect_package_register` (session système : enregistrement au catalogue, rejouable), `connect_definition_publish_begin`, `connect_operations_register` et `connect_definition_register` (session système, dans la transaction d'installation), `_publish_fail` |
-| Applications | `connect_app_create`, `_update`, `_get`, `_list`, `_disable`, `_delete`, `_resolve` |
+| Applications | `connect_app_create`, `_update`, `_get`, `_list`, `_disable`, `_delete` (rend `{ app }`), `_resolve` ; session système : `_signing_key_stored`, `_signing_key_destroy`, `_secret_destroy` (secret client détruit avant la suppression) |
 | Connexions | `connect_connection_create`, `_activate`, `_get`, `_list`, `_update`, `_revoke`, `_delete` (rejouable tant que le secret n'est pas détruit), `_secret_destroy` (session système), `_test_record`, `_usable_list` |
 | Autorisation | `connect_oauth_begin`, `_consume`, `_complete`, `_fail` |
 | Exécution | `connect_operation_prepare` (dont l'essai d'une connexion : `test`, et la clé d'idempotence de l'appelant), `connect_usage_touch` |
@@ -1118,15 +1120,87 @@ que **chaque requête** soit signée par la clé privée de l'application, en pl
   clé est rangée ; `Connections::delete_app` (route `DELETE /api/v1/connect/apps/{id}`)
   détruit d'abord la clé (`fn::connect_app_signing_key_destroy`, session système :
   `CONNECT_APP_IN_USE` tant qu'une connexion non supprimée se sert de l'application ;
-  destruction immédiate par `fn::secrets_consumer_secret_destroy`), puis supprime l'application
-  au nom de l'appelant.
+  destruction immédiate par `fn::secrets_consumer_secret_destroy`), puis le secret client
+  (« Suppression d'une application » du lot CM3), puis supprime l'application au nom de
+  l'appelant.
 * **Connecteur d'essai** `test_auth` : moyen `oauth2_code` signé (`x-request-id`) ; cas
   enregistrés `me_get.signed` et `note_create.signed` (clé `signature` d'un cas, vérifiée au
   rejeu par la clé publique) ; essais `tests/it/signed.rs` (faux fournisseur qui vérifie chaque
   signature par `RsaPublicKey::verify_rs256`), `tests/authentifications.test.surql`.
-* **Non fait dans ce lot** : connecteur `fintecture` (lot CM3), signature de la demande de
-  jeton, autre identifiant de clé que celui du client, rotation avec chevauchement, cache de la
+* **Non fait dans ce lot** : signature de la demande de jeton et autre identifiant de clé que
+  celui du client (la référence de Fintecture, lue au lot CM3, n'en demande pas), rotation avec chevauchement, cache de la
   clé par nœud, journal de l'enregistrement de la clé. Décisions hors plan, validées par le CTO le 2026-12-23 (délégation) : plan §17.22.
+
+## Connecteur Fintecture (lot CM3)
+
+Plan §17.12 (PR CM3) et §17.23 (décisions hors plan, validées par le CTO le 2026-12-23 (délégation)). Connecteur
+`fintecture` (paiement par virement, « Pay by Bank »), que le lot M3 débloque, enregistré par la
+release (`FINTECTURE` de `RELEASE_CONNECTORS`) ; aucun compte créé, aucun appel réel : tout ce
+qui suit vient de la documentation publique et reste à confirmer aux essais réels. Aucune table,
+aucun code d'erreur nouveau ; `lyxal_crypto` et `lyxal_core` ne sont pas touchés.
+
+| Connecteur | Source | Opérations | Authentification |
+| :--- | :--- | :--- | :--- |
+| `fintecture` | 73 blocs OpenAPI 3.0.3 des pages de la référence publique (`doc.fintecture.com/reference`, version `3.0.0`, sans licence : **non recopiés**, empreinte notée) | 11 générées dans 3 services (`payments`, `settlements`, `transactions`), 62 exclues avec leur raison | `oauth2_client_credentials` : `POST /oauth/accesstoken`, identifiants en `Basic`, portée `pis`, champ de formulaire `app_id` (`token_params`) ; **et** signature HTTP de chaque requête par la clé privée RSA de l'application (`request_signature`, lot M3) |
+
+* **Opérations** (`connectors/fintecture/`, catégorie `payment`) : session de paiement
+  (`pis_connect_create`), demande de paiement (`pis_request_to_pay_create`), remboursement
+  (`pis_refund_create`), modification d'un paiement (`pis_payment_update`), lecture et liste des
+  paiements, des remboursements d'un paiement, des reversements et des transactions. Les quatre
+  écritures sont **sensibles** ; Fintecture ne documente aucun en-tête d'idempotence : une
+  écriture d'issue inconnue n'est jamais rejouée. Listes `{ data, links, meta }` suivies par
+  l'adresse complète `links.next` (`next_url`) ; erreurs lues sur `/errors/0/code`
+  (`invalid_digest`, `verification_failed`, `fraud_suspected`… dans `provider_code`). Essai :
+  `pis_payment_list` ; pas de « qui suis-je », pas de déclencheur.
+* **Aucun secret par une opération** : la demande et le renouvellement de jeton sont exclus
+  (le jeton est demandé par le moyen) ; aucune entrée ni réponse décrite des 11 opérations ne
+  porte de mot de passe, de clé, de jeton ni de secret (la « clé » de rapprochement
+  `reconciliation.key` est un identifiant de regroupement).
+* **Signature** : celle du lot M3, sans changement — `keyId` = `app_id` (identifiant du client),
+  `rsa-sha256`, `(request-target) date [digest] x-request-id`. Elle est obligatoire en
+  production : la clé se range sur l'application par
+  `PUT /api/v1/connect/apps/{id}/signing-key` avant le premier appel
+  (`CONNECT_SIGNING_KEY_INVALID` sinon). La demande de jeton n'est pas signée.
+* **Champs supplémentaires de la demande de jeton** (`token_params`, `src/token_params.rs`,
+  `CONNECTORS.md` §8.4) : Fintecture exige `app_id` dans le formulaire de la demande
+  `client_credentials`, en plus du `Basic`. Un moyen `oauth2_client_credentials` d'un connecteur
+  à hôtes déclarés déclare 1 à 4 champs `{ name, source }` ; **liste fermée des sources :
+  `client_id`** (identifiant du client de l'application) — jamais le secret, jamais une valeur
+  libre ni une entrée ; noms en minuscules, chiffres et `_`, distincts des champs de la demande.
+  Contrôlé par `ConnectorPackage` et par `fn::connect_definition_check` (moteur du Core,
+  `CONNECT_AUTH_MODE_UNSUPPORTED` pour un autre moyen ou une adresse choisie) ; envoyé par
+  `lyxal_outbound::auth::oauth2::client_credentials` (paramètre `extra`, recontrôlé avant tout
+  envoi). Sans déclaration, la demande est inchangée. Connecteur d'essai `test_auth` : son
+  moyen `oauth2_client_credentials` déclare `app_id` (cas `me_get.application`, formulaire et
+  `Basic` vérifiés) ; paquet refusé `tests/fixtures/packages_refused/jeton_champ_secret`.
+* **Suppression d'une application** (`Connections::delete_app`, route
+  `DELETE /api/v1/connect/apps/{id}`) : droit de l'appelant vérifié (`fn::connect_app_get`),
+  clé de signature détruite si elle est rangée, puis **secret client détruit**
+  (`fn::connect_app_secret_destroy`, session système : `CONNECT_APP_IN_USE` tant qu'une
+  connexion non supprimée se sert de l'application ; destruction immédiate de la fiche au
+  `secret_path` par `fn::secrets_consumer_secret_destroy` de `lyxal_secrets`), puis application
+  supprimée au nom de l'appelant (`fn::connect_app_delete`, qui rend `{ app }` : **aucun chemin
+  de secret n'est rendu**). Un refus du coffre-fort arrête la suppression
+  (`CONNECT_SECRET_UNAVAILABLE`, avec la cause) ; elle se rejoue. Une application sans secret
+  rangé se supprime comme avant. Une fiche qui n'est pas celle du seul consommateur
+  `lyxal_connect` en visibilité `restricted` (autre consommateur, fiche `revealable`, sorte
+  `managed_token`) n'est **jamais détruite** : elle est laissée en place et la suppression
+  continue — la fiche du secret client se crée donc avec `visibility: "restricted"`
+  (`apps/lyxal-server/docs/PRODUCTION-CHECKLIST.md`). Application propre à une connexion :
+  supprimée avec sa connexion, comme avant.
+* **Générateur** (`scripts/connect/generate.py`) : `token_params` et `request_signature`
+  s'écrivent dans `[auth] entries` ; un moyen `oauth2_client_credentials` à `token_params` est
+  rejoué en connexion d'application (demande de jeton servie par le cas, champs cherchés dans
+  son formulaire) ; un moyen qui déclare `request_signature` donne à chaque cas la clé
+  `signature { key_id, headers }`, vérifiée au rejeu par la clé publique d'essai.
+* **Essais** : `tests/connectors/fintecture.test.surql`, rejeu `recorded_cases_lot_cm3` (17 cas
+  signés, demande de jeton avec `app_id`), `tests/authentifications.test.surql` (forme de
+  `token_params`, destruction du secret client sous identités), `tests/it/signed.rs`,
+  `connect_http` de `lyxal-server` (fiche du secret client absente après le `DELETE`).
+* **Non fait dans ce lot** (ROADMAP, « Compléments de CM3 ») : bac à sable (autre hôte, une
+  étiquette d'adresse vaut un label DNS entier), webhooks (déchiffrement RSA par la clé privée :
+  besoin `lyxal_crypto` signalé au CTO, rien n'est écrit), virement sortant (portée `payout`),
+  clients, mandats électroniques, ressources `/res/v1`, AIS, administration OAC.
 
 ## Membre rendu d'une union GraphQL (lot F2)
 
@@ -2040,7 +2114,7 @@ la clé ou à l'application, `hasNextPage` et `nextCursor` des listes de la vers
 
 Services prévus au lot C6 **reportés** (ROADMAP, « Compléments du lot C6 ») : Bridge (livré au
 lot CM2, après les en-têtes joints du lot M2),
-Fintecture (signature HTTP de chaque requête), Treezor (certificat client TLS),
+Fintecture (livré au lot CM3, après la signature HTTP du lot M3), Treezor (certificat client TLS),
 Powens, Mangopay, Stancer, PayPlug, Lemonway, HiPay, Lyra (PayZen, Systempay), Monext, Shine et
 Agicap (aucune description lisible par machine servie sans compte). Swan, reporté à ce lot, est
 livré au lot C6 bis.

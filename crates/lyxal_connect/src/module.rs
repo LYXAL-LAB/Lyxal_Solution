@@ -239,6 +239,10 @@ pub const BOXTAL: EmbeddedPackage = embedded!("boxtal");
 /// Connecteur Weezevent (billetterie WeezTicket, contrôle d'accès WeezAccess et paiement sans
 /// espèces WeezPay ; connexion d'application OAuth 2.0).
 pub const WEEZEVENT: EmbeddedPackage = embedded!("weezevent");
+/// Connecteur Fintecture (paiement par virement : sessions de paiement, demandes de paiement,
+/// remboursements, reversements et transactions ; jeton d'application OAuth 2.0 et signature
+/// HTTP de chaque requête par la clé privée de l'application).
+pub const FINTECTURE: EmbeddedPackage = embedded!("fintecture");
 /// Webhook entrant générique (réception seule).
 pub const WEBHOOK: EmbeddedPackage = embedded!("webhook");
 
@@ -310,6 +314,7 @@ pub const RELEASE_CONNECTORS: &[EmbeddedPackage] = &[
     SENDCLOUD,
     BOXTAL,
     WEEZEVENT,
+    FINTECTURE,
 ];
 
 /// Module `lyxal_connect`.

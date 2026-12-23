@@ -101,6 +101,9 @@ UUID_PATTERN = "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-
 FORMAT_SHAPES = {"uuid": UUID_PATTERN, "date": r"^\d{4}-\d{2}-\d{2}$", "date-time": r"^\d{4}-\d{2}-\d{2}[Tt ]\d{2}:\d{2}"}
 NAMES_MARKER = "# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---"
 TEST_SECRET = {"bearer": "jeton-essai", "api_key": "cle-essai", "session": "jeton-session-essai"}
+# Identifiant du client de l'application d'essai du rejeu (tests/it/execute.rs) : valeur d'un champ
+# supplémentaire de la demande de jeton (token_params) et identifiant de la clé d'une signature
+TEST_CLIENT_ID = "client-essai"
 # Identifiant et mot de passe de la connexion des cas d'un moyen basic (rejeu : tests/it/execute.rs)
 TEST_BASIC = ("identifiant-essai", "mot-de-passe-essai")
 # Préfixes de vrais jetons (même liste que regex_free_patterns de tests/it/execute.rs) : une valeur
@@ -4266,22 +4269,49 @@ class Generator:
 
     def application_token(self, auth: dict) -> dict:
         """Parties saisies et demande de jeton d'un cas d'une connexion d'application à en-têtes
-        joints (`oauth2_client_credentials` avec `parts`) : `credentials.parts` fictives, demande
-        attendue au point de jeton déclaré et réponse servie (jeton `jeton-essai` d'une heure)."""
+        joints (`oauth2_client_credentials` avec `parts`) ou à champs supplémentaires de la demande
+        de jeton (`token_params`) : `credentials.parts` fictives s'il y a des parties, demande
+        attendue au point de jeton déclaré (champs supplémentaires cherchés dans son formulaire :
+        identifiant du client d'essai `client-essai`) et réponse servie (jeton `jeton-essai` d'une
+        heure)."""
         config = (self.settings.get("cases") or {}).get("config") or {}
         path = urlparse(str(auth.get("token_url") or "")).path or "/"
         for label, value in config.items():
             path = path.replace("{" + label + "}", quote(as_text(value), safe="-._~"))
         if "{" in path:
             raise GenerateError("[auth] oauth2_client_credentials : étiquette du point de jeton à donner dans [cases] config")
-        return {
-            "credentials": {"parts": self.case_parts(auth)},
+        request: dict = {"method": "POST", "path": path}
+        params = auth.get("token_params") or []
+        if params:
+            unknown = sorted({str(p.get("source")) for p in params} - {"client_id"})
+            if unknown:
+                raise GenerateError(f"[auth] token_params : source inconnue {', '.join(unknown)} (client_id attendu)")
+            request["body_contains"] = ["grant_type=client_credentials"] + [f"{p['name']}={TEST_CLIENT_ID}" for p in params]
+        token = {
             "token": {
-                "request": {"method": "POST", "path": path},
+                "request": request,
                 "response": {"status": 200, "headers": {"content-type": "application/json"},
                              "body": {"access_token": TEST_SECRET["bearer"], "token_type": "Bearer", "expires_in": 3600}},
             },
         }
+        if auth.get("parts"):
+            token = {"credentials": {"parts": self.case_parts(auth)}, **token}
+        return token
+
+    @staticmethod
+    def case_signature(auth: dict, request: dict) -> dict | None:
+        """Signature HTTP attendue d'un cas dont le moyen signe ses requêtes (`request_signature`,
+        CONNECTORS.md §8.3) : identifiant de la clé (identifiant du client d'essai) et composants
+        signés, `digest` quand la requête a un corps, identifiant de requête s'il est déclaré."""
+        declared = auth.get("request_signature")
+        if not declared:
+            return None
+        components = ["(request-target)", "date"]
+        if any(key.startswith("body_") and value is not None for key, value in request.items()):
+            components.append("digest")
+        if declared.get("request_id_header"):
+            components.append(declared["request_id_header"].lower())
+        return {"key_id": TEST_CLIENT_ID, "headers": " ".join(components)}
 
     def session_login(self, auth: dict) -> dict:
         """Parties saisies et appel de connexion d'un cas du moyen `session` (CONNECTORS.md §8.1,
@@ -4350,9 +4380,11 @@ class Generator:
         auth = self.case_auth(auth_entries)
         session = self.session_login(auth) if auth["kind"] == "session" else None
         self.replace_used: set[str] = set()
-        # Connexion d'application à en-têtes joints : créée par le rejeu avec ses parties, jeton
-        # demandé au point de jeton servi par le cas (jamais un jeton OAuth rangé)
-        application = self.application_token(auth) if auth["kind"] == "oauth2_client_credentials" and auth.get("parts") else None
+        # Connexion d'application à en-têtes joints ou à champs supplémentaires de la demande de
+        # jeton : créée par le rejeu (avec ses parties), jeton demandé au point de jeton servi
+        # par le cas (jamais un jeton OAuth rangé)
+        application = (self.application_token(auth)
+                       if auth["kind"] == "oauth2_client_credentials" and (auth.get("parts") or auth.get("token_params")) else None)
         connection = "application" if application else "oauth" if auth["kind"].startswith("oauth2") else "static"
         out: dict[str, dict] = {}
         first_of_service: dict[str, str] = {}
@@ -4392,6 +4424,9 @@ class Generator:
                 case.update(copy.deepcopy(application))
             case["input"] = values
             case["request"] = self.expected_request(operation, model, values, auth)
+            signature = self.case_signature(auth, case["request"])
+            if signature is not None:
+                case["signature"] = signature
             case["response"] = {"status": status, "headers": headers, "body": body}
             if model.get("media") in ("download", "content"):
                 served = json.dumps(body).encode("utf-8")

@@ -1507,16 +1507,31 @@ impl ConnectClient {
                 _ => ClientAuth::Basic,
             },
         };
-        let token = client_credentials(&self.http, token_url.destination(), &client, &scopes)
-            .await
-            .map_err(|error| {
-                tracing::warn!(error = %error, "jeton client_credentials refusé");
-                crate::endpoints::token_failure(
-                    &error,
-                    REMOTE_AUTH_FAILED,
-                    "jeton client_credentials refusé",
-                )
-            })?;
+        // Champs que le fournisseur exige en plus dans le formulaire (`token_params` : valeur
+        // tirée de l'identifiant du client seulement) ; déclaration illisible : rien n'est envoyé
+        let extra = crate::token_params::fields(&auth, &app.client_id).ok_or_else(|| {
+            ConnectError::refused(DEFINITION_INVALID, "champs de la demande de jeton refusés")
+        })?;
+        let extra: Vec<(&str, &str)> = extra
+            .iter()
+            .map(|(name, value)| (name.as_str(), value.as_str()))
+            .collect();
+        let token = client_credentials(
+            &self.http,
+            token_url.destination(),
+            &client,
+            &scopes,
+            &extra,
+        )
+        .await
+        .map_err(|error| {
+            tracing::warn!(error = %error, "jeton client_credentials refusé");
+            crate::endpoints::token_failure(
+                &error,
+                REMOTE_AUTH_FAILED,
+                "jeton client_credentials refusé",
+            )
+        })?;
         let until = now_unix() + token.expires_in.unwrap_or(300) - APP_TOKEN_MARGIN;
         self.app_tokens.insert(
             &connection,
