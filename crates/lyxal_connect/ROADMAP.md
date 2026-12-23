@@ -520,13 +520,13 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
   déconnexion refusée ; gardes (un appel de connexion à la fois, recul après un refus) limitées
   au moyen « session » ; en-têtes de connexion sans `encoding` (M2) ; étiquettes d'adresse de
   source `config` seulement ; contrôle des valeurs saisies ; littéral `{ "$value": … }`.
-* Décisions prises au lot CM1, absentes du plan (plan §17.17, **à valider**) : cas `session` et
+* Décisions prises au lot CM1, absentes du plan (plan §17.17, validées par le CTO le 2026-12-22 (délégation)) : cas `session` et
   gabarit du jeton produits par le générateur ; blocs d'Alma extraits et corrigés hors dépôt ;
   paquet `inpi_rne` écrit à la main avec des fonctions propres pour le curseur rendu en en-tête ;
   `ttl_seconds` de l'INPI choisi à une heure faute de durée documentée ; pagination d'Evoliz par
   `links.next` ; exclusions d'Evoliz ; corrections du moyen « session » (réserve exacte du corps
   de connexion, identité du jeton gardé).
-* Décisions prises au lot M2, absentes du plan (plan §17.18, **à valider**) : parties d'une
+* Décisions prises au lot M2, absentes du plan (plan §17.18, validées par le CTO le 2026-12-23 (délégation)) : parties d'une
   connexion d'application rangées au `secret_path` de la connexion ; en-têtes joints limités aux
   moyens `oauth2_client_credentials` et `session` (pas `oauth2_code`) et à un jeton appliqué en
   `bearer` ou `api_key_header` ; contrôle des valeurs saisies ; déconnexion sans en-têtes

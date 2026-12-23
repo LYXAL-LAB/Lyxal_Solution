@@ -2373,7 +2373,7 @@ la chaîne stable ; la relecture humaine des points 1, 2 et 4 du §6.3 fixe le d
 
 ## 17. Lot M — moyens d'authentification manquants (validé en partie, voir §17.13)
 
-> **État : validé en partie (§17.13), PR M1, CM1 et M2 réalisées (CM1 : §17.17, décisions hors plan validées par le CTO le 2026-12-22 (délégation) ; M2 : §17.18, décisions hors plan **à valider**).** Le gabarit de l'en-tête du jeton
+> **État : validé en partie (§17.13), PR M1, CM1 et M2 réalisées (CM1 : §17.17, décisions hors plan validées par le CTO le 2026-12-22 (délégation) ; M2 : §17.18, décisions hors plan validées par le CTO le 2026-12-23 (délégation)).** Le gabarit de l'en-tête du jeton
 > (**L47**) et le moyen « session » (**L48**) sont écrits et décrits par le `README.md`
 > (« Jeton de session et gabarit de l'en-tête du jeton (lot M1) ») ; les écarts sont au §17.16,
 > validés par le CTO le 2026-12-22 (délégation) ; les en-têtes secrets joints à un jeton (**L49**) sont écrits et décrits
@@ -2768,7 +2768,7 @@ M1, M2 et F1 n'ajoutent aucun code : ils réutilisent `CONNECT_REMOTE_AUTH_FAILE
 | :-: | :--- | :--- | :--- | :--- |
 | 1 | **M1 — réalisée** (écarts : §17.16) | Gabarit du jeton (L47) et moyen « session » (L48) ; `test_auth` | **Evoliz** (236 opérations, facturation électronique), **INPI RNE** (lot C3 bis), **Alma** ; prérequis de Bridge et des plans DSN et DPAE | moyenne |
 | 2 | **CM1 — réalisée** (décisions hors plan : §17.17, validées par le CTO le 2026-12-22 (délégation)) | Connecteurs : `evoliz` (généré, 226 opérations), `inpi_rne` (écrit depuis les PDF, 14 lectures), `alma` (généré depuis 17 blocs de la référence, 16 opérations) | — | moyenne |
-| 3 | **M2 — réalisée** (décisions hors plan : §17.18, à valider) | En-têtes secrets joints à un jeton (L49), encodage Base64 d'un en-tête composé | **Chorus Pro** (factures au secteur public), **Bridge** | petite |
+| 3 | **M2 — réalisée** (décisions hors plan : §17.18, validées par le CTO le 2026-12-23 (délégation)) | En-têtes secrets joints à un jeton (L49), encodage Base64 d'un en-tête composé | **Chorus Pro** (factures au secteur public), **Bridge** | petite |
 | 4 | **CM2** | Connecteurs : `chorus_pro` (description à obtenir : portail PISTE injoignable le 2026-12-22, copie partielle de betagouv), `bridge` | — | moyenne |
 | 5 | **F1** | Formats (L51) : Svix, pagination par total, fin par page vide ; reprise de `payfit` (webhooks), `spendesk` (15 listes), `helloasso` (listes à jeton, déclencheur `x-ha-signature`) | trois connecteurs livrés complétés | petite |
 | 6 | **M3** | Signature HTTP (L50) : `lyxal_outbound`, clé de l'application, `test_auth` | **Fintecture** | moyenne |
@@ -2900,7 +2900,7 @@ Réalisé : `lyxal_outbound::auth::session` (`login`, `logout`), `lyxal_connect:
 moyens `bearer` à gabarit et `session` du connecteur d'essai `test_auth`, leurs cas
 enregistrés ; essais `tests/it/session.rs`, `tests/authentifications.test.surql`.
 
-Écarts au plan, choisis au plus simple dans les règles, **non validés** :
+Écarts au plan, choisis au plus simple dans les règles, validés par le CTO le 2026-12-22 (délégation) :
 
 1. **Déconnexion** : le jeton ne vit que dans la mémoire de l'exécuteur, donc `Connections`
    reçoit le `ConnectClient` du nœud (`with_client`) ; seul un nœud qui garde un jeton appelle
@@ -2960,7 +2960,7 @@ la PR CM1, validées par le CTO le 2026-12-22 (délégation)) :
     pourra être remplacé.
 
 17. **Jeton et identité gardés ensemble** (correction demandée par la relecture de la PR CM1,
-    faite à la PR M2, **à valider**) : le point 16 rangeait l'identité (`SessionGuards.identities`)
+    faite à la PR M2, validée par le CTO le 2026-12-23 (délégation)) : le point 16 rangeait l'identité (`SessionGuards.identities`)
     à part du jeton (`TokenCache` des jetons d'application) et lisait l'une puis l'autre ; entre
     les deux lectures, un appel préparé avec une configuration plus récente pouvait remplacer le
     jeton gardé, et l'appel préparé avec l'ancienne configuration recevait alors le jeton de la
@@ -3030,7 +3030,7 @@ Décisions prises pendant l'exécution, absentes du plan, validées par le CTO l
 Non vérifié chez un fournisseur : tout ce que le `README.md` liste sous « À confirmer aux essais
 réels » du lot CM1.
 
-### 17.18. Exécution de la PR M2 (faite) — décisions hors plan de M2 (**à valider**)
+### 17.18. Exécution de la PR M2 (faite) — décisions hors plan de M2 (validées par le CTO le 2026-12-23 (délégation))
 
 Réalisé, sans appel réel : en-têtes secrets joints à un jeton (L49) et encodage `base64` d'un
 en-tête composé ; description : `README.md`, « En-têtes secrets joints à un jeton (lot M2) »,
@@ -3040,7 +3040,7 @@ SurrealQL nouveau ; `lyxal_crypto` et `lyxal_outbound` ne sont pas touchés ; le
 `src/package/tests.rs`, `tests/it/joined.rs`, `tests/authentifications.test.surql`, cas
 enregistrés `*.session.json` de `test_auth`.
 
-Décisions prises pendant l'exécution, absentes du plan ou qui le précisent, **à valider** :
+Décisions prises pendant l'exécution, absentes du plan ou qui le précisent, validées par le CTO le 2026-12-23 (délégation) :
 
 1. **Rangement des parties** (point « non vérifié » du §17.14, tranché) : les parties d'une
    connexion `oauth2_client_credentials` sont rangées au `secret_path` de la connexion (sorte
