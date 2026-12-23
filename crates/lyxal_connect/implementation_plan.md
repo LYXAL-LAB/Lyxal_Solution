@@ -17,7 +17,7 @@ Recherches de la V1 : [`RECHERCHE_SOURCES.md`](RECHERCHE_SOURCES.md).
 > Consigne du CTO toujours valable : **tout ce qui est construit reste bien documenté** ; chaque PR
 > met à jour, dans le même changement, le `README.md`, `CONNECTORS.md` et la `ROADMAP.md`.
 >
-> **Lot M — moyens d'authentification manquants (§17) : PR M1, CM1, M2, CM2, F1 et F2 (points 1, 2, 3, 4, 9 et 10 du §17.13) validées par le CTO le 2026-12-22 (délégation) ; M3 (points 5 et 6, usage nouveau de la signature RSA), certificat client TLS (point 7) et OAuth 1.0a (point 8) en attente de sa décision.** Les
+> **Lot M — moyens d'authentification manquants (§17) : PR M1, CM1, M2, CM2, F1 et F2 (points 1, 2, 3, 4, 9 et 10 du §17.13) validées par le CTO le 2026-12-22 (délégation) ; points 5 à 8 décidés par le CTO lui-même le 2026-12-23 (« Je suis tes recommandations ») : M3 validée (points 5 et 6 : requêtes de Fintecture signées par la signature RSA déjà présente dans `lyxal_crypto`, clé rangée avec l'application) ; certificat client TLS (point 7) : pas maintenant ; OAuth 1.0a (point 8) : non.** Les
 > décisions proposées **L47** à **L53** ne font pas partie de la validation du 2026-12-01.
 
 Touche : `crates/lyxal_connect` (SurrealQL, Rust, connecteurs, essais), `crates/lyxal_outbound`
@@ -2322,7 +2322,7 @@ Structures internes (`pub(crate)`, jamais `Serialize`) : `DeclaredOperation`, `H
 | | B3 | Qonto, Pennylane, Shopify — **faite** (§7.13) | grande (≈ 1 210) |
 | V1 | V1a à V1d | Stripe, Slack, Google, Microsoft complets ; Slack (V1-2) — **faite** (§8.1 ter) | grandes |
 | Lots C | C1 à C153 | ≈ 15 connecteurs chacun | 2 à 5 jours par lot avec la chaîne (relecture comprise) |
-| Lot M | M1 à M3, F1, F2 | Moyens d'authentification manquants et formats (§17.12) — **validé en partie le 2026-12-22 (délégation) : M3 et groupe B en attente** | petites à moyennes |
+| Lot M | M1 à M3, F1, F2 | Moyens d'authentification manquants et formats (§17.12) — **validé en partie le 2026-12-22 (délégation) : M3 validée par le CTO le 2026-12-23 ; certificat client TLS : pas maintenant ; OAuth 1.0a : non** | petites à moyennes |
 | Essais réels | R | Comptes du §9, par vagues | après le dernier lot |
 
 Ordre de grandeur : socle et chaîne ≈ 3 mois ; lot B et V1 ≈ 1 mois ; lots C à deux par semaine
@@ -2817,7 +2817,7 @@ produit) restent à écrire après M1.
 
 ### 17.13. Décisions à prendre par le CTO
 
-> **État.** PR M1, CM1, M2, CM2, F1 et F2 (points 1, 2, 3, 4, 9 et 10 du §17.13) validées par le CTO le 2026-12-22 (délégation) ; M3 (points 5 et 6, usage nouveau de la signature RSA), certificat client TLS (point 7) et OAuth 1.0a (point 8) en attente de sa décision.
+> **État.** PR M1, CM1, M2, CM2, F1 et F2 (points 1, 2, 3, 4, 9 et 10 du §17.13) validées par le CTO le 2026-12-22 (délégation) ; points 5 à 8 décidés par le CTO lui-même le 2026-12-23 (« Je suis tes recommandations ») : M3 validée (points 5 et 6 : requêtes de Fintecture signées par la signature RSA déjà présente dans `lyxal_crypto`, clé rangée avec l'application) ; certificat client TLS (point 7) : pas maintenant ; OAuth 1.0a (point 8) : non.
 
 1. **Faire le lot M dans l'ordre M1, M2, F1, M3, F2** — *Recommandé : oui.* Les deux premières
    PR ouvrent les services français les plus demandés (Evoliz, INPI, Chorus Pro) sans toucher à

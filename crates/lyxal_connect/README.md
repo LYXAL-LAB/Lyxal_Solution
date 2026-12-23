@@ -945,7 +945,7 @@ leur déclaration est contrôlée par `ConnectorPackage` (`src/composite.rs`) et
   (paramètres triés et encodés comme signés) ; ces en-têtes sont refusés aux descriptions de
   requête.
 * **Reportés** (plan §5.7, §10.4) : OAuth 1.0a (signature HMAC-SHA1 absente de `lyxal_crypto`) et
-  certificat client TLS ; attendent une décision du CTO.
+  certificat client TLS ; décision du CTO du 2026-12-23 : OAuth 1.0a non, certificat client TLS pas maintenant.
 
 ## Jeton de session et gabarit de l'en-tête du jeton (lot M1)
 

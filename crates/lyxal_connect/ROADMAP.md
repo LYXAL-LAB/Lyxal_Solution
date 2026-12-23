@@ -512,7 +512,7 @@ Hors programme :
   annuaire du PPF, API DSP2 des banques ; FranceConnect et ProConnect relèvent de `lyxal_auth`
   (fournisseurs d'identité, habilitation DataPass), pas d'un connecteur.
 
-## Lot M — moyens d'authentification manquants (plan validé en partie le 2026-12-22, délégation : M3 et groupe B en attente)
+## Lot M — moyens d'authentification manquants (plan validé en partie le 2026-12-22, délégation : M3 validée par le CTO le 2026-12-23 ; certificat client TLS : pas maintenant ; OAuth 1.0a : non)
 
 Plan §17 : ce qui manque aux services reportés des lots C3 à C6, en deux groupes. **M1, CM1, M2,
 CM2, F1 et F2 sont réalisés** (formats hors authentification : README, « Formats hors
@@ -612,7 +612,7 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
   lues par des fonctions propres (`codeRetour` ; déclarées depuis le lot F1) ; deux moyens pour Bridge et opérations d'un
   utilisateur réservées au moyen « session » ; suite relative des listes de Bridge rendue
   complète par des fonctions propres (par le transport depuis le lot F1) ; périmètre (API « Factures » seule, exclusions de Bridge).
-* **Lot M, moyens d'authentification manquants** (plan §17 ; M3, certificat client TLS et OAuth 1.0a en attente) : décisions
+* **Lot M, moyens d'authentification manquants** (plan §17 ; M3 validée par le CTO le 2026-12-23, à faire ; certificat client TLS : pas maintenant ; OAuth 1.0a : non) : décisions
   proposées L47 à L53 et dix points du §17.13 — ordre des PR, mot de passe d'une personne gardé
   dans le coffre-fort pour le moyen « session », jeton de session par nœud, gabarit de l'en-tête
   du jeton pour Alma, signature de Fintecture par la signature RSA existante de `lyxal_crypto`,
