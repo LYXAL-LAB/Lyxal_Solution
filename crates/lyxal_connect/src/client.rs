@@ -41,7 +41,7 @@
 //! active une connexion par clé ; [`ConnectClient::whoami_with_token`] lit le compte extérieur
 //! d'une autorisation OAuth dont la réponse du point de jeton ne le porte pas.
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 use std::fmt;
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
@@ -294,11 +294,40 @@ enum RunnerSource {
     },
 }
 
+/// Parties saisies d'une connexion, par nom déclaré.
+type Parts = BTreeMap<String, SecretString>;
+
 /// Identifiants d'un appel.
 enum CallCredentials {
     None,
     Static(StaticCredentials),
     Token(SecretString),
+    /// Jeton et parties saisies dont le moyen compose des en-têtes posés en plus du jeton
+    /// (décision L49) : les parties sont lues dans `lyxal_secrets` pour l'appel, jamais gardées
+    /// d'un appel à l'autre.
+    Joined {
+        token: SecretString,
+        parts: Parts,
+    },
+}
+
+impl CallCredentials {
+    /// Jeton seul, ou jeton et parties jointes.
+    fn of(token: SecretString, parts: Option<Parts>) -> Self {
+        match parts {
+            Some(parts) => Self::Joined { token, parts },
+            None => Self::Token(token),
+        }
+    }
+}
+
+/// Moyen effectif de l'appel (`auth` du contexte préparé), en JSON.
+fn declared_auth(prepared: &OperationPrepared) -> Value {
+    prepared
+        .auth
+        .clone()
+        .map(lyxal_surreal::Value::into_json_value)
+        .unwrap_or(Value::Null)
 }
 
 /// Recul d'une connexion dont l'appel de connexion a été refusé.
@@ -310,16 +339,27 @@ struct Refusal {
     delay: Duration,
 }
 
+/// Jeton de session gardé par ce nœud, rangé **avec** l'identité de l'appel de connexion qui l'a
+/// rendu ([`session::login_identity`]) et son échéance : les trois se lisent ensemble.
+struct KeptSession {
+    token: SecretString,
+    identity: String,
+    /// Échéance moins la marge (secondes Unix, exclue).
+    until: i64,
+}
+
 /// Gardes des appels de connexion du moyen `session`, par nœud : un seul appel de connexion à la
-/// fois par connexion Lyxal, et recul après un refus des identifiants (5 minutes, doublées
-/// jusqu'à 1 heure) pour ne pas faire verrouiller le compte chez le fournisseur.
+/// fois par connexion Lyxal, recul après un refus des identifiants (5 minutes, doublées
+/// jusqu'à 1 heure) pour ne pas faire verrouiller le compte chez le fournisseur, et jeton gardé
+/// en mémoire, jamais rangé ailleurs.
 #[derive(Default)]
 struct SessionGuards {
     locks: Mutex<HashMap<String, Arc<tokio::sync::Mutex<()>>>>,
     refusals: Mutex<HashMap<String, Refusal>>,
-    /// Identité de l'appel de connexion qui a rendu le jeton gardé
-    /// ([`session::login_identity`]) : un jeton gardé sous une autre identité n'est plus servi.
-    identities: Mutex<HashMap<String, String>>,
+    /// Jeton gardé de chaque connexion, avec l'identité de son appel de connexion : une seule
+    /// entrée, lue d'une seule prise du verrou. Un jeton gardé sous une autre identité n'est
+    /// jamais servi.
+    tokens: Mutex<HashMap<String, KeptSession>>,
 }
 
 impl SessionGuards {
@@ -366,35 +406,95 @@ impl SessionGuards {
             .remove(connection);
     }
 
-    /// Vrai si le jeton gardé de `connection` vient d'un appel de connexion d'identité
-    /// `identity`.
-    fn issued_for(&self, connection: &str, identity: &str) -> bool {
-        self.identities
+    /// Copie du jeton gardé de `connection` s'il vient d'un appel de connexion d'identité
+    /// `identity` et vaut encore à `now` (secondes Unix) : jeton, identité et échéance lus
+    /// ensemble. Un jeton gardé sous une autre identité n'est jamais rendu.
+    fn kept(
+        &self,
+        connection: &str,
+        identity: &str,
+        now: i64,
+    ) -> ConnectResult<Option<SecretString>> {
+        let tokens = self.tokens.lock().unwrap_or_else(PoisonError::into_inner);
+        match tokens.get(connection) {
+            Some(kept) if kept.identity == identity && kept.until > now => {
+                crate::credentials::copy(&kept.token).map(Some)
+            }
+            _ => Ok(None),
+        }
+    }
+
+    /// Garde `token`, rendu par un appel de connexion d'identité `identity`, jusqu'à `until`
+    /// (exclu) : remplace le jeton gardé, quelle que soit son identité.
+    fn keep(&self, connection: &str, identity: String, token: SecretString, until: i64) {
+        self.tokens
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
+            .insert(
+                connection.to_string(),
+                KeptSession {
+                    token,
+                    identity,
+                    until,
+                },
+            );
+    }
+
+    /// Oublie le jeton gardé de `connection` s'il est encore `refused` (jeton que le service
+    /// vient de refuser) ; un jeton déjà remplacé reste gardé.
+    fn drop_refused(&self, connection: &str, refused: &SecretString) {
+        let mut tokens = self.tokens.lock().unwrap_or_else(PoisonError::into_inner);
+        if tokens
             .get(connection)
-            .is_some_and(|kept| kept == identity)
+            .is_some_and(|kept| kept.token.expose_secret() == refused.expose_secret())
+        {
+            tokens.remove(connection);
+        }
     }
 
-    /// Note l'identité de l'appel de connexion dont le jeton va être gardé.
-    fn issue(&self, connection: &str, identity: String) {
-        self.identities
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .insert(connection.to_string(), identity);
-    }
-
-    /// Connexion révoquée ou supprimée : gardes oubliées.
-    fn forget(&self, connection: &str) {
+    /// Connexion révoquée ou supprimée : gardes oubliées ; rend le jeton encore valable à `now`
+    /// que ce nœud gardait (quelle que soit son identité), pour la déconnexion.
+    fn forget(&self, connection: &str, now: i64) -> Option<SecretString> {
         self.accepted(connection);
-        self.identities
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .remove(connection);
         self.locks
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
             .remove(connection);
+        self.tokens
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .remove(connection)
+            .filter(|kept| kept.until > now)
+            .map(|kept| kept.token)
+    }
+}
+
+/// Lectures des parties jointes à un jeton, une à la fois par connexion et par nœud : chaque
+/// appel relit ses parties dans `lyxal_secrets`, et deux lectures simultanées du même secret se
+/// gênent (conflit de transaction sur son journal). Aucune valeur n'est gardée ici.
+#[derive(Default)]
+struct PartsReads {
+    locks: Mutex<HashMap<String, Arc<tokio::sync::Mutex<()>>>>,
+}
+
+impl PartsReads {
+    /// Verrou des lectures de la connexion `connection`.
+    fn lock_of(&self, connection: &str) -> Arc<tokio::sync::Mutex<()>> {
+        self.locks
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .entry(connection.to_string())
+            .or_default()
+            .clone()
+    }
+
+    /// Lecture finie : le verrou `lock` de `connection` est retiré si plus aucun appel ne
+    /// l'attend (il ne reste que cette référence et celle de la table).
+    fn release(&self, connection: &str, lock: Arc<tokio::sync::Mutex<()>>) {
+        let mut locks = self.locks.lock().unwrap_or_else(PoisonError::into_inner);
+        if Arc::strong_count(&lock) <= 2 {
+            locks.remove(connection);
+        }
     }
 }
 
@@ -421,6 +521,7 @@ pub struct ConnectClient {
     catalog: Catalog,
     app_tokens: TokenCache,
     sessions: SessionGuards,
+    parts_reads: PartsReads,
     limiters: Mutex<HashMap<String, Arc<RateLimiter>>>,
     nodes: Mutex<(u32, Option<Instant>)>,
     touched: Mutex<HashMap<String, Instant>>,
@@ -482,6 +583,7 @@ impl ConnectClient {
             catalog: Catalog::new(),
             app_tokens: TokenCache::new(),
             sessions: SessionGuards::default(),
+            parts_reads: PartsReads::default(),
             limiters: Mutex::new(HashMap::new()),
             nodes: Mutex::new((1, None)),
             touched: Mutex::new(HashMap::new()),
@@ -1218,10 +1320,30 @@ impl ConnectClient {
                     .await?;
                 Ok((CallCredentials::Token(token.token), 1))
             }
-            "oauth2_client_credentials" => self.app_token(prepared).await,
+            "oauth2_client_credentials" | "session" => {
+                // En-têtes secrets joints au jeton (décision L49) : parties lues pour l'appel
+                let (parts, read) = if composite::joined(&declared_auth(prepared)) {
+                    // Une lecture à la fois par connexion : des appels simultanés ne se gênent
+                    // pas dans le coffre-fort
+                    let lock = self.parts_reads.lock_of(&connection);
+                    let read = {
+                        let _guard = lock.lock().await;
+                        self.read_parts(prepared).await
+                    };
+                    self.parts_reads.release(&connection, lock);
+                    (Some(read?), 1)
+                } else {
+                    (None, 0)
+                };
+                let (token, more) = if prepared.auth_mode == "session" {
+                    self.session_token(prepared, None, parts.as_ref()).await?
+                } else {
+                    self.app_token(prepared).await?
+                };
+                Ok((CallCredentials::of(token, parts), read + more))
+            }
             "oauth2_jwt_bearer" => self.service_account_token(prepared).await,
             "github_app_installation" => self.installation_token(prepared).await,
-            "session" => self.session_token(prepared, None).await,
             _ => {
                 let read = self
                     .secrets
@@ -1253,19 +1375,30 @@ impl ConnectClient {
         current: &CallCredentials,
     ) -> ConnectResult<CallCredentials> {
         let connection = prepared.connection.to_sql();
-        if prepared.auth_mode == "session" {
-            let refused = match current {
-                CallCredentials::Token(token) => Some(token),
-                _ => None,
+        if matches!(
+            prepared.auth_mode.as_str(),
+            "session" | "oauth2_client_credentials"
+        ) {
+            // Parties jointes déjà lues pour cet appel : reprises telles quelles, jamais relues
+            let (refused, parts) = match current {
+                CallCredentials::Token(token) => (Some(token), None),
+                CallCredentials::Joined { token, parts } => {
+                    let mut copied = Parts::new();
+                    for (name, part) in parts {
+                        copied.insert(name.clone(), crate::credentials::copy(part)?);
+                    }
+                    (Some(token), Some(copied))
+                }
+                _ => (None, None),
             };
-            return self
-                .session_token(prepared, refused)
-                .await
-                .map(|(found, _)| found);
-        }
-        if prepared.auth_mode == "oauth2_client_credentials" {
-            self.app_tokens.forget(&connection);
-            return self.app_token(prepared).await.map(|(found, _)| found);
+            let (token, _) = if prepared.auth_mode == "session" {
+                self.session_token(prepared, refused, parts.as_ref())
+                    .await?
+            } else {
+                self.app_tokens.forget(&connection);
+                self.app_token(prepared).await?
+            };
+            return Ok(CallCredentials::of(token, parts));
         }
         if prepared.auth_mode == "oauth2_jwt_bearer" {
             self.app_tokens.forget(&connection);
@@ -1297,13 +1430,10 @@ impl ConnectClient {
     /// Jeton `client_credentials` d'une connexion : gardé en mémoire jusqu'à son échéance (moins
     /// une minute), jamais rangé ; sinon demandé au point de jeton déclaré avec le secret client
     /// de l'application.
-    async fn app_token(
-        &self,
-        prepared: &OperationPrepared,
-    ) -> ConnectResult<(CallCredentials, u32)> {
+    async fn app_token(&self, prepared: &OperationPrepared) -> ConnectResult<(SecretString, u32)> {
         let connection = prepared.connection.to_sql();
         if let Some(token) = self.kept_token(&connection)? {
-            return Ok((CallCredentials::Token(token), 0));
+            return Ok((token, 0));
         }
         let app = prepared
             .app
@@ -1368,7 +1498,31 @@ impl ConnectClient {
             crate::credentials::copy(&token.access_token)?,
             until,
         );
-        Ok((CallCredentials::Token(token.access_token), 2))
+        Ok((token.access_token, 2))
+    }
+
+    /// Parties saisies d'une connexion (`{ parts }` rangé à son `secret_path`) ; illisibles ou
+    /// d'une autre forme : `CONNECT_SECRET_UNAVAILABLE`.
+    async fn read_parts(&self, prepared: &OperationPrepared) -> ConnectResult<Parts> {
+        let read = self
+            .secrets
+            .read(ClientRead {
+                tenant: Some(prepared.tenant.to_sql()),
+                path: prepared.secret_path.clone(),
+                label: None,
+            })
+            .await
+            .map_err(|error| {
+                tracing::warn!(code = %error.code(), "parties saisies d'une connexion illisibles");
+                ConnectError::refused(SECRET_UNAVAILABLE, error.code())
+            })?;
+        match StaticCredentials::from_secret(&read.value)? {
+            StaticCredentials::Composite(parts) => Ok(parts),
+            _ => Err(ConnectError::refused(
+                SECRET_UNAVAILABLE,
+                "identifiants sans rapport avec les parties déclarées",
+            )),
+        }
     }
 
     /// Jeton de session d'une connexion (décision L48) : gardé en mémoire par nœud jusqu'à son
@@ -1393,13 +1547,10 @@ impl ConnectClient {
         &self,
         prepared: &OperationPrepared,
         refused: Option<&SecretString>,
-    ) -> ConnectResult<(CallCredentials, u32)> {
+        given: Option<&Parts>,
+    ) -> ConnectResult<(SecretString, u32)> {
         let connection = prepared.connection.to_sql();
-        let auth = prepared
-            .auth
-            .clone()
-            .map(lyxal_surreal::Value::into_json_value)
-            .unwrap_or(Value::Null);
+        let auth = declared_auth(prepared);
         // `config.<champ>` : réglage de la connexion, sinon valeur d'une étiquette d'adresse de
         // source config (gardée à part dans `address`, retirée de `config` à la création)
         let mut settings = address::values_of(prepared.address.as_ref());
@@ -1408,27 +1559,26 @@ impl ConnectClient {
         }
         let settings = Value::Object(settings);
         // Le jeton gardé ne vaut que pour la configuration que son appel de connexion a lue :
-        // un champ lu modifié depuis (`fn::connect_connection_update`) demande un nouvel appel
+        // un champ lu modifié depuis (`fn::connect_connection_update`) demande un nouvel appel.
+        // Jeton et identité sont rangés et lus ensemble : un jeton remplacé entre-temps par un
+        // appel d'une autre identité n'est jamais rendu à celui-ci
         let identity = session::login_identity(&auth, &settings);
-        let current = self.sessions.issued_for(&connection, &identity);
-        if refused.is_none() && current {
-            if let Some(kept) = self.kept_token(&connection)? {
-                return Ok((CallCredentials::Token(kept), 0));
+        if refused.is_none() {
+            if let Some(kept) = self.sessions.kept(&connection, &identity, now_unix())? {
+                return Ok((kept, 0));
             }
         }
         let lock = self.sessions.lock_of(&connection);
         let _guard = lock.lock().await;
-        // Un autre appel a pu se connecter pendant l'attente du verrou
-        if !self.sessions.issued_for(&connection, &identity) {
-            // Jeton d'une configuration remplacée : oublié sans déconnexion, il expire seul
-            self.app_tokens.forget(&connection);
+        // Un autre appel a pu se connecter pendant l'attente du verrou : le jeton refusé n'est
+        // oublié que s'il est encore le jeton gardé. Un jeton gardé sous une autre identité
+        // (configuration remplacée) n'est pas servi : il sera remplacé sans déconnexion et
+        // expire seul chez le fournisseur
+        if let Some(refused) = refused {
+            self.sessions.drop_refused(&connection, refused);
         }
-        match (self.kept_token(&connection)?, refused) {
-            (Some(kept), Some(refused)) if kept.expose_secret() == refused.expose_secret() => {
-                self.app_tokens.forget(&connection);
-            }
-            (Some(kept), _) => return Ok((CallCredentials::Token(kept), 0)),
-            (None, _) => {}
+        if let Some(kept) = self.sessions.kept(&connection, &identity, now_unix())? {
+            return Ok((kept, 0));
         }
         if self.sessions.backing_off(&connection, Instant::now()) {
             return Err(ConnectError::refused(
@@ -1436,27 +1586,17 @@ impl ConnectClient {
                 "connexion refusée récemment : nouvelle tentative différée",
             ));
         }
-        let read = self
-            .secrets
-            .read(ClientRead {
-                tenant: Some(prepared.tenant.to_sql()),
-                path: prepared.secret_path.clone(),
-                label: None,
-            })
-            .await
-            .map_err(|error| {
-                tracing::warn!(code = %error.code(), "identifiants d'une session illisibles");
-                ConnectError::refused(SECRET_UNAVAILABLE, error.code())
-            })?;
-        let StaticCredentials::Composite(parts) = StaticCredentials::from_secret(&read.value)?
-        else {
-            return Err(ConnectError::refused(
-                SECRET_UNAVAILABLE,
-                "identifiants sans rapport avec le moyen session",
-            ));
+        // Parties déjà lues pour l'appel (en-têtes joints), sinon lues ici
+        let read;
+        let parts = match given {
+            Some(parts) => parts,
+            None => {
+                read = self.read_parts(prepared).await?;
+                &read
+            }
         };
         let declared = session::Declared::read(&auth)?;
-        let composed = session::compose_login(&auth, &parts, &settings)?;
+        let composed = session::compose_login(&auth, parts, &settings)?;
         let mut headers = Vec::with_capacity(composed.headers.len());
         for (name, value) in composed.headers {
             headers.push((
@@ -1497,13 +1637,13 @@ impl ConnectClient {
         // pour un jeton plus court que deux minutes
         let lifetime = declared.lifetime(token.expires_in).max(0);
         let until = now_unix() + lifetime - APP_TOKEN_MARGIN.min(lifetime / 2);
-        self.sessions.issue(&connection, identity);
-        self.app_tokens.insert(
+        self.sessions.keep(
             &connection,
+            identity,
             crate::credentials::copy(&token.access_token)?,
             until,
         );
-        Ok((CallCredentials::Token(token.access_token), 1))
+        Ok((token.access_token, u32::from(given.is_none())))
     }
 
     /// Déconnexion au mieux d'une connexion `session` révoquée ou supprimée (décision L48, même
@@ -1520,10 +1660,8 @@ impl ConnectClient {
         values: &Map<String, Value>,
         hosts: &HostList,
     ) -> ConnectResult<bool> {
-        let kept = self.kept_token(connection);
-        self.app_tokens.forget(connection);
-        self.sessions.forget(connection);
-        let (Some(token), Some((method, url))) = (kept?, session::logout_of(auth)) else {
+        let kept = self.sessions.forget(connection, now_unix());
+        let (Some(token), Some((method, url))) = (kept, session::logout_of(auth)) else {
             return Ok(false);
         };
         let method = match method {
@@ -2030,6 +2168,9 @@ fn apply<'a>(
     let auth = target.auth;
     let secret = match credentials {
         CallCredentials::None => return Ok(None),
+        CallCredentials::Joined { token, parts } => {
+            return joined_auth(target, token, parts).map(Some)
+        }
         CallCredentials::Token(token) => Some(token),
         CallCredentials::Static(StaticCredentials::ApiKey(key)) => Some(key),
         CallCredentials::Static(StaticCredentials::Bearer(token)) => Some(token),
@@ -2121,6 +2262,70 @@ fn apply<'a>(
         },
         _ => return Err(OutboundError::invalid("moyen d'authentification inconnu")),
     }))
+}
+
+/// Jeton et en-têtes secrets joints (décision L49) en un seul [`Auth::Headers`] : l'en-tête du
+/// jeton d'abord (`authorization` au gabarit déclaré, `Bearer <jeton>` sinon ; ou l'en-tête
+/// `header` d'un jeton appliqué en `api_key_header`), puis les en-têtes composés des parties
+/// saisies. Chaque valeur est marquée sensible par `lyxal_outbound`.
+fn joined_auth<'a>(
+    target: &Target<'a>,
+    token: &SecretString,
+    parts: &Parts,
+) -> Result<Auth<'a>, OutboundError> {
+    let auth = target.auth;
+    let unusable = || OutboundError::credentials("jeton inutilisable dans un en-tête");
+    let token_header = match target.apply {
+        "bearer" => {
+            let value = match session::authorization(auth, token).map_err(|error| {
+                if error.code() == DEFINITION_INVALID {
+                    OutboundError::invalid("gabarit de l'en-tête du jeton")
+                } else {
+                    unusable()
+                }
+            })? {
+                Some(value) => value,
+                None => session::bearer(token).map_err(|_| unusable())?,
+            };
+            (lyxal_outbound::header::AUTHORIZATION, value)
+        }
+        "api_key_header" => {
+            let name = auth
+                .get("header")
+                .and_then(Value::as_str)
+                .map(str::to_ascii_lowercase)
+                .ok_or_else(|| OutboundError::invalid("en-tête du jeton non déclaré"))?;
+            if RESERVED_HEADERS.contains(&name.as_str()) {
+                return Err(OutboundError::invalid("en-tête du jeton réservé"));
+            }
+            (
+                HeaderName::from_bytes(name.as_bytes())
+                    .map_err(|_| OutboundError::invalid("en-tête du jeton"))?,
+                crate::credentials::copy(token).map_err(|_| unusable())?,
+            )
+        }
+        _ => {
+            return Err(OutboundError::invalid(
+                "en-têtes joints : jeton appliqué en bearer ou api_key_header",
+            ))
+        }
+    };
+    let composed = composite::compose_headers(auth, parts)
+        .map_err(|_| OutboundError::credentials("en-têtes joints incomplets"))?;
+    let mut headers = Vec::with_capacity(composed.len() + 1);
+    headers.push(token_header);
+    for (name, value) in composed {
+        // Jamais l'en-tête du jeton (refusé au paquet, revérifié ici)
+        if name == headers[0].0.as_str() {
+            return Err(OutboundError::invalid("en-tête joint : nom du jeton"));
+        }
+        headers.push((
+            HeaderName::from_bytes(name.as_bytes())
+                .map_err(|_| OutboundError::invalid("en-tête joint"))?,
+            value,
+        ));
+    }
+    Ok(Auth::Headers(headers))
 }
 
 /// Corps `lyxal_outbound` d'un corps décrit ; `declared` : type de contenu posé par la fonction
@@ -2348,11 +2553,173 @@ mod tests {
         assert!(!guards.backing_off("c", now));
         guards.refused("c", now);
         assert!(!guards.backing_off("c", now + SESSION_BACKOFF));
-        guards.forget("c");
+        assert!(guards.forget("c", 0).is_none());
         assert!(!guards.backing_off("c", now));
         // Même verrou pour une même connexion
         assert!(Arc::ptr_eq(&guards.lock_of("c"), &guards.lock_of("c")));
         assert!(!Arc::ptr_eq(&guards.lock_of("c"), &guards.lock_of("autre")));
+    }
+
+    #[test]
+    fn a_kept_session_token_is_only_served_to_its_own_identity() {
+        let secret =
+            |text: &str| SecretString::new(text.to_string()).unwrap_or_else(|_| unreachable!());
+        let kept = |guards: &SessionGuards, identity: &str, now: i64| {
+            guards
+                .kept("c", identity, now)
+                .unwrap_or_else(|_| unreachable!())
+                .map(|token| token.expose_secret().to_string())
+        };
+        let guards = SessionGuards::default();
+        assert_eq!(kept(&guards, "a", 0), None);
+        guards.keep("c", "a".to_string(), secret("jeton-a"), 100);
+        assert_eq!(kept(&guards, "a", 99).as_deref(), Some("jeton-a"));
+        // Échéance (marge comprise) atteinte : plus servi
+        assert_eq!(kept(&guards, "a", 100), None);
+        // Un appel d'identité B remplace le jeton gardé : une demande d'identité A, même venue
+        // entre-temps, ne reçoit jamais le jeton de B (jeton et identité lus ensemble)
+        guards.keep("c", "b".to_string(), secret("jeton-b"), 100);
+        assert_eq!(kept(&guards, "a", 0), None);
+        assert_eq!(kept(&guards, "b", 0).as_deref(), Some("jeton-b"));
+        // Une autre connexion n'a rien
+        assert_eq!(
+            guards
+                .kept("autre", "b", 0)
+                .unwrap_or_else(|_| unreachable!())
+                .map(|_| ()),
+            None
+        );
+        // Jeton refusé : oublié seulement s'il est encore le jeton gardé
+        guards.drop_refused("c", &secret("jeton-a"));
+        assert_eq!(kept(&guards, "b", 0).as_deref(), Some("jeton-b"));
+        guards.drop_refused("c", &secret("jeton-b"));
+        assert_eq!(kept(&guards, "b", 0), None);
+        // Connexion supprimée : le jeton encore valable est rendu pour la déconnexion, une fois,
+        // quelle que soit son identité ; un jeton échu ne l'est pas
+        guards.keep("c", "b".to_string(), secret("jeton-b2"), 100);
+        assert_eq!(
+            guards
+                .forget("c", 50)
+                .map(|token| token.expose_secret().to_string())
+                .as_deref(),
+            Some("jeton-b2")
+        );
+        assert!(guards.forget("c", 50).is_none());
+        guards.keep("c", "b".to_string(), secret("jeton-b3"), 100);
+        assert!(guards.forget("c", 100).is_none());
+        assert_eq!(kept(&guards, "b", 0), None);
+    }
+
+    #[test]
+    fn parts_reads_keep_a_lock_only_while_it_is_awaited() {
+        let reads = PartsReads::default();
+        let first = reads.lock_of("c");
+        let second = reads.lock_of("c");
+        assert!(Arc::ptr_eq(&first, &second));
+        assert!(!Arc::ptr_eq(&first, &reads.lock_of("autre")));
+        // Un autre appel attend encore : le verrou reste ; dernier appel : il est retiré
+        reads.release("c", first);
+        assert!(Arc::ptr_eq(&second, &reads.lock_of("c")));
+        reads.release("c", second);
+        let table = |reads: &PartsReads| {
+            let locks = reads.locks.lock().unwrap_or_else(PoisonError::into_inner);
+            let mut names: Vec<String> = locks.keys().cloned().collect();
+            names.sort();
+            names
+        };
+        assert_eq!(table(&reads), ["autre"]);
+    }
+
+    #[test]
+    fn joined_headers_follow_the_token_header() {
+        let secret =
+            |text: &str| SecretString::new(text.to_string()).unwrap_or_else(|_| unreachable!());
+        let hosts = HostList::default();
+        let credentials = CallCredentials::of(
+            secret("jeton-exemple"),
+            Some(Parts::from([
+                ("login".to_string(), secret("compte")),
+                ("password".to_string(), secret("mot de passé")),
+            ])),
+        );
+        fn target<'a>(hosts: &'a HostList, how: &'a str, auth: &'a Value) -> Target<'a> {
+            Target {
+                base_url: "",
+                hosts,
+                user_chosen: false,
+                apply: how,
+                auth,
+                region: None,
+            }
+        }
+        let headers =
+            |how: &str, auth: &Value| match apply(&target(&hosts, how, auth), &credentials) {
+                Ok(Some(Auth::Headers(headers))) => headers
+                    .iter()
+                    .map(|(name, value)| (name.to_string(), value.expose_secret().to_string()))
+                    .collect::<Vec<_>>(),
+                _ => panic!("en-têtes composés attendus"),
+            };
+        // Jeton en Bearer, puis l'en-tête joint encodé en Base64 (UTF-8, avec remplissage)
+        let chorus = json!({
+            "kind": "oauth2_client_credentials",
+            "parts": ["login", "password"],
+            "headers": [{ "name": "x-account", "template": "{login}:{password}", "encoding": "base64" }]
+        });
+        assert_eq!(
+            headers("bearer", &chorus),
+            [
+                (
+                    "authorization".to_string(),
+                    "Bearer jeton-exemple".to_string()
+                ),
+                (
+                    "x-account".to_string(),
+                    "Y29tcHRlOm1vdCBkZSBwYXNzw6k=".to_string()
+                ),
+            ]
+        );
+        // Gabarit du jeton, et jeton dans son propre en-tête
+        let templated = json!({
+            "kind": "session", "token_template": "Lyxal-Auth {token}",
+            "headers": [{ "name": "x-client-id", "template": "{login}" }]
+        });
+        assert_eq!(
+            headers("bearer", &templated)[0].1,
+            "Lyxal-Auth jeton-exemple"
+        );
+        let own = json!({
+            "kind": "session", "header": "X-Token",
+            "headers": [{ "name": "x-client-id", "template": "{login}" }]
+        });
+        assert_eq!(
+            headers("api_key_header", &own),
+            [
+                ("x-token".to_string(), "jeton-exemple".to_string()),
+                ("x-client-id".to_string(), "compte".to_string()),
+            ]
+        );
+        // Refus : en-tête joint au nom de celui du jeton, partie absente, autre façon d'appliquer
+        let clash = json!({
+            "kind": "session", "header": "x-client-id",
+            "headers": [{ "name": "x-client-id", "template": "{login}" }]
+        });
+        assert!(matches!(
+            apply(&target(&hosts, "api_key_header", &clash), &credentials),
+            Err(error) if error.failure == Failure::Invalid
+        ));
+        let missing = json!({
+            "kind": "session",
+            "headers": [{ "name": "x-client-id", "template": "{autre}" }]
+        });
+        assert!(matches!(
+            apply(&target(&hosts, "bearer", &missing), &credentials),
+            Err(error) if error.failure == Failure::Credentials
+        ));
+        assert!(matches!(
+            apply(&target(&hosts, "api_key_query", &chorus), &credentials),
+            Err(error) if error.failure == Failure::Invalid
+        ));
     }
 
     #[test]

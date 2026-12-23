@@ -1,6 +1,7 @@
 //! Identifiants d'une connexion, tels qu'ils sont rangés dans `lyxal_secrets` :
 //! jetons OAuth (`managed_token`) `{ access_token, refresh_token, token_type, expires_at, scope }`,
-//! clé d'API `{ api_key }`, Basic `{ username, password }`, jeton fixe `{ token }`, clé composée
+//! clé d'API `{ api_key }`, Basic `{ username, password }`, jeton fixe `{ token }`, clé composée,
+//! parties d'un moyen `session` ou parties jointes au jeton d'une connexion d'application
 //! `{ parts: { <partie>: <valeur> } }`, clé d'accès AWS `{ access_key_id, secret_access_key,
 //! session_token }`, clé de compte de service `{ client_email, private_key_id, private_key }`, clé
 //! d'application GitHub `{ app_id, private_key }`. Interne au
@@ -120,7 +121,9 @@ pub enum StaticCredentials {
     },
     /// Jeton fixe (`bearer`).
     Bearer(SecretString),
-    /// Parties d'une clé composée (`composite_key`) ou d'un moyen `session`, par nom déclaré.
+    /// Parties d'une clé composée (`composite_key`), d'un moyen `session`, ou jointes au jeton
+    /// d'une connexion d'application (`oauth2_client_credentials`, décision L49), par nom
+    /// déclaré.
     Composite(BTreeMap<String, SecretString>),
     /// Clé d'accès AWS (`aws_sigv4`).
     Aws {
@@ -153,13 +156,16 @@ impl StaticCredentials {
             (Self::ApiKey(_), "api_key_header" | "api_key_query")
                 | (Self::Basic { .. }, "basic")
                 | (Self::Bearer(_), "bearer")
-                | (Self::Composite(_), "composite_key" | "session")
+                | (
+                    Self::Composite(_),
+                    "composite_key" | "session" | "oauth2_client_credentials"
+                )
                 | (Self::Aws { .. }, "aws_sigv4")
         )
     }
 
-    /// Noms des parties d'une clé composée ou d'un moyen `session` (remis à `fn::connect_connection_create`, qui les
-    /// compare aux parties déclarées) ; aucun pour les autres identifiants.
+    /// Noms des parties saisies (remis à `fn::connect_connection_create`, qui les compare aux
+    /// parties déclarées par le moyen) ; aucun pour les autres identifiants.
     pub fn part_names(&self) -> Option<Vec<String>> {
         match self {
             Self::Composite(parts) => Some(parts.keys().cloned().collect()),
@@ -169,8 +175,10 @@ impl StaticCredentials {
 
     /// Valeurs saisies utilisables par le moyen `auth_mode` : clé composée et clé AWS, dans un
     /// en-tête HTTP (non vides, caractères visibles ou espace, 4 Kio au plus) ; parties d'un
-    /// moyen `session`, dans le corps de l'appel de connexion (non vides, sans caractère de
-    /// contrôle, 4 Kio au plus) ; sinon `CONNECT_INVALID_PARAMETERS`, sans la valeur.
+    /// moyen `session` ou jointes au jeton d'une connexion d'application, dans un corps ou un
+    /// en-tête encodé (non vides, sans caractère de contrôle, 4 Kio au plus : une valeur hors
+    /// ASCII posée dans un en-tête sans encodage est refusée à l'appel par `lyxal_outbound`) ;
+    /// sinon `CONNECT_INVALID_PARAMETERS`, sans la valeur.
     pub(crate) fn check_values(&self, auth_mode: &str) -> ConnectResult<()> {
         let sized = |text: &str| !text.is_empty() && text.len() <= 4096;
         let header = |text: &str| {
@@ -193,7 +201,7 @@ impl StaticCredentials {
             }
             _ => Vec::new(),
         };
-        let usable = if auth_mode == "session" {
+        let usable = if matches!(auth_mode, "session" | "oauth2_client_credentials") {
             values.into_iter().all(body)
         } else {
             values.into_iter().all(header)

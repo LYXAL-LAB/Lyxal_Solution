@@ -2373,10 +2373,11 @@ la chaîne stable ; la relecture humaine des points 1, 2 et 4 du §6.3 fixe le d
 
 ## 17. Lot M — moyens d'authentification manquants (validé en partie, voir §17.13)
 
-> **État : validé en partie (§17.13), PR M1 et CM1 réalisées (CM1 : §17.17, décisions hors plan validées par le CTO le 2026-12-22 (délégation)).** Le gabarit de l'en-tête du jeton
+> **État : validé en partie (§17.13), PR M1, CM1 et M2 réalisées (CM1 : §17.17, décisions hors plan validées par le CTO le 2026-12-22 (délégation) ; M2 : §17.18, décisions hors plan **à valider**).** Le gabarit de l'en-tête du jeton
 > (**L47**) et le moyen « session » (**L48**) sont écrits et décrits par le `README.md`
 > (« Jeton de session et gabarit de l'en-tête du jeton (lot M1) ») ; les écarts sont au §17.16,
-> validés par le CTO le 2026-12-22 (délégation). Les autres PR (M2, CM2, F1, M3, CM3, F2) restent à faire ; M3 (**L50**) et
+> validés par le CTO le 2026-12-22 (délégation) ; les en-têtes secrets joints à un jeton (**L49**) sont écrits et décrits
+> par le `README.md` (« En-têtes secrets joints à un jeton (lot M2) »). Les autres PR (CM2, F1, M3, CM3, F2) restent à faire ; M3 (**L50**) et
 > les deux besoins du groupe B (§17.8), **besoins cryptographiques signalés**
 > (`lyxal_standards_and_checklist.md` §11.3), attendent la décision du CTO : aucune
 > implémentation avant validation explicite.
@@ -2767,7 +2768,7 @@ M1, M2 et F1 n'ajoutent aucun code : ils réutilisent `CONNECT_REMOTE_AUTH_FAILE
 | :-: | :--- | :--- | :--- | :--- |
 | 1 | **M1 — réalisée** (écarts : §17.16) | Gabarit du jeton (L47) et moyen « session » (L48) ; `test_auth` | **Evoliz** (236 opérations, facturation électronique), **INPI RNE** (lot C3 bis), **Alma** ; prérequis de Bridge et des plans DSN et DPAE | moyenne |
 | 2 | **CM1 — réalisée** (décisions hors plan : §17.17, validées par le CTO le 2026-12-22 (délégation)) | Connecteurs : `evoliz` (généré, 226 opérations), `inpi_rne` (écrit depuis les PDF, 14 lectures), `alma` (généré depuis 17 blocs de la référence, 16 opérations) | — | moyenne |
-| 3 | **M2** | En-têtes secrets joints à un jeton (L49), encodage Base64 d'un en-tête composé | **Chorus Pro** (factures au secteur public), **Bridge** | petite |
+| 3 | **M2 — réalisée** (décisions hors plan : §17.18, à valider) | En-têtes secrets joints à un jeton (L49), encodage Base64 d'un en-tête composé | **Chorus Pro** (factures au secteur public), **Bridge** | petite |
 | 4 | **CM2** | Connecteurs : `chorus_pro` (description à obtenir : portail PISTE injoignable le 2026-12-22, copie partielle de betagouv), `bridge` | — | moyenne |
 | 5 | **F1** | Formats (L51) : Svix, pagination par total, fin par page vide ; reprise de `payfit` (webhooks), `spendesk` (15 listes), `helloasso` (listes à jeton, déclencheur `x-ha-signature`) | trois connecteurs livrés complétés | petite |
 | 6 | **M3** | Signature HTTP (L50) : `lyxal_outbound`, clé de l'application, `test_auth` | **Fintecture** | moyenne |
@@ -2841,42 +2842,50 @@ produit) restent à écrire après M1.
 * **Svix** : tolérance de l'horodatage non donnée par la page ; en-têtes `webhook-*` de
   certaines offres non essayés. **HelloAsso** : signature réservée aux partenaires d'après la
   page lue. **Spendesk**, **Swan** : besoins repris du `README.md`, non relus chez l'éditeur.
-* Chemin `secret_path` d'une connexion `oauth2_client_credentials` : supposé libre, à
-  confirmer dans `src/connections.rs` (§17.4.3).
+* Chemin `secret_path` d'une connexion `oauth2_client_credentials` : **confirmé libre à la PR
+  M2** (rien n'y est écrit pour ce moyen ; `fn::connect_connection_secret_cleanup` ignore une
+  fiche absente) ; les parties y sont rangées (§17.18 point 1).
 * Nombre de services de l'inventaire servis par chaque brique au-delà de ceux nommés (Zoho,
   éditeurs utilisant Svix) : estimation, non comptée.
 
 ### 17.15. Checklist du lot M (`lyxal_standards_and_checklist.md` §13)
 
-Cases cochées pour la **PR M1** seulement (« M1 : fait ») ; chaque case reste ouverte pour les
-PR suivantes.
+Cases cochées pour les **PR M1 et M2** seulement (« M1 : fait », « M2 : fait ») ; chaque case
+reste ouverte pour les PR suivantes.
 
 * [ ] **Architecture** : `lyxal_outbound` (mécanismes sans état) et `lyxal_connect` seulement ;
   aucune dépendance nouvelle entre modules ; déclarations en données, protocole en Rust.
   *M1 : fait* (`auth::session` de `lyxal_outbound`, `src/session.rs` de `lyxal_connect`, routes
-  de `lyxal-server`).
+  de `lyxal-server`). *M2 : fait* (`src/composite.rs` et `src/client.rs` de `lyxal_connect`,
+  route de création de `lyxal-server` ; `lyxal_outbound` non touché).
 * [ ] **Core** : moteur et primitives réutilisés (§17.7) ; aucune règle réécrite ; aucun manque.
-  *M1 : fait.*
+  *M1 : fait.* *M2 : fait* (forme de `parts` et `headers` par le moteur du Core dans
+  `fn::connect_definition_check` ; noms des parties comparés par le moteur dans
+  `fn::connect_catalog_auth_check`).
 * [ ] **SurrealQL** : aucune fonction publique nouvelle ; fonctions modifiées conformes
   (§17.6) ; écriture vérifiée ; banc sous identités ; migration unique réécrite en place.
   *M1 : fait* (`tests/authentifications.test.surql` ; aucun schéma changé, donc aucune
-  migration touchée).
+  migration touchée). *M2 : fait* (mêmes fichiers ; aucun schéma changé).
 * [ ] **Possibilités SurrealDB** : évaluées (§17.10), à vérifier sur `surreal` 3.3.4 par le banc
   de chaque PR. *M1 : fait* (banc joué sur `surreal` 3.3.4 ; aucune table, aucun champ, aucun
-  index nouveau).
+  index nouveau). *M2 : fait* (de même).
 * [ ] **Rust** : types du §17.5 ; `store.call_fn` ; aucun `panic!` ; secrets en `SecretString`
   ou `SecretBytes`, `Debug` masqué ; aucun `raw_query()` métier ; tout appel par
-  `lyxal_outbound`. *M1 : fait.*
+  `lyxal_outbound`. *M1 : fait.* *M2 : fait* (`CallCredentials::Joined`, parties en
+  `SecretString`, en-têtes sensibles par `Auth::Headers`).
 * [ ] **Erreurs** : codes du §17.11 en master data ; aucune erreur silencieuse. *M1 : fait*
-  (aucun code nouveau).
-* [ ] **Événements** : aucun événement nouveau. *M1 : fait.*
+  (aucun code nouveau). *M2 : fait* (aucun code nouveau).
+* [ ] **Événements** : aucun événement nouveau. *M1 : fait.* *M2 : fait.*
 * [ ] **Cryptographie** : groupe A sans primitive nouvelle ni dépendance directe
   (`scripts/ci/check_crypto_dependencies.py`) ; `OsRng` pour l'identifiant de requête ; groupe B
   **signalé, non implémenté**. *M1 : fait* (`lyxal_crypto` non touché, aucune dépendance
-  ajoutée).
+  ajoutée). *M2 : fait* (Base64 par la crate `base64` déjà employée par les encodeurs de
+  corps ; `lyxal_crypto` non touché, aucune dépendance ajoutée).
 * [ ] **Zéro dette** : contrats remplacés sans alias (§17.11) ; `ROADMAP.md` tenue ; ce
   paragraphe retiré une fois exécuté. *M1 : fait* (`check_header_values` remplacée par
-  `check_values`, tous les appelants mis à jour ; §17 gardé pour les PR restantes).
+  `check_values`, tous les appelants mis à jour ; §17 gardé pour les PR restantes). *M2 : fait*
+  (`SessionGuards.identities`, `issued_for` et `issue` supprimés, remplacés par l'entrée unique
+  du §17.16 point 17 ; aucun alias).
 * [ ] **Validation CTO** : obtenue le 2026-12-22 (délégation) pour M1, CM1, M2, CM2, F1 et F2 ;
   **non obtenue** pour M3 (L50), le certificat client TLS (L52) et OAuth 1.0a (L53).
 
@@ -2950,6 +2959,21 @@ la PR CM1, validées par le CTO le 2026-12-22 (délégation)) :
     du secret tenue par `lyxal_secrets` (changement SurrealQL), le jour où un secret de connexion
     pourra être remplacé.
 
+17. **Jeton et identité gardés ensemble** (correction demandée par la relecture de la PR CM1,
+    faite à la PR M2, **à valider**) : le point 16 rangeait l'identité (`SessionGuards.identities`)
+    à part du jeton (`TokenCache` des jetons d'application) et lisait l'une puis l'autre ; entre
+    les deux lectures, un appel préparé avec une configuration plus récente pouvait remplacer le
+    jeton gardé, et l'appel préparé avec l'ancienne configuration recevait alors le jeton de la
+    nouvelle. Le jeton de session, son identité et son échéance sont maintenant **une seule
+    entrée** par connexion (`SessionGuards.tokens` : `KeptSession { token, identity, until }`),
+    lue d'une seule prise de verrou (`kept`) dans le chemin rapide comme sous le verrou de
+    connexion ; un jeton gardé sous une autre identité n'est jamais rendu. `identities`,
+    `issued_for` et `issue` sont supprimés ; les jetons de session ne passent plus par le cache
+    des jetons d'application. Inchangés : oubli du jeton refusé après un `401` (seulement s'il
+    est encore le jeton gardé, `drop_refused`), verrou par connexion, recul, déconnexion (le
+    jeton encore valable est rendu une fois par `forget`). Essai :
+    `a_kept_session_token_is_only_served_to_its_own_identity` ; essais du lot M1 rejoués.
+
 Point 14, fait à la PR CM1 : `generate.py` produit les cas d'un moyen `session` (§17.17).
 
 ### 17.17. Exécution de la PR CM1 (faite) — décisions hors plan de CM1 (validées par le CTO le 2026-12-22 (délégation))
@@ -3005,6 +3029,79 @@ Décisions prises pendant l'exécution, absentes du plan, validées par le CTO l
 
 Non vérifié chez un fournisseur : tout ce que le `README.md` liste sous « À confirmer aux essais
 réels » du lot CM1.
+
+### 17.18. Exécution de la PR M2 (faite) — décisions hors plan de M2 (**à valider**)
+
+Réalisé, sans appel réel : en-têtes secrets joints à un jeton (L49) et encodage `base64` d'un
+en-tête composé ; description : `README.md`, « En-têtes secrets joints à un jeton (lot M2) »,
+et `CONNECTORS.md` §8.2. Aucun moyen, schéma, code d'erreur, table, champ ni fonction publique
+SurrealQL nouveau ; `lyxal_crypto` et `lyxal_outbound` ne sont pas touchés ; le générateur
+(`scripts/connect/`) non plus. Essais : `src/composite.rs`, `src/session.rs`, `src/client.rs`,
+`src/package/tests.rs`, `tests/it/joined.rs`, `tests/authentifications.test.surql`, cas
+enregistrés `*.session.json` de `test_auth`.
+
+Décisions prises pendant l'exécution, absentes du plan ou qui le précisent, **à valider** :
+
+1. **Rangement des parties** (point « non vérifié » du §17.14, tranché) : les parties d'une
+   connexion `oauth2_client_credentials` sont rangées au `secret_path` de la connexion (sorte
+   `api_key`, `{ parts }`, comme une clé composée), chemin que ce moyen laissait vide. Aucun
+   champ `parts_path`, aucun schéma changé ; destruction par le chemin existant.
+2. **Moyens couverts** : `oauth2_client_credentials` et `session`, comme l'écrit le §17.4.3 ;
+   `oauth2_code` **n'est pas couvert** (ses jetons occupent déjà `secret_path` en
+   `managed_token` ; il faudrait un second chemin). `parts` et `headers` y sont refusés.
+3. **Façon d'appliquer le jeton** : en-têtes joints permis quand le jeton est appliqué en
+   `bearer` (gabarit `token_template` compris) ou en `api_key_header` ; refusés sinon. Le nom
+   de l'en-tête du jeton (`authorization`, ou `header`) est refusé aux en-têtes joints, au
+   contrôle du paquet et de nouveau à l'appel.
+4. **`parts` et `headers` déclarés ensemble** pour `oauth2_client_credentials` (1 à 4 parties,
+   chacune utilisée) ; pour `session`, une partie est utilisée si l'appel de connexion **ou**
+   un en-tête joint l'emploie.
+5. **Contrôle des valeurs saisies** d'une connexion d'application : règle des parties d'un
+   moyen `session` (non vides, 4 Kio, aucun caractère de contrôle), parce qu'un en-tête encodé
+   porte tout texte ; une valeur hors ASCII posée dans un en-tête **sans** encodage est refusée
+   à l'appel par `lyxal_outbound` (`CONNECT_SECRET_UNAVAILABLE`), pas à la création.
+6. **Parties exigées** : `fn::connect_catalog_auth_check` exige `credential_parts` de toute
+   connexion dont le moyen déclare des parties, et les refuse aux moyens qui n'en déclarent pas
+   (règle généralisée, au lieu d'une liste de moyens).
+7. **Contrôle à la publication** (`fn::connect_definition_check`, non prévu par le §17.6) :
+   forme de `parts` et de `headers` vérifiée par le moteur du Core ; refusés hors
+   `composite_key`, `session` et `oauth2_client_credentials`, et pour ce dernier à adresse
+   choisie (`CONNECT_AUTH_MODE_UNSUPPORTED`). Gabarits, encodage et usage des parties restent
+   contrôlés par `ConnectorPackage` en Rust.
+8. **Parties jamais gardées en mémoire** : lues dans `lyxal_secrets` à chaque appel (un
+   aller-retour de plus par appel), reprises telles quelles par le renouvellement du jeton
+   après un `401`. Rien de nouveau n'est donc lié à une identité ; aucune fonction ne remplace
+   les parties d'une connexion existante (`session::login_identity` inchangée).
+9. **Appel de connexion et déconnexion d'un moyen `session`** : ils ne portent que ce que
+   `login` et `logout` déclarent, jamais les en-têtes joints (Bridge : à confirmer à la PR CM2,
+   `login.headers` existe pour l'appel de connexion).
+10. **`encoding`** accepté aussi sur les en-têtes d'une clé composée et sur `login.headers`
+    (§17.4.2 et §17.4.3) ; Base64 standard avec remplissage, seule valeur de la liste fermée.
+11. **Réserves exactes** : la valeur d'un en-tête composé, sa forme encodée et la valeur
+    `authorization` d'un jeton sont écrites dans un tampon réservé à leur taille exacte et
+    refusées au-delà de `lyxal_crypto::MAX_SECRET_BYTES` (`compose_headers` réservait la taille
+    du gabarit, `session::authorization` celle du gabarit plus le jeton).
+12. **Route de création** (`POST /api/v1/connect/connections`) : une connexion
+    `oauth2_client_credentials` accompagnée de `credentials` passe par
+    `Connections::create_with_credentials` ; l'application propre d'une connexion HTTP générique
+    est retirée en cas d'échec, comme avant.
+13. **`test_auth`** : un moyen `oauth2_client_credentials` (façon Chorus Pro) et un en-tête
+    joint au moyen `session` (façon Bridge) ; pas de cas enregistré pour le premier (le banc des
+    cas ne sert pas de point de jeton) : essai d'intégration dédié.
+14. **Lectures des parties, une à la fois par connexion et par nœud** (`PartsReads` de
+    `src/client.rs`) : des appels simultanés d'une même connexion relisaient ensemble le même
+    secret et se gênaient dans le coffre-fort (conflit de transaction rendu en
+    `CONNECT_SECRET_UNAVAILABLE` ; vu sur `simultaneous_calls_share_a_single_login` dès que le
+    moyen `session` de `test_auth` a reçu un en-tête joint). Seule la lecture est sous ce
+    verrou, jamais l'appel HTTP ; aucune valeur n'y est gardée ; le verrou est retiré quand
+    plus aucun appel ne l'attend. **Signalé, non traité** : les connexions par clé
+    (`Static`) et les demandes de jeton `client_credentials` simultanées lisent le coffre-fort
+    sans cette garde, comme avant M2 ; deux nœuds, ou deux connexions d'une même organisation,
+    peuvent encore se gêner (à mesurer aux essais réels ; une reprise sur conflit dans
+    `lyxal_secrets` serait la réponse générale).
+
+Non vérifié chez un fournisseur : forme exacte de l'en-tête `cpro-account` de Chorus Pro
+(encodage, séparateur) et en-têtes de Bridge, à confirmer à la PR CM2 et aux essais réels.
 
 ## Annexe A — Décisions L1 à L32 en vigueur
 

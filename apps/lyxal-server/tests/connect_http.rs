@@ -17,7 +17,7 @@ use base64::engine::general_purpose::STANDARD;
 use base64::Engine;
 use lyxal_connect::models::AppCreateParams;
 use lyxal_connect::package::{files_from_bundle, fingerprint};
-use lyxal_connect::{ConnectStore, DefinitionInstaller, Endpoints, TEST_ECHO};
+use lyxal_connect::{ConnectStore, DefinitionInstaller, Endpoints, TEST_AUTH, TEST_ECHO};
 use lyxal_crypto::{
     CryptoEngine, EncryptionKey, KeyId, KeyRingBuilder, KeyUse, RsaModulusBits, RsaSigningKey,
     SecretBytes, StaticKeyResolver,
@@ -817,6 +817,7 @@ async fn connectors_are_hosted_and_served_through_http() {
             HttpSettings::default(),
             StaticResolver::new()
                 .with("echo.lyxal.test", address)
+                .with("api.auth.lyxal.test", address)
                 .with("graph.microsoft.com", address)
                 .with("www.googleapis.com", address)
                 .with("sso.crm.exemple.test", address)
@@ -1171,6 +1172,98 @@ async fn connectors_are_hosted_and_served_through_http() {
     assert_eq!(application.json()["data"]["account_id"], tenant_id);
     assert_eq!(fake.count(&format!("/{tenant_id}/oauth2/v2.0/token")), 1);
     assert_eq!(fake.count("/v1.0/organization"), 1);
+
+    // --- Connexion d'application à en-tête secret joint (lot M2) -------------------------------
+    // Le moyen oauth2_client_credentials de test_auth déclare des parties : la route les reçoit
+    // dans `credentials.parts`, les range dans le coffre-fort et active la connexion par l'essai
+    DefinitionInstaller::new(client.clone())
+        .registry()
+        .register_embedded(&TEST_AUTH)
+        .await
+        .expect("connecteur d'essai des authentifications");
+    let portal = system
+        .app_create(AppCreateParams {
+            connector: "test_auth".into(),
+            label: "Portail".into(),
+            client_id: "lyxal-portail".into(),
+            ..Default::default()
+        })
+        .await
+        .expect("application du portail");
+    let mut fiche = SecretCreateParams::new(None, portal.secret_path.clone(), "oauth_client");
+    fiche.consumers = vec!["lyxal_connect".into()];
+    SecretsStore::new(client.clone())
+        .secret_create(fiche)
+        .await
+        .expect("fiche du secret client");
+    started
+        .secrets
+        .client("lyxal_connect")
+        .write(ClientWrite {
+            tenant: None,
+            path: portal.secret_path.clone(),
+            value: SecretBytes::new(br#"{"client_secret":"secret-portail"}"#.to_vec())
+                .expect("valeur"),
+            stage: lyxal_secrets::models::Stage::Current,
+        })
+        .await
+        .expect("secret client");
+    let joined = |credentials: Option<Value>| {
+        let mut body = json!({
+            "connector": "test_auth",
+            "auth_mode": "oauth2_client_credentials",
+            "label": "Compte du portail",
+            "app": lyxal_surreal::ToSql::to_sql(&portal.id)
+        });
+        if let Some(credentials) = credentials {
+            body["credentials"] = credentials;
+        }
+        send(
+            &router,
+            "POST",
+            "/api/v1/connect/connections",
+            Some(&token),
+            None,
+            Some(body),
+        )
+    };
+    // Parties absentes ou incomplètes : refusées, rien n'est créé ni appelé
+    for refused in [
+        None,
+        Some(json!({ "parts": { "login": "compte-exemple" } })),
+    ] {
+        let refused = joined(refused).await;
+        assert_eq!(
+            refused.json()["error"]["code"],
+            "CONNECT_INVALID_PARAMETERS",
+            "{}",
+            refused.body
+        );
+    }
+    assert_eq!(fake.count("/v1/me"), 0);
+    fake.reply(
+        "/oauth/token",
+        r#"{"access_token":"jeton-portail","token_type":"Bearer","expires_in":3600}"#,
+    );
+    fake.reply("/v1/me", r#"{"login":"lyxal"}"#);
+    let portal_connection = joined(Some(json!({
+        "parts": { "login": "compte-exemple", "password": "mot-de-passe-exemple" }
+    })))
+    .await;
+    assert_eq!(
+        portal_connection.status,
+        StatusCode::CREATED,
+        "{}",
+        portal_connection.body
+    );
+    assert_eq!(
+        portal_connection.json()["data"]["state"],
+        "active",
+        "{}",
+        portal_connection.body
+    );
+    assert!(!portal_connection.body.contains("mot-de-passe-exemple"));
+    assert_eq!(fake.count("/v1/me"), 1);
 
     // --- Compte de service Google (oauth2_jwt_bearer, lot A3) --------------------------------
     // Clé JSON dans le corps, rangée dans lyxal_secrets ; assertion échangée au point de jeton

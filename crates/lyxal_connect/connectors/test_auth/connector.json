@@ -102,7 +102,29 @@
       "logout": {
         "method": "DELETE",
         "url": "https://api.auth.lyxal.test/v1/token"
-      }
+      },
+      "headers": [
+        {
+          "name": "x-client-id",
+          "template": "{public_key}"
+        }
+      ]
+    },
+    {
+      "kind": "oauth2_client_credentials",
+      "apply": "bearer",
+      "token_url": "https://api.auth.lyxal.test/oauth/token",
+      "parts": [
+        "login",
+        "password"
+      ],
+      "headers": [
+        {
+          "name": "x-account",
+          "template": "{login}:{password}",
+          "encoding": "base64"
+        }
+      ]
     }
   ],
   "rate_limit": {

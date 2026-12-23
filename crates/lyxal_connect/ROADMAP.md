@@ -458,20 +458,24 @@ Hors programme :
 
 ## Lot M — moyens d'authentification manquants (plan validé en partie le 2026-12-22, délégation : M3 et groupe B en attente)
 
-Plan §17 : ce qui manque aux services reportés des lots C3 à C6, en deux groupes. **M1 et CM1
-sont réalisés** (gabarit de l'en-tête du jeton et moyen « session » : README, « Jeton de session
-et gabarit de l'en-tête du jeton (lot M1) » ; connecteurs `evoliz`, `alma` et `inpi_rne` :
-README, « Connecteurs Evoliz, Alma et INPI RNE (lot CM1) ») ; reste à faire :
+Plan §17 : ce qui manque aux services reportés des lots C3 à C6, en deux groupes. **M1, CM1 et
+M2 sont réalisés** (gabarit de l'en-tête du jeton et moyen « session » : README, « Jeton de
+session et gabarit de l'en-tête du jeton (lot M1) » ; connecteurs `evoliz`, `alma` et
+`inpi_rne` : README, « Connecteurs Evoliz, Alma et INPI RNE (lot CM1) » ; en-têtes secrets
+joints à un jeton et encodage Base64 d'un en-tête composé : README, « En-têtes secrets joints à
+un jeton (lot M2) ») ; reste à faire :
+
+* **CM2** — connecteurs que M2 débloque : Chorus Pro (jeton OAuth de PISTE et en-tête
+  `cpro-account`) et Bridge (identifiants du client et jeton d'utilisateur) ;
 
 * **Essais réels de CM1** : durée du jeton, effet d'une seconde connexion sur le premier jeton,
   verrouillage du compte après des refus, nombre de sessions permises ;
 * **Version du secret d'une connexion** : le jeton de session gardé par un nœud suit la
   configuration lue par l'appel de connexion, pas les parties saisies (aucune fonction ne les
   remplace aujourd'hui) ; le jour où une connexion par clé pourra changer de secret, la
-  préparation d'un appel devra rendre une marque de version du secret (`lyxal_secrets`) ;
+  préparation d'un appel devra rendre une marque de version du secret (`lyxal_secrets`) ; les
+  parties jointes à un jeton (M2) ne sont pas concernées : elles sont relues à chaque appel ;
 * **Groupe A, sans primitive cryptographique nouvelle** :
-  * **M2** — en-têtes secrets joints à un jeton (parties dans `lyxal_secrets`, encodage Base64
-    d'un en-tête composé) : Chorus Pro (`cpro-account`), Bridge ;
   * **M3** — signature HTTP de chaque requête (`Signature`, `Digest`, `Date`, identifiant de
     requête), par `RsaSigningKey::sign_rs256` et `sha256` de `lyxal_crypto` tels qu'ils sont :
     Fintecture.
@@ -522,6 +526,12 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
   `ttl_seconds` de l'INPI choisi à une heure faute de durée documentée ; pagination d'Evoliz par
   `links.next` ; exclusions d'Evoliz ; corrections du moyen « session » (réserve exacte du corps
   de connexion, identité du jeton gardé).
+* Décisions prises au lot M2, absentes du plan (plan §17.18, **à valider**) : parties d'une
+  connexion d'application rangées au `secret_path` de la connexion ; en-têtes joints limités aux
+  moyens `oauth2_client_credentials` et `session` (pas `oauth2_code`) et à un jeton appliqué en
+  `bearer` ou `api_key_header` ; contrôle des valeurs saisies ; déconnexion sans en-têtes
+  joints ; règles ajoutées à `fn::connect_definition_check` ; route de création ; correction du
+  moyen « session » (jeton et identité gardés ensemble, plan §17.16 point 17).
 * **Lot M, moyens d'authentification manquants** (plan §17 ; M3, certificat client TLS et OAuth 1.0a en attente) : décisions
   proposées L47 à L53 et dix points du §17.13 — ordre des PR, mot de passe d'une personne gardé
   dans le coffre-fort pour le moyen « session », jeton de session par nœud, gabarit de l'en-tête

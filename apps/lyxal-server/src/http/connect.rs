@@ -471,7 +471,8 @@ async fn oauth_callback(
 }
 
 /// Identifiants saisis : `{ api_key }`, `{ username, password }`, `{ token }`, `{ parts }`
-/// (clé composée ou jeton de session : une valeur par partie déclarée) ou `{ access_key_id, secret_access_key,
+/// (clé composée, jeton de session ou parties jointes au jeton d'une connexion d'application :
+/// une valeur par partie déclarée) ou `{ access_key_id, secret_access_key,
 /// session_token }` (clé d'accès AWS) selon le moyen `auth_mode`.
 fn credentials(
     object: &Map<String, Value>,
@@ -480,7 +481,10 @@ fn credentials(
     let Some(Value::Object(fields)) = object.get("credentials") else {
         return Err(invalid("credentials : objet attendu"));
     };
-    if matches!(auth_mode, "composite_key" | "session") {
+    if matches!(
+        auth_mode,
+        "composite_key" | "session" | "oauth2_client_credentials"
+    ) {
         let Some(Value::Object(parts)) = fields.get("parts") else {
             return Err(invalid("credentials.parts : objet des parties attendu"));
         };
@@ -553,7 +557,9 @@ fn service_account_key(object: &Map<String, Value>) -> Result<SecretString, ApiE
 /// `POST /connect/connections` : `{ tenant, connector, major, auth_mode, label, visibility, roles,
 /// config, app, oauth, credentials, subject, scopes }` (sans `credentials` pour `auth_mode: none`
 /// et pour une connexion d'application `oauth2_client_credentials`, qui nomme son `app` ou, pour
-/// le connecteur HTTP générique, décrit son application propre dans `oauth` ; compte de service
+/// le connecteur HTTP générique, décrit son application propre dans `oauth` ; un moyen
+/// `oauth2_client_credentials` qui joint des en-têtes secrets à son jeton reçoit ses parties
+/// dans `credentials.parts` ; compte de service
 /// `oauth2_jwt_bearer` : `credentials.service_account_key`, utilisateur incarné `subject` et
 /// portées `scopes` ; application GitHub `github_app_installation` : `credentials.app_id` et
 /// `credentials.private_key`, installation dans `config` ; clé composée et jeton de session : `credentials.parts` ;
@@ -657,12 +663,28 @@ async fn connection_create(
             if app.is_some() {
                 params.app = app.clone();
             }
-            match user.connection_create(params).await {
-                Ok(created) => created,
-                Err(error) => {
-                    let error = ApiError::from(ConnectError::from(error));
-                    return Err(discard_app(&host, app.as_ref(), error).await);
+            // Parties jointes au jeton d'une connexion d'application (décision L49) : saisies
+            // dans `credentials.parts`, rangées dans lyxal_secrets, jamais en base ; un moyen
+            // qui n'en déclare pas les refuse (`fn::connect_connection_create`)
+            let joined = params.auth_mode == "oauth2_client_credentials"
+                && object.contains_key("credentials");
+            let created = if joined {
+                match credentials(&object, &params.auth_mode) {
+                    Ok(given) => host
+                        .connections
+                        .create_with_credentials(&user, params, given)
+                        .await
+                        .map_err(ApiError::from),
+                    Err(error) => Err(error),
                 }
+            } else {
+                user.connection_create(params)
+                    .await
+                    .map_err(|error| ApiError::from(ConnectError::from(error)))
+            };
+            match created {
+                Ok(created) => created,
+                Err(error) => return Err(discard_app(&host, app.as_ref(), error).await),
             }
         } else {
             let given = credentials(&object, &params.auth_mode)?;

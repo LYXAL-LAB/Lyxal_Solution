@@ -11,7 +11,16 @@
 //!   `lyxal_outbound` (HMAC-SHA256 et SHA-256 de `lyxal_crypto`) ;
 //! * **application GitHub** (`github_app_installation`) : `token_url` déclaré (point
 //!   `…/app/installations/{installation_id}/access_tokens`), jeton d'installation appliqué en
-//!   `bearer`.
+//!   `bearer` ;
+//! * **en-têtes secrets joints à un jeton** (lot M2, décision L49) : un moyen
+//!   `oauth2_client_credentials` ou `session` peut déclarer des `parts` saisies et des `headers`
+//!   à gabarit posés **en plus** de son jeton (Chorus Pro : jeton OAuth et en-tête
+//!   `cpro-account` ; Bridge : identifiants du client et jeton d'utilisateur). Le nom
+//!   `authorization` (ou l'en-tête du jeton) y est refusé ;
+//! * **encodage d'un en-tête composé** (lot M2) : `"encoding": "base64"` encode la valeur
+//!   composée en Base64 standard avec remplissage (un encodage, pas une primitive
+//!   cryptographique), pour tout en-tête composé (clé composée, en-têtes joints, en-têtes d'un
+//!   appel de connexion).
 //!
 //! Contrôle de la forme ([`auth_problems`], appelé par `ConnectorPackage::check`) et lecture à
 //! l'appel ([`compose_headers`], [`aws_region`], [`secret_headers`]). Aucune valeur saisie
@@ -23,7 +32,7 @@ use lyxal_crypto::SecretString;
 use serde_json::{Map, Value};
 
 use crate::error::{ConnectError, ConnectResult, DEFINITION_INVALID, SECRET_UNAVAILABLE};
-use crate::package::format::{AddressLabel, AuthEntry};
+use crate::package::format::{AddressLabel, AuthEntry, ComposedHeader};
 use crate::package::snake_case;
 use crate::request::RESERVED_HEADERS;
 
@@ -35,6 +44,44 @@ pub const PARTS: (usize, usize) = (2, 4);
 pub const HEADERS: (usize, usize) = (1, 4);
 /// Octets au plus d'un gabarit d'en-tête.
 pub const MAX_TEMPLATE_BYTES: usize = 256;
+/// Parties d'un moyen à jeton qui joint des en-têtes secrets : au moins, au plus.
+pub const JOINED_PARTS: (usize, usize) = (1, 4);
+/// Encodages d'un en-tête composé (liste fermée).
+pub const ENCODINGS: &[&str] = &["base64"];
+
+/// Moyens à jeton qui peuvent joindre des en-têtes secrets à leur jeton (décision L49).
+fn joining_kind(kind: &str) -> bool {
+    matches!(kind, "oauth2_client_credentials" | "session")
+}
+
+/// Vrai si le moyen `auth` joint des en-têtes secrets à son jeton : `headers` déclarés hors
+/// d'une clé composée.
+pub fn joined(auth: &Value) -> bool {
+    auth.get("headers").is_some_and(Value::is_array)
+        && auth
+            .get("kind")
+            .and_then(Value::as_str)
+            .is_some_and(joining_kind)
+}
+
+/// Encodage inconnu d'un en-tête composé.
+pub(crate) fn encoding_problem(header: &ComposedHeader) -> Option<String> {
+    header
+        .encoding
+        .as_deref()
+        .filter(|encoding| !ENCODINGS.contains(encoding))
+        .map(|encoding| format!("headers.{} : encodage inconnu {encoding}", header.name))
+}
+
+/// Parties nommées par les gabarits des en-têtes `headers` d'un moyen (pour le contrôle des
+/// parties inutilisées quand elles servent aussi ailleurs : appel de connexion).
+pub(crate) fn header_parts(headers: &[ComposedHeader]) -> BTreeSet<String> {
+    headers
+        .iter()
+        .filter_map(|header| template_parts(&header.template).ok())
+        .flatten()
+        .collect()
+}
 
 /// Région AWS littérale.
 fn region_literal(text: &str) -> bool {
@@ -120,11 +167,17 @@ pub fn auth_problems(
         }
         _ => {}
     }
-    if kind != "composite_key" && auth.headers.is_some() {
-        refuse("headers : moyen composite_key seulement".to_string());
+    if kind != "composite_key" && !joining_kind(kind) && auth.headers.is_some() {
+        refuse(
+            "headers : moyens composite_key, oauth2_client_credentials et session seulement"
+                .to_string(),
+        );
     }
-    if !matches!(kind, "composite_key" | "session") && auth.parts.is_some() {
-        refuse("parts : moyens composite_key et session seulement".to_string());
+    if kind != "composite_key" && !joining_kind(kind) && auth.parts.is_some() {
+        refuse(
+            "parts : moyens composite_key, oauth2_client_credentials et session seulement"
+                .to_string(),
+        );
     }
     if kind != "aws_sigv4" && (auth.service.is_some() || auth.region.is_some()) {
         refuse("service et region : moyen aws_sigv4 seulement".to_string());
@@ -143,33 +196,56 @@ pub fn auth_problems(
             if !(HEADERS.0..=HEADERS.1).contains(&headers.len()) {
                 refuse("headers : 1 à 4 en-têtes".to_string());
             }
-            let mut names = BTreeSet::new();
-            let mut used = BTreeSet::new();
-            for header in &headers {
-                let reserved = RESERVED_HEADERS.contains(&header.name.as_str())
-                    && header.name != "authorization";
-                if !header_name(&header.name)
-                    || reserved
-                    || AWS_HEADERS.contains(&header.name.as_str())
-                    || !names.insert(header.name.as_str())
-                {
-                    refuse(format!("headers : nom refusé ou répété {}", header.name));
-                }
-                match template_parts(&header.template) {
-                    Ok(found) => {
-                        for name in found {
-                            if !unique.contains(&name) {
-                                refuse(format!("headers : partie non déclarée {name}"));
-                            }
-                            used.insert(name);
-                        }
-                    }
-                    Err(detail) => refuse(format!("headers.{} : {detail}", header.name)),
-                }
-            }
+            let used = headers_problems(&headers, &parts, None, &mut refuse);
             for part in &parts {
                 if !used.contains(part) {
                     refuse(format!("parts : partie inutilisée {part}"));
+                }
+            }
+        }
+        // En-têtes secrets joints à un jeton (décision L49)
+        _ if joining_kind(kind) && auth.headers.is_none() => {
+            // Parties d'un moyen `session` sans en-tête joint : contrôlées avec son appel de
+            // connexion
+            if kind != "session" && auth.parts.is_some() {
+                refuse("parts et headers : déclarés ensemble".to_string());
+            }
+        }
+        _ if joining_kind(kind) => {
+            let parts = auth.parts.clone().unwrap_or_default();
+            let headers = auth.headers.clone().unwrap_or_default();
+            if auth.parts.is_none() {
+                refuse("parts et headers : déclarés ensemble".to_string());
+            }
+            // Jeton posé dans `authorization` (bearer) ou dans son en-tête déclaré
+            let token_header = match auth.apply.as_deref() {
+                None | Some("bearer") => "authorization",
+                Some("api_key_header") => auth.header.as_deref().unwrap_or(""),
+                Some(_) => {
+                    refuse(
+                        "headers : jeton appliqué en bearer ou api_key_header attendu".to_string(),
+                    );
+                    "authorization"
+                }
+            };
+            if !(HEADERS.0..=HEADERS.1).contains(&headers.len()) {
+                refuse("headers : 1 à 4 en-têtes".to_string());
+            }
+            let used = headers_problems(&headers, &parts, Some(token_header), &mut refuse);
+            // Parties d'un moyen `session` : forme et usage contrôlés avec son appel de
+            // connexion (`session::auth_problems`), qui compte aussi ces en-têtes
+            if kind != "session" {
+                let unique: BTreeSet<&String> = parts.iter().collect();
+                if !(JOINED_PARTS.0..=JOINED_PARTS.1).contains(&parts.len())
+                    || unique.len() != parts.len()
+                    || !parts.iter().all(|part| snake_case(part))
+                {
+                    refuse("parts : 1 à 4 noms snake_case distincts".to_string());
+                }
+                for part in &parts {
+                    if !used.contains(part) {
+                        refuse(format!("parts : partie inutilisée {part}"));
+                    }
                 }
             }
         }
@@ -193,32 +269,124 @@ pub fn auth_problems(
     problems
 }
 
+/// Problèmes des en-têtes composés `headers` d'un moyen aux parties `parts` ; rend les parties
+/// que leurs gabarits nomment. `token_header` : en-tête du jeton d'un moyen qui joint ces
+/// en-têtes à son jeton (refusé, comme `authorization`) ; absent : clé composée, où
+/// `authorization` est permis.
+fn headers_problems(
+    headers: &[ComposedHeader],
+    parts: &[String],
+    token_header: Option<&str>,
+    refuse: &mut impl FnMut(String),
+) -> BTreeSet<String> {
+    let mut names = BTreeSet::new();
+    let mut used = BTreeSet::new();
+    for header in headers {
+        let reserved = RESERVED_HEADERS.contains(&header.name.as_str())
+            && (header.name != "authorization" || token_header.is_some());
+        if !header_name(&header.name)
+            || reserved
+            || token_header == Some(header.name.as_str())
+            || AWS_HEADERS.contains(&header.name.as_str())
+            || !names.insert(header.name.as_str())
+        {
+            refuse(format!("headers : nom refusé ou répété {}", header.name));
+        }
+        if let Some(detail) = encoding_problem(header) {
+            refuse(detail);
+        }
+        match template_parts(&header.template) {
+            Ok(found) => {
+                for name in found {
+                    if !parts.contains(&name) {
+                        refuse(format!("headers : partie non déclarée {name}"));
+                    }
+                    used.insert(name);
+                }
+            }
+            Err(detail) => refuse(format!("headers.{} : {detail}", header.name)),
+        }
+    }
+    used
+}
+
 /// En-têtes que le moyen d'authentification pose, refusés aux fonctions de requête (`auth` :
-/// moyen effectif de l'appel).
+/// moyen effectif de l'appel) : en-tête de la clé ou du jeton, en-têtes d'une clé composée,
+/// en-têtes joints à un jeton (décision L49), en-têtes de la signature AWS.
 pub fn secret_headers(apply: &str, auth: &Value) -> Vec<String> {
-    match apply {
+    let declared = || {
+        auth.get("headers")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .filter_map(|h| h.get("name").and_then(Value::as_str))
+            .map(str::to_ascii_lowercase)
+    };
+    let mut names: Vec<String> = match apply {
         "api_key_header" => auth
             .get("header")
             .and_then(Value::as_str)
             .map(|name| vec![name.to_ascii_lowercase()])
             .unwrap_or_default(),
-        "composite_key" => auth
-            .get("headers")
-            .and_then(Value::as_array)
-            .map(|list| {
-                list.iter()
-                    .filter_map(|h| h.get("name").and_then(Value::as_str))
-                    .map(str::to_string)
-                    .collect()
-            })
-            .unwrap_or_default(),
+        "composite_key" => declared().collect(),
         "aws_sigv4" => AWS_HEADERS.iter().map(|h| (*h).to_string()).collect(),
         _ => Vec::new(),
+    };
+    if joined(auth) {
+        names.extend(declared());
+    }
+    names
+}
+
+/// Taille en octets de la valeur du gabarit `template` rempli par `parts`, sans rien écrire.
+fn expanded_size(template: &str, parts: &BTreeMap<String, SecretString>) -> ConnectResult<usize> {
+    let mut size = 0usize;
+    let mut rest = template;
+    while let Some(start) = rest.find('{') {
+        size += start;
+        let tail = &rest[start + 1..];
+        let end = tail
+            .find('}')
+            .ok_or_else(|| ConnectError::refused(DEFINITION_INVALID, "accolade ouvrante seule"))?;
+        size += parts
+            .get(&tail[..end])
+            .ok_or_else(|| ConnectError::refused(SECRET_UNAVAILABLE, "partie de la clé absente"))?
+            .len();
+        rest = &tail[end + 1..];
+    }
+    Ok(size + rest.len())
+}
+
+/// Valeur `plain` encodée en Base64 standard avec remplissage, écrite directement dans sa
+/// place définitive (taille exacte, aucun tampon intermédiaire).
+fn base64_value(plain: &SecretString) -> ConnectResult<SecretString> {
+    use base64::Engine;
+    let too_long = || ConnectError::refused(SECRET_UNAVAILABLE, "clé composée trop longue");
+    let size = plain.len().div_ceil(3) * 4;
+    if size > lyxal_crypto::MAX_SECRET_BYTES {
+        return Err(too_long());
+    }
+    let mut encoded = vec![0u8; size];
+    let text = base64::engine::general_purpose::STANDARD
+        .encode_slice(plain.expose_secret().as_bytes(), &mut encoded)
+        .ok()
+        .filter(|written| *written == size)
+        .and_then(|_| String::from_utf8(std::mem::take(&mut encoded)).ok());
+    match text {
+        Some(text) => SecretString::new(text).map_err(|_| too_long()),
+        None => {
+            encoded.fill(0);
+            Err(too_long())
+        }
     }
 }
 
-/// En-têtes d'une clé composée : chaque gabarit déclaré rempli par les parties saisies.
-/// Gabarit ou partie absente : `CONNECT_DEFINITION_INVALID` ou `CONNECT_SECRET_UNAVAILABLE`.
+/// En-têtes composés d'un moyen (clé composée, en-têtes joints à un jeton, en-têtes d'un appel
+/// de connexion) : chaque gabarit déclaré rempli par les parties saisies, puis encodé si
+/// l'en-tête déclare `encoding` (`base64`). Gabarit, encodage ou partie absente :
+/// `CONNECT_DEFINITION_INVALID` ou `CONNECT_SECRET_UNAVAILABLE`. Chaque valeur est écrite dans
+/// un tampon réservé à sa taille exacte : aucune valeur saisie n'est recopiée par un
+/// agrandissement, et la réserve ne dépasse jamais la valeur.
 pub fn compose_headers(
     auth: &Value,
     parts: &BTreeMap<String, SecretString>,
@@ -238,10 +406,27 @@ pub fn compose_headers(
         // Forme contrôlée (étiquettes snake_case, accolades appariées) avant l'expansion
         template_parts(template)
             .map_err(|detail| ConnectError::refused(DEFINITION_INVALID, detail))?;
+        let encoding = match header.get("encoding") {
+            None | Some(Value::Null) => None,
+            Some(Value::String(name)) if ENCODINGS.contains(&name.as_str()) => Some(name.as_str()),
+            Some(_) => {
+                return Err(ConnectError::refused(
+                    DEFINITION_INVALID,
+                    "encodage d'en-tête",
+                ))
+            }
+        };
         let too_long = |_| ConnectError::refused(SECRET_UNAVAILABLE, "clé composée trop longue");
+        let size = expanded_size(template, parts)?;
+        if size > lyxal_crypto::MAX_SECRET_BYTES {
+            return Err(ConnectError::refused(
+                SECRET_UNAVAILABLE,
+                "clé composée trop longue",
+            ));
+        }
         // Expansion en une passe sur le gabarit d'origine : une valeur insérée est du texte
         // littéral, jamais relue comme une étiquette
-        let mut expanded = String::with_capacity(template.len());
+        let mut expanded = String::with_capacity(size);
         let mut rest = template;
         while let Some(start) = rest.find('{') {
             expanded.push_str(&rest[..start]);
@@ -256,8 +441,13 @@ pub fn compose_headers(
             rest = &tail[end + 1..];
         }
         expanded.push_str(rest);
+        debug_assert_eq!(expanded.len(), size, "taille de l'en-tête composé");
         // Rangée dans un SecretString (effacé à sa libération)
         let value = SecretString::new(expanded).map_err(too_long)?;
+        let value = match encoding {
+            Some(_) => base64_value(&value)?,
+            None => value,
+        };
         headers.push((name.to_string(), value));
     }
     Ok(headers)
@@ -332,6 +522,152 @@ mod tests {
             ["authorization", "x-login"]
         );
         assert_eq!(secret_headers("aws_sigv4", &auth).len(), 3);
+    }
+
+    #[test]
+    fn composed_headers_are_encoded_and_reserved_at_their_exact_size() {
+        // Encodage Base64 standard, avec remplissage, de la valeur composée (UTF-8)
+        let auth = json!({ "headers": [
+            { "name": "x-account", "template": "{login}:{password}", "encoding": "base64" },
+            { "name": "x-login", "template": "{login}" }
+        ] });
+        let parts = BTreeMap::from([
+            ("login".to_string(), secret("compte")),
+            ("password".to_string(), secret("mot de passé")),
+        ]);
+        let headers = compose_headers(&auth, &parts).expect("en-têtes");
+        assert_eq!(headers[0].1.expose_secret(), "Y29tcHRlOm1vdCBkZSBwYXNzw6k=");
+        assert_eq!(headers[1].1.expose_secret(), "compte");
+        for (plain, encoded) in [("a", "YQ=="), ("ab", "YWI="), ("abc", "YWJj")] {
+            assert_eq!(
+                base64_value(&secret(plain))
+                    .expect("base64")
+                    .expose_secret(),
+                encoded
+            );
+        }
+        // Encodage inconnu : déclaration refusée, sans valeur
+        let unknown = json!({ "headers": [
+            { "name": "x-account", "template": "{login}", "encoding": "hex" }
+        ] });
+        let error = compose_headers(&unknown, &parts).expect_err("encodage");
+        assert_eq!(error.code(), DEFINITION_INVALID);
+        // Taille exacte : une valeur qui tient juste dans un secret compose, répétée non
+        let max = lyxal_crypto::MAX_SECRET_BYTES;
+        let large = BTreeMap::from([("a".to_string(), secret(&"x".repeat(max - 2)))]);
+        let once = json!({ "headers": [{ "name": "x-a", "template": "k={a}" }] });
+        assert_eq!(expanded_size("k={a}", &large).expect("taille"), max);
+        let composed = compose_headers(&once, &large).expect("valeur à la limite");
+        assert_eq!(composed[0].1.len(), max);
+        let twice = json!({ "headers": [{ "name": "x-a", "template": "{a}{a}" }] });
+        let error = compose_headers(&twice, &large).expect_err("trop long");
+        assert_eq!(error.code(), SECRET_UNAVAILABLE);
+        // Encodée, la même valeur dépasse la limite : refusée
+        let encoded =
+            json!({ "headers": [{ "name": "x-a", "template": "{a}", "encoding": "base64" }] });
+        let error = compose_headers(&encoded, &large).expect_err("trop long");
+        assert_eq!(error.code(), SECRET_UNAVAILABLE);
+    }
+
+    #[test]
+    fn joined_headers_are_declared_on_token_modes_only() {
+        let entry = |value: Value| serde_json::from_value::<AuthEntry>(value).expect("moyen");
+        let on = |value: Value| auth_problems(0, &entry(value), &BTreeMap::new());
+        let chorus = json!({
+            "kind": "oauth2_client_credentials", "apply": "bearer",
+            "token_url": "https://api.auth.lyxal.test/oauth/token",
+            "parts": ["login", "password"],
+            "headers": [{ "name": "x-account", "template": "{login}:{password}", "encoding": "base64" }]
+        });
+        assert!(on(chorus.clone()).is_empty());
+        assert!(joined(&chorus));
+        assert_eq!(secret_headers("bearer", &chorus), ["x-account"]);
+        // Sans en-tête joint : rien de plus à refuser aux requêtes ; clé composée : pas « joint »
+        assert!(!joined(&json!({ "kind": "oauth2_client_credentials" })));
+        assert!(!joined(&json!({ "kind": "composite_key", "headers": [] })));
+        assert!(
+            secret_headers("bearer", &json!({ "kind": "oauth2_client_credentials" })).is_empty()
+        );
+        // Jeton dans son propre en-tête : refusé aux requêtes avec les en-têtes joints
+        let own = json!({
+            "kind": "session", "apply": "api_key_header", "header": "X-Token",
+            "headers": [{ "name": "x-client-id", "template": "{login}" }]
+        });
+        assert_eq!(
+            secret_headers("api_key_header", &own),
+            ["x-token", "x-client-id"]
+        );
+        let with = |change: &dyn Fn(&mut Value)| {
+            let mut value = chorus.clone();
+            change(&mut value);
+            on(value)
+        };
+        let refused = |detail: &str, change: &dyn Fn(&mut Value)| {
+            let problems = with(change);
+            assert!(
+                problems.iter().any(|problem| problem.contains(detail)),
+                "{detail} : {problems:?}"
+            );
+        };
+        // L'en-tête du jeton, un en-tête réservé, un nom répété
+        refused("nom refusé ou répété authorization", &|v| {
+            v["headers"][0]["name"] = json!("authorization")
+        });
+        refused("nom refusé ou répété cookie", &|v| {
+            v["headers"][0]["name"] = json!("cookie")
+        });
+        refused("nom refusé ou répété x-token", &|v| {
+            v["apply"] = json!("api_key_header");
+            v["header"] = json!("x-token");
+            v["headers"][0]["name"] = json!("x-token");
+        });
+        refused("nom refusé ou répété x-account", &|v| {
+            v["headers"] = json!([
+                { "name": "x-account", "template": "{login}" },
+                { "name": "x-account", "template": "{password}" }
+            ])
+        });
+        refused("partie inutilisée password", &|v| {
+            v["headers"][0]["template"] = json!("{login}")
+        });
+        refused("partie non déclarée autre", &|v| {
+            v["headers"][0]["template"] = json!("{login}:{password}:{autre}")
+        });
+        refused("encodage inconnu hex", &|v| {
+            v["headers"][0]["encoding"] = json!("hex")
+        });
+        refused("parts et headers : déclarés ensemble", &|v| {
+            v.as_object_mut().expect("objet").remove("headers");
+        });
+        refused("parts et headers : déclarés ensemble", &|v| {
+            v.as_object_mut().expect("objet").remove("parts");
+        });
+        refused("parts : 1 à 4 noms snake_case distincts", &|v| {
+            v["parts"] = json!(["login", "login"])
+        });
+        refused("jeton appliqué en bearer ou api_key_header", &|v| {
+            v["apply"] = json!("api_key_query")
+        });
+        // Moyens sans jeton obtenu par une connexion d'application ou de session : refusés
+        for kind in [
+            "oauth2_code",
+            "bearer",
+            "api_key_header",
+            "oauth2_jwt_bearer",
+        ] {
+            let problems = with(&|v| v["kind"] = json!(kind));
+            assert!(
+                problems.iter().any(|p| p.contains("headers : moyens"))
+                    && problems.iter().any(|p| p.contains("parts : moyens")),
+                "{kind} : {problems:?}"
+            );
+        }
+        // Clé composée : `authorization` reste permis, encodage accepté
+        assert!(on(json!({
+            "kind": "composite_key", "apply": "composite_key", "parts": ["login", "password"],
+            "headers": [{ "name": "authorization", "template": "Basic {login}:{password}", "encoding": "base64" }]
+        }))
+        .is_empty());
     }
 
     #[test]
