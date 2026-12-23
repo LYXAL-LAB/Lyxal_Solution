@@ -2373,7 +2373,7 @@ la chaîne stable ; la relecture humaine des points 1, 2 et 4 du §6.3 fixe le d
 
 ## 17. Lot M — moyens d'authentification manquants (validé en partie, voir §17.13)
 
-> **État : validé en partie (§17.13), PR M1, CM1, M2, CM2, F1 et F2 réalisées (F2 : §17.21, décisions hors plan **à valider par le CTO** ; CM1 : §17.17, décisions hors plan validées par le CTO le 2026-12-22 (délégation) ; M2 : §17.18, décisions hors plan validées par le CTO le 2026-12-23 (délégation) ; CM2 : §17.19, décisions hors plan validées par le CTO le 2026-12-23 (délégation) ; F1 : §17.20, décisions hors plan validées par le CTO le 2026-12-23 (délégation)).** Le gabarit de l'en-tête du jeton
+> **État : validé en partie (§17.13), PR M1, CM1, M2, CM2, F1 et F2 réalisées (F2 : §17.21, décisions hors plan validées par le CTO le 2026-12-23 (délégation) ; CM1 : §17.17, décisions hors plan validées par le CTO le 2026-12-22 (délégation) ; M2 : §17.18, décisions hors plan validées par le CTO le 2026-12-23 (délégation) ; CM2 : §17.19, décisions hors plan validées par le CTO le 2026-12-23 (délégation) ; F1 : §17.20, décisions hors plan validées par le CTO le 2026-12-23 (délégation)).** Le gabarit de l'en-tête du jeton
 > (**L47**) et le moyen « session » (**L48**) sont écrits et décrits par le `README.md`
 > (« Jeton de session et gabarit de l'en-tête du jeton (lot M1) ») ; les écarts sont au §17.16,
 > validés par le CTO le 2026-12-22 (délégation) ; les en-têtes secrets joints à un jeton (**L49**) sont écrits et décrits
@@ -2776,7 +2776,7 @@ M1, M2, F1 et F2 n'ajoutent aucun code : ils réutilisent `CONNECT_REMOTE_AUTH_F
 | 5 | **F1 — réalisée** (décisions hors plan : §17.20, validées par le CTO le 2026-12-23 (délégation)) | Formats (L51) : Svix, pagination par total, fin par page vide ; reprise de `payfit` (webhooks), `spendesk` (14 listes), `helloasso` (listes à jeton, déclencheur `x-ha-signature`) ; en plus : refus rendu dans un succès et page suivante en adresse relative, `chorus_pro` et `bridge` sans fonction propre | trois connecteurs livrés complétés, deux allégés | petite |
 | 6 | **M3** | Signature HTTP (L50) : `lyxal_outbound`, clé de l'application, `test_auth` | **Fintecture** | moyenne |
 | 7 | **CM3** | Connecteur `fintecture` (blocs OpenAPI de la référence, à confirmer) | — | petite |
-| 8 | **F2 — réalisée** (décisions hors plan : §17.21, **à valider par le CTO**) | Union GraphQL : `errors.rejection` du style `graphql_errors`, générateur, `swan` régénéré (`0.1.1`, 166 opérations, déclencheur `events`) | type des rejets de Swan rendu à l'appelant | moyenne |
+| 8 | **F2 — réalisée** (décisions hors plan : §17.21, validées par le CTO le 2026-12-23 (délégation)) | Union GraphQL : `errors.rejection` du style `graphql_errors`, générateur, `swan` régénéré (`0.1.1`, 166 opérations, déclencheur `events`) | type des rejets de Swan rendu à l'appelant | moyenne |
 | — | **B1** | Certificat client TLS — **seulement si L52 est acceptée** | Treezor (compte nécessaire) | grande |
 | — | **B2** | OAuth 1.0a — **seulement si L53 est acceptée** | Trello, X, SmugMug, Discogs (autres moyens offerts pour trois d'entre eux) | grande |
 
@@ -3342,7 +3342,7 @@ page vide en fin des listes de l'annuaire de HelloAsso ; total rendu sur chaque 
 Spendesk ; `codeRetour` et taille réellement admise d'un fichier chez Chorus Pro ; `next_uri`
 de la dernière page de Bridge.
 
-### 17.21. Exécution de la PR F2 (faite) — décisions hors plan de F2 (**à valider par le CTO**)
+### 17.21. Exécution de la PR F2 (faite) — décisions hors plan de F2 (validées par le CTO le 2026-12-23 (délégation))
 
 Réalisé, sans compte créé ni appel réel : la lecture du membre rendu d'une union GraphQL
 (§17.9, dernière ligne), le générateur, le connecteur `swan` régénéré et son déclencheur de
@@ -3363,8 +3363,7 @@ avant toute installation ou publication (`fn::connect_definition_check` ne contr
 déclencheurs et les moyens). Rien n'est devenu inutile dans le code : aucun réglage, aucune
 fonction propre, aucune branche à supprimer ; l'exclusion de `updateAccountSettings` est levée.
 
-Décisions prises pendant l'exécution, absentes du plan ou qui le précisent, **à valider par le
-CTO** :
+Décisions prises pendant l'exécution, absentes du plan ou qui le précisent, validées par le CTO le 2026-12-23 (délégation) :
 
 1. **`errors.rejection` est un objet `{ pointer, success }`** (le §17.9 dit « pointeur du
    résultat ») : `success` nomme les types de succès de l'union (1 à 16 noms GraphQL

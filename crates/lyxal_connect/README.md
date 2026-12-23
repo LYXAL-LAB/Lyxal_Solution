@@ -1115,7 +1115,7 @@ fonction publique SurrealQL nouvelle. Aucun compte créé, aucun appel réel.
 * **À confirmer aux essais réels** : `__typename` des rejets rendus par Swan (noms du schéma) ;
   en-tête `x-swan-secret` et champs `eventId` et `eventType` des charges des webhooks de Swan.
 
-Décisions prises au lot F2, absentes du plan (**à valider par le CTO**) : plan §17.21.
+Décisions prises au lot F2, absentes du plan (validées par le CTO le 2026-12-23 (délégation)) : plan §17.21.
 
 ## Formats hors authentification (lot F1)
 
