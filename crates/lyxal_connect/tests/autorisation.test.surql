@@ -310,3 +310,12 @@ RETURN count(SELECT id FROM event_outbox WHERE event_type = "connect.connection.
         AND (SELECT VALUE state FROM ONLY connect_app:fermee) = "active"
         AND (SELECT VALUE event.action FROM connect_audit WHERE event.target = "connect_app:fermee" ORDER BY seq ASC) == ["app.created", "app.disabled", "app.updated"];
 };
+
+-- test: une écriture qui change un autre champ avec guarded_at est journalisée ; la garde seule ne l'est pas
+{
+    UPDATE ONLY connect_app:fermee SET guarded_at = time::now();
+    LET $seule = array::len(SELECT VALUE seq FROM connect_audit WHERE event.target = "connect_app:fermee");
+    UPDATE ONLY connect_app:fermee SET guarded_at = time::now(), label = "Libellé changé";
+    RETURN $seule = 3
+        AND (SELECT VALUE event.action FROM connect_audit WHERE event.target = "connect_app:fermee" ORDER BY seq ASC) == ["app.created", "app.disabled", "app.updated", "app.updated"];
+};
