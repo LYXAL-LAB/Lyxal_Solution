@@ -1,0 +1,237 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "procore_company_id": 1,
+    "project_id": 1,
+    "id": 1,
+    "body_id": 1,
+    "number": 10,
+    "status": "draft",
+    "title": "Equipment",
+    "description": "<p>bla bla <em>description</em></p>",
+    "budget_change_type_id": 12,
+    "prime_contract_id": 4501
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/rest/v1.0/projects/1/budget_changes/1",
+    "query": {},
+    "body_json": {
+      "id": 1,
+      "number": 10,
+      "status": "draft",
+      "title": "Equipment",
+      "description": "<p>bla bla <em>description</em></p>",
+      "budget_change_type_id": 12,
+      "prime_contract_id": 4501
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "procore-company-id": "1",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "id": 75414,
+        "number": 10,
+        "status": "draft",
+        "title": "My title",
+        "description": "<p>Bla bla <em>description</em></p>",
+        "erp_status": "ready_to_export",
+        "amount": 9.99,
+        "prime_contract": {
+          "id": 1,
+          "number": "A-1",
+          "title": "ABC Owner Contract"
+        },
+        "budget_change_type": {
+          "id": 12,
+          "display_name": "Owner Change"
+        },
+        "attachments": [
+          {
+            "prostore_file_id": 1,
+            "name": "snapshot.png",
+            "url": "https://storage.procore.com/v3/d/default/procore-files/1ZE258W9K804SAJJZX19JVAB3R?sig=signature-exemple"
+          }
+        ],
+        "adjustment_line_items": [
+          {
+            "id": 56,
+            "ref": "item56",
+            "adjustment_number": 5,
+            "budget_change_id": 235,
+            "wbs_code": {},
+            "description": "Foobar",
+            "comment": "Baz",
+            "created_at": "2018-04-19T09:36:42Z",
+            "calculation_strategy": "manual",
+            "quantity": 1,
+            "type": "change_event",
+            "uom": "Ea",
+            "unit_cost": 30.5,
+            "amount": 76.25,
+            "change_event_line_item_id": 78,
+            "change_event_line_item": {},
+            "currency_configuration": {}
+          }
+        ],
+        "production_quantities": [
+          {
+            "id": 56,
+            "budget_change_id": 78,
+            "comment": "Baz",
+            "created_at": "2018-04-19T09:36:42Z",
+            "description": "Foobar",
+            "quantity": 1,
+            "ref": "item56",
+            "uom": "Ea",
+            "wbs_code": {},
+            "cost_code": {},
+            "sub_job": {},
+            "change_event_production_quantity_id": 1
+          }
+        ],
+        "currency_configuration": {
+          "currency_iso_code": "USD"
+        },
+        "created_at": "2012-10-23T21:39:40Z",
+        "updated_at": "2012-10-23T21:39:40Z",
+        "created_by": {
+          "id": 1,
+          "name": "John Doe",
+          "login": "johndoe@exemple.test"
+        },
+        "custom_fields": {
+          "custom_field_%{custom_field_string_definition_id}": {
+            "data_type": "string",
+            "value": "custom field value",
+            "variant": "phone_number"
+          },
+          "custom_field_%{custom_field_decimal_definition_id}": {
+            "data_type": "decimal",
+            "value": 2.2
+          },
+          "custom_field_%{custom_field_boolean_definition_id}": {
+            "data_type": "boolean",
+            "value": true
+          },
+          "custom_field_%{custom_field_lov_entry_definition_id}": {
+            "data_type": "lov_entry",
+            "value": {},
+            "variant": "with_code"
+          },
+          "custom_field_%{custom_field_lov_entries_definition_id}": {
+            "data_type": "lov_entries",
+            "value": []
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "id": 75414,
+      "number": 10,
+      "status": "draft",
+      "title": "My title",
+      "description": "<p>Bla bla <em>description</em></p>",
+      "erp_status": "ready_to_export",
+      "amount": 9.99,
+      "prime_contract": {
+        "id": 1,
+        "number": "A-1",
+        "title": "ABC Owner Contract"
+      },
+      "budget_change_type": {
+        "id": 12,
+        "display_name": "Owner Change"
+      },
+      "attachments": [
+        {
+          "prostore_file_id": 1,
+          "name": "snapshot.png",
+          "url": "https://storage.procore.com/v3/d/default/procore-files/1ZE258W9K804SAJJZX19JVAB3R?sig=signature-exemple"
+        }
+      ],
+      "adjustment_line_items": [
+        {
+          "id": 56,
+          "ref": "item56",
+          "adjustment_number": 5,
+          "budget_change_id": 235,
+          "wbs_code": {},
+          "description": "Foobar",
+          "comment": "Baz",
+          "created_at": "2018-04-19T09:36:42Z",
+          "calculation_strategy": "manual",
+          "quantity": 1,
+          "type": "change_event",
+          "uom": "Ea",
+          "unit_cost": 30.5,
+          "amount": 76.25,
+          "change_event_line_item_id": 78,
+          "change_event_line_item": {},
+          "currency_configuration": {}
+        }
+      ],
+      "production_quantities": [
+        {
+          "id": 56,
+          "budget_change_id": 78,
+          "comment": "Baz",
+          "created_at": "2018-04-19T09:36:42Z",
+          "description": "Foobar",
+          "quantity": 1,
+          "ref": "item56",
+          "uom": "Ea",
+          "wbs_code": {},
+          "cost_code": {},
+          "sub_job": {},
+          "change_event_production_quantity_id": 1
+        }
+      ],
+      "currency_configuration": {
+        "currency_iso_code": "USD"
+      },
+      "created_at": "2012-10-23T21:39:40Z",
+      "updated_at": "2012-10-23T21:39:40Z",
+      "created_by": {
+        "id": 1,
+        "name": "John Doe",
+        "login": "johndoe@exemple.test"
+      },
+      "custom_fields": {
+        "custom_field_%{custom_field_string_definition_id}": {
+          "data_type": "string",
+          "value": "custom field value",
+          "variant": "phone_number"
+        },
+        "custom_field_%{custom_field_decimal_definition_id}": {
+          "data_type": "decimal",
+          "value": 2.2
+        },
+        "custom_field_%{custom_field_boolean_definition_id}": {
+          "data_type": "boolean",
+          "value": true
+        },
+        "custom_field_%{custom_field_lov_entry_definition_id}": {
+          "data_type": "lov_entry",
+          "value": {},
+          "variant": "with_code"
+        },
+        "custom_field_%{custom_field_lov_entries_definition_id}": {
+          "data_type": "lov_entries",
+          "value": []
+        }
+      }
+    }
+  }
+}

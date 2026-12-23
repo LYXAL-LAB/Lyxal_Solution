@@ -1,0 +1,34 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "procore_company_id": 1,
+    "project_id": 1,
+    "filters_daily_log_segment_id": [
+      123456
+    ]
+  },
+  "request": {
+    "method": "GET",
+    "path": "/rest/v1.0/projects/1/accident_logs",
+    "query": {
+      "filters[daily_log_segment_id]": [
+        "123456"
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "procore-company-id": "1"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

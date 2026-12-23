@@ -2082,6 +2082,10 @@ class Spec:
         # Propriétés lues comme un texte ordinaire, sans règle d'identifiant déduite du nom
         # ([inputs] plain : « siret_address », adresse d'un établissement et non un SIRET)
         self.plain_names: frozenset[str] = frozenset()
+        # Propriétés dont la liste de valeurs déclarée n'est pas reprise ([inputs] open_values,
+        # lot C7, Procore : la « liste » d'une unité de mesure est une phrase qui renvoie au
+        # référentiel de l'entreprise) : type seul contrôlé
+        self.open_value_names: frozenset[str] = frozenset()
         # Propriétés de texte qui portent le contenu d'un fichier en Base64 ([inputs]
         # base64_content : « fichierFacture » de Chorus Pro, que la description déclare en texte
         # sans format) et noms où le réglage a servi
@@ -2456,6 +2460,10 @@ def pipeline(ctx: Context, schema: dict, name: str, where: str, depth: int = 0) 
     enum = [v for v in schema.get("enum") or [] if v is not None]
     if schema.get("enum") is not None and None in schema["enum"]:
         nullable = True
+    if enum and ctx.spec and name in ctx.spec.open_value_names:
+        ctx.note("inputs", f"{where} : liste de valeurs déclarée non reprise (réglages [inputs] open_values), type seul contrôlé")
+        schema = {k: v for k, v in schema.items() if k != "enum"}
+        enum = []
     if enum and kind in ("integer", "number") and all(isinstance(v, str) and not NUMERIC_TEXT.match(v) for v in enum):
         # Libellés donnés pour valeurs d'un nombre (lot C4, Axonaut : « 1: Debit ») : la liste ne
         # décrit pas les valeurs admises, le type déclaré seul est contrôlé
@@ -2642,7 +2650,7 @@ def synthesize(spec: Spec, schema: dict, name: str = "", depth: int = 0, full: b
     if found:
         return value
     enum = [v for v in schema.get("enum") or [] if v is not None]
-    if enum:
+    if enum and name not in spec.open_value_names:
         return enum[0]
     kind = schema.get("type") or ("object" if "properties" in schema else None)
     if kind == "string":
@@ -2914,6 +2922,10 @@ class Generator:
         if not isinstance(plain, list) or not all(isinstance(n, str) and n for n in plain):
             raise GenerateError("[inputs] plain : liste de noms de propriétés attendue")
         self.spec.plain_names = frozenset(plain)
+        open_values = inputs_settings.get("open_values", [])
+        if not isinstance(open_values, list) or not all(isinstance(n, str) and n for n in open_values):
+            raise GenerateError("[inputs] open_values : liste de noms de propriétés attendue")
+        self.spec.open_value_names = frozenset(open_values)
         base64_content = inputs_settings.get("base64_content", [])
         if not isinstance(base64_content, list) or not all(isinstance(n, str) and n for n in base64_content):
             raise GenerateError("[inputs] base64_content : liste de noms de propriétés attendue")
@@ -3097,7 +3109,9 @@ class Generator:
     def scope_rules(self) -> list[dict] | None:
         """Périmètre retenu d'une grande API (`[scope]`, PR V1-4 : Microsoft Graph, 18 000
         opérations) : règles lues dans l'ordre, la première dont le motif (`path`, expression
-        régulière sur tout le chemin) trouve l'opération (et sa méthode, `methods`) décide ;
+        régulière sur tout le chemin ; ou `tag`, expression régulière sur toute une étiquette de
+        l'opération, lot C7 : Procore, rangé par étiquettes et non par chemins ; les deux donnés,
+        les deux exigés) trouve l'opération (et sa méthode, `methods`) décide ;
         `keep = true` la retient (dans le service `service` s'il est donné), sinon elle est exclue
         pour la raison `reason` ; sans règle, exclue pour `[scope] reason`."""
         scope = self.settings.get("scope")
@@ -3108,12 +3122,18 @@ class Generator:
         rules = []
         for index, rule in enumerate(scope.get("rules", [])):
             where = f"[[scope.rules]] n° {index + 1}"
-            if not isinstance(rule.get("path"), str):
-                raise GenerateError(f"{where} : path (expression régulière) attendu")
-            try:
-                pattern = re.compile(rule["path"])
-            except re.error as error:
-                raise GenerateError(f"{where} : path illisible ({error})") from error
+            if not isinstance(rule.get("path"), str) and not isinstance(rule.get("tag"), str):
+                raise GenerateError(f"{where} : path ou tag (expression régulière) attendu")
+            compiled = {}
+            for key in ("path", "tag"):
+                if rule.get(key) is None:
+                    continue
+                if not isinstance(rule[key], str):
+                    raise GenerateError(f"{where} : {key} (expression régulière) attendu")
+                try:
+                    compiled[key] = re.compile(rule[key])
+                except re.error as error:
+                    raise GenerateError(f"{where} : {key} illisible ({error})") from error
             methods = rule.get("methods")
             if methods is not None and (not isinstance(methods, list) or not all(m in [x.upper() for x in METHODS] for m in methods)):
                 raise GenerateError(f"{where} : methods, liste de {', '.join(m.upper() for m in METHODS)} attendue")
@@ -3124,17 +3144,21 @@ class Generator:
                 raise GenerateError(f"{where} : reason attendue pour une règle d'exclusion")
             if keep and rule.get("service") is not None and not is_snake(str(rule["service"])):
                 raise GenerateError(f"{where} : service snake_case attendu")
-            rules.append({"pattern": pattern, "methods": methods, "keep": keep, "reason": rule.get("reason"),
-                          "service": rule.get("service"), "text": rule["path"]})
+            rules.append({"pattern": compiled.get("path"), "tag": compiled.get("tag"), "methods": methods, "keep": keep,
+                          "reason": rule.get("reason"), "service": rule.get("service")})
         return rules
 
-    def scope_of(self, method: str, path: str) -> dict | None:
+    def scope_of(self, method: str, path: str, tags: list | None = None) -> dict | None:
         """Règle du périmètre qui décide d'une opération ; un dictionnaire `{ keep: False,
         reason }` quand aucune ne la trouve ; aucune sans `[scope]`."""
         if self.scope is None:
             return None
         for rule in self.scope:
-            if rule["pattern"].fullmatch(path) and (rule["methods"] is None or method.upper() in rule["methods"]):
+            if rule["pattern"] is not None and not rule["pattern"].fullmatch(path):
+                continue
+            if rule["tag"] is not None and not any(isinstance(tag, str) and rule["tag"].fullmatch(tag) for tag in tags or []):
+                continue
+            if rule["methods"] is None or method.upper() in rule["methods"]:
                 return rule
         return {"keep": False, "reason": self.settings["scope"]["reason"], "service": None}
 
@@ -3158,7 +3182,7 @@ class Generator:
                 if method in OTHER_METHODS:
                     excluded.append((key, f"méthode {method.upper()} non prise en charge par le transport", "automatique"))
                     continue
-                rule = self.scope_of(method, real_path)
+                rule = self.scope_of(method, real_path, raw.get("tags"))
                 if rule is not None and not rule["keep"]:
                     excluded.append((key, rule["reason"], "périmètre"))
                     continue

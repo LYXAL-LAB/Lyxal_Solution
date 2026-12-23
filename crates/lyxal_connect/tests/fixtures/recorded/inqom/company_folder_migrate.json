@@ -1,0 +1,92 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "apidata"
+  ],
+  "input": {
+    "company_id": 1,
+    "accounting_folder_ids": [
+      1
+    ],
+    "new_company_id": 1
+  },
+  "request": {
+    "method": "POST",
+    "path": "/provisioning/companies/1/accounting-folders/migrate",
+    "query": {},
+    "body_json": {
+      "AccountingFolderIds": [
+        1
+      ],
+      "NewCompanyId": 1
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "AccountingFolders": [
+        {
+          "AccountingFolderId": 1,
+          "Name": "exemple",
+          "Action": "Migrated",
+          "DestinationAccountingFolderId": 1,
+          "MergedGhostId": 1
+        }
+      ],
+      "NaturalPersons": [
+        {
+          "NaturalPersonId": 1,
+          "Name": "exemple",
+          "Action": "Migrated",
+          "DestinationNaturalPersonId": 1
+        }
+      ],
+      "AssignedUserId": 1,
+      "Warnings": [
+        {
+          "Name": "exemple",
+          "Message": "exemple",
+          "AccountingFolderIds": [
+            1
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "AccountingFolders": [
+      {
+        "AccountingFolderId": 1,
+        "Name": "exemple",
+        "Action": "Migrated",
+        "DestinationAccountingFolderId": 1,
+        "MergedGhostId": 1
+      }
+    ],
+    "NaturalPersons": [
+      {
+        "NaturalPersonId": 1,
+        "Name": "exemple",
+        "Action": "Migrated",
+        "DestinationNaturalPersonId": 1
+      }
+    ],
+    "AssignedUserId": 1,
+    "Warnings": [
+      {
+        "Name": "exemple",
+        "Message": "exemple",
+        "AccountingFolderIds": [
+          1
+        ]
+      }
+    ]
+  }
+}

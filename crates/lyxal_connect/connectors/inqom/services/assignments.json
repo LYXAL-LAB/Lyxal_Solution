@@ -1,0 +1,379 @@
+{
+  "operations": [
+    {
+      "id": "company_folder_assign",
+      "effect": "write",
+      "scopes": [
+        "apidata"
+      ],
+      "labels": {
+        "fr": "Affecter des utilisateurs du cabinet à des dossiers comptables",
+        "en": "Assign company users to accounting folders"
+      },
+      "input": {
+        "fields": {
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "accounting_folders_id": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "provisioning",
+          "companies",
+          "input.company_id",
+          "accounting-folders",
+          "assign"
+        ],
+        "body": {
+          "json": {
+            "UserId": "input.user_id",
+            "AccountingFoldersId": "input.accounting_folders_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "company_folder_unassign",
+      "effect": "write",
+      "scopes": [
+        "apidata"
+      ],
+      "labels": {
+        "fr": "Retirer l'affectation d'utilisateurs du cabinet à des dossiers comptables",
+        "en": "Unassign company users from accounting folders"
+      },
+      "input": {
+        "fields": {
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "accounting_folder_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "provisioning",
+          "companies",
+          "input.company_id",
+          "accounting-folders",
+          "unassign"
+        ],
+        "body": {
+          "json": {
+            "UserId": "input.user_id",
+            "AccountingFolderId": "input.accounting_folder_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "company_folder_user_list",
+      "effect": "read",
+      "scopes": [
+        "apidata"
+      ],
+      "labels": {
+        "fr": "Lister les utilisateurs du cabinet affectés à un dossier comptable",
+        "en": "List the company users assigned to an accounting folder"
+      },
+      "input": {
+        "fields": {
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "accounting_folder_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "provisioning",
+          "companies",
+          "input.company_id",
+          "accounting-folders",
+          "input.accounting_folder_id",
+          "users"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "company_user_assign",
+      "effect": "write",
+      "scopes": [
+        "apidata"
+      ],
+      "labels": {
+        "fr": "Affecter un utilisateur à un cabinet avec ses rôles",
+        "en": "Assign a user to a company with roles"
+      },
+      "input": {
+        "fields": {
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "code_role": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "None",
+                    "CA",
+                    "A",
+                    "S",
+                    "CEO",
+                    "DAF",
+                    "E",
+                    "RF",
+                    "SM",
+                    "TAG",
+                    "SUP",
+                    "EA",
+                    "CEO_GROUPE",
+                    "DAF_GROUPE",
+                    "CC_GROUPE",
+                    "C_GROUPE",
+                    "J",
+                    "FI",
+                    "SYSTEM",
+                    "DAF_READONLY",
+                    "E_FE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "provisioning",
+          "companies",
+          "input.company_id",
+          "assign"
+        ],
+        "body": {
+          "json": {
+            "UserId": "input.user_id",
+            "CodeRole": "input.code_role"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "company_user_unassign",
+      "effect": "write",
+      "scopes": [
+        "apidata"
+      ],
+      "labels": {
+        "fr": "Retirer un utilisateur d'un cabinet",
+        "en": "Unassign a user from a company"
+      },
+      "input": {
+        "fields": {
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "provisioning",
+          "companies",
+          "input.company_id",
+          "unassign"
+        ],
+        "body": {
+          "json": {
+            "UserId": "input.user_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "user_internal_access_list",
+      "effect": "read",
+      "scopes": [
+        "apidata"
+      ],
+      "labels": {
+        "fr": "Lister les cabinets et PME accessibles à l'utilisateur connecté",
+        "en": "List the companies the current user can access"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "provisioning",
+          "users",
+          "internal-access"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "user_folder_list",
+      "effect": "read",
+      "scopes": [
+        "apidata"
+      ],
+      "labels": {
+        "fr": "Lister les dossiers comptables d'un utilisateur dans un cabinet",
+        "en": "List the accounting folders of a user in a company"
+      },
+      "input": {
+        "fields": {
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "provisioning",
+          "users",
+          "input.user_id",
+          "accounting-folders"
+        ],
+        "query": {
+          "companyId": "input.company_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

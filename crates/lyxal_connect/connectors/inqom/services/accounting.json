@@ -1,0 +1,445 @@
+{
+  "operations": [
+    {
+      "id": "dossier_accounting_period_list",
+      "effect": "read",
+      "scopes": [
+        "apidata"
+      ],
+      "labels": {
+        "fr": "Lister les exercices comptables d'un dossier",
+        "en": "List the accounting periods of a dossier"
+      },
+      "input": {
+        "fields": {
+          "dossier_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "dossiers",
+          "input.dossier_id",
+          "accounting-periods"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "dossier_account_list",
+      "effect": "read",
+      "scopes": [
+        "apidata"
+      ],
+      "labels": {
+        "fr": "Lister les comptes d'un dossier",
+        "en": "List the accounts of a dossier"
+      },
+      "input": {
+        "fields": {
+          "dossier_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "account_number_prefix": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "account_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "All",
+                    "Impactable"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "dossiers",
+          "input.dossier_id",
+          "accounts"
+        ],
+        "query": {
+          "accountNumberPrefix": "input.account_number_prefix",
+          "accountType": "input.account_type"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "dossier_account_create",
+      "effect": "write",
+      "scopes": [
+        "apidata"
+      ],
+      "labels": {
+        "fr": "Créer un compte dans un dossier",
+        "en": "Create an account in a dossier"
+      },
+      "input": {
+        "fields": {
+          "dossier_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "account_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 39
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "entry_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "auxiliarize": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "dossiers",
+          "input.dossier_id",
+          "accounts"
+        ],
+        "body": {
+          "json": {
+            "AccountNumber": "input.account_number",
+            "Name": "input.name",
+            "EntryDate": "input.entry_date",
+            "Auxiliarize": "input.auxiliarize"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "dossier_account_get_or_create",
+      "effect": "write",
+      "scopes": [
+        "apidata"
+      ],
+      "labels": {
+        "fr": "Lire ou créer des comptes d'un dossier",
+        "en": "Get or create accounts of a dossier"
+      },
+      "input": {
+        "fields": {
+          "dossier_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "at_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "accounts": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "AccountNumber": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 39
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "Name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 100
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "Auxiliarize": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "dossiers",
+          "input.dossier_id",
+          "accounts",
+          "get-or-create"
+        ],
+        "body": {
+          "json": {
+            "AtDate": "input.at_date",
+            "Accounts": "input.accounts"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "dossier_balance_list",
+      "effect": "read",
+      "scopes": [
+        "apidata"
+      ],
+      "labels": {
+        "fr": "Lister les soldes des comptes d'un dossier sur une période",
+        "en": "List the account balances of a dossier over a date range"
+      },
+      "input": {
+        "fields": {
+          "dossier_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "account_numbers": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "balance_scope": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "All",
+                    "Impacted"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "dossiers",
+          "input.dossier_id",
+          "balances"
+        ],
+        "query": {
+          "startDate": "input.start_date",
+          "endDate": "input.end_date",
+          "accountNumbers": "input.account_numbers",
+          "balanceScope": "input.balance_scope"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "dossier_journal_list",
+      "effect": "read",
+      "scopes": [
+        "apidata"
+      ],
+      "labels": {
+        "fr": "Lister les journaux d'un dossier",
+        "en": "List the journals of a dossier"
+      },
+      "input": {
+        "fields": {
+          "dossier_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "dossiers",
+          "input.dossier_id",
+          "journals"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

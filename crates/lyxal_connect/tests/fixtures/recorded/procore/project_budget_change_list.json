@@ -1,0 +1,87 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "procore_company_id": 1,
+    "project_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/rest/v1.0/projects/1/budget_changes",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "procore-company-id": "1"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": 75414,
+          "number": 10,
+          "status": "draft",
+          "title": "My title",
+          "description": "<p>Bla bla <em>description</em></p>",
+          "erp_status": "ready_to_export",
+          "prime_contract_id": 1234,
+          "amount": 0,
+          "change_event_line_item_ids": [
+            22
+          ],
+          "created_by": {
+            "id": 1,
+            "name": "John Doe",
+            "login": "johndoe@exemple.test"
+          },
+          "custom_fields": {
+            "custom_field_%{custom_field_string_definition_id}": {},
+            "custom_field_%{custom_field_decimal_definition_id}": {},
+            "custom_field_%{custom_field_boolean_definition_id}": {},
+            "custom_field_%{custom_field_lov_entry_definition_id}": {},
+            "custom_field_%{custom_field_lov_entries_definition_id}": {}
+          },
+          "currency_configuration": {
+            "currency_iso_code": "USD"
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "budget_changes": [
+      {
+        "id": 75414,
+        "number": 10,
+        "status": "draft",
+        "title": "My title",
+        "description": "<p>Bla bla <em>description</em></p>",
+        "erp_status": "ready_to_export",
+        "prime_contract_id": 1234,
+        "amount": 0,
+        "change_event_line_item_ids": [
+          22
+        ],
+        "created_by": {
+          "id": 1,
+          "name": "John Doe",
+          "login": "johndoe@exemple.test"
+        },
+        "custom_fields": {
+          "custom_field_%{custom_field_string_definition_id}": {},
+          "custom_field_%{custom_field_decimal_definition_id}": {},
+          "custom_field_%{custom_field_boolean_definition_id}": {},
+          "custom_field_%{custom_field_lov_entry_definition_id}": {},
+          "custom_field_%{custom_field_lov_entries_definition_id}": {}
+        },
+        "currency_configuration": {
+          "currency_iso_code": "USD"
+        }
+      }
+    ]
+  }
+}

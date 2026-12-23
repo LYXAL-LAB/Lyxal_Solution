@@ -195,8 +195,8 @@ site de l'éditeur et par recherche ; les autres datent du 2026-12-01.
 | Tiime | Comptabilité, trésorerie, dépenses | OAuth2 | https://developers.tiime.fr/ | doc | API v2 en bêta pour les cabinets comptables ; description non téléchargeable sans compte (2026-12-22) | à vérifier | plateforme agréée |
 | Indy | Comptabilité, trésorerie, dépenses | — | https://www.indy.fr/ | priv | — | — | pas d'API publique connue ; plateforme agréée |
 | Dougs | Comptabilité, trésorerie, dépenses | — | https://www.dougs.fr/ | priv | — | — | pas d'API publique connue ; plateforme agréée |
-| MyUnisoft | Comptabilité, trésorerie, dépenses | clé + jeton de cabinet | https://partenaires.api.myunisoft.fr/ | nj | à vérifier | — | logiciel des cabinets comptables ; plateforme agréée |
-| Inqom | Comptabilité, trésorerie, dépenses | OAuth2 | https://developers.inqom.com/ | nj | à vérifier | — | cabinets comptables |
+| MyUnisoft | Comptabilité, trésorerie, dépenses | clé + jeton de cabinet | https://partenaires.api.myunisoft.fr/ | doc | documentation Postman, sans OpenAPI (2026-12-23) ; clé de partenaire `X-Third-Party-Secret` | — | logiciel des cabinets comptables ; plateforme agréée |
+| Inqom | Comptabilité, trésorerie, dépenses | OAuth2 | https://api.inqom.com/api/documentation | doc | OpenAPI 3.0 inscrite dans la page (comptabilité : 886 opérations dont l'API interne ; facturation, paiement et analytique décrits à part) | — | cabinets comptables ; connecteur `inqom` (lot C7) |
 | ACD Groupe | Comptabilité, trésorerie, dépenses | — | https://www.acd-groupe.fr/ | priv | — | — | cabinets comptables ; API sur partenariat |
 | Cegid (Loop, Quadra, XRP) | Comptabilité, trésorerie, dépenses | OAuth2 | https://developers.cegid.com/ | doc | à confirmer | à vérifier | plateforme agréée |
 | Sage (France : Sage 50, 100, Generation Experts) | Comptabilité, trésorerie, dépenses | OAuth2 | https://developer.sage.com/ | nj | OpenAPI par produit (à confirmer) | à vérifier | plateforme agréée |
@@ -248,11 +248,11 @@ site de l'éditeur et par recherche ; les autres datent du 2026-12-01.
 | Sage Batigest | BTP, chantier, terrain | — | https://www.sage.com/fr-fr/ | priv | — | — | pas d'API publique connue |
 | EBP Bâtiment | BTP, chantier, terrain | OAuth2 (EBP) | https://developpeurs.ebp.com/ | doc | à confirmer | — | voir EBP |
 | Onaya | BTP, chantier, terrain | — | https://www.onaya.com/ | priv | — | — | vérifié le 2026-12-21 : aucune documentation d'API sur le site de l'éditeur ni par recherche ; partenariat à demander (Orisha Construction) |
-| Finalcad | BTP, chantier, terrain | OAuth2 | https://www.finalcad.com/ | doc | à vérifier | à vérifier | suivi de chantier |
+| Finalcad | BTP, chantier, terrain | OAuth2 | https://www.finalcad.com/ | doc | documentation Postman, sans OpenAPI (2026-12-23) | à vérifier | suivi de chantier ; API de l'offre Entreprise |
 | Archipad | BTP, chantier, terrain | — | https://www.archipad.com/ | priv | — | — | suivi de chantier |
-| PlanRadar | BTP, chantier, terrain | clé | https://www.planradar.com/ | doc | OpenAPI (à confirmer) | webhooks | suivi de chantier (Autriche, très présent en France) |
-| Procore | BTP, chantier, terrain | OAuth2 | https://developers.procore.com/ | doc | OpenAPI publiée (à confirmer) | webhooks | gestion de chantier (grands comptes) |
-| Fieldwire | BTP, chantier, terrain | jeton | https://developers.fieldwire.com/ | doc | à confirmer | webhooks | suivi de chantier |
+| PlanRadar | BTP, chantier, terrain | clé | https://www.planradar.com/ | doc | OpenAPI servie dans l'application seulement (401 sans compte, 2026-12-23) | webhooks | suivi de chantier (Autriche, très présent en France) |
+| Procore | BTP, chantier, terrain | OAuth2 | https://developers.procore.com/ | doc | OpenAPI 3.0 complète (`/api/v1/resource_groups/full_oas?version=1`, 3 463 opérations) | webhooks | gestion de chantier (grands comptes) ; connecteur `procore` (lot C7, périmètre) |
+| Fieldwire | BTP, chantier, terrain | jeton | https://developers.fieldwire.com/ | doc | 634 blocs OpenAPI de la référence ; suite des listes dans les en-têtes `X-Has-More` et `X-Last-Synced-At` | webhooks | suivi de chantier |
 | Batiprix | BTP, chantier, terrain | — | https://www.batiprix.com/ | priv | — | — | bibliothèque de prix ; pas d'API publique connue |
 | PrestaShop | Commerce en ligne, caisse, places de marché | clé (webservice) | https://devdocs.prestashop-project.org/ | doc | webservice XML (pas d'OpenAPI) | modules | boutique hébergée par le marchand (adresse choisie) |
 | WiziShop | Commerce en ligne, caisse, places de marché | à vérifier | https://www.wizishop.fr/ | doc | à vérifier | — |  |
@@ -290,12 +290,12 @@ site de l'éditeur et par recherche ; les autres datent du 2026-12-01.
 | Planity | Agenda, rendez-vous, réservation | — | https://www.planity.com/ | priv | — | — | pas d'API publique |
 | Alan | Paie, RH, temps, recrutement | — | https://alan.com/ | priv | — | — | mutuelle ; API sur partenariat |
 | Legalstart | Juridique | — | https://www.legalstart.fr/ | priv | — | — | pas d'API publique |
-| Dolibarr | ERP, gestion commerciale | clé (DOLAPIKEY) | https://wiki.dolibarr.org/index.php/Module_Web_Services_API_REST_(developer) | doc | Swagger intégré à chaque instance (/api/index.php/explorer) | déclencheurs (modules) | ERP libre très utilisé par les TPE ; adresse choisie |
+| Dolibarr | ERP, gestion commerciale | clé (DOLAPIKEY) | https://wiki.dolibarr.org/index.php/Module_Web_Services_API_REST_(developer) | doc | Swagger intégré à chaque instance (/api/index.php/explorer), aucune description statique (explorateur de la démonstration en 500 le 2026-12-23) | déclencheurs (modules) | ERP libre très utilisé par les TPE ; adresse choisie |
 | Odoo | ERP, gestion commerciale | clé (JSON-2) / session | https://www.odoo.com/documentation/ | doc | JSON-RPC et API JSON-2 (pas d'OpenAPI ; modèles lus par l'API) | actions automatisées (webhooks sortants) | ERP (belge) très répandu ; adresse choisie |
 | Divalto | ERP, gestion commerciale | — | https://www.divalto.com/ | doc | — | — | ERP ; API sur partenariat |
 | WaveSoft | ERP, gestion commerciale | — | https://www.wavesoft.fr/ | priv | — | — | ERP des PME |
 | Taleez | Paie, RH, temps, recrutement | clé secrète (en-tête `X-taleez-api-secret`) ou clé publique (`X-taleez-api-key`, lectures publiques) | https://api.taleez.com/ | doc | [OpenAPI 3.1](https://api.taleez.com/openapi.json) ✓ (41 op., sans licence, vérifié le 2026-12-22) ; connecteur `taleez` (lot C5, 38 op.) | à vérifier | logiciel de recrutement (ATS) français |
-| Archireport | BTP, chantier, terrain | à vérifier | https://api.archireport.com/ | doc | non vérifié : service d'API joignable (version 6.39.1) le 2026-12-21, documentation non trouvée | à vérifier | rapports et réserves de chantier ; présent dans Zapier |
+| Archireport | BTP, chantier, terrain | à vérifier | https://api.archireport.com/ | doc | non vérifié : service d'API joignable (version 6.40.0 le 2026-12-23), documentation derrière un jeton (401) | à vérifier | rapports et réserves de chantier ; présent dans Zapier |
 
 ## Inventaire dédoublonné
 
@@ -470,21 +470,21 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 144 | Treezor | Banque, agrégation bancaire | OAuth2 client_credentials + certificat client | non servie sans compte | webhooks signés | 0 : — |  | très fort | C6 reporté (certificat client TLS : CTO) |
 | 145 | Agicap | Comptabilité, trésorerie, dépenses | OAuth2 | portail injoignable | à vérifier | 0 : — |  | très fort | C6 reporté (aucune description servie sans compte) |
 | 146 | Monext (Payline) | Paiement, encaissement | Basic | référence readme.io (Monext Retail), aucune description servie ; `docs.monext.fr` injoignable | à vérifier | 0 : — |  | très fort | C6 reporté (aucune description lisible par machine) |
-| 147 | Cegid (Loop, Quadra, XRP) | Comptabilité, trésorerie, dépenses | OAuth2 | à confirmer | à vérifier | 0 : — |  | très fort | C7 (portail partenaire : inscription de Lyxal) |
-| 148 | EBP | Comptabilité, trésorerie, dépenses | OAuth2 | à confirmer | à vérifier | 0 : — |  | très fort | C7 (portail partenaire : inscription de Lyxal) |
-| 149 | Odoo | ERP, gestion commerciale | OAuth2 / clé/jeton / deux étapes / personnalisée | JSON-RPC et API JSON-2 (pas d'OpenAPI ; modèles lus par l'API) | actions automatisées (webhooks sortants) | 5 : AP MK N8 NG PD |  | très fort | C7 (écrit à la main, plan propre) |
-| 150 | Sage (France : Sage 50, 100, Generation Experts) | Comptabilité, trésorerie, dépenses | OAuth2 | OpenAPI par produit (à confirmer) | à vérifier | 0 : — |  | très fort | C7 (portail inaccessible ; Sage 50 et 100 sans API publique) |
-| 151 | noCRM.io | CRM, ventes, prospection | clé/jeton | documentation HTML seulement | webhooks | 4 : MK NG PD ZP | 636 | très fort | C7 (écrit à la main : aucune description) |
-| 152 | Procore | BTP, chantier, terrain | OAuth2 | OpenAPI par groupe de ressources (684 groupes, ≈ 2 370 chemins) | webhooks | 4 : MK NG PD ZP | 819 | très fort | C7 (plus de 3 000 opérations : périmètre [scope]) |
-| 153 | Dolibarr | ERP, gestion commerciale | — | Swagger intégré à chaque instance (/api/index.php/explorer) | déclencheurs (modules) | 2 : MK PD |  | très fort | C7 |
-| 154 | Fieldwire | BTP, chantier, terrain | — | à confirmer | webhooks | 1 : MK |  | très fort | C7 |
-| 155 | Divalto | ERP, gestion commerciale | — | — | — | 0 : — |  | très fort | C7 |
-| 156 | EBP Bâtiment | BTP, chantier, terrain | OAuth2 (EBP) | à confirmer | — | 0 : — |  | très fort | C7 |
-| 157 | Finalcad | BTP, chantier, terrain | OAuth2 | à vérifier | à vérifier | 0 : — |  | très fort | C7 |
-| 158 | PlanRadar | BTP, chantier, terrain | clé | OpenAPI (à confirmer) | webhooks | 0 : — |  | très fort | C7 |
-| 159 | Inqom | Comptabilité, trésorerie, dépenses | OAuth2 | à vérifier | — | 0 : — |  | très fort | C7 |
-| 160 | MyUnisoft | Comptabilité, trésorerie, dépenses | clé + jeton de cabinet | à vérifier | — | 0 : — |  | très fort | C7 |
-| 161 | Archireport | BTP, chantier, terrain | à vérifier | non vérifié (documentation non trouvée) | à vérifier | 0 : — |  | très fort | C7 |
+| 147 | Cegid (Loop, Quadra, XRP) | Comptabilité, trésorerie, dépenses | OAuth2 | à confirmer | à vérifier | 0 : — |  | très fort | C7 reporté (portail partenaire : inscription de Lyxal) |
+| 148 | EBP | Comptabilité, trésorerie, dépenses | OAuth2 | à confirmer | à vérifier | 0 : — |  | très fort | C7 reporté (portail partenaire : inscription de Lyxal) |
+| 149 | Odoo | ERP, gestion commerciale | OAuth2 / clé/jeton / deux étapes / personnalisée | JSON-RPC et API JSON-2 (pas d'OpenAPI ; modèles lus par l'API) | actions automatisées (webhooks sortants) | 5 : AP MK N8 NG PD |  | très fort | C7 reporté (écrit à la main, plan propre) |
+| 150 | Sage (France : Sage 50, 100, Generation Experts) | Comptabilité, trésorerie, dépenses | OAuth2 | OpenAPI par produit (à confirmer) | à vérifier | 0 : — |  | très fort | C7 reporté (portail inaccessible ; Sage 50 et 100 sans API publique) |
+| 151 | noCRM.io | CRM, ventes, prospection | clé/jeton | documentation HTML seulement | webhooks | 4 : MK NG PD ZP | 636 | très fort | C7 reporté (écrit à la main : aucune description) |
+| 152 | Procore | BTP, chantier, terrain | OAuth2 | OpenAPI 3.0 complète (`full_oas`, 3 463 opérations, 687 étiquettes) | webhooks | 4 : MK NG PD ZP | 819 | très fort | C7 (procore : 575 opérations du cœur d'un chantier, périmètre [scope] ; reste reporté) |
+| 153 | Dolibarr | ERP, gestion commerciale | clé (DOLAPIKEY) | Swagger intégré à chaque instance (/api/index.php/explorer), aucune description statique | déclencheurs (modules) | 2 : MK PD |  | très fort | C7 reporté (adresse libre : opérations déclarées en destination choisie à décider ; GPL) |
+| 154 | Fieldwire | BTP, chantier, terrain | jeton d'API échangé contre un jeton d'accès | 634 blocs OpenAPI de la référence | webhooks | 1 : MK |  | très fort | C7 reporté (suite des listes dans des en-têtes de réponse : style de pagination à ajouter) |
+| 155 | Divalto | ERP, gestion commerciale | — | — | — | 0 : — |  | très fort | C7 reporté (aucun portail public, API sur partenariat) |
+| 156 | EBP Bâtiment | BTP, chantier, terrain | OAuth2 (EBP) | à confirmer | — | 0 : — |  | très fort | C7 reporté (voir EBP) |
+| 157 | Finalcad | BTP, chantier, terrain | OAuth2 | documentation Postman, sans OpenAPI | à vérifier | 0 : — |  | très fort | C7 reporté (aucune description lisible par machine ; offre Entreprise) |
+| 158 | PlanRadar | BTP, chantier, terrain | clé | OpenAPI servie dans l'application (401 sans compte) | webhooks | 0 : — |  | très fort | C7 reporté (description derrière un compte) |
+| 159 | Inqom | Comptabilité, trésorerie, dépenses | OAuth2 | OpenAPI 3.0 (`api.inqom.com/api/documentation`, 886 opérations dont l'API interne) | — | 0 : — |  | très fort | C7 (inqom : 69 opérations ; facturation, paiement et analytique reportés) |
+| 160 | MyUnisoft | Comptabilité, trésorerie, dépenses | clé + jeton de cabinet | documentation Postman, sans OpenAPI | — | 0 : — |  | très fort | C7 reporté (aucune description lisible par machine ; clé de partenaire jointe à un jeton) |
+| 161 | Archireport | BTP, chantier, terrain | à vérifier | non vérifié (service joignable, documentation derrière un jeton, 401 le 2026-12-23) | à vérifier | 0 : — |  | très fort | C7 reporté (aucune documentation publique) |
 | 162 | Sendcloud | Transport, expédition, flotte | OAuth2 client_credentials | OpenAPI publiée (à confirmer) | webhooks signés (HMAC-SHA256) | 3 : MK NG PD |  | très fort | C7 bis |
 | 163 | Weezevent | Événements, webinaires, billetterie | — | à confirmer | webhooks | 1 : ZP | 1322 | très fort | C7 bis |
 | 164 | Mirakl | Commerce en ligne, caisse, places de marché | — | OpenAPI par API (à confirmer) | — | 1 : MK |  | très fort | C7 bis |

@@ -1,0 +1,90 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "apidata"
+  ],
+  "input": {
+    "dossier_id": 1,
+    "body": [
+      {
+        "Id": 1,
+        "JournalId": 1,
+        "Date": "2026-01-15T10:00:00Z",
+        "Lines": [
+          {
+            "Label": "exemple",
+            "Currency": "x",
+            "AccountNumber": "exemple"
+          }
+        ]
+      }
+    ]
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/v1/dossiers/1/entries",
+    "query": {},
+    "body_json": [
+      {
+        "Id": 1,
+        "JournalId": 1,
+        "Date": "2026-01-15T10:00:00Z",
+        "Lines": [
+          {
+            "Label": "exemple",
+            "Currency": "x",
+            "AccountNumber": "exemple"
+          }
+        ]
+      }
+    ],
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "Id": 1,
+        "EntryRef": "exemple",
+        "ExternalId": "exemple",
+        "Lines": [
+          {
+            "Id": 1,
+            "Label": "exemple",
+            "DebitAmount": 2,
+            "CreditAmount": 2,
+            "AccountNumber": "exemple",
+            "ExternalId": "exemple",
+            "Quantities": [],
+            "Analytics": []
+          }
+        ]
+      }
+    ]
+  },
+  "output": [
+    {
+      "Id": 1,
+      "EntryRef": "exemple",
+      "ExternalId": "exemple",
+      "Lines": [
+        {
+          "Id": 1,
+          "Label": "exemple",
+          "DebitAmount": 2,
+          "CreditAmount": 2,
+          "AccountNumber": "exemple",
+          "ExternalId": "exemple",
+          "Quantities": [],
+          "Analytics": []
+        }
+      ]
+    }
+  ]
+}

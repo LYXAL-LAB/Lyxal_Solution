@@ -1,0 +1,101 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "procore_company_id": 1,
+    "id": 1,
+    "project_id": 1,
+    "comment": {
+      "body": "exemple",
+      "document_management_document_revision_ids": [
+        "5c9800d3-bd12-45dd-a280-85fe887858b2",
+        "da4b5e3b-ddaf-406f-8b2c-dceb6a60a203"
+      ],
+      "prostore_file_ids": [
+        7889253049,
+        8981591777
+      ]
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/rest/v1.0/punch_items/1/comments",
+    "query": {
+      "project_id": "1"
+    },
+    "body_json": {
+      "comment": {
+        "body": "exemple",
+        "document_management_document_revision_ids": [
+          "5c9800d3-bd12-45dd-a280-85fe887858b2",
+          "da4b5e3b-ddaf-406f-8b2c-dceb6a60a203"
+        ],
+        "prostore_file_ids": [
+          7889253049,
+          8981591777
+        ]
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "procore-company-id": "1",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": 42,
+      "attachments": [
+        {
+          "id": 1,
+          "name": "exemple",
+          "url": "exemple",
+          "filename": "exemple",
+          "thumbnail_url": "exemple",
+          "viewable_document_id": 492,
+          "attached_to_item_id": 323,
+          "attached_to_item_type": "Image",
+          "viewer_url": "/webclients/host/companies/1/projects/1/tools/document-viewer/document-viewer/51GW47XAV5N64CQ2F8HTWFW0M4?item_type=ProcoreComment&item_id=1&parent_id=1&fullscreen"
+        }
+      ],
+      "body": "New Comment",
+      "created_at": "2018-10-22T23:46:50Z",
+      "created_by": {
+        "id": 47531,
+        "name": "Jane Doe",
+        "login": "jane.doe@exemple.test",
+        "company_name": "Brickworks"
+      },
+      "type": "Comment"
+    }
+  },
+  "output": {
+    "id": 42,
+    "attachments": [
+      {
+        "id": 1,
+        "name": "exemple",
+        "url": "exemple",
+        "filename": "exemple",
+        "thumbnail_url": "exemple",
+        "viewable_document_id": 492,
+        "attached_to_item_id": 323,
+        "attached_to_item_type": "Image",
+        "viewer_url": "/webclients/host/companies/1/projects/1/tools/document-viewer/document-viewer/51GW47XAV5N64CQ2F8HTWFW0M4?item_type=ProcoreComment&item_id=1&parent_id=1&fullscreen"
+      }
+    ],
+    "body": "New Comment",
+    "created_at": "2018-10-22T23:46:50Z",
+    "created_by": {
+      "id": 47531,
+      "name": "Jane Doe",
+      "login": "jane.doe@exemple.test",
+      "company_name": "Brickworks"
+    },
+    "type": "Comment"
+  }
+}

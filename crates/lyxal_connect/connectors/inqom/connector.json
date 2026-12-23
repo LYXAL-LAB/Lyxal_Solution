@@ -1,0 +1,98 @@
+{
+  "id": "inqom",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.inqom.name",
+    "description": "connect.inqom.description"
+  },
+  "categories": [
+    "accounting"
+  ],
+  "stability": "beta",
+  "documentation": "https://api.inqom.com/api/documentation",
+  "hosts": {
+    "exact": [
+      "api.inqom.com",
+      "auth.inqom.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.inqom.com",
+  "auth": [
+    {
+      "kind": "oauth2_code",
+      "apply": "bearer",
+      "authorize_url": "https://auth.inqom.com/identity/connect/authorize",
+      "token_url": "https://auth.inqom.com/identity/connect/token",
+      "pkce": "none",
+      "client_auth": "client_secret_post",
+      "scope_separator": " ",
+      "default_scopes": [
+        "openid",
+        "email",
+        "offline_access",
+        "apidata",
+        "accountingdocumentsapi"
+      ]
+    }
+  ],
+  "rate_limit": {
+    "per_second": 2,
+    "burst": 5,
+    "level": "app"
+  },
+  "test": {
+    "operation": "user_internal_access_list"
+  },
+  "services": [
+    {
+      "id": "companies",
+      "labels": {
+        "fr": "Cabinets et entreprises",
+        "en": "Accounting firms and companies"
+      }
+    },
+    {
+      "id": "folders",
+      "labels": {
+        "fr": "Dossiers comptables et dossier permanent",
+        "en": "Accounting folders and permanent file"
+      }
+    },
+    {
+      "id": "assignments",
+      "labels": {
+        "fr": "Utilisateurs et affectations",
+        "en": "Users and assignments"
+      }
+    },
+    {
+      "id": "references",
+      "labels": {
+        "fr": "Référentiels",
+        "en": "Reference lists"
+      }
+    },
+    {
+      "id": "documents",
+      "labels": {
+        "fr": "Pièces comptables",
+        "en": "Accounting documents"
+      }
+    },
+    {
+      "id": "accounting",
+      "labels": {
+        "fr": "Comptes, journaux, exercices et balances",
+        "en": "Accounts, journals, periods and balances"
+      }
+    },
+    {
+      "id": "entries",
+      "labels": {
+        "fr": "Écritures, lignes d'écriture et lettrages",
+        "en": "Entries, entry lines and letterings"
+      }
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "procore_company_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/rest/v2.0/delivery_methods",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "procore-company-id": "1"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "link": "<https://api.procore.com/rest/page-2>; rel=\"next\""
+    },
+    "body": {
+      "data": [
+        {
+          "id": "construction_management_at_risk_cmar",
+          "name": "Construction Management at Risk (CMaR)",
+          "description": "A single construction manager assumes financial liability for the project."
+        }
+      ]
+    }
+  },
+  "output": {
+    "delivery_methods": [
+      {
+        "id": "construction_management_at_risk_cmar",
+        "name": "Construction Management at Risk (CMaR)",
+        "description": "A single construction manager assumes financial liability for the project."
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api.procore.com/rest/page-2"
+  }
+}

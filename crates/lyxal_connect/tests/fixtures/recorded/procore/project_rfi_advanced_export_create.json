@@ -1,0 +1,52 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "procore_company_id": 1,
+    "project_id": 1,
+    "id": 1,
+    "format": "pdf",
+    "options": {
+      "cover_sheet": "all_responses",
+      "files": [
+        3453247,
+        6543893,
+        3476145
+      ]
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/rest/v1.0/projects/1/rfis/1/advanced_exports",
+    "query": {
+      "format": "pdf"
+    },
+    "body_json": {
+      "options": {
+        "cover_sheet": "all_responses",
+        "files": [
+          3453247,
+          6543893,
+          3476145
+        ]
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "procore-company-id": "1",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "message": "Success! You'll receive an email with the file when we're done."
+    }
+  },
+  "output": {
+    "message": "Success! You'll receive an email with the file when we're done."
+  }
+}

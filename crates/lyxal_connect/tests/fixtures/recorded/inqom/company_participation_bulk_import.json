@@ -1,0 +1,68 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "apidata"
+  ],
+  "input": {
+    "company_id": 1,
+    "participations": [
+      {
+        "ShareCapital": 2,
+        "ShareTotalCount": 1,
+        "ParValue": 2,
+        "FullOwnerShipShareCount": 1,
+        "UsufructShareCount": 1,
+        "BareOwnershipShareCount": 1,
+        "DistributionPercentageOfTaxableIncome": 2,
+        "DistributionPercentageOfCapitalGains": 2
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/provisioning/companies/1/participations/bulk-import",
+    "query": {},
+    "body_json": {
+      "Participations": [
+        {
+          "ShareCapital": 2,
+          "ShareTotalCount": 1,
+          "ParValue": 2,
+          "FullOwnerShipShareCount": 1,
+          "UsufructShareCount": 1,
+          "BareOwnershipShareCount": 1,
+          "DistributionPercentageOfTaxableIncome": 2,
+          "DistributionPercentageOfCapitalGains": 2
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ImportParticipationResults": [
+        {
+          "AccountingFolderId": 1,
+          "PersonId": 1,
+          "ParticipationId": 1
+        }
+      ]
+    }
+  },
+  "output": {
+    "ImportParticipationResults": [
+      {
+        "AccountingFolderId": 1,
+        "PersonId": 1,
+        "ParticipationId": 1
+      }
+    ]
+  }
+}

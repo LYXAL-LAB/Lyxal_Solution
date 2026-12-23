@@ -1,0 +1,5020 @@
+{
+  "operations": [
+    {
+      "id": "project_rfi_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les demandes d'information (RFI)",
+        "en": "List RFIs"
+      },
+      "input": {
+        "fields": {
+          "procore_company_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "filters_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "filters_status": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "filters_assigned_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "filters_created_at": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filters_responsible_contractor_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "filters_cost_code_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "filters_received_from_login_information_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "filters_ball_in_court_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "filters_location_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "filters_for_location_id_with_sublocations": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "filters_updated_at": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filters_initiated_at": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filters_rfi_manager_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "filters_number": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "filters_prefix_stage_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "filters_current_revision": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "bool"
+                  ]
+                }
+              }
+            ]
+          },
+          "filters_sub_job_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "filters_priority": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "filters_linked_to_connected_rfis": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "filters_linked_to_external_rfis": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "filters_overdue": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "bool"
+                  ]
+                }
+              }
+            ]
+          },
+          "serializer_view": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ids_only",
+                    "base_web_index",
+                    "web_index",
+                    "web_index_v2",
+                    "flatten_v0"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "as_datetimes": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "q": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort_attribute": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "assigned_id",
+                    "ball_in_court_id",
+                    "cost_code_id",
+                    "cost_impact",
+                    "created_by_id",
+                    "date_created",
+                    "drawing_number",
+                    "due_date",
+                    "due_date_variance",
+                    "initiated_at",
+                    "location_id",
+                    "number",
+                    "position",
+                    "priority",
+                    "received_from_login_information_id",
+                    "reference",
+                    "responsible_contractor_id",
+                    "schedule_impact",
+                    "specification_section_id",
+                    "status",
+                    "subject",
+                    "time_resolved",
+                    "rfi_manager_id"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort_direction": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1.0",
+          "projects",
+          "input.project_id",
+          "rfis"
+        ],
+        "query": {
+          "page": "input.page",
+          "per_page": "input.per_page",
+          "filters[id]": "input.filters_id",
+          "filters[status]": "input.filters_status",
+          "filters[assigned_id]": "input.filters_assigned_id",
+          "filters[created_at]": "input.filters_created_at",
+          "filters[responsible_contractor_id]": "input.filters_responsible_contractor_id",
+          "filters[cost_code_id]": "input.filters_cost_code_id",
+          "filters[received_from_login_information_id]": "input.filters_received_from_login_information_id",
+          "filters[ball_in_court_id]": "input.filters_ball_in_court_id",
+          "filters[location_id]": "input.filters_location_id",
+          "filters[for_location_id_with_sublocations]": "input.filters_for_location_id_with_sublocations",
+          "filters[updated_at]": "input.filters_updated_at",
+          "filters[initiated_at]": "input.filters_initiated_at",
+          "filters[rfi_manager_id]": "input.filters_rfi_manager_id",
+          "filters[number]": "input.filters_number",
+          "filters[prefix_stage_id]": "input.filters_prefix_stage_id",
+          "filters[current_revision]": "input.filters_current_revision",
+          "filters[sub_job_id]": "input.filters_sub_job_id",
+          "filters[priority]": "input.filters_priority",
+          "filters[linked_to_connected_rfis]": "input.filters_linked_to_connected_rfis",
+          "filters[linked_to_external_rfis]": "input.filters_linked_to_external_rfis",
+          "filters[overdue]": "input.filters_overdue",
+          "serializer_view": "input.serializer_view",
+          "as_datetimes": "input.as_datetimes",
+          "search": "input.search",
+          "q": "input.q",
+          "sort[attribute]": "input.sort_attribute",
+          "sort[direction]": "input.sort_direction"
+        },
+        "headers": {
+          "procore-company-id": "input.procore_company_id"
+        }
+      },
+      "pagination": {
+        "style": "link_header"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_rfi_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une demande d'information (RFI)",
+        "en": "Create RFI"
+      },
+      "input": {
+        "fields": {
+          "procore_company_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "run_configurable_validations": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "rfi": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "subject": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "reference": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "assignee_id": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "assignee_ids": {
+                        "pipeline": [
+                          {
+                            "rule": "array_integers"
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      },
+                      "required_assignee_ids": {
+                        "pipeline": [
+                          {
+                            "rule": "array_integers"
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      },
+                      "draft": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "due_date": {
+                        "pipeline": [
+                          {
+                            "rule": "date_string"
+                          }
+                        ]
+                      },
+                      "received_from_login_information_id": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "responsible_contractor_id": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "distribution_ids": {
+                        "pipeline": [
+                          {
+                            "rule": "array_integers"
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      },
+                      "number": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "private": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "project_stage_id": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "schedule_impact": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "status": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "yes_known",
+                                            "yes_unknown",
+                                            "no_impact",
+                                            "tbd",
+                                            "n_a"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "value": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "integer"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "cost_impact": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "status": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "yes_known",
+                                            "yes_unknown",
+                                            "no_impact",
+                                            "tbd",
+                                            "n_a"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "value": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "number"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "location_id": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "drawing_number": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "specification_section_id": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "cost_code_id": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "rfi_manager_id": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "question": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "body": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "attachments": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_of_strings",
+                                        "options": {
+                                          "allow_empty": true
+                                        }
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 1000
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "prostore_file_ids": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_integers"
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 1000
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "drawing_revision_ids": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_integers"
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 1000
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "file_version_ids": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_integers"
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 1000
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "form_ids": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_integers"
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 1000
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "image_ids": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_integers"
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 1000
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "upload_ids": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_of_strings",
+                                        "options": {
+                                          "allow_empty": true
+                                        }
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 1000
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "file_access_file_ids": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_of_strings",
+                                        "options": {
+                                          "allow_empty": true
+                                        }
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 1000
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "document_management_document_revision_ids": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_of_strings",
+                                        "options": {
+                                          "allow_empty": true
+                                        }
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 1000
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "custom_textfield_1": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "custom_textfield_2": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "custom_field_%{custom_field_definition_id}": {
+                        "pipeline": [
+                          {
+                            "rule": "allowed_types",
+                            "options": {
+                              "allowed_types": [
+                                "array",
+                                "bool",
+                                "decimal",
+                                "float",
+                                "int",
+                                "string"
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "revision": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "source_rfi_header_id": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1.0",
+          "projects",
+          "input.project_id",
+          "rfis"
+        ],
+        "query": {
+          "run_configurable_validations": "input.run_configurable_validations"
+        },
+        "headers": {
+          "procore-company-id": "input.procore_company_id"
+        },
+        "body": {
+          "json": {
+            "rfi": "input.rfi"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_rfi_batch_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier par lot des demandes d'information (RFI)",
+        "en": "Batch Update RFIs"
+      },
+      "input": {
+        "fields": {
+          "procore_company_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "run_configurable_validations": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "data": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "add_assignee_ids": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_integers"
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                }
+                              ]
+                            },
+                            "add_required_assignee_ids": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_integers"
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                }
+                              ]
+                            },
+                            "remove_assignee_ids": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_integers"
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                }
+                              ]
+                            },
+                            "add_distribution_ids": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_integers"
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                }
+                              ]
+                            },
+                            "remove_distribution_ids": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_integers"
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                }
+                              ]
+                            },
+                            "cost_code_id": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "cost_impact": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "status": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "yes_known",
+                                                  "yes_unknown",
+                                                  "no_impact",
+                                                  "tbd",
+                                                  "n_a"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "value": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "number"
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            "drawing_number": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "due_date": {
+                              "pipeline": [
+                                {
+                                  "rule": "date_string"
+                                }
+                              ]
+                            },
+                            "location_id": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "private": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "received_from_login_information_id": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "reference": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "responsible_contractor_id": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "rfi_manager_id": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "schedule_impact": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "status": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "yes_known",
+                                                  "yes_unknown",
+                                                  "no_impact",
+                                                  "tbd",
+                                                  "n_a"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "value": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "integer"
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            "specification_section_id": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "sub_job_id": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "subject": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v1.0",
+          "projects",
+          "input.project_id",
+          "rfis"
+        ],
+        "query": {
+          "run_configurable_validations": "input.run_configurable_validations"
+        },
+        "headers": {
+          "procore-company-id": "input.procore_company_id"
+        },
+        "body": {
+          "json": {
+            "data": "input.data"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_rfi_default_distribution_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les destinataires par défaut des demandes d'information (RFI)",
+        "en": "List RFI Default Distribution"
+      },
+      "input": {
+        "fields": {
+          "procore_company_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1.0",
+          "projects",
+          "input.project_id",
+          "rfis",
+          "default_distribution"
+        ],
+        "query": {
+          "page": "input.page",
+          "per_page": "input.per_page"
+        },
+        "headers": {
+          "procore-company-id": "input.procore_company_id"
+        }
+      },
+      "pagination": {
+        "style": "link_header"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_rfi_filter_option_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les filtres des demandes d'information (RFI)",
+        "en": "List available RFI filters"
+      },
+      "input": {
+        "fields": {
+          "procore_company_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1.0",
+          "projects",
+          "input.project_id",
+          "rfis",
+          "filter_options"
+        ],
+        "headers": {
+          "procore-company-id": "input.procore_company_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_rfi_filter_option_assigned_id_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les destinataires du filtre des demandes d'information (RFI)",
+        "en": "List available RFI assigned_id filter options"
+      },
+      "input": {
+        "fields": {
+          "procore_company_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1.0",
+          "projects",
+          "input.project_id",
+          "rfis",
+          "filter_options",
+          "assigned_id"
+        ],
+        "headers": {
+          "procore-company-id": "input.procore_company_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_rfi_filter_option_ball_in_court_id_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les parties en attente d'action du filtre des demandes d'information (RFI)",
+        "en": "List available RFI ball in court filter options"
+      },
+      "input": {
+        "fields": {
+          "procore_company_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1.0",
+          "projects",
+          "input.project_id",
+          "rfis",
+          "filter_options",
+          "ball_in_court_id"
+        ],
+        "headers": {
+          "procore-company-id": "input.procore_company_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_rfi_filter_option_cost_code_id_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les codes de coût du filtre des demandes d'information (RFI)",
+        "en": "List available RFI cost code options"
+      },
+      "input": {
+        "fields": {
+          "procore_company_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1.0",
+          "projects",
+          "input.project_id",
+          "rfis",
+          "filter_options",
+          "cost_code_id"
+        ],
+        "headers": {
+          "procore-company-id": "input.procore_company_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_rfi_filter_option_location_id_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les emplacements du filtre des demandes d'information (RFI)",
+        "en": "List available RFIs locations"
+      },
+      "input": {
+        "fields": {
+          "procore_company_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1.0",
+          "projects",
+          "input.project_id",
+          "rfis",
+          "filter_options",
+          "location_id"
+        ],
+        "headers": {
+          "procore-company-id": "input.procore_company_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_rfi_filter_option_prefix_stage_id_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les phases (préfixes) du filtre des demandes d'information (RFI)",
+        "en": "List available RFI Prefix Stage filter options"
+      },
+      "input": {
+        "fields": {
+          "procore_company_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1.0",
+          "projects",
+          "input.project_id",
+          "rfis",
+          "filter_options",
+          "prefix_stage_id"
+        ],
+        "headers": {
+          "procore-company-id": "input.procore_company_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_rfi_filter_option_priority_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les priorités du filtre des demandes d'information (RFI)",
+        "en": "List available RFI Priority filter options"
+      },
+      "input": {
+        "fields": {
+          "procore_company_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1.0",
+          "projects",
+          "input.project_id",
+          "rfis",
+          "filter_options",
+          "priority"
+        ],
+        "headers": {
+          "procore-company-id": "input.procore_company_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_rfi_filter_option_received_from_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les émetteurs du filtre des demandes d'information (RFI)",
+        "en": "List available RFI received from filter options"
+      },
+      "input": {
+        "fields": {
+          "procore_company_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1.0",
+          "projects",
+          "input.project_id",
+          "rfis",
+          "filter_options",
+          "received_from_login_information_id"
+        ],
+        "headers": {
+          "procore-company-id": "input.procore_company_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_rfi_filter_option_responsible_contractor_id_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les entreprises responsables du filtre des demandes d'information (RFI)",
+        "en": "List available RFI responsible contractor filter options"
+      },
+      "input": {
+        "fields": {
+          "procore_company_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1.0",
+          "projects",
+          "input.project_id",
+          "rfis",
+          "filter_options",
+          "responsible_contractor_id"
+        ],
+        "headers": {
+          "procore-company-id": "input.procore_company_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_rfi_filter_option_rfi_manager_id_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les responsables du filtre des demandes d'information (RFI)",
+        "en": "List available RFI RFI Manager filter options"
+      },
+      "input": {
+        "fields": {
+          "procore_company_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1.0",
+          "projects",
+          "input.project_id",
+          "rfis",
+          "filter_options",
+          "rfi_manager_id"
+        ],
+        "headers": {
+          "procore-company-id": "input.procore_company_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_rfi_filter_option_status_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les états du filtre des demandes d'information (RFI)",
+        "en": "List available RFI status filter options"
+      },
+      "input": {
+        "fields": {
+          "procore_company_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1.0",
+          "projects",
+          "input.project_id",
+          "rfis",
+          "filter_options",
+          "status"
+        ],
+        "headers": {
+          "procore-company-id": "input.procore_company_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_rfi_filter_option_sub_job_id_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les sous-projets du filtre des demandes d'information (RFI)",
+        "en": "List available RFI Sub Job filter options"
+      },
+      "input": {
+        "fields": {
+          "procore_company_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1.0",
+          "projects",
+          "input.project_id",
+          "rfis",
+          "filter_options",
+          "sub_job_id"
+        ],
+        "headers": {
+          "procore-company-id": "input.procore_company_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_rfi_potential_assignee_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les destinataires possibles d'une demande d'information (RFI)",
+        "en": "Get a list of possible assignees for an RFI"
+      },
+      "input": {
+        "fields": {
+          "procore_company_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "filters_id": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "filters_query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1.0",
+          "projects",
+          "input.project_id",
+          "rfis",
+          "potential_assignees"
+        ],
+        "query": {
+          "page": "input.page",
+          "per_page": "input.per_page",
+          "filters[id]": "input.filters_id",
+          "filters[query]": "input.filters_query"
+        },
+        "headers": {
+          "procore-company-id": "input.procore_company_id"
+        }
+      },
+      "pagination": {
+        "style": "link_header"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_rfi_potential_rfi_manager_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les responsables possibles d'une demande d'information (RFI)",
+        "en": "Get a list of possible RFI Managers for an RFI"
+      },
+      "input": {
+        "fields": {
+          "procore_company_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "filters_id": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "filters_query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1.0",
+          "projects",
+          "input.project_id",
+          "rfis",
+          "potential_rfi_managers"
+        ],
+        "query": {
+          "page": "input.page",
+          "per_page": "input.per_page",
+          "filters[id]": "input.filters_id",
+          "filters[query]": "input.filters_query"
+        },
+        "headers": {
+          "procore-company-id": "input.procore_company_id"
+        }
+      },
+      "pagination": {
+        "style": "link_header"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_rfi_recycle_bin_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les demandes d'information (RFI) de la corbeille",
+        "en": "List Recycled RFIs"
+      },
+      "input": {
+        "fields": {
+          "procore_company_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "filters_updated_at": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1.0",
+          "projects",
+          "input.project_id",
+          "rfis",
+          "recycle_bin"
+        ],
+        "query": {
+          "page": "input.page",
+          "per_page": "input.per_page",
+          "filters[updated_at]": "input.filters_updated_at"
+        },
+        "headers": {
+          "procore-company-id": "input.procore_company_id"
+        }
+      },
+      "pagination": {
+        "style": "link_header"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_rfi_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une demande d'information (RFI)",
+        "en": "Show RFI"
+      },
+      "input": {
+        "fields": {
+          "procore_company_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1.0",
+          "projects",
+          "input.project_id",
+          "rfis",
+          "input.id"
+        ],
+        "headers": {
+          "procore-company-id": "input.procore_company_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_rfi_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une demande d'information (RFI)",
+        "en": "Update RFI"
+      },
+      "input": {
+        "fields": {
+          "procore_company_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "run_configurable_validations": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "rfi": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "subject": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "reference": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "accepted": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "assignee_id": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "assignee_ids": {
+                        "pipeline": [
+                          {
+                            "rule": "array_integers"
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      },
+                      "required_assignee_ids": {
+                        "pipeline": [
+                          {
+                            "rule": "array_integers"
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      },
+                      "ball_in_court_id": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "draft": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "due_date": {
+                        "pipeline": [
+                          {
+                            "rule": "date_string"
+                          }
+                        ]
+                      },
+                      "received_from_login_information_id": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "responsible_contractor_id": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "distribution_ids": {
+                        "pipeline": [
+                          {
+                            "rule": "array_integers"
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      },
+                      "number": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "private": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "project_stage_id": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "schedule_impact": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "status": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "yes_known",
+                                            "yes_unknown",
+                                            "no_impact",
+                                            "tbd",
+                                            "n_a"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "value": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "integer"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "cost_impact": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "status": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "yes_known",
+                                            "yes_unknown",
+                                            "no_impact",
+                                            "tbd",
+                                            "n_a"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "value": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "number"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "location_id": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "drawing_number": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "specification_section_id": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "cost_code_id": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "rfi_manager_id": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "question": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "body": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "prostore_file_ids": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_integers"
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 1000
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "drawing_revision_ids": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_integers"
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 1000
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "file_version_ids": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_integers"
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 1000
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "form_ids": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_integers"
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 1000
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "image_ids": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_integers"
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 1000
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "upload_ids": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_of_strings",
+                                        "options": {
+                                          "allow_empty": true
+                                        }
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 1000
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "file_access_file_ids": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_of_strings",
+                                        "options": {
+                                          "allow_empty": true
+                                        }
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 1000
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "document_management_document_revision_ids": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_of_strings",
+                                        "options": {
+                                          "allow_empty": true
+                                        }
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 1000
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "custom_textfield_1": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "custom_textfield_2": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "custom_field_%{custom_field_definition_id}": {
+                        "pipeline": [
+                          {
+                            "rule": "allowed_types",
+                            "options": {
+                              "allowed_types": [
+                                "array",
+                                "bool",
+                                "decimal",
+                                "float",
+                                "int",
+                                "string"
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v1.0",
+          "projects",
+          "input.project_id",
+          "rfis",
+          "input.id"
+        ],
+        "query": {
+          "run_configurable_validations": "input.run_configurable_validations"
+        },
+        "headers": {
+          "procore-company-id": "input.procore_company_id"
+        },
+        "body": {
+          "json": {
+            "rfi": "input.rfi"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_rfi_advanced_export_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les options d'export d'une demande d'information (RFI)",
+        "en": "Get Export Options for Existing RFI"
+      },
+      "input": {
+        "fields": {
+          "procore_company_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1.0",
+          "projects",
+          "input.project_id",
+          "rfis",
+          "input.id",
+          "advanced_exports"
+        ],
+        "headers": {
+          "procore-company-id": "input.procore_company_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_rfi_advanced_export_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un export avancé d'une demande d'information (RFI)",
+        "en": "Create Advanced Export for Existing RFI"
+      },
+      "input": {
+        "fields": {
+          "procore_company_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "format": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "pdf",
+                    "zip"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "options": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "cover_sheet": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "all_responses",
+                                "official_responses_only"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "files": {
+                        "pipeline": [
+                          {
+                            "rule": "array_integers"
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1.0",
+          "projects",
+          "input.project_id",
+          "rfis",
+          "input.id",
+          "advanced_exports"
+        ],
+        "query": {
+          "format": "input.format"
+        },
+        "headers": {
+          "procore-company-id": "input.procore_company_id"
+        },
+        "body": {
+          "json": {
+            "options": "input.options"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_rfi_recycle_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Mettre une demande d'information (RFI) à la corbeille",
+        "en": "Recycle RFI"
+      },
+      "input": {
+        "fields": {
+          "procore_company_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v1.0",
+          "projects",
+          "input.project_id",
+          "rfis",
+          "input.id",
+          "recycle"
+        ],
+        "headers": {
+          "procore-company-id": "input.procore_company_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_rfi_retrieve_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Restaurer une demande d'information (RFI) de la corbeille",
+        "en": "Retrieve Recycled RFI"
+      },
+      "input": {
+        "fields": {
+          "procore_company_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v1.0",
+          "projects",
+          "input.project_id",
+          "rfis",
+          "input.id",
+          "retrieve"
+        ],
+        "headers": {
+          "procore-company-id": "input.procore_company_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_rfi_reply_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les réponses à une demande d'information (RFI)",
+        "en": "List RFI Replies"
+      },
+      "input": {
+        "fields": {
+          "procore_company_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "rfi_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1.0",
+          "projects",
+          "input.project_id",
+          "rfis",
+          "input.rfi_id",
+          "replies"
+        ],
+        "query": {
+          "page": "input.page",
+          "per_page": "input.per_page"
+        },
+        "headers": {
+          "procore-company-id": "input.procore_company_id"
+        }
+      },
+      "pagination": {
+        "style": "link_header"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_rfi_reply_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une réponse à une demande d'information (RFI)",
+        "en": "Create RFI Reply"
+      },
+      "input": {
+        "fields": {
+          "procore_company_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "rfi_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "reply": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "body": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "official": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "drawing_revision_ids": {
+                        "pipeline": [
+                          {
+                            "rule": "array_integers"
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      },
+                      "file_version_ids": {
+                        "pipeline": [
+                          {
+                            "rule": "array_integers"
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      },
+                      "form_ids": {
+                        "pipeline": [
+                          {
+                            "rule": "array_integers"
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      },
+                      "image_ids": {
+                        "pipeline": [
+                          {
+                            "rule": "array_integers"
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      },
+                      "upload_ids": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      },
+                      "document_management_document_revision_ids": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "attachments": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1.0",
+          "projects",
+          "input.project_id",
+          "rfis",
+          "input.rfi_id",
+          "replies"
+        ],
+        "headers": {
+          "procore-company-id": "input.procore_company_id"
+        },
+        "body": {
+          "json": {
+            "reply": "input.reply",
+            "attachments": "input.attachments"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_rfi_reply_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une réponse à une demande d'information (RFI)",
+        "en": "Show RFI Reply"
+      },
+      "input": {
+        "fields": {
+          "procore_company_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "rfi_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1.0",
+          "projects",
+          "input.project_id",
+          "rfis",
+          "input.rfi_id",
+          "replies",
+          "input.id"
+        ],
+        "headers": {
+          "procore-company-id": "input.procore_company_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_rfi_reply_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une réponse à une demande d'information (RFI)",
+        "en": "Update RFI Reply"
+      },
+      "input": {
+        "fields": {
+          "procore_company_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "rfi_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "reply": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "official": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v1.0",
+          "projects",
+          "input.project_id",
+          "rfis",
+          "input.rfi_id",
+          "replies",
+          "input.id"
+        ],
+        "headers": {
+          "procore-company-id": "input.procore_company_id"
+        },
+        "body": {
+          "json": {
+            "reply": "input.reply"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_rfi_reply_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une réponse à une demande d'information (RFI)",
+        "en": "Delete an RFI Response"
+      },
+      "input": {
+        "fields": {
+          "procore_company_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "rfi_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v1.0",
+          "projects",
+          "input.project_id",
+          "rfis",
+          "input.rfi_id",
+          "replies",
+          "input.id"
+        ],
+        "headers": {
+          "procore-company-id": "input.procore_company_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_rfi_export_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Télécharger la liste des demandes d'information (RFI)",
+        "en": "Download RFIs List"
+      },
+      "input": {
+        "fields": {
+          "procore_company_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "filters_query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "export_format": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "pdf",
+                    "csv"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1.1",
+          "projects",
+          "input.project_id",
+          "rfis",
+          "export"
+        ],
+        "query": {
+          "filters[query]": "input.filters_query",
+          "export_format": "input.export_format"
+        },
+        "headers": {
+          "procore-company-id": "input.procore_company_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_rfi_advance_ball_in_court_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Passer la main à la partie suivante d'une demande d'information (RFI)",
+        "en": "Update Advance Ball in Court"
+      },
+      "input": {
+        "fields": {
+          "procore_company_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v1.1",
+          "projects",
+          "input.project_id",
+          "rfis",
+          "input.id",
+          "advance_ball_in_court"
+        ],
+        "headers": {
+          "procore-company-id": "input.procore_company_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_rfi_forward_for_review_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Transmettre une demande d'information (RFI) pour examen",
+        "en": "Update Forward For Review"
+      },
+      "input": {
+        "fields": {
+          "procore_company_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "rfi": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "forwardee_ids": {
+                        "pipeline": [
+                          {
+                            "rule": "array_integers"
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v1.1",
+          "projects",
+          "input.project_id",
+          "rfis",
+          "input.id",
+          "forward_for_review"
+        ],
+        "headers": {
+          "procore-company-id": "input.procore_company_id"
+        },
+        "body": {
+          "json": {
+            "rfi": "input.rfi"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "external_rfi_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les demandes d'information externes (RFI)",
+        "en": "List External RFIs"
+      },
+      "input": {
+        "fields": {
+          "procore_company_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "filters_sync_status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "in_sync",
+                    "out_of_sync",
+                    "deleted"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "filters_connection_status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "connected",
+                    "disconnected"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "filters_rfi_manager_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filters_responsible_contractor_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filters_received_from_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filters_due_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filters_time_resolved": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filters_initiated_at": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filters_updated_at": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "position",
+                    "subject",
+                    "updated_at",
+                    "created_at",
+                    "due_date",
+                    "initiated_at",
+                    "rfi_manager_id",
+                    "received_from_id",
+                    "responsible_contractor_id",
+                    "time_resolved",
+                    "private",
+                    "status"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2.0",
+          "companies",
+          "input.company_id",
+          "projects",
+          "input.project_id",
+          "external_rfis"
+        ],
+        "query": {
+          "page": "input.page",
+          "per_page": "input.per_page",
+          "filters[sync_status]": "input.filters_sync_status",
+          "filters[connection_status]": "input.filters_connection_status",
+          "filters[rfi_manager_id]": "input.filters_rfi_manager_id",
+          "filters[responsible_contractor_id]": "input.filters_responsible_contractor_id",
+          "filters[received_from_id]": "input.filters_received_from_id",
+          "filters[due_date]": "input.filters_due_date",
+          "filters[time_resolved]": "input.filters_time_resolved",
+          "filters[initiated_at]": "input.filters_initiated_at",
+          "filters[updated_at]": "input.filters_updated_at",
+          "sort": "input.sort"
+        },
+        "headers": {
+          "procore-company-id": "input.procore_company_id"
+        }
+      },
+      "pagination": {
+        "style": "link_header"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "external_rfis"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "external_rfi_filter_option_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les options de filtre des demandes d'information externes (RFI)",
+        "en": "List available External RFI Filter Options"
+      },
+      "input": {
+        "fields": {
+          "procore_company_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2.0",
+          "companies",
+          "input.company_id",
+          "projects",
+          "input.project_id",
+          "external_rfis",
+          "filter_options"
+        ],
+        "headers": {
+          "procore-company-id": "input.procore_company_id"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "filter_options"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "external_rfi_filter_connection_status_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les états de connexion du filtre des demandes d'information externes (RFI)",
+        "en": "List All Connection Statuses for External RFIs filter options"
+      },
+      "input": {
+        "fields": {
+          "procore_company_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2.0",
+          "companies",
+          "input.company_id",
+          "projects",
+          "input.project_id",
+          "external_rfis",
+          "filter_options",
+          "connection_status"
+        ],
+        "headers": {
+          "procore-company-id": "input.procore_company_id"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "connection_status"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "external_rfi_filter_current_revision_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les valeurs « révision courante » du filtre des demandes d'information externes (RFI)",
+        "en": "List Current Revision for External RFIs filter options"
+      },
+      "input": {
+        "fields": {
+          "procore_company_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2.0",
+          "companies",
+          "input.company_id",
+          "projects",
+          "input.project_id",
+          "external_rfis",
+          "filter_options",
+          "current_revision"
+        ],
+        "headers": {
+          "procore-company-id": "input.procore_company_id"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "current_revision"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "external_rfi_filter_received_from_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les émetteurs du filtre des demandes d'information externes (RFI)",
+        "en": "List Existing Received From Login Information for External RFIs filter options"
+      },
+      "input": {
+        "fields": {
+          "procore_company_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2.0",
+          "companies",
+          "input.company_id",
+          "projects",
+          "input.project_id",
+          "external_rfis",
+          "filter_options",
+          "received_from_id"
+        ],
+        "query": {
+          "page": "input.page",
+          "per_page": "input.per_page"
+        },
+        "headers": {
+          "procore-company-id": "input.procore_company_id"
+        }
+      },
+      "pagination": {
+        "style": "link_header"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "received_from_id"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "external_rfi_filter_responsible_contractor_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les entreprises responsables du filtre des demandes d'information externes (RFI)",
+        "en": "List Existing Responsible Contractors for External RFIs filter options"
+      },
+      "input": {
+        "fields": {
+          "procore_company_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2.0",
+          "companies",
+          "input.company_id",
+          "projects",
+          "input.project_id",
+          "external_rfis",
+          "filter_options",
+          "responsible_contractor_id"
+        ],
+        "query": {
+          "page": "input.page",
+          "per_page": "input.per_page"
+        },
+        "headers": {
+          "procore-company-id": "input.procore_company_id"
+        }
+      },
+      "pagination": {
+        "style": "link_header"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "responsible_contractor_id"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "external_rfi_filter_rfi_manager_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les responsables du filtre des demandes d'information externes (RFI)",
+        "en": "List Existing RFI Managers for External RFIs filter options"
+      },
+      "input": {
+        "fields": {
+          "procore_company_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2.0",
+          "companies",
+          "input.company_id",
+          "projects",
+          "input.project_id",
+          "external_rfis",
+          "filter_options",
+          "rfi_manager_id"
+        ],
+        "query": {
+          "page": "input.page",
+          "per_page": "input.per_page"
+        },
+        "headers": {
+          "procore-company-id": "input.procore_company_id"
+        }
+      },
+      "pagination": {
+        "style": "link_header"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "rfi_manager_id"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "external_rfi_filter_option_status_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les états du filtre des demandes d'information externes (RFI)",
+        "en": "List Available Statuses for External RFIs filter options"
+      },
+      "input": {
+        "fields": {
+          "procore_company_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2.0",
+          "companies",
+          "input.company_id",
+          "projects",
+          "input.project_id",
+          "external_rfis",
+          "filter_options",
+          "status"
+        ],
+        "headers": {
+          "procore-company-id": "input.procore_company_id"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "status"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "external_rfi_filter_sync_status_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les états de synchronisation du filtre des demandes d'information externes (RFI)",
+        "en": "List Existing Sync Statuses for External RFIs filter options"
+      },
+      "input": {
+        "fields": {
+          "procore_company_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2.0",
+          "companies",
+          "input.company_id",
+          "projects",
+          "input.project_id",
+          "external_rfis",
+          "filter_options",
+          "sync_status"
+        ],
+        "headers": {
+          "procore-company-id": "input.procore_company_id"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "sync_status"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "external_rfi_advanced_export_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les options d'export avancé d'une demande d'information externe (RFI)",
+        "en": "Show Advanced Export Options for External RFI"
+      },
+      "input": {
+        "fields": {
+          "procore_company_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "external_rfi_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2.0",
+          "companies",
+          "input.company_id",
+          "projects",
+          "input.project_id",
+          "external_rfis",
+          "input.external_rfi_id",
+          "advanced_exports"
+        ],
+        "headers": {
+          "procore-company-id": "input.procore_company_id"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "advanced_exports"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "external_rfi_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une demande d'information externe (RFI)",
+        "en": "Show External RFI"
+      },
+      "input": {
+        "fields": {
+          "procore_company_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2.0",
+          "companies",
+          "input.company_id",
+          "projects",
+          "input.project_id",
+          "external_rfis",
+          "input.id"
+        ],
+        "headers": {
+          "procore-company-id": "input.procore_company_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "external_rfi_linked_local_rfis_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier les demandes d'information locales liées à une demande externe (RFI)",
+        "en": "Update Linked Local RFIs for an External RFI"
+      },
+      "input": {
+        "fields": {
+          "procore_company_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "linked_local_rfis_added_ids": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "linked_local_rfis_removed_ids": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v2.0",
+          "companies",
+          "input.company_id",
+          "projects",
+          "input.project_id",
+          "external_rfis",
+          "input.id",
+          "linked_local_rfis"
+        ],
+        "headers": {
+          "procore-company-id": "input.procore_company_id"
+        },
+        "body": {
+          "json": {
+            "linked_local_rfis_added_ids": "input.linked_local_rfis_added_ids",
+            "linked_local_rfis_removed_ids": "input.linked_local_rfis_removed_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "external_rfi_revision_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les révisions d'une demande d'information externe (RFI)",
+        "en": "List External RFI Revisions"
+      },
+      "input": {
+        "fields": {
+          "procore_company_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2.0",
+          "companies",
+          "input.company_id",
+          "projects",
+          "input.project_id",
+          "external_rfis",
+          "input.id",
+          "revisions"
+        ],
+        "query": {
+          "page": "input.page",
+          "per_page": "input.per_page"
+        },
+        "headers": {
+          "procore-company-id": "input.procore_company_id"
+        }
+      },
+      "pagination": {
+        "style": "link_header"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "revisions"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

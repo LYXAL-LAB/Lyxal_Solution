@@ -1,0 +1,64 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "apidata"
+  ],
+  "input": {
+    "company_id": 1,
+    "accounting_folder_ids": [
+      1
+    ],
+    "accounting_type": "Engagement",
+    "request_reference": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/provisioning/companies/1/accounting-folders/bulk-change-accounting-type",
+    "query": {},
+    "body_json": {
+      "AccountingFolderIds": [
+        1
+      ],
+      "AccountingType": "Engagement",
+      "RequestReference": "exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ChangedCount": 1,
+      "AlreadyInTargetTypeCount": 1,
+      "RejectedCount": 1,
+      "Results": [
+        {
+          "AccountingFolderId": 1,
+          "PreviousAccountingType": "Engagement",
+          "NewAccountingType": "Engagement",
+          "Status": "Changed",
+          "FailureReason": "exemple"
+        }
+      ]
+    }
+  },
+  "output": {
+    "ChangedCount": 1,
+    "AlreadyInTargetTypeCount": 1,
+    "RejectedCount": 1,
+    "Results": [
+      {
+        "AccountingFolderId": 1,
+        "PreviousAccountingType": "Engagement",
+        "NewAccountingType": "Engagement",
+        "Status": "Changed",
+        "FailureReason": "exemple"
+      }
+    ]
+  }
+}

@@ -15,7 +15,7 @@
 -- insee_metadonnees, webstat, bdnb) et du lot C4 (facturation électronique : axonaut, sellsy, abby) et du
 -- lot C5 (social et paie : factorial, taleez, urssaf_tiers_prestation) et du lot C6 (banque et
 -- paiement : sumup, helloasso, spendesk) et du lot C6 bis (banque : swan) et du lot CM1 (evoliz, alma,
--- inpi_rne) et du lot CM2 (chorus_pro, bridge) : nom, description, déclencheurs. Les libellés d'un connecteur publié à chaud sont
+-- inpi_rne) et du lot CM2 (chorus_pro, bridge) et du lot C7 (BTP et comptabilité : procore, inqom) : nom, description, déclencheurs. Les libellés d'un connecteur publié à chaud sont
 -- des clés de cet espace, ajoutées par lyxal_i18n (CONNECTORS.md).
 
 IF !record::exists(i18n_namespace:connect) THEN (
@@ -1767,4 +1767,56 @@ IF !record::exists(i18n_translation:["connect.bridge.description", "fr", "instal
 ) END;
 IF !record::exists(i18n_translation:["connect.bridge.description", "en", "installation"]) THEN (
     CREATE i18n_translation:["connect.bridge.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.bridge.description⟩, locale: i18n_locale:⟨en⟩, text: "Bridge bank aggregation and bank-transfer payments: users, bank connections, accounts, transactions, payment links and requests, payment account.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Agrégation bancaire et paiements par virement de Bridge : utilisateurs, connexions bancaires, comptes, transactions, liens et demandes de paiement, compte de paiement."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+-- Lot C7 (BTP et comptabilité) : catégorie « construction », procore, inqom
+
+IF !record::exists(i18n_key:⟨connect.category.construction⟩) THEN (
+    CREATE i18n_key:⟨connect.category.construction⟩ CONTENT { namespace: i18n_namespace:connect, name: "category.construction", full_key: "connect.category.construction", description: "Catégorie de connecteurs", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.category.construction", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.category.construction", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.category.construction⟩, locale: i18n_locale:⟨fr⟩, text: "BTP et gestion de chantier", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("BTP et gestion de chantier"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.category.construction", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.category.construction", "en", "installation"] CONTENT { key: i18n_key:⟨connect.category.construction⟩, locale: i18n_locale:⟨en⟩, text: "Construction", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("BTP et gestion de chantier"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.procore.name⟩) THEN (
+    CREATE i18n_key:⟨connect.procore.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "procore.name", full_key: "connect.procore.name", description: "Nom du connecteur procore", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.procore.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.procore.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.procore.name⟩, locale: i18n_locale:⟨fr⟩, text: "Procore", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Procore"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.procore.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.procore.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.procore.name⟩, locale: i18n_locale:⟨en⟩, text: "Procore", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Procore"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.procore.description⟩) THEN (
+    CREATE i18n_key:⟨connect.procore.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "procore.description", full_key: "connect.procore.description", description: "Description du connecteur procore", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.procore.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.procore.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.procore.description⟩, locale: i18n_locale:⟨fr⟩, text: "Gestion de chantier de Procore : projets, annuaire de l'entreprise et du projet, documents, demandes d'information (RFI), plans, observations, liste de réserves, journal de chantier, photos, tâches et budget.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Gestion de chantier de Procore : projets, annuaire de l'entreprise et du projet, documents, demandes d'information (RFI), plans, observations, liste de réserves, journal de chantier, photos, tâches et budget."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.procore.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.procore.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.procore.description⟩, locale: i18n_locale:⟨en⟩, text: "Procore construction management: projects, company and project directory, documents, RFIs, drawings, observations, punch list, daily log, photos, tasks and budget.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Gestion de chantier de Procore : projets, annuaire de l'entreprise et du projet, documents, demandes d'information (RFI), plans, observations, liste de réserves, journal de chantier, photos, tâches et budget."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.inqom.name⟩) THEN (
+    CREATE i18n_key:⟨connect.inqom.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "inqom.name", full_key: "connect.inqom.name", description: "Nom du connecteur inqom", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.inqom.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.inqom.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.inqom.name⟩, locale: i18n_locale:⟨fr⟩, text: "Inqom", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Inqom"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.inqom.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.inqom.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.inqom.name⟩, locale: i18n_locale:⟨en⟩, text: "Inqom", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Inqom"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.inqom.description⟩) THEN (
+    CREATE i18n_key:⟨connect.inqom.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "inqom.description", full_key: "connect.inqom.description", description: "Description du connecteur inqom", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.inqom.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.inqom.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.inqom.description⟩, locale: i18n_locale:⟨fr⟩, text: "Comptabilité d'Inqom : comptes, journaux, exercices, écritures, lignes d'écriture, balances et lettrages d'un dossier ; cabinets, dossiers comptables, dossier permanent, utilisateurs et affectations.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Comptabilité d'Inqom : comptes, journaux, exercices, écritures, lignes d'écriture, balances et lettrages d'un dossier ; cabinets, dossiers comptables, dossier permanent, utilisateurs et affectations."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.inqom.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.inqom.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.inqom.description⟩, locale: i18n_locale:⟨en⟩, text: "Inqom accounting: accounts, journals, accounting periods, entries, entry lines, balances and letterings of a dossier; accounting firms, accounting folders, permanent file, users and assignments.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Comptabilité d'Inqom : comptes, journaux, exercices, écritures, lignes d'écriture, balances et lettrages d'un dossier ; cabinets, dossiers comptables, dossier permanent, utilisateurs et affectations."), created_at: time::now(), updated_at: time::now() }
 ) END;

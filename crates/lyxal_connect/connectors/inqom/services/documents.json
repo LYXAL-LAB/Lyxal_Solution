@@ -1,0 +1,49 @@
+{
+  "operations": [
+    {
+      "id": "dossier_accounting_document_get",
+      "effect": "read",
+      "scopes": [
+        "apidata"
+      ],
+      "labels": {
+        "fr": "Lire une pièce comptable d'un dossier",
+        "en": "Get an accounting document of a dossier"
+      },
+      "input": {
+        "fields": {
+          "dossier_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "document_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "dossiers",
+          "input.dossier_id",
+          "accounting-documents",
+          "input.document_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

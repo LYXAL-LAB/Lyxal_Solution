@@ -1,0 +1,131 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "procore_company_id": 1,
+    "project_id": 1,
+    "id": 1,
+    "drawing_revision": {
+      "drawing_date": "2015-03-17",
+      "received_date": "2015-03-17",
+      "revision_number": "0",
+      "floorplan": false,
+      "drawing_set_id": 123,
+      "drawing_id": 234,
+      "custom_field_%{custom_field_definition_id}": "custom field value"
+    }
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/rest/v1.0/projects/1/drawing_revisions/1",
+    "query": {},
+    "body_json": {
+      "drawing_revision": {
+        "drawing_date": "2015-03-17",
+        "received_date": "2015-03-17",
+        "revision_number": "0",
+        "floorplan": false,
+        "drawing_set_id": 123,
+        "drawing_id": 234,
+        "custom_field_%{custom_field_definition_id}": "custom field value"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "procore-company-id": "1",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": 2,
+      "drawing_date": "2015-03-17",
+      "received_date": "2015-03-17",
+      "revision_number": "0",
+      "floorplan": false,
+      "current": true,
+      "drawing_id": 1,
+      "sheet_number": 1,
+      "drawing_set": {
+        "id": 123
+      },
+      "ordered_revision_ids": [
+        1587816
+      ],
+      "custom_fields": {
+        "custom_field_%{custom_field_string_definition_id}": {
+          "data_type": "string",
+          "value": "custom field value"
+        },
+        "custom_field_%{custom_field_decimal_definition_id}": {
+          "data_type": "decimal",
+          "value": 2.2
+        },
+        "custom_field_%{custom_field_boolean_definition_id}": {
+          "data_type": "boolean",
+          "value": true
+        },
+        "custom_field_%{custom_field_lov_entry_definition_id}": {
+          "data_type": "lov_entry",
+          "value": {
+            "id": 1,
+            "label": "Open"
+          }
+        },
+        "custom_field_%{custom_field_lov_entries_definition_id}": {
+          "data_type": "lov_entries",
+          "value": [
+            {}
+          ]
+        }
+      }
+    }
+  },
+  "output": {
+    "id": 2,
+    "drawing_date": "2015-03-17",
+    "received_date": "2015-03-17",
+    "revision_number": "0",
+    "floorplan": false,
+    "current": true,
+    "drawing_id": 1,
+    "sheet_number": 1,
+    "drawing_set": {
+      "id": 123
+    },
+    "ordered_revision_ids": [
+      1587816
+    ],
+    "custom_fields": {
+      "custom_field_%{custom_field_string_definition_id}": {
+        "data_type": "string",
+        "value": "custom field value"
+      },
+      "custom_field_%{custom_field_decimal_definition_id}": {
+        "data_type": "decimal",
+        "value": 2.2
+      },
+      "custom_field_%{custom_field_boolean_definition_id}": {
+        "data_type": "boolean",
+        "value": true
+      },
+      "custom_field_%{custom_field_lov_entry_definition_id}": {
+        "data_type": "lov_entry",
+        "value": {
+          "id": 1,
+          "label": "Open"
+        }
+      },
+      "custom_field_%{custom_field_lov_entries_definition_id}": {
+        "data_type": "lov_entries",
+        "value": [
+          {}
+        ]
+      }
+    }
+  }
+}

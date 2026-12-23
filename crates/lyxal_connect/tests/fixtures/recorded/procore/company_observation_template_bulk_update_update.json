@@ -1,0 +1,90 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "procore_company_id": 1,
+    "company_id": 1,
+    "observation_template": {
+      "trade_id": 54
+    }
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/rest/v1.0/companies/1/observation_templates/bulk_update",
+    "query": {},
+    "body_json": {
+      "observation_template": {
+        "trade_id": 54
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "procore-company-id": "1",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "id": 1738,
+        "observation_title": "Worker seen not wearing PPE",
+        "observation_type": {
+          "id": 2020,
+          "name": "Air Quality",
+          "localized_name": "Air Quality",
+          "category": "Environmental",
+          "category_key": "environmental",
+          "category_id": 13,
+          "company_active": true,
+          "active": true,
+          "kind": "company",
+          "parent_inactive": false,
+          "in_use": false,
+          "name_translations": {
+            "en": "Air Quality",
+            "es": "Calidad del aire"
+          }
+        },
+        "trade": {
+          "id": 999,
+          "name": "09 - acoustical panels",
+          "active": true,
+          "updated_at": "2016-08-01T23:33:54Z"
+        }
+      }
+    ]
+  },
+  "output": [
+    {
+      "id": 1738,
+      "observation_title": "Worker seen not wearing PPE",
+      "observation_type": {
+        "id": 2020,
+        "name": "Air Quality",
+        "localized_name": "Air Quality",
+        "category": "Environmental",
+        "category_key": "environmental",
+        "category_id": 13,
+        "company_active": true,
+        "active": true,
+        "kind": "company",
+        "parent_inactive": false,
+        "in_use": false,
+        "name_translations": {
+          "en": "Air Quality",
+          "es": "Calidad del aire"
+        }
+      },
+      "trade": {
+        "id": 999,
+        "name": "09 - acoustical panels",
+        "active": true,
+        "updated_at": "2016-08-01T23:33:54Z"
+      }
+    }
+  ]
+}

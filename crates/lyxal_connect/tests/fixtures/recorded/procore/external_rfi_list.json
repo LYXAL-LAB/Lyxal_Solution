@@ -1,0 +1,141 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "procore_company_id": 1,
+    "company_id": "exemple",
+    "project_id": "exemple",
+    "filters_due_date": "2026-07-01...2026-07-31",
+    "filters_time_resolved": "2026-07-01T00:00:00Z...2026-07-31T23:59:59Z",
+    "filters_initiated_at": "2026-07-01T00:00:00Z...2026-07-31T23:59:59Z"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/rest/v2.0/companies/exemple/projects/exemple/external_rfis",
+    "query": {
+      "filters[due_date]": "2026-07-01...2026-07-31",
+      "filters[time_resolved]": "2026-07-01T00:00:00Z...2026-07-31T23:59:59Z",
+      "filters[initiated_at]": "2026-07-01T00:00:00Z...2026-07-31T23:59:59Z"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "procore-company-id": "1"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "link": "<https://api.procore.com/rest/page-2>; rel=\"next\""
+    },
+    "body": {
+      "data": [
+        {
+          "id": "999",
+          "last_updated_at": "2017-08-23T15:23:57Z",
+          "subject": "Specifications [99 14.44B]",
+          "position": "4",
+          "revision": "5",
+          "current_revision": true,
+          "has_revisions": true,
+          "private": true,
+          "full_position": "PRE-1",
+          "sync_status": "in_sync",
+          "origin_rfi_id": "12345",
+          "origin_project_id": "42",
+          "origin_company_id": "7",
+          "created_by": {
+            "id": "161072",
+            "name": "Carl the Contractor"
+          },
+          "responsible_contractor": {
+            "id": "161072",
+            "name": "SID Architecture"
+          },
+          "status": "open",
+          "due_date": "2017-01-18",
+          "rfi_manager": {
+            "id": "161072",
+            "name": "Carl the Contractor"
+          },
+          "received_from": {
+            "id": "161072",
+            "name": "Carl the Contractor"
+          },
+          "initiated_at": "2016-08-23T15:23:57Z",
+          "time_resolved": "2017-01-12T17:09:15Z",
+          "project_connection": {
+            "upstream_project_name": "Carpinteria Head Quarters",
+            "upstream_company_name": "Procore Construction",
+            "upstream_project_id": "42",
+            "upstream_company_id": "7"
+          },
+          "connection_status": "connected",
+          "download_external_rfi_and_responses_attachments_url": "http://www.example.com/download/all",
+          "download_pdf_export_url": "http://www.example.com/download",
+          "linked_local_rfis": [
+            {}
+          ],
+          "cross_collab_originated": false,
+          "origin_rfi_url": "https://app.procore.com/123/project/rfi/show/456"
+        }
+      ]
+    }
+  },
+  "output": {
+    "external_rfis": [
+      {
+        "id": "999",
+        "last_updated_at": "2017-08-23T15:23:57Z",
+        "subject": "Specifications [99 14.44B]",
+        "position": "4",
+        "revision": "5",
+        "current_revision": true,
+        "has_revisions": true,
+        "private": true,
+        "full_position": "PRE-1",
+        "sync_status": "in_sync",
+        "origin_rfi_id": "12345",
+        "origin_project_id": "42",
+        "origin_company_id": "7",
+        "created_by": {
+          "id": "161072",
+          "name": "Carl the Contractor"
+        },
+        "responsible_contractor": {
+          "id": "161072",
+          "name": "SID Architecture"
+        },
+        "status": "open",
+        "due_date": "2017-01-18",
+        "rfi_manager": {
+          "id": "161072",
+          "name": "Carl the Contractor"
+        },
+        "received_from": {
+          "id": "161072",
+          "name": "Carl the Contractor"
+        },
+        "initiated_at": "2016-08-23T15:23:57Z",
+        "time_resolved": "2017-01-12T17:09:15Z",
+        "project_connection": {
+          "upstream_project_name": "Carpinteria Head Quarters",
+          "upstream_company_name": "Procore Construction",
+          "upstream_project_id": "42",
+          "upstream_company_id": "7"
+        },
+        "connection_status": "connected",
+        "download_external_rfi_and_responses_attachments_url": "http://www.example.com/download/all",
+        "download_pdf_export_url": "http://www.example.com/download",
+        "linked_local_rfis": [
+          {}
+        ],
+        "cross_collab_originated": false,
+        "origin_rfi_url": "https://app.procore.com/123/project/rfi/show/456"
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api.procore.com/rest/page-2"
+  }
+}

@@ -143,8 +143,8 @@ Lots de ≈ 15 connecteurs, par intérêt pour la France puis par demande (inven
 « Connecteurs du lot C2 ») ; C3 réalisé en partie (README, « Connecteurs du lot C3 ») ; C4
 réalisé en partie (README, « Connecteurs du lot C4 ») ; C5 réalisé en partie (README,
 « Connecteurs du lot C5 ») ; C6 réalisé en partie (README, « Connecteurs du lot C6 ») ; C6 bis
-réalisé (Swan : README, « Connecteurs du lot C6 bis ») ; C3 bis et C7 à C7 quater
-programme France ci-dessous ; C8 à C29 intérêt fort ;
+réalisé (Swan : README, « Connecteurs du lot C6 bis ») ; C7 réalisé en partie (README, « Connecteurs du lot C7 ») ;
+C3 bis et C7 bis à C7 quater programme France ci-dessous ; C8 à C29 intérêt fort ;
 C30 à C122 moyen ; C123 à C153 faible ; puis la longue traîne à la demande. Compléments du lot
 C1 :
 
@@ -380,6 +380,52 @@ Compléments du lot C6 :
   aux adresses sondées le 2026-12-22 (documentation HTML seule ; `developer.agicap.com` et
   `docs.monext.fr` injoignables, la référence « Monext Retail » étant en HTML).
 
+Compléments du lot C7 :
+
+* Procore (livré : 575 opérations du cœur d'un chantier) : reste de l'API (2 775 opérations
+  hors du périmètre : engagements et marchés, factures de sous-traitants, ordres de
+  modification, soumissions, inspections, incidents, plannings, matériel, feuilles de temps,
+  estimation, appels d'offres, maquettes, flux de validation), dans le même paquet tant qu'il
+  tient sous 3 000 opérations et 64 services ; envois de fichiers `multipart/form-data`
+  (fichiers et versions, dépôts de plans, pièces jointes : 8 opérations du périmètre) ;
+  téléchargements rendus par une redirection vers une adresse signée (3 opérations) ; filtres
+  et regroupements en tableaux d'objets des lignes du budget et des prévisions (paramètres de
+  requête écartés : aucune forme déclarée ne les écrit) ; webhooks (abonnement par l'API, à
+  lire) ; bac à sable (`sandbox.procore.com`, autres hôtes) et zones hors des États-Unis ;
+  « qui suis-je » (`GET /rest/v1.0/me` rend la personne, sans entreprise : compte extérieur à
+  décider) ; déclencheurs par interrogation (`filters[updated_at]`) ; à confirmer aux essais
+  réels : débit, PKCE, durée et rotation du jeton de renouvellement, compte de service
+  (`client_credentials`), corps des erreurs, intervalles de dates des filtres, fin des listes.
+* Inqom (livré : 69 opérations des chemins `/v1` et `/provisioning`) : API de facturation
+  (161 opérations, requêtes OData), de paiement (82) et d'analytique (80), décrites à part, sous
+  d'autres chemins et d'autres portées ; dépôt d'une pièce comptable et import d'un fichier de
+  dossiers (`multipart/form-data`) ; fichier du gabarit d'import (binaire déclaré en JSON) ;
+  préproduction (autres hôtes) ; pagination des lignes d'écriture par le transport (fin lue
+  dans une autre opération : aucun style) ; « qui suis-je » ; déclencheur par interrogation des
+  lignes modifiées (`changedAfter`) ; à confirmer aux essais réels : demande de jeton, portées,
+  durée du jeton, débit, forme des dates, réponses des `GET` qui écrivent.
+* Fieldwire (reporté) : description lisible (634 blocs OpenAPI de la référence, 123
+  étiquettes) et moyen `session` existant (jeton d'API échangé contre un jeton d'accès), mais la
+  suite des listes est rendue dans des en-têtes de réponse (`X-Has-More`, `X-Last-Synced-At`)
+  qu'aucun style de pagination ne lit : style à ajouter d'abord (lot de format : contrôle Rust,
+  lecture SurrealQL, générateur), puis connecteur généré ; hôtes par région (`client-api.us` et
+  `client-api.eu.fieldwire.com` : étiquette d'adresse).
+* Dolibarr (reporté) : aucune description statique publiée (chaque instance sert la sienne
+  selon ses modules, `/api/index.php/explorer/swagger.json` ; l'explorateur de la
+  démonstration publique répondait `500` le 2026-12-23) ; adresse de l'instance libre : il faut
+  des opérations déclarées en destination choisie (contrôle SSRF complet), aujourd'hui
+  réservée au connecteur `http` — évolution du format à décider par le CTO ; logiciel sous GPL :
+  une description extraite d'une instance n'est pas recopiée dans ce crate.
+* noCRM.io (reporté) : documentation HTML seulement ; connecteur à écrire à la main (clé
+  `X-API-KEY`, sous-domaine du compte en étiquette d'adresse `{subdomain}.nocrm.io`).
+* PlanRadar (description servie dans l'application seulement, `401` sans compte), MyUnisoft
+  (documentation Postman ; clé de partenaire `X-Third-Party-Secret` jointe à un jeton saisi :
+  en-têtes joints à étendre au moyen `bearer`, ou moyen `composite_key`, à lire avec un compte
+  de partenaire), Finalcad (documentation Postman, offre Entreprise), Archireport (service
+  joignable, documentation derrière un jeton), Divalto (aucun portail public), Cegid, EBP, EBP
+  Bâtiment, Sage (portails partenaires sur inscription) et Odoo (JSON-RPC et JSON-2 sans
+  OpenAPI : plan propre) : reportés, aucune description publique lisible par machine.
+
 ### Programme France
 
 Établi par la revue du 2026-12-21 (inventaire, « Services français ») : les lots regroupent les
@@ -434,14 +480,17 @@ d'instruction non publiés sauf mention contraire).
    (Bridge, Powens) : les API DSP2 des banques sont hors cible (agrément ACPR et certificats
    eIDAS). À demander : contrats commerciaux avec Bridge ou Powens (environnement d'essai
    gratuit), comptes marchands des prestataires de paiement.
-5. **C7 — BTP, ERP, comptabilité** : Procore (plus de 3 000 opérations : PR propre, périmètre
-   `[scope]` et réunion des 684 descriptions par groupe), Cegid, EBP et EBP Bâtiment, Sage
-   (France), Dolibarr, Divalto, Fieldwire, Finalcad, PlanRadar, Inqom, MyUnisoft, Archireport,
-   Odoo (JSON-RPC et JSON-2 sans OpenAPI : écrit à la main, plan propre), noCRM.io (HTML
-   seulement : écrit à la main). Batappli, Obat, Tolteck, Graneet, Onaya et Extrabat : aucune
-   documentation d'API trouvée le 2026-12-21, à reprendre s'ils en publient. À demander :
-   inscription de Lyxal aux portails partenaires de Cegid, EBP et Sage (descriptions non
-   publiques ; portail de Sage en 403 depuis l'environnement).
+5. **C7 — BTP, ERP, comptabilité** : réalisé en partie (README, « Connecteurs du lot C7 » :
+   Procore, périmètre du cœur d'un chantier, et Inqom). Reste, listé ci-dessus (« Compléments
+   du lot C7 ») : reste de l'API de Procore, Fieldwire (style de pagination par en-têtes à
+   ajouter d'abord), Dolibarr (opérations déclarées en destination choisie à décider), noCRM.io
+   (écrit à la main), PlanRadar, MyUnisoft, Finalcad, Archireport, Divalto, Cegid, EBP et EBP
+   Bâtiment, Sage (France), Odoo (plan propre). Batappli, Obat, Tolteck, Graneet, Onaya et
+   Extrabat : aucune documentation d'API trouvée le 2026-12-21, à reprendre s'ils en publient.
+   À demander : inscription de Lyxal aux portails partenaires de Cegid, EBP, Sage et MyUnisoft
+   (descriptions non publiques ; portail de Sage en 403 depuis l'environnement) ; comptes
+   d'essai Procore (bac à sable de développeur), Inqom (préproduction), PlanRadar, Fieldwire et
+   Finalcad.
 6. **C7 bis — commerce et logistique** : Sendcloud, Boxtal, Mondial Relay, Chronopost, Mirakl,
    Cdiscount, PrestaShop, WiziShop, Ankorstore, leboncoin (pro), Hiboutik, Lightspeed, Zelty,
    Zenchef, Weezevent. À demander : comptes marchands ou vendeurs.

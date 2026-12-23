@@ -222,6 +222,13 @@ pub const CHORUS_PRO: EmbeddedPackage = embedded!("chorus_pro");
 /// comptes, transactions, liens et demandes de paiement ; identifiants de l'application en
 /// en-têtes, joints au jeton d'un utilisateur rendu par un appel de connexion).
 pub const BRIDGE: EmbeddedPackage = embedded!("bridge");
+/// Connecteur Procore (gestion de chantier : projets, annuaire, documents, demandes
+/// d'information (RFI), plans, observations, liste de réserves, journal de chantier, photos,
+/// tâches, budget ; OAuth 2.0 ou compte de service en connexion d'application).
+pub const PROCORE: EmbeddedPackage = embedded!("procore");
+/// Connecteur Inqom (comptabilité : comptes, journaux, exercices, écritures, lignes d'écriture,
+/// balances, lettrages, cabinets et dossiers comptables ; OAuth 2.0).
+pub const INQOM: EmbeddedPackage = embedded!("inqom");
 /// Webhook entrant générique (réception seule).
 pub const WEBHOOK: EmbeddedPackage = embedded!("webhook");
 
@@ -288,6 +295,8 @@ pub const RELEASE_CONNECTORS: &[EmbeddedPackage] = &[
     INPI_RNE,
     CHORUS_PRO,
     BRIDGE,
+    PROCORE,
+    INQOM,
 ];
 
 /// Module `lyxal_connect`.

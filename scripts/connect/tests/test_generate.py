@@ -952,6 +952,35 @@ class LargeApi(unittest.TestCase):
             finally:
                 workspace.close()
 
+    def test_scope_rules_by_tag(self):
+        # Lot C7 (Procore) : une API rangée par étiquettes se délimite par `tag` ; avec `path`,
+        # les deux sont exigés ; ni l'un ni l'autre, ou un motif illisible : refusé
+        spec = copy.deepcopy(MINIMAL)
+        spec["paths"]["/v1/widgets"]["post"]["tags"] = ["Admin/Widgets"]
+        settings = SETTINGS.replace("[test]", '[scope]\nreason = "hors du périmètre"\n\n'
+                                    '[[scope.rules]]\ntag = "Admin/.*"\nkeep = false\nreason = "administration"\n\n'
+                                    '[[scope.rules]]\ntag = "Widgets"\npath = "/v1/widgets"\nservice = "catalog"\n\n[test]')
+        workspace = Workspace(spec, settings)
+        try:
+            self.assertEqual(workspace.run(), 0)
+            header = json.loads((workspace.directory / "connector.json").read_text(encoding="utf-8"))
+            self.assertEqual([service["id"] for service in header["services"]], ["catalog"])
+            content = json.loads((workspace.directory / "services" / "catalog.json").read_text(encoding="utf-8"))
+            self.assertEqual([operation["id"] for operation in content["operations"]], ["widget_list"])
+            coverage = (workspace.directory / "coverage.md").read_text(encoding="utf-8")
+            self.assertIn("| administration | 1 |", coverage)
+            self.assertIn("| hors du périmètre | 1 |", coverage)
+            self.assertEqual(workspace.run("--check"), 0)
+        finally:
+            workspace.close()
+        for bad in ('[scope]\nreason = "x"\n\n[[scope.rules]]\nkeep = true\n', '[scope]\nreason = "x"\n\n[[scope.rules]]\ntag = "("\n',
+                    '[scope]\nreason = "x"\n\n[[scope.rules]]\ntag = 3\npath = "/v1/widgets"\n'):
+            workspace = Workspace(MINIMAL, SETTINGS.replace("[test]", bad + "\n[test]"))
+            try:
+                self.assertNotEqual(workspace.run(), 0, bad)
+            finally:
+                workspace.close()
+
     def test_marked_properties_comma_lists_and_english_labels(self):
         spec = copy.deepcopy(MINIMAL)
         body = spec["paths"]["/v1/widgets"]["post"]["requestBody"]["content"]["application/json"]["schema"]
@@ -1132,6 +1161,29 @@ class LotC1(unittest.TestCase):
             self.assertEqual(workspace.run(), 0)
             fields = workspace.operations()["widget_create"]["input"]["fields"]
             self.assertEqual(fields["country"]["pipeline"][0]["rule"], "required_string")
+        finally:
+            workspace.close()
+
+    def test_open_values_drop_a_declared_list(self):
+        # Lot C7 (Procore) : la « liste » d'une unité de mesure est une phrase qui renvoie à un
+        # référentiel ; [inputs] open_values ne garde que le type, et le rapport le note
+        spec = copy.deepcopy(MINIMAL)
+        properties = spec["paths"]["/v1/widgets"]["post"]["requestBody"]["content"]["application/json"]["schema"]["properties"]
+        properties["uom"] = {"type": "string", "enum": ["Any value of the company list"]}
+        for settings, rule in ((SETTINGS, "enum"),
+                               (SETTINGS.replace("[test]", '[inputs]\nopen_values = ["uom"]\n\n[test]'), "required_string")):
+            workspace = Workspace(spec, settings)
+            try:
+                self.assertEqual(workspace.run(), 0)
+                fields = workspace.operations()["widget_create"]["input"]["fields"]
+                self.assertEqual(fields["uom"]["pipeline"][0]["rule"], rule)
+                coverage = (workspace.directory / "coverage.md").read_text(encoding="utf-8")
+                self.assertEqual("liste de valeurs déclarée non reprise" in coverage, rule == "required_string")
+            finally:
+                workspace.close()
+        workspace = Workspace(spec, SETTINGS.replace("[test]", '[inputs]\nopen_values = "uom"\n\n[test]'))
+        try:
+            self.assertNotEqual(workspace.run(), 0)
         finally:
             workspace.close()
 

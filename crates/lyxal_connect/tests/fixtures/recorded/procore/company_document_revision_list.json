@@ -1,0 +1,68 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "procore_company_id": 1,
+    "company_id": "exemple",
+    "document_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/rest/v2.0/companies/exemple/documents/exemple/revisions",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "procore-company-id": "1"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "link": "<https://api.procore.com/rest/page-2>; rel=\"next\""
+    },
+    "body": {
+      "data": [
+        {
+          "id": "12345",
+          "prostore_id": "933005548",
+          "url": "https://exemple.test/a",
+          "file_id": "933005548",
+          "file_name": "exemple",
+          "file_size": 1,
+          "file_version": 1,
+          "file_type": "exemple",
+          "created_by": {
+            "login": "carl.contractor@exemple.test",
+            "id": "161072",
+            "name": "Carl the Contractor"
+          },
+          "created_at": "2026-01-15T10:00:00Z"
+        }
+      ]
+    }
+  },
+  "output": {
+    "revisions": [
+      {
+        "id": "12345",
+        "prostore_id": "933005548",
+        "url": "https://exemple.test/a",
+        "file_id": "933005548",
+        "file_name": "exemple",
+        "file_size": 1,
+        "file_version": 1,
+        "file_type": "exemple",
+        "created_by": {
+          "login": "carl.contractor@exemple.test",
+          "id": "161072",
+          "name": "Carl the Contractor"
+        },
+        "created_at": "2026-01-15T10:00:00Z"
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api.procore.com/rest/page-2"
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "procore_company_id": 1,
+    "company_id": 1,
+    "vendor_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/rest/v1.0/companies/1/vendors/1/comments",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "procore-company-id": "1"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "link": "<https://api.procore.com/rest/page-2>; rel=\"next\""
+    },
+    "body": [
+      {
+        "id": 1,
+        "body": "This is a comment",
+        "created_at": "2013-11-08T00:00:00Z",
+        "rating": 1,
+        "attachments": [
+          {
+            "id": 1,
+            "name": "filename.ext",
+            "content_type": "application/vnd.ext",
+            "url": "https://storage.procore.com/v3/d/default/procore-files/1ZE258W9K804SAJJZX19JVAB3R?sig=signature-exemple"
+          }
+        ],
+        "created_by": {
+          "id": 161072,
+          "name": "Carl the Contractor",
+          "avatar_url": "http://s3.amazonaws.com/pro-core.com/prostore/20150713184222_production_74548228.gif?AWSAccessKeyId=CLE-EXEMPLE&Expires=2067964943&Signature=signature-exemple",
+          "initials": "LR"
+        }
+      }
+    ]
+  },
+  "output": [
+    {
+      "id": 1,
+      "body": "This is a comment",
+      "created_at": "2013-11-08T00:00:00Z",
+      "rating": 1,
+      "attachments": [
+        {
+          "id": 1,
+          "name": "filename.ext",
+          "content_type": "application/vnd.ext",
+          "url": "https://storage.procore.com/v3/d/default/procore-files/1ZE258W9K804SAJJZX19JVAB3R?sig=signature-exemple"
+        }
+      ],
+      "created_by": {
+        "id": 161072,
+        "name": "Carl the Contractor",
+        "avatar_url": "http://s3.amazonaws.com/pro-core.com/prostore/20150713184222_production_74548228.gif?AWSAccessKeyId=CLE-EXEMPLE&Expires=2067964943&Signature=signature-exemple",
+        "initials": "LR"
+      }
+    }
+  ],
+  "next": {
+    "url": "https://api.procore.com/rest/page-2"
+  }
+}

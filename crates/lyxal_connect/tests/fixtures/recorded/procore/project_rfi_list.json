@@ -1,0 +1,36 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "procore_company_id": 1,
+    "project_id": 1,
+    "filters_initiated_at": "2026-07-01T00:00:00Z...2026-07-31T23:59:59Z"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/rest/v1.0/projects/1/rfis",
+    "query": {
+      "filters[initiated_at]": "2026-07-01T00:00:00Z...2026-07-31T23:59:59Z"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "procore-company-id": "1"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "link": "<https://api.procore.com/rest/page-2>; rel=\"next\""
+    },
+    "body": [
+      1
+    ]
+  },
+  "output": [
+    1
+  ],
+  "next": {
+    "url": "https://api.procore.com/rest/page-2"
+  }
+}

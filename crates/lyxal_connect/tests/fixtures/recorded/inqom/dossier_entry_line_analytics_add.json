@@ -1,0 +1,52 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "apidata"
+  ],
+  "input": {
+    "dossier_id": 1,
+    "entry_lines_analytics": [
+      {
+        "EntryLineId": 1,
+        "Axises": [
+          {
+            "AxisId": 1,
+            "Unit": "Percent",
+            "Tags": []
+          }
+        ]
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/dossiers/1/analytics/entrylines/add",
+    "query": {},
+    "body_json": {
+      "EntryLinesAnalytics": [
+        {
+          "EntryLineId": 1,
+          "Axises": [
+            {
+              "AxisId": 1,
+              "Unit": "Percent",
+              "Tags": []
+            }
+          ]
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {}
+  },
+  "output": {}
+}

@@ -1,0 +1,71 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "procore_company_id": 1,
+    "company_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/rest/v1.0/offices",
+    "query": {
+      "company_id": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "procore-company-id": "1"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "link": "<https://api.procore.com/rest/page-2>; rel=\"next\""
+    },
+    "body": [
+      {
+        "id": 1,
+        "name": "Main Office",
+        "address": "100 Construction Lane",
+        "city": "Santa Barbara",
+        "state_code": "CA",
+        "country_code": "US",
+        "zip": "93101",
+        "phone": "0199000000",
+        "fax": "8059834321",
+        "division": "First",
+        "main_office": true,
+        "logo": {
+          "id": 42,
+          "name": "office-logo.png",
+          "url": "https://storage.procore.com/files/42/office-logo.png",
+          "filename": "office-logo.png"
+        }
+      }
+    ]
+  },
+  "output": [
+    {
+      "id": 1,
+      "name": "Main Office",
+      "address": "100 Construction Lane",
+      "city": "Santa Barbara",
+      "state_code": "CA",
+      "country_code": "US",
+      "zip": "93101",
+      "phone": "0199000000",
+      "fax": "8059834321",
+      "division": "First",
+      "main_office": true,
+      "logo": {
+        "id": 42,
+        "name": "office-logo.png",
+        "url": "https://storage.procore.com/files/42/office-logo.png",
+        "filename": "office-logo.png"
+      }
+    }
+  ],
+  "next": {
+    "url": "https://api.procore.com/rest/page-2"
+  }
+}

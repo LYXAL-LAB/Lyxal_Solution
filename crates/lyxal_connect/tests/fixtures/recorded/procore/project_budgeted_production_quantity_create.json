@@ -1,0 +1,136 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "procore_company_id": 1,
+    "project_id": 1,
+    "budgeted_production_quantity": {
+      "project_id": 1,
+      "cost_code_id": 1,
+      "quantity": 10.49,
+      "unit_of_measure": "sf",
+      "scheme": {
+        "claiming_scheme_id": 77,
+        "steps": [
+          {
+            "claiming_scheme_step_id": 501,
+            "planned_quantity": 200
+          },
+          {
+            "claiming_scheme_step_id": 502,
+            "planned_quantity": 0
+          }
+        ]
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/rest/v1.0/projects/1/budgeted_production_quantities",
+    "query": {},
+    "body_json": {
+      "budgeted_production_quantity": {
+        "project_id": 1,
+        "cost_code_id": 1,
+        "quantity": 10.49,
+        "unit_of_measure": "sf",
+        "scheme": {
+          "claiming_scheme_id": 77,
+          "steps": [
+            {
+              "claiming_scheme_step_id": 501,
+              "planned_quantity": 200
+            },
+            {
+              "claiming_scheme_step_id": 502,
+              "planned_quantity": 0
+            }
+          ]
+        }
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "procore-company-id": "1",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": 75414,
+      "unit_of_measure": "lf",
+      "project_id": 1,
+      "wbs_code_id": 1234,
+      "cost_code": {
+        "id": 12345,
+        "biller_id": 12345,
+        "biller_type": "Project",
+        "code": "300",
+        "created_at": "2015-05-15T00:00:00Z",
+        "deleted_at": "2017-07-29T21:39:40Z",
+        "full_code": "02-300",
+        "name": "Earthwork",
+        "parent_id": 2345,
+        "position": 1,
+        "sortable_code": "02-300",
+        "standard_cost_code_id": 122334,
+        "updated_at": "2015-05-15T00:00:00Z"
+      },
+      "quantity": 1000.5,
+      "updated_at": "2015-11-12T21:26:28Z",
+      "created_at": "2015-11-12T21:26:28Z",
+      "deleted_at": "2017-07-29T21:39:40Z",
+      "wbs_code": {
+        "id": 1234,
+        "flat_code": "02-300",
+        "description": "Earthwork",
+        "flat_name": "Earthwork"
+      },
+      "created_by": {
+        "login": "carl.contractor@exemple.test",
+        "id": 161072,
+        "name": "Carl the Contractor"
+      }
+    }
+  },
+  "output": {
+    "id": 75414,
+    "unit_of_measure": "lf",
+    "project_id": 1,
+    "wbs_code_id": 1234,
+    "cost_code": {
+      "id": 12345,
+      "biller_id": 12345,
+      "biller_type": "Project",
+      "code": "300",
+      "created_at": "2015-05-15T00:00:00Z",
+      "deleted_at": "2017-07-29T21:39:40Z",
+      "full_code": "02-300",
+      "name": "Earthwork",
+      "parent_id": 2345,
+      "position": 1,
+      "sortable_code": "02-300",
+      "standard_cost_code_id": 122334,
+      "updated_at": "2015-05-15T00:00:00Z"
+    },
+    "quantity": 1000.5,
+    "updated_at": "2015-11-12T21:26:28Z",
+    "created_at": "2015-11-12T21:26:28Z",
+    "deleted_at": "2017-07-29T21:39:40Z",
+    "wbs_code": {
+      "id": 1234,
+      "flat_code": "02-300",
+      "description": "Earthwork",
+      "flat_name": "Earthwork"
+    },
+    "created_by": {
+      "login": "carl.contractor@exemple.test",
+      "id": 161072,
+      "name": "Carl the Contractor"
+    }
+  }
+}

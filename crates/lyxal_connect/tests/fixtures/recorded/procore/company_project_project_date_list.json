@@ -1,0 +1,67 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "procore_company_id": 1,
+    "company_id": "exemple",
+    "project_id": "exemple",
+    "display_on_project_only": true
+  },
+  "request": {
+    "method": "GET",
+    "path": "/rest/v2.0/companies/exemple/projects/exemple/project_dates",
+    "query": {
+      "display_on_project_only": "true"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "procore-company-id": "1"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "link": "<https://api.procore.com/rest/page-2>; rel=\"next\""
+    },
+    "body": {
+      "data": {
+        "project_dates": [
+          {
+            "id": "1",
+            "name": "Start",
+            "date": "2014-07-09",
+            "actual_date": "2015-07-09",
+            "display_on_timeline": false
+          }
+        ],
+        "schedule_dates": {
+          "substantial_completion_date": "2015-02-25",
+          "finish_variance": "0 days",
+          "percentage_complete": 5
+        }
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "project_dates": [
+        {
+          "id": "1",
+          "name": "Start",
+          "date": "2014-07-09",
+          "actual_date": "2015-07-09",
+          "display_on_timeline": false
+        }
+      ],
+      "schedule_dates": {
+        "substantial_completion_date": "2015-02-25",
+        "finish_variance": "0 days",
+        "percentage_complete": 5
+      }
+    }
+  },
+  "next": {
+    "url": "https://api.procore.com/rest/page-2"
+  }
+}

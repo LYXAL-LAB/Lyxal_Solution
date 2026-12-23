@@ -1,0 +1,38 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "procore_company_id": 1,
+    "project_id": 1,
+    "country_code": "FR"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/rest/v1.0/projects/1/directory/filter_options/state_codes",
+    "query": {
+      "country_code": "FR"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "procore-company-id": "1"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "filter_value": "NY",
+        "label": "New York"
+      }
+    ]
+  },
+  "output": [
+    {
+      "filter_value": "NY",
+      "label": "New York"
+    }
+  ]
+}

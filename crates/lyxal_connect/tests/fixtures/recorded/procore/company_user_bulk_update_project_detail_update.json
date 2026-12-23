@@ -1,0 +1,58 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "procore_company_id": 1,
+    "company_id": "exemple",
+    "users": [
+      {
+        "user_id": "12345",
+        "project_id": "23456",
+        "permission_template_id": "34567"
+      }
+    ]
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/rest/v2.0/companies/exemple/users/bulk_update_project_details",
+    "query": {},
+    "body_json": {
+      "users": [
+        {
+          "user_id": "12345",
+          "project_id": "23456",
+          "permission_template_id": "34567"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "procore-company-id": "1",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "entities": [
+            {}
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "entities": [
+          {}
+        ]
+      }
+    ]
+  }
+}

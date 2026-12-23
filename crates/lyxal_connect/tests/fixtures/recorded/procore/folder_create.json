@@ -1,0 +1,144 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "procore_company_id": 1,
+    "project_id": 1,
+    "folder": {
+      "parent_id": 12,
+      "created_by_id": 160586,
+      "checked_out_until": "2022-08-12T12:42:34Z",
+      "name": "test_folder",
+      "is_tracked": true,
+      "explicit_permissions": true,
+      "custom_field_%{custom_field_definition_id}": "custom field value"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/rest/v1.0/folders",
+    "query": {
+      "project_id": "1"
+    },
+    "body_json": {
+      "folder": {
+        "parent_id": 12,
+        "created_by_id": 160586,
+        "checked_out_until": "2022-08-12T12:42:34Z",
+        "name": "test_folder",
+        "is_tracked": true,
+        "explicit_permissions": true,
+        "custom_field_%{custom_field_definition_id}": "custom field value"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "procore-company-id": "1",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": 2,
+      "name": "Subfolder",
+      "parent_id": 1,
+      "private": true,
+      "updated_at": "2017-01-04T21:27:18Z",
+      "is_tracked": true,
+      "tracked_folder": {},
+      "name_with_path": "Root Folder/Subfolder",
+      "folders": [
+        {}
+      ],
+      "files": [
+        {}
+      ],
+      "read_only": true,
+      "is_deleted": false,
+      "is_recycle_bin": false,
+      "has_children": true,
+      "has_children_files": true,
+      "has_children_folders": true,
+      "custom_fields": {
+        "custom_field_%{custom_field_string_definition_id}": {
+          "data_type": "string",
+          "value": "custom field value"
+        },
+        "custom_field_%{custom_field_decimal_definition_id}": {
+          "data_type": "decimal",
+          "value": 2.2
+        },
+        "custom_field_%{custom_field_boolean_definition_id}": {
+          "data_type": "boolean",
+          "value": true
+        },
+        "custom_field_%{custom_field_lov_entry_definition_id}": {
+          "data_type": "lov_entry",
+          "value": {
+            "id": 1,
+            "label": "Open"
+          }
+        },
+        "custom_field_%{custom_field_lov_entries_definition_id}": {
+          "data_type": "lov_entries",
+          "value": [
+            {}
+          ]
+        }
+      }
+    }
+  },
+  "output": {
+    "id": 2,
+    "name": "Subfolder",
+    "parent_id": 1,
+    "private": true,
+    "updated_at": "2017-01-04T21:27:18Z",
+    "is_tracked": true,
+    "tracked_folder": {},
+    "name_with_path": "Root Folder/Subfolder",
+    "folders": [
+      {}
+    ],
+    "files": [
+      {}
+    ],
+    "read_only": true,
+    "is_deleted": false,
+    "is_recycle_bin": false,
+    "has_children": true,
+    "has_children_files": true,
+    "has_children_folders": true,
+    "custom_fields": {
+      "custom_field_%{custom_field_string_definition_id}": {
+        "data_type": "string",
+        "value": "custom field value"
+      },
+      "custom_field_%{custom_field_decimal_definition_id}": {
+        "data_type": "decimal",
+        "value": 2.2
+      },
+      "custom_field_%{custom_field_boolean_definition_id}": {
+        "data_type": "boolean",
+        "value": true
+      },
+      "custom_field_%{custom_field_lov_entry_definition_id}": {
+        "data_type": "lov_entry",
+        "value": {
+          "id": 1,
+          "label": "Open"
+        }
+      },
+      "custom_field_%{custom_field_lov_entries_definition_id}": {
+        "data_type": "lov_entries",
+        "value": [
+          {}
+        ]
+      }
+    }
+  }
+}

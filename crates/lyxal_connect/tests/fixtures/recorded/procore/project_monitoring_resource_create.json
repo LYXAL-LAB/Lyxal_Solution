@@ -1,0 +1,78 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "procore_company_id": 1,
+    "project_id": 1,
+    "monitoring_resource": {
+      "description": "Senior Project Manager",
+      "start_date": "2017-02-15",
+      "end_date": "2017-07-31",
+      "unit_of_measure": "months",
+      "unit_cost": "2250.0",
+      "utilization": "1.0",
+      "budget_line_item_id": 42
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/rest/v1.0/projects/1/monitoring_resources",
+    "query": {},
+    "body_json": {
+      "monitoring_resource": {
+        "description": "Senior Project Manager",
+        "start_date": "2017-02-15",
+        "end_date": "2017-07-31",
+        "unit_of_measure": "months",
+        "unit_cost": "2250.0",
+        "utilization": "1.0",
+        "budget_line_item_id": 42
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "procore-company-id": "1",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": 999,
+      "description": "Senior Project Manager",
+      "start_date": "2017-02-15",
+      "end_date": "2017-07-31",
+      "unit_of_measure": "months",
+      "unit_cost": "2250.0",
+      "units_remaining": 5,
+      "forecast_to_complete": "11250.0",
+      "planned_total_cost": "13500.0",
+      "total_units": 6,
+      "utilization": "1.0",
+      "budget_line_item_id": 42,
+      "currency_configuration": {
+        "currency_iso_code": "USD"
+      }
+    }
+  },
+  "output": {
+    "id": 999,
+    "description": "Senior Project Manager",
+    "start_date": "2017-02-15",
+    "end_date": "2017-07-31",
+    "unit_of_measure": "months",
+    "unit_cost": "2250.0",
+    "units_remaining": 5,
+    "forecast_to_complete": "11250.0",
+    "planned_total_cost": "13500.0",
+    "total_units": 6,
+    "utilization": "1.0",
+    "budget_line_item_id": 42,
+    "currency_configuration": {
+      "currency_iso_code": "USD"
+    }
+  }
+}

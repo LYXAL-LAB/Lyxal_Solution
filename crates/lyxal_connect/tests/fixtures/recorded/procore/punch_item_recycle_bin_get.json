@@ -1,0 +1,405 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "procore_company_id": 1,
+    "project_id": 1,
+    "filters_category_id": [
+      "4211",
+      "none"
+    ]
+  },
+  "request": {
+    "method": "GET",
+    "path": "/rest/v1.1/punch_items/recycle_bin",
+    "query": {
+      "project_id": "1",
+      "filters[category_id]": [
+        "4211",
+        "none"
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "procore-company-id": "1"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "link": "<https://api.procore.com/rest/page-2>; rel=\"next\""
+    },
+    "body": {
+      "id": 83978,
+      "ball_in_court": [
+        {
+          "id": 1738090,
+          "name": "John Doe",
+          "locale": "ko"
+        }
+      ],
+      "closed_at": "2012-10-23T21:39:40Z",
+      "cost_impact": "yes_known",
+      "cost_impact_amount": "100.0",
+      "created_at": "2012-10-23T21:39:40Z",
+      "deleted_at": "2017-07-29T21:39:40Z",
+      "description": "exemple",
+      "due_date": "2013-09-30",
+      "name": "test 1 today",
+      "reference": "3A",
+      "schedule_impact": "yes_known",
+      "schedule_impact_days": 3,
+      "schedule_risk": "ml_high",
+      "schedule_risk_reason": "exemple",
+      "schedule_risk_confidence": 90,
+      "schedule_risk_probability": 90,
+      "position": 1,
+      "priority": "exemple",
+      "private": false,
+      "status": "Open",
+      "has_resolved_responses": true,
+      "has_unresolved_responses": true,
+      "updated_at": "2012-10-24T21:39:40Z",
+      "location": {
+        "id": 15504,
+        "name": "North Building>First Floor>Electrical Closet",
+        "node_name": "Electrical Closet",
+        "parent_id": 788866,
+        "created_at": "2016-08-01T23:33:54Z",
+        "updated_at": "2016-08-01T23:33:54Z",
+        "code": "L1",
+        "location_drawing_metadata": {
+          "drawing_revision_id": 42,
+          "extracted_location_hierarchy_id": 7,
+          "x": 0.88,
+          "y": 0.5,
+          "w": 0.1,
+          "h": 0.1,
+          "ml_generated_node_id": 101,
+          "created_at": "2016-08-01T23:33:54Z",
+          "updated_at": "2016-08-01T23:33:54Z",
+          "overridden": false,
+          "boundary_coordinates": [
+            {}
+          ],
+          "zoom_x": 0.5,
+          "zoom_y": 0.5,
+          "dpi": 72,
+          "drawing_png_file_id": "file-abc123",
+          "drawing_png_url": "https://example.com/drawing.png"
+        }
+      },
+      "trade": {
+        "id": 999,
+        "name": "09 - acoustical panels",
+        "active": true,
+        "updated_at": "2016-08-01T23:33:54Z"
+      },
+      "created_by": {
+        "id": 1738090,
+        "name": "John Doe",
+        "locale": "ko",
+        "company_name": "Brickworks"
+      },
+      "closed_by": {
+        "id": 1738090,
+        "name": "John Doe",
+        "locale": "ko",
+        "company_name": "Brickworks"
+      },
+      "punch_item_manager": {
+        "id": 1738090,
+        "name": "John Doe",
+        "locale": "ko",
+        "company_name": "Brickworks"
+      },
+      "final_approver": {
+        "id": 1738090,
+        "name": "John Doe",
+        "locale": "ko",
+        "company_name": "Brickworks"
+      },
+      "punch_item_type": {
+        "id": 44165,
+        "name": "Extra Work"
+      },
+      "category": {
+        "id": 4211,
+        "name": "Electrical",
+        "active": true
+      },
+      "cost_code": {
+        "id": 12345,
+        "name": "Earthwork"
+      },
+      "assignments": [
+        {
+          "id": 333675,
+          "approved": true,
+          "comment": "Completed",
+          "login_information_id": 420,
+          "login_information_name": "Edgar Admin",
+          "login_information": {
+            "id": 160586,
+            "login": "carl.contractor@exemple.test",
+            "name": "Carl Contractor"
+          },
+          "attachments": [
+            {}
+          ],
+          "vendor": {
+            "id": 161072,
+            "name": "SID Architecture"
+          },
+          "notified_at": "2018-06-25T22:22:42Z",
+          "responded_at": "2018-06-25T22:22:42Z",
+          "status": "unresolved",
+          "manager_accepted_at": "2018-10-26T18:15:26Z",
+          "user_name": "Edgar Admin",
+          "updated_at": "2018-10-26T18:15:26Z"
+        }
+      ],
+      "asset_ids": [
+        "01HRBC2PNKW5ZDJX7MQVE4TF8G",
+        "01HRBC5YVST8AMKN3XCJP6WD2H"
+      ],
+      "assignees": [
+        {
+          "id": 160586,
+          "login": "carl.contractor@exemple.test",
+          "name": "Carl Contractor"
+        }
+      ],
+      "workflow_status": "initiated",
+      "custom_status_id": 42,
+      "custom_status": {
+        "id": 42,
+        "name": "On Hold",
+        "default": false,
+        "is_active": true,
+        "legacy_workflow_status": "work_required",
+        "global_status": {
+          "id": 2,
+          "name": "OPEN"
+        }
+      },
+      "custom_fields": {
+        "custom_field_%{custom_field_string_definition_id}": {
+          "data_type": "string",
+          "value": "custom field value",
+          "variant": "phone_number"
+        },
+        "custom_field_%{custom_field_decimal_definition_id}": {
+          "data_type": "decimal",
+          "value": 2.2
+        },
+        "custom_field_%{custom_field_boolean_definition_id}": {
+          "data_type": "boolean",
+          "value": true
+        },
+        "custom_field_%{custom_field_lov_entry_definition_id}": {
+          "data_type": "lov_entry",
+          "value": {
+            "id": 1,
+            "label": "Open"
+          },
+          "variant": "with_code"
+        },
+        "custom_field_%{custom_field_lov_entries_definition_id}": {
+          "data_type": "lov_entries",
+          "value": [
+            {}
+          ]
+        }
+      }
+    }
+  },
+  "output": {
+    "id": 83978,
+    "ball_in_court": [
+      {
+        "id": 1738090,
+        "name": "John Doe",
+        "locale": "ko"
+      }
+    ],
+    "closed_at": "2012-10-23T21:39:40Z",
+    "cost_impact": "yes_known",
+    "cost_impact_amount": "100.0",
+    "created_at": "2012-10-23T21:39:40Z",
+    "deleted_at": "2017-07-29T21:39:40Z",
+    "description": "exemple",
+    "due_date": "2013-09-30",
+    "name": "test 1 today",
+    "reference": "3A",
+    "schedule_impact": "yes_known",
+    "schedule_impact_days": 3,
+    "schedule_risk": "ml_high",
+    "schedule_risk_reason": "exemple",
+    "schedule_risk_confidence": 90,
+    "schedule_risk_probability": 90,
+    "position": 1,
+    "priority": "exemple",
+    "private": false,
+    "status": "Open",
+    "has_resolved_responses": true,
+    "has_unresolved_responses": true,
+    "updated_at": "2012-10-24T21:39:40Z",
+    "location": {
+      "id": 15504,
+      "name": "North Building>First Floor>Electrical Closet",
+      "node_name": "Electrical Closet",
+      "parent_id": 788866,
+      "created_at": "2016-08-01T23:33:54Z",
+      "updated_at": "2016-08-01T23:33:54Z",
+      "code": "L1",
+      "location_drawing_metadata": {
+        "drawing_revision_id": 42,
+        "extracted_location_hierarchy_id": 7,
+        "x": 0.88,
+        "y": 0.5,
+        "w": 0.1,
+        "h": 0.1,
+        "ml_generated_node_id": 101,
+        "created_at": "2016-08-01T23:33:54Z",
+        "updated_at": "2016-08-01T23:33:54Z",
+        "overridden": false,
+        "boundary_coordinates": [
+          {}
+        ],
+        "zoom_x": 0.5,
+        "zoom_y": 0.5,
+        "dpi": 72,
+        "drawing_png_file_id": "file-abc123",
+        "drawing_png_url": "https://example.com/drawing.png"
+      }
+    },
+    "trade": {
+      "id": 999,
+      "name": "09 - acoustical panels",
+      "active": true,
+      "updated_at": "2016-08-01T23:33:54Z"
+    },
+    "created_by": {
+      "id": 1738090,
+      "name": "John Doe",
+      "locale": "ko",
+      "company_name": "Brickworks"
+    },
+    "closed_by": {
+      "id": 1738090,
+      "name": "John Doe",
+      "locale": "ko",
+      "company_name": "Brickworks"
+    },
+    "punch_item_manager": {
+      "id": 1738090,
+      "name": "John Doe",
+      "locale": "ko",
+      "company_name": "Brickworks"
+    },
+    "final_approver": {
+      "id": 1738090,
+      "name": "John Doe",
+      "locale": "ko",
+      "company_name": "Brickworks"
+    },
+    "punch_item_type": {
+      "id": 44165,
+      "name": "Extra Work"
+    },
+    "category": {
+      "id": 4211,
+      "name": "Electrical",
+      "active": true
+    },
+    "cost_code": {
+      "id": 12345,
+      "name": "Earthwork"
+    },
+    "assignments": [
+      {
+        "id": 333675,
+        "approved": true,
+        "comment": "Completed",
+        "login_information_id": 420,
+        "login_information_name": "Edgar Admin",
+        "login_information": {
+          "id": 160586,
+          "login": "carl.contractor@exemple.test",
+          "name": "Carl Contractor"
+        },
+        "attachments": [
+          {}
+        ],
+        "vendor": {
+          "id": 161072,
+          "name": "SID Architecture"
+        },
+        "notified_at": "2018-06-25T22:22:42Z",
+        "responded_at": "2018-06-25T22:22:42Z",
+        "status": "unresolved",
+        "manager_accepted_at": "2018-10-26T18:15:26Z",
+        "user_name": "Edgar Admin",
+        "updated_at": "2018-10-26T18:15:26Z"
+      }
+    ],
+    "asset_ids": [
+      "01HRBC2PNKW5ZDJX7MQVE4TF8G",
+      "01HRBC5YVST8AMKN3XCJP6WD2H"
+    ],
+    "assignees": [
+      {
+        "id": 160586,
+        "login": "carl.contractor@exemple.test",
+        "name": "Carl Contractor"
+      }
+    ],
+    "workflow_status": "initiated",
+    "custom_status_id": 42,
+    "custom_status": {
+      "id": 42,
+      "name": "On Hold",
+      "default": false,
+      "is_active": true,
+      "legacy_workflow_status": "work_required",
+      "global_status": {
+        "id": 2,
+        "name": "OPEN"
+      }
+    },
+    "custom_fields": {
+      "custom_field_%{custom_field_string_definition_id}": {
+        "data_type": "string",
+        "value": "custom field value",
+        "variant": "phone_number"
+      },
+      "custom_field_%{custom_field_decimal_definition_id}": {
+        "data_type": "decimal",
+        "value": 2.2
+      },
+      "custom_field_%{custom_field_boolean_definition_id}": {
+        "data_type": "boolean",
+        "value": true
+      },
+      "custom_field_%{custom_field_lov_entry_definition_id}": {
+        "data_type": "lov_entry",
+        "value": {
+          "id": 1,
+          "label": "Open"
+        },
+        "variant": "with_code"
+      },
+      "custom_field_%{custom_field_lov_entries_definition_id}": {
+        "data_type": "lov_entries",
+        "value": [
+          {}
+        ]
+      }
+    }
+  },
+  "next": {
+    "url": "https://api.procore.com/rest/page-2"
+  }
+}

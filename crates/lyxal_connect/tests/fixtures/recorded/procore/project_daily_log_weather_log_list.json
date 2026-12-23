@@ -1,0 +1,197 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "procore_company_id": 1,
+    "project_id": 1,
+    "filters_daily_log_segment_id": [
+      123456
+    ],
+    "per_page": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/rest/v1.1/projects/1/daily_logs/weather_logs",
+    "query": {
+      "per_page": "1",
+      "filters[daily_log_segment_id]": [
+        "123456"
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "procore-company-id": "1"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "id": 20160101,
+        "attachments": [
+          {
+            "id": 1,
+            "name": "exemple",
+            "url": "exemple"
+          }
+        ],
+        "average": 50,
+        "calamity": "Fire",
+        "comments": "Weather Log Comments",
+        "created_at": "2012-10-23T21:39:40Z",
+        "created_by": {
+          "id": 160586,
+          "login": "carl.contractor@exemple.test",
+          "name": "Carl Contractor"
+        },
+        "created_by_collaborator": false,
+        "custom_fields": {
+          "custom_field_%{custom_field_string_definition_id}": {
+            "data_type": "string",
+            "value": "custom field value",
+            "variant": "phone_number"
+          },
+          "custom_field_%{custom_field_decimal_definition_id}": {
+            "data_type": "decimal",
+            "value": 2.2
+          },
+          "custom_field_%{custom_field_boolean_definition_id}": {
+            "data_type": "boolean",
+            "value": true
+          },
+          "custom_field_%{custom_field_lov_entry_definition_id}": {
+            "data_type": "lov_entry",
+            "value": {},
+            "variant": "with_code"
+          },
+          "custom_field_%{custom_field_lov_entries_definition_id}": {
+            "data_type": "lov_entries",
+            "value": []
+          }
+        },
+        "date": "2016-05-19",
+        "datetime": "2016-05-19T12:00:00Z",
+        "deleted_at": "2017-07-29T21:39:40Z",
+        "is_weather_delay": 1,
+        "ground": "Dry",
+        "location": {
+          "id": 15504,
+          "name": "North Building>First Floor>Electrical Closet",
+          "node_name": "Electrical Closet",
+          "parent_id": 788866,
+          "created_at": "2016-08-01T23:33:54Z",
+          "updated_at": "2016-08-01T23:33:54Z"
+        },
+        "daily_log_segment_id": 123456,
+        "daily_log_segment": {
+          "id": 123456,
+          "name": "Morning Shift",
+          "description": "Work performed during the morning shift",
+          "deleted_at": "2025-01-15T10:30:00Z",
+          "deleted": false
+        },
+        "position": 1,
+        "precipitation": true,
+        "status": "approved",
+        "sky": "Clear",
+        "temperature": "Hot",
+        "time": "2012-10-24T21:39:40Z",
+        "time_hour": 15,
+        "time_minute": 39,
+        "wind": "Calm",
+        "updated_at": "2012-10-24T21:39:40Z",
+        "vendor": {
+          "id": 161072,
+          "name": "SID Architecture"
+        }
+      }
+    ]
+  },
+  "output": [
+    {
+      "id": 20160101,
+      "attachments": [
+        {
+          "id": 1,
+          "name": "exemple",
+          "url": "exemple"
+        }
+      ],
+      "average": 50,
+      "calamity": "Fire",
+      "comments": "Weather Log Comments",
+      "created_at": "2012-10-23T21:39:40Z",
+      "created_by": {
+        "id": 160586,
+        "login": "carl.contractor@exemple.test",
+        "name": "Carl Contractor"
+      },
+      "created_by_collaborator": false,
+      "custom_fields": {
+        "custom_field_%{custom_field_string_definition_id}": {
+          "data_type": "string",
+          "value": "custom field value",
+          "variant": "phone_number"
+        },
+        "custom_field_%{custom_field_decimal_definition_id}": {
+          "data_type": "decimal",
+          "value": 2.2
+        },
+        "custom_field_%{custom_field_boolean_definition_id}": {
+          "data_type": "boolean",
+          "value": true
+        },
+        "custom_field_%{custom_field_lov_entry_definition_id}": {
+          "data_type": "lov_entry",
+          "value": {},
+          "variant": "with_code"
+        },
+        "custom_field_%{custom_field_lov_entries_definition_id}": {
+          "data_type": "lov_entries",
+          "value": []
+        }
+      },
+      "date": "2016-05-19",
+      "datetime": "2016-05-19T12:00:00Z",
+      "deleted_at": "2017-07-29T21:39:40Z",
+      "is_weather_delay": 1,
+      "ground": "Dry",
+      "location": {
+        "id": 15504,
+        "name": "North Building>First Floor>Electrical Closet",
+        "node_name": "Electrical Closet",
+        "parent_id": 788866,
+        "created_at": "2016-08-01T23:33:54Z",
+        "updated_at": "2016-08-01T23:33:54Z"
+      },
+      "daily_log_segment_id": 123456,
+      "daily_log_segment": {
+        "id": 123456,
+        "name": "Morning Shift",
+        "description": "Work performed during the morning shift",
+        "deleted_at": "2025-01-15T10:30:00Z",
+        "deleted": false
+      },
+      "position": 1,
+      "precipitation": true,
+      "status": "approved",
+      "sky": "Clear",
+      "temperature": "Hot",
+      "time": "2012-10-24T21:39:40Z",
+      "time_hour": 15,
+      "time_minute": 39,
+      "wind": "Calm",
+      "updated_at": "2012-10-24T21:39:40Z",
+      "vendor": {
+        "id": 161072,
+        "name": "SID Architecture"
+      }
+    }
+  ],
+  "next": {
+    "page": 2
+  }
+}

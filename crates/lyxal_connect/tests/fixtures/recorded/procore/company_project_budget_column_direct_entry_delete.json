@@ -1,0 +1,36 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "procore_company_id": 1,
+    "company_id": "exemple",
+    "project_id": "exemple",
+    "budget_column_id": "123",
+    "wbs_code_id": "456"
+  },
+  "request": {
+    "method": "DELETE",
+    "path": "/rest/v2.0/companies/exemple/projects/exemple/budget_columns/123/direct_entries/456",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "procore-company-id": "1"
+    }
+  },
+  "response": {
+    "status": 202,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "receipt_id": "456"
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "receipt_id": "456"
+    }
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "apidata"
+  ],
+  "input": {
+    "company_id": 1,
+    "is_test_mode": false,
+    "shareholders": [
+      {
+        "FullOwnerShipShareCount": 1,
+        "UsufructShareCount": 1,
+        "BareOwnershipShareCount": 1,
+        "DistributionPercentageOfTaxableIncome": 2,
+        "DistributionPercentageOfCapitalGains": 2,
+        "PacageNumber": 1,
+        "MSANumber": 1
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/provisioning/companies/1/shareholders/bulk-import",
+    "query": {},
+    "body_json": {
+      "IsTestMode": false,
+      "Shareholders": [
+        {
+          "FullOwnerShipShareCount": 1,
+          "UsufructShareCount": 1,
+          "BareOwnershipShareCount": 1,
+          "DistributionPercentageOfTaxableIncome": 2,
+          "DistributionPercentageOfCapitalGains": 2,
+          "PacageNumber": 1,
+          "MSANumber": 1
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ImportShareholderResults": [
+        {
+          "AccountingFolderId": 1,
+          "ShareHolderType": "None",
+          "PersonId": 1,
+          "ParticipationId": 1,
+          "Warnings": [
+            "exemple"
+          ],
+          "Status": "Imported",
+          "FailureReason": "exemple"
+        }
+      ]
+    }
+  },
+  "output": {
+    "ImportShareholderResults": [
+      {
+        "AccountingFolderId": 1,
+        "ShareHolderType": "None",
+        "PersonId": 1,
+        "ParticipationId": 1,
+        "Warnings": [
+          "exemple"
+        ],
+        "Status": "Imported",
+        "FailureReason": "exemple"
+      }
+    ]
+  }
+}
