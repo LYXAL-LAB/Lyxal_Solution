@@ -440,7 +440,7 @@ Compléments du lot C7 bis :
   (`servicepoint.sendcloud.sc`) et API v2 ; à confirmer aux essais réels : jeton demandé avec la
   portée `api` (portées fines offertes, aucune exigée), en-tête `Link` de chaque liste, secret
   du webhook (clé de signature de l'intégration, sinon clé secrète de l'API), débit.
-* Weezevent (livré : 127 opérations de WeezTicket, WeezAccess et WeezPay) : webhooks (créés par
+* Weezevent (livré : 122 opérations de WeezTicket, WeezAccess et WeezPay) : webhooks (créés par
   Weezevent à la demande, signés par PBKDF2-HMAC-SHA256, corps en mot de passe et secret en
   sel, en-tête `SIGNATURE_256` : aucune vérification existante ne le couvre, primitive à
   demander au CTO pour `lyxal_crypto`) ; organisation en configuration de la connexion

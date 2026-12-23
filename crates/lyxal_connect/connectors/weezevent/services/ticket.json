@@ -988,62 +988,6 @@
       }
     },
     {
-      "id": "ticket_event_attendee_get_by_barcode",
-      "effect": "read",
-      "labels": {
-        "fr": "Lire un participant par le code-barres de son billet (WeezTicket)",
-        "en": "Retrieve attendee by barcode"
-      },
-      "input": {
-        "fields": {
-          "organization_id": {
-            "pipeline": [
-              {
-                "rule": "integer"
-              }
-            ],
-            "required": true
-          },
-          "event_id": {
-            "pipeline": [
-              {
-                "rule": "integer"
-              }
-            ],
-            "required": true
-          },
-          "barcode": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "required": true
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "GET",
-        "path": [
-          "ticket",
-          "organizations",
-          "input.organization_id",
-          "events",
-          "input.event_id",
-          "barcode",
-          "input.barcode"
-        ]
-      },
-      "errors": {
-        "style": "http_status"
-      }
-    },
-    {
       "id": "ticket_event_discount_code_list",
       "effect": "read",
       "labels": {

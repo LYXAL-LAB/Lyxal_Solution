@@ -19,14 +19,14 @@
         AND $pkg.header.auth[0].client_auth = "client_secret_post" AND $pkg.header.auth[0].default_scopes == []
         AND $pkg.header.test.operation = "service_check" AND $pkg.header.whoami IS NONE AND $pkg.header.triggers IS NONE
         AND array::sort($pkg.header.services.id) == ["access", "pay_catalog", "pay_events", "pay_transactions", "pay_wallets", "ticket"]
-        AND array::len($pkg.operations) = 127
+        AND array::len($pkg.operations) = 122
         AND $pkg.operations.id CONTAINSALL ["ticket_event_list", "ticket_event_attendee_list", "ticket_event_order_list", "access_scan_list", "pay_wallet_list", "pay_top_up_create", "pay_transaction_list", "pay_transfer_create", "service_check"]
         -- Chaque opération appelle une des trois API ; aucune portée exigée
         AND array::all($pkg.operations, |$o| $o.http.path[0] INSIDE ["ticket", "access", "pay"] AND ($o.scopes IS NONE OR $o.scopes == []))
         AND ($op("pay_wallet_list")).pagination == { style: "link_header" }
         AND ($op("ticket_discount_code_list")).pagination == { style: "offset_limit", param: "offset", size: "input.limit" }
         AND ($op("pay_price_list")).output IS NONE
-        AND array::len(array::filter($pkg.operations, |$o| $o.effect = "read")) = 60
+        AND array::len(array::filter($pkg.operations, |$o| $o.effect = "read")) = 57
         AND ($op("service_check")).input == { fields: {}, unknown_keys: "reject" }
         AND ($op("pay_wallet_get")).labels.fr = "Lire un porte-monnaie (WeezPay)";
 };

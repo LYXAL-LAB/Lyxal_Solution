@@ -112,6 +112,11 @@ style = "http_status"
 "POST /ticket/realms/accounts/protocol/openid-connect/token" = "point de jeton OAuth 2.0 (serveur accounts.weezevent.com) : appelé par le moyen d'authentification, jamais par une opération"
 "POST /realms/accounts/protocol/openid-connect/token" = "point de jeton OAuth 2.0 (serveur accounts.weezevent.com) : appelé par le moyen d'authentification, jamais par une opération"
 "POST /pay/v2/realms/accounts/protocol/openid-connect/token" = "point de jeton OAuth 2.0 (serveur accounts.weezevent.com) : appelé par le moyen d'authentification, jamais par une opération"
+"POST /pay/v2/organizations/{organization_id}/users" = "reçoit le mot de passe d'un utilisateur en entrée et le rend : un secret ne passe jamais par une opération déclarée"
+"GET /pay/v2/organizations/{organization_id}/users" = "la réponse décrite rend le mot de passe de chaque utilisateur : un secret ne passe jamais par une opération déclarée"
+"GET /pay/v2/organizations/{organization_id}/users/{user_id}" = "la réponse décrite rend le mot de passe de l'utilisateur : un secret ne passe jamais par une opération déclarée"
+"PATCH /pay/v2/organizations/{organization_id}/users/{user_id}" = "la réponse décrite rend le mot de passe de l'utilisateur : un secret ne passe jamais par une opération déclarée"
+"GET /ticket/organizations/{organization_id}/events/{eventId}/barcode/{barcode}" = "rend le secret TOTP du billet (totp_secret) : un secret ne passe jamais par une opération déclarée"
 
 # Réponses décrites comme un seul objet par la description alors que l'opération rend une liste :
 # corps entier rendu (aucun pointeur deviné)
@@ -140,9 +145,6 @@ operation = "service_check"
 # Valeurs sans type déclaré (max_choices d'une étape de menu : nombre décrit par son seul minimum ;
 # operator_wallet_id : type « int » inconnu d'OpenAPI) : tout type JSON admis
 untyped_values = true
-# Références extérieures d'un utilisateur : objet à clés libres (la description ne déclare qu'un
-# nom d'exemple, AnyValue), borné par sa taille sérialisée
-free_objects = ["external_ids"]
 
 [cases]
 auth = "oauth2_client_credentials"
@@ -166,7 +168,6 @@ website = "https://www.exemple.test/festival"
 "mike@waz.com" = "utilisateur@exemple.test"
 "john.weezdoe@weezevent.com" = "acheteur@exemple.test"
 "106 avenue ambroise croizat" = "1 rue de l'Exemple"
-"2001-01-25" = "2000-01-01"
 "1999-10-09" = "2000-01-01"
 
 [labels_fr]
@@ -260,10 +261,6 @@ pay_transaction_list = "Lister les transactions (WeezPay)"
 pay_transfer_create = "Créer un transfert entre deux porte-monnaie (WeezPay)"
 pay_transfer_get = "Lire un transfert (WeezPay)"
 pay_transfer_list = "Lister les transferts (WeezPay)"
-pay_user_create = "Créer un utilisateur (WeezPay)"
-pay_user_get = "Lire un utilisateur (WeezPay)"
-pay_user_list = "Lister les utilisateurs (WeezPay)"
-pay_user_update = "Modifier un utilisateur (WeezPay)"
 pay_wallet_action_create = "Lancer une action sur des porte-monnaie (WeezPay)"
 pay_wallet_create = "Créer un porte-monnaie (WeezPay)"
 pay_wallet_get = "Lire un porte-monnaie (WeezPay)"
@@ -279,7 +276,6 @@ pay_wallet_update = "Modifier un porte-monnaie (WeezPay)"
 ticket_async_task_list = "Lire l'état de tâches de fond (WeezTicket)"
 ticket_discount_code_list = "Lister les codes promotionnels (WeezTicket)"
 ticket_event_attendee_get = "Lire un participant d'un événement (WeezTicket)"
-ticket_event_attendee_get_by_barcode = "Lire un participant par le code-barres de son billet (WeezTicket)"
 ticket_event_attendee_list = "Lister les participants d'un événement (WeezTicket)"
 ticket_event_create = "Créer un événement (WeezTicket)"
 ticket_event_discount_code_action_create = "Créer, modifier ou supprimer des codes promotionnels par lot (WeezTicket)"
@@ -349,8 +345,6 @@ ticket_event_swap_history_list = "Lire l'historique des échanges de billets d'u
 "GET /pay/v2/organizations/{organization_id}/transactions/{transaction_id}" = "pay_transaction_get"
 "GET /pay/v2/organizations/{organization_id}/transfers" = "pay_transfer_list"
 "GET /pay/v2/organizations/{organization_id}/transfers/{transfer_id}" = "pay_transfer_get"
-"GET /pay/v2/organizations/{organization_id}/users" = "pay_user_list"
-"GET /pay/v2/organizations/{organization_id}/users/{user_id}" = "pay_user_get"
 "GET /pay/v2/organizations/{organization_id}/wallet-groups" = "pay_wallet_group_list"
 "GET /pay/v2/organizations/{organization_id}/wallet-groups/{wallet_group_id}" = "pay_wallet_group_get"
 "GET /pay/v2/organizations/{organization_id}/wallets" = "pay_wallet_list"
@@ -361,7 +355,6 @@ ticket_event_swap_history_list = "Lire l'historique des échanges de billets d'u
 "GET /ticket/organizations/{organization_id}/events/{eventId}" = "ticket_event_get"
 "GET /ticket/organizations/{organization_id}/events/{eventId}/attendees" = "ticket_event_attendee_list"
 "GET /ticket/organizations/{organization_id}/events/{eventId}/attendees/{attendee_id}" = "ticket_event_attendee_get"
-"GET /ticket/organizations/{organization_id}/events/{eventId}/barcode/{barcode}" = "ticket_event_attendee_get_by_barcode"
 "GET /ticket/organizations/{organization_id}/events/{eventId}/discount-codes" = "ticket_event_discount_code_list"
 "GET /ticket/organizations/{organization_id}/events/{eventId}/discount-codes/{discount_code_id}" = "ticket_event_discount_code_get"
 "GET /ticket/organizations/{organization_id}/events/{eventId}/orders" = "ticket_event_order_list"
@@ -383,7 +376,6 @@ ticket_event_swap_history_list = "Lire l'historique des échanges de billets d'u
 "PATCH /pay/v2/organizations/{organization_id}/products/{product_id}/components/{component_id}" = "pay_product_component_update"
 "PATCH /pay/v2/organizations/{organization_id}/products/{product_id}/menu-steps/{menu_step_id}" = "pay_product_menu_step_update"
 "PATCH /pay/v2/organizations/{organization_id}/products/{product_id}/variants/{variant_id}" = "pay_product_variant_update"
-"PATCH /pay/v2/organizations/{organization_id}/users/{user_id}" = "pay_user_update"
 "PATCH /pay/v2/organizations/{organization_id}/wallet-groups/{wallet_group_id}" = "pay_wallet_group_update"
 "PATCH /pay/v2/organizations/{organization_id}/wallets/{wallet_id}" = "pay_wallet_update"
 "POST /access/organizations/{organization_id}/checkpoints/{checkpoint_id}/scans" = "access_scan_create"
@@ -402,7 +394,6 @@ ticket_event_swap_history_list = "Lire l'historique des échanges de billets d'u
 "POST /pay/v2/organizations/{organization_id}/top-ups" = "pay_top_up_create"
 "POST /pay/v2/organizations/{organization_id}/transactions/actions" = "pay_transaction_action_create"
 "POST /pay/v2/organizations/{organization_id}/transfers" = "pay_transfer_create"
-"POST /pay/v2/organizations/{organization_id}/users" = "pay_user_create"
 "POST /pay/v2/organizations/{organization_id}/wallet-groups" = "pay_wallet_group_create"
 "POST /pay/v2/organizations/{organization_id}/wallet-groups/actions" = "pay_wallet_group_action_create"
 "POST /pay/v2/organizations/{organization_id}/wallets" = "pay_wallet_create"

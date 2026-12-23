@@ -2147,7 +2147,7 @@ appelée avec une clé : les essais réels viennent à l'étape finale (§9).
 
 * Connecteurs livrés : `sendcloud` (119 opérations de l'API v3 dans 16 services, déclencheur
   `events` vérifié en `hmac`), `boxtal` (8 opérations de l'API v3 dans 2 services) et
-  `weezevent` (127 opérations de WeezTicket, WeezAccess et WeezPay dans 6 services, dont l'essai
+  `weezevent` (122 opérations de WeezTicket, WeezAccess et WeezPay dans 6 services, dont l'essai
   `service_check` écrit à la main). Descriptions de Sendcloud et de Weezevent sous licence
   Apache 2.0, recopiées ; celle de Boxtal sans licence, non recopiée.
 * Fonctions de `lyxal_core` réutilisées : celles des pipelines d'entrée générés (`integer`,
