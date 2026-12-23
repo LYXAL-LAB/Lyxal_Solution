@@ -594,7 +594,7 @@ et Bridge (lot CM2) ») ; reste à faire :
   nouvelle clé remplace l'ancienne), cache de la clé par nœud (lue dans `lyxal_secrets` à
   chaque appel), journal et événement de l'enregistrement et de la destruction de la clé,
   fiche de la clé (et du secret client) d'une organisation supprimée laissée dans le
-  coffre-fort ; décisions hors plan de M3 **à valider par le CTO** (plan §17.22) ;
+  coffre-fort ; décisions hors plan de M3 validées par le CTO le 2026-12-23 (délégation) (plan §17.22) ;
 * **Groupe B, besoins `lyxal_crypto` signalés, décidés par le CTO le 2026-12-23** (plan
   §17.8) : certificat client TLS (Treezor ; règle §11.3 n° 10 à changer) : pas maintenant ;
   OAuth 1.0a (signature HMAC-SHA1) : non.

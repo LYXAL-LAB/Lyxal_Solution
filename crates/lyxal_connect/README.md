@@ -1126,8 +1126,7 @@ que **chaque requête** soit signée par la clé privée de l'application, en pl
   signature par `RsaPublicKey::verify_rs256`), `tests/authentifications.test.surql`.
 * **Non fait dans ce lot** : connecteur `fintecture` (lot CM3), signature de la demande de
   jeton, autre identifiant de clé que celui du client, rotation avec chevauchement, cache de la
-  clé par nœud, journal de l'enregistrement de la clé. Décisions hors plan, **à valider par le
-  CTO** : plan §17.22.
+  clé par nœud, journal de l'enregistrement de la clé. Décisions hors plan, validées par le CTO le 2026-12-23 (délégation) : plan §17.22.
 
 ## Membre rendu d'une union GraphQL (lot F2)
 
