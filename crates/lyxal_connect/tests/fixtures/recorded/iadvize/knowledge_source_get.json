@@ -1,0 +1,89 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth2/token",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 43200
+      }
+    }
+  },
+  "input": {
+    "knowledge_source_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query KnowledgeSource($knowledgeSourceId: UUID!) {\n  knowledgeSource(knowledgeSourceId: $knowledgeSourceId) {\n    id\n    name\n    project { archivedAt currency deskIdentifier id name url }\n  }\n}",
+      "variables": {
+        "knowledgeSourceId": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+      },
+      "operationName": "KnowledgeSource"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "knowledgeSource": {
+          "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+          "name": "exemple",
+          "project": {
+            "archivedAt": "2026-01-15T10:00:00Z",
+            "currency": "ADP",
+            "deskIdentifier": "exemple",
+            "id": "exemple",
+            "name": "exemple",
+            "url": "exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "knowledge_source": {
+      "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+      "name": "exemple",
+      "project": {
+        "archivedAt": "2026-01-15T10:00:00Z",
+        "currency": "ADP",
+        "deskIdentifier": "exemple",
+        "id": "exemple",
+        "name": "exemple",
+        "url": "exemple"
+      }
+    }
+  }
+}

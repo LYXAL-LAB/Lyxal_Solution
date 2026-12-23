@@ -39,8 +39,14 @@
 //!   de l'appelant, puis détruit en session système sa clé de signature et son secret client
 //!   (`fn::connect_app_secret_destroy` : `CONNECT_APP_IN_USE` tant qu'une connexion non
 //!   supprimée s'en sert ; fiche absente ou que `lyxal_connect` ne possède pas seul : laissée),
-//!   puis supprime la ligne au nom de l'appelant. Un échec de destruction est rendu ; la
-//!   suppression est rejouable.
+//!   puis supprime la ligne au nom de l'appelant. Chaque destruction **ferme d'abord
+//!   l'application** (`disabled`) dans la transaction où elle contrôle qu'aucune connexion ne
+//!   s'en sert (`fn::connect_app_close`) : entre la destruction et la suppression de la ligne,
+//!   aucune connexion ne s'y rattache (`CONNECT_APP_DISABLED`, création comme conclusion d'un
+//!   parcours OAuth), et une création simultanée entre en conflit d'écriture avec la fermeture
+//!   (garde `connect_connection_app_guard` : la connexion écrit la ligne de l'application),
+//!   rejoué par le store. Un échec de destruction est rendu ; l'application reste désactivée
+//!   (`fn::connect_app_update` la rouvre) et la suppression est rejouable.
 //! * **Révocation** : `fn::connect_connection_revoke` au nom de l'appelant, puis révocation au
 //!   mieux chez le fournisseur (point de révocation de la définition, RFC 7009) ; l'issue est
 //!   notée au journal (`fn::connect_connection_remote_revoke_record`), un échec n'empêche rien.
@@ -551,10 +557,15 @@ impl Connections {
     /// qu'une connexion non supprimée s'en sert) ; son secret client est ensuite détruit dans
     /// `lyxal_secrets` (`fn::connect_app_secret_destroy`, session système, même refus ; fiche
     /// absente, ou que `lyxal_connect` ne possède pas seul : rien n'est détruit), puis
-    /// l'application est supprimée (`fn::connect_app_delete`). Un échec de destruction est
-    /// rendu (`CONNECT_SECRET_UNAVAILABLE`) et l'application reste en place : la suppression est
-    /// rejouable. Une application propre à une connexion est refusée
-    /// (`CONNECT_INVALID_PARAMETERS`) : elle part avec sa connexion.
+    /// l'application est supprimée (`fn::connect_app_delete`). La première destruction ferme
+    /// l'application aux nouveaux usages (`disabled`) dans l'écriture qui contrôle qu'elle n'est
+    /// pas servie : aucune connexion ne s'y rattache entre la destruction et la suppression de
+    /// la ligne, et la création simultanée d'une connexion entre en conflit avec la fermeture
+    /// (une seule des deux est validée). Un échec de destruction est rendu
+    /// (`CONNECT_SECRET_UNAVAILABLE`) et l'application reste en place, désactivée
+    /// (`fn::connect_app_update` la rouvre) : la suppression est rejouable. Une application
+    /// propre à une connexion est refusée (`CONNECT_INVALID_PARAMETERS`) : elle part avec sa
+    /// connexion.
     pub async fn delete_app(&self, caller: &ConnectStore, app: &str) -> ConnectResult<AppDeleted> {
         let reference = || AppRefParams {
             app: app.to_string(),

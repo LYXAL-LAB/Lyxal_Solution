@@ -1,0 +1,92 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "public-api"
+  },
+  "input": {
+    "status": [
+      "ANSWERED",
+      "RINGING"
+    ],
+    "interface": [
+      "SIP",
+      "MOBILE"
+    ],
+    "limit_count": 1,
+    "limit_offset": 0
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/calls/current",
+    "query": {},
+    "body_json": {
+      "status": [
+        "ANSWERED",
+        "RINGING"
+      ],
+      "interface": [
+        "SIP",
+        "MOBILE"
+      ],
+      "limit_count": 1,
+      "limit_offset": 0
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "user_id": 123456,
+      "team_id": 654321,
+      "limit_offset_setted": 19479170,
+      "limit_count_setted": 1,
+      "total_current_calls_count": 54783,
+      "current_calls_list_count": 1,
+      "current_calls_list": [
+        {
+          "call_id": "9058220947198957713",
+          "type": "USER_CALL",
+          "direction": "IN",
+          "user_id": 123456,
+          "ivr_id": 234567,
+          "from_number": "Unknown",
+          "to_number": "33199000002",
+          "interface": "APP",
+          "status": "ANSWERED",
+          "recording": false,
+          "mute": false,
+          "hold": false,
+          "channel_id": "d24da4f1-b267-4bb7-aea8-7f92296abe09",
+          "creation_date": "2018-08-12T12:12:40.53Z"
+        }
+      ]
+    }
+  },
+  "output": {
+    "current": [
+      {
+        "call_id": "9058220947198957713",
+        "type": "USER_CALL",
+        "direction": "IN",
+        "user_id": 123456,
+        "ivr_id": 234567,
+        "from_number": "Unknown",
+        "to_number": "33199000002",
+        "interface": "APP",
+        "status": "ANSWERED",
+        "recording": false,
+        "mute": false,
+        "hold": false,
+        "channel_id": "d24da4f1-b267-4bb7-aea8-7f92296abe09",
+        "creation_date": "2018-08-12T12:12:40.53Z"
+      }
+    ]
+  }
+}

@@ -1,0 +1,146 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth2/token",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 43200
+      }
+    }
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query RoutingRulesV2($projectIds: [LegacyId!], $name: String, $channel: Channel, $before: String, $after: String, $first: Int, $last: Int) {\n  routingRulesV2(projectIds: $projectIds, name: $name, channel: $channel, before: $before, after: $after, first: $first, last: $last) {\n    edges { cursor node { canReceiveTransferredConversations createdAt id name project { archivedAt currency deskIdentifier id name url } targetingRules { createdAt deletedAt enabled engagementCampaign { id } id name routingRule { id } updatedAt } totalConversationQueueSlots updatedAt } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+      "variables": {},
+      "operationName": "RoutingRulesV2"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "routingRulesV2": {
+          "edges": [
+            {
+              "cursor": "exemple",
+              "node": {
+                "canReceiveTransferredConversations": false,
+                "createdAt": "2026-01-15T10:00:00Z",
+                "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+                "name": "exemple",
+                "project": {
+                  "archivedAt": "2026-01-15T10:00:00Z",
+                  "currency": "ADP",
+                  "deskIdentifier": "exemple",
+                  "id": "exemple",
+                  "name": "exemple",
+                  "url": "exemple"
+                },
+                "targetingRules": [
+                  {
+                    "createdAt": "2026-01-15T10:00:00Z",
+                    "deletedAt": "2026-01-15T10:00:00Z",
+                    "enabled": false,
+                    "engagementCampaign": {
+                      "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+                    },
+                    "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+                    "name": "exemple",
+                    "routingRule": {
+                      "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+                    },
+                    "updatedAt": "2026-01-15T10:00:00Z"
+                  }
+                ],
+                "totalConversationQueueSlots": 1,
+                "updatedAt": "2026-01-15T10:00:00Z"
+              }
+            }
+          ],
+          "pageInfo": {
+            "endCursor": "exemple",
+            "hasNextPage": true,
+            "hasPreviousPage": false,
+            "startCursor": "exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "routing_rules_v2": [
+      {
+        "cursor": "exemple",
+        "node": {
+          "canReceiveTransferredConversations": false,
+          "createdAt": "2026-01-15T10:00:00Z",
+          "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+          "name": "exemple",
+          "project": {
+            "archivedAt": "2026-01-15T10:00:00Z",
+            "currency": "ADP",
+            "deskIdentifier": "exemple",
+            "id": "exemple",
+            "name": "exemple",
+            "url": "exemple"
+          },
+          "targetingRules": [
+            {
+              "createdAt": "2026-01-15T10:00:00Z",
+              "deletedAt": "2026-01-15T10:00:00Z",
+              "enabled": false,
+              "engagementCampaign": {
+                "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+              },
+              "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+              "name": "exemple",
+              "routingRule": {
+                "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+              },
+              "updatedAt": "2026-01-15T10:00:00Z"
+            }
+          ],
+          "totalConversationQueueSlots": 1,
+          "updatedAt": "2026-01-15T10:00:00Z"
+        }
+      }
+    ]
+  },
+  "next": {
+    "after": "exemple"
+  }
+}

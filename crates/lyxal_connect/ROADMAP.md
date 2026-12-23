@@ -145,7 +145,8 @@ réalisé en partie (README, « Connecteurs du lot C4 ») ; C5 réalisé en part
 « Connecteurs du lot C5 ») ; C6 réalisé en partie (README, « Connecteurs du lot C6 ») ; C6 bis
 réalisé (Swan : README, « Connecteurs du lot C6 bis ») ; C7 réalisé en partie (README, « Connecteurs du lot C7 ») ;
 C7 bis réalisé en partie (README, « Connecteurs du lot C7 bis ») ;
-C3 bis, C7 ter et C7 quater programme France ci-dessous ; C8 à C29 intérêt fort ;
+C7 ter réalisé en partie (README, « Connecteurs du lot C7 ter ») ;
+C3 bis et C7 quater programme France ci-dessous ; C8 à C29 intérêt fort ;
 C30 à C122 moyen ; C123 à C153 faible ; puis la longue traîne à la demande. Compléments du lot
 C1 :
 
@@ -427,6 +428,49 @@ Compléments du lot C7 :
   Bâtiment, Sage (portails partenaires sur inscription) et Odoo (JSON-RPC et JSON-2 sans
   OpenAPI : plan propre) : reportés, aucune description publique lisible par machine.
 
+Compléments du lot C7 ter :
+
+* Ringover (livré : 165 opérations de l'API publique v2) : webhooks (18 événements décrits ;
+  créer un webhook rend sa clé de signature `signing_key` : abonnement à tenir en Rust, clé
+  rangée dans `lyxal_secrets`, puis déclencheur ; schéma de signature à lire dans la
+  documentation à ce moment) ; création d'un contact (`POST /contacts`, corps à deux formes :
+  opération à écrire à la main) ; envoi d'un enregistrement à Empower (`multipart/form-data`) et
+  import CSV de prospects ; téléchargement d'un fichier du CDN ; statistiques d'Empower à sortie
+  JSON ou CSV ; salles de conférence et réunions à code d'accès (chemin Rust qui retire le
+  code) ; provisionnement SCIM (hors connecteur) ; « qui suis-je » ; déclencheurs par
+  interrogation (journal des appels par `last_id_returned`) ; à confirmer aux essais réels : clé
+  acceptée sans préfixe dans `Authorization`, hôte de la région des États-Unis, fin des listes
+  par décalage, plafond `limit_offset`, débit (2 par seconde), forme des corps d'erreur.
+* iAdvize (livré : 55 opérations de l'API GraphQL) : mutations dont les refus sont rendus dans
+  `userErrors` d'une réponse `200` (8 : rattachements d'un utilisateur professionnel, suppression
+  d'un utilisateur, message d'un robot) et anonymisations à issue `succeeded` (2) : style
+  d'erreur lisant une liste de refus à côté d'un objet nul à proposer au CTO, ou fonctions
+  propres ; création et modification d'un utilisateur (mot de passe en entrée : chemin Rust) ;
+  indicateurs `metrics` (champs à arguments obligatoires), réponses aux enquêtes de
+  satisfaction et données personnalisées d'une conversation (documents à écrire à la main) ;
+  unions non développées dans les sélections (`KnowledgeSource.details`, `RoutingRule.routingMode`,
+  `Conversation.customData`) ; webhooks et API REST historique ; « qui suis-je » ; à confirmer
+  aux essais réels : demande de jeton `grant_type=password` et sa durée, limite de 10 connexions
+  par minute, plafond de `first`, forme de `errors[].extensions.code`, débit.
+* Didomi (reporté) : description OpenAPI 3.0.2 publique (`api.didomi.io/docs`, sans licence) ;
+  le moyen `session` suffit (`POST /v1/sessions`, clé d'API et secret contre un jeton d'une
+  heure) ; la description est trop inexacte pour générer : listes décrites en tableaux quand le
+  service rend `{ total, limit, skip, data }`, `$limit` et `$skip` absents de la plupart des
+  listes, schémas référencés manquants (`#/definitions/…`), paramètre de chemin non déclaré ;
+  à reprendre avec une description corrigée à la main (pagination, sorties) puis générée.
+* Docage (reporté) : description OpenAPI 3.1.1 publique (`api.docage.com/openapi/v2-fr.json`,
+  sans licence), Basic (adresse électronique et clé d'API) ; toutes les listes sont des `GET` à
+  corps de requête, que le transport déclaré n'envoie pas et que le générateur exclut, et le
+  dépôt des documents d'un parcours de signature est en `multipart/form-data` de fichiers
+  (`POST /TransactionFiles`, création complète d'une transaction) : formats à décider avant le
+  connecteur (corps d'un `GET` ; envoi de fichiers).
+* Diabolocom (collection Postman seulement), Universign, Sarbacane et Societe.com (références
+  en pages HTML), Pappers (documentation refusée depuis l'environnement, `403`, aucune
+  description servie sans clé), Plezi (portail des développeurs injoignable, description de
+  l'application en `500`), Kaspr, Axeptio, Lex Persona (Goodflag), Oodrive Sign et Contralia
+  (aucune description publique trouvée le 2026-12-23) : reportés, aucune description publique
+  lisible par machine.
+
 Compléments du lot C7 bis :
 
 * Sendcloud (livré : 119 opérations de l'API v3) : envois `multipart/form-data` (fichiers d'un
@@ -544,9 +588,13 @@ d'instruction non publiés sauf mention contraire).
    Chronopost, PrestaShop, Cdiscount, WiziShop, leboncoin (pro), Hiboutik, Lightspeed, Zelty,
    Zenchef. À demander : comptes marchands ou vendeurs (Sendcloud, Boxtal, Ankorstore), client
    d'API de Weezevent (remis par son assistance), accès aux portails de Mirakl et d'Hiboutik.
-7. **C7 ter — signature, téléphonie, marketing, données d'entreprises** : Universign, Docage, Lex
-   Persona, Oodrive Sign, Contralia, Ringover, Diabolocom, iAdvize, Sarbacane, Plezi, Didomi,
-   Axeptio, Pappers, Societe.com, Kaspr. À demander : comptes et clés des éditeurs.
+7. **C7 ter — signature, téléphonie, marketing, données d'entreprises** : réalisé en partie
+   (README, « Connecteurs du lot C7 ter » : Ringover, iAdvize). Reste, listé ci-dessus
+   (« Compléments du lot C7 ter ») : Didomi (description à corriger à la main), Docage (`GET` à
+   corps de requête et dépôts multipart d'abord), Universign, Lex Persona, Oodrive Sign,
+   Contralia, Diabolocom, Sarbacane, Plezi, Axeptio, Pappers, Societe.com, Kaspr. À demander :
+   comptes et clés des éditeurs (Ringover, iAdvize, Didomi, Docage) et, pour ceux qui n'en
+   publient pas, une description lisible par machine de leur API.
 8. **C7 quater — hébergeurs français** : OVHcloud (signature propre des requêtes, à étudier), Scaleway,
    Gandi, Infomaniak, IONOS ; à articuler avec `lyxal_infra` (DNS déjà piloté chez Scaleway).
 
@@ -654,6 +702,20 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
 
 ## Points soumis au CTO
 
+* Décisions prises au lot C7 ter, absentes du plan (README, « Décisions prises au lot C7 ter »,
+  plan §17.24, validées par le CTO le 2026-12-23 (délégation)) : garde `connect_connection_app_guard` qui écrit
+  `connect_app.guarded_at` à chaque rattachement d'une connexion, fermeture d'une application
+  (`fn::connect_app_close`) avant la destruction de ses secrets, application laissée désactivée
+  après une destruction en échec, écritures de garde hors du journal, refus
+  `CONNECT_APP_DISABLED` d'un parcours OAuth dont l'application n'est plus active ; deux
+  connecteurs livrés sur quinze services visés ; catégorie `telephony` ; région de Ringover en
+  étiquette d'adresse et clé posée sans préfixe ; numéros d'exemple entiers du fournisseur
+  gardés dans les cas de Ringover ; schéma d'iAdvize extrait du script de sa documentation ;
+  moyen `session` pour l'échange par mot de passe d'iAdvize ; mutations d'iAdvize à
+  `userErrors` exclues ; clé publique de la messagerie authentifiée jamais sélectionnée.
+* Formats signalés (lot C7 ter, aucune implémentation) : corps de requête d'un `GET` (Docage) ;
+  liste de refus rendue à côté d'un objet nul dans une réponse GraphQL `200` (`userErrors`
+  d'iAdvize) ; garde non vérifiée sur TiKV (moteur indisponible dans l'environnement).
 * Décisions prises au lot C7 bis, absentes du plan (README, « Décisions prises au lot C7 bis »,
   **à valider**) : catégories `logistics` et `events` ; cas d'un moyen `basic` produits par le
   générateur (en-tête attendu) et rejoués par le banc ; types déclarés ensemble contrôlés par

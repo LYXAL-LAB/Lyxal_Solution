@@ -1,0 +1,89 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth2/token",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 43200
+      }
+    }
+  },
+  "input": {
+    "knowledge_source_create_input": {
+      "projectId": 1,
+      "name": "exemple",
+      "details": {}
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation KnowledgeSourceCreate($knowledgeSourceCreateInput: KnowledgeSourceCreateInput!) {\n  knowledgeSourceCreate(knowledgeSourceCreateInput: $knowledgeSourceCreateInput) {\n    knowledgeSource { id name project { id } }\n  }\n}",
+      "variables": {
+        "knowledgeSourceCreateInput": {
+          "projectId": 1,
+          "name": "exemple",
+          "details": {}
+        }
+      },
+      "operationName": "KnowledgeSourceCreate"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "knowledgeSourceCreate": {
+          "knowledgeSource": {
+            "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+            "name": "exemple",
+            "project": {
+              "id": "exemple"
+            }
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "knowledge_source": {
+      "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+      "name": "exemple",
+      "project": {
+        "id": "exemple"
+      }
+    }
+  }
+}

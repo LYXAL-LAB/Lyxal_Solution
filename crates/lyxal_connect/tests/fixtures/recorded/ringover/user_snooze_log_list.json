@@ -1,0 +1,68 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "public-api"
+  },
+  "input": {
+    "user_id": 1,
+    "limit_count": 1,
+    "limit_offset": 0
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/users/1/snooze/log",
+    "query": {
+      "limit_count": "1",
+      "limit_offset": "0"
+    },
+    "headers": {
+      "authorization": "jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "user_id": 234234,
+      "team_id": 234234,
+      "last_id_offset_setted": 19479170,
+      "limit_count_setted": 1,
+      "snooze_log_list_count": 1,
+      "snooze_log_list": [
+        {
+          "state": "state",
+          "name": "name",
+          "label": "label",
+          "label_fr": "label",
+          "label_en": "label",
+          "label_es": "label",
+          "comment": "a comment",
+          "creation_date": "2018-08-12T12:12:40.53Z",
+          "end_date": "2018-08-12T12:12:40.53Z"
+        }
+      ],
+      "total_snooze_log_count": 1337
+    }
+  },
+  "output": {
+    "log": [
+      {
+        "state": "state",
+        "name": "name",
+        "label": "label",
+        "label_fr": "label",
+        "label_en": "label",
+        "label_es": "label",
+        "comment": "a comment",
+        "creation_date": "2018-08-12T12:12:40.53Z",
+        "end_date": "2018-08-12T12:12:40.53Z"
+      }
+    ]
+  },
+  "next": {
+    "limit_offset": 1
+  }
+}

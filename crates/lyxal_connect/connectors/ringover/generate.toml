@@ -1,0 +1,563 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur ringover (lot C7 ter ; plan
+# §17.24). API publique v2 de Ringover (téléphonie d'entreprise : appels, campagnes d'appels,
+# contacts, conversations SMS et WhatsApp, analyse Empower, réunions), générée depuis la
+# description OpenAPI 3.1.1 servie sans compte par Ringover, puis relue (plan §6.3).
+#
+# Licence « Proprietary » : description non recopiée dans le dépôt. Régénérer : télécharger
+# [source] download puis
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/ringover --spec <fichier>
+# (scripts/connect/spec_watch.py --fetch compare son empreinte à celle notée dans coverage.md).
+#
+# Région choisie par la connexion (étiquette d'adresse region de connector.json : public-api
+# pour l'Europe, public-api-us pour les États-Unis ; une clé d'API ne vaut que pour sa région).
+
+[connector]
+id = "ringover"
+version = "0.1.0"
+stability = "beta"
+categories = ["telephony"]
+documentation = "https://developer.ringover.com/"
+base_url = "https://{region}.ringover.com/v2"
+host_suffixes = ["ringover.com"]
+
+[source]
+url = "https://developer.ringover.com/web/openapi_public.yml (« Ringover Public API » 2.1.0, téléchargée le 2026-12-23, non recopiée)"
+download = "https://developer.ringover.com/web/openapi_public.yml"
+license = "propriétaire (« Proprietary – Contact us for usage terms », https://www.ringover.com/contact) : non recopiée dans le dépôt, lue pour les noms, chemins et schémas"
+
+[services.map]
+"teams" = "team"
+"groups" = "team"
+"numbers" = "team"
+"ivrs" = "team"
+"conferences" = "team"
+"profiles" = "team"
+"users" = "users"
+"presences" = "users"
+"snoozes" = "users"
+"calls" = "calls"
+"channels" = "calls"
+"callbacks" = "calls"
+"tags" = "calls"
+"transcriptions" = "calls"
+"task" = "calls"
+"campaigns" = "campaigns"
+"workflow" = "workflow"
+"empower" = "empower"
+"contacts" = "contacts"
+"blacklist" = "contacts"
+"conversations" = "conversations"
+"messages" = "conversations"
+"sms" = "conversations"
+"whatsapp" = "whatsapp"
+"meets" = "meets"
+
+[services.labels.team]
+fr = "Équipe, groupes, numéros, serveurs vocaux, salles de conférence et profils"
+en = "Team, groups, numbers, IVRs, conference rooms and profiles"
+
+[services.labels.users]
+fr = "Utilisateurs, plannings, présences et pauses"
+en = "Users, plannings, presences and snoozes"
+
+[services.labels.calls]
+fr = "Appels, appels en cours, rappels, étiquettes, transcriptions et tâches"
+en = "Calls, live calls, callbacks, tags, transcriptions and tasks"
+
+[services.labels.campaigns]
+fr = "Campagnes d'appels sortants"
+en = "Outbound call campaigns"
+
+[services.labels.workflow]
+fr = "Campagnes et modèles de parcours (workflow)"
+en = "Workflow campaigns and templates"
+
+[services.labels.empower]
+fr = "Empower : appels analysés, résumés, moments clés et marqueurs"
+en = "Empower: analyzed calls, summaries, key moments and flags"
+
+[services.labels.contacts]
+fr = "Contacts et numéros bloqués"
+en = "Contacts and blacklisted numbers"
+
+[services.labels.conversations]
+fr = "Conversations, messages et SMS"
+en = "Conversations, messages and SMS"
+
+[services.labels.whatsapp]
+fr = "WhatsApp : comptes, modèles, conversations et messages"
+en = "WhatsApp: accounts, templates, conversations and messages"
+
+[services.labels.meets]
+fr = "Réunions (Meet) : sessions et participants"
+en = "Meets: sessions and participants"
+
+# Clé d'API du tableau de bord de Ringover (section « Developer »), envoyée telle quelle dans
+# l'en-tête Authorization, sans préfixe : moyen bearer sous le gabarit « {token} ». Les droits
+# de la clé (Calls, Contacts, Conversations, Users, Empower… en lecture ou en écriture, et
+# « Monitoring ») sont choisis dans le tableau de bord ; aucune portée déclarée
+[auth]
+entries = [
+    { kind = "bearer", apply = "bearer", token_template = "{token}" },
+]
+
+# Débit documenté : 2 requêtes par seconde par clé d'API (429 au-delà)
+[rate_limit]
+per_second = 2
+
+# Erreurs : aucune forme commune décrite (corps vide, { error } ou { msg } selon la route) ; le
+# statut HTTP décide
+[errors]
+style = "http_status"
+
+# Listes : décalage limit_offset et taille limit_count (documentation « How to paginate? ») ;
+# la suite s'arrête à la première page incomplète ou vide (204). Les listes du service workflow
+# suivent le curseur next_cursor (reconnu par le générateur), celles d'Empower offset / limit
+[pagination]
+default = { style = "offset_limit", param = "limit_offset", size = "input.limit_count" }
+
+# Requêtes POST qui ne font que lire (listes filtrées par un corps)
+[effects]
+"POST /calls" = "read"
+"POST /calls/current" = "read"
+"POST /tasks/team" = "read"
+"POST /empower/logs/calls" = "read"
+"POST /empower/call" = "read"
+"POST /whatsapp/conversations" = "read"
+
+[exclude]
+"GET /webhooks" = "rend les clés de signature des webhooks (signing_key, event_signing_keys) : un secret ne passe jamais par la sortie d'une opération"
+"POST /webhooks" = "rend la clé de signature du webhook créé (signing_key) : abonnement tenu en Rust à venir (ROADMAP), jamais par une opération"
+"GET /webhooks/{webhookId}" = "rend les clés de signature du webhook (signing_key, event_signing_keys) : un secret ne passe jamais par la sortie d'une opération"
+"DELETE /webhooks/{webhookId}" = "webhooks : cycle de vie tenu en Rust à venir (ROADMAP), jamais par une opération seule"
+"PUT /webhooks/{webhookId}/events" = "rend les clés de signature du webhook (signing_key, event_signing_keys) : un secret ne passe jamais par la sortie d'une opération"
+"PATCH /webhooks/{webhookId}/events" = "rend les clés de signature du webhook (signing_key, event_signing_keys) : un secret ne passe jamais par la sortie d'une opération"
+"PATCH /webhooks/signing-version" = "rend les clés de signature des webhooks (signing_key, event_signing_keys) : un secret ne passe jamais par la sortie d'une opération"
+"POST /mcp" = "point d'accès Model Context Protocol (JSON-RPC pour un client MCP), pas une opération de l'API"
+"POST /mcp/{token}" = "clé d'API dans le chemin de l'adresse (token) : un secret ne passe jamais par l'entrée d'une opération"
+"PATCH /conferences/{conferenceId}/pincode/{pincodeId}" = "code d'accès (PIN) des participants d'une salle de conférence dans le chemin : un secret ne passe jamais par l'entrée d'une opération"
+"POST /meets" = "rend le code d'accès (pin) de la réunion créée : un secret ne passe jamais par la sortie d'une opération"
+"GET /meets" = "rend le code d'accès (pin) de chaque réunion : un secret ne passe jamais par la sortie d'une opération"
+"POST /meets/calendar" = "rend le code d'accès (pin) de chaque réunion : un secret ne passe jamais par la sortie d'une opération"
+"POST /users" = "dépréciée par Ringover (remplacée par POST /users/invite, reprise)"
+"POST /cdn/download" = "contenu d'un fichier du CDN (JSON, audio ou vidéo selon le fichier, sans limite de taille déclarée) : téléchargement non déclarable"
+"POST /empower/analytics" = "réponse JSON ou CSV selon le champ output du corps : forme de sortie non déclarable"
+"POST /contacts" = "corps à deux formes pour deux effets (filtre : lecture ; création : écriture) : la lecture est servie par GET /contacts, la création à écrire à la main (ROADMAP)"
+"POST /scim/v2/Users" = "provisionnement SCIM 2.0 destiné à un fournisseur d'identité (type application/scim+json, Europe seulement) : hors des opérations d'un connecteur"
+"GET /scim/v2/Users" = "provisionnement SCIM 2.0 destiné à un fournisseur d'identité (type application/scim+json, Europe seulement) : hors des opérations d'un connecteur"
+"POST /scim/v2/Users/.search" = "provisionnement SCIM 2.0 destiné à un fournisseur d'identité (type application/scim+json, Europe seulement) : hors des opérations d'un connecteur"
+"GET /scim/v2/Users/{id}" = "provisionnement SCIM 2.0 destiné à un fournisseur d'identité (type application/scim+json, Europe seulement) : hors des opérations d'un connecteur"
+"PUT /scim/v2/Users/{id}" = "provisionnement SCIM 2.0 destiné à un fournisseur d'identité (type application/scim+json, Europe seulement) : hors des opérations d'un connecteur"
+"PATCH /scim/v2/Users/{id}" = "provisionnement SCIM 2.0 destiné à un fournisseur d'identité (type application/scim+json, Europe seulement) : hors des opérations d'un connecteur"
+"DELETE /scim/v2/Users/{id}" = "provisionnement SCIM 2.0 destiné à un fournisseur d'identité (type application/scim+json, Europe seulement) : hors des opérations d'un connecteur"
+"POST /scim/v2/Groups" = "provisionnement SCIM 2.0 destiné à un fournisseur d'identité (type application/scim+json, Europe seulement) : hors des opérations d'un connecteur"
+"GET /scim/v2/Groups" = "provisionnement SCIM 2.0 destiné à un fournisseur d'identité (type application/scim+json, Europe seulement) : hors des opérations d'un connecteur"
+"POST /scim/v2/Groups/.search" = "provisionnement SCIM 2.0 destiné à un fournisseur d'identité (type application/scim+json, Europe seulement) : hors des opérations d'un connecteur"
+"GET /scim/v2/Groups/{id}" = "provisionnement SCIM 2.0 destiné à un fournisseur d'identité (type application/scim+json, Europe seulement) : hors des opérations d'un connecteur"
+"PUT /scim/v2/Groups/{id}" = "provisionnement SCIM 2.0 destiné à un fournisseur d'identité (type application/scim+json, Europe seulement) : hors des opérations d'un connecteur"
+"PATCH /scim/v2/Groups/{id}" = "provisionnement SCIM 2.0 destiné à un fournisseur d'identité (type application/scim+json, Europe seulement) : hors des opérations d'un connecteur"
+"DELETE /scim/v2/Groups/{id}" = "provisionnement SCIM 2.0 destiné à un fournisseur d'identité (type application/scim+json, Europe seulement) : hors des opérations d'un connecteur"
+"GET /scim/v2/ServiceProviderConfig" = "provisionnement SCIM 2.0 destiné à un fournisseur d'identité (type application/scim+json, Europe seulement) : hors des opérations d'un connecteur"
+"GET /scim/v2/ResourceTypes" = "provisionnement SCIM 2.0 destiné à un fournisseur d'identité (type application/scim+json, Europe seulement) : hors des opérations d'un connecteur"
+"GET /scim/v2/Schemas" = "provisionnement SCIM 2.0 destiné à un fournisseur d'identité (type application/scim+json, Europe seulement) : hors des opérations d'un connecteur"
+
+# Écritures sensibles ajoutées aux suppressions : invitation d'utilisateurs (licences consommées),
+# envois de SMS et de messages WhatsApp (facturés, vers l'extérieur), rappels (frais de
+# redirection), actions sur un appel en cours, démarrage et remise à zéro d'une campagne,
+# attribution d'un numéro
+[writes]
+sensitive = [
+    "callback_create",
+    "campaign_call_reset",
+    "campaign_call_start",
+    "channel_dtmf_send",
+    "channel_hangup",
+    "channel_transfer",
+    "ivr_callback_create",
+    "number_assign",
+    "sms_one_way_send",
+    "sms_send",
+    "user_invite",
+    "whatsapp_message_send",
+    "whatsapp_template_send",
+    "workflow_campaign_lead_import",
+    "workflow_campaign_status_update",
+]
+
+# Essai : équipe de la clé (aucune entrée, aucun droit propre exigé). Pas de « qui suis-je » :
+# la clé ne désigne pas son utilisateur par une opération
+[test]
+operation = "team_get"
+
+# Numéros de téléphone : formes mêlées selon la route (E.164 avec « + », ou entier sans « + ») ;
+# la règle phone du Core (E.164) déduite du nom n'est pas posée
+[inputs]
+plain = ["phone_number"]
+
+[cases]
+auth = "bearer"
+config = { region = "public-api" }
+
+# Exemples de la description : adresses électroniques, noms et numéros de téléphone remplacés par
+# des valeurs fictives (aucune donnée personnelle dans les cas ; numéros des tranches réservées
+# à la fiction par l'Arcep)
+[cases.replace]
+"pauline.martin@ringover.com" = "camille.exemple@exemple.test"
+"myemail@domain.com" = "contact@exemple.test"
+"contact@example.com" = "contact@exemple.test"
+"Pauline" = "Camille"
+"Julien" = "Camille"
+"Dupont" = "Exemple"
+"+33184800000" = "+33199000000"
+"33184800000" = "33199000000"
+"0184800000" = "0199000000"
+"33180800000" = "33199000001"
+"+33611223344" = "+33639980001"
+"33611223344" = "33639980001"
+"+33744332211" = "+33639980002"
+"33123456789" = "33199000002"
+
+[labels_fr]
+blacklist_number_comment_update = "Modifier le commentaire d'un numéro bloqué de l'équipe"
+blacklist_number_create = "Ajouter un numéro aux numéros bloqués de l'équipe"
+blacklist_number_delete = "Retirer un numéro des numéros bloqués de l'équipe"
+blacklist_number_get = "Lire un numéro bloqué de l'équipe"
+blacklist_number_list = "Lister les numéros bloqués de l'équipe"
+call_archive = "Archiver un appel"
+call_channel_archive = "Archiver un canal d'un appel"
+call_channel_recording_get = "Lire l'enregistrement d'un canal d'un appel"
+call_current_list = "Lister les appels en cours"
+call_get = "Lire un appel"
+call_list = "Lister les appels terminés"
+call_log_archive = "Archiver des journaux d'appels"
+call_search = "Rechercher les appels terminés par filtres avancés"
+call_survey_list = "Lister les réponses au sondage d'un appel"
+callback_create = "Lancer un rappel entre deux numéros"
+campaign_call_get = "Lire une campagne d'appels"
+campaign_call_group_add = "Attribuer des groupes à une campagne d'appels"
+campaign_call_group_list = "Lister les groupes d'une campagne d'appels"
+campaign_call_group_remove = "Retirer des groupes d'une campagne d'appels"
+campaign_call_list = "Lister les campagnes d'appels sortants"
+campaign_call_list_mine = "Lister les campagnes actives attribuées à l'utilisateur de la clé"
+campaign_call_log_list = "Lister le journal d'audit d'une campagne d'appels"
+campaign_call_maxretry_update = "Modifier le nombre maximal de tentatives d'une campagne d'appels"
+campaign_call_number_add = "Ajouter des contacts à la file d'une campagne d'appels"
+campaign_call_number_column_create = "Ajouter une colonne de données aux contacts d'une campagne d'appels"
+campaign_call_number_column_delete = "Supprimer une colonne de données des contacts d'une campagne d'appels"
+campaign_call_number_column_rename = "Renommer une colonne de données des contacts d'une campagne d'appels"
+campaign_call_number_column_switch = "Échanger la position de deux colonnes de données d'une campagne d'appels"
+campaign_call_number_list = "Lister les contacts de la file d'une campagne d'appels"
+campaign_call_number_remove = "Retirer des contacts de la file d'une campagne d'appels"
+campaign_call_number_update = "Modifier les données des contacts d'une campagne d'appels"
+campaign_call_rename = "Renommer une campagne d'appels"
+campaign_call_reset = "Remettre une campagne d'appels à son état initial"
+campaign_call_script_update = "Attribuer ou retirer le script d'appel d'une campagne"
+campaign_call_start = "Démarrer une campagne d'appels"
+campaign_call_start_date_update = "Modifier la date de démarrage prévue d'une campagne d'appels"
+campaign_call_stop = "Arrêter une campagne d'appels"
+campaign_call_tag_clear = "Retirer toutes les étiquettes d'une campagne d'appels"
+campaign_call_tag_remove = "Retirer une étiquette d'une campagne d'appels"
+campaign_call_tag_replace = "Remplacer les étiquettes d'une campagne d'appels"
+campaign_call_user_add = "Attribuer des utilisateurs à une campagne d'appels"
+campaign_call_user_list = "Lister les utilisateurs d'une campagne d'appels"
+campaign_call_user_remove = "Retirer des utilisateurs d'une campagne d'appels"
+channel_dtmf_send = "Envoyer des tonalités DTMF pendant un appel en cours"
+channel_hangup = "Raccrocher un canal d'un appel en cours"
+channel_hold_toggle = "Basculer la mise en attente d'un canal d'un appel en cours"
+channel_mute_toggle = "Basculer le micro d'un canal d'un appel en cours"
+channel_record_toggle = "Basculer l'enregistrement d'un canal d'un appel en cours"
+channel_transfer = "Transférer un appel en cours vers un numéro ou un utilisateur"
+conference_get = "Lire une salle de conférence"
+conference_list = "Lister les salles de conférence"
+contact_company_update = "Modifier la société d'un contact"
+contact_delete = "Supprimer un contact"
+contact_firstname_update = "Modifier le prénom d'un contact"
+contact_get = "Lire un contact"
+contact_lastname_update = "Modifier le nom d'un contact"
+contact_list = "Lister les contacts"
+contact_number_add = "Ajouter des numéros à un contact"
+contact_number_clear = "Supprimer tous les numéros d'un contact"
+contact_number_delete = "Supprimer un numéro d'un contact"
+contact_number_update = "Modifier un numéro d'un contact"
+contact_shared_toggle = "Basculer le partage d'un contact"
+contact_update = "Modifier un contact"
+conversation_archive = "Archiver une conversation"
+conversation_archive_permanent = "Archiver définitivement une conversation"
+conversation_get = "Lire une conversation"
+conversation_list = "Lister les conversations"
+conversation_member_list = "Lister les membres d'une conversation"
+conversation_message_archive = "Archiver un message"
+conversation_message_archive_permanent = "Archiver définitivement un message"
+conversation_message_list = "Lister les messages d'une conversation"
+conversation_message_unarchive = "Restaurer un message archivé"
+conversation_purpose_set = "Fixer l'objet d'une conversation"
+conversation_rename = "Renommer une conversation"
+conversation_unarchive = "Restaurer une conversation archivée"
+empower_call_delete = "Supprimer des appels analysés ou leurs médias"
+empower_call_get = "Lire un appel analysé"
+empower_call_list = "Lister les appels analysés"
+empower_call_moment_list = "Lister les moments clés d'un appel"
+empower_call_search = "Rechercher les résumés d'appels par période ou utilisateur"
+empower_call_summary_get = "Lire le résumé d'un appel"
+empower_chat_send = "Envoyer un message à l'assistant d'Empower sur un appel"
+empower_flag_call_add = "Associer un marqueur à un appel"
+empower_flag_call_remove = "Retirer un marqueur d'un appel"
+empower_flag_list = "Lister les marqueurs de l'équipe"
+empower_log_call_search = "Rechercher dans le journal des appels d'Empower"
+empower_platform_channel_get = "Lire l'identifiant d'un appel depuis sa plateforme et son canal"
+group_free_access_toggle = "Basculer l'accès libre d'un groupe"
+group_get = "Lire un groupe"
+group_list = "Lister les groupes"
+group_user_add = "Ajouter un utilisateur à un groupe"
+group_user_remove = "Retirer des utilisateurs d'un groupe"
+group_user_ring_duration_update = "Modifier la durée de sonnerie d'un utilisateur dans un groupe"
+ivr_callback_create = "Lancer un rappel par un serveur vocal"
+ivr_get = "Lire un serveur vocal"
+ivr_list = "Lister les serveurs vocaux"
+ivr_scenario_get = "Lire un scénario d'un serveur vocal"
+ivr_scenario_list = "Lister les scénarios d'un serveur vocal"
+meet_participant_list = "Lister les participants d'une réunion"
+meet_session_get = "Lire une session d'une réunion"
+meet_session_list = "Lister les sessions d'une réunion"
+meet_today_list = "Lister les réunions du jour de l'hôte"
+number_assign = "Attribuer un numéro à un utilisateur, un serveur vocal ou une conférence"
+number_get = "Lire un numéro"
+number_list = "Lister les numéros de l'équipe"
+presence_list = "Lister les présences de l'équipe"
+profile_get = "Lire un profil"
+profile_list = "Lister les profils de l'équipe"
+scenario_get = "Lire un scénario"
+scenario_list = "Lister les scénarios de tous les serveurs vocaux"
+sms_one_way_send = "Envoyer un SMS sans réponse possible"
+sms_opt_in = "Réinscrire un numéro aux SMS"
+sms_opt_out = "Désinscrire un numéro des SMS"
+sms_send = "Envoyer un SMS"
+snooze_list = "Lister les motifs de pause"
+tag_create = "Créer une étiquette d'appel"
+tag_get = "Lire une étiquette d'appel"
+tag_list = "Lister les étiquettes d'appel"
+task_team_batch_create = "Créer un lot de tâches depuis une liste de numéros"
+task_team_list = "Lister les tâches de l'équipe"
+team_get = "Lire l'équipe (numéros, utilisateurs, serveurs vocaux, conférences, étiquettes et groupes)"
+team_plans_data_get = "Lire les abonnements de l'équipe"
+transcription_get = "Lire la transcription d'un appel"
+transcription_list = "Lister les transcriptions d'appels"
+user_blacklist_number_comment_update = "Modifier le commentaire d'un numéro bloqué d'un utilisateur"
+user_blacklist_number_create = "Ajouter un numéro aux numéros bloqués d'un utilisateur"
+user_blacklist_number_delete = "Retirer un numéro des numéros bloqués d'un utilisateur"
+user_blacklist_number_get = "Lire un numéro bloqué d'un utilisateur"
+user_blacklist_number_list = "Lister les numéros bloqués d'un utilisateur"
+user_delete = "Supprimer ou archiver un utilisateur"
+user_get = "Lire un utilisateur"
+user_invite = "Inviter des utilisateurs dans l'équipe"
+user_list = "Lister les utilisateurs de l'équipe"
+user_planning_day_update = "Remplacer le planning d'un jour d'un utilisateur"
+user_planning_list = "Lire le planning hebdomadaire d'un utilisateur"
+user_planning_update = "Remplacer le planning hebdomadaire d'un utilisateur"
+user_presence_get = "Lire la présence d'un utilisateur"
+user_profile_assign = "Attribuer un profil à un utilisateur"
+user_snooze_log_list = "Lister l'historique des pauses d'un utilisateur"
+user_snooze_set = "Poser ou lever la pause d'un utilisateur"
+whatsapp_account_list = "Lister les comptes WhatsApp"
+whatsapp_conversation_list = "Lister les conversations WhatsApp"
+whatsapp_conversation_message_list = "Lister les messages d'une conversation WhatsApp"
+whatsapp_message_send = "Envoyer un message WhatsApp"
+whatsapp_template_create = "Créer un modèle WhatsApp"
+whatsapp_template_delete = "Supprimer un modèle WhatsApp"
+whatsapp_template_list = "Lister les modèles d'un compte WhatsApp"
+whatsapp_template_send = "Envoyer un message WhatsApp depuis un modèle"
+whatsapp_template_update = "Modifier un modèle WhatsApp"
+workflow_campaign_create = "Créer une campagne de parcours"
+workflow_campaign_delete = "Supprimer une campagne de parcours jamais lancée"
+workflow_campaign_get = "Lire une campagne de parcours, ses agents et ses compteurs"
+workflow_campaign_lead_import = "Importer des prospects dans une campagne de parcours"
+workflow_campaign_lead_list = "Lister les prospects d'une campagne de parcours"
+workflow_campaign_list = "Lister les campagnes de parcours"
+workflow_campaign_setting_change_list = "Lister les changements de réglages d'une campagne de parcours"
+workflow_campaign_status_update = "Démarrer, suspendre ou archiver une campagne de parcours"
+workflow_campaign_update = "Modifier une campagne de parcours"
+workflow_lead_get = "Lire un prospect d'une campagne de parcours"
+workflow_template_create = "Créer un modèle de parcours"
+workflow_template_draft_update = "Remplacer le brouillon d'un modèle de parcours"
+workflow_template_get = "Lire un modèle de parcours et son brouillon"
+workflow_template_list = "Lister les modèles de parcours"
+workflow_template_publish = "Publier le brouillon d'un modèle de parcours"
+workflow_template_update = "Renommer ou archiver un modèle de parcours"
+
+[labels_en]
+call_current_list = "List current (live) calls"
+call_search = "Search terminated calls with advanced filters"
+campaign_call_list_mine = "List active campaigns assigned to the user of the key"
+empower_call_search = "Search call summaries by date range or user"
+empower_log_call_search = "Search Empower call logs"
+task_team_list = "List team tasks"
+team_get = "Get the team (numbers, users, IVRs, conferences, tags and groups)"
+whatsapp_conversation_list = "List WhatsApp conversations"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /blacklists/numbers/{phoneNumber}" = "blacklist_number_delete"
+"DELETE /calls/{callId}" = "call_archive"
+"DELETE /calls/{callId}/channels/{channelId}" = "call_channel_archive"
+"DELETE /campaigns/call/{campaignscalllistuuid}/groups" = "campaign_call_group_remove"
+"DELETE /campaigns/call/{campaignscalllistuuid}/numbers" = "campaign_call_number_remove"
+"DELETE /campaigns/call/{campaignscalllistuuid}/numbers/columns" = "campaign_call_number_column_delete"
+"DELETE /campaigns/call/{campaignscalllistuuid}/tags" = "campaign_call_tag_clear"
+"DELETE /campaigns/call/{campaignscalllistuuid}/tags/{tagID}" = "campaign_call_tag_remove"
+"DELETE /campaigns/call/{campaignscalllistuuid}/users" = "campaign_call_user_remove"
+"DELETE /contacts/{contactId}" = "contact_delete"
+"DELETE /contacts/{contactId}/numbers" = "contact_number_clear"
+"DELETE /contacts/{contactId}/numbers/{number}" = "contact_number_delete"
+"DELETE /conversations/{convId}/archive" = "conversation_archive_permanent"
+"DELETE /conversations/{convId}/messages/{messageId}/archive" = "conversation_message_archive_permanent"
+"DELETE /empower/calls" = "empower_call_delete"
+"DELETE /empower/flag/{flag_id}/call/{call_uuid}" = "empower_flag_call_remove"
+"DELETE /groups/{groupId}/users" = "group_user_remove"
+"DELETE /log" = "call_log_archive"
+"DELETE /users/{userId}" = "user_delete"
+"DELETE /users/{userId}/blacklists/numbers/{phoneNumber}" = "user_blacklist_number_delete"
+"DELETE /whatsapp/templates/{template_uuid}" = "whatsapp_template_delete"
+"DELETE /workflow/campaigns/{campaign_uuid}" = "workflow_campaign_delete"
+"GET /blacklists/numbers" = "blacklist_number_list"
+"GET /blacklists/numbers/{phoneNumber}" = "blacklist_number_get"
+"GET /calls" = "call_list"
+"GET /calls/{callId}" = "call_get"
+"GET /calls/{callId}/channels/{channelId}" = "call_channel_recording_get"
+"GET /calls/{callId}/surveys" = "call_survey_list"
+"GET /campaigns/call" = "campaign_call_list"
+"GET /campaigns/call/user" = "campaign_call_list_mine"
+"GET /campaigns/call/{campaignscalllistuuid}" = "campaign_call_get"
+"GET /campaigns/call/{campaignscalllistuuid}/groups" = "campaign_call_group_list"
+"GET /campaigns/call/{campaignscalllistuuid}/logs" = "campaign_call_log_list"
+"GET /campaigns/call/{campaignscalllistuuid}/numbers" = "campaign_call_number_list"
+"GET /campaigns/call/{campaignscalllistuuid}/users" = "campaign_call_user_list"
+"GET /conferences" = "conference_list"
+"GET /conferences/{conferenceId}" = "conference_get"
+"GET /contacts" = "contact_list"
+"GET /contacts/{contactId}" = "contact_get"
+"GET /conversations" = "conversation_list"
+"GET /conversations/{convId}" = "conversation_get"
+"GET /conversations/{convId}/members" = "conversation_member_list"
+"GET /conversations/{convId}/messages" = "conversation_message_list"
+"GET /empower/call/{callUUID}" = "empower_call_get"
+"GET /empower/call/{callUUID}/moments" = "empower_call_moment_list"
+"GET /empower/call/{callUUID}/summary" = "empower_call_summary_get"
+"GET /empower/calls" = "empower_call_list"
+"GET /empower/flags" = "empower_flag_list"
+"GET /empower/platform/{platformName}/channel/{channelID}" = "empower_platform_channel_get"
+"GET /groups" = "group_list"
+"GET /groups/{groupId}" = "group_get"
+"GET /ivrs" = "ivr_list"
+"GET /ivrs/{ivrId}" = "ivr_get"
+"GET /ivrs/{ivrId}/scenarios" = "ivr_scenario_list"
+"GET /ivrs/{ivrId}/scenarios/{scenarioId}" = "ivr_scenario_get"
+"GET /meets/participants" = "meet_participant_list"
+"GET /meets/sessions/{event_sync_uuid}" = "meet_session_get"
+"GET /meets/today" = "meet_today_list"
+"GET /meets/{event_uuid}/sessions" = "meet_session_list"
+"GET /numbers" = "number_list"
+"GET /numbers/{number}" = "number_get"
+"GET /presences" = "presence_list"
+"GET /profiles" = "profile_list"
+"GET /profiles/{profileId}" = "profile_get"
+"GET /scenarios" = "scenario_list"
+"GET /scenarios/{scenarioId}" = "scenario_get"
+"GET /snoozes" = "snooze_list"
+"GET /tags" = "tag_list"
+"GET /tags/{tagId}" = "tag_get"
+"GET /teams" = "team_get"
+"GET /teams/plans_data" = "team_plans_data_get"
+"GET /transcriptions" = "transcription_list"
+"GET /transcriptions/{callId}" = "transcription_get"
+"GET /users" = "user_list"
+"GET /users/{userId}" = "user_get"
+"GET /users/{userId}/blacklists/numbers" = "user_blacklist_number_list"
+"GET /users/{userId}/blacklists/numbers/{phoneNumber}" = "user_blacklist_number_get"
+"GET /users/{userId}/plannings" = "user_planning_list"
+"GET /users/{userId}/presences" = "user_presence_get"
+"GET /users/{userId}/snooze/log" = "user_snooze_log_list"
+"GET /whatsapp/accounts" = "whatsapp_account_list"
+"GET /whatsapp/conversations/{conversation_uuid}/messages" = "whatsapp_conversation_message_list"
+"GET /whatsapp/{account_uuid}/templates" = "whatsapp_template_list"
+"GET /workflow/campaigns" = "workflow_campaign_list"
+"GET /workflow/campaigns/{campaign_uuid}" = "workflow_campaign_get"
+"GET /workflow/campaigns/{campaign_uuid}/leads" = "workflow_campaign_lead_list"
+"GET /workflow/campaigns/{campaign_uuid}/setting-changes" = "workflow_campaign_setting_change_list"
+"GET /workflow/leads/{lead_uuid}" = "workflow_lead_get"
+"GET /workflow/templates" = "workflow_template_list"
+"GET /workflow/templates/{template_uuid}" = "workflow_template_get"
+"PATCH /blacklists/numbers/{phoneNumber}/comment/{newComment}" = "blacklist_number_comment_update"
+"PATCH /campaigns/call/{campaignscalllistuuid}/maxretry/{newMaxRetry}" = "campaign_call_maxretry_update"
+"PATCH /campaigns/call/{campaignscalllistuuid}/name/{newname}" = "campaign_call_rename"
+"PATCH /campaigns/call/{campaignscalllistuuid}/numbers" = "campaign_call_number_update"
+"PATCH /campaigns/call/{campaignscalllistuuid}/numbers/columns/rename" = "campaign_call_number_column_rename"
+"PATCH /campaigns/call/{campaignscalllistuuid}/numbers/columns/switch" = "campaign_call_number_column_switch"
+"PATCH /campaigns/call/{campaignscalllistuuid}/start" = "campaign_call_start"
+"PATCH /campaigns/call/{campaignscalllistuuid}/start/edit" = "campaign_call_start_date_update"
+"PATCH /campaigns/call/{campaignscalllistuuid}/stop" = "campaign_call_stop"
+"PATCH /contacts/{contactId}/company/{company}" = "contact_company_update"
+"PATCH /contacts/{contactId}/firstname/{firstname}" = "contact_firstname_update"
+"PATCH /contacts/{contactId}/lastname/{lastname}" = "contact_lastname_update"
+"PATCH /contacts/{contactId}/shared/toggle" = "contact_shared_toggle"
+"PATCH /groups/{groupId}/isjumper/toggle" = "group_free_access_toggle"
+"PATCH /groups/{groupId}/users/{userId}/ring_duration/{ringDuration}" = "group_user_ring_duration_update"
+"PATCH /numbers/{number}" = "number_assign"
+"PATCH /users/{userId}/blacklists/numbers/{phoneNumber}/comment/{newComment}" = "user_blacklist_number_comment_update"
+"PATCH /workflow/campaigns/{campaign_uuid}" = "workflow_campaign_update"
+"PATCH /workflow/campaigns/{campaign_uuid}/status" = "workflow_campaign_status_update"
+"PATCH /workflow/templates/{template_uuid}" = "workflow_template_update"
+"POST /blacklists/numbers" = "blacklist_number_create"
+"POST /callback" = "callback_create"
+"POST /calls" = "call_search"
+"POST /calls/current" = "call_current_list"
+"POST /campaigns/call/{campaignscalllistuuid}/groups" = "campaign_call_group_add"
+"POST /campaigns/call/{campaignscalllistuuid}/numbers" = "campaign_call_number_add"
+"POST /campaigns/call/{campaignscalllistuuid}/numbers/columns" = "campaign_call_number_column_create"
+"POST /campaigns/call/{campaignscalllistuuid}/reset" = "campaign_call_reset"
+"POST /campaigns/call/{campaignscalllistuuid}/users" = "campaign_call_user_add"
+"POST /channels/{channelId}/events/dtmf" = "channel_dtmf_send"
+"POST /channels/{channelId}/events/hangup" = "channel_hangup"
+"POST /channels/{channelId}/events/hold/toggle" = "channel_hold_toggle"
+"POST /channels/{channelId}/events/mute/toggle" = "channel_mute_toggle"
+"POST /channels/{channelId}/events/record/toggle" = "channel_record_toggle"
+"POST /channels/{channelId}/events/transfer" = "channel_transfer"
+"POST /contacts/{contactId}/numbers" = "contact_number_add"
+"POST /conversations/{convId}/archive" = "conversation_archive"
+"POST /conversations/{convId}/messages/{messageId}/archive" = "conversation_message_archive"
+"POST /conversations/{convId}/messages/{messageId}/unarchive" = "conversation_message_unarchive"
+"POST /conversations/{convId}/purpose" = "conversation_purpose_set"
+"POST /conversations/{convId}/rename/{newName}" = "conversation_rename"
+"POST /conversations/{convId}/unarchive" = "conversation_unarchive"
+"POST /empower/call" = "empower_call_search"
+"POST /empower/chat" = "empower_chat_send"
+"POST /empower/flag/{flag_id}/call/{call_uuid}" = "empower_flag_call_add"
+"POST /empower/logs/calls" = "empower_log_call_search"
+"POST /groups/{groupId}/users" = "group_user_add"
+"POST /ivrs/{ivrId}/callback" = "ivr_callback_create"
+"POST /push/sms" = "sms_send"
+"POST /push/sms/v1" = "sms_one_way_send"
+"POST /sms/opt-in" = "sms_opt_in"
+"POST /sms/opt-out" = "sms_opt_out"
+"POST /tags" = "tag_create"
+"POST /tasks/team" = "task_team_list"
+"POST /tasks/team/create_batch" = "task_team_batch_create"
+"POST /users/invite" = "user_invite"
+"POST /users/{userId}/blacklists/numbers" = "user_blacklist_number_create"
+"POST /users/{userId}/profiles/{profileId}" = "user_profile_assign"
+"POST /whatsapp/conversations" = "whatsapp_conversation_list"
+"POST /whatsapp/messages" = "whatsapp_message_send"
+"POST /whatsapp/templates" = "whatsapp_template_create"
+"POST /whatsapp/templates/send" = "whatsapp_template_send"
+"POST /workflow/campaigns" = "workflow_campaign_create"
+"POST /workflow/campaigns/{campaign_uuid}/leads" = "workflow_campaign_lead_import"
+"POST /workflow/templates" = "workflow_template_create"
+"POST /workflow/templates/{template_uuid}/publish" = "workflow_template_publish"
+"PUT /campaigns/call/{campaignscalllistuuid}/script" = "campaign_call_script_update"
+"PUT /campaigns/call/{campaignscalllistuuid}/tags" = "campaign_call_tag_replace"
+"PUT /contacts/{contactId}" = "contact_update"
+"PUT /contacts/{contactId}/numbers/{number}" = "contact_number_update"
+"PUT /users/{userId}/plannings" = "user_planning_update"
+"PUT /users/{userId}/plannings/{day}" = "user_planning_day_update"
+"PUT /users/{userId}/snooze" = "user_snooze_set"
+"PUT /whatsapp/templates/{template_uuid}" = "whatsapp_template_update"
+"PUT /workflow/templates/{template_uuid}/draft" = "workflow_template_draft_update"

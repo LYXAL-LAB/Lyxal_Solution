@@ -16,6 +16,12 @@
 -- request_signature fait signer chaque requête par la clé privée de l'application. Elle est lue
 -- par Rust et rangée dans lyxal_secrets au chemin signing_key_path, jamais ici ;
 -- signing_key_configured dit seulement qu'elle y est rangée (posé en session système).
+-- Fermeture avant destruction : les fonctions qui détruisent le secret client ou la clé de
+-- signature passent d'abord l'application à disabled, dans la transaction où elles contrôlent
+-- qu'aucune connexion non supprimée ne s'en sert (fn::connect_app_close). Tout rattachement d'une
+-- connexion écrit cette ligne (guarded_at, garde connect_connection_app_guard) : une lecture
+-- seule ne provoque aucun conflit sur SurrealDB 3.3.4 (isolation par instantané), deux écritures
+-- de la même ligne si ; de deux transactions simultanées, une seule est validée.
 
 DEFINE TABLE OVERWRITE connect_app
     TYPE NORMAL
@@ -77,7 +83,11 @@ DEFINE FIELD OVERWRITE state ON TABLE connect_app
     TYPE string
     DEFAULT "active"
     ASSERT $value IN ["active", "disabled"]
-    COMMENT "active ou disabled";
+    COMMENT "active ou disabled (désactivée : plus aucune connexion ne s'y rattache ; posé aussi par la fermeture qui précède la destruction de ses secrets)";
+
+DEFINE FIELD OVERWRITE guarded_at ON TABLE connect_app
+    TYPE option<datetime>
+    COMMENT "Dernière écriture de garde : rattachement d'une connexion (garde connect_connection_app_guard) ou fermeture avant destruction (fn::connect_app_close). Ces écritures de la même ligne entrent en conflit quand elles sont simultanées ; elles ne sont ni journalisées ni publiées (connect_app_event)";
 
 DEFINE FIELD OVERWRITE created_by ON TABLE connect_app TYPE string READONLY COMMENT "Auteur (system ou identité)";
 DEFINE FIELD OVERWRITE created_at ON TABLE connect_app TYPE datetime DEFAULT time::now() READONLY COMMENT "Création";

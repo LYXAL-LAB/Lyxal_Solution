@@ -1,0 +1,1189 @@
+{
+  "operations": [
+    {
+      "id": "blacklist_number_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les numéros bloqués de l'équipe",
+        "en": "List team-wide blacklisted numbers"
+      },
+      "input": {
+        "fields": {
+          "limit_count": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "limit_offset": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "blacklists",
+          "numbers"
+        ],
+        "query": {
+          "limit_count": "input.limit_count",
+          "limit_offset": "input.limit_offset"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "limit_offset",
+        "size": "input.limit_count"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/blacklist_list",
+        "key": "numbers"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "blacklist_number_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter un numéro aux numéros bloqués de l'équipe",
+        "en": "Add a number to the team blacklist"
+      },
+      "input": {
+        "fields": {
+          "number": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "comment": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "direction": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "blacklists",
+          "numbers"
+        ],
+        "body": {
+          "json": {
+            "number": "input.number",
+            "comment": "input.comment",
+            "direction": "input.direction"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "blacklist_number_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un numéro bloqué de l'équipe",
+        "en": "Check if a number is in the team blacklist"
+      },
+      "input": {
+        "fields": {
+          "phone_number": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "blacklists",
+          "numbers",
+          "input.phone_number"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "blacklist_number_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer un numéro des numéros bloqués de l'équipe",
+        "en": "Remove a number from the team blacklist"
+      },
+      "input": {
+        "fields": {
+          "phone_number": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "blacklists",
+          "numbers",
+          "input.phone_number"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "blacklist_number_comment_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier le commentaire d'un numéro bloqué de l'équipe",
+        "en": "Update the comment on a team blacklisted number"
+      },
+      "input": {
+        "fields": {
+          "phone_number": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "new_comment": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "blacklists",
+          "numbers",
+          "input.phone_number",
+          "comment",
+          "input.new_comment"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "contact_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les contacts",
+        "en": "List your contacts"
+      },
+      "input": {
+        "fields": {
+          "pagination": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "alphabetical_order": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit_count": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 500
+                }
+              }
+            ]
+          },
+          "limit_offset": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "contacts"
+        ],
+        "query": {
+          "pagination": "input.pagination",
+          "alphabetical_order": "input.alphabetical_order",
+          "search": "input.search",
+          "limit_count": "input.limit_count",
+          "limit_offset": "input.limit_offset"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "limit_offset",
+        "size": "input.limit_count"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/contact_list",
+        "key": "contacts"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "contact_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un contact",
+        "en": "Get a specific contact"
+      },
+      "input": {
+        "fields": {
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "contacts",
+          "input.contact_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "contact_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un contact",
+        "en": "Update a contact"
+      },
+      "input": {
+        "fields": {
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "firstname": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "lastname": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "company": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "is_shared": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "numbers": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "number": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "type": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "home",
+                                      "office",
+                                      "mobile",
+                                      "fax",
+                                      "other"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "contacts",
+          "input.contact_id"
+        ],
+        "body": {
+          "json": {
+            "firstname": "input.firstname",
+            "lastname": "input.lastname",
+            "company": "input.company",
+            "is_shared": "input.is_shared",
+            "numbers": "input.numbers"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "contact_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un contact",
+        "en": "Delete a contact"
+      },
+      "input": {
+        "fields": {
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "contacts",
+          "input.contact_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "contact_company_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier la société d'un contact",
+        "en": "Update a contact's company"
+      },
+      "input": {
+        "fields": {
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "company": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "contacts",
+          "input.contact_id",
+          "company",
+          "input.company"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "contact_firstname_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier le prénom d'un contact",
+        "en": "Update a contact's first name"
+      },
+      "input": {
+        "fields": {
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "firstname": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "contacts",
+          "input.contact_id",
+          "firstname",
+          "input.firstname"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "contact_lastname_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier le nom d'un contact",
+        "en": "Update a contact's last name"
+      },
+      "input": {
+        "fields": {
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "lastname": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "contacts",
+          "input.contact_id",
+          "lastname",
+          "input.lastname"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "contact_number_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter des numéros à un contact",
+        "en": "Add phone number(s) to a contact"
+      },
+      "input": {
+        "fields": {
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "number": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "type": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "home",
+                                      "office",
+                                      "mobile",
+                                      "fax",
+                                      "other"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "contacts",
+          "input.contact_id",
+          "numbers"
+        ],
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "contact_number_clear",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer tous les numéros d'un contact",
+        "en": "Delete all phone numbers of a contact"
+      },
+      "input": {
+        "fields": {
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "contacts",
+          "input.contact_id",
+          "numbers"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "contact_number_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un numéro d'un contact",
+        "en": "Update a contact's phone number"
+      },
+      "input": {
+        "fields": {
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "number": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "body_number": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "contacts",
+          "input.contact_id",
+          "numbers",
+          "input.number"
+        ],
+        "body": {
+          "json": {
+            "number": "input.body_number",
+            "type": "input.type"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "contact_number_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un numéro d'un contact",
+        "en": "Delete a specific phone number from a contact"
+      },
+      "input": {
+        "fields": {
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "number": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "contacts",
+          "input.contact_id",
+          "numbers",
+          "input.number"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "contact_shared_toggle",
+      "effect": "write",
+      "labels": {
+        "fr": "Basculer le partage d'un contact",
+        "en": "Toggle shared status of a contact"
+      },
+      "input": {
+        "fields": {
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "contacts",
+          "input.contact_id",
+          "shared",
+          "toggle"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "user_blacklist_number_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les numéros bloqués d'un utilisateur",
+        "en": "Get a user's personal blacklist"
+      },
+      "input": {
+        "fields": {
+          "limit_count": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "limit_offset": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "users",
+          "input.user_id",
+          "blacklists",
+          "numbers"
+        ],
+        "query": {
+          "limit_count": "input.limit_count",
+          "limit_offset": "input.limit_offset"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "limit_offset",
+        "size": "input.limit_count"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/blacklist_list",
+        "key": "numbers"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "user_blacklist_number_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter un numéro aux numéros bloqués d'un utilisateur",
+        "en": "Add a number to a user's blacklist"
+      },
+      "input": {
+        "fields": {
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "number": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "comment": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "direction": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "users",
+          "input.user_id",
+          "blacklists",
+          "numbers"
+        ],
+        "body": {
+          "json": {
+            "number": "input.number",
+            "comment": "input.comment",
+            "direction": "input.direction"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "user_blacklist_number_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un numéro bloqué d'un utilisateur",
+        "en": "Check if a number is in a user's blacklist"
+      },
+      "input": {
+        "fields": {
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "phone_number": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "users",
+          "input.user_id",
+          "blacklists",
+          "numbers",
+          "input.phone_number"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "user_blacklist_number_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer un numéro des numéros bloqués d'un utilisateur",
+        "en": "Remove a number from a user's blacklist"
+      },
+      "input": {
+        "fields": {
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "phone_number": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "users",
+          "input.user_id",
+          "blacklists",
+          "numbers",
+          "input.phone_number"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "user_blacklist_number_comment_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier le commentaire d'un numéro bloqué d'un utilisateur",
+        "en": "Update the comment on a user's blacklisted number"
+      },
+      "input": {
+        "fields": {
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "phone_number": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "new_comment": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "users",
+          "input.user_id",
+          "blacklists",
+          "numbers",
+          "input.phone_number",
+          "comment",
+          "input.new_comment"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

@@ -1,0 +1,245 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur iadvize (lot C7 ter ; plan
+# §17.24). API GraphQL d'iAdvize (messagerie conversationnelle : conversations closes, visiteurs,
+# utilisateurs et compétences, règles et groupes de distribution, campagnes d'engagement, bases de
+# connaissances des assistants, messages sortants SMS et WhatsApp), générée depuis le schéma SDL
+# publié sans compte par iAdvize dans sa documentation statique du schéma, puis relue (plan §6.3,
+# entrée GraphQL de la PR G2).
+#
+# Aucune licence déclarée : schéma non recopié dans le dépôt, pas de [source] download (le schéma
+# n'est pas servi seul : il est porté, en texte SDL, par le script de la documentation statique
+# https://graphql.iadvize.dev/ ; spec_watch.py le dit indisponible). Régénérer : extraire le
+# texte SDL (constante passée à buildSchema dans _app/immutable/chunks/pages.<empreinte>.js) puis
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/iadvize --spec <fichier>
+# (empreinte du fichier extrait notée dans coverage.md).
+
+[connector]
+id = "iadvize"
+version = "0.1.0"
+stability = "beta"
+categories = ["marketing", "communication"]
+documentation = "https://docs.iadvize.dev/technologies/graphql-api"
+base_url = "https://api.iadvize.com"
+
+[source]
+url = "https://graphql.iadvize.dev/ (documentation statique du schéma GraphQL ; texte SDL extrait du script de la page le 2026-12-23, non recopié)"
+license = "aucune licence déclarée pour le schéma : non recopié dans le dépôt, lu pour les noms, arguments et types"
+
+[graphql]
+path = "graphql"
+title = "iAdvize GraphQL API"
+version = "2026-12"
+edge_nodes = true
+union_results = true
+skip_connections = true
+# Clé publique de la messagerie authentifiée d'un projet : jamais sélectionnée (champ nommé
+# « key » ; plan §17.24)
+omit_fields = ["AuthenticatedMessagingSettings.publicKey"]
+
+# Scalaires du schéma : identifiant historique d'iAdvize (entier), durée ISO 8601 (texte)
+[graphql.scalars]
+LegacyId = "integer"
+Duration = "string"
+
+[services]
+default = "projects"
+
+[[services.pattern]]
+pattern = '[kK]nowledge'
+service = "knowledge"
+
+[[services.pattern]]
+pattern = 'OutboundMessage'
+service = "messages"
+
+[[services.pattern]]
+pattern = '[rR]outing|[eE]ngagementCampaign'
+service = "routing"
+
+[[services.pattern]]
+pattern = '^query (users?|userGroups|skills?|professional\w*)$|^mutation (user|skill|professional)'
+service = "users"
+
+[[services.pattern]]
+pattern = '[cC]onversation|[cC]onversions?$|[vV]isitor|satisfaction'
+service = "conversations"
+
+[services.labels.projects]
+fr = "Projets, connecteurs et indicateurs"
+en = "Projects, connectors and indicators"
+
+[services.labels.conversations]
+fr = "Conversations closes, étiquettes, conversions et visiteurs"
+en = "Closed conversations, tags, conversions and visitors"
+
+[services.labels.users]
+fr = "Utilisateurs, groupes, rôles et compétences"
+en = "Users, groups, roles and skills"
+
+[services.labels.routing]
+fr = "Groupes et règles de distribution, campagnes d'engagement"
+en = "Routing groups and rules, engagement campaigns"
+
+[services.labels.knowledge]
+fr = "Bases de connaissances des assistants (produits et FAQ)"
+en = "Assistant knowledge sources (products and FAQs)"
+
+[services.labels.messages]
+fr = "Messages sortants SMS et WhatsApp"
+en = "Outbound SMS and WhatsApp messages"
+
+# Jeton d'accès de 12 heures rendu par le point OAuth 2.0 d'iAdvize en échange de l'adresse
+# électronique et du mot de passe d'un utilisateur (grant_type password, formulaire) : moyen
+# session, les deux valeurs rangées dans lyxal_secrets, jeton gardé en mémoire par nœud. iAdvize
+# limite les connexions à 10 par minute et par utilisateur. Aucun point de déconnexion documenté
+[auth]
+entries = [
+    { kind = "session", apply = "bearer", parts = ["username", "password"], login = { url = "https://api.iadvize.com/oauth2/token", body = { form = { grant_type = "password", username = "secret.username", password = "secret.password" } }, token = "/access_token", expires_in = "/expires_in", ttl_seconds = 43200 } },
+]
+
+[exclude]
+"mutation userCreate" = "mot de passe du nouvel utilisateur en entrée (password) : un secret ne passe jamais par l'entrée d'une opération"
+"mutation userUpdate" = "mot de passe de l'utilisateur en entrée (password) : un secret ne passe jamais par l'entrée d'une opération"
+"mutation professionalCreate" = "mot de passe du nouvel utilisateur en entrée (password) : un secret ne passe jamais par l'entrée d'une opération"
+"mutation professionalUpdate" = "mot de passe de l'utilisateur en entrée (password) : un secret ne passe jamais par l'entrée d'une opération"
+"mutation testVisitorAuthenticateFromCredentials" = "identifiants d'un visiteur d'essai en entrée (credentials) et jeton de session rendu (accessToken) : un secret ne passe jamais par une opération"
+"mutation authenticatedMessagingSettingsSet" = "clé publique de la messagerie authentifiée d'un projet en entrée et en sortie (publicKey) : réglage d'authentification, exclu par prudence (plan §17.24)"
+"mutation professionalSetExternalId" = "refus rendus dans userErrors (liste d'une union) d'une réponse 200, que le format déclaré ne lit pas : un refus sortirait comme un succès vide ; à écrire à la main (ROADMAP)"
+"mutation professionalSetGroup" = "refus rendus dans userErrors (liste d'une union) d'une réponse 200, que le format déclaré ne lit pas : un refus sortirait comme un succès vide ; à écrire à la main (ROADMAP)"
+"mutation professionalSetProjects" = "refus rendus dans userErrors (liste d'une union) d'une réponse 200, que le format déclaré ne lit pas : un refus sortirait comme un succès vide ; à écrire à la main (ROADMAP)"
+"mutation professionalSetSkills" = "refus rendus dans userErrors (liste d'une union) d'une réponse 200, que le format déclaré ne lit pas : un refus sortirait comme un succès vide ; à écrire à la main (ROADMAP)"
+"mutation professionalUnsetExternalId" = "refus rendus dans userErrors (liste d'une union) d'une réponse 200, que le format déclaré ne lit pas : un refus sortirait comme un succès vide ; à écrire à la main (ROADMAP)"
+"mutation professionalUnsetGroup" = "refus rendus dans userErrors (liste d'une union) d'une réponse 200, que le format déclaré ne lit pas : un refus sortirait comme un succès vide ; à écrire à la main (ROADMAP)"
+"mutation chatbotMessageSend" = "refus rendus dans userErrors (liste d'une union) d'une réponse 200, que le format déclaré ne lit pas : un refus sortirait comme un succès vide ; à écrire à la main (ROADMAP)"
+"mutation userDelete" = "refus rendus dans userErrors (liste d'une union) d'une réponse 200, que le format déclaré ne lit pas : un refus sortirait comme un succès ; à écrire à la main (ROADMAP)"
+"mutation visitorAnonymize" = "issue rendue par le champ succeeded à côté de l'objet, que la sortie déclarée (un seul champ) ne lit pas : à écrire à la main (ROADMAP)"
+"mutation closedConversationAnonymize" = "issue rendue par le champ succeeded à côté de l'objet, que la sortie déclarée (un seul champ) ne lit pas : à écrire à la main (ROADMAP)"
+"query metrics" = "indicateurs lus par des champs à arguments obligatoires, que le document généré ne sélectionne pas : à écrire à la main (ROADMAP)"
+"query visitorConversationCustomData" = "données rendues en liste d'une union que le document généré ne développe pas : à écrire à la main (ROADMAP)"
+"query satisfactionSurveyResponses" = "réponses rendues par une connexion sans nœud sélectionnable par le document généré : à écrire à la main (ROADMAP)"
+
+# Écritures sensibles ajoutées aux suppressions : messages sortants vers l'extérieur (facturés)
+[writes]
+sensitive = ["sms_outbound_message_send", "whatsapp_outbound_message_send"]
+
+# Essai : projets visibles par l'utilisateur (aucune entrée obligatoire). Pas de « qui suis-je » :
+# aucune requête ne désigne l'utilisateur du jeton
+[test]
+operation = "project_list"
+
+[cases]
+auth = "session"
+
+[labels_fr]
+closed_conversation_list = "Lister les conversations closes d'une période"
+connected_users_indicator_get = "Lire l'indicateur des utilisateurs connectés"
+connector_list = "Lister les connecteurs"
+connector_version_get = "Lire une version d'un connecteur"
+conversation_custom_data_set = "Poser les données personnalisées d'une conversation"
+conversation_get = "Lire une conversation"
+conversation_tag_create = "Créer une étiquette de conversation"
+conversation_tag_get = "Lire une étiquette de conversation"
+conversation_tag_list = "Lister les étiquettes de conversation"
+conversion_get = "Lire une conversion"
+conversion_list = "Lister les conversions"
+engagement_campaign_get = "Lire une campagne d'engagement"
+engagement_campaign_list = "Lister les campagnes d'engagement"
+knowledge_faqs_delete = "Supprimer des questions fréquentes d'une base de connaissances"
+knowledge_faqs_upsert = "Créer ou modifier des questions fréquentes d'une base de connaissances"
+knowledge_product_get = "Lire un produit d'une base de connaissances"
+knowledge_product_list = "Lister les produits d'une base de connaissances"
+knowledge_products_delete = "Supprimer des produits d'une base de connaissances"
+knowledge_products_patch = "Modifier en partie des produits d'une base de connaissances"
+knowledge_products_upsert = "Créer ou modifier des produits d'une base de connaissances"
+knowledge_source_create = "Créer une base de connaissances"
+knowledge_source_get = "Lire une base de connaissances"
+production_indicator_get = "Lire l'indicateur des conversations en cours, en attente et reportées"
+professional_base_role_list = "Lister les rôles de base des utilisateurs"
+professional_role_list = "Lister les rôles des utilisateurs"
+project_get = "Lire un projet"
+project_list = "Lister les projets"
+routing_group_create = "Créer un groupe de distribution"
+routing_group_delete = "Supprimer un groupe de distribution"
+routing_group_get = "Lire un groupe de distribution"
+routing_group_list = "Lister les groupes de distribution"
+routing_group_update = "Modifier un groupe de distribution"
+routing_rule_create = "Créer une règle de distribution"
+routing_rule_delete = "Supprimer une règle de distribution"
+routing_rule_get = "Lire une règle de distribution"
+routing_rule_list = "Lister les règles de distribution"
+routing_rule_update = "Modifier une règle de distribution"
+skill_create = "Créer une compétence"
+skill_delete = "Supprimer une compétence"
+skill_get = "Lire une compétence"
+skill_list = "Lister les compétences"
+skill_update = "Modifier une compétence"
+sms_outbound_message_send = "Envoyer un SMS sortant d'une campagne"
+user_availability_status_update = "Modifier la disponibilité d'un opérateur sur ses canaux"
+user_cancel_extended_presence = "Annuler la présence prolongée d'un utilisateur"
+user_get = "Lire un utilisateur"
+user_group_list = "Lister les groupes d'utilisateurs"
+user_list = "Lister les utilisateurs"
+user_skills_add = "Ajouter des compétences à un utilisateur"
+user_skills_remove = "Retirer des compétences d'un utilisateur"
+user_skills_set = "Remplacer les compétences d'un utilisateur"
+visitor_custom_data_list = "Lister les données personnalisées d'un visiteur"
+visitor_get = "Lire un visiteur"
+visitor_list = "Lister les visiteurs"
+whatsapp_outbound_message_send = "Envoyer un message WhatsApp sortant d'une campagne"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"mutation conversationCustomDataSet" = "conversation_custom_data_set"
+"mutation conversationTagCreate" = "conversation_tag_create"
+"mutation knowledgeFAQsDelete" = "knowledge_faqs_delete"
+"mutation knowledgeFAQsUpsert" = "knowledge_faqs_upsert"
+"mutation knowledgeProductsDelete" = "knowledge_products_delete"
+"mutation knowledgeProductsPatch" = "knowledge_products_patch"
+"mutation knowledgeProductsUpsert" = "knowledge_products_upsert"
+"mutation knowledgeSourceCreate" = "knowledge_source_create"
+"mutation routingGroupCreate" = "routing_group_create"
+"mutation routingGroupDelete" = "routing_group_delete"
+"mutation routingGroupUpdate" = "routing_group_update"
+"mutation routingRuleCreate" = "routing_rule_create"
+"mutation routingRuleDelete" = "routing_rule_delete"
+"mutation routingRuleUpdate" = "routing_rule_update"
+"mutation skillCreate" = "skill_create"
+"mutation skillDelete" = "skill_delete"
+"mutation skillUpdate" = "skill_update"
+"mutation smsOutboundMessageSend" = "sms_outbound_message_send"
+"mutation userAvailabilityStatusUpdate" = "user_availability_status_update"
+"mutation userCancelExtendedPresence" = "user_cancel_extended_presence"
+"mutation userSkillsAdd" = "user_skills_add"
+"mutation userSkillsRemove" = "user_skills_remove"
+"mutation userSkillsSet" = "user_skills_set"
+"mutation whatsAppOutboundMessageSend" = "whatsapp_outbound_message_send"
+"query closedConversations" = "closed_conversation_list"
+"query connectedUsersIndicator" = "connected_users_indicator_get"
+"query connectorVersion" = "connector_version_get"
+"query connectors" = "connector_list"
+"query conversation" = "conversation_get"
+"query conversationTag" = "conversation_tag_get"
+"query conversationTags" = "conversation_tag_list"
+"query conversion" = "conversion_get"
+"query conversions" = "conversion_list"
+"query engagementCampaign" = "engagement_campaign_get"
+"query engagementCampaignsV2" = "engagement_campaign_list"
+"query knowledgeProduct" = "knowledge_product_get"
+"query knowledgeProducts" = "knowledge_product_list"
+"query knowledgeSource" = "knowledge_source_get"
+"query productionIndicator" = "production_indicator_get"
+"query professionalBaseRoles" = "professional_base_role_list"
+"query professionalRoles" = "professional_role_list"
+"query project" = "project_get"
+"query projects" = "project_list"
+"query routingGroup" = "routing_group_get"
+"query routingGroupsV2" = "routing_group_list"
+"query routingRule" = "routing_rule_get"
+"query routingRulesV2" = "routing_rule_list"
+"query skill" = "skill_get"
+"query skills" = "skill_list"
+"query user" = "user_get"
+"query userGroups" = "user_group_list"
+"query users" = "user_list"
+"query visitor" = "visitor_get"
+"query visitorCustomData" = "visitor_custom_data_list"
+"query visitors" = "visitor_list"

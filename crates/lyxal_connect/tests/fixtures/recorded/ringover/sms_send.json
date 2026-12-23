@@ -1,0 +1,46 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "public-api"
+  },
+  "input": {
+    "archived_auto": false,
+    "from_number": "+33639980002",
+    "to_number": "+33639980001",
+    "content": "Hello World!",
+    "user_id_forced": 12345,
+    "scheduled_at": "2025-08-21T07:00:00.000Z"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/push/sms",
+    "query": {},
+    "body_json": {
+      "archived_auto": false,
+      "from_number": "+33639980002",
+      "to_number": "+33639980001",
+      "content": "Hello World!",
+      "user_id_forced": 12345,
+      "scheduled_at": "2025-08-21T07:00:00.000Z"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 202,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "message_id": 1234567,
+      "conv_id": 23456
+    }
+  },
+  "output": {
+    "message_id": 1234567,
+    "conv_id": 23456
+  }
+}

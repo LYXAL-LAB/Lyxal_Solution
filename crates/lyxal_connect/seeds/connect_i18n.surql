@@ -16,7 +16,8 @@
 -- lot C5 (social et paie : factorial, taleez, urssaf_tiers_prestation) et du lot C6 (banque et
 -- paiement : sumup, helloasso, spendesk) et du lot C6 bis (banque : swan) et du lot CM1 (evoliz, alma,
 -- inpi_rne) et du lot CM2 (chorus_pro, bridge) et du lot C7 (BTP et comptabilité : procore, inqom) et du lot C7 bis
--- (commerce et logistique : sendcloud, boxtal, weezevent) : nom, description, déclencheurs. Les libellés d'un connecteur publié à chaud sont
+-- (commerce et logistique : sendcloud, boxtal, weezevent) et du lot C7 ter (téléphonie et
+-- messagerie conversationnelle : ringover, iadvize) : nom, description, déclencheurs. Les libellés d'un connecteur publié à chaud sont
 -- des clés de cet espace, ajoutées par lyxal_i18n (CONNECTORS.md).
 
 IF !record::exists(i18n_namespace:connect) THEN (
@@ -1933,4 +1934,56 @@ IF !record::exists(i18n_translation:["connect.fintecture.description", "fr", "in
 ) END;
 IF !record::exists(i18n_translation:["connect.fintecture.description", "en", "installation"]) THEN (
     CREATE i18n_translation:["connect.fintecture.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.fintecture.description⟩, locale: i18n_locale:⟨en⟩, text: "Fintecture pay-by-bank: payment sessions, requests to pay, refunds, settlements and transactions.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Paiement par virement Fintecture : sessions de paiement, demandes de paiement, remboursements, reversements et transactions."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+-- Lot C7 ter (téléphonie et messagerie conversationnelle) : catégorie « telephony », ringover, iadvize
+
+IF !record::exists(i18n_key:⟨connect.category.telephony⟩) THEN (
+    CREATE i18n_key:⟨connect.category.telephony⟩ CONTENT { namespace: i18n_namespace:connect, name: "category.telephony", full_key: "connect.category.telephony", description: "Catégorie de connecteurs", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.category.telephony", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.category.telephony", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.category.telephony⟩, locale: i18n_locale:⟨fr⟩, text: "Téléphonie", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Téléphonie"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.category.telephony", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.category.telephony", "en", "installation"] CONTENT { key: i18n_key:⟨connect.category.telephony⟩, locale: i18n_locale:⟨en⟩, text: "Telephony", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Téléphonie"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.ringover.name⟩) THEN (
+    CREATE i18n_key:⟨connect.ringover.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "ringover.name", full_key: "connect.ringover.name", description: "Nom du connecteur ringover", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.ringover.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.ringover.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.ringover.name⟩, locale: i18n_locale:⟨fr⟩, text: "Ringover", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Ringover"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.ringover.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.ringover.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.ringover.name⟩, locale: i18n_locale:⟨en⟩, text: "Ringover", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Ringover"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.ringover.description⟩) THEN (
+    CREATE i18n_key:⟨connect.ringover.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "ringover.description", full_key: "connect.ringover.description", description: "Description du connecteur ringover", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.ringover.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.ringover.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.ringover.description⟩, locale: i18n_locale:⟨fr⟩, text: "Téléphonie d'entreprise Ringover : équipe, utilisateurs, numéros, groupes et serveurs vocaux, journal et suivi des appels, campagnes d'appels, contacts, conversations et SMS, WhatsApp, analyses Empower des appels, réunions.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Téléphonie d'entreprise Ringover : équipe, utilisateurs, numéros, groupes et serveurs vocaux, journal et suivi des appels, campagnes d'appels, contacts, conversations et SMS, WhatsApp, analyses Empower des appels, réunions."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.ringover.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.ringover.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.ringover.description⟩, locale: i18n_locale:⟨en⟩, text: "Ringover business telephony: team, users, numbers, groups and IVRs, call logs and call follow-up, call campaigns, contacts, conversations and SMS, WhatsApp, Empower call analyses, meetings.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Téléphonie d'entreprise Ringover : équipe, utilisateurs, numéros, groupes et serveurs vocaux, journal et suivi des appels, campagnes d'appels, contacts, conversations et SMS, WhatsApp, analyses Empower des appels, réunions."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.iadvize.name⟩) THEN (
+    CREATE i18n_key:⟨connect.iadvize.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "iadvize.name", full_key: "connect.iadvize.name", description: "Nom du connecteur iadvize", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.iadvize.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.iadvize.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.iadvize.name⟩, locale: i18n_locale:⟨fr⟩, text: "iAdvize", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("iAdvize"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.iadvize.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.iadvize.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.iadvize.name⟩, locale: i18n_locale:⟨en⟩, text: "iAdvize", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("iAdvize"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.iadvize.description⟩) THEN (
+    CREATE i18n_key:⟨connect.iadvize.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "iadvize.description", full_key: "connect.iadvize.description", description: "Description du connecteur iadvize", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.iadvize.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.iadvize.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.iadvize.description⟩, locale: i18n_locale:⟨fr⟩, text: "Messagerie conversationnelle iAdvize (API GraphQL) : projets, conversations closes, étiquettes, conversions et visiteurs, utilisateurs et compétences, groupes et règles de distribution, campagnes d'engagement, bases de connaissances des assistants, messages sortants SMS et WhatsApp.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Messagerie conversationnelle iAdvize (API GraphQL) : projets, conversations closes, étiquettes, conversions et visiteurs, utilisateurs et compétences, groupes et règles de distribution, campagnes d'engagement, bases de connaissances des assistants, messages sortants SMS et WhatsApp."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.iadvize.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.iadvize.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.iadvize.description⟩, locale: i18n_locale:⟨en⟩, text: "iAdvize conversational messaging (GraphQL API): projects, closed conversations, tags, conversions and visitors, users and skills, routing groups and rules, engagement campaigns, assistant knowledge sources, outbound SMS and WhatsApp messages.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Messagerie conversationnelle iAdvize (API GraphQL) : projets, conversations closes, étiquettes, conversions et visiteurs, utilisateurs et compétences, groupes et règles de distribution, campagnes d'engagement, bases de connaissances des assistants, messages sortants SMS et WhatsApp."), created_at: time::now(), updated_at: time::now() }
 ) END;

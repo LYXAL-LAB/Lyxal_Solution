@@ -1,0 +1,167 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth2/token",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 43200
+      }
+    }
+  },
+  "input": {
+    "skill_id": 1
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query Skill($skillId: LegacyId!) {\n  skill(skillId: $skillId) {\n    createdAt\n    id\n    location { address coordinatesOrigin createdAt id lat long updatedAt }\n    name\n    parent { createdAt id location { id } name parent { id } root { id } telephoneNumber updatedAt userCount }\n    root { createdAt id location { id } name parent { id } root { id } telephoneNumber updatedAt userCount }\n    telephoneNumber\n    updatedAt\n    userCount\n  }\n}",
+      "variables": {
+        "skillId": 1
+      },
+      "operationName": "Skill"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "skill": {
+          "createdAt": "2026-01-15T10:00:00Z",
+          "id": "exemple",
+          "location": {
+            "address": "exemple",
+            "coordinatesOrigin": "MAPBOX_GEOCODING",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+            "lat": 1.5,
+            "long": 1.5,
+            "updatedAt": "2026-01-15T10:00:00Z"
+          },
+          "name": "exemple",
+          "parent": {
+            "createdAt": "2026-01-15T10:00:00Z",
+            "id": "exemple",
+            "location": {
+              "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+            },
+            "name": "exemple",
+            "parent": {
+              "id": "exemple"
+            },
+            "root": {
+              "id": "exemple"
+            },
+            "telephoneNumber": "exemple",
+            "updatedAt": "2026-01-15T10:00:00Z",
+            "userCount": 1
+          },
+          "root": {
+            "createdAt": "2026-01-15T10:00:00Z",
+            "id": "exemple",
+            "location": {
+              "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+            },
+            "name": "exemple",
+            "parent": {
+              "id": "exemple"
+            },
+            "root": {
+              "id": "exemple"
+            },
+            "telephoneNumber": "exemple",
+            "updatedAt": "2026-01-15T10:00:00Z",
+            "userCount": 1
+          },
+          "telephoneNumber": "exemple",
+          "updatedAt": "2026-01-15T10:00:00Z",
+          "userCount": 1
+        }
+      }
+    }
+  },
+  "output": {
+    "skill": {
+      "createdAt": "2026-01-15T10:00:00Z",
+      "id": "exemple",
+      "location": {
+        "address": "exemple",
+        "coordinatesOrigin": "MAPBOX_GEOCODING",
+        "createdAt": "2026-01-15T10:00:00Z",
+        "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+        "lat": 1.5,
+        "long": 1.5,
+        "updatedAt": "2026-01-15T10:00:00Z"
+      },
+      "name": "exemple",
+      "parent": {
+        "createdAt": "2026-01-15T10:00:00Z",
+        "id": "exemple",
+        "location": {
+          "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+        },
+        "name": "exemple",
+        "parent": {
+          "id": "exemple"
+        },
+        "root": {
+          "id": "exemple"
+        },
+        "telephoneNumber": "exemple",
+        "updatedAt": "2026-01-15T10:00:00Z",
+        "userCount": 1
+      },
+      "root": {
+        "createdAt": "2026-01-15T10:00:00Z",
+        "id": "exemple",
+        "location": {
+          "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+        },
+        "name": "exemple",
+        "parent": {
+          "id": "exemple"
+        },
+        "root": {
+          "id": "exemple"
+        },
+        "telephoneNumber": "exemple",
+        "updatedAt": "2026-01-15T10:00:00Z",
+        "userCount": 1
+      },
+      "telephoneNumber": "exemple",
+      "updatedAt": "2026-01-15T10:00:00Z",
+      "userCount": 1
+    }
+  }
+}

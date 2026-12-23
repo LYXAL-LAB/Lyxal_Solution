@@ -1,0 +1,56 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "public-api"
+  },
+  "input": {
+    "limit_count": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/blacklists/numbers",
+    "query": {
+      "limit_count": "1"
+    },
+    "headers": {
+      "authorization": "jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "team_id": 123456,
+      "limit_offset_setted": 1,
+      "limit_count_setted": 10,
+      "total_blacklist_count": 37,
+      "blacklist_list_count": 1,
+      "blacklist_list": [
+        {
+          "user_id": 12345,
+          "team_id": 123456,
+          "number": 33184800000,
+          "comment": "Unfriendly",
+          "direction": "IN"
+        }
+      ]
+    }
+  },
+  "output": {
+    "numbers": [
+      {
+        "user_id": 12345,
+        "team_id": 123456,
+        "number": 33184800000,
+        "comment": "Unfriendly",
+        "direction": "IN"
+      }
+    ]
+  },
+  "next": {
+    "limit_offset": 1
+  }
+}

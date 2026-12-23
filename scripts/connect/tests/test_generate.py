@@ -122,6 +122,19 @@ class Workspace:
         self.temp.cleanup()
 
 
+class Examples(unittest.TestCase):
+    def test_integer_example_beyond_signed_64_bits_is_dropped(self):
+        # Lot C7 ter (Ringover : identifiants uint64) : SurrealDB lirait l'entier comme un flottant
+        spec = generate.Spec({})
+        self.assertEqual(generate.synthesize(spec, {"type": "integer", "format": "uint64", "example": 12345678909876543210}), 1)
+        self.assertEqual(generate.synthesize(spec, {"type": "integer", "example": -(2 ** 63) - 1}), 1)
+        # Dans l'intervalle : l'exemple est gardé, bornes comprises ; un booléen n'est pas un entier
+        self.assertEqual(generate.synthesize(spec, {"type": "integer", "format": "uint64", "example": 1234567890987654321}), 1234567890987654321)
+        self.assertEqual(generate.synthesize(spec, {"type": "integer", "example": 2 ** 63 - 1}), 2 ** 63 - 1)
+        self.assertEqual(generate.synthesize(spec, {"type": "integer", "example": -(2 ** 63)}), -(2 ** 63))
+        self.assertIs(generate.synthesize(spec, {"type": "boolean", "example": True}), True)
+
+
 class Names(unittest.TestCase):
     def test_snake(self):
         self.assertEqual(generate.snake("listCustomerInvoices"), "list_customer_invoices")

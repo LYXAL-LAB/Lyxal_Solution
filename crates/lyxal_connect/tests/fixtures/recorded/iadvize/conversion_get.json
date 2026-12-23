@@ -1,0 +1,113 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth2/token",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 43200
+      }
+    }
+  },
+  "input": {
+    "conversion_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query Conversion($conversionId: UUID!) {\n  conversion(conversionId: $conversionId) {\n    transaction { amount attributedTo { id } conversationId createdAt currency eventDate externalConversionId id isAuthenticated platformId project { id } receivedAt source sourceVisitorId updatedAt visitorDate }\n  }\n}",
+      "variables": {
+        "conversionId": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+      },
+      "operationName": "Conversion"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "conversion": {
+          "transaction": {
+            "amount": 1.5,
+            "attributedTo": {
+              "id": "exemple"
+            },
+            "conversationId": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "currency": "exemple",
+            "eventDate": "2026-01-15T10:00:00Z",
+            "externalConversionId": "exemple",
+            "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+            "isAuthenticated": false,
+            "platformId": "exemple",
+            "project": {
+              "id": "exemple"
+            },
+            "receivedAt": "2026-01-15T10:00:00Z",
+            "source": "APPLE_PAY",
+            "sourceVisitorId": "exemple",
+            "updatedAt": "2026-01-15T10:00:00Z",
+            "visitorDate": "2026-01-15T10:00:00Z"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "conversion": {
+      "transaction": {
+        "amount": 1.5,
+        "attributedTo": {
+          "id": "exemple"
+        },
+        "conversationId": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+        "createdAt": "2026-01-15T10:00:00Z",
+        "currency": "exemple",
+        "eventDate": "2026-01-15T10:00:00Z",
+        "externalConversionId": "exemple",
+        "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+        "isAuthenticated": false,
+        "platformId": "exemple",
+        "project": {
+          "id": "exemple"
+        },
+        "receivedAt": "2026-01-15T10:00:00Z",
+        "source": "APPLE_PAY",
+        "sourceVisitorId": "exemple",
+        "updatedAt": "2026-01-15T10:00:00Z",
+        "visitorDate": "2026-01-15T10:00:00Z"
+      }
+    }
+  }
+}

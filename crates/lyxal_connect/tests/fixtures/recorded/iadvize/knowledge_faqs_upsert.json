@@ -1,0 +1,113 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth2/token",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 43200
+      }
+    }
+  },
+  "input": {
+    "input": {
+      "faqs": [
+        {
+          "id": "exemple",
+          "question": "exemple",
+          "answer": "exemple"
+        }
+      ],
+      "knowledgeSourceId": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation KnowledgeFAQsUpsert($input: KnowledgeFAQsUpsertInput!) {\n  knowledgeFAQsUpsert(input: $input) {\n    knowledgeSource { id name project { id } }\n    upsertedFAQs { faqId status }\n  }\n}",
+      "variables": {
+        "input": {
+          "faqs": [
+            {
+              "id": "exemple",
+              "question": "exemple",
+              "answer": "exemple"
+            }
+          ],
+          "knowledgeSourceId": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+        }
+      },
+      "operationName": "KnowledgeFAQsUpsert"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "knowledgeFAQsUpsert": {
+          "knowledgeSource": {
+            "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+            "name": "exemple",
+            "project": {
+              "id": "exemple"
+            }
+          },
+          "upsertedFAQs": [
+            {
+              "faqId": "exemple",
+              "status": "DELETING"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "output": {
+    "knowledge_fa_qs_upsert": {
+      "knowledgeSource": {
+        "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+        "name": "exemple",
+        "project": {
+          "id": "exemple"
+        }
+      },
+      "upsertedFAQs": [
+        {
+          "faqId": "exemple",
+          "status": "DELETING"
+        }
+      ]
+    }
+  }
+}

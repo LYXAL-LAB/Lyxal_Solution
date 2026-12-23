@@ -1,0 +1,184 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth2/token",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 43200
+      }
+    }
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query Skills($skillIds: [LegacyId!], $parentId: Int, $name: String, $hasLocationInTree: Boolean, $hasDescendants: Boolean, $before: String, $after: String, $first: Int, $last: Int) {\n  skills(skillIds: $skillIds, parentId: $parentId, name: $name, hasLocationInTree: $hasLocationInTree, hasDescendants: $hasDescendants, before: $before, after: $after, first: $first, last: $last) {\n    edges { cursor node { createdAt id location { address coordinatesOrigin createdAt id lat long updatedAt } name parent { createdAt id location { id } name parent { id } root { id } telephoneNumber updatedAt userCount } root { createdAt id location { id } name parent { id } root { id } telephoneNumber updatedAt userCount } telephoneNumber updatedAt userCount } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+      "variables": {},
+      "operationName": "Skills"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "skills": {
+          "edges": [
+            {
+              "cursor": "exemple",
+              "node": {
+                "createdAt": "2026-01-15T10:00:00Z",
+                "id": "exemple",
+                "location": {
+                  "address": "exemple",
+                  "coordinatesOrigin": "MAPBOX_GEOCODING",
+                  "createdAt": "2026-01-15T10:00:00Z",
+                  "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+                  "lat": 1.5,
+                  "long": 1.5,
+                  "updatedAt": "2026-01-15T10:00:00Z"
+                },
+                "name": "exemple",
+                "parent": {
+                  "createdAt": "2026-01-15T10:00:00Z",
+                  "id": "exemple",
+                  "location": {
+                    "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+                  },
+                  "name": "exemple",
+                  "parent": {
+                    "id": "exemple"
+                  },
+                  "root": {
+                    "id": "exemple"
+                  },
+                  "telephoneNumber": "exemple",
+                  "updatedAt": "2026-01-15T10:00:00Z",
+                  "userCount": 1
+                },
+                "root": {
+                  "createdAt": "2026-01-15T10:00:00Z",
+                  "id": "exemple",
+                  "location": {
+                    "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+                  },
+                  "name": "exemple",
+                  "parent": {
+                    "id": "exemple"
+                  },
+                  "root": {
+                    "id": "exemple"
+                  },
+                  "telephoneNumber": "exemple",
+                  "updatedAt": "2026-01-15T10:00:00Z",
+                  "userCount": 1
+                },
+                "telephoneNumber": "exemple",
+                "updatedAt": "2026-01-15T10:00:00Z",
+                "userCount": 1
+              }
+            }
+          ],
+          "pageInfo": {
+            "endCursor": "exemple",
+            "hasNextPage": true,
+            "hasPreviousPage": false,
+            "startCursor": "exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "skills": [
+      {
+        "cursor": "exemple",
+        "node": {
+          "createdAt": "2026-01-15T10:00:00Z",
+          "id": "exemple",
+          "location": {
+            "address": "exemple",
+            "coordinatesOrigin": "MAPBOX_GEOCODING",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+            "lat": 1.5,
+            "long": 1.5,
+            "updatedAt": "2026-01-15T10:00:00Z"
+          },
+          "name": "exemple",
+          "parent": {
+            "createdAt": "2026-01-15T10:00:00Z",
+            "id": "exemple",
+            "location": {
+              "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+            },
+            "name": "exemple",
+            "parent": {
+              "id": "exemple"
+            },
+            "root": {
+              "id": "exemple"
+            },
+            "telephoneNumber": "exemple",
+            "updatedAt": "2026-01-15T10:00:00Z",
+            "userCount": 1
+          },
+          "root": {
+            "createdAt": "2026-01-15T10:00:00Z",
+            "id": "exemple",
+            "location": {
+              "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+            },
+            "name": "exemple",
+            "parent": {
+              "id": "exemple"
+            },
+            "root": {
+              "id": "exemple"
+            },
+            "telephoneNumber": "exemple",
+            "updatedAt": "2026-01-15T10:00:00Z",
+            "userCount": 1
+          },
+          "telephoneNumber": "exemple",
+          "updatedAt": "2026-01-15T10:00:00Z",
+          "userCount": 1
+        }
+      }
+    ]
+  },
+  "next": {
+    "after": "exemple"
+  }
+}

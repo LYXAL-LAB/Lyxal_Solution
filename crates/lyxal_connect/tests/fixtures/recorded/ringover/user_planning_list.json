@@ -1,0 +1,49 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "public-api"
+  },
+  "input": {
+    "user_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/users/1/plannings",
+    "query": {},
+    "headers": {
+      "authorization": "jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "team_id": 123456,
+      "user_id": 123456,
+      "tz_identifier": "Europe/Paris",
+      "tz_now": "2020-04-08T10:34:28+02:00",
+      "planning_enable": true,
+      "is_planning": true,
+      "is_snoozed": false,
+      "time_ranges": [
+        {
+          "day": 0,
+          "start": 0,
+          "end": 1440
+        }
+      ]
+    }
+  },
+  "output": {
+    "plannings": [
+      {
+        "day": 0,
+        "start": 0,
+        "end": 1440
+      }
+    ]
+  }
+}

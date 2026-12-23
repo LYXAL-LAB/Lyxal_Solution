@@ -1,0 +1,87 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth2/token",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 43200
+      }
+    }
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query ConnectedUsersIndicator($resourceFilters: ConnectedUserFilters) {\n  connectedUsersIndicator(resourceFilters: $resourceFilters) {\n    connectedUsersCount\n    countByChatAvailabilityStatus { available busy toggleOff }\n    usersInProductionChatOccupancy { maximumSimultaneousConversationAverage occupancyRate simultaneousConversationAverage }\n  }\n}",
+      "variables": {},
+      "operationName": "ConnectedUsersIndicator"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "connectedUsersIndicator": {
+          "connectedUsersCount": 1,
+          "countByChatAvailabilityStatus": {
+            "available": 1,
+            "busy": 1,
+            "toggleOff": 1
+          },
+          "usersInProductionChatOccupancy": {
+            "maximumSimultaneousConversationAverage": 1.5,
+            "occupancyRate": 1.5,
+            "simultaneousConversationAverage": 1.5
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "connected_users_indicator": {
+      "connectedUsersCount": 1,
+      "countByChatAvailabilityStatus": {
+        "available": 1,
+        "busy": 1,
+        "toggleOff": 1
+      },
+      "usersInProductionChatOccupancy": {
+        "maximumSimultaneousConversationAverage": 1.5,
+        "occupancyRate": 1.5,
+        "simultaneousConversationAverage": 1.5
+      }
+    }
+  }
+}

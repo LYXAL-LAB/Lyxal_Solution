@@ -5,7 +5,8 @@
 //! et suppression (secret détruit).
 
 use lyxal_connect::models::{
-    AppCreateParams, ConnectionCreateParams, ConnectionRefParams, ConnectionState,
+    AppCreateParams, AppListParams, AppRefParams, ConnectionCreateParams, ConnectionRefParams,
+    ConnectionState,
 };
 use lyxal_connect::{
     CallbackRequest, ConnectStore, Connections, DefinitionInstaller, Endpoints, OAuthFlow,
@@ -488,6 +489,79 @@ async fn the_full_flow_uses_pkce_and_stores_the_tokens_as_a_managed_token() {
     let access = tokens.access_token(&connection).await.expect("jeton");
     assert_eq!(access.token.expose_secret(), "acces-1");
     assert!(!format!("{access:?}").contains("acces-1"));
+}
+
+#[tokio::test]
+async fn a_flow_opened_before_its_application_is_closed_concludes_no_connection() {
+    let world = world().await;
+    let user = marie(&world).await;
+    let flow = world.flow();
+    let started = flow
+        .start(
+            &user,
+            StartRequest {
+                tenant: TENANT.into(),
+                connector: "test_echo".into(),
+                return_to: Some("/connexions".into()),
+                ..Default::default()
+            },
+        )
+        .await
+        .expect("début du parcours");
+    // Suppression de l'application commencée pendant que l'utilisateur est chez le fournisseur :
+    // secret client détruit en session système, application fermée dans la même écriture
+    let app = world
+        .bench
+        .store
+        .app_list(AppListParams::default())
+        .await
+        .expect("applications")
+        .items[0]
+        .id
+        .to_sql();
+    let destroyed = world
+        .bench
+        .store
+        .app_secret_destroy(AppRefParams {
+            app: app.clone(),
+            language: None,
+        })
+        .await
+        .expect("secret client détruit");
+    assert!(destroyed.destroyed);
+    world.fake.reply("/oauth/token", 200, TOKENS);
+    let outcome = flow
+        .callback(CallbackRequest {
+            state: Some(secret(&query(&started.authorize_url)["state"])),
+            code: Some(secret("code-1")),
+            browser_token: Some(secret(started.browser_token.expose_secret())),
+            ..Default::default()
+        })
+        .await;
+    assert_eq!(
+        outcome.result.err().as_deref(),
+        Some("CONNECT_APP_DISABLED")
+    );
+    assert!(world.fake.seen("/oauth/token").is_empty(), "aucun échange");
+    let connections: i64 = crate::support::value(
+        &world.bench.client,
+        "RETURN count(SELECT id FROM connect_connection);",
+    )
+    .await;
+    assert_eq!(connections, 0);
+    // Aucun parcours ne s'ouvre plus sur l'application fermée
+    let refused = flow
+        .start(
+            &user,
+            StartRequest {
+                tenant: TENANT.into(),
+                connector: "test_echo".into(),
+                ..Default::default()
+            },
+        )
+        .await
+        .expect_err("application fermée");
+    assert_eq!(refused.code(), "CONNECT_APP_DISABLED");
 }
 
 #[tokio::test]

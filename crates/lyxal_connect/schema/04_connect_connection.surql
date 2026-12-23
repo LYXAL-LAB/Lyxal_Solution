@@ -188,6 +188,24 @@ THEN {
     };
 };
 
+-- Garde : une connexion ne se rattache qu'à une application active, et le rattachement écrit la
+-- ligne de l'application (guarded_at). Sans cette écriture, la création d'une connexion (qui ne
+-- fait que lire l'application) et la fermeture de l'application avant la destruction de ses
+-- secrets (qui ne fait que lire les connexions) seraient toutes deux validées (isolation par
+-- instantané de SurrealDB 3.3.4) ; avec elle, les deux transactions écrivent la même ligne et
+-- l'une des deux échoue en conflit (erreur passagère de la base, rendue à son appelant) ; rejouée,
+-- elle lit l'état validé par l'autre.
+-- L'écriture se fait ici parce que l'auteur d'une connexion n'a pas le droit de modifier
+-- l'application (connect.app.manage) : un événement de table s'exécute sans les permissions.
+DEFINE EVENT OVERWRITE connect_connection_app_guard ON TABLE connect_connection
+WHEN $after.app IS NOT NONE AND $after.state != "deleted" AND ($event = "CREATE" OR ($event = "UPDATE" AND $before.app != $after.app))
+THEN {
+    LET $attached = (UPDATE ONLY $after.app SET guarded_at = time::now() WHERE state = "active" RETURN AFTER);
+    IF $attached == NONE {
+        THROW "CONNECT_APP_DISABLED";
+    };
+};
+
 -- Garde : une connexion supprimée ne revit pas
 DEFINE EVENT OVERWRITE connect_connection_guard ON TABLE connect_connection
 WHEN $event = "UPDATE" AND $before.state = "deleted" AND $after.state != "deleted"

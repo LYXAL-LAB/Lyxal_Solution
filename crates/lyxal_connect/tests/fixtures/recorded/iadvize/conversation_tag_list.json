@@ -1,0 +1,120 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth2/token",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 43200
+      }
+    }
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query ConversationTags($tagIds: [Int!], $projectId: Int, $before: String, $after: String, $first: Int, $last: Int) {\n  conversationTags(tagIds: $tagIds, projectId: $projectId, before: $before, after: $after, first: $first, last: $last) {\n    edges { cursor node { availableFor category { id name } id name project { archivedAt currency deskIdentifier id name url } } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+      "variables": {},
+      "operationName": "ConversationTags"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "conversationTags": {
+          "edges": [
+            {
+              "cursor": "exemple",
+              "node": {
+                "availableFor": [
+                  "EXPERT"
+                ],
+                "category": {
+                  "id": 1,
+                  "name": "exemple"
+                },
+                "id": 1,
+                "name": "exemple",
+                "project": {
+                  "archivedAt": "2026-01-15T10:00:00Z",
+                  "currency": "ADP",
+                  "deskIdentifier": "exemple",
+                  "id": "exemple",
+                  "name": "exemple",
+                  "url": "exemple"
+                }
+              }
+            }
+          ],
+          "pageInfo": {
+            "endCursor": "exemple",
+            "hasNextPage": true,
+            "hasPreviousPage": false,
+            "startCursor": "exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "conversation_tags": [
+      {
+        "cursor": "exemple",
+        "node": {
+          "availableFor": [
+            "EXPERT"
+          ],
+          "category": {
+            "id": 1,
+            "name": "exemple"
+          },
+          "id": 1,
+          "name": "exemple",
+          "project": {
+            "archivedAt": "2026-01-15T10:00:00Z",
+            "currency": "ADP",
+            "deskIdentifier": "exemple",
+            "id": "exemple",
+            "name": "exemple",
+            "url": "exemple"
+          }
+        }
+      }
+    ]
+  },
+  "next": {
+    "after": "exemple"
+  }
+}

@@ -1,0 +1,204 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth2/token",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 43200
+      }
+    }
+  },
+  "input": {
+    "input": {
+      "knowledgeSourceId": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query KnowledgeProducts($input: KnowledgeProductsSearchInput!, $before: String, $after: String, $first: Int, $last: Int) {\n  knowledgeProducts(input: $input, before: $before, after: $after, first: $first, last: $last) {\n    edges { cursor node { additionalImageLink availability availabilityDate brand color compatibleWith condition crossSellProducts description extraImagesLinks gender id imageLink internalId inventoryQuantity itemGroupId link material positionInGroup price { currency value } productDetails { attributeName attributeValue } productPopularity productTypes returnPolicyLink returnWindow salePrice { currency value } salesVolume sellerName sellerPrivacyPolicyLink sellerTermsOfServiceLink size title weight { unit value } } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+      "variables": {
+        "input": {
+          "knowledgeSourceId": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+        }
+      },
+      "operationName": "KnowledgeProducts"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "knowledgeProducts": {
+          "edges": [
+            {
+              "cursor": "exemple",
+              "node": {
+                "additionalImageLink": "https://exemple.test/a",
+                "availability": "BACK_ORDER",
+                "availabilityDate": "2026-01-15",
+                "brand": "exemple",
+                "color": "exemple",
+                "compatibleWith": [
+                  "exemple"
+                ],
+                "condition": "NEW",
+                "crossSellProducts": [
+                  "exemple"
+                ],
+                "description": "exemple",
+                "extraImagesLinks": [
+                  "https://exemple.test/a"
+                ],
+                "gender": "FEMALE",
+                "id": "exemple",
+                "imageLink": "https://exemple.test/a",
+                "internalId": "exemple",
+                "inventoryQuantity": "exemple",
+                "itemGroupId": "exemple",
+                "link": "https://exemple.test/a",
+                "material": "exemple",
+                "positionInGroup": 1,
+                "price": {
+                  "currency": "ADP",
+                  "value": "exemple"
+                },
+                "productDetails": [
+                  {
+                    "attributeName": "exemple",
+                    "attributeValue": "exemple"
+                  }
+                ],
+                "productPopularity": 1.5,
+                "productTypes": [
+                  "exemple"
+                ],
+                "returnPolicyLink": "https://exemple.test/a",
+                "returnWindow": 1,
+                "salePrice": {
+                  "currency": "ADP",
+                  "value": "exemple"
+                },
+                "salesVolume": 1,
+                "sellerName": "exemple",
+                "sellerPrivacyPolicyLink": "https://exemple.test/a",
+                "sellerTermsOfServiceLink": "https://exemple.test/a",
+                "size": "exemple",
+                "title": "exemple",
+                "weight": {
+                  "unit": "exemple",
+                  "value": 1.5
+                }
+              }
+            }
+          ],
+          "pageInfo": {
+            "endCursor": "exemple",
+            "hasNextPage": true,
+            "hasPreviousPage": false,
+            "startCursor": "exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "knowledge_products": [
+      {
+        "cursor": "exemple",
+        "node": {
+          "additionalImageLink": "https://exemple.test/a",
+          "availability": "BACK_ORDER",
+          "availabilityDate": "2026-01-15",
+          "brand": "exemple",
+          "color": "exemple",
+          "compatibleWith": [
+            "exemple"
+          ],
+          "condition": "NEW",
+          "crossSellProducts": [
+            "exemple"
+          ],
+          "description": "exemple",
+          "extraImagesLinks": [
+            "https://exemple.test/a"
+          ],
+          "gender": "FEMALE",
+          "id": "exemple",
+          "imageLink": "https://exemple.test/a",
+          "internalId": "exemple",
+          "inventoryQuantity": "exemple",
+          "itemGroupId": "exemple",
+          "link": "https://exemple.test/a",
+          "material": "exemple",
+          "positionInGroup": 1,
+          "price": {
+            "currency": "ADP",
+            "value": "exemple"
+          },
+          "productDetails": [
+            {
+              "attributeName": "exemple",
+              "attributeValue": "exemple"
+            }
+          ],
+          "productPopularity": 1.5,
+          "productTypes": [
+            "exemple"
+          ],
+          "returnPolicyLink": "https://exemple.test/a",
+          "returnWindow": 1,
+          "salePrice": {
+            "currency": "ADP",
+            "value": "exemple"
+          },
+          "salesVolume": 1,
+          "sellerName": "exemple",
+          "sellerPrivacyPolicyLink": "https://exemple.test/a",
+          "sellerTermsOfServiceLink": "https://exemple.test/a",
+          "size": "exemple",
+          "title": "exemple",
+          "weight": {
+            "unit": "exemple",
+            "value": 1.5
+          }
+        }
+      }
+    ]
+  },
+  "next": {
+    "after": "exemple"
+  }
+}

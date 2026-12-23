@@ -1,0 +1,166 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth2/token",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 43200
+      }
+    }
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query Users($userIds: [LegacyId!], $projectIds: [LegacyId!], $emails: [String!], $parentGroupId: LegacyId, $externalIds: [String!], $skillIds: [LegacyId!], $name: String, $before: String, $after: String, $first: Int, $last: Int) {\n  users(userIds: $userIds, projectIds: $projectIds, emails: $emails, parentGroupId: $parentGroupId, externalIds: $externalIds, skillIds: $skillIds, name: $name, before: $before, after: $after, first: $first, last: $last) {\n    edges { cursor node { avatar countryPreferences { dateFormat interfaceLanguage languages timeFormat timezone } createdAt deletedAt email firstName id isDeleted lastName presence { isOnline } skills { createdAt id location { id } name parent { id } root { id } telephoneNumber updatedAt userCount } userName } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+      "variables": {},
+      "operationName": "Users"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "users": {
+          "edges": [
+            {
+              "cursor": "exemple",
+              "node": {
+                "avatar": "https://exemple.test/a",
+                "countryPreferences": {
+                  "dateFormat": "DMY",
+                  "interfaceLanguage": "af",
+                  "languages": [
+                    "exemple"
+                  ],
+                  "timeFormat": "CLASSIC",
+                  "timezone": "exemple"
+                },
+                "createdAt": "2026-01-15T10:00:00Z",
+                "deletedAt": "2026-01-15T10:00:00Z",
+                "email": "exemple",
+                "firstName": "exemple",
+                "id": "exemple",
+                "isDeleted": false,
+                "lastName": "exemple",
+                "presence": {
+                  "isOnline": false
+                },
+                "skills": [
+                  {
+                    "createdAt": "2026-01-15T10:00:00Z",
+                    "id": "exemple",
+                    "location": {
+                      "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+                    },
+                    "name": "exemple",
+                    "parent": {
+                      "id": "exemple"
+                    },
+                    "root": {
+                      "id": "exemple"
+                    },
+                    "telephoneNumber": "exemple",
+                    "updatedAt": "2026-01-15T10:00:00Z",
+                    "userCount": 1
+                  }
+                ],
+                "userName": "exemple"
+              }
+            }
+          ],
+          "pageInfo": {
+            "endCursor": "exemple",
+            "hasNextPage": true,
+            "hasPreviousPage": false,
+            "startCursor": "exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "users": [
+      {
+        "cursor": "exemple",
+        "node": {
+          "avatar": "https://exemple.test/a",
+          "countryPreferences": {
+            "dateFormat": "DMY",
+            "interfaceLanguage": "af",
+            "languages": [
+              "exemple"
+            ],
+            "timeFormat": "CLASSIC",
+            "timezone": "exemple"
+          },
+          "createdAt": "2026-01-15T10:00:00Z",
+          "deletedAt": "2026-01-15T10:00:00Z",
+          "email": "exemple",
+          "firstName": "exemple",
+          "id": "exemple",
+          "isDeleted": false,
+          "lastName": "exemple",
+          "presence": {
+            "isOnline": false
+          },
+          "skills": [
+            {
+              "createdAt": "2026-01-15T10:00:00Z",
+              "id": "exemple",
+              "location": {
+                "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+              },
+              "name": "exemple",
+              "parent": {
+                "id": "exemple"
+              },
+              "root": {
+                "id": "exemple"
+              },
+              "telephoneNumber": "exemple",
+              "updatedAt": "2026-01-15T10:00:00Z",
+              "userCount": 1
+            }
+          ],
+          "userName": "exemple"
+        }
+      }
+    ]
+  },
+  "next": {
+    "after": "exemple"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "public-api"
+  },
+  "input": {
+    "host_user_id": 123456,
+    "event_uuid": "1eb09f33-348e-42e6-bfb3-361df133c82e"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/meets/participants",
+    "query": {
+      "host_user_id": "123456",
+      "event_uuid": "1eb09f33-348e-42e6-bfb3-361df133c82e"
+    },
+    "headers": {
+      "authorization": "jeton-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

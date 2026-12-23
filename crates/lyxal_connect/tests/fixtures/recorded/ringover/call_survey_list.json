@@ -1,0 +1,43 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "public-api"
+  },
+  "input": {
+    "call_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/calls/exemple/surveys",
+    "query": {},
+    "headers": {
+      "authorization": "jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "total_count": 1,
+      "survey_list": [
+        {
+          "channel_id": 1000,
+          "name": "toto",
+          "value": "yes"
+        }
+      ]
+    }
+  },
+  "output": {
+    "surveys": [
+      {
+        "channel_id": 1000,
+        "name": "toto",
+        "value": "yes"
+      }
+    ]
+  }
+}

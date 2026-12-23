@@ -1,0 +1,82 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth2/token",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 43200
+      }
+    }
+  },
+  "input": {
+    "input": {
+      "faqIds": [
+        "exemple"
+      ],
+      "knowledgeSourceId": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation KnowledgeFAQsDelete($input: KnowledgeFAQsDeleteInput!) {\n  knowledgeFAQsDelete(input: $input) {\n    deletedFAQs { faqId status }\n    knowledgeSource { id name project { id } }\n  }\n}",
+      "variables": {
+        "input": {
+          "faqIds": [
+            "exemple"
+          ],
+          "knowledgeSourceId": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+        }
+      },
+      "operationName": "KnowledgeFAQsDelete"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "errors": [
+        {
+          "message": "Erreur d'essai",
+          "extensions": {
+            "code": "THROTTLED"
+          }
+        }
+      ]
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

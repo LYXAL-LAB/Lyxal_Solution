@@ -1,0 +1,98 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "public-api"
+  },
+  "input": {
+    "pagination": "a",
+    "alphabetical_order": "LastnameFirstnameCompanyASC",
+    "search": "Pierre 3362323",
+    "limit_count": 1,
+    "limit_offset": 0
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/contacts",
+    "query": {
+      "pagination": "a",
+      "alphabetical_order": "LastnameFirstnameCompanyASC",
+      "search": "Pierre 3362323",
+      "limit_count": "1",
+      "limit_offset": "0"
+    },
+    "headers": {
+      "authorization": "jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "list_count": 1,
+      "user_id": 123456,
+      "team_id": 123456,
+      "limit_count_setted": 1,
+      "limit_offset_setted": 0,
+      "total_contact_count": 0,
+      "contact_list_count": 1,
+      "contact_list": [
+        {
+          "contact_id": 654321,
+          "is_shared": true,
+          "im_owner": true,
+          "social_service": null,
+          "social_service_id": null,
+          "social_profile_url": null,
+          "social_data": null,
+          "firstname": "John",
+          "lastname": "Doe",
+          "company": "DoeCompany",
+          "concat_name": "John Doe",
+          "color": "3CC8C8",
+          "initial": "JD",
+          "profile_picture": "default.jpg",
+          "creation_date": "2018-06-12T23:23:40.99Z",
+          "emails": [
+            "contact@exemple.test"
+          ],
+          "numbers": [
+            {}
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "contacts": [
+      {
+        "contact_id": 654321,
+        "is_shared": true,
+        "im_owner": true,
+        "social_service": null,
+        "social_service_id": null,
+        "social_profile_url": null,
+        "social_data": null,
+        "firstname": "John",
+        "lastname": "Doe",
+        "company": "DoeCompany",
+        "concat_name": "John Doe",
+        "color": "3CC8C8",
+        "initial": "JD",
+        "profile_picture": "default.jpg",
+        "creation_date": "2018-06-12T23:23:40.99Z",
+        "emails": [
+          "contact@exemple.test"
+        ],
+        "numbers": [
+          {}
+        ]
+      }
+    ]
+  },
+  "next": {
+    "limit_offset": 1
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "public-api"
+  },
+  "input": {
+    "from_alphanum": "Ringover",
+    "to_number": 33611223344,
+    "content": "Hello World!",
+    "user_id": 12345
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/push/sms/v1",
+    "query": {},
+    "body_json": {
+      "from_alphanum": "Ringover",
+      "to_number": 33611223344,
+      "content": "Hello World!",
+      "user_id": 12345
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "mdr_uuid": "e10ef8d7-3b92-46e1-81e4-ea660f83fd47"
+    }
+  },
+  "output": {
+    "mdr_uuid": "e10ef8d7-3b92-46e1-81e4-ea660f83fd47"
+  }
+}

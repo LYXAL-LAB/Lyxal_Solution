@@ -2655,6 +2655,9 @@ def without_tokens(value):
     return value
 
 
+INT64_MIN, INT64_MAX = -(2 ** 63), 2 ** 63 - 1
+
+
 def example_fits(schema: dict, value) -> bool:
     """Exemple d'un paramètre conforme au type et à l'énumération de son schéma (aplati)."""
     if value is None:
@@ -2689,7 +2692,9 @@ def synthesize(spec: Spec, schema: dict, name: str = "", depth: int = 0, full: b
     toutes les propriétés (réponses), sinon les obligatoires et celles qui ont un exemple."""
     schema, _, _ = spec.flatten(schema)
     found, value = schema_example(schema)
-    if found:
+    # Un entier d'exemple hors de l'intervalle signé de 64 bits (identifiant uint64) est écarté :
+    # SurrealDB le lirait comme un flottant arrondi et le cas ne se rejouerait pas à l'identique
+    if found and not (isinstance(value, int) and not isinstance(value, bool) and not INT64_MIN <= value <= INT64_MAX):
         return value
     enum = [v for v in schema.get("enum") or [] if v is not None]
     if enum and name not in spec.open_value_names:

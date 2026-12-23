@@ -1,0 +1,130 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth2/token",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 43200
+      }
+    }
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query Conversions($projectsIds: [LegacyId!], $conversionIds: [UUID!], $from: DateTime, $to: DateTime, $conversationIds: [UUID!], $externalIds: [String!], $operatorIds: [LegacyId!], $hasConversation: Boolean, $before: String, $after: String, $first: Int, $last: Int) {\n  conversions(projectsIds: $projectsIds, conversionIds: $conversionIds, from: $from, to: $to, conversationIds: $conversationIds, externalIds: $externalIds, operatorIds: $operatorIds, hasConversation: $hasConversation, before: $before, after: $after, first: $first, last: $last) {\n    edges { cursor node { transaction { amount attributedTo { id } conversationId createdAt currency eventDate externalConversionId id isAuthenticated platformId project { id } receivedAt source sourceVisitorId updatedAt visitorDate } } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+      "variables": {},
+      "operationName": "Conversions"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "conversions": {
+          "edges": [
+            {
+              "cursor": "exemple",
+              "node": {
+                "transaction": {
+                  "amount": 1.5,
+                  "attributedTo": {
+                    "id": "exemple"
+                  },
+                  "conversationId": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+                  "createdAt": "2026-01-15T10:00:00Z",
+                  "currency": "exemple",
+                  "eventDate": "2026-01-15T10:00:00Z",
+                  "externalConversionId": "exemple",
+                  "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+                  "isAuthenticated": false,
+                  "platformId": "exemple",
+                  "project": {
+                    "id": "exemple"
+                  },
+                  "receivedAt": "2026-01-15T10:00:00Z",
+                  "source": "APPLE_PAY",
+                  "sourceVisitorId": "exemple",
+                  "updatedAt": "2026-01-15T10:00:00Z",
+                  "visitorDate": "2026-01-15T10:00:00Z"
+                }
+              }
+            }
+          ],
+          "pageInfo": {
+            "endCursor": "exemple",
+            "hasNextPage": true,
+            "hasPreviousPage": false,
+            "startCursor": "exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "conversions": [
+      {
+        "cursor": "exemple",
+        "node": {
+          "transaction": {
+            "amount": 1.5,
+            "attributedTo": {
+              "id": "exemple"
+            },
+            "conversationId": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "currency": "exemple",
+            "eventDate": "2026-01-15T10:00:00Z",
+            "externalConversionId": "exemple",
+            "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+            "isAuthenticated": false,
+            "platformId": "exemple",
+            "project": {
+              "id": "exemple"
+            },
+            "receivedAt": "2026-01-15T10:00:00Z",
+            "source": "APPLE_PAY",
+            "sourceVisitorId": "exemple",
+            "updatedAt": "2026-01-15T10:00:00Z",
+            "visitorDate": "2026-01-15T10:00:00Z"
+          }
+        }
+      }
+    ]
+  },
+  "next": {
+    "after": "exemple"
+  }
+}

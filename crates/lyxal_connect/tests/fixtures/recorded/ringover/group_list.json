@@ -1,0 +1,54 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "public-api"
+  },
+  "input": {
+    "limit_count": 1,
+    "limit_offset": 0
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/groups",
+    "query": {
+      "limit_count": "1",
+      "limit_offset": "0"
+    },
+    "headers": {
+      "authorization": "jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "list_count": 1,
+      "list": [
+        {
+          "group_id": 999999,
+          "name": "myIVR",
+          "total_users_count": 0,
+          "color": "FFD54F",
+          "is_jumper": false
+        }
+      ]
+    }
+  },
+  "output": {
+    "groups": [
+      {
+        "group_id": 999999,
+        "name": "myIVR",
+        "total_users_count": 0,
+        "color": "FFD54F",
+        "is_jumper": false
+      }
+    ]
+  },
+  "next": {
+    "limit_offset": 1
+  }
+}

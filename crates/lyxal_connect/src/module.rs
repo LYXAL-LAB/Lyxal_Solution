@@ -243,6 +243,15 @@ pub const WEEZEVENT: EmbeddedPackage = embedded!("weezevent");
 /// remboursements, reversements et transactions ; jeton d'application OAuth 2.0 et signature
 /// HTTP de chaque requête par la clé privée de l'application).
 pub const FINTECTURE: EmbeddedPackage = embedded!("fintecture");
+/// Connecteur Ringover (téléphonie d'entreprise : équipe, utilisateurs et numéros, journal et
+/// suivi des appels, campagnes, contacts, conversations et SMS, WhatsApp, analyses Empower,
+/// réunions ; clé d'API posée telle quelle dans l'en-tête `Authorization`, région en étiquette
+/// d'adresse).
+pub const RINGOVER: EmbeddedPackage = embedded!("ringover");
+/// Connecteur iAdvize (messagerie conversationnelle, API GraphQL : projets, conversations closes,
+/// visiteurs, utilisateurs et compétences, distribution, bases de connaissances, messages
+/// sortants ; moyen `session` par adresse électronique et mot de passe d'un utilisateur).
+pub const IADVIZE: EmbeddedPackage = embedded!("iadvize");
 /// Webhook entrant générique (réception seule).
 pub const WEBHOOK: EmbeddedPackage = embedded!("webhook");
 
@@ -314,6 +323,8 @@ pub const RELEASE_CONNECTORS: &[EmbeddedPackage] = &[
     SENDCLOUD,
     BOXTAL,
     WEEZEVENT,
+    RINGOVER,
+    IADVIZE,
     FINTECTURE,
 ];
 

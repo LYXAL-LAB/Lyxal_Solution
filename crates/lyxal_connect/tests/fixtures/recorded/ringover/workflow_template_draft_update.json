@@ -1,0 +1,79 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "public-api"
+  },
+  "input": {
+    "template_uuid": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "graph": {
+      "entry_node_id": "exemple",
+      "nodes": [
+        {
+          "id": "exemple",
+          "type": "CALL"
+        }
+      ],
+      "edges": [
+        {
+          "id": "exemple",
+          "from": "exemple",
+          "to": "exemple",
+          "trigger": {
+            "type": "DELAY_ELAPSED"
+          }
+        }
+      ]
+    }
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/v2/workflow/templates/0190a2b4-7c1e-7d3a-9f00-1234567890ab/draft",
+    "query": {},
+    "body_json": {
+      "graph": {
+        "entry_node_id": "exemple",
+        "nodes": [
+          {
+            "id": "exemple",
+            "type": "CALL"
+          }
+        ],
+        "edges": [
+          {
+            "id": "exemple",
+            "from": "exemple",
+            "to": "exemple",
+            "trigger": {
+              "type": "DELAY_ELAPSED"
+            }
+          }
+        ]
+      }
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "uuid": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+      "version_number": 1,
+      "is_published": false,
+      "published_at": "2026-01-15T10:00:00Z",
+      "creation_date": "2026-01-15T10:00:00Z"
+    }
+  },
+  "output": {
+    "uuid": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "version_number": 1,
+    "is_published": false,
+    "published_at": "2026-01-15T10:00:00Z",
+    "creation_date": "2026-01-15T10:00:00Z"
+  }
+}
