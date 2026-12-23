@@ -1,0 +1,192 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur fintecture (lot CM3 ; plan
+# §17.23). API de Fintecture (paiement par virement, « Pay by Bank »), générée depuis la référence
+# publiée par Fintecture, puis relue (plan §6.3).
+#
+# Fintecture ne publie pas de description OpenAPI d'un seul tenant : chaque page de la référence
+# (https://doc.fintecture.com/reference/<page>, en Markdown par le suffixe .md, liste de l'index
+# https://doc.fintecture.com/llms.txt) porte, sous le titre « OpenAPI definition », le bloc
+# OpenAPI 3.0.3 de son opération (titre « API EXPLORER », version 3.0.0).
+#
+# Spécification lue : répertoire des 73 blocs d'opération extraits des pages de la référence,
+# chacun enregistré sous le nom de sa page (extension .json ; JSON indenté de 2 espaces, clés
+# triées), réunis par merge_openapi. Seule correction faite à l'extraction : l'extension
+# x-readme de la page (réglages d'affichage) est retirée. Les blocs déclarent le serveur du bac à
+# sable avant celui de production : l'adresse de base est fixée ici ([connector] base_url).
+# Aucune licence : non recopiée dans le dépôt, pas de [source] download (aucune adresse unique ;
+# spec_watch.py la dit indisponible). Régénérer :
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/fintecture --spec <répertoire>
+# (empreinte du répertoire notée dans coverage.md : SHA-256 de la liste triée « nom:SHA-256 »).
+#
+# Périmètre : production seulement (api.fintecture.com). Le bac à sable est un autre hôte
+# (api.sandbox.fintecture.com) aux identifiants distincts : une étiquette d'adresse vaut un label
+# DNS entier, elle ne peut pas ajouter ni retirer le label « sandbox » (ROADMAP.md).
+
+[connector]
+id = "fintecture"
+version = "0.1.0"
+stability = "beta"
+categories = ["payment"]
+documentation = "https://doc.fintecture.com/reference"
+base_url = "https://api.fintecture.com"
+
+[source]
+url = "https://doc.fintecture.com/reference (blocs OpenAPI des pages de la référence, extraits le 2026-12-23 ; non recopiés)"
+license = "aucune licence déclarée par la référence : non recopiée dans le dépôt, lue pour les noms, chemins et schémas"
+
+# Périmètre : initiation de paiement (PIS) par le jeton d'application de portée pis. La première
+# règle dont l'expression trouve tout le chemin décide.
+[scope]
+reason = "hors du périmètre"
+
+[[scope.rules]]
+path = "/oauth/.*"
+keep = false
+reason = "demande et renouvellement de jeton : reçoit le secret de l'application et rend un jeton (un secret ne passe jamais par une opération déclarée ; la demande de jeton est faite par le moyen)"
+
+[[scope.rules]]
+path = "/pis/v2/(payments/[^/]+|transactions)/event-simulations"
+keep = false
+reason = "simulation d'événements du bac à sable (le connecteur appelle la production)"
+
+[[scope.rules]]
+path = "/pis/v2/request-for-payout"
+keep = false
+reason = "virement sortant : portée payout d'une application de paiement sortant inscrite à part ; le moyen demande la seule portée pis (ROADMAP.md)"
+
+[[scope.rules]]
+path = "/pis/v2/.*"
+
+[[scope.rules]]
+path = "/ais/.*"
+keep = false
+reason = "information sur les comptes (AIS) : jeton d'un utilisateur par un parcours d'autorisation propre à chaque banque (code rendu par /ais/v1/provider/{provider_id}/authorize, hors OAuth 2.0 standard) ou en-tête app_id seul (ROADMAP.md)"
+
+[[scope.rules]]
+path = "/res/v1/.*"
+keep = false
+reason = "ressources (banques, application, comptes de test) : authentifiées par l'en-tête app_id seul, sans jeton — autre moyen, non signé (ROADMAP.md)"
+
+[[scope.rules]]
+path = "/v1/customers.*"
+keep = false
+reason = "clients et vérifications : portée customers, absente du jeton de portée pis du moyen (ROADMAP.md)"
+
+[[scope.rules]]
+path = "/v1/e-mandates.*"
+keep = false
+reason = "mandats électroniques : portée e-mandates, absente du jeton de portée pis du moyen (ROADMAP.md)"
+
+[[scope.rules]]
+path = "/v1/(applications|bank_accounts|companies|memberships|organisation_nodes|users).*"
+keep = false
+reason = "administration du compte (API OAC, bêta) : autre client OAuth (identifiant oac_) et autres portées ; la création d'une application rend son secret (ROADMAP.md)"
+
+[services.map]
+"payments" = "payments"
+"settlements" = "settlements"
+"transactions" = "transactions"
+
+[services.labels.payments]
+fr = "Paiements"
+en = "Payments"
+
+[services.labels.settlements]
+fr = "Reversements"
+en = "Settlements"
+
+[services.labels.transactions]
+fr = "Transactions"
+en = "Transactions"
+
+# Jeton d'application (client_credentials) : POST /oauth/accesstoken, identifiants app_id et
+# app_secret en Basic, portée pis ; Fintecture exige en plus le champ de formulaire app_id, égal
+# à l'identifiant du client (token_params). Jeton d'une heure, redemandé à l'échéance ou après
+# un 401. Chaque requête est signée par la clé privée RSA de l'application (signature HTTP,
+# obligatoire en production) : keyId = app_id, (request-target), date, digest (requête à corps),
+# x-request-id. La demande de jeton n'est pas signée.
+[auth]
+entries = [
+    { kind = "oauth2_client_credentials", apply = "bearer", token_url = "https://api.fintecture.com/oauth/accesstoken", client_auth = "client_secret_basic", default_scopes = ["pis"], token_params = [{ name = "app_id", source = "client_id" }], request_signature = { scheme = "http_signature_rsa_sha256", key_id = "app.client_id", digest = "sha-256", request_id_header = "x-request-id" } },
+]
+
+# En-têtes posés par la signature des requêtes, jamais par une entrée. Téléphone du payeur :
+# numéro national et préfixe (« +33 ») envoyés à part, jamais un numéro E.164 entier — texte libre
+[inputs]
+headers_omitted = ["signature", "date", "digest", "x-request-id"]
+plain = ["psu_phone", "psu_phone_prefix"]
+
+# Listes : enveloppe JSON:API { data, links, meta } ; page suivante à l'adresse complète
+# links.next (même hôte). Les remboursements d'un paiement sont rendus entiers.
+[pagination.operations]
+pis_payment_list = { style = "next_url", next = "/links/next" }
+pis_settlement_list = { style = "next_url", next = "/links/next" }
+pis_transaction_list = { style = "next_url", next = "/links/next" }
+
+# Erreurs : { status, code, log_id, errors: [{ code, title, message }] } à tous les statuts ;
+# le code précis est celui de la première erreur (fraud_suspected, invalid_digest…)
+[errors]
+style = "json_pointer"
+code = "/errors/0/code"
+
+# Écritures sensibles : toute création de paiement, de demande de paiement ou de remboursement,
+# et la modification d'un paiement (annulation). Aucun en-tête d'idempotence documenté.
+[writes]
+sensitive = [
+    "pis_connect_create",
+    "pis_payment_update",
+    "pis_refund_create",
+    "pis_request_to_pay_create",
+]
+
+[test]
+operation = "pis_payment_list"
+
+# Exemples de la référence : nom, adresses de courriel et téléphone du payeur, et
+# IBAN du bénéficiaire, remplacés par des valeurs fictives
+[cases.replace]
+"Julien Lefebre" = "Camille Martin"
+"julien.lefebre@gmail.com" = "camille.martin@exemple.test"
+"julien.lefebre@my-business-sarl.com" = "camille.martin@entreprise.exemple.test"
+"09743593535" = "0199000000"
+"FR1420041010050500013M02606" = "FR76XXXXXXXXXXXXXXXXXXXX001"
+
+[cases]
+auth = "oauth2_client_credentials"
+
+# Exemples de la référence contraires à leur propre motif (date AAAA-MM-JJ attendue, date et
+# heure données) : dates du cas fixées
+[cases.input.pis_payment_list]
+filter_date_from = "2026-09-01"
+filter_date_to = "2026-09-30"
+filter_execution_date = "2026-09-17"
+
+[cases.input.pis_transaction_list]
+filter_date_from = "2026-09-01"
+filter_date_to = "2026-09-30"
+
+[labels_fr]
+pis_connect_create = "Créer une session de paiement"
+pis_payment_get = "Lire un paiement"
+pis_payment_list = "Lister les paiements"
+pis_payment_refund_list = "Lister les remboursements d'un paiement"
+pis_payment_update = "Modifier un paiement"
+pis_refund_create = "Créer un remboursement"
+pis_request_to_pay_create = "Créer une demande de paiement"
+pis_settlement_get = "Lire un reversement"
+pis_settlement_list = "Lister les reversements"
+pis_transaction_get = "Lire une transaction"
+pis_transaction_list = "Lister les transactions"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"GET /pis/v2/payments" = "pis_payment_list"
+"GET /pis/v2/payments/{session_id}" = "pis_payment_get"
+"GET /pis/v2/payments/{session_id}/refunds" = "pis_payment_refund_list"
+"GET /pis/v2/settlements" = "pis_settlement_list"
+"GET /pis/v2/settlements/{settlement_id}" = "pis_settlement_get"
+"GET /pis/v2/transactions" = "pis_transaction_list"
+"GET /pis/v2/transactions/{transaction_id}" = "pis_transaction_get"
+"PATCH /pis/v2/payments/{session_id}" = "pis_payment_update"
+"POST /pis/v2/connect" = "pis_connect_create"
+"POST /pis/v2/refund" = "pis_refund_create"
+"POST /pis/v2/request-to-pay" = "pis_request_to_pay_create"

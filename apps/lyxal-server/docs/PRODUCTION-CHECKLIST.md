@@ -35,7 +35,11 @@
       `<public_base_url>/api/v1/connect/oauth/callback` inscrite comme adresse de retour dans
       chaque application OAuth (Google, Microsoft, Slack) ; secret client de chaque application
       rangé par l'administrateur dans le coffre-fort au chemin rendu par
-      `fn::connect_app_create` (sorte `oauth_client`, consommateur `lyxal_connect`) ;
+      `fn::connect_app_create` (sorte `oauth_client`, seul consommateur `lyxal_connect`,
+      visibilité `restricted` : c'est à cette condition que la suppression de l'application
+      détruit aussi son secret client ; une fiche créée autrement est laissée dans le
+      coffre-fort) ; clé privée de signature d'une application qui signe ses requêtes
+      (Fintecture) remise par `PUT /api/v1/connect/apps/{id}/signing-key` ;
       `LYXAL__CONNECT__RUNNER_KEY` fournie par l'environnement (32 caractères tirés au hasard, la
       même pour tous les nœuds, jamais dans un fichier) : clé de l'accès sans droits
       `lyxal_connect_runner` (sans elle, aucune opération n'est exécutée : connexions par clé

@@ -119,6 +119,7 @@
     RETURN $application.apply = "bearer" AND $application.token_url = "https://api.auth.lyxal.test/oauth/token"
         AND $application.parts == ["login", "password"]
         AND $application.headers == [{ name: "x-account", template: "{login}:{password}", encoding: "base64" }]
+        AND $application.token_params == [{ name: "app_id", source: "client_id" }]
         AND $ses.headers == [{ name: "x-client-id", template: "{public_key}" }]
         AND fn::connect_address_needed($data, $application) == [];
 };
@@ -150,6 +151,49 @@
         AND "CONNECT_AUTH_MODE_UNSUPPORTED" IN $chosen.by_field["auth[0]"]
         AND !$encoding.valid AND !$name.valid AND !$template.valid AND !$unknown.valid
         AND !$many.valid AND !$twice.valid AND !$shape.valid;
+};
+
+-- test: publication : champs supplémentaires de la demande de jeton (token_params, lot CM3) réservés à client_credentials à hôtes déclarés ; source de liste fermée (client_id), nom contrôlé, jamais un champ de la demande, 4 au plus, noms distincts, clé inconnue refusée
+{
+    LET $pkg = fn::test_connector_test_auth();
+    LET $schemes = (SELECT * OMIT id FROM ONLY passe:schemes);
+    LET $check = |$data: object| fn::connect_definition_check({ data: $data, connector: "test_auth", version: "0.1.0", major: 0, operations: $pkg.profiles, schemes: $schemes });
+    LET $with = |$entry: object| $check(object::extend($pkg.header, { auth: [$entry] }));
+    LET $application = array::find($pkg.header.auth, |$a| $a.kind = "oauth2_client_credentials");
+    LET $params = |$list: any| $with(object::extend($application, { token_params: $list }));
+    LET $field = |$name: string| { name: $name, source: "client_id" };
+    LET $declared = $params([$field("app_id")]);
+    LET $four = $params([$field("a"), $field("b"), $field("c"), $field("d")]);
+    LET $secret = $params([{ name: "app_secret", source: "client_secret" }]);
+    LET $free = $params([{ name: "app_id", source: "client_id", value: "libre" }]);
+    LET $config = $params([{ name: "app_id", source: "config.app_id" }]);
+    LET $r0 = $params([$field("grant_type")]);
+    LET $r1 = $params([$field("scope")]);
+    LET $r2 = $params([$field("client_id")]);
+    LET $r3 = $params([$field("client_secret")]);
+    LET $r4 = $params([$field("assertion")]);
+    LET $r5 = $params([$field("refresh_token")]);
+    LET $r6 = $params([$field("code")]);
+    LET $s0 = $params([$field("App_Id")]);
+    LET $s1 = $params([$field("app-id")]);
+    LET $s2 = $params([$field("9a")]);
+    LET $s3 = $params([$field("")]);
+    LET $reserved = [$r0.valid, $r1.valid, $r2.valid, $r3.valid, $r4.valid, $r5.valid, $r6.valid];
+    LET $shape = [$s0.valid, $s1.valid, $s2.valid, $s3.valid];
+    LET $empty = $params([]);
+    LET $many = $params([$field("a"), $field("b"), $field("c"), $field("d"), $field("e")]);
+    LET $twice = $params([$field("app_id"), $field("app_id")]);
+    LET $code = $with({ kind: "oauth2_code", apply: "bearer", authorize_url: "https://api.auth.lyxal.test/a", token_url: "https://api.auth.lyxal.test/t", token_params: [$field("app_id")] });
+    LET $sessioned = $with(object::extend(array::find($pkg.header.auth, |$a| $a.kind = "session"), { token_params: [$field("app_id")] }));
+    LET $chosen = $check(object::extend($pkg.header, { destination: "user_chosen", hosts: { exact: [], suffixes: [] }, base_url: NONE, address_labels: {}, auth: [{ kind: "oauth2_client_credentials", apply: "bearer", token_params: [$field("app_id")] }] }));
+    RETURN $declared.valid AND $four.valid
+        AND !$secret.valid AND !$free.valid AND !$config.valid
+        AND !array::any($reserved) AND !array::any($shape)
+        AND !$empty.valid AND !$many.valid
+        AND $twice.by_field["auth[0]"] == ["CONNECT_AUTH_MODE_UNSUPPORTED"]
+        AND "CONNECT_AUTH_MODE_UNSUPPORTED" IN $code.by_field["auth[0]"]
+        AND "CONNECT_AUTH_MODE_UNSUPPORTED" IN $sessioned.by_field["auth[0]"]
+        AND "CONNECT_AUTH_MODE_UNSUPPORTED" IN $chosen.by_field["auth[0]"];
 };
 
 -- test: aide interne : parties jointes au jeton d'une connexion d'application comparées aux parties déclarées, exigées par le moyen qui en déclare, refusées à celui qui n'en déclare pas
@@ -581,10 +625,43 @@ RETURN fn::connect_app_delete({ app: (SELECT VALUE app FROM ONLY passe:s) }).err
         AND $again.ok;
 };
 
--- test: clé détruite : l'application se supprime, chemin du secret client rendu
+-- test: secret client : destruction réservée à la session système
+-- en tant que: gestionnaire
+RETURN fn::connect_app_secret_destroy({ app: (SELECT VALUE app FROM ONLY passe:s) }).error.code = "CONNECT_PERMISSION_DENIED";
+
+-- test: session système : secret client gardé tant qu'une connexion non supprimée se sert de l'application, puis détruit dans le coffre-fort ; rejouable ; fiche d'un autre consommateur jamais détruite ; application propre, inconnue ou mal désignée refusées
+{
+    LET $app = (SELECT VALUE app FROM ONLY passe:s);
+    LET $row = (SELECT * FROM ONLY type::record($app));
+    LET $fiche = fn::secrets_secret_create({ tenant: "auth_organization:alpha", path: $row.secret_path, kind: "oauth_client", consumers: ["lyxal_connect"], visibility: "restricted" });
+    CREATE connect_connection:servie CONTENT { tenant: auth_organization:alpha, connector: "test_auth", major: 0, auth_mode: "oauth2_code", app: $row.id, owner: auth_identity:membre, label: "Servie", secret_path: "connect/connections/servie/credentials", state: "active", created_by: "system" };
+    LET $served = fn::connect_app_secret_destroy({ app: $app });
+    LET $kept = fn::secrets_secret_get({ tenant: "auth_organization:alpha", path: $row.secret_path });
+    UPDATE connect_connection:servie SET state = "deleted";
+    LET $destroyed = fn::connect_app_secret_destroy({ app: $app });
+    LET $gone = fn::secrets_secret_get({ tenant: "auth_organization:alpha", path: $row.secret_path });
+    LET $again = fn::connect_app_secret_destroy({ app: $app });
+    -- Fiche partagée avec un autre module au chemin du secret client d'une application : laissée
+    LET $shared = fn::secrets_secret_create({ tenant: "auth_organization:alpha", path: "connect/apps/sans_signature/client_secret", kind: "oauth_client", consumers: ["lyxal_connect", "lyxal_notification"], visibility: "restricted" });
+    LET $foreign = fn::connect_app_secret_destroy({ app: "connect_app:sans_signature" });
+    LET $foreign_kept = fn::secrets_secret_get({ tenant: "auth_organization:alpha", path: "connect/apps/sans_signature/client_secret" });
+    CREATE connect_app:propre CONTENT { tenant: auth_organization:alpha, connector: "autre", label: "Propre", client_id: "x", dedicated: true, secret_path: "connect/apps/propre/client_secret", created_by: "system" };
+    LET $dedicated = fn::connect_app_secret_destroy({ app: "connect_app:propre" });
+    DELETE connect_app:propre;
+    RETURN $fiche.ok AND $served.error.code = "CONNECT_APP_IN_USE" AND $kept.ok
+        AND $destroyed.ok AND $destroyed.data.destroyed = true
+        AND $gone.error.code = "SECRETS_SECRET_NOT_FOUND"
+        AND $again.ok AND $again.data.destroyed = false
+        AND $shared.ok AND $foreign.ok AND $foreign.data.destroyed = false AND $foreign_kept.ok
+        AND $dedicated.error.code = "CONNECT_INVALID_PARAMETERS"
+        AND fn::connect_app_secret_destroy({ app: "connect_app:inconnue" }).error.code = "CONNECT_APP_NOT_FOUND"
+        AND fn::connect_app_secret_destroy({ app: 12 }).error.code = "CONNECT_INVALID_PARAMETERS";
+};
+
+-- test: clé et secret client détruits : l'application se supprime, aucun chemin de secret rendu
 -- en tant que: gestionnaire
 {
     LET $app = (SELECT VALUE app FROM ONLY passe:s);
     LET $deleted = fn::connect_app_delete({ app: $app });
-    RETURN $deleted.ok AND string::ends_with($deleted.data.secret_path, "/client_secret") AND !record::exists(type::record($app));
+    RETURN $deleted.ok AND $deleted.data.secret_path IS NONE AND !record::exists(type::record($app));
 };

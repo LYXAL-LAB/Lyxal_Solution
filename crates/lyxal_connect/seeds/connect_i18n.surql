@@ -1914,3 +1914,23 @@ IF !record::exists(i18n_translation:["connect.weezevent.description", "fr", "ins
 IF !record::exists(i18n_translation:["connect.weezevent.description", "en", "installation"]) THEN (
     CREATE i18n_translation:["connect.weezevent.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.weezevent.description⟩, locale: i18n_locale:⟨en⟩, text: "Weezevent events: WeezTicket ticketing (events, rates, attendees, orders, promo codes), WeezAccess access control and WeezPay cashless payment (products, wallets, top-ups, transactions).", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événements Weezevent : billetterie WeezTicket (événements, tarifs, participants, commandes, codes promotionnels), contrôle d'accès WeezAccess et paiement sans espèces WeezPay (produits, porte-monnaie, rechargements, transactions)."), created_at: time::now(), updated_at: time::now() }
 ) END;
+
+IF !record::exists(i18n_key:⟨connect.fintecture.name⟩) THEN (
+    CREATE i18n_key:⟨connect.fintecture.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "fintecture.name", full_key: "connect.fintecture.name", description: "Nom du connecteur fintecture", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.fintecture.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.fintecture.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.fintecture.name⟩, locale: i18n_locale:⟨fr⟩, text: "Fintecture", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Fintecture"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.fintecture.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.fintecture.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.fintecture.name⟩, locale: i18n_locale:⟨en⟩, text: "Fintecture", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Fintecture"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.fintecture.description⟩) THEN (
+    CREATE i18n_key:⟨connect.fintecture.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "fintecture.description", full_key: "connect.fintecture.description", description: "Description du connecteur fintecture", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.fintecture.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.fintecture.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.fintecture.description⟩, locale: i18n_locale:⟨fr⟩, text: "Paiement par virement Fintecture : sessions de paiement, demandes de paiement, remboursements, reversements et transactions.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Paiement par virement Fintecture : sessions de paiement, demandes de paiement, remboursements, reversements et transactions."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.fintecture.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.fintecture.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.fintecture.description⟩, locale: i18n_locale:⟨en⟩, text: "Fintecture pay-by-bank: payment sessions, requests to pay, refunds, settlements and transactions.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Paiement par virement Fintecture : sessions de paiement, demandes de paiement, remboursements, reversements et transactions."), created_at: time::now(), updated_at: time::now() }
+) END;

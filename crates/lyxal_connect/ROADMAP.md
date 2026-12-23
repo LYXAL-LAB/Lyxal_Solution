@@ -366,9 +366,9 @@ Compléments du lot C6 :
   transactions (`since`) ; à confirmer aux essais réels : opérations de l'application appelées
   par une connexion `session`, partage du débit entre connexions, `next_uri` de la dernière
   page.
-* Fintecture (reporté) : connexion d'application et **signature HTTP de chaque requête** par la
-  clé privée de l'application (en-têtes `Signature`, `Digest`) : signature propre de requête,
-  besoin de `lyxal_outbound` et de `lyxal_crypto`, soumis au CTO.
+* Fintecture (livré au lot CM3, 11 opérations PIS en production, requêtes signées par la
+  signature du lot M3) : bac à sable, webhooks, virement sortant et autres API reportés
+  (« Compléments de CM3 » du lot M ci-dessous).
 * Alma (livré au lot CM1, 16 opérations) : la description publique (blocs de la référence) ne
   décrit presque aucune réponse ; à faire avec une description complète ou aux essais réels :
   sorties des opérations, débit, hôte du bac à sable (étiquette d'adresse), notifications de
@@ -522,8 +522,8 @@ d'instruction non publiés sauf mention contraire).
    `test-services.net-entreprises.fr`.
 4. **C6 — banque et paiement** : réalisé en partie (README, « Connecteurs du lot C6 » : SumUp,
    HelloAsso, Spendesk). Reste, listé ci-dessus (« Compléments du lot C6 ») : Powens,
-   Mangopay, Fintecture, HiPay, Lemonway, Lyra (PayZen, Systempay), PayPlug, Shine,
-   Stancer, Treezor, Agicap, Monext (Swan : livré au lot C6 bis). Les comptes bancaires passent par un agrégateur agréé
+   Mangopay, HiPay, Lemonway, Lyra (PayZen, Systempay), PayPlug, Shine,
+   Stancer, Treezor, Agicap, Monext (Swan : livré au lot C6 bis ; Fintecture : livré au lot CM3). Les comptes bancaires passent par un agrégateur agréé
    (Bridge, Powens) : les API DSP2 des banques sont hors cible (agrément ACPR et certificats
    eIDAS). À demander : contrats commerciaux avec Bridge ou Powens (environnement d'essai
    gratuit), comptes marchands des prestataires de paiement.
@@ -565,8 +565,9 @@ Hors programme :
 ## Lot M — moyens d'authentification manquants (plan validé en partie le 2026-12-22, délégation : M3 validée par le CTO le 2026-12-23 ; certificat client TLS : pas maintenant ; OAuth 1.0a : non)
 
 Plan §17 : ce qui manque aux services reportés des lots C3 à C6, en deux groupes. **M1, CM1, M2,
-CM2, F1, F2 et M3 sont réalisés** (signature HTTP de chaque requête : README, « Signature HTTP
-des requêtes (lot M3) » ; formats hors authentification : README, « Formats hors
+CM2, F1, F2, M3 et CM3 sont réalisés** (connecteur `fintecture` : README, « Connecteur
+Fintecture (lot CM3) », décisions hors plan à valider par le CTO, plan §17.23 ; signature HTTP
+de chaque requête : README, « Signature HTTP des requêtes (lot M3) » ; formats hors authentification : README, « Formats hors
 authentification (lot F1) » et « Membre rendu d'une union GraphQL (lot F2) » ; gabarit de l'en-tête du jeton et moyen « session » : README, « Jeton de
 session et gabarit de l'en-tête du jeton (lot M1) » ; connecteurs `evoliz`, `alma` et
 `inpi_rne` : README, « Connecteurs Evoliz, Alma et INPI RNE (lot CM1) » ; en-têtes secrets
@@ -585,11 +586,38 @@ et Bridge (lot CM2) ») ; reste à faire :
   remplace aujourd'hui) ; le jour où une connexion par clé pourra changer de secret, la
   préparation d'un appel devra rendre une marque de version du secret (`lyxal_secrets`) ; les
   parties jointes à un jeton (M2) ne sont pas concernées : elles sont relues à chaque appel ;
-* **CM3** — connecteur `fintecture` (blocs OpenAPI de la référence, à confirmer), que le lot M3
-  débloque ; à décider avec sa référence : signature de la demande de jeton (non signée
-  aujourd'hui), autre source de l'identifiant de clé que `app.client_id`, composants signés
-  exigés, style d'erreur qui distingue un refus de signature, clé `signature` des cas générés
-  (`scripts/connect/generate.py`) ;
+* **Compléments de CM3** (connecteur `fintecture`, 11 opérations PIS en production ; décisions
+  hors plan à valider par le CTO, plan §17.23) :
+  * **bac à sable** (`api.sandbox.fintecture.com`, identifiants distincts) : une étiquette
+    d'adresse vaut un label DNS entier (`[a-z0-9-]`) et ne peut pas ajouter ni retirer le label
+    `sandbox` de l'hôte ; il faudrait soit une étiquette admettant plusieurs labels (format des
+    adresses, à planifier), soit un second connecteur ;
+  * **webhooks** : la signature des notifications de Fintecture est produite avec la clé
+    publique de l'application (en-têtes `Signature`, `Digest`, `Date`, `X-Request-ID`) ; la
+    vérifier demande un **déchiffrement RSA par la clé privée** de l'application, primitive absente de `lyxal_crypto` — **besoin cryptographique à décider
+    par le CTO** (`lyxal_standards_and_checklist.md` §11.3), rien n'est écrit ; aucun
+    déclencheur d'ici là (suivi des paiements par les lectures) ;
+  * **virement sortant** (`POST /pis/v2/request-for-payout`) : portée `payout` d'une
+    application de paiement sortant inscrite à part ; un moyen `oauth2_client_credentials`
+    demande ses seules `default_scopes` (ici `pis`) — il faudrait des portées choisies par la
+    connexion pour sa demande de jeton ;
+  * **autres API** : clients et vérifications (portée `customers`, 9 opérations), mandats
+    électroniques (`e-mandates`, 4), ressources `/res/v1` (banques, comptes de test : en-tête
+    `app_id` seul, sans jeton ni signature, 5), information sur les comptes AIS (jeton d'un
+    utilisateur par un parcours propre à chaque banque, 9), administration OAC (bêta, autre
+    client OAuth, 30) ;
+  * déclencheur par interrogation des paiements (filtre par date) ; « qui suis-je »
+    (`GET /res/v1/applications`, autre moyen) ;
+  * **essais réels** (compte et application de production, clé RSA inscrite) : portée `pis`,
+    durée du jeton, tolérance d'horloge sur `Date`, taille de clé exigée, statut d'une signature
+    refusée, forme de `links.next`, débit ;
+* **Compléments de `token_params`** : autres sources que `client_id` (aucune aujourd'hui ;
+  jamais un secret), champs supplémentaires de l'échange d'un code ou du renouvellement
+  (`oauth2_code`), non offerts ;
+* **Secret client d'une application supprimée** : détruit à la suppression quand sa fiche est
+  celle du seul consommateur `lyxal_connect`, visibilité `restricted` ; une fiche créée
+  autrement est laissée en place (à purger à la main) — à décider : exiger cette forme à
+  l'activation d'une connexion, ou créer la fiche par `lyxal_connect` ;
 * **Compléments de M3** : rotation de la clé de signature avec chevauchement (aujourd'hui une
   nouvelle clé remplace l'ancienne), cache de la clé par nœud (lue dans `lyxal_secrets` à
   chaque appel), journal et événement de l'enregistrement et de la destruction de la clé,
@@ -679,7 +707,7 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
   lues par des fonctions propres (`codeRetour` ; déclarées depuis le lot F1) ; deux moyens pour Bridge et opérations d'un
   utilisateur réservées au moyen « session » ; suite relative des listes de Bridge rendue
   complète par des fonctions propres (par le transport depuis le lot F1) ; périmètre (API « Factures » seule, exclusions de Bridge).
-* **Lot M, moyens d'authentification manquants** (plan §17 ; M3 validée par le CTO le 2026-12-23, à faire ; certificat client TLS : pas maintenant ; OAuth 1.0a : non) : décisions
+* **Lot M, moyens d'authentification manquants** (plan §17 ; M3 validée par le CTO le 2026-12-23, réalisée, puis CM3 ; certificat client TLS : pas maintenant ; OAuth 1.0a : non) : décisions
   proposées L47 à L53 et dix points du §17.13 — ordre des PR, mot de passe d'une personne gardé
   dans le coffre-fort pour le moyen « session », jeton de session par nœud, gabarit de l'en-tête
   du jeton pour Alma, signature de Fintecture par la signature RSA existante de `lyxal_crypto`,
@@ -703,8 +731,7 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
   pagination par numéro de page plutôt que par le jeton rendu sans fin ; Spendesk : listes de la
   version 1 rendues entières faute de style lisant le total. Besoins relevés, **non réalisés** :
   moyen combiné de Bridge (clé composée et jeton d'utilisateur par appel de connexion, voisin du
-  moyen « session » ; réalisé depuis : lots M2 et CM2) ; signature HTTP des requêtes de Fintecture (`lyxal_outbound`,
-  `lyxal_crypto`) ; certificat client TLS de Treezor ; style de pagination par total de Spendesk et fin par page vide d'un
+  moyen « session » ; réalisé depuis : lots M2 et CM2) ; signature HTTP des requêtes de Fintecture (réalisée depuis : lots M3 et CM3, sans primitive nouvelle de `lyxal_crypto`) ; certificat client TLS de Treezor ; style de pagination par total de Spendesk et fin par page vide d'un
   jeton de HelloAsso (formats déclarés ; réalisés depuis : lot F1) ; vérification
   `x-ha-signature` de HelloAsso (réalisée depuis : lot F1, vérification `hmac` de la PR A4).
 * Décisions prises au lot C5, absentes du plan (README, « Décisions prises au lot C5 ») : trois

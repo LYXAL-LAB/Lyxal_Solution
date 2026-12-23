@@ -741,6 +741,7 @@ async fn connectors_are_hosted_and_served_through_http() {
             "dropcontact",
             "evoliz",
             "factorial",
+            "fintecture",
             "geoplateforme",
             "github",
             "google",
@@ -1340,7 +1341,32 @@ async fn connectors_are_hosted_and_served_through_http() {
     assert_eq!(stored_key.header("cache-control"), "no-store");
     assert_eq!(stored_key.json()["data"]["signing_key_configured"], true);
     assert!(!stored_key.body.contains("PRIVATE KEY"));
-    // Suppression de l'application : clé détruite d'abord, puis application retirée
+    // Secret client de l'application, rangé comme un administrateur le fait
+    let mut client_fiche = SecretCreateParams::new(
+        Some("auth_organization:alpha".into()),
+        signed_app.secret_path.clone(),
+        "oauth_client",
+    );
+    client_fiche.consumers = vec!["lyxal_connect".into()];
+    client_fiche.visibility = Some("restricted".into());
+    SecretsStore::new(client.clone())
+        .secret_create(client_fiche)
+        .await
+        .expect("fiche du secret client de l'application signée");
+    started
+        .secrets
+        .client("lyxal_connect")
+        .write(ClientWrite {
+            tenant: Some("auth_organization:alpha".into()),
+            path: signed_app.secret_path.clone(),
+            value: SecretBytes::new(br#"{"client_secret":"secret-client-signe"}"#.to_vec())
+                .expect("valeur"),
+            stage: lyxal_secrets::models::Stage::Current,
+        })
+        .await
+        .expect("secret client de l'application signée");
+    // Suppression de l'application : clé et secret client détruits d'abord, puis application
+    // retirée ; aucun chemin de secret rendu
     let removed_app = send(
         &router,
         "DELETE",
@@ -1351,9 +1377,12 @@ async fn connectors_are_hosted_and_served_through_http() {
     )
     .await;
     assert_eq!(removed_app.status, StatusCode::OK, "{}", removed_app.body);
+    assert!(removed_app.json()["data"]["app"].is_string());
+    assert!(!removed_app.body.contains("secret_path"));
     let mut response = client
-        .query("RETURN !record::exists(type::record($app)) AND count(SELECT id FROM secrets_secret WHERE path = $path) = 0;")
+        .query("RETURN !record::exists(type::record($app)) AND count(SELECT id FROM secrets_secret WHERE path = $path) = 0 AND count(SELECT id FROM secrets_secret WHERE path = $client) = 0 AND count(SELECT id FROM secrets_version WHERE secret.path = $client) = 0;")
         .bind(("app", signed_id.clone()))
+        .bind(("client", signed_app.secret_path.clone()))
         .bind(("path", signed_app.signing_key_path.clone().expect("chemin de la clé")))
         .await
         .expect("application supprimée");

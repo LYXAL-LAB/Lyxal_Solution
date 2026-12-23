@@ -35,6 +35,12 @@
 //!   `lyxal_connect` seul consommateur), puis note qu'elle est rangée
 //!   (`fn::connect_app_signing_key_stored`). [`Connections::delete_app`] détruit la clé avant de
 //!   supprimer l'application. La clé n'est jamais en base ni rendue.
+//! * **Suppression d'une application partagée** : [`Connections::delete_app`] contrôle le droit
+//!   de l'appelant, puis détruit en session système sa clé de signature et son secret client
+//!   (`fn::connect_app_secret_destroy` : `CONNECT_APP_IN_USE` tant qu'une connexion non
+//!   supprimée s'en sert ; fiche absente ou que `lyxal_connect` ne possède pas seul : laissée),
+//!   puis supprime la ligne au nom de l'appelant. Un échec de destruction est rendu ; la
+//!   suppression est rejouable.
 //! * **Révocation** : `fn::connect_connection_revoke` au nom de l'appelant, puis révocation au
 //!   mieux chez le fournisseur (point de révocation de la définition, RFC 7009) ; l'issue est
 //!   notée au journal (`fn::connect_connection_remote_revoke_record`), un échec n'empêche rien.
@@ -542,8 +548,13 @@ impl Connections {
     /// Supprime une application au nom de l'appelant (`caller` : droit `connect.app.manage`).
     /// Si sa clé de signature des requêtes est rangée, elle est d'abord détruite
     /// (`fn::connect_app_signing_key_destroy`, session système : `CONNECT_APP_IN_USE` tant
-    /// qu'une connexion non supprimée s'en sert), puis l'application est supprimée
-    /// (`fn::connect_app_delete`) ; rend le chemin de son secret client, que l'hôte détruit.
+    /// qu'une connexion non supprimée s'en sert) ; son secret client est ensuite détruit dans
+    /// `lyxal_secrets` (`fn::connect_app_secret_destroy`, session système, même refus ; fiche
+    /// absente, ou que `lyxal_connect` ne possède pas seul : rien n'est détruit), puis
+    /// l'application est supprimée (`fn::connect_app_delete`). Un échec de destruction est
+    /// rendu (`CONNECT_SECRET_UNAVAILABLE`) et l'application reste en place : la suppression est
+    /// rejouable. Une application propre à une connexion est refusée
+    /// (`CONNECT_INVALID_PARAMETERS`) : elle part avec sa connexion.
     pub async fn delete_app(&self, caller: &ConnectStore, app: &str) -> ConnectResult<AppDeleted> {
         let reference = || AppRefParams {
             app: app.to_string(),
@@ -554,6 +565,7 @@ impl Connections {
         if view.signing_key_configured {
             self.system.app_signing_key_destroy(reference()).await?;
         }
+        self.system.app_secret_destroy(reference()).await?;
         Ok(caller.app_delete(reference()).await?)
     }
 

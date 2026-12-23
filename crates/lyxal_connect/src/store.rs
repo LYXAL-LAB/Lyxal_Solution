@@ -14,13 +14,13 @@ use surrealdb::Surreal;
 
 use crate::models::{
     AppCreateParams, AppDeleted, AppDiscarded, AppListParams, AppListResult, AppRefParams,
-    AppResolveParams, AppResolved, AppUpdateParams, AppView, AuditListParams, AuditListResult,
-    AuditVerifyParams, AuditVerifyResult, ConnectionActivateParams, ConnectionCreateParams,
-    ConnectionListParams, ConnectionListResult, ConnectionRefParams, ConnectionTestParams,
-    ConnectionUpdateParams, ConnectionView, DefinitionGetParams, DefinitionListParams,
-    DefinitionListResult, DefinitionResult, DefinitionToggleParams, DefinitionToggleResult,
-    DefinitionVersionsParams, DefinitionVersionsResult, InboxAckParams, InboxGetParams,
-    InboxListParams, InboxListResult, InboxRecordParams, InboxRecorded, InboxView,
+    AppResolveParams, AppResolved, AppSecretDestroyed, AppUpdateParams, AppView, AuditListParams,
+    AuditListResult, AuditVerifyParams, AuditVerifyResult, ConnectionActivateParams,
+    ConnectionCreateParams, ConnectionListParams, ConnectionListResult, ConnectionRefParams,
+    ConnectionTestParams, ConnectionUpdateParams, ConnectionView, DefinitionGetParams,
+    DefinitionListParams, DefinitionListResult, DefinitionResult, DefinitionToggleParams,
+    DefinitionToggleResult, DefinitionVersionsParams, DefinitionVersionsResult, InboxAckParams,
+    InboxGetParams, InboxListParams, InboxListResult, InboxRecordParams, InboxRecorded, InboxView,
     OauthAddressCheckParams, OauthAddressChecked, OauthBeginParams, OauthBegun,
     OauthCompleteParams, OauthCompleted, OauthConsumeParams, OauthConsumed, OauthFailParams,
     OauthFailed, OperationGetParams, OperationPrepareParams, OperationPrepared, OperationResult,
@@ -217,7 +217,8 @@ impl ConnectStore {
         self.call("connect_app_disable", params).await
     }
 
-    /// `fn::connect_app_delete` : application supprimée (chemin du secret à détruire).
+    /// `fn::connect_app_delete` : application supprimée (son secret client est détruit avant,
+    /// par [`Self::app_secret_destroy`]).
     pub async fn app_delete(&self, params: AppRefParams) -> Call<AppDeleted> {
         self.call("connect_app_delete", params).await
     }
@@ -238,6 +239,12 @@ impl ConnectStore {
     /// d'une application sans connexion détruite, avant la suppression de l'application.
     pub async fn app_signing_key_destroy(&self, params: AppRefParams) -> Call<AppView> {
         self.call("connect_app_signing_key_destroy", params).await
+    }
+
+    /// `fn::connect_app_secret_destroy` (session système) : secret client d'une application
+    /// partagée sans connexion détruit, avant la suppression de l'application.
+    pub async fn app_secret_destroy(&self, params: AppRefParams) -> Call<AppSecretDestroyed> {
+        self.call("connect_app_secret_destroy", params).await
     }
 
     /// `fn::connect_app_resolve` : application d'une organisation et d'un connecteur.

@@ -412,6 +412,11 @@ impl ConnectorPackage {
                     auth,
                     header.destination.as_deref(),
                 ))
+                .chain(crate::token_params::auth_problems(
+                    index,
+                    auth,
+                    header.destination.as_deref(),
+                ))
             {
                 violations.push(rule("declaration", "connector.json", detail));
             }

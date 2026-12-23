@@ -24,13 +24,13 @@ use lyxal_connect::{
     StartRequest, StaticCredentials, TokenSettings, TokenSource, ABBY, ALMA,
     ANNUAIRE_ADMINISTRATION, API_CARTO, API_GEO, AXONAUT, BDNB, BOAMP, BODACC, BOXTAL, BREVO,
     BRIDGE, CHORUS_PRO, DATA_ADEME, DATA_ECONOMIE, DATA_LAPOSTE, DROPBOX, DROPCONTACT, EVOLIZ,
-    FACTORIAL, GEOPLATEFORME, GITHUB, GOOGLE, HELLOASSO, HTTP, HUBSPOT, INFO_FINANCIERE, INPI_RNE,
-    INQOM, INSEE_MELODI, INSEE_METADONNEES, INSEE_SERIES, INSEE_SIRENE, JOURNAL_OFFICIEL,
-    JOURS_FERIES, JUDILIBRE, LA_BONNE_ALTERNANCE, LEGIFRANCE, LUCCA, MICROSOFT, MON_ENTREPRISE,
-    NOTION, OPEN_URSSAF, PAYFIT, PENNYLANE, PROCORE, QONTO, RECHERCHE_ENTREPRISES, RNB, SELLSY,
-    SENDCLOUD, SHOPIFY, SLACK, SPENDESK, STRIPE, SUMUP, SWAN, TALEEZ, TEST_AUTH, TEST_DISCOVERY,
-    TEST_ECHO, TEST_GRAPHQL, TEST_OPENAPI, TEST_SHOP, TEST_STONE, URSSAF_TIERS_PRESTATION, WEBSTAT,
-    WEEZEVENT, WHATSAPP, YOUSIGN,
+    FACTORIAL, FINTECTURE, GEOPLATEFORME, GITHUB, GOOGLE, HELLOASSO, HTTP, HUBSPOT,
+    INFO_FINANCIERE, INPI_RNE, INQOM, INSEE_MELODI, INSEE_METADONNEES, INSEE_SERIES, INSEE_SIRENE,
+    JOURNAL_OFFICIEL, JOURS_FERIES, JUDILIBRE, LA_BONNE_ALTERNANCE, LEGIFRANCE, LUCCA, MICROSOFT,
+    MON_ENTREPRISE, NOTION, OPEN_URSSAF, PAYFIT, PENNYLANE, PROCORE, QONTO, RECHERCHE_ENTREPRISES,
+    RNB, SELLSY, SENDCLOUD, SHOPIFY, SLACK, SPENDESK, STRIPE, SUMUP, SWAN, TALEEZ, TEST_AUTH,
+    TEST_DISCOVERY, TEST_ECHO, TEST_GRAPHQL, TEST_OPENAPI, TEST_SHOP, TEST_STONE,
+    URSSAF_TIERS_PRESTATION, WEBSTAT, WEEZEVENT, WHATSAPP, YOUSIGN,
 };
 use lyxal_crypto::{EncryptionKey, KeyId, ResolvedKey, SecretBytes, SecretString};
 use lyxal_outbound::{HttpSettings, OutboundClient, RetryPolicy, StaticResolver};
@@ -167,6 +167,7 @@ const HOSTS: &[&str] = &[
     "api.boxtal.com",
     "api.weezevent.com",
     "accounts.weezevent.com",
+    "api.fintecture.com",
 ];
 
 /// Banc d'exécution : base, connecteurs installés (release), coffre-fort, faux fournisseur,
@@ -1558,6 +1559,7 @@ const REPLAY_GROUPS: &[&[&str]] = &[
     &["chorus_pro", "bridge"],
     &["procore", "inqom"],
     &["sendcloud", "boxtal", "weezevent"],
+    &["fintecture"],
     &[
         "http",
         "test_shop",
@@ -1634,6 +1636,7 @@ fn package(id: &str) -> EmbeddedPackage {
         "sendcloud" => SENDCLOUD,
         "boxtal" => BOXTAL,
         "weezevent" => WEEZEVENT,
+        "fintecture" => FINTECTURE,
         "test_shop" => TEST_SHOP,
         "test_openapi" => TEST_OPENAPI,
         "test_graphql" => TEST_GRAPHQL,
@@ -1767,8 +1770,13 @@ async fn recorded_cases_lot_c7_bis() {
 }
 
 #[tokio::test]
-async fn recorded_cases_v1_and_test_connectors() {
+async fn recorded_cases_lot_cm3() {
     replay_group(21).await;
+}
+
+#[tokio::test]
+async fn recorded_cases_v1_and_test_connectors() {
+    replay_group(22).await;
 }
 
 /// Rejoue les cas enregistrés des connecteurs du groupe `index` de `REPLAY_GROUPS`.
@@ -1786,8 +1794,10 @@ async fn replay_group(index: usize) {
     let token_like = regex_free_patterns();
     let mut played = 0;
     let mut reused: std::collections::HashMap<String, String> = std::collections::HashMap::new();
-    // Application OAuth de l'installation, une par connecteur (connexions d'application)
+    // Application OAuth de l'installation, une par connecteur (connexions d'application), au
+    // client `client-essai` ; celles dont la clé de signature d'essai est rangée
     let mut apps: std::collections::HashMap<String, String> = std::collections::HashMap::new();
+    let mut signing: std::collections::HashSet<String> = std::collections::HashSet::new();
     let connectors: Vec<_> = group.iter().map(|id| root.join(id)).collect();
     for folder in connectors {
         let connector = folder
@@ -1844,43 +1854,35 @@ async fn replay_group(index: usize) {
                 known.clone()
             } else {
                 let made = match case["connection"].as_str() {
-                    // Connexion d'application à en-têtes joints (`oauth2_client_credentials`
-                    // avec `credentials.parts`) : créée avec ses parties, jeton demandé au point
-                    // de jeton servi par le cas
+                    // Connexion d'application (`oauth2_client_credentials`) à en-têtes joints
+                    // (`credentials.parts` : créée avec ses parties) ou à champs supplémentaires
+                    // de la demande de jeton (`token_params`) : jeton demandé au point de jeton
+                    // servi par le cas ; requêtes signées (`signature`) par la clé d'essai
                     Some("application") => {
-                        let app = match apps.get(&connector) {
-                            Some(app) => app.clone(),
-                            None => {
-                                let app = crate::addresses::app(
-                                    &world,
-                                    &connector,
-                                    "client-essai",
-                                    json!({}),
-                                )
-                                .await;
-                                apps.insert(connector.clone(), app.clone());
-                                app
-                            }
+                        let app =
+                            case_app(&world, &connector, &case, &mut apps, &mut signing).await;
+                        let params = ConnectionCreateParams {
+                            tenant: TENANT.into(),
+                            connector: connector.clone(),
+                            auth_mode: "oauth2_client_credentials".into(),
+                            label: format!("{connector} d'essai"),
+                            app: Some(app),
+                            config: Some(lyxal_surreal::SurrealValue::into_value(
+                                case.get("config").cloned().unwrap_or(json!({})),
+                            )),
+                            ..Default::default()
                         };
-                        let created = world
-                            .connections()
-                            .create_with_credentials(
-                                &user,
-                                ConnectionCreateParams {
-                                    tenant: TENANT.into(),
-                                    connector: connector.clone(),
-                                    auth_mode: "oauth2_client_credentials".into(),
-                                    label: format!("{connector} d'essai"),
-                                    app: Some(app),
-                                    config: Some(lyxal_surreal::SurrealValue::into_value(
-                                        case.get("config").cloned().unwrap_or(json!({})),
-                                    )),
-                                    ..Default::default()
-                                },
-                                case_parts(&case),
-                            )
-                            .await
-                            .expect("connexion d'application à parties");
+                        let created = if case["credentials"]["parts"].is_object() {
+                            world
+                                .connections()
+                                .create_with_credentials(&user, params, case_parts(&case))
+                                .await
+                                .expect("connexion d'application à parties")
+                        } else {
+                            user.connection_create(params)
+                                .await
+                                .expect("connexion d'application")
+                        };
                         world
                             .bench
                             .store
@@ -1930,20 +1932,9 @@ async fn replay_group(index: usize) {
                             .await;
                         // Requêtes signées (`signature`) : application de l'installation dont
                         // la clé de signature d'essai est rangée, donnée à la connexion
-                        if let Some(signature) = case.get("signature") {
-                            let app = match apps.get(&connector) {
-                                Some(app) => app.clone(),
-                                None => {
-                                    let app = crate::signed::signing_app(
-                                        &world,
-                                        &connector,
-                                        signature["key_id"].as_str().expect("identifiant"),
-                                    )
-                                    .await;
-                                    apps.insert(connector.clone(), app.clone());
-                                    app
-                                }
-                            };
+                        if case.get("signature").is_some() {
+                            let app =
+                                case_app(&world, &connector, &case, &mut apps, &mut signing).await;
                             run(
                                 &world.bench.client,
                                 &format!("UPDATE {made} SET app = {app};"),
@@ -2073,6 +2064,8 @@ async fn replay_group(index: usize) {
                 let seen = world.provider.received(&path);
                 assert_eq!(seen.len(), before + 1, "{name} : une demande de jeton");
                 check_recorded(&format!("{name} (jeton)"), &case["token"], &seen[before]);
+                // La demande de jeton n'est jamais signée
+                assert_eq!(seen[before].header("signature"), None, "{name} (jeton)");
                 // La demande de jeton ne porte aucun en-tête joint
                 for header in case["request"]["headers"]
                     .as_object()
@@ -2122,6 +2115,33 @@ async fn replay_group(index: usize) {
 }
 
 /// Parties saisies d'un cas (`credentials.parts`).
+/// Application de l'installation du connecteur d'un cas, au client `client-essai` (identifiant
+/// de la clé d'une signature, valeur d'un champ supplémentaire de la demande de jeton) : créée
+/// une fois par connecteur ; sa clé de signature d'essai est rangée au premier cas signé.
+async fn case_app(
+    world: &World,
+    connector: &str,
+    case: &Value,
+    apps: &mut std::collections::HashMap<String, String>,
+    signing: &mut std::collections::HashSet<String>,
+) -> String {
+    let app = match apps.get(connector) {
+        Some(app) => app.clone(),
+        None => {
+            let app = crate::addresses::app(world, connector, "client-essai", json!({})).await;
+            apps.insert(connector.to_string(), app.clone());
+            app
+        }
+    };
+    if let Some(signature) = case.get("signature") {
+        assert_eq!(signature["key_id"], "client-essai", "{connector} : clé");
+        if signing.insert(connector.to_string()) {
+            crate::signed::store_signing_key(world, &app).await;
+        }
+    }
+    app
+}
+
 fn case_parts(case: &Value) -> StaticCredentials {
     StaticCredentials::Composite(
         case["credentials"]["parts"]

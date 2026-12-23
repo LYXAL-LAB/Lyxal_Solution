@@ -1,0 +1,60 @@
+{
+  "connection": "application",
+  "auth_mode": "oauth2_client_credentials",
+  "token": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/accesstoken",
+      "body_contains": [
+        "grant_type=client_credentials",
+        "app_id=client-essai"
+      ]
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-essai",
+        "token_type": "Bearer",
+        "expires_in": 3600
+      }
+    }
+  },
+  "input": {
+    "filter_date_to": "2026-09-17",
+    "filter_date_from": "2026-09-01"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/pis/v2/settlements",
+    "query": {
+      "filter[date_to]": "2026-09-17",
+      "filter[date_from]": "2026-09-01"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "signature": {
+    "key_id": "client-essai",
+    "headers": "(request-target) date x-request-id"
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "errors": {
+        "0": {
+          "code": "rate_limited"
+        }
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

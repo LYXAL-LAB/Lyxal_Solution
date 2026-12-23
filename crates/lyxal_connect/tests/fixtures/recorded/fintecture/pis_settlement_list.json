@@ -1,0 +1,114 @@
+{
+  "connection": "application",
+  "auth_mode": "oauth2_client_credentials",
+  "token": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/accesstoken",
+      "body_contains": [
+        "grant_type=client_credentials",
+        "app_id=client-essai"
+      ]
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-essai",
+        "token_type": "Bearer",
+        "expires_in": 3600
+      }
+    }
+  },
+  "input": {
+    "filter_date_to": "2026-09-17",
+    "filter_date_from": "2026-09-01"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/pis/v2/settlements",
+    "query": {
+      "filter[date_to]": "2026-09-17",
+      "filter[date_from]": "2026-09-01"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "signature": {
+    "key_id": "client-essai",
+    "headers": "(request-target) date x-request-id"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "attributes": {
+            "booking_date": null,
+            "communication": "Daily settlement",
+            "currency": "EUR",
+            "deposit_amount": "20000.00",
+            "deposit_balance_amount": "30000.00",
+            "execution_date": "2026-09-17",
+            "gross_amount": "70000.00",
+            "net_amount": "65000.00",
+            "other_amount": "15000.00",
+            "refunds_amount": "0.00",
+            "status": "completed"
+          },
+          "id": "dc5b0048-2a80-4a22-b2f9-fad7d72f074d",
+          "relationships": {
+            "payments": {
+              "data": []
+            }
+          },
+          "type": "settlements"
+        }
+      ],
+      "links": {
+        "last": "https://api.fintecture.com/pis/v2/settlements?page[number]=1",
+        "next": "https://api.fintecture.com/pis/v2/settlements?page[number]=3",
+        "self": "https://api.fintecture.com/pis/v2/settlements?page[number]=2"
+      },
+      "meta": {
+        "total_items": 105,
+        "total_pages": 3
+      }
+    }
+  },
+  "output": {
+    "settlements": [
+      {
+        "attributes": {
+          "booking_date": null,
+          "communication": "Daily settlement",
+          "currency": "EUR",
+          "deposit_amount": "20000.00",
+          "deposit_balance_amount": "30000.00",
+          "execution_date": "2026-09-17",
+          "gross_amount": "70000.00",
+          "net_amount": "65000.00",
+          "other_amount": "15000.00",
+          "refunds_amount": "0.00",
+          "status": "completed"
+        },
+        "id": "dc5b0048-2a80-4a22-b2f9-fad7d72f074d",
+        "relationships": {
+          "payments": {
+            "data": []
+          }
+        },
+        "type": "settlements"
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api.fintecture.com/pis/v2/settlements?page[number]=3"
+  }
+}

@@ -17,7 +17,7 @@ Recherches de la V1 : [`RECHERCHE_SOURCES.md`](RECHERCHE_SOURCES.md).
 > Consigne du CTO toujours valable : **tout ce qui est construit reste bien documenté** ; chaque PR
 > met à jour, dans le même changement, le `README.md`, `CONNECTORS.md` et la `ROADMAP.md`.
 >
-> **Lot M — moyens d'authentification manquants (§17) : PR M1, CM1, M2, CM2, F1 et F2 (points 1, 2, 3, 4, 9 et 10 du §17.13) validées par le CTO le 2026-12-22 (délégation) ; points 5 à 8 décidés par le CTO lui-même le 2026-12-23 (« Je suis tes recommandations ») : M3 validée (points 5 et 6 : requêtes de Fintecture signées par la signature RSA déjà présente dans `lyxal_crypto`, clé rangée avec l'application) ; certificat client TLS (point 7) : pas maintenant ; OAuth 1.0a (point 8) : non. PR M3 réalisée (§17.22, décisions hors plan validées par le CTO le 2026-12-23 (délégation)).** Les
+> **Lot M — moyens d'authentification manquants (§17) : PR M1, CM1, M2, CM2, F1 et F2 (points 1, 2, 3, 4, 9 et 10 du §17.13) validées par le CTO le 2026-12-22 (délégation) ; points 5 à 8 décidés par le CTO lui-même le 2026-12-23 (« Je suis tes recommandations ») : M3 validée (points 5 et 6 : requêtes de Fintecture signées par la signature RSA déjà présente dans `lyxal_crypto`, clé rangée avec l'application) ; certificat client TLS (point 7) : pas maintenant ; OAuth 1.0a (point 8) : non. PR M3 réalisée (§17.22, décisions hors plan validées par le CTO le 2026-12-23 (délégation)).** **PR CM3 réalisée (§17.23, connecteur `fintecture` ; décisions hors plan à valider par le CTO).** Les
 > décisions proposées **L47** à **L53** ne font pas partie de la validation du 2026-12-01.
 
 Touche : `crates/lyxal_connect` (SurrealQL, Rust, connecteurs, essais), `crates/lyxal_outbound`
@@ -2439,7 +2439,7 @@ la chaîne stable ; la relecture humaine des points 1, 2 et 4 du §6.3 fixe le d
 
 ## 17. Lot M — moyens d'authentification manquants (validé en partie, voir §17.13)
 
-> **État : validé en partie (§17.13), PR M1, CM1, M2, CM2, F1, F2 et M3 réalisées (M3 : §17.22, décisions hors plan validées par le CTO le 2026-12-23 (délégation) ; F2 : §17.21, décisions hors plan validées par le CTO le 2026-12-23 (délégation) ; CM1 : §17.17, décisions hors plan validées par le CTO le 2026-12-22 (délégation) ; M2 : §17.18, décisions hors plan validées par le CTO le 2026-12-23 (délégation) ; CM2 : §17.19, décisions hors plan validées par le CTO le 2026-12-23 (délégation) ; F1 : §17.20, décisions hors plan validées par le CTO le 2026-12-23 (délégation)).** Le gabarit de l'en-tête du jeton
+> **État : validé en partie (§17.13), PR M1, CM1, M2, CM2, F1, F2, M3 et CM3 réalisées (CM3 : §17.23, décisions hors plan **à valider par le CTO** ; M3 : §17.22, décisions hors plan validées par le CTO le 2026-12-23 (délégation) ; F2 : §17.21, décisions hors plan validées par le CTO le 2026-12-23 (délégation) ; CM1 : §17.17, décisions hors plan validées par le CTO le 2026-12-22 (délégation) ; M2 : §17.18, décisions hors plan validées par le CTO le 2026-12-23 (délégation) ; CM2 : §17.19, décisions hors plan validées par le CTO le 2026-12-23 (délégation) ; F1 : §17.20, décisions hors plan validées par le CTO le 2026-12-23 (délégation)).** Le gabarit de l'en-tête du jeton
 > (**L47**) et le moyen « session » (**L48**) sont écrits et décrits par le `README.md`
 > (« Jeton de session et gabarit de l'en-tête du jeton (lot M1) ») ; les écarts sont au §17.16,
 > validés par le CTO le 2026-12-22 (délégation) ; les en-têtes secrets joints à un jeton (**L49**) sont écrits et décrits
@@ -2449,7 +2449,9 @@ la chaîne stable ; la relecture humaine des points 1, 2 et 4 du §6.3 fixe le d
 > par le `README.md` (« Membre rendu d'une union GraphQL (lot F2) »). La signature HTTP de chaque requête
 > (**L50**, validée par le CTO le 2026-12-23, points 5 et 6 du §17.13) est écrite et décrite par le
 > `README.md` (« Signature HTTP des requêtes (lot M3) »), sans primitive nouvelle dans
-> `lyxal_crypto`. Reste à faire : CM3 (connecteur `fintecture`). Les deux besoins du groupe B
+> `lyxal_crypto`. Le connecteur `fintecture` (CM3) est écrit et décrit par le `README.md`
+> (« Connecteur Fintecture (lot CM3) ») ; ses décisions hors plan sont au §17.23, à valider par
+> le CTO. Les PR du groupe A sont toutes réalisées. Les deux besoins du groupe B
 > (§17.8), **besoins cryptographiques signalés** (`lyxal_standards_and_checklist.md` §11.3),
 > sont décidés par le CTO le 2026-12-23 : certificat client TLS « pas maintenant », OAuth 1.0a
 > « non » ; aucune implémentation.
@@ -2844,7 +2846,7 @@ M1, M2, F1 et F2 n'ajoutent aucun code : ils réutilisent `CONNECT_REMOTE_AUTH_F
 | 4 | **CM2 — réalisée** (décisions hors plan : §17.19, validées par le CTO le 2026-12-23 (délégation)) | Connecteurs : `chorus_pro` (généré depuis la copie publique de betagouv de l'API « Factures », 22 opérations ; autres API reportées, portail PISTE injoignable le 2026-12-23), `bridge` (généré depuis 43 blocs de la référence, 41 opérations) | — | moyenne |
 | 5 | **F1 — réalisée** (décisions hors plan : §17.20, validées par le CTO le 2026-12-23 (délégation)) | Formats (L51) : Svix, pagination par total, fin par page vide ; reprise de `payfit` (webhooks), `spendesk` (14 listes), `helloasso` (listes à jeton, déclencheur `x-ha-signature`) ; en plus : refus rendu dans un succès et page suivante en adresse relative, `chorus_pro` et `bridge` sans fonction propre | trois connecteurs livrés complétés, deux allégés | petite |
 | 6 | **M3 — réalisée** (décisions hors plan : §17.22, validées par le CTO le 2026-12-23 (délégation)) | Signature HTTP (L50) : `lyxal_outbound`, clé de l'application, `test_auth` | **Fintecture** | moyenne |
-| 7 | **CM3** | Connecteur `fintecture` (blocs OpenAPI de la référence, à confirmer) | — | petite |
+| 7 | **CM3 — réalisée** (décisions hors plan : §17.23, **à valider par le CTO**) | Connecteur `fintecture` (généré depuis 73 blocs de la référence, 11 opérations PIS en production) ; en plus : champs supplémentaires de la demande de jeton (`token_params`), cas signés du générateur, secret client d'une application détruit à sa suppression | — | petite |
 | 8 | **F2 — réalisée** (décisions hors plan : §17.21, validées par le CTO le 2026-12-23 (délégation)) | Union GraphQL : `errors.rejection` du style `graphql_errors`, générateur, `swan` régénéré (`0.1.1`, 166 opérations, déclencheur `events`) | type des rejets de Swan rendu à l'appelant | moyenne |
 | — | **B1** | Certificat client TLS — **seulement si L52 est acceptée** | Treezor (compte nécessaire) | grande |
 | — | **B2** | OAuth 1.0a — **seulement si L53 est acceptée** | Trello, X, SmugMug, Discogs (autres moyens offerts pour trois d'entre eux) | grande |
@@ -3644,6 +3646,117 @@ validées**.
 leur ordre, casse et forme de `keyId`, `Digest` exigé ou non sur une requête sans corps,
 tolérance d'horloge sur `Date`, signature de la demande de jeton, taille de clé exigée, code
 rendu pour une signature refusée, points qui n'exigent pas de signature.
+
+### 17.23. Exécution de la PR CM3 (faite) — décisions hors plan de CM3 (à valider par le CTO)
+
+PR CM3 (§17.12, ligne 7) : connecteur `fintecture`, généré par `scripts/connect/generate.py`
+depuis la référence publique de Fintecture puis relu. Ce qui existe est décrit par le
+`README.md` (« Connecteur Fintecture (lot CM3) ») et `CONNECTORS.md` (§8.4, §10, §11.2).
+**Rien n'est changé dans `lyxal_crypto` ni dans `lyxal_core`** ; aucune dépendance nouvelle ;
+aucun compte créé, aucune API appelée avec des identifiants.
+
+**Source.** Fintecture ne publie pas de description d'un seul tenant : chacune des 73 pages de
+`https://doc.fintecture.com/reference/<page>.md` (index `llms.txt`) porte le bloc OpenAPI 3.0.3
+de son opération. Aucune licence : les blocs ne sont pas recopiés (empreinte notée dans
+`connectors/fintecture/coverage.md`). Guides lus : signature HTTP, demandes de jeton (PIS,
+paiement sortant, AIS, clients, mandats, OAC), webhooks.
+
+**Ce que la référence exige et ce que M3 signe.** La signature de M3 est exactement celle de
+Fintecture : `keyId` = `app_id` (identifiant du client), `rsa-sha256`, composants
+`(request-target) date x-request-id` sans corps et `(request-target) date digest x-request-id`
+avec corps, `(request-target)` avec la chaîne de requête, `Digest: SHA-256=<Base64>` des
+octets envoyés, `x-request-id` en UUID v4, demande de jeton non signée. Les questions ouvertes
+des points 2 et 3 du §17.22 sont closes sans changement. Trois écarts hors de la signature :
+
+* la **demande de jeton** exige, en plus du `Basic`, le champ de formulaire `app_id` (égal à
+  l'identifiant du client ; `400` sinon) — décision 1 ;
+* le **bac à sable** est un autre hôte (`api.sandbox.fintecture.com`) aux identifiants
+  distincts — décision 3 ;
+* les **webhooks** sont « signés » par un chiffrement RSA sous la clé publique de l'application,
+  à déchiffrer par sa clé privée — décision 5.
+
+Décisions prises pendant l'exécution, absentes du plan ou qui s'en écartent, **à valider par
+le CTO** :
+
+1. **Champs supplémentaires de la demande de jeton** (`token_params`, ajout de format décidé
+   par le coordinateur pendant l'exécution, **à valider par le CTO**) : un moyen
+   `oauth2_client_credentials` d'un connecteur à hôtes déclarés peut déclarer 1 à 4 champs de
+   formulaire ajoutés à sa demande de jeton, `{ name, source }`. Liste fermée des sources :
+   `client_id` (identifiant du client de l'application) — jamais le secret, jamais une valeur
+   libre ni une entrée. Nom en minuscules, chiffres et `_`, distinct des champs de la demande
+   (`grant_type`, `scope`, `client_id`, `client_secret`, `assertion`…). Absent : comportement
+   inchangé. `lyxal_outbound::auth::oauth2::client_credentials` reçoit ces champs (paramètre
+   `extra`, contrôlé avant tout envoi ; `token_param_name`, `TOKEN_PARAMS_MAX`) : **changement
+   de signature d'une fonction publique de `lyxal_outbound`**, seul appelant (`lyxal_connect`)
+   mis à jour. Contrôle : `ConnectorPackage` (`src/token_params.rs`) et
+   `fn::connect_definition_check` (moteur du Core, règle `forbidden_values`). Une déclaration
+   illisible à l'appel rend `CONNECT_DEFINITION_INVALID` sans rien envoyer. Aucun code d'erreur
+   nouveau. Essais : paquet refusé `packages_refused/jeton_champ_secret`, `test_auth` (moyen
+   `oauth2_client_credentials` déclarant `app_id`, cas `me_get.application`).
+2. **Périmètre : 11 opérations PIS** (paiements, reversements, transactions) sous le jeton
+   d'application de portée `pis`. Exclues avec leur raison (62) : demande et renouvellement de
+   jeton (reçoivent le secret, rendent un jeton), simulations du bac à sable, **virement
+   sortant** `request-for-payout` (portée `payout` d'une application de paiement sortant
+   inscrite à part : le moyen demande la seule portée `pis`), AIS (parcours d'autorisation
+   propre à chaque banque, hors OAuth 2.0 standard), ressources `/res/v1` (en-tête `app_id`
+   seul), clients et vérifications (portée `customers`), mandats électroniques (portée
+   `e-mandates`), API d'administration OAC (bêta, autre client, création d'application qui rend
+   son secret). Aucune opération retenue ne reçoit ni ne rend un secret (entrées, réponses
+   décrites et cas relus). Le coordinateur annonçait 12 opérations : le virement sortant est
+   retiré pour la raison ci-dessus.
+3. **Production seulement** (`api.fintecture.com`) : une étiquette d'adresse vaut un label DNS
+   entier et ne peut pas ajouter ni retirer le label `sandbox` ; bac à sable reporté
+   (ROADMAP). La signature étant obligatoire en production, la clé de signature de
+   l'application doit être rangée avant le premier appel (`CONNECT_SIGNING_KEY_INVALID` sinon).
+4. **Écritures sensibles** nommées à la relecture : `pis_connect_create`,
+   `pis_request_to_pay_create`, `pis_refund_create`, `pis_payment_update`. Aucun en-tête
+   d'idempotence n'est documenté : aucune écriture n'est rejouée après une issue inconnue.
+5. **Aucun déclencheur de webhook** : la vérification demande un déchiffrement RSA par la clé
+   privée de l'application, que `lyxal_crypto` n'offre pas. **Besoin cryptographique signalé au
+   CTO** (`lyxal_standards_and_checklist.md` §11.3), rien n'est écrit (ROADMAP).
+6. **Refus de signature** (point 11 du §17.22) : la référence rend ces refus avec un code dans
+   `errors[0].code` (`invalid_digest`, `missing_header_*`, `verification_failed`). Le style
+   d'erreur déclaré (`json_pointer` sur `/errors/0/code`) le rend dans `provider_code` ; le
+   classement par statut est gardé, aucune règle propre.
+7. **Entrées** : téléphone du payeur (`psu_phone`, `psu_phone_prefix`) en texte libre (numéro
+   national et préfixe envoyés à part, que la règle E.164 du Core refuserait) ; dates des
+   filtres au motif `AAAA-MM-JJ` de la référence, dont les exemples (date et heure) sont
+   remplacés dans les cas ; exemples personnels remplacés par des valeurs fictives.
+8. **Générateur** : cas d'une connexion d'application rejoués avec leur demande de jeton aussi
+   quand le moyen déclare `token_params` (champs cherchés dans le formulaire, sans parties
+   saisies) ; clé `signature { key_id, headers }` écrite dans chaque cas d'un moyen qui déclare
+   `request_signature` (`digest` quand la requête a un corps). Banc de rejeu : connexion
+   d'application sans parties, clé de signature d'essai rangée au premier cas signé, demande
+   de jeton jamais signée.
+9. **Secret client d'une application détruit à sa suppression** (constat sur la PR M3, ajout
+   demandé par le coordinateur, **à valider par le CTO**) : `Connections::delete_app` détruit la
+   clé de signature, puis le secret client (`fn::connect_app_secret_destroy`, session système,
+   `fn::secrets_consumer_secret_destroy` de `lyxal_secrets`, inchangé), puis supprime
+   l'application ; un échec du coffre-fort arrête la suppression (`CONNECT_SECRET_UNAVAILABLE`),
+   rejouable. Une fiche qui n'est pas celle du seul consommateur `lyxal_connect` (autre
+   consommateur, visibilité `revealable`) est **laissée en place** et la suppression continue :
+   c'est le cas d'une fiche créée sans `visibility: "restricted"`. **Contrat changé** :
+   `fn::connect_app_delete` rend `{ app }` et plus `secret_path` (`AppDeleted`), la route
+   `DELETE /api/v1/connect/apps/{id}` ne rend plus de chemin.
+
+**Checklist de CM3** (`lyxal_standards_and_checklist.md` §13) : *Architecture* — `lyxal_outbound`
+(champs de la demande `client_credentials`), `lyxal_connect` (déclaration, connecteur,
+suppression d'une application) ; aucune dépendance nouvelle. *Core* — entrées de
+`fn::connect_app_secret_destroy` par `fn::validation_fields_execute`, forme de `token_params`
+par le moteur du Core ; entrées du connecteur en règles du Core ; aucun manque. *SurrealQL* —
+une fonction de session système nouvelle, `COMMENT`, banc sous identités ; pas de migration ni
+de schéma touché. *Possibilités SurrealDB* — aucune table, aucun champ, aucun index nouveau :
+rien à évaluer. *Rust* — `AppSecretDestroyed`, wrapper `store.call_fn`, aucun `panic!`, aucun
+secret exposé, tout appel par `lyxal_outbound`. *Erreurs* — aucun code nouveau. *Événements* —
+aucun. *Cryptographie* — `lyxal_crypto` inchangé ; besoin signalé (point 5). *Zéro dette* —
+contrats changés répercutés sur leurs appelants ; documents à l'état actuel. *Validation CTO* —
+décisions ci-dessus **non validées**.
+
+**À confirmer aux essais réels** : portée `pis` acceptée telle quelle (la référence la dit
+insensible à la casse), durée du jeton (3 600 s annoncées), tolérance d'horloge sur `Date`,
+taille de clé exigée, statut rendu pour une signature refusée, forme de `links.next` de la
+liste des transactions (la référence montre un chemin `/v1/transactions`), débit toléré (non
+documenté), `PATCH` d'un paiement hors de l'annulation.
 
 ## Annexe A — Décisions L1 à L32 en vigueur
 

@@ -21,7 +21,7 @@ mod webhook;
 
 pub use app::{
     AppCreateParams, AppDeleted, AppDiscarded, AppListParams, AppListResult, AppRefParams,
-    AppResolveParams, AppResolved, AppUpdateParams, AppView,
+    AppResolveParams, AppResolved, AppSecretDestroyed, AppUpdateParams, AppView,
 };
 pub use audit::{
     AuditItem, AuditListParams, AuditListResult, AuditVerifyParams, AuditVerifyResult,

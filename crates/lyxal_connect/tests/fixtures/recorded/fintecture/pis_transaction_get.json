@@ -1,0 +1,159 @@
+{
+  "connection": "application",
+  "auth_mode": "oauth2_client_credentials",
+  "token": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/accesstoken",
+      "body_contains": [
+        "grant_type=client_credentials",
+        "app_id=client-essai"
+      ]
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-essai",
+        "token_type": "Bearer",
+        "expires_in": 3600
+      }
+    }
+  },
+  "input": {
+    "transaction_id": "dc5b0048-2a80-4a22-b2f9-fad7d72f074d",
+    "include": "payments"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/pis/v2/transactions/dc5b0048-2a80-4a22-b2f9-fad7d72f074d",
+    "query": {
+      "include": "payments"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "signature": {
+    "key_id": "client-essai",
+    "headers": "(request-target) date x-request-id"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "attributes": {
+          "amount": "273.00",
+          "booked_date": "2022-08-02T00:00:00.000Z",
+          "currency": "EUR",
+          "end_to_end_id": "123456789",
+          "label": "B34970692",
+          "reference": "B34970692",
+          "value_date": "2022-08-02T00:00:00.000Z"
+        },
+        "id": "dc5b0048-2a80-4a22-b2f9-fad7d72f074d",
+        "relationships": {
+          "payments": {
+            "data": []
+          }
+        },
+        "type": "transactions"
+      },
+      "included": [
+        {
+          "attributes": {
+            "amount": "273.00",
+            "beneficiary": {
+              "form": "SAS",
+              "incorporation": "Incorporation",
+              "name": "Fintecture",
+              "city": "PARIS",
+              "country": "FR",
+              "street": "rue Marie Stuart",
+              "zip": "75002",
+              "iban": "FR76XXXXXXXXXXXXXXXXXXXX001",
+              "swift_bic": "BANKFRXXXXX"
+            },
+            "communication": "B34970692",
+            "currency": "EUR",
+            "end_to_end_id": "123456789",
+            "execution_date": "2022-08-02T00:00:00.000Z",
+            "scheme": "SEPA",
+            "transfer_reason": "no_answer",
+            "transfer_state": "completed"
+          },
+          "id": "ecec9f13407f4c2cb5f1591255e8f815",
+          "meta": {
+            "provider": "bankfr",
+            "refund_amount": "273.00",
+            "refund_status": "refund_accepted",
+            "refunded_session_id": "ecec9f13407f4c2cb5f1591255e8f815",
+            "session_id": "ecec9f13407f4c2cb5f1591255e8f815",
+            "status": "payment_created"
+          },
+          "type": "payments"
+        }
+      ]
+    }
+  },
+  "output": {
+    "data": {
+      "attributes": {
+        "amount": "273.00",
+        "booked_date": "2022-08-02T00:00:00.000Z",
+        "currency": "EUR",
+        "end_to_end_id": "123456789",
+        "label": "B34970692",
+        "reference": "B34970692",
+        "value_date": "2022-08-02T00:00:00.000Z"
+      },
+      "id": "dc5b0048-2a80-4a22-b2f9-fad7d72f074d",
+      "relationships": {
+        "payments": {
+          "data": []
+        }
+      },
+      "type": "transactions"
+    },
+    "included": [
+      {
+        "attributes": {
+          "amount": "273.00",
+          "beneficiary": {
+            "form": "SAS",
+            "incorporation": "Incorporation",
+            "name": "Fintecture",
+            "city": "PARIS",
+            "country": "FR",
+            "street": "rue Marie Stuart",
+            "zip": "75002",
+            "iban": "FR76XXXXXXXXXXXXXXXXXXXX001",
+            "swift_bic": "BANKFRXXXXX"
+          },
+          "communication": "B34970692",
+          "currency": "EUR",
+          "end_to_end_id": "123456789",
+          "execution_date": "2022-08-02T00:00:00.000Z",
+          "scheme": "SEPA",
+          "transfer_reason": "no_answer",
+          "transfer_state": "completed"
+        },
+        "id": "ecec9f13407f4c2cb5f1591255e8f815",
+        "meta": {
+          "provider": "bankfr",
+          "refund_amount": "273.00",
+          "refund_status": "refund_accepted",
+          "refunded_session_id": "ecec9f13407f4c2cb5f1591255e8f815",
+          "session_id": "ecec9f13407f4c2cb5f1591255e8f815",
+          "status": "payment_created"
+        },
+        "type": "payments"
+      }
+    ]
+  }
+}

@@ -85,6 +85,10 @@ pub struct AuthEntry {
     pub keep_alive_days: Option<u32>,
     /// `client_secret_basic` ou `client_secret_post`.
     pub client_auth: Option<String>,
+    /// Champs de formulaire non secrets de la demande de jeton d'un moyen
+    /// `oauth2_client_credentials`, en plus de ceux de la RFC 6749 (lot CM3 : `app_id` de
+    /// Fintecture).
+    pub token_params: Option<Vec<TokenParamEntry>>,
     /// Paramètres propres de l'adresse d'autorisation (textes).
     pub authorize_params: Option<BTreeMap<String, String>>,
     /// Émetteur attendu au retour (RFC 9207).
@@ -121,6 +125,18 @@ pub struct AuthEntry {
     pub test: Option<OperationRef>,
     /// Opération « qui suis-je » propre à ce moyen.
     pub whoami: Option<OperationRef>,
+}
+
+/// Champ supplémentaire de la demande de jeton d'une connexion d'application : nom du champ de
+/// formulaire et source de sa valeur (liste fermée de [`crate::token_params::SOURCES`] :
+/// `client_id`, l'identifiant du client de l'application ; jamais un secret ni une valeur libre).
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TokenParamEntry {
+    /// Nom du champ de formulaire.
+    pub name: String,
+    /// Source de la valeur.
+    pub source: String,
 }
 
 /// Signature de chaque requête d'un moyen (décision L50). Les composants signés sont fixés par

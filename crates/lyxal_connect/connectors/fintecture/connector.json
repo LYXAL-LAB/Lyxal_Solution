@@ -1,0 +1,69 @@
+{
+  "id": "fintecture",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.fintecture.name",
+    "description": "connect.fintecture.description"
+  },
+  "categories": [
+    "payment"
+  ],
+  "stability": "beta",
+  "documentation": "https://doc.fintecture.com/reference",
+  "hosts": {
+    "exact": [
+      "api.fintecture.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.fintecture.com",
+  "auth": [
+    {
+      "kind": "oauth2_client_credentials",
+      "apply": "bearer",
+      "token_url": "https://api.fintecture.com/oauth/accesstoken",
+      "client_auth": "client_secret_basic",
+      "default_scopes": [
+        "pis"
+      ],
+      "token_params": [
+        {
+          "name": "app_id",
+          "source": "client_id"
+        }
+      ],
+      "request_signature": {
+        "scheme": "http_signature_rsa_sha256",
+        "key_id": "app.client_id",
+        "digest": "sha-256",
+        "request_id_header": "x-request-id"
+      }
+    }
+  ],
+  "test": {
+    "operation": "pis_payment_list"
+  },
+  "services": [
+    {
+      "id": "payments",
+      "labels": {
+        "fr": "Paiements",
+        "en": "Payments"
+      }
+    },
+    {
+      "id": "settlements",
+      "labels": {
+        "fr": "Reversements",
+        "en": "Settlements"
+      }
+    },
+    {
+      "id": "transactions",
+      "labels": {
+        "fr": "Transactions",
+        "en": "Transactions"
+      }
+    }
+  ]
+}

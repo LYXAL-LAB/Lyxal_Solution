@@ -74,7 +74,7 @@ pub struct AppUpdateParams {
 }
 
 /// Paramètres de `fn::connect_app_get`, `_disable`, `_delete`, `_discard`,
-/// `_signing_key_stored`, `_signing_key_destroy`.
+/// `_signing_key_stored`, `_signing_key_destroy`, `_secret_destroy`.
 #[derive(Debug, Clone, Default, SurrealValue)]
 pub struct AppRefParams {
     /// Application.
@@ -112,8 +112,16 @@ pub struct AppListResult {
 pub struct AppDeleted {
     /// Application supprimée.
     pub app: ConnectRecordId,
-    /// Chemin du secret client, que l'hôte détruit.
-    pub secret_path: String,
+}
+
+/// Résultat de `fn::connect_app_secret_destroy` (session système).
+#[derive(Debug, Clone, SurrealValue)]
+pub struct AppSecretDestroyed {
+    /// Application.
+    pub app: ConnectRecordId,
+    /// Vrai : la fiche du secret client a été détruite ; faux : aucune fiche à son chemin, ou
+    /// fiche que `lyxal_connect` ne possède pas seul (jamais détruite).
+    pub destroyed: bool,
 }
 
 /// Résultat de `fn::connect_app_discard` (session système).

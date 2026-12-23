@@ -530,10 +530,44 @@ signée. La clé (PEM PKCS#8 ou PKCS#1, RSA de 2048 à 4096 bits) se remet à l'
 (`CONNECT_SIGNING_KEY_INVALID`). Refusé : `request_signature` sur un autre moyen ou un
 connecteur à adresse choisie (`CONNECT_AUTH_MODE_UNSUPPORTED`).
 
-Cas enregistré d'une opération signée : `"connection": "oauth"`, `"auth_mode": "oauth2_code"` et
-`"signature": { "key_id": "<identifiant du client>", "headers": "(request-target) date digest
-x-request-id" }` ; le rejeu range la clé d'essai sur une application, puis vérifie la signature
-reçue par la clé publique.
+Cas enregistré d'une opération signée : `"connection": "oauth"` (`"auth_mode": "oauth2_code"`)
+ou `"connection": "application"` (connexion d'application, §10) et
+`"signature": { "key_id": "client-essai", "headers": "(request-target) date digest
+x-request-id" }` (`key_id` : identifiant du client de l'application du banc) ; le rejeu range la
+clé d'essai sur l'application du connecteur, puis vérifie la signature reçue par la clé
+publique. `generate.py` écrit cette clé dans chaque cas d'un moyen qui déclare
+`request_signature` (`digest` quand la requête attendue a un corps).
+
+### 8.4. Champs supplémentaires de la demande de jeton (`token_params`, lot CM3)
+
+Un fournisseur peut exiger, dans le formulaire de la demande de jeton d'une connexion
+d'application (`grant_type=client_credentials`), un champ de plus que ceux de la RFC 6749.
+Fintecture attend `app_id`, égal à l'identifiant du client déjà envoyé en `Basic`. Un moyen
+`oauth2_client_credentials` le déclare :
+
+```json
+{
+  "kind": "oauth2_client_credentials",
+  "apply": "bearer",
+  "token_url": "https://api.fournisseur.example/oauth/accesstoken",
+  "default_scopes": ["pis"],
+  "token_params": [{ "name": "app_id", "source": "client_id" }]
+}
+```
+
+| Clé | Règle |
+| :--- | :--- |
+| `token_params` | 1 à 4 `{ name, source }`, noms distincts ; aucune autre clé (une valeur libre est refusée) |
+| `name` | nom du champ de formulaire : 1 à 64 minuscules, chiffres ou `_`, commençant par une lettre ; jamais un champ de la demande (`grant_type`, `scope`, `client_id`, `client_secret`, `assertion`, `client_assertion`, `client_assertion_type`, `code`, `code_verifier`, `redirect_uri`, `refresh_token`, `token`, `token_type_hint`) |
+| `source` | liste fermée : `client_id` (identifiant du client de l'application de la connexion). **Jamais le secret, jamais une valeur libre, jamais une entrée ni la configuration** |
+
+Les champs s'ajoutent au formulaire ; l'authentification du client (`client_auth` : `Basic` ou
+formulaire) et les portées (`default_scopes`) ne changent pas. Sans `token_params`, la demande
+est celle d'avant. Refusé : `token_params` sur un autre moyen ou sur un connecteur à adresse
+choisie (`CONNECT_AUTH_MODE_UNSUPPORTED` à la publication, règle `declaration` du contrôle du
+paquet ; paquet refusé d'essai : `tests/fixtures/packages_refused/jeton_champ_secret`). Contrôle
+en Rust : `src/token_params.rs` ; envoi : `lyxal_outbound::auth::oauth2::client_credentials`
+(paramètre `extra`, recontrôlé avant tout envoi).
 
 ## 9. Ce que fait l'exécution
 
@@ -645,11 +679,13 @@ détail de l'erreur, type d'un rejet GraphQL) ; `requests` (facultatif, 1 par d�
 réponse étant servie autant de fois (un `429` est repris trois fois par le transport avant
 `CONNECT_REMOTE_RATE_LIMITED`) ; moyen `session` : `credentials.parts` (parties saisies du
 cas) et `login` (`request` attendue et `response` servie de l'appel de connexion, joué une fois
-par cas sur une connexion neuve ; jeton servi `jeton-session-essai`, échéance `{window_end}` remplacée au rejeu) ; `connection: "application"` (lot CM2 : connexion d'application
-`oauth2_client_credentials` à parties jointes) : application créée par le banc, connexion créée
-avec `credentials.parts` puis activée, demande de jeton `token` (`request` : méthode et chemin
-attendus au point de jeton ; `response` servie, jeton `jeton-essai`), reçue une seule fois et
-sans aucun en-tête joint ; `auth_mode: "composite_key"` : `credentials.parts`. Le secret appliqué est toujours `jeton-essai` (ou `cle-essai`), écrit selon le gabarit `token_template` du moyen quand il en déclare un ; `auth_mode: "basic"` : identifiant `identifiant-essai` et mot de passe `mot-de-passe-essai`, en-tête `Authorization: Basic` attendu (lot C7 bis) ; un fichier
+par cas sur une connexion neuve ; jeton servi `jeton-session-essai`, échéance `{window_end}` remplacée au rejeu) ; `connection: "application"` (lots CM2 et CM3 : connexion d'application
+`oauth2_client_credentials` à parties jointes ou à champs supplémentaires de la demande de
+jeton) : application créée par le banc (client `client-essai`, secret `secret-client`),
+connexion créée (avec `credentials.parts` quand le cas en porte) puis activée, demande de jeton
+`token` (`request` : méthode et chemin attendus au point de jeton, et ce qui doit s'y trouver —
+`headers`, `body_form` ou `body_contains`, par exemple `app_id=client-essai` ; `response`
+servie, jeton `jeton-essai`), reçue une seule fois, sans aucun en-tête joint et jamais signée ; `auth_mode: "composite_key"` : `credentials.parts`. Le secret appliqué est toujours `jeton-essai` (ou `cle-essai`), écrit selon le gabarit `token_template` du moyen quand il en déclare un ; `auth_mode: "basic"` : identifiant `identifiant-essai` et mot de passe `mot-de-passe-essai`, en-tête `Authorization: Basic` attendu (lot C7 bis) ; un fichier
 qui contient un motif de vrai jeton (`sk_live_`, `xoxb-`, `ya29.`, `eyJ`…) fait échouer l'essai.
 
 **Libellés** : les opérations et les services portent leurs libellés `fr` et `en` dans le paquet
@@ -833,8 +869,11 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   déclaré, `expires_in` = `ttl_seconds` ou `expires_at` = `{window_end}` ; pointeur mal formé
   ou champ de configuration absent refusés ; en-têtes joints du moyen, `headers`, attendus
   dans la requête de chaque cas, encodage Base64 compris, et `login.headers` dans l'appel de
-  connexion ; `auth = "oauth2_client_credentials"` d'un moyen à parties : cas de forme
-  `connection: "application"`, avec `credentials.parts` et la demande de jeton `token` servie),
+  connexion ; `auth = "oauth2_client_credentials"` d'un moyen à parties ou à `token_params` :
+  cas de forme `connection: "application"`, avec `credentials.parts` s'il y a des parties et la
+  demande de jeton `token` servie — les champs de `token_params` y sont cherchés
+  (`body_contains` : `<champ>=client-essai`), une source hors de `client_id` étant refusée ;
+  moyen qui déclare `request_signature` : clé `signature` de chaque cas, §8.3),
   `[cases.replace]` (`"texte de l'exemple" = "texte fictif"` : remplacement dans les entrées et
   les réponses des cas, le plus long d'abord, pour qu'aucune donnée personnelle d'un exemple
   n'entre dans le dépôt ; un texte absent de tous les exemples est refusé ; nombre noté dans le
@@ -1091,6 +1130,7 @@ téléchargement).
 | [`alma`](connectors/alma/) | 3 services (généré depuis 17 blocs OpenAPI de la référence ; non recopiés, aucune licence) | Clé d'API, en-tête `Authorization: Alma-Auth <clé>` (`token_template`) | 16 : générées ; 1 exclue (dépréciée) | Description publique mince (réponses non décrites) ; listes `{ data, has_more }` par `starting_after` ; éligibilité en `POST` en lecture (`[effects]`) ; essai `payment_list` ; pas de « qui suis-je » ; débit et bac à sable non déclarés |
 | [`chorus_pro`](connectors/chorus_pro/) | `invoices`, `payment_requests` (généré depuis la description Swagger 2.0 de l'API « Factures », copie publique de betagouv ; non recopiée, aucune licence) | Application PISTE `client_credentials` **et** en-tête joint `cpro-account` (Base64 de `login:mot de passe` du compte technique, parties dans `lyxal_secrets`) | 22 : générées, toutes en `POST` (12 lectures par `[effects]`) | Environnement de PISTE en deux étiquettes d'adresse (`environment`, `oauth_environment`) ; refus rendu dans un `200` par `codeRetour` ≠ 0 lu par le style d'erreur `success_code` (aucune fonction propre) ; contenus de fichier en Base64 (`fichier_facture`, `fichier_flux`) de 4 000 000 de caractères au plus (`[inputs] base64_content`) ; recherches paginées par leurs entrées ; essai `invoice_supplier_search` ; pas de « qui suis-je » ; débit non déclaré |
 | [`bridge`](connectors/bridge/) | 13 services (généré depuis 43 blocs OpenAPI de la référence ; non recopiés, licence « Proprietary ») | `session` : en-têtes `Client-Id` et `Client-Secret` joints au jeton d'un utilisateur (`POST /v3/aggregation/authorization/token`, `user_uuid` de la configuration, 2 heures) ; `composite_key` : les deux en-têtes seuls | 41 : générées ; 2 exclues (appel de connexion, pièce jointe rendue par une adresse sans authentification) | En-tête `Bridge-Version` fixé ; 13 opérations réservées au moyen `session` (`http.auth`) ; listes `{ resources, pagination.next_uri }` déclarées en `next_url`, suite relative rendue complète par le transport sur l'adresse de base (aucune fonction propre) ; erreurs sur `/errors/0/code` ; débit d'une requête par seconde, rafale de 60 ; essais `provider_list` et `item_list` (`session`) ; pas de « qui suis-je » |
+| [`fintecture`](connectors/fintecture/) | `payments`, `settlements`, `transactions` (généré depuis 73 blocs OpenAPI de la référence ; non recopiés, aucune licence) | Jeton d'application `client_credentials` (identifiants en `Basic`, portée `pis`, champ `app_id` de la demande de jeton par `token_params`) **et** signature HTTP de chaque requête par la clé privée RSA de l'application (`request_signature`, `x-request-id`) | 11 : générées ; 62 exclues (jetons, bac à sable, virement sortant, AIS, ressources, clients, mandats, administration OAC) | Production seulement (`api.fintecture.com`) ; clé de signature à ranger sur l'application avant le premier appel ; listes `{ data, links, meta }` en `next_url` sur `/links/next` ; erreurs sur `/errors/0/code` ; créations de paiement, de demande de paiement, de remboursement et modification d'un paiement sensibles, sans en-tête d'idempotence ; essai `pis_payment_list` ; pas de « qui suis-je », pas de déclencheur ; débit non déclaré |
 | [`inpi_rne`](connectors/inpi_rne/) | 3 services (écrit à la main depuis les documentations PDF publiques de l'INPI, non recopiées) | `session` : identifiant et mot de passe, jeton par `POST /api/sso/login` (durée non documentée : `ttl_seconds` 3 600), sans déconnexion | 14 : lectures seulement (10 déclarées, 4 listes à fonctions propres) | Suite des listes à curseur lue dans l'en-tête `pagination-search-after` (`functions/inpi_rne.surql`) ; recherche des entreprises par `page` ; PDF d'actes et de comptes en sortie binaire (4 Mio au plus) ; essai `service_check` ; pas de « qui suis-je » |
 | [`procore`](connectors/procore/) | 14 services du cœur d'un chantier (généré, périmètre `[scope]` par étiquettes ; non recopiée, aucune licence) : `account`, `company`, `projects`, `company_directory`, `project_directory`, `documents`, `rfis`, `drawings`, `observations`, `punch_list`, `daily_logs`, `photos`, `tasks`, `budget` | OAuth 2.0 par code (`login.procore.com`, client en `client_secret_post`, sans PKCE, révocation) ; compte de service en application `client_credentials` | 575 : générées ; 2 888 des 3 463 opérations de la description exclues (2 775 hors du périmètre, 4 points OAuth, 60 versions antérieures, 3 téléchargements par redirection, 37 dépréciées, 8 envois `multipart/form-data`, 1 corps sur `GET`) | Entreprise de l'appel en entrée `procore_company_id` (en-tête `Procore-Company-Id`) ; version de chaque opération dans son chemin (`/rest/v1.0`… `/rest/v2.0`), la plus récente retenue ; listes par l'en-tête `Link` ; filtres de date en intervalle « début...fin » ; production seulement ; aucun « qui suis-je » |
 | [`inqom`](connectors/inqom/) | 7 services (généré, périmètre `[scope]` : chemins `/v1` et `/provisioning` ; non recopiée, aucune licence) : `accounting`, `entries`, `documents`, `companies`, `folders`, `assignments`, `references` | OAuth 2.0 par code (`auth.inqom.com`, client en `client_secret_post`, sans PKCE, portées `openid email offline_access apidata accountingdocumentsapi`) | 69 : générées ; 817 des 886 opérations de la description exclues (800 de l'API interne de l'application, 14 dépréciées, 2 envois `multipart/form-data`, 1 fichier binaire mal déclaré) | Pages des lignes d'écriture demandées par l'appelant (`page_number`, 1 000 lignes par page, nombre de pages par les opérations `…_count_get`) ; recherche des dossiers d'un cabinet par numéro de page ; deux `GET` qui écrivent et un `POST` qui lit (`[effects]`) ; corps en PascalCase ; production seulement ; aucun « qui suis-je » |

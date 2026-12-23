@@ -1742,6 +1742,55 @@ class LotCM2(unittest.TestCase):
         finally:
             workspace.close()
 
+    SIGNED = ('[auth]\nentries = [\n    { kind = "oauth2_client_credentials", apply = "bearer", '
+              'token_url = "https://api.essai.lyxal.test/oauth/token", default_scopes = ["pis"], '
+              'token_params = [{ name = "app_id", source = "client_id" }], '
+              'request_signature = { scheme = "http_signature_rsa_sha256", key_id = "app.client_id", '
+              'digest = "sha-256", request_id_header = "x-request-id" } },\n]\n\n[test]')
+
+    def test_application_with_token_params_replays_its_token_call_and_signs(self):
+        workspace = Workspace(MINIMAL, SETTINGS.replace("[test]", self.SIGNED))
+        try:
+            self.assertEqual(workspace.run(), 0)
+            auth = workspace.header()["auth"][0]
+            self.assertEqual(auth["token_params"], [{"name": "app_id", "source": "client_id"}])
+            self.assertEqual(auth["request_signature"]["request_id_header"], "x-request-id")
+            seen = set()
+            for path in sorted(workspace.cases.glob("*.json")):
+                case = json.loads(path.read_text(encoding="utf-8"))
+                self.assertEqual((case["connection"], case["auth_mode"]), ("application", "oauth2_client_credentials"), path.name)
+                # Aucune partie saisie : pas de « credentials » ; le champ exigé est cherché dans
+                # le formulaire de la demande de jeton
+                self.assertNotIn("credentials", case)
+                self.assertEqual(case["token"]["request"], {
+                    "method": "POST", "path": "/oauth/token",
+                    "body_contains": ["grant_type=client_credentials", "app_id=client-essai"]})
+                body = any(key.startswith("body_") for key in case["request"])
+                self.assertEqual(case["signature"], {
+                    "key_id": "client-essai",
+                    "headers": "(request-target) date digest x-request-id" if body else "(request-target) date x-request-id"}, path.name)
+                seen.add(body)
+            self.assertEqual(seen, {True, False})
+            self.assertEqual(workspace.run("--check"), 0)
+        finally:
+            workspace.close()
+
+    def test_token_params_refuse_a_source_outside_the_closed_list(self):
+        workspace = Workspace(MINIMAL, SETTINGS.replace("[test]", self.SIGNED.replace('source = "client_id"', 'source = "client_secret"')))
+        try:
+            self.assertNotEqual(workspace.run(), 0)
+        finally:
+            workspace.close()
+
+    def test_unsigned_means_carry_no_signature(self):
+        workspace = Workspace(MINIMAL, SETTINGS)
+        try:
+            self.assertEqual(workspace.run(), 0)
+            for path in sorted(workspace.cases.glob("*.json")):
+                self.assertNotIn("signature", json.loads(path.read_text(encoding="utf-8")), path.name)
+        finally:
+            workspace.close()
+
     def test_session_cases_expect_the_joined_headers(self):
         workspace = Workspace(MINIMAL, SETTINGS.replace("[test]", self.SESSION))
         try:

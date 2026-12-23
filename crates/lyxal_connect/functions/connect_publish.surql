@@ -233,6 +233,13 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_check($params: object) -> objec
                     -- déconnexion d'un moyen session (décision L48) : leur détail (corps,
                     -- parties, pointeurs) est contrôlé par ConnectorPackage
                     token_template: { pipeline: [{ rule: "required_string", options: { min_length: 1, max_length: 256 } }] },
+                    -- Champs de formulaire non secrets de la demande de jeton client_credentials,
+                    -- en plus de ceux de la RFC 6749 (lot CM3) : source de liste fermée
+                    -- (identifiant du client de l'application), jamais un secret ni une valeur libre
+                    token_params: { pipeline: [{ rule: "array_objects", options: { allow_empty_objects: false } }, { rule: "array_length", options: { min_length: 1, max_length: 4 } }, { rule: "each", options: { pipeline: [{ rule: "object", options: { schema: { fields: {
+                        name: { pipeline: [{ rule: "regex", options: { pattern: "^[a-z][a-z0-9_]{0,63}$" } }, { rule: "forbidden_values", options: { forbidden_values: ["grant_type", "scope", "client_id", "client_secret", "assertion", "client_assertion", "client_assertion_type", "code", "code_verifier", "redirect_uri", "refresh_token", "token", "token_type_hint"], case_sensitive: true, trim_value: false } }], required: true },
+                        source: { pipeline: [{ rule: "enum", options: { allowed: ["client_id"], case_sensitive: true } }], required: true }
+                    }, unknown_keys: "reject" } } }] } }] },
                     -- Signature HTTP de chaque requête, en plus du jeton (décision L50) : schéma
                     -- de la liste fermée du binaire ; composants signés fixés par le schéma
                     request_signature: { pipeline: [{ rule: "is_object" }, { rule: "object", options: { schema: { fields: {
@@ -378,6 +385,9 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_check($params: object) -> objec
             -- client_credentials, à hôtes déclarés seulement (jamais le connecteur à adresse choisie)
             IF $a.kind NOT IN ["composite_key", "session", "oauth2_client_credentials"] AND ($a.parts IS NOT NONE OR $a.headers IS NOT NONE) { [["auth[" + <string> $i + "]", "CONNECT_AUTH_MODE_UNSUPPORTED"]] } ELSE { [] },
             IF $a.kind = "oauth2_client_credentials" AND ($a.parts IS NOT NONE OR $a.headers IS NOT NONE) AND $data.destination != "declared" { [["auth[" + <string> $i + "]", "CONNECT_AUTH_MODE_UNSUPPORTED"]] } ELSE { [] },
+            -- Champs supplémentaires de la demande de jeton (lot CM3) : connexion d'application
+            -- à hôtes déclarés seulement, noms distincts
+            IF $a.token_params IS NOT NONE AND ($a.kind != "oauth2_client_credentials" OR $data.destination != "declared" OR array::len(array::distinct($a.token_params.name)) != array::len($a.token_params)) { [["auth[" + <string> $i + "]", "CONNECT_AUTH_MODE_UNSUPPORTED"]] } ELSE { [] },
             -- Signature des requêtes (décision L50) : clé rangée avec l'application, donc moyens
             -- OAuth d'une application seulement, à hôtes déclarés (jamais l'adresse choisie)
             IF $a.request_signature IS NOT NONE AND ($a.kind NOT IN ["oauth2_code", "oauth2_client_credentials"] OR $data.destination != "declared") { [["auth[" + <string> $i + "]", "CONNECT_AUTH_MODE_UNSUPPORTED"]] } ELSE { [] },

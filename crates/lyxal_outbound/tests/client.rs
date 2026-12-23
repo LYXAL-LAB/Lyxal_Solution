@@ -12,7 +12,7 @@ use base64::Engine;
 use lyxal_crypto::{RsaSigningKey, SecretBytes, SecretString};
 use lyxal_outbound::auth::oauth2::{
     client_credentials, exchange_code, jwt_bearer, jwt_bearer_assertion, refresh_token, revoke,
-    ClientAuth, JwtClaims, OAuthClient, Pkce, TokenError, JWT_BEARER_GRANT,
+    token_param_name, ClientAuth, JwtClaims, OAuthClient, Pkce, TokenError, JWT_BEARER_GRANT,
 };
 use lyxal_outbound::auth::session::{login, logout, SessionBody, SessionLogin};
 use lyxal_outbound::header::{HeaderName, HeaderValue};
@@ -675,9 +675,15 @@ async fn oauth2_grants_send_the_expected_forms() {
         auth: ClientAuth::Post,
         ..basic
     };
-    let tokens = client_credentials(&http, Destination::Fixed(&token_url), &basic, &["a", "b"])
-        .await
-        .expect("jeton");
+    let tokens = client_credentials(
+        &http,
+        Destination::Fixed(&token_url),
+        &basic,
+        &["a", "b"],
+        &[],
+    )
+    .await
+    .expect("jeton");
     assert_eq!(tokens.access_token.expose_secret(), "a-1");
     // Assertion JWT RS256 signée par lyxal_crypto
     let key = RsaSigningKey::import_pkcs8(
@@ -735,6 +741,7 @@ async fn oauth2_grants_send_the_expected_forms() {
     let form = seen[0].form();
     assert_eq!(form["grant_type"], "client_credentials");
     assert_eq!(form["scope"], "a b");
+    assert_eq!(form.len(), 2);
     assert!(!form.contains_key("client_secret"));
     assert_eq!(
         seen[0].headers["authorization"],
@@ -751,6 +758,89 @@ async fn oauth2_grants_send_the_expected_forms() {
     assert!(!seen[2].headers.contains_key("authorization"));
     assert_eq!(seen[3].form()["grant_type"], "refresh_token");
     assert_eq!(seen[4].form()["token_type_hint"], "refresh_token");
+}
+
+#[tokio::test]
+async fn client_credentials_carry_the_extra_form_fields_a_provider_requires() {
+    let fake = Fake::start(vec![
+        Reply::json(200, r#"{"access_token":"a-1","expires_in":3600}"#),
+        Reply::json(200, r#"{"access_token":"a-2","expires_in":3600}"#),
+    ])
+    .await;
+    let http = client(fast(1));
+    let token_url = fake.url("/oauth/accesstoken");
+    let client_secret = secret("secret-client");
+    let basic = OAuthClient {
+        client_id: "app-1",
+        client_secret: Some(&client_secret),
+        auth: ClientAuth::Basic,
+    };
+    // Champ exigé en plus (identifiant de l'application répété dans le formulaire) : Basic inchangé
+    let tokens = client_credentials(
+        &http,
+        Destination::Fixed(&token_url),
+        &basic,
+        &["pis"],
+        &[("app_id", "app-1")],
+    )
+    .await
+    .expect("jeton");
+    assert_eq!(tokens.access_token.expose_secret(), "a-1");
+    // Identifiants dans le formulaire : le champ s'ajoute aux siens
+    let post = OAuthClient {
+        auth: ClientAuth::Post,
+        ..basic
+    };
+    client_credentials(
+        &http,
+        Destination::Fixed(&token_url),
+        &post,
+        &[],
+        &[("app_id", "app-1"), ("audience_hint", "x y")],
+    )
+    .await
+    .expect("jeton");
+    let seen = fake.seen();
+    let form = seen[0].form();
+    assert_eq!(form["grant_type"], "client_credentials");
+    assert_eq!(form["scope"], "pis");
+    assert_eq!(form["app_id"], "app-1");
+    assert_eq!(form.len(), 3);
+    assert_eq!(
+        seen[0].headers["authorization"],
+        format!("Basic {}", STANDARD.encode("app-1:secret-client"))
+    );
+    let form = seen[1].form();
+    assert_eq!(form["client_id"], "app-1");
+    assert_eq!(form["client_secret"], "secret-client");
+    assert_eq!(form["app_id"], "app-1");
+    assert_eq!(form["audience_hint"], "x y");
+    assert!(!seen[1].headers.contains_key("authorization"));
+    // Champ réservé, nom refusé, nom répété ou champs trop nombreux : rien n'est envoyé
+    let five = [("a", "1"), ("b", "2"), ("c", "3"), ("d", "4"), ("e", "5")];
+    for extra in [
+        &[("grant_type", "password")][..],
+        &[("scope", "tout")][..],
+        &[("client_id", "autre")][..],
+        &[("client_secret", "x")][..],
+        &[("assertion", "x")][..],
+        &[("App_Id", "x")][..],
+        &[("app-id", "x")][..],
+        &[("", "x")][..],
+        &[("9a", "x")][..],
+        &[("app_id", "1"), ("app_id", "2")][..],
+        &five[..],
+    ] {
+        let error = client_credentials(&http, Destination::Fixed(&token_url), &basic, &[], extra)
+            .await
+            .expect_err("champ refusé");
+        assert!(
+            matches!(error, TokenError::Transport(ref e) if e.failure == Failure::Invalid),
+            "{extra:?} : {error:?}"
+        );
+    }
+    assert_eq!(fake.seen().len(), 2);
+    assert!(token_param_name("app_id") && !token_param_name("token"));
 }
 
 #[tokio::test]
@@ -792,9 +882,15 @@ async fn oauth2_requests_to_chosen_addresses_are_vetted_pinned_and_never_redirec
         allowed_hosts: &[],
     };
     // Adresse publique (résolue vers le faux service des essais) : connexion à l'adresse vérifiée
-    let tokens = client_credentials(&http, chosen("https://sso.exemple.fr/token"), &client, &[])
-        .await
-        .expect("jeton");
+    let tokens = client_credentials(
+        &http,
+        chosen("https://sso.exemple.fr/token"),
+        &client,
+        &[],
+        &[],
+    )
+    .await
+    .expect("jeton");
     assert_eq!(tokens.access_token.expose_secret(), "a-1");
     assert_eq!(fake.seen()[0].headers["host"], "sso.exemple.fr");
     // Réseau interne, adresse de métadonnées, IP littérale, HTTP : refusés avant tout envoi,
@@ -805,7 +901,7 @@ async fn oauth2_requests_to_chosen_addresses_are_vetted_pinned_and_never_redirec
         "https://10.0.0.9/token",
         "http://sso.exemple.fr/token",
     ] {
-        let error = client_credentials(&http, chosen(url), &client, &[])
+        let error = client_credentials(&http, chosen(url), &client, &[], &[])
             .await
             .expect_err(url);
         match error {
