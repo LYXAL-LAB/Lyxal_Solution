@@ -1738,7 +1738,7 @@ Services prévus au lot C7 **reportés** (ROADMAP, « Compléments du lot C7 »)
 | Cegid, EBP, EBP Bâtiment, Sage | Portails partenaires sur inscription (descriptions non publiques) |
 | Odoo | JSON-RPC et JSON-2 sans OpenAPI, modèles lus par l'API : plan propre |
 
-## Décisions prises au lot C7, absentes du plan (à valider par le CTO)
+## Décisions prises au lot C7, absentes du plan (validées par le CTO le 2026-12-23 (délégation))
 
 | Point | Décision |
 | :--- | :--- |

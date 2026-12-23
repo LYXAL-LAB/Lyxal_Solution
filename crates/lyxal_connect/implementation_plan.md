@@ -2107,7 +2107,7 @@ Décisions hors plan, validées par le CTO le 2026-12-22 (délégation) :
 Aucun format déclaré, moyen d'authentification, table, fonction publique, code d'erreur ni
 primitive nouveaux. Détail et décisions : README, « Connecteurs du lot C6 bis ».
 
-### 8.1 terdecies. Lot C7 : BTP, ERP et comptabilité (exécuté en partie ; décisions hors plan à valider par le CTO)
+### 8.1 terdecies. Lot C7 : BTP, ERP et comptabilité (exécuté en partie ; décisions hors plan validées par le CTO le 2026-12-23 (délégation))
 
 Lot du programme France (§8.2). Il reste dans la chaîne existante : descriptions OpenAPI lues
 sans compte, générateur, moyens d'authentification déjà offerts (`oauth2_code`,
