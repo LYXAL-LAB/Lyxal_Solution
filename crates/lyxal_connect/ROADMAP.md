@@ -703,7 +703,7 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
 ## Points soumis au CTO
 
 * Décisions prises au lot C7 ter, absentes du plan (README, « Décisions prises au lot C7 ter »,
-  plan §17.24, **à valider**) : garde `connect_connection_app_guard` qui écrit
+  plan §17.24, validées par le CTO le 2026-12-23 (délégation)) : garde `connect_connection_app_guard` qui écrit
   `connect_app.guarded_at` à chaque rattachement d'une connexion, fermeture d'une application
   (`fn::connect_app_close`) avant la destruction de ses secrets, application laissée désactivée
   après une destruction en échec, écritures de garde hors du journal, refus

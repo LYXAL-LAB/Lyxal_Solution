@@ -17,7 +17,7 @@ Recherches de la V1 : [`RECHERCHE_SOURCES.md`](RECHERCHE_SOURCES.md).
 > Consigne du CTO toujours valable : **tout ce qui est construit reste bien documenté** ; chaque PR
 > met à jour, dans le même changement, le `README.md`, `CONNECTORS.md` et la `ROADMAP.md`.
 >
-> **Lot M — moyens d'authentification manquants (§17) : PR M1, CM1, M2, CM2, F1 et F2 (points 1, 2, 3, 4, 9 et 10 du §17.13) validées par le CTO le 2026-12-22 (délégation) ; points 5 à 8 décidés par le CTO lui-même le 2026-12-23 (« Je suis tes recommandations ») : M3 validée (points 5 et 6 : requêtes de Fintecture signées par la signature RSA déjà présente dans `lyxal_crypto`, clé rangée avec l'application) ; certificat client TLS (point 7) : pas maintenant ; OAuth 1.0a (point 8) : non. PR M3 réalisée (§17.22, décisions hors plan validées par le CTO le 2026-12-23 (délégation)).** **PR CM3 réalisée (§17.23, connecteur `fintecture` ; décisions hors plan à valider par le CTO).** Les
+> **Lot M — moyens d'authentification manquants (§17) : PR M1, CM1, M2, CM2, F1 et F2 (points 1, 2, 3, 4, 9 et 10 du §17.13) validées par le CTO le 2026-12-22 (délégation) ; points 5 à 8 décidés par le CTO lui-même le 2026-12-23 (« Je suis tes recommandations ») : M3 validée (points 5 et 6 : requêtes de Fintecture signées par la signature RSA déjà présente dans `lyxal_crypto`, clé rangée avec l'application) ; certificat client TLS (point 7) : pas maintenant ; OAuth 1.0a (point 8) : non. PR M3 réalisée (§17.22, décisions hors plan validées par le CTO le 2026-12-23 (délégation)).** **PR CM3 réalisée (§17.23, connecteur `fintecture` ; décisions hors plan validées par le CTO le 2026-12-23 (délégation)).** Les
 > décisions proposées **L47** à **L53** ne font pas partie de la validation du 2026-12-01.
 
 Touche : `crates/lyxal_connect` (SurrealQL, Rust, connecteurs, essais), `crates/lyxal_outbound`
@@ -3758,7 +3758,7 @@ taille de clé exigée, statut rendu pour une signature refusée, forme de `link
 liste des transactions (la référence montre un chemin `/v1/transactions`), débit toléré (non
 documenté), `PATCH` d'un paiement hors de l'annulation.
 
-### 17.24. Lot C7 ter et fermeture d'une application avant la destruction de ses secrets (faits) — décisions hors plan **à valider par le CTO**
+### 17.24. Lot C7 ter et fermeture d'une application avant la destruction de ses secrets (faits) — décisions hors plan validées par le CTO le 2026-12-23 (délégation)
 
 Deux travaux dans un même changement. Ce qui existe est décrit par le `README.md` (« Fermeture
 d'une application avant la destruction de ses secrets », « Connecteurs du lot C7 ter »,

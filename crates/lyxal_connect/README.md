@@ -1946,7 +1946,7 @@ raison :
 | Ringover, compléments | Webhooks (18 événements décrits : abonnement à tenir en Rust, clés de signature rendues à la création) ; création d'un contact (`POST /contacts`, à écrire à la main) ; envoi d'un enregistrement à Empower (multipart) ; import CSV de prospects ; SCIM |
 | iAdvize, compléments | Mutations à `userErrors` et anonymisations (style d'erreur lisant une liste de refus dans un `200`, ou fonctions propres) ; création d'utilisateurs (mot de passe en entrée : chemin Rust) ; indicateurs `metrics` et réponses aux enquêtes ; webhooks et API REST historique |
 
-## Décisions prises au lot C7 ter, absentes du plan (à valider par le CTO)
+## Décisions prises au lot C7 ter, absentes du plan (validées par le CTO le 2026-12-23 (délégation))
 
 | Point | Décision |
 | :--- | :--- |
