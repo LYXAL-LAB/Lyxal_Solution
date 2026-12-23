@@ -48,7 +48,7 @@ fn call(connection: &str, operation: &str, input: Value) -> ExecuteRequest {
 
 /// Application OAuth de l'installation pour `connector`, réglages `settings`, secret client
 /// rangé dans le coffre-fort.
-async fn app(world: &World, connector: &str, client_id: &str, settings: Value) -> String {
+pub async fn app(world: &World, connector: &str, client_id: &str, settings: Value) -> String {
     let app = world
         .bench
         .store

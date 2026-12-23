@@ -24,7 +24,8 @@ Business), la **PR B3** (connecteurs générés Qonto, Pennylane et Shopify), la
 (Stripe complet, généré depuis sa spécification), la **PR V1-2** (Slack complet, Web API
 générée), la **PR V1-3** (connecteur Google généré, 36 services), la **PR V1-4** (connecteur
 Microsoft généré, 29 services de Graph), le **lot M1** (jeton de session, gabarit de l'en-tête
-du jeton) et le **lot CM1** (connecteurs Evoliz, Alma et INPI RNE) ; la suite est dans
+du jeton), le **lot CM1** (connecteurs Evoliz, Alma et INPI RNE) et le **lot M2** (en-têtes
+secrets joints à un jeton, encodage Base64 d'un en-tête composé) ; la suite est dans
 [`ROADMAP.md`](ROADMAP.md). Écrire ou publier un connecteur :
 [`CONNECTORS.md`](CONNECTORS.md).
 
@@ -43,8 +44,8 @@ CRM, marketing, CMS, commerce, conversations ; interrogation des objets du CRM),
 transactionnels), `whatsapp` (WhatsApp Business, 13 services ; webhook), `qonto` (banque,
 36 services ; abonnement de webhook, interrogation des transactions), `pennylane` (comptabilité,
 30 services ; abonnement de webhook, interrogation des journaux de changements), `shopify` (API
-GraphQL d'administration par boutique, 42 services ; abonnement de webhook par sujet) ; `test_echo` : connecteur d'essai (hôte `echo.lyxal.test`, jamais appelé chez un vrai service, installé par les essais seulement ; toutes les formes d'opérations déclarées ; un déclencheur par vérification, poignée de main et abonnement du lot B) ; `test_shop` : connecteur d'essai des adresses paramétrées et de GraphQL (boutique fictive `https://{shop}.shop.lyxal.test`, installé par les essais seulement) ; `test_auth` : connecteur d'essai des authentifications du catalogue (installation d'application GitHub, clé composée, signature AWS SigV4, jeton fixe à gabarit d'en-tête et jeton de session du lot M1 ; hôte `api.auth.lyxal.test`, installé par les essais seulement) ; `test_openapi` : connecteur d'essai **généré** de bout en bout par `scripts/connect/generate.py` depuis une description OpenAPI 3.1 écrite pour les essais (`tests/fixtures/openapi/test_openapi.json`, hôte `api.atelier.lyxal.test`, installé par les essais seulement), avec ses réglages `generate.toml` et son rapport `coverage.md` |
-| Rust (`src/`) | `address` (gabarits d'adresses), `composite` (clé composée et région AWS), `session` (gabarit de l'en-tête du jeton, appel de connexion d'un jeton de session), `ConnectStore`, `ConnectorPackage`, `ConnectorChecker`, `PackageRegistry`, `DefinitionInstaller`, `ConnectorRunner`, `RequestDescription`, `Schemes`, `ConnectClient` (exécution), `Catalog`, encodeurs de corps, `OAuthFlow`, `TokenSource`, `Connections`, `RefreshHandler`, `WebhookReceiver`, `Webhooks`, `subscriptions`, `WebhookRenewHandler`, `Triggers`, `PollHandler`, `ConnectMetrics`, `UsageLedger`, `UsageWorker`, `ConnectHealthCheck`, `ConnectModule`, binaire `lyxal-connect-check` |
+GraphQL d'administration par boutique, 42 services ; abonnement de webhook par sujet) ; `test_echo` : connecteur d'essai (hôte `echo.lyxal.test`, jamais appelé chez un vrai service, installé par les essais seulement ; toutes les formes d'opérations déclarées ; un déclencheur par vérification, poignée de main et abonnement du lot B) ; `test_shop` : connecteur d'essai des adresses paramétrées et de GraphQL (boutique fictive `https://{shop}.shop.lyxal.test`, installé par les essais seulement) ; `test_auth` : connecteur d'essai des authentifications du catalogue (installation d'application GitHub, clé composée, signature AWS SigV4, jeton fixe à gabarit d'en-tête et jeton de session du lot M1, en-têtes secrets joints à un jeton du lot M2 ; hôte `api.auth.lyxal.test`, installé par les essais seulement) ; `test_openapi` : connecteur d'essai **généré** de bout en bout par `scripts/connect/generate.py` depuis une description OpenAPI 3.1 écrite pour les essais (`tests/fixtures/openapi/test_openapi.json`, hôte `api.atelier.lyxal.test`, installé par les essais seulement), avec ses réglages `generate.toml` et son rapport `coverage.md` |
+| Rust (`src/`) | `address` (gabarits d'adresses), `composite` (clé composée, en-têtes secrets joints à un jeton, encodage d'un en-tête composé et région AWS), `session` (gabarit de l'en-tête du jeton, appel de connexion d'un jeton de session), `ConnectStore`, `ConnectorPackage`, `ConnectorChecker`, `PackageRegistry`, `DefinitionInstaller`, `ConnectorRunner`, `RequestDescription`, `Schemes`, `ConnectClient` (exécution), `Catalog`, encodeurs de corps, `OAuthFlow`, `TokenSource`, `Connections`, `RefreshHandler`, `WebhookReceiver`, `Webhooks`, `subscriptions`, `WebhookRenewHandler`, `Triggers`, `PollHandler`, `ConnectMetrics`, `UsageLedger`, `UsageWorker`, `ConnectHealthCheck`, `ConnectModule`, binaire `lyxal-connect-check` |
 | Outils | `scripts/connect/generate.py` : paquet d'un connecteur généré depuis OpenAPI 3.0 / 3.1 ou Swagger 2.0 (réglages `connectors/<id>/generate.toml`, cas enregistrés, rapport `coverage.md` à relire, noms stables, versions et écarts à la régénération ; hors exécution, sans réseau ni traduction) ; `scripts/connect/glossaire.toml` : glossaire des libellés français |
 | CI | `scripts/ci/check_connectors.py` (paquets de connecteurs, fichiers SurrealQL refusés, liste blanche du Core ; connecteurs générés : génération reproduite, points à relire cochés, libellés français écrits, un cas enregistré par opération) ; essais du générateur `scripts/connect/tests/test_generate.py` ; banc SurrealQL `tests/**/*.test.surql` ; essais Rust `tests/it/` |
 
@@ -984,8 +985,11 @@ aucune fonction publique SurrealQL nouvelle ; `lyxal_crypto` n'est pas touché.
   jeton n'est pas déconnecté : il expire seul chez le fournisseur). Les étiquettes d'adresse sont
   fixées à la création ; les parties saisies n'entrent pas dans cette identité : aucune fonction
   ne les remplace sur une connexion existante, et la préparation d'un appel ne rend pas de
-  version du secret. Après un `401`, le jeton refusé est oublié et redemandé **une fois**, dans
-  le budget d'essais. Deux gardes par connexion et par nœud : **un seul appel de connexion à la fois**
+  version du secret. Le jeton, son identité et son échéance sont **une seule entrée**
+  (`SessionGuards`, par connexion), lue d'une seule prise de verrou dans le chemin rapide comme
+  sous le verrou de connexion : un jeton gardé sous une autre identité (appel préparé avec une
+  configuration plus récente) n'est jamais rendu à un appel préparé avec l'ancienne. Après un
+  `401`, le jeton refusé est oublié et redemandé **une fois**, dans le budget d'essais. Deux gardes par connexion et par nœud : **un seul appel de connexion à la fois**
   (verrou asynchrone ; les appels simultanés attendent et prennent le jeton obtenu) et **recul
   après des identifiants refusés** (5 minutes, doublées jusqu'à 1 heure : l'appel rend
   `CONNECT_REMOTE_AUTH_FAILED` sans rien envoyer ; remis à zéro par une connexion acceptée).
@@ -1005,9 +1009,60 @@ aucune fonction publique SurrealQL nouvelle ; `lyxal_crypto` n'est pas touché.
   déconnexion `DELETE`), cas enregistrés `me_get.json`, `me_get.session.json`,
   `note_create.json` et `note_create.session.json`.
 * **Non fait dans ce lot** : jeton de session partagé entre nœuds (plan §17.13 point 3, à
-  décider sur preuve aux essais réels), `encoding` d'un en-tête composé et en-têtes secrets
-  joints à un jeton (M2), signature HTTP (M3), corps XML d'un appel de connexion (plans DSN et
-  DPAE).
+  décider sur preuve aux essais réels), signature HTTP (M3), corps XML d'un appel de connexion
+  (plans DSN et DPAE).
+
+## En-têtes secrets joints à un jeton (lot M2)
+
+Plan §17.4.3 (décision L49). Aucun moyen nouveau, aucun schéma nouveau, aucun code d'erreur,
+aucune table, aucun champ, aucune fonction publique SurrealQL nouvelle ; `lyxal_crypto` n'est
+pas touché.
+
+* **Déclaration** : un moyen `oauth2_client_credentials` ou `session` peut déclarer `parts`
+  (valeurs saisies) et `headers` (`{ name, template, encoding }`) posés **en plus** de son
+  jeton (Chorus Pro : jeton OAuth de PISTE et en-tête `cpro-account` ; Bridge : identifiants du
+  client et jeton d'utilisateur). Contrôle du paquet (`src/composite.rs`) : 1 à 4 en-têtes,
+  noms en minuscules, ni réservés ni AWS, **jamais `authorization` ni l'en-tête du jeton**,
+  gabarits aux parties déclarées, chaque partie utilisée (pour `session`, par l'appel de
+  connexion ou par un en-tête joint), jeton appliqué en `bearer` ou en `api_key_header` ;
+  `oauth2_client_credentials` : `parts` (1 à 4 noms) et `headers` déclarés ensemble. Les autres
+  moyens (`oauth2_code` compris) refusent `parts` et `headers`. À la publication
+  (`fn::connect_definition_check`) : forme des parties et des en-têtes vérifiée par
+  `lyxal_core`, `parts` et `headers` refusés aux autres moyens et, pour
+  `oauth2_client_credentials`, à un connecteur à adresse choisie
+  (`CONNECT_AUTH_MODE_UNSUPPORTED`).
+* **Encodage** (`"encoding": "base64"`, liste fermée `composite::ENCODINGS`) : la valeur
+  composée est encodée en Base64 standard avec remplissage (crate `base64`, déjà employée par
+  les encodeurs de corps : un encodage, pas une primitive cryptographique). Valable pour tout
+  en-tête composé : en-têtes joints, clé composée, `login.headers` d'un moyen `session`.
+* **Création** (`Connections::create_with_credentials` avec `StaticCredentials::Composite`,
+  route `POST /api/v1/connect/connections` avec `credentials.parts`) : pour une connexion
+  d'application dont le moyen déclare des parties, valeurs contrôlées en Rust comme celles d'un
+  moyen `session` (non vides, 4 Kio au plus, aucun caractère de contrôle), noms remis à
+  `fn::connect_connection_create` (`credential_parts`), qui les **exige** et les compare aux
+  parties déclarées ; un moyen qui n'en déclare pas les refuse. **Rangement** : les parties
+  sont rangées dans `lyxal_secrets` au `secret_path` de la connexion (sorte `api_key`,
+  `{ parts }`), chemin que ce moyen laissait vide (le secret client est celui de l'application,
+  le jeton vit en mémoire) : aucun champ nouveau, destruction avec la connexion par le chemin
+  existant.
+* **Appel** (`ConnectClient`, `CallCredentials::Joined`) : les parties sont lues dans
+  `lyxal_secrets` **à chaque appel** (un aller-retour, jamais gardées en mémoire d'un appel à
+  l'autre : rien à lier à une identité ; une lecture à la fois par connexion et par nœud,
+  `PartsReads`, parce que deux lectures simultanées du même secret se gênent dans le
+  coffre-fort), le jeton vient de son cache ; `apply` remet un seul
+  `lyxal_outbound::Auth::Headers` : l'en-tête du jeton (`authorization` au gabarit
+  `token_template`, sinon `Bearer <jeton>` ; ou l'en-tête `header`), puis les en-têtes composés,
+  tous sensibles. Après un `401`, le jeton est renouvelé **sans relire les parties** (celles de
+  l'appel sont reprises). Les en-têtes joints sont refusés aux descriptions de requête
+  (`composite::secret_headers`). L'appel de connexion et la déconnexion d'un moyen `session`
+  ne portent que ce que `login` et `logout` déclarent. Chaque valeur composée est écrite dans un
+  tampon réservé à sa taille exacte (refus au-delà de `lyxal_crypto::MAX_SECRET_BYTES`).
+* **Connecteur d'essai** `test_auth` : moyen `oauth2_client_credentials` (parties `login` et
+  `password`, en-tête `x-account` de gabarit `{login}:{password}` encodé en Base64) et en-tête
+  `x-client-id` joint au jeton du moyen `session` ; essais `tests/it/joined.rs`.
+* **Non fait dans ce lot** : connecteurs Chorus Pro et Bridge (lot CM2), remplacement des
+  parties d'une connexion existante (aucune fonction ne le fait), en-têtes joints à un jeton
+  `oauth2_code`, signature HTTP (M3).
 
 ## Connecteurs Evoliz, Alma et INPI RNE (lot CM1)
 

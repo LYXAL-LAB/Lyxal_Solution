@@ -145,9 +145,19 @@ fn json_leaves<'a>(
 }
 
 /// Problèmes de forme de l'appel de connexion d'un moyen `session`.
-fn login_problems(login: &SessionLoginEntry, parts: &[String], refuse: &mut impl FnMut(String)) {
+/// `joined` : parties que nomment les en-têtes joints au jeton (`headers` du moyen), qui
+/// comptent comme utilisées.
+fn login_problems(
+    login: &SessionLoginEntry,
+    parts: &[String],
+    joined: &BTreeSet<String>,
+    refuse: &mut impl FnMut(String),
+) {
     let declared: BTreeSet<&str> = parts.iter().map(String::as_str).collect();
-    let mut used: BTreeSet<&str> = BTreeSet::new();
+    let mut used: BTreeSet<&str> = joined
+        .iter()
+        .filter_map(|name| declared.get(name.as_str()).copied())
+        .collect();
     match (&login.body.json, &login.body.form) {
         (Some(template), None) => {
             if !template.is_object() {
@@ -199,6 +209,9 @@ fn login_problems(login: &SessionLoginEntry, parts: &[String], refuse: &mut impl
                 "login.headers : nom refusé ou répété {}",
                 header.name
             ));
+        }
+        if let Some(detail) = composite::encoding_problem(header) {
+            refuse(format!("login.{detail}"));
         }
         match template_parts(&header.template) {
             Ok(found) => {
@@ -288,7 +301,11 @@ pub fn auth_problems(index: usize, auth: &AuthEntry) -> Vec<String> {
         refuse("parts : 1 à 4 noms snake_case distincts".to_string());
     }
     match &auth.login {
-        Some(login) => login_problems(login, &parts, &mut refuse),
+        Some(login) => {
+            // Les en-têtes joints au jeton (décision L49) emploient aussi les parties
+            let joined = composite::header_parts(auth.headers.as_deref().unwrap_or_default());
+            login_problems(login, &parts, &joined, &mut refuse);
+        }
         None => refuse("login : exigé".to_string()),
     }
     if let Some(logout) = &auth.logout {
@@ -313,13 +330,32 @@ pub fn authorization(auth: &Value, token: &SecretString) -> ConnectResult<Option
     let (before, after) = template
         .split_once("{token}")
         .ok_or_else(|| ConnectError::refused(DEFINITION_INVALID, "gabarit du jeton"))?;
-    let mut value = String::with_capacity(template.len() + token.len());
+    // Réserve à la taille exacte de la valeur, jamais plus
+    let size = before.len() + token.len() + after.len();
+    if size > lyxal_crypto::MAX_SECRET_BYTES {
+        return Err(ConnectError::refused(SECRET_UNAVAILABLE, "jeton trop long"));
+    }
+    let mut value = String::with_capacity(size);
     value.push_str(before);
     value.push_str(token.expose_secret());
     value.push_str(after);
     SecretString::new(value)
         .map(Some)
         .map_err(|_| ConnectError::refused(SECRET_UNAVAILABLE, "jeton trop long"))
+}
+
+/// Valeur `Bearer <jeton>` de l'en-tête `authorization`, pour un jeton posé avec d'autres
+/// en-têtes secrets (décision L49) ; tampon réservé à la taille exacte.
+pub fn bearer(token: &SecretString) -> ConnectResult<SecretString> {
+    const PREFIX: &str = "Bearer ";
+    let too_long = || ConnectError::refused(SECRET_UNAVAILABLE, "jeton trop long");
+    if PREFIX.len() + token.len() > lyxal_crypto::MAX_SECRET_BYTES {
+        return Err(too_long());
+    }
+    let mut value = String::with_capacity(PREFIX.len() + token.len());
+    value.push_str(PREFIX);
+    value.push_str(token.expose_secret());
+    SecretString::new(value).map_err(|_| too_long())
 }
 
 /// Corps composé d'un appel de connexion.
@@ -936,6 +972,71 @@ mod tests {
             logout_of(&json!({ "logout": { "method": "DELETE", "url": "https://x.test/t" } })),
             Some(("DELETE", "https://x.test/t"))
         );
+    }
+
+    #[test]
+    fn joined_headers_use_the_parts_of_a_session() {
+        // Partie employée par un en-tête joint au jeton seulement (Bridge : identifiants du
+        // client à chaque appel) : utilisée
+        let joined = session(|v| {
+            v["parts"] = json!(["public_key", "secret_key", "client_id"]);
+            v["headers"] = json!([{ "name": "x-client-id", "template": "{client_id}" }]);
+        });
+        assert!(auth_problems(0, &joined).is_empty());
+        assert!(crate::composite::auth_problems(0, &joined, &BTreeMap::new()).is_empty());
+        let unused = session(|v| v["parts"] = json!(["public_key", "secret_key", "client_id"]));
+        assert!(auth_problems(0, &unused)
+            .iter()
+            .any(|problem| problem.contains("partie inutilisée client_id")));
+        // L'en-tête du jeton est refusé aux en-têtes joints ; encodage d'un en-tête de connexion
+        let clash = session(|v| {
+            v["headers"] = json!([{ "name": "authorization", "template": "{public_key}" }]);
+        });
+        assert!(crate::composite::auth_problems(0, &clash, &BTreeMap::new())
+            .iter()
+            .any(|problem| problem.contains("nom refusé ou répété authorization")));
+        let encoded = session(|v| {
+            v["login"]["headers"] = json!([
+                { "name": "authorization", "template": "{public_key}:{secret_key}", "encoding": "base64" }
+            ]);
+        });
+        assert!(auth_problems(0, &encoded).is_empty());
+        let unknown = session(|v| {
+            v["login"]["headers"] = json!([
+                { "name": "x-a", "template": "{public_key}", "encoding": "hex" }
+            ]);
+        });
+        assert!(auth_problems(0, &unknown)
+            .iter()
+            .any(|problem| problem.contains("login.headers.x-a : encodage inconnu hex")));
+        // En-tête de connexion encodé à l'appel
+        let auth = json!({ "login": {
+            "body": { "form": { "grant": "session" } },
+            "headers": [{ "name": "authorization", "template": "{a}:{b}", "encoding": "base64" }]
+        } });
+        let parts = BTreeMap::from([
+            ("a".to_string(), secret("ab")),
+            ("b".to_string(), secret("c")),
+        ]);
+        let composed = compose_login(&auth, &parts, &json!({})).expect("appel composé");
+        assert_eq!(composed.headers[0].1.expose_secret(), "YWI6Yw==");
+    }
+
+    #[test]
+    fn bearer_values_are_reserved_at_their_exact_size() {
+        assert_eq!(
+            bearer(&secret("jeton-exemple"))
+                .expect("valeur")
+                .expose_secret(),
+            "Bearer jeton-exemple"
+        );
+        // Jeton à la limite d'un secret : la réserve ne dépasse pas la valeur
+        let max = lyxal_crypto::MAX_SECRET_BYTES;
+        assert!(bearer(&secret(&"x".repeat(max - 7))).is_ok());
+        assert!(bearer(&secret(&"x".repeat(max - 6))).is_err());
+        let template = json!({ "token_template": "A {token}" });
+        assert!(authorization(&template, &secret(&"x".repeat(max - 2))).is_ok());
+        assert!(authorization(&template, &secret(&"x".repeat(max - 1))).is_err());
     }
 
     #[test]

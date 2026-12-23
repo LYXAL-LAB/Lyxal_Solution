@@ -7,7 +7,10 @@
 -- région en étiquette d'adresse) ; contrôle des moyens à la publication ; garde de la table ;
 -- contexte d'un appel rendu à Rust. Lot M1 : gabarit de l'en-tête du jeton (token_template) et
 -- jeton de session (session : appel de connexion déclaré, parties saisies comparées aux parties
--- déclarées, jamais leurs valeurs ; déconnexion rendue à l'hôte).
+-- déclarées, jamais leurs valeurs ; déconnexion rendue à l'hôte). Lot M2 : en-têtes secrets joints
+-- à un jeton (parts et headers d'un moyen oauth2_client_credentials ou session, encodage base64
+-- d'un en-tête composé ; noms des parties d'une connexion d'application comparés aux parties
+-- déclarées, jamais leurs valeurs).
 -- connecteurs: test_auth
 --
 -- identité admin: { "id": "auth_session:admin", "pv": 1, "permissions": ["connect.catalog.read", "connect.connection.read", "connect.connection.create", "connect.connection.use", "connect.connection.manage"] }
@@ -104,6 +107,62 @@
         AND $kept.login.body.json.grant = "session" AND $kept.logout.url = "https://api.auth.lyxal.test/v1/token";
 };
 
+-- test: moyens du lot M2 déclarés : en-tête composé et encodé joint au jeton d'une connexion d'application, en-tête joint au jeton de session
+{
+    LET $data = (fn::connect_definition_current("test_auth", 0)).data;
+    LET $application = array::find($data.auth, |$a| $a.kind = "oauth2_client_credentials");
+    LET $ses = array::find($data.auth, |$a| $a.kind = "session");
+    RETURN $application.apply = "bearer" AND $application.token_url = "https://api.auth.lyxal.test/oauth/token"
+        AND $application.parts == ["login", "password"]
+        AND $application.headers == [{ name: "x-account", template: "{login}:{password}", encoding: "base64" }]
+        AND $ses.headers == [{ name: "x-client-id", template: "{public_key}" }]
+        AND fn::connect_address_needed($data, $application) == [];
+};
+
+-- test: publication : parties et en-têtes joints réservés à la clé composée, au jeton de session et à client_credentials ; refusés à adresse choisie ; forme des en-têtes (nom, gabarit, encodage de liste fermée, clé inconnue) et des parties vérifiée par le Core
+{
+    LET $pkg = fn::test_connector_test_auth();
+    LET $schemes = (SELECT * OMIT id FROM ONLY passe:schemes);
+    LET $check = |$data: object| fn::connect_definition_check({ data: $data, connector: "test_auth", version: "0.1.0", major: 0, operations: $pkg.profiles, schemes: $schemes });
+    LET $with = |$entry: object| $check(object::extend($pkg.header, { auth: [$entry] }));
+    LET $application = array::find($pkg.header.auth, |$a| $a.kind = "oauth2_client_credentials");
+    LET $header = |$change: object| $with(object::extend($application, { headers: [object::extend($application.headers[0], $change)] }));
+    LET $bearer = $with({ kind: "bearer", apply: "bearer", parts: ["login"], headers: [{ name: "x-account", template: "{login}" }] });
+    LET $key = $with({ kind: "api_key_header", apply: "api_key_header", header: "x-api-key", headers: [{ name: "x-account", template: "fixe" }] });
+    LET $code = $with({ kind: "oauth2_code", apply: "bearer", authorize_url: "https://api.auth.lyxal.test/a", token_url: "https://api.auth.lyxal.test/t", parts: ["login"] });
+    LET $chosen = $check(object::extend($pkg.header, { destination: "user_chosen", hosts: { exact: [], suffixes: [] }, base_url: NONE, address_labels: {}, auth: [{ kind: "oauth2_client_credentials", apply: "bearer", parts: ["login"], headers: [{ name: "x-account", template: "{login}" }] }] }));
+    LET $encoding = $header({ encoding: "hex" });
+    LET $name = $header({ name: "X-Account" });
+    LET $template = $header({ template: "" });
+    LET $unknown = $header({ prefix: "Basic" });
+    LET $many = $with(object::extend($application, { parts: ["a", "b", "c", "d", "e"] }));
+    LET $twice = $with(object::extend($application, { parts: ["login", "login"] }));
+    LET $shape = $with(object::extend($application, { parts: ["Login", "password"] }));
+    LET $declared = $with($application);
+    RETURN $declared.valid
+        AND $bearer.by_field["auth[0]"] == ["CONNECT_AUTH_MODE_UNSUPPORTED"]
+        AND $key.by_field["auth[0]"] == ["CONNECT_AUTH_MODE_UNSUPPORTED"]
+        AND "CONNECT_AUTH_MODE_UNSUPPORTED" IN $code.by_field["auth[0]"]
+        AND "CONNECT_AUTH_MODE_UNSUPPORTED" IN $chosen.by_field["auth[0]"]
+        AND !$encoding.valid AND !$name.valid AND !$template.valid AND !$unknown.valid
+        AND !$many.valid AND !$twice.valid AND !$shape.valid;
+};
+
+-- test: aide interne : parties jointes au jeton d'une connexion d'application comparées aux parties déclarées, exigées par le moyen qui en déclare, refusées à celui qui n'en déclare pas
+{
+    LET $data = (fn::connect_definition_current("test_auth", 0)).data;
+    LET $application = array::find($data.auth, |$a| $a.kind = "oauth2_client_credentials");
+    LET $plain = object::remove(object::remove($application, "parts"), "headers");
+    LET $parts = { auth_mode: "oauth2_client_credentials", language: "fr", credential_parts: ["password", "login"] };
+    LET $unknown = { auth_mode: "oauth2_client_credentials", language: "fr", credential_parts: ["login", "autre"] };
+    LET $absent = { auth_mode: "oauth2_client_credentials", language: "fr" };
+    RETURN fn::connect_catalog_auth_check($parts, $application, false, $parts) == { app_installation: NONE }
+        AND fn::connect_catalog_auth_check($unknown, $application, false, $unknown).error.error.code = "CONNECT_INVALID_PARAMETERS"
+        AND fn::connect_catalog_auth_check($absent, $application, false, $absent).error.error.code = "CONNECT_INVALID_PARAMETERS"
+        AND fn::connect_catalog_auth_check($absent, $plain, false, $absent) == { app_installation: NONE }
+        AND fn::connect_catalog_auth_check($parts, $plain, false, $parts).error.error.details.fields == { credential_parts: ["CORE_VALIDATION_NOT_ALLOWED"] };
+};
+
 -- test: publication : application GitHub sans point de jeton, avec autorisation ou portées (par défaut ou offertes), ou à adresse choisie refusée ; clé composée et AWS sans point OAuth ; façon d'appliquer connue du binaire
 {
     LET $pkg = fn::test_connector_test_auth();
@@ -191,6 +250,34 @@ RETURN fn::connect_connection_create({ tenant: "auth_organization:alpha", connec
     UPSERT passe:c SET bearer = <string> $created.data.id;
     RETURN $refused.error.code = "CONNECT_INVALID_PARAMETERS" AND $refused.error.details.fields == { credential_parts: ["CORE_VALIDATION_NOT_ALLOWED"] }
         AND $created.ok AND $created.data.state = "pending";
+};
+
+-- préparation: application OAuth de l'organisation pour test_auth (session système)
+{
+    LET $app = fn::connect_app_create({ tenant: "auth_organization:alpha", connector: "test_auth", label: "Portail", client_id: "lyxal-portail" });
+    IF !$app.ok { THROW "PREPARATION_REFUSEE"; };
+    UPSERT passe:c SET app = <string> $app.data.id;
+};
+
+-- test: connexion d'application à parties jointes : parties saisies exactement celles du moyen (ordre libre), exigées, sinon refus ; aucune valeur saisie gardée en base
+-- en tant que: membre
+{
+    LET $app = (SELECT * FROM ONLY passe:c).app;
+    LET $create = |$parts: any| fn::connect_connection_create({ tenant: "auth_organization:alpha", connector: "test_auth", auth_mode: "oauth2_client_credentials", label: "Portail", app: $app, credential_parts: $parts });
+    LET $missing = $create(["login"]);
+    LET $unknown = $create(["login", "autre"]);
+    LET $twice = $create(["login", "login"]);
+    LET $absent = fn::connect_connection_create({ tenant: "auth_organization:alpha", connector: "test_auth", auth_mode: "oauth2_client_credentials", label: "Portail", app: $app });
+    LET $created = $create(["password", "login"]);
+    LET $id = <string> $created.data.id;
+    UPSERT passe:c SET application = $id;
+    LET $row = (SELECT * FROM ONLY type::record($id));
+    RETURN $missing.error.code = "CONNECT_INVALID_PARAMETERS" AND $unknown.error.code = "CONNECT_INVALID_PARAMETERS"
+        AND $twice.error.code = "CONNECT_INVALID_PARAMETERS" AND $absent.error.code = "CONNECT_INVALID_PARAMETERS"
+        AND $created.ok AND $created.data.state = "pending" AND $created.data.auth_mode = "oauth2_client_credentials"
+        AND $row.secret_path = "connect/connections/" + string::split($id, ":")[1] + "/credentials"
+        AND $row.credential_parts IS NONE AND $row.parts IS NONE
+        AND count(SELECT id FROM connect_connection WHERE auth_mode = "oauth2_client_credentials") = 1;
 };
 
 -- test: création d'une connexion GitHub refusée à un membre sans connect.connection.manage
@@ -303,7 +390,7 @@ RETURN array::len(CREATE connect_connection:direct_session_lecteur CONTENT { ten
 
 -- préparation: connexions activées par la session système (comme après leur essai)
 {
-    FOR $k IN ["github", "composite", "aws", "session", "bearer"] {
+    FOR $k IN ["github", "composite", "aws", "session", "bearer", "application"] {
         LET $activated = fn::connect_connection_activate({ connection: (SELECT * FROM ONLY passe:c)[$k] });
         IF !$activated.ok { THROW "PREPARATION_REFUSEE"; };
     };
@@ -337,6 +424,20 @@ RETURN array::len(CREATE connect_connection:direct_session_lecteur CONTENT { ten
         AND $ses.data.config == { account: "compte-1" } AND $ses.data.address == {}
         AND $ses.data.secret_path = "connect/connections/" + string::split($c.session, ":")[1] + "/credentials"
         AND $bearer.ok AND $bearer.data.apply = "bearer" AND $bearer.data.auth.token_template = "Lyxal-Auth {token}";
+};
+
+-- test: préparation d'un appel : parties et en-têtes joints au jeton rendus à Rust avec le chemin des parties ; jamais de valeur saisie
+-- en tant que: membre
+{
+    LET $c = (SELECT * FROM ONLY passe:c);
+    LET $prepare = |$connection: string| fn::connect_operation_prepare({ tenant: "auth_organization:alpha", connection: $connection, operation: "test_auth@0/me_get" });
+    LET $application = $prepare($c.application);
+    LET $ses = $prepare($c.session);
+    RETURN $application.ok AND $application.data.auth_mode = "oauth2_client_credentials" AND $application.data.apply = "bearer"
+        AND $application.data.auth.parts == ["login", "password"]
+        AND $application.data.auth.headers == [{ name: "x-account", template: "{login}:{password}", encoding: "base64" }]
+        AND $application.data.secret_path = "connect/connections/" + string::split($c.application, ":")[1] + "/credentials"
+        AND $ses.ok AND $ses.data.auth.headers == [{ name: "x-client-id", template: "{public_key}" }];
 };
 
 -- test: moyen rendu à l'hôte pour la déconnexion d'une connexion à jeton de session ; moyen inconnu refusé par le Core

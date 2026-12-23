@@ -5,6 +5,7 @@ mod catalog_auth;
 mod cleanup;
 mod execute;
 mod installer;
+mod joined;
 mod measure;
 mod oauth;
 mod polling;

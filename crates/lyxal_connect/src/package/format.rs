@@ -99,9 +99,11 @@ pub struct AuthEntry {
     /// Gabarit de l'en-tête `authorization` d'un jeton appliqué en `bearer` (décision L47) :
     /// exactement une étiquette `{token}` ; absent : `Bearer {token}`.
     pub token_template: Option<String>,
-    /// Parties saisies d'une clé composée (`composite_key`, PR A7) ou d'un moyen `session`.
+    /// Parties saisies d'une clé composée (`composite_key`, PR A7), d'un moyen `session`, ou
+    /// d'un moyen `oauth2_client_credentials` qui joint des en-têtes secrets à son jeton.
     pub parts: Option<Vec<String>>,
-    /// En-têtes d'une clé composée : nom et gabarit qui assemble les parties.
+    /// En-têtes composés des parties : ceux d'une clé composée, ou ceux qu'un moyen
+    /// `oauth2_client_credentials` ou `session` pose en plus de son jeton (décision L49).
     pub headers: Option<Vec<ComposedHeader>>,
     /// Service signé (`aws_sigv4`).
     pub service: Option<String>,
@@ -118,7 +120,8 @@ pub struct AuthEntry {
     pub whoami: Option<OperationRef>,
 }
 
-/// En-tête d'une clé composée (`composite_key`) : nom en minuscules et gabarit (`{partie}`).
+/// En-tête composé des parties saisies (clé composée, en-têtes joints à un jeton, en-têtes d'un
+/// appel de connexion) : nom en minuscules, gabarit (`{partie}`) et encodage facultatif.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ComposedHeader {
@@ -126,6 +129,9 @@ pub struct ComposedHeader {
     pub name: String,
     /// Gabarit de la valeur (`"{login}:{secret_key}"`).
     pub template: String,
+    /// Encodage de la valeur composée (liste fermée de [`crate::composite::ENCODINGS`] :
+    /// `base64`) ; absent : valeur telle quelle.
+    pub encoding: Option<String>,
 }
 
 /// Appel de connexion d'un moyen `session` (décision L48) : `POST` à `url`, jeton lu au pointeur

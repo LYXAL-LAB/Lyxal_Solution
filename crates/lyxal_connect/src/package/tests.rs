@@ -616,15 +616,65 @@ fn catalog_auth_modes_declare_their_parts_headers_service_and_region() {
         Box::new(|h| h["auth"][1]["region"] = json!("eu-west-3")),
     );
     refused(
-        "parts : moyens composite_key et session seulement",
+        "parts : moyens composite_key, oauth2_client_credentials et session seulement",
         Box::new(|h| h["auth"][2]["parts"] = json!(["key", "token"])),
     );
     refused(
-        "headers : moyen composite_key seulement",
+        "headers : moyens composite_key, oauth2_client_credentials et session seulement",
         Box::new(|h| {
             h["auth"][2]["headers"] = json!([{ "name": "x-auth-key", "template": "{key}" }])
         }),
     );
+}
+
+#[test]
+fn joined_secret_headers_are_checked_on_their_token_modes() {
+    // Moyens du lot M2 dans test_auth : jeton de session à en-tête joint (4), jeton
+    // client_credentials à en-tête joint encodé en Base64 (5)
+    let refused = |detail: &str, edit: Box<dyn FnOnce(&mut Value)>| {
+        let violations = auth_refused(edit);
+        assert!(
+            has(&violations, "declaration", detail),
+            "{detail} : {violations:?}"
+        );
+    };
+    refused(
+        "headers : nom refusé ou répété authorization",
+        Box::new(|h| h["auth"][5]["headers"][0]["name"] = json!("authorization")),
+    );
+    refused(
+        "headers : nom refusé ou répété authorization",
+        Box::new(|h| h["auth"][4]["headers"][0]["name"] = json!("authorization")),
+    );
+    refused(
+        "parts : partie inutilisée password",
+        Box::new(|h| h["auth"][5]["headers"][0]["template"] = json!("{login}")),
+    );
+    refused(
+        "headers.x-account : encodage inconnu base32",
+        Box::new(|h| h["auth"][5]["headers"][0]["encoding"] = json!("base32")),
+    );
+    refused(
+        "parts et headers : déclarés ensemble",
+        Box::new(|h| {
+            if let Some(mode) = h["auth"][5].as_object_mut() {
+                mode.remove("headers");
+            }
+        }),
+    );
+    refused(
+        "headers : partie non déclarée client",
+        Box::new(|h| h["auth"][4]["headers"][0]["template"] = json!("{client}")),
+    );
+    // Clé inconnue d'un en-tête composé : JSON fermé
+    let violations = auth_refused(|h| h["auth"][5]["headers"][0]["prefix"] = json!("x"));
+    assert!(!violations.is_empty());
+    // Clé composée : encodage accepté
+    let mut files = files_from_bundle(TEST_AUTH.bundle).expect("liasse de test_auth");
+    edit_json(&mut files, "connector.json", |h| {
+        h["auth"][1]["headers"][1]["encoding"] = json!("base64");
+    });
+    ConnectorPackage::check(files, Some("test_auth")).expect("encodage d'une clé composée");
 }
 
 #[test]
