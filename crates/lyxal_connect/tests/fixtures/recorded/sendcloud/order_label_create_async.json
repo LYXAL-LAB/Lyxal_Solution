@@ -1,0 +1,81 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "integration_id": 70,
+    "orders": [
+      {
+        "order_number": "ORDER-25763",
+        "apply_shipping_rules": false
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v3/orders/create-labels-async",
+    "query": {},
+    "body_json": {
+      "integration_id": 70,
+      "orders": [
+        {
+          "order_number": "ORDER-25763",
+          "apply_shipping_rules": false
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 202,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "parcel_id": 420,
+          "parcel_ids": [
+            420
+          ],
+          "shipment_id": "511",
+          "order_id": "593c853e-ca90-4ab4-953c-fd2f47dd8dc3",
+          "order_number": "ORD-2024-00174"
+        },
+        {
+          "parcel_id": 4428,
+          "parcel_ids": [
+            4428
+          ],
+          "shipment_id": "512",
+          "order_id": "23458265234",
+          "order_number": "ORD-2024-00166"
+        }
+      ]
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "parcel_id": 420,
+        "parcel_ids": [
+          420
+        ],
+        "shipment_id": "511",
+        "order_id": "593c853e-ca90-4ab4-953c-fd2f47dd8dc3",
+        "order_number": "ORD-2024-00174"
+      },
+      {
+        "parcel_id": 4428,
+        "parcel_ids": [
+          4428
+        ],
+        "shipment_id": "512",
+        "order_id": "23458265234",
+        "order_number": "ORD-2024-00166"
+      }
+    ]
+  }
+}

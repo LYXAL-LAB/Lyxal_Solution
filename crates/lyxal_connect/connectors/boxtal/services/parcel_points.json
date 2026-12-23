@@ -1,0 +1,235 @@
+{
+  "operations": [
+    {
+      "id": "parcel_point_list_by_network",
+      "effect": "read",
+      "labels": {
+        "fr": "Chercher les points de proximité de réseaux donnés autour d'une adresse",
+        "en": "Search parcel points of given networks near an address"
+      },
+      "input": {
+        "fields": {
+          "number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "street": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "city": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "postal_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "country_iso_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "search_networks": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "shipping",
+          "v3.2",
+          "parcel-point-by-network"
+        ],
+        "query": {
+          "number": "input.number",
+          "street": "input.street",
+          "city": "input.city",
+          "postalCode": "input.postal_code",
+          "countryIsoCode": "input.country_iso_code",
+          "searchNetworks": "input.search_networks"
+        }
+      },
+      "output": {
+        "pointer": "/content",
+        "key": "parcel_point_by_network"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "parcel_point_list_by_offer",
+      "effect": "read",
+      "labels": {
+        "fr": "Chercher les points de proximité d'une offre d'expédition autour d'une adresse",
+        "en": "Search parcel points of a shipping offer near an address"
+      },
+      "input": {
+        "fields": {
+          "number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "street": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "city": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "postal_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "country_iso_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "operation_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "DEPARTURE",
+                    "ARRIVAL"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "shipping_offer_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "shipping",
+          "v3.2",
+          "parcel-point-by-shipping-offer"
+        ],
+        "query": {
+          "number": "input.number",
+          "street": "input.street",
+          "city": "input.city",
+          "postalCode": "input.postal_code",
+          "countryIsoCode": "input.country_iso_code",
+          "operationType": "input.operation_type",
+          "shippingOfferCode": "input.shipping_offer_code"
+        }
+      },
+      "output": {
+        "pointer": "/content",
+        "key": "parcel_point_by_shipping_offer"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    }
+  ]
+}

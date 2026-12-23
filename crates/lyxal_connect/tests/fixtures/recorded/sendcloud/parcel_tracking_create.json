@@ -1,0 +1,409 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "announced_at": "2024-01-01T00:00:00Z",
+    "details": {
+      "brand_id": 123,
+      "integration_id": 456,
+      "is_return": false
+    },
+    "from_address": {
+      "address_line_1": "33 rue de Stalingrad",
+      "city": "Cermenate",
+      "company_name": "Company",
+      "country_code": "IT",
+      "email": "facturation@exemple.test",
+      "house_number": "45",
+      "name": "Laurent Kuchto",
+      "po_box": "12345",
+      "postal_code": "78500",
+      "state_province_code": "IT-CO"
+    },
+    "insurance": {
+      "insured_value": {
+        "currency": "EUR",
+        "value": "500.00"
+      },
+      "policy_id": "POL123"
+    },
+    "parcel_items": [
+      {
+        "description": "T-Shirt XL",
+        "hs_code": "620520",
+        "intended_use": "Personal use",
+        "item_id": "5552",
+        "material_content": "100% Cotton",
+        "mid_code": "NLOZR92MEL",
+        "origin_country": "NL",
+        "product_id": "19284",
+        "properties": {
+          "color": "green",
+          "size": "red"
+        },
+        "quantity": 1,
+        "sku": "TS1234",
+        "price_per_item": {
+          "currency": "EUR",
+          "value": "6.15"
+        },
+        "weight": {
+          "unit": "kg",
+          "value": 6
+        }
+      }
+    ],
+    "measurements": {
+      "dimension": {
+        "height": 3,
+        "length": 2,
+        "unit": "m",
+        "width": 4
+      },
+      "volume": {
+        "unit": "cm3",
+        "value": 35
+      },
+      "weight": {
+        "unit": "g",
+        "value": 82
+      }
+    },
+    "return_price": {
+      "currency": "EUR",
+      "value": "76.64"
+    },
+    "ship_with": {
+      "type": "shipping_option_code",
+      "properties": {
+        "contract_id": 517,
+        "shipping_option_code": "postnl:standard"
+      }
+    },
+    "shipment": {
+      "external_reference_id": "REF123",
+      "order": {
+        "order_number": "ORD123",
+        "source_external_id": "EXT789",
+        "source_id": "order_456",
+        "total_order_price": {
+          "currency": "EUR",
+          "value": "76.64"
+        }
+      },
+      "price": {
+        "currency": "EUR",
+        "value": "76.64"
+      },
+      "source_id": "shipment_789"
+    },
+    "source_id": "1234",
+    "to_address": {
+      "address_line_1": "33 rue de Stalingrad",
+      "city": "Cermenate",
+      "company_name": "Company",
+      "country_code": "IT",
+      "email": "facturation@exemple.test",
+      "house_number": "45",
+      "name": "Laurent Kuchto",
+      "po_box": "12345",
+      "postal_code": "78500",
+      "state_province_code": "IT-CO"
+    },
+    "tracking_number": {
+      "carrier_code": "dhl",
+      "tracking_number": "TRACK123456789",
+      "tracking_url": "https://track.carrier.com/TRACK123456789"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v3/parcels/tracking",
+    "query": {},
+    "body_json": {
+      "announced_at": "2024-01-01T00:00:00Z",
+      "details": {
+        "brand_id": 123,
+        "integration_id": 456,
+        "is_return": false
+      },
+      "from_address": {
+        "address_line_1": "33 rue de Stalingrad",
+        "city": "Cermenate",
+        "company_name": "Company",
+        "country_code": "IT",
+        "email": "facturation@exemple.test",
+        "house_number": "45",
+        "name": "Laurent Kuchto",
+        "po_box": "12345",
+        "postal_code": "78500",
+        "state_province_code": "IT-CO"
+      },
+      "insurance": {
+        "insured_value": {
+          "currency": "EUR",
+          "value": "500.00"
+        },
+        "policy_id": "POL123"
+      },
+      "parcel_items": [
+        {
+          "description": "T-Shirt XL",
+          "hs_code": "620520",
+          "intended_use": "Personal use",
+          "item_id": "5552",
+          "material_content": "100% Cotton",
+          "mid_code": "NLOZR92MEL",
+          "origin_country": "NL",
+          "product_id": "19284",
+          "properties": {
+            "color": "green",
+            "size": "red"
+          },
+          "quantity": 1,
+          "sku": "TS1234",
+          "price_per_item": {
+            "currency": "EUR",
+            "value": "6.15"
+          },
+          "weight": {
+            "unit": "kg",
+            "value": 6
+          }
+        }
+      ],
+      "measurements": {
+        "dimension": {
+          "height": 3,
+          "length": 2,
+          "unit": "m",
+          "width": 4
+        },
+        "volume": {
+          "unit": "cm3",
+          "value": 35
+        },
+        "weight": {
+          "unit": "g",
+          "value": 82
+        }
+      },
+      "return_price": {
+        "currency": "EUR",
+        "value": "76.64"
+      },
+      "ship_with": {
+        "type": "shipping_option_code",
+        "properties": {
+          "contract_id": 517,
+          "shipping_option_code": "postnl:standard"
+        }
+      },
+      "shipment": {
+        "external_reference_id": "REF123",
+        "order": {
+          "order_number": "ORD123",
+          "source_external_id": "EXT789",
+          "source_id": "order_456",
+          "total_order_price": {
+            "currency": "EUR",
+            "value": "76.64"
+          }
+        },
+        "price": {
+          "currency": "EUR",
+          "value": "76.64"
+        },
+        "source_id": "shipment_789"
+      },
+      "source_id": "1234",
+      "to_address": {
+        "address_line_1": "33 rue de Stalingrad",
+        "city": "Cermenate",
+        "company_name": "Company",
+        "country_code": "IT",
+        "email": "facturation@exemple.test",
+        "house_number": "45",
+        "name": "Laurent Kuchto",
+        "po_box": "12345",
+        "postal_code": "78500",
+        "state_province_code": "IT-CO"
+      },
+      "tracking_number": {
+        "carrier_code": "dhl",
+        "tracking_number": "TRACK123456789",
+        "tracking_url": "https://track.carrier.com/TRACK123456789"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "announced_at": "2024-01-01T00:00:00Z",
+      "created": true,
+      "created_at": "2024-01-01T00:00:00Z",
+      "details": {
+        "brand_id": 123,
+        "integration_id": 456,
+        "is_return": false
+      },
+      "from_address": {
+        "address_line_1": "33 rue de Stalingrad",
+        "address_line_2": "",
+        "city": "Cermenate",
+        "company_name": "Company",
+        "country_code": "IT",
+        "email": "facturation@exemple.test",
+        "house_number": "45",
+        "name": "Laurent Kuchto",
+        "phone_number": "",
+        "po_box": "12345",
+        "postal_code": "78500",
+        "state_province_code": "IT-CO"
+      },
+      "parcel_items": [
+        {
+          "description": "T-Shirt XL",
+          "hs_code": "620520",
+          "intended_use": "Personal use",
+          "item_id": "5552",
+          "material_content": "100% Cotton",
+          "mid_code": "NLOZR92MEL",
+          "origin_country": "NL",
+          "product_id": "19284",
+          "properties": {
+            "color": "green",
+            "size": "red"
+          },
+          "quantity": 1,
+          "sku": "TS1234",
+          "source_id": "123abc",
+          "price": {
+            "currency": "EUR",
+            "value": "6.15"
+          },
+          "weight": {
+            "unit": "kg",
+            "value": 0.4
+          }
+        }
+      ],
+      "ship_with": {
+        "type": "shipping_option_code",
+        "properties": {
+          "contract_id": 517,
+          "shipping_option_code": "postnl:standard"
+        }
+      },
+      "source_id": "1234",
+      "to_address": {
+        "address_line_1": "33 rue de Stalingrad",
+        "address_line_2": "",
+        "city": "Cermenate",
+        "company_name": "Company",
+        "country_code": "IT",
+        "email": "facturation@exemple.test",
+        "house_number": "45",
+        "name": "Laurent Kuchto",
+        "phone_number": "",
+        "po_box": "12345",
+        "postal_code": "78500",
+        "state_province_code": "IT-CO"
+      },
+      "tracking_numbers": [
+        {
+          "carrier_code": "dhl",
+          "tracking_number": "TRACK123456789",
+          "tracking_url": "https://track.carrier.com/TRACK123456789"
+        }
+      ]
+    }
+  },
+  "output": {
+    "announced_at": "2024-01-01T00:00:00Z",
+    "created": true,
+    "created_at": "2024-01-01T00:00:00Z",
+    "details": {
+      "brand_id": 123,
+      "integration_id": 456,
+      "is_return": false
+    },
+    "from_address": {
+      "address_line_1": "33 rue de Stalingrad",
+      "address_line_2": "",
+      "city": "Cermenate",
+      "company_name": "Company",
+      "country_code": "IT",
+      "email": "facturation@exemple.test",
+      "house_number": "45",
+      "name": "Laurent Kuchto",
+      "phone_number": "",
+      "po_box": "12345",
+      "postal_code": "78500",
+      "state_province_code": "IT-CO"
+    },
+    "parcel_items": [
+      {
+        "description": "T-Shirt XL",
+        "hs_code": "620520",
+        "intended_use": "Personal use",
+        "item_id": "5552",
+        "material_content": "100% Cotton",
+        "mid_code": "NLOZR92MEL",
+        "origin_country": "NL",
+        "product_id": "19284",
+        "properties": {
+          "color": "green",
+          "size": "red"
+        },
+        "quantity": 1,
+        "sku": "TS1234",
+        "source_id": "123abc",
+        "price": {
+          "currency": "EUR",
+          "value": "6.15"
+        },
+        "weight": {
+          "unit": "kg",
+          "value": 0.4
+        }
+      }
+    ],
+    "ship_with": {
+      "type": "shipping_option_code",
+      "properties": {
+        "contract_id": 517,
+        "shipping_option_code": "postnl:standard"
+      }
+    },
+    "source_id": "1234",
+    "to_address": {
+      "address_line_1": "33 rue de Stalingrad",
+      "address_line_2": "",
+      "city": "Cermenate",
+      "company_name": "Company",
+      "country_code": "IT",
+      "email": "facturation@exemple.test",
+      "house_number": "45",
+      "name": "Laurent Kuchto",
+      "phone_number": "",
+      "po_box": "12345",
+      "postal_code": "78500",
+      "state_province_code": "IT-CO"
+    },
+    "tracking_numbers": [
+      {
+        "carrier_code": "dhl",
+        "tracking_number": "TRACK123456789",
+        "tracking_url": "https://track.carrier.com/TRACK123456789"
+      }
+    ]
+  }
+}

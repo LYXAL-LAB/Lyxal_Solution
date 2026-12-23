@@ -1,0 +1,86 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "organization_id": 102045,
+    "amount": 1500,
+    "message": "Internal transfer",
+    "source": {
+      "wallet_id": 42,
+      "barcode": "1234567890123",
+      "short_tag": "ABCDEF",
+      "tag_uid": "12aa12aa12aa"
+    },
+    "destination": {
+      "wallet_id": 42,
+      "barcode": "1234567890123",
+      "short_tag": "ABCDEF",
+      "tag_uid": "12aa12aa12aa"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/pay/v2/organizations/102045/transfers",
+    "query": {},
+    "body_json": {
+      "amount": 1500,
+      "message": "Internal transfer",
+      "source": {
+        "wallet_id": 42,
+        "barcode": "1234567890123",
+        "short_tag": "ABCDEF",
+        "tag_uid": "12aa12aa12aa"
+      },
+      "destination": {
+        "wallet_id": 42,
+        "barcode": "1234567890123",
+        "short_tag": "ABCDEF",
+        "tag_uid": "12aa12aa12aa"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": 12,
+      "amount": 1500,
+      "message": "Internal transfer",
+      "source": {
+        "wallet_id": 42,
+        "barcode": "1234567890123",
+        "short_tag": "ABCDEF",
+        "tag_uid": "12aa12aa12aa"
+      },
+      "destination": {
+        "wallet_id": 42,
+        "barcode": "1234567890123",
+        "short_tag": "ABCDEF",
+        "tag_uid": "12aa12aa12aa"
+      }
+    }
+  },
+  "output": {
+    "id": 12,
+    "amount": 1500,
+    "message": "Internal transfer",
+    "source": {
+      "wallet_id": 42,
+      "barcode": "1234567890123",
+      "short_tag": "ABCDEF",
+      "tag_uid": "12aa12aa12aa"
+    },
+    "destination": {
+      "wallet_id": 42,
+      "barcode": "1234567890123",
+      "short_tag": "ABCDEF",
+      "tag_uid": "12aa12aa12aa"
+    }
+  }
+}

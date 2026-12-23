@@ -1,0 +1,76 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "organization_id": 102045,
+    "identification": "some_identification_string",
+    "event_ids": "12,45,890",
+    "rate_ids": "12,45,890",
+    "checkpoint_ids": "12,45,890",
+    "modified": true,
+    "search": "John Do"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/access/organizations/102045/attendees",
+    "query": {
+      "identification": "some_identification_string",
+      "event_ids": "12,45,890",
+      "rate_ids": "12,45,890",
+      "checkpoint_ids": "12,45,890",
+      "modified": "true",
+      "search": "John Do"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "id": 1892,
+        "first_name": "John",
+        "last_name": "Doe",
+        "barcode": "127932480294802",
+        "email": "participant@exemple.test",
+        "rate_name": "Saturday - Early bird",
+        "event_name": "Foire à la betterave",
+        "removed": "2023-01-13T20:35:00.000000Z",
+        "modified": "2023-01-13T20:35:00.000000Z",
+        "created": "2023-01-13T20:35:00.000000Z",
+        "has_scans": true,
+        "tag_group": {
+          "batch_id": 1,
+          "name": "TagGroup-1",
+          "color": "Color of the tag group",
+          "type": "WR"
+        }
+      }
+    ]
+  },
+  "output": [
+    {
+      "id": 1892,
+      "first_name": "John",
+      "last_name": "Doe",
+      "barcode": "127932480294802",
+      "email": "participant@exemple.test",
+      "rate_name": "Saturday - Early bird",
+      "event_name": "Foire à la betterave",
+      "removed": "2023-01-13T20:35:00.000000Z",
+      "modified": "2023-01-13T20:35:00.000000Z",
+      "created": "2023-01-13T20:35:00.000000Z",
+      "has_scans": true,
+      "tag_group": {
+        "batch_id": 1,
+        "name": "TagGroup-1",
+        "color": "Color of the tag group",
+        "type": "WR"
+      }
+    }
+  ]
+}

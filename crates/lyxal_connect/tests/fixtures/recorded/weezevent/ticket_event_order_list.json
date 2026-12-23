@@ -1,0 +1,123 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "organization_id": 1,
+    "event_id": 1,
+    "id_transaction_in": "1,2,3,4",
+    "modified_gt": "2021-04-26"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/ticket/organizations/1/events/1/orders",
+    "query": {
+      "id_transaction__in": "1,2,3,4",
+      "modified__gt": "2021-04-26"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "id_transaction": 1,
+        "sold_date": "2021-04-04T05:19:13Z",
+        "buyer_email": "acheteur@exemple.test",
+        "buyer_last_name": "WeezDoe",
+        "buyer_first_name": "John",
+        "transaction_reference": "CXEXXXXXOXXXXX",
+        "origin": "Weezevent Web",
+        "quantity": 2,
+        "locale": "fr_FR",
+        "currency": "EUR",
+        "status": "valid",
+        "attendees": [
+          {
+            "id": 1,
+            "id_weez_ticket": "TXXXXXXOXXXXXEXXXXX",
+            "barcode": "XXXXXXXXXXXXXX",
+            "email": "utilisateur@exemple.test",
+            "first_name": "John",
+            "last_name": "WeezDoe",
+            "membership_code": "WE3Z",
+            "paid_price": "10.0",
+            "scanned": "false",
+            "rate": 1,
+            "event": 1,
+            "form": {},
+            "booking": {},
+            "ticket_url": "https://google.com",
+            "comment": "",
+            "created": "2015-03-30T15:21:43.782+02:00",
+            "removed": "2015-03-30T15:21:43.782+02:00"
+          }
+        ],
+        "invoice": {
+          "id": 1,
+          "company": "Weezevent",
+          "vat_number": "FR 31 734820078",
+          "address": "1 rue de l'Exemple",
+          "zip_code": "93060",
+          "city": "Saint Denis",
+          "region": "Ile-de-france",
+          "country": "FR",
+          "information": "",
+          "pdf_url": "https://www.weezevent.be/downloadFile?custom_uuid"
+        }
+      }
+    ]
+  },
+  "output": [
+    {
+      "id_transaction": 1,
+      "sold_date": "2021-04-04T05:19:13Z",
+      "buyer_email": "acheteur@exemple.test",
+      "buyer_last_name": "WeezDoe",
+      "buyer_first_name": "John",
+      "transaction_reference": "CXEXXXXXOXXXXX",
+      "origin": "Weezevent Web",
+      "quantity": 2,
+      "locale": "fr_FR",
+      "currency": "EUR",
+      "status": "valid",
+      "attendees": [
+        {
+          "id": 1,
+          "id_weez_ticket": "TXXXXXXOXXXXXEXXXXX",
+          "barcode": "XXXXXXXXXXXXXX",
+          "email": "utilisateur@exemple.test",
+          "first_name": "John",
+          "last_name": "WeezDoe",
+          "membership_code": "WE3Z",
+          "paid_price": "10.0",
+          "scanned": "false",
+          "rate": 1,
+          "event": 1,
+          "form": {},
+          "booking": {},
+          "ticket_url": "https://google.com",
+          "comment": "",
+          "created": "2015-03-30T15:21:43.782+02:00",
+          "removed": "2015-03-30T15:21:43.782+02:00"
+        }
+      ],
+      "invoice": {
+        "id": 1,
+        "company": "Weezevent",
+        "vat_number": "FR 31 734820078",
+        "address": "1 rue de l'Exemple",
+        "zip_code": "93060",
+        "city": "Saint Denis",
+        "region": "Ile-de-france",
+        "country": "FR",
+        "information": "",
+        "pdf_url": "https://www.weezevent.be/downloadFile?custom_uuid"
+      }
+    }
+  ]
+}

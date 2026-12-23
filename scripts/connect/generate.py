@@ -101,6 +101,8 @@ UUID_PATTERN = "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-
 FORMAT_SHAPES = {"uuid": UUID_PATTERN, "date": r"^\d{4}-\d{2}-\d{2}$", "date-time": r"^\d{4}-\d{2}-\d{2}[Tt ]\d{2}:\d{2}"}
 NAMES_MARKER = "# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---"
 TEST_SECRET = {"bearer": "jeton-essai", "api_key": "cle-essai", "session": "jeton-session-essai"}
+# Identifiant et mot de passe de la connexion des cas d'un moyen basic (rejeu : tests/it/execute.rs)
+TEST_BASIC = ("identifiant-essai", "mot-de-passe-essai")
 # Préfixes de vrais jetons (même liste que regex_free_patterns de tests/it/execute.rs) : une valeur
 # d'exemple de la spécification qui commence ainsi est remplacée dans les cas enregistrés.
 TOKEN_PREFIXES = (
@@ -2093,6 +2095,10 @@ class Spec:
         self.base64_used: set[str] = set()
         # Motifs des champs de corps des réglages ([inputs.body_patterns]) et noms où ils ont servi
         self.body_patterns: dict[str, str] = {}
+        # Partie d'un `allOf` qui n'est qu'un `oneOf` / `anyOf` d'objets ([inputs]
+        # merge_alternatives, lot C7 bis, Sendcloud : commande désignée par son identifiant ou par
+        # son numéro) : propriétés de toutes les formes admises, aucune exigée
+        self.merge_alternatives = False
         self.body_patterns_used: set[str] = set()
 
     def skipped(self, node) -> bool:
@@ -2122,6 +2128,21 @@ class Spec:
             seen += 1
         return node if isinstance(node, dict) else {}
 
+    def alternatives(self, part: dict) -> dict | None:
+        """Propriétés réunies des formes d'une partie d'`allOf` qui n'est qu'un `oneOf` / `anyOf`
+        d'objets décrits ; `None` pour toute autre partie."""
+        part = self.resolve(part)
+        for key in ("oneOf", "anyOf"):
+            if key in part and set(part) <= {key, "title", "description"}:
+                branches = [self.flatten(branch)[0] for branch in part[key]]
+                if branches and all(b.get("type") == "object" and b.get("properties") for b in branches):
+                    properties: dict = {}
+                    for branch in branches:
+                        for name, value in branch["properties"].items():
+                            properties.setdefault(name, value)
+                    return properties
+        return None
+
     def flatten(self, schema: dict) -> tuple[dict, bool, list[str]]:
         """Schéma ramené à une forme : `allOf` fusionné, `null` retiré (nullable), `oneOf` /
         `anyOf` pris par la forme la plus large (signalé)."""
@@ -2130,16 +2151,27 @@ class Spec:
         nullable = bool(schema.get("nullable"))
         kind = schema.get("type")
         if isinstance(kind, list):
-            nullable = nullable or "null" in kind
-            kinds = [k for k in kind if k != "null"]
+            # `null` écrit sans guillemets dans la liste (`["string", null]`, Weezevent) : lu comme "null"
+            nullable = nullable or "null" in kind or None in kind
+            kinds = [k for k in kind if k not in ("null", None)]
             schema = {**schema, "type": kinds[0] if len(kinds) == 1 else None}
             if len(kinds) > 1:
                 notes.append("plusieurs types : forme la plus large")
                 schema = {k: v for k, v in schema.items() if k != "type"}
+                if set(kinds) <= set(UNION_TYPES):
+                    # Types déclarés ensemble (`type: [string, object]`, OpenAPI 3.1) : admis tels
+                    # quels quand l'un est un scalaire (lot C7 bis, Sendcloud et Weezevent)
+                    schema["x-lyxal-types"] = sorted(UNION_TYPES[k] for k in kinds)
         if "allOf" in schema:
             merged: dict = {k: v for k, v in schema.items() if k != "allOf"}
             properties, required = dict(merged.get("properties", {})), list(merged.get("required", []))
             for part in schema["allOf"]:
+                alternatives = self.alternatives(part) if self.merge_alternatives else None
+                if alternatives is not None:
+                    for name, value in alternatives.items():
+                        properties.setdefault(name, value)
+                    notes.append("allOf : formes au choix, propriétés de toutes les formes admises, aucune exigée")
+                    continue
                 part, part_nullable, part_notes = self.flatten(part)
                 notes += part_notes
                 for key, value in part.items():
@@ -2557,6 +2589,13 @@ def pipeline(ctx: Context, schema: dict, name: str, where: str, depth: int = 0) 
         ctx.note("inputs", f"{where} : valeur sans type déclaré, tout type JSON admis (réglages [inputs] untyped_values)")
         allowed = sorted({name for names in SURREAL_TYPES.values() for name in names})
         return [{"rule": "allowed_types", "options": {"allowed_types": allowed}}], nullable
+    declared = schema.get("x-lyxal-types")
+    if declared and not set(declared) <= {"object", "array"}:
+        # Plusieurs types déclarés dont un scalaire : types admis seulement (taille bornée par le
+        # transport) ; une taille sérialisée bornée refuserait le scalaire
+        ctx.note("inputs", f"{where} : plusieurs types déclarés, types admis contrôlés (forme non contrôlée)")
+        allowed = sorted({name for kind in declared for name in SURREAL_TYPES[kind]})
+        return [{"rule": "allowed_types", "options": {"allowed_types": allowed}}], nullable
     return [{"rule": "max_serialized_length", "options": {"max_length": MAX_SERIALIZED}}], nullable
 
 
@@ -2714,7 +2753,7 @@ def synthesize(spec: Spec, schema: dict, name: str = "", depth: int = 0, full: b
             if key in required or (not deep and (full or schema_example(resolved)[0])):
                 out[key] = synthesize(spec, sub, key, depth + 1, full)
         return out
-    union = schema.get("x-lyxal-union")
+    union = schema.get("x-lyxal-union") or schema.get("x-lyxal-types")
     if union:
         # Première forme admise d'une union de formes mêlées, objet de préférence
         first = next((k for k in ("object", "array", "string", "int", "number", "bool") if k in union), "object")
@@ -2995,6 +3034,10 @@ class Generator:
         # jamais rencontré avec un motif arrête la génération
         self.spec.body_patterns = self.checked_patterns(inputs_settings.get("body_patterns", {}), "[inputs.body_patterns]")
         self.brackets_used: set[str] = set()
+        merge_alternatives = (settings.get("inputs") or {}).get("merge_alternatives", False)
+        if not isinstance(merge_alternatives, bool):
+            raise GenerateError("[inputs] merge_alternatives : booléen attendu")
+        self.spec.merge_alternatives = merge_alternatives
         untyped = (settings.get("inputs") or {}).get("untyped_values", False)
         if not isinstance(untyped, bool):
             raise GenerateError("[inputs] untyped_values : booléen attendu")
@@ -4119,6 +4162,8 @@ class Generator:
             headers["authorization"] = (auth.get("token_template") or "Bearer {token}").replace("{token}", secret)
         elif auth["apply"] == "api_key_header":
             headers[auth["header"]] = TEST_SECRET["api_key"]
+        elif auth["apply"] == "basic":
+            headers["authorization"] = "Basic " + base64.b64encode(":".join(TEST_BASIC).encode()).decode()
         if auth["apply"] != "none":
             headers.update(self.joined_headers(auth))
         for name, field_name in model["headers"].items():

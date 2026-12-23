@@ -1,0 +1,1923 @@
+openapi: 3.1.0
+info:
+  title: Integrations
+  version: 3.0.0
+  contact:
+    name: Sendcloud API Support
+    email: contact@sendcloud.com
+  license:
+    name: Apache 2.0
+    url: http://www.apache.org/licenses/LICENSE-2.0.html
+  description: The Integrations API lets you manage some aspects of your integrations, and set and retrieve available shop order statuses.
+servers:
+  - url: https://panel.sendcloud.sc/api/v3
+    description: Sendcloud Production
+tags:
+  - name: Integrations
+    description: Integrations API
+  - name: Exception logs
+    description: Integration exception logs API
+paths:
+  /integrations/{id}:
+    parameters:
+      - schema:
+          type: integer
+          minimum: 1
+        name: id
+        in: path
+        required: true
+        description: The Sendcloud integration ID.
+    delete:
+      summary: Delete an integration
+      description: Deletes one of your integrations. Sendcloud deactivates it and stops importing its orders. For API integrations, the integration's API key pair is also revoked shortly after, including the key pair used for this request, so you can't use it again. Webhooks for its parcels and returns keep going to its saved webhook URL until the integration is removed for good, some time after the deletion. To only turn off webhooks or change settings, update the integration instead.
+      x-mint:
+        href: /api/v3/integrations/delete-an-integration
+        content: |-
+          <Info>
+            OAuth2 scopes required: `write:integration`. See [Scopes for OAuth apps](/api/v3/scopes).
+          </Info>
+
+          Deleting an integration deactivates it, and Sendcloud stops importing its orders. Some time later, Sendcloud removes the integration and its orders for good.
+
+          For API integrations, including partner integrations built on the Sendcloud API, the integration's API key pair is revoked shortly after the request. If you made this request with that key pair, you can't use it anymore. If webhooks are enabled on a Sendcloud API integration, Sendcloud also sends an [Integration deleted](/api/v3/webhooks/integration-deleted) webhook. For partner integrations built on the Sendcloud API, it can arrive twice: see [Retry behavior](/api/v3/webhooks#retry-behavior).
+
+          Deleting an integration doesn't stop [Parcel status changed](/api/v3/webhooks/parcel-status-changed) and [Return created](/api/v3/webhooks/return-created) webhooks for its parcels and returns. They're still sent to the webhook URL saved on it until then.
+      responses:
+        '204':
+          description: No content
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/errors'
+              examples:
+                OrderDoesNotExist:
+                  summary: Integration does not exist
+                  value:
+                    errors:
+                      - status: 404
+                        code: not_found
+                        title: Not Found
+                        detail: The Integration could not be found with the search criteria given
+        '502':
+          description: Bad Gateway. The integration couldn't be deleted because of a temporary problem on Sendcloud's side. Try again later.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/errors'
+              examples:
+                BadGateway:
+                  summary: Integration couldn't be deleted
+                  value:
+                    errors:
+                      - status: 502
+                        code: bad_gateway
+                        title: Bad Gateway
+                        detail: Invalid responses from another server/proxy
+      operationId: sc-public-v3-integrations-delete-delete_integration
+      security:
+        - HTTPBasicAuth: []
+        - OAuth2ClientCreds:
+            - write:integration
+      tags:
+        - Integrations
+    patch:
+      summary: Update certain parts of an integration
+      description: 'Updates the settings of one of your integrations: shop name, shop URL, service points, webhooks, and when orders are marked as shipped in the shop. Only the fields you send are changed. Some fields need a related field in the same request, for example `webhook_url` to turn on webhooks. Updating an integration this way doesn''t send an Integration modified webhook.'
+      x-mint:
+        href: /api/v3/integrations/update-certain-parts-of-an-integration
+        content: |-
+          <Info>
+            OAuth2 scopes required: `write:integration`. See [Scopes for OAuth apps](/api/v3/scopes).
+          </Info>
+
+          You can update certain parts of an integration with this endpoint:
+
+          - Update the shop name of an integration
+          - Update the shop URL of an integration
+          - Enable service points and select the appropriate service point carriers
+          - Enable webhooks and set the webhook URL
+          - Change the type of feedback you would like the integration to follow
+
+          Fields you leave out keep their current value. Fields that aren't in the request body schema are rejected. Only `shop_url` and `webhook_url` can be set to `null`, which clears them.
+
+          Some fields only work together with another field in the same request, even if the other one is already saved:
+
+          - To set `webhook_active` to `true`, also send `webhook_url`.
+          - To set `service_point_carriers`, also send `service_point_enabled: true`.
+
+          Setting `service_point_enabled` to `false` also clears `service_point_carriers`.
+
+          Updating an integration through this endpoint doesn't send an [Integration modified](/api/v3/webhooks/integration-modified) webhook.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/integration-update-model'
+            examples:
+              UpdatingShopName:
+                summary: Update the shop name on your integration
+                description: Update the shop name on your integration.
+                value:
+                  shop_name: My Webshop
+              EnableServicePointsIntegration:
+                summary: Update an integration to enable service points.
+                description: Update an integration to enable service points.
+                value:
+                  service_point_enabled: true
+                  service_point_carriers:
+                    - ups
+                    - dhl
+              EnableWebhooksForAnIntegration:
+                summary: Update an integration to enable webhook feedback.
+                description: |
+                  Update an integration to enable Sendcloud to call your webhook to provide parcel status feedback.
+                value:
+                  webhook_active: true
+                  webhook_url: https://mywebshop.com/feedback
+              UpdateFeedbackType:
+                summary: Update type of feedback an integration will use.
+                description: |
+                  Update type of feedback an integration will use.
+                value:
+                  feedback_type: none
+      responses:
+        '204':
+          description: No content
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/errors'
+              examples:
+                WebhookUrlMissing:
+                  summary: Webhook URL missing
+                  value:
+                    errors:
+                      - status: 400
+                        code: value_error
+                        title: Value Error
+                        detail: Value error, Webhook URL must be set
+                        source:
+                          pointer: body
+                CarrierNotAvailable:
+                  summary: Service point carrier not available
+                  value:
+                    errors:
+                      - status: 400
+                        code: value_error
+                        title: Value Error
+                        detail: ups carrier/s are not available for organization
+                        source:
+                          pointer: body/service_point_carriers
+                UnknownField:
+                  summary: Unknown field
+                  value:
+                    errors:
+                      - status: 400
+                        code: extra_forbidden
+                        title: Extra Forbidden
+                        detail: Extra inputs are not permitted
+                        source:
+                          pointer: body/unknown_field
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/errors'
+              examples:
+                IntegrationDoesNotExist:
+                  summary: Integration does not exist
+                  value:
+                    errors:
+                      - status: 404
+                        code: not_found
+                        title: Not Found
+                        detail: The Integration could not be found with the search criteria given
+      operationId: sc-public-v3-integrations-patch-update_integration
+      security:
+        - HTTPBasicAuth: []
+        - OAuth2ClientCreds:
+            - write:integration
+      tags:
+        - Integrations
+    get:
+      summary: Retrieve an integration
+      description: Retrieves one of your integrations by its ID, with its shop details and settings, such as webhooks, service points and when orders are marked as shipped. To find an integration's ID, list your integrations first.
+      x-mint:
+        href: /api/v3/integrations/retrieve-an-integration
+        content: |-
+          <Info>
+            OAuth2 scopes required: `read:integration`. See [Scopes for OAuth apps](/api/v3/scopes).
+          </Info>
+      responses:
+        '200':
+          description: Retrieved integration corresponding to the provided integration_id
+          content:
+            application/json:
+              schema:
+                title: Integration Get Response
+                type: object
+                description: Integration object as represented in the response of the get request.
+                properties:
+                  data:
+                    type: object
+                    $ref: '#/components/schemas/integration-response-model'
+              examples:
+                Response:
+                  value:
+                    data:
+                      id: 23452345
+                      shop_name: 'Integration #1'
+                      shop_url: https://www.my-shop-integration.com/
+                      type: api
+                      started_failing_at: '2023-11-10T16:16:42Z'
+                      last_fetched_at: '2023-11-10T16:15:09Z'
+                      created_at: '2023-11-04T14:15:22Z'
+                      updated_at: '2023-11-08T12:23:56Z'
+                      service_point_enabled: true
+                      service_point_carriers:
+                        - ups
+                        - dhl
+                      webhook_active: true
+                      webhook_url: https://my-shop-integration.integrator/api/webhooks/sendcloud
+                      feedback_type: eager
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/errors'
+              examples:
+                OrderDoesNotExist:
+                  summary: Integration does not exist
+                  value:
+                    errors:
+                      - status: 404
+                        code: not_found
+                        title: Not Found
+                        detail: The Integration could not be found with the search criteria given
+      operationId: sc-public-v3-integrations-get-retrieve_integration
+      security:
+        - HTTPBasicAuth: []
+        - OAuth2ClientCreds:
+            - read:integration
+      tags:
+        - Integrations
+  /integrations:
+    get:
+      summary: Retrieve a list of integrations
+      description: Lists all integrations in your account, with their shop details and settings. Deleted integrations aren't included. All integrations are returned at once, without pages. Use `sort` to order them, for example by creation date.
+      x-mint:
+        href: /api/v3/integrations/retrieve-a-list-of-integrations
+        content: |-
+          <Info>
+            OAuth2 scopes required: `read:integration`. See [Scopes for OAuth apps](/api/v3/scopes).
+          </Info>
+      parameters:
+        - in: query
+          name: sort
+          schema:
+            type: string
+          description: |
+            Set the order for the response items:
+            - You can sort by `integration_type`, `created_at`, `updated_at`, `last_fetch` or `failing_since`. Some of these are older names that don't match the fields in the response: `integration_type` sorts by `type`, `last_fetch` by `last_fetched_at`, and `failing_since` by `started_failing_at`.
+            - To sort the response in descending order, add the prefix `-` to the query param value.
+            - By default, the items will be ordered by `last_fetch` and then `created_at`.
+          example: updated_at
+      responses:
+        '200':
+          description: All valid integrations from the Sendcloud System for a given user.
+          content:
+            application/json:
+              schema:
+                title: Integration List Response
+                type: object
+                description: Integration object as represented in the response of the list request.
+                properties:
+                  data:
+                    items:
+                      $ref: '#/components/schemas/integration-response-model'
+              examples:
+                Response:
+                  value:
+                    data:
+                      - id: 23452345
+                        shop_name: 'Integration #1'
+                        shop_url: https://www.my-shop-integration.com/
+                        type: api
+                        started_failing_at: '2023-11-10T16:16:42Z'
+                        last_fetched_at: '2023-11-10T16:15:09Z'
+                        created_at: '2023-11-04T14:15:22Z'
+                        updated_at: '2023-11-08T12:23:56Z'
+                        service_point_enabled: true
+                        service_point_carriers:
+                          - ups
+                          - dhl
+                        webhook_active: true
+                        webhook_url: https://my-shop-integration.integrator/api/webhooks/sendcloud
+                        feedback_type: eager
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+      operationId: sc-public-v3-integrations-get-list_integrations
+      security:
+        - HTTPBasicAuth: []
+        - OAuth2ClientCreds:
+            - read:integration
+      tags:
+        - Integrations
+  /integrations/logs:
+    get:
+      summary: Retrieve all integration exception logs
+      operationId: sc-public-v3-integrations-get-retrieve_integrations_logs
+      security:
+        - HTTPBasicAuth: []
+        - OAuth2ClientCreds:
+            - read:integration
+      x-mint:
+        href: /api/v3/integrations/retrieve-all-integration-exception-logs
+        content: |-
+          <Info>
+            OAuth2 scopes required: `read:integration`. See [Scopes for OAuth apps](/api/v3/scopes).
+          </Info>
+
+          Integration exception logs might be generated, for example:
+
+          - if some resource cannot be found
+          - if API credentials are no longer valid
+
+          Each log record may contain information about the request and response, the status code and code exception, and can be used as a reference to identify issues between Sendcloud and a webshop.
+
+          Logs are returned newest first, with times in UTC.
+
+          For most shop systems, including Shopify, `protected` is `true` and the logged request and response are left out: `request` has empty `headers` and a `null` `payload`, and `response` has empty `headers` and an empty `body`.
+
+          If your account has no logs at all, you get one generated entry for each failing integration instead. Its `exception` is the reason the integration is failing, `base_url` and `method` are empty, `created_at` is when it started failing, and `id` is a random number that changes on every request, so don't use it to recognize the same entry.
+
+          Pagination is cursor-based. When there are more results, the `Link` response header contains the URL of the next page.
+      description: Retrieve all integration exception logs. These logs are created when integrations have problems making API requests to shop systems.
+      tags:
+        - Exception logs
+      parameters:
+        - in: query
+          name: cursor
+          schema:
+            type: string
+          description: Cursor for the next page. It's an opaque value, so take it from the URL in the `Link` response header instead of building it yourself.
+          example: MjAyMy0wMy0wMVQwMTowMjowMCswMDowMA==
+        - in: query
+          name: page_size
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 25
+          description: Number of results per page.
+          example: 25
+      responses:
+        '200':
+          description: OK
+          headers:
+            Link:
+              schema:
+                type: string
+              description: 'Contains the URL for the next page of results (RFC 5988). Example: `<https://panel.sendcloud.sc/api/v3/integrations/logs?page_size=25&cursor=MjAyMy0wMy0wMVQwMTowMjowMCswMDowMA%3D%3D>; rel="next"`'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/integration-log'
+              examples:
+                RetrieveIntegrationLogs:
+                  summary: Retrieve a list of integration logs
+                  value:
+                    data:
+                      - id: 123
+                        integration_id: 123
+                        base_url: https://example.com
+                        full_url: https://example.com/order-note.json
+                        method: POST
+                        response_code: 495
+                        response:
+                          headers:
+                            Cache-Control: max-age=3600
+                            Content-Type: text/html; charset=utf-8
+                            Connection: keep-alive
+                          body: |
+                            <!doctype html>
+                            <html>
+                             <head>
+                             <title>SSL Certificate Error</title>
+                             </head>
+                             </html>
+                        request:
+                          headers:
+                            Cache-Control: max-age=3600
+                            Content-Type: text/html; charset=utf-8
+                            Connection: keep-alive
+                          payload:
+                            order_note:
+                              note: Success
+                        created_at: '2023-03-01T01:02:00Z'
+                        exception_type: requests.exceptions.SSLError
+                        exception: An SSL error occurred
+                        protected: false
+                        additional_data: ''
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/errors'
+              examples:
+                InvalidCursor:
+                  summary: Invalid cursor
+                  value:
+                    errors:
+                      - status: 400
+                        code: value_error
+                        title: Value Error
+                        detail: value is not a valid cursor
+                        source:
+                          parameter: cursor
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /integrations/{id}/logs:
+    parameters:
+      - schema:
+          type: integer
+        name: id
+        in: path
+        required: true
+        description: The Sendcloud integration ID.
+    get:
+      summary: Retrieve exception logs for a specific integration
+      operationId: sc-public-v3-integrations-get-retrieve_integration_logs
+      security:
+        - HTTPBasicAuth: []
+        - OAuth2ClientCreds:
+            - read:integration
+      x-mint:
+        href: /api/v3/integrations/retrieve-exception-logs-for-a-specific-integration
+        content: |-
+          <Info>
+            OAuth2 scopes required: `read:integration`. See [Scopes for OAuth apps](/api/v3/scopes).
+          </Info>
+
+          Integration exception logs might be generated, for example:
+
+          - if some resource cannot be found
+          - if API credentials are no longer valid
+
+          Each log record may contain information about the request and response, the status code and code exception, and can be used as a reference to identify issues between Sendcloud and a webshop.
+
+          Logs are returned newest first, with times in UTC.
+
+          For most shop systems, including Shopify, `protected` is `true` and the logged request and response are left out: `request` has empty `headers` and a `null` `payload`, and `response` has empty `headers` and an empty `body`.
+
+          If the integration is failing and has no logs, you get one generated entry instead. Its `exception` is the reason the integration is failing, `base_url` and `method` are empty, `created_at` is when it started failing, and `id` is a random number that changes on every request, so don't use it to recognize the same entry.
+
+          Pagination is cursor-based. When there are more results, the `Link` response header contains the URL of the next page.
+      description: Retrieve exception logs for a specific integration. These logs are created when integrations have problems making API requests to shop systems.
+      tags:
+        - Exception logs
+      parameters:
+        - in: query
+          name: cursor
+          schema:
+            type: string
+          description: Cursor for the next page. It's an opaque value, so take it from the URL in the `Link` response header instead of building it yourself.
+          example: MjAyMy0wMy0wMVQwMTowMjowMCswMDowMA==
+        - in: query
+          name: page_size
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 25
+          description: Number of results per page.
+          example: 25
+      responses:
+        '200':
+          description: OK
+          headers:
+            Link:
+              schema:
+                type: string
+              description: 'Contains the URL for the next page of results (RFC 5988). Example: `<https://panel.sendcloud.sc/api/v3/integrations/{id}/logs?page_size=25&cursor=MjAyMy0wMy0wMVQwMTowMjowMCswMDowMA%3D%3D>; rel="next"`'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/integration-log'
+              examples:
+                RetrieveIntegrationLogs:
+                  summary: Retrieve a list of integration logs
+                  value:
+                    data:
+                      - id: 123
+                        integration_id: 123
+                        base_url: https://example.com
+                        full_url: https://example.com/order-note.json
+                        method: POST
+                        response_code: 495
+                        response:
+                          headers:
+                            Cache-Control: max-age=3600
+                            Content-Type: text/html; charset=utf-8
+                            Connection: keep-alive
+                          body: |
+                            <!doctype html>
+                            <html>
+                             <head>
+                             <title>SSL Certificate Error</title>
+                             </head>
+                             </html>
+                        request:
+                          headers:
+                            Cache-Control: max-age=3600
+                            Content-Type: text/html; charset=utf-8
+                            Connection: keep-alive
+                          payload:
+                            order_note:
+                              note: Success
+                        created_at: '2023-03-01T01:02:00Z'
+                        exception_type: requests.exceptions.SSLError
+                        exception: An SSL error occurred
+                        protected: false
+                        additional_data: ''
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/errors'
+              examples:
+                InvalidCursor:
+                  summary: Invalid cursor
+                  value:
+                    errors:
+                      - status: 400
+                        code: value_error
+                        title: Value Error
+                        detail: value is not a valid cursor
+                        source:
+                          parameter: cursor
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/errors'
+              examples:
+                IntegrationDoesNotExist:
+                  summary: Integration does not exist
+                  value:
+                    errors:
+                      - status: 404
+                        code: not_found
+                        title: Not Found
+                        detail: The Integration could not be found with the search criteria given
+    post:
+      summary: Create integration exception logs
+      operationId: sc-public-v3-integrations-post-create_integration_logs
+      security:
+        - HTTPBasicAuth: []
+        - OAuth2ClientCreds:
+            - write:integration
+      x-mint:
+        href: /api/v3/integrations/create-integration-exception-logs
+        content: "<Info>
+
+          \  OAuth2 scopes required: `write:integration`. See [Scopes for OAuth apps](/api/v3/scopes).
+
+          </Info>
+
+
+          These fields are masked in the `request` headers and payload, except for their last 4 characters: `Authorization`, `X-Shopify-Access-Token`, `client_secret`, `consumer_key`, `consumer_secret`, `refresh_token` and `password`. Only top-level fields are masked, so leave other credentials out of the log yourself. Names must match exactly, including case, so a header sent as `authorization` isn't masked. Nothing in `response` is masked."
+      description: Create integration exception logs, which will appear in the connection issue log screen of the user's integration.
+      tags:
+        - Exception logs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/integration-log-create'
+            examples:
+              CreateIntegrationLog:
+                summary: Create an integration log
+                value:
+                  base_url: https://example.com
+                  full_url: https://example.com/order-note.json
+                  method: POST
+                  response_code: 495
+                  response:
+                    headers:
+                      Cache-Control: max-age=3600
+                      Content-Type: text/html; charset=utf-8
+                      Connection: keep-alive
+                    body: |
+                      <!doctype html>
+                      <html>
+                       <head>
+                       <title>SSL Certificate Error</title>
+                       </head>
+                       </html>
+                  request:
+                    headers:
+                      Cache-Control: max-age=3600
+                      Content-Type: text/html; charset=utf-8
+                      Connection: keep-alive
+                    payload:
+                      order_note:
+                        note: Success
+                  created_at: '2023-03-01T01:02:00Z'
+                  exception_type: requests.exceptions.SSLError
+                  exception: An SSL error occurred
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/integration-log'
+              examples:
+                CreateIntegrationLog:
+                  summary: Create an integration log
+                  value:
+                    data:
+                      id: 123
+                      integration_id: 123
+                      base_url: https://example.com
+                      full_url: https://example.com/order-note.json
+                      method: POST
+                      response_code: 495
+                      response:
+                        headers:
+                          Cache-Control: max-age=3600
+                          Content-Type: text/html; charset=utf-8
+                          Connection: keep-alive
+                        body: |
+                          <!doctype html>
+                          <html>
+                           <head>
+                           <title>SSL Certificate Error</title>
+                           </head>
+                           </html>
+                      request:
+                        headers:
+                          Cache-Control: max-age=3600
+                          Content-Type: text/html; charset=utf-8
+                          Connection: keep-alive
+                        payload:
+                          order_note:
+                            note: Success
+                      created_at: '2023-03-01T01:02:00Z'
+                      exception_type: requests.exceptions.SSLError
+                      exception: An SSL error occurred
+                      protected: false
+                      additional_data: ''
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/errors'
+              examples:
+                ExtraFieldsNotPermitted:
+                  summary: Extra fields are not permitted
+                  value:
+                    errors:
+                      - status: 400
+                        code: extra_forbidden
+                        title: Extra Forbidden
+                        detail: Extra inputs are not permitted
+                        source:
+                          pointer: body/unknown_field
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/errors'
+              examples:
+                IntegrationDoesNotExist:
+                  summary: Integration does not exist
+                  value:
+                    errors:
+                      - status: 404
+                        code: not_found
+                        title: Not Found
+                        detail: The Integration could not be found with the search criteria given
+  /shop-order-statuses:
+    get:
+      summary: Retrieve shop order statuses for an integration
+      description: Lists the order statuses of a PrestaShop V2 shop, as saved in Sendcloud for an integration. All statuses are returned at once. Names are returned in the requested language, falling back to `en-gb`. Deleted statuses are left out unless you ask for them. Only PrestaShop V2 integrations are supported.
+      x-mint:
+        href: /api/v3/integrations/retrieve-shop-order-statuses-for-an-integration
+        content: |-
+          <Info>
+            OAuth2 scopes required: `read:integration`. See [Scopes for OAuth apps](/api/v3/scopes).
+          </Info>
+
+          <Warning>
+            Only the PrestaShop V2 integration is supported.
+          </Warning>
+
+          Note that:
+
+          - `status` is the status name in the requested `language`. If you don't pass `language`, or a status has no translation in that language, you get its `en-gb` name.
+          - If a status has no `en-gb` translation either, you get its name in the first language in alphabetical order.
+      parameters:
+        - $ref: '#/components/parameters/required_integration_id'
+        - $ref: '#/components/parameters/language'
+        - $ref: '#/components/parameters/show_deleted'
+      responses:
+        '200':
+          description: All available shop order statuses for a given integration, in default or selected language.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/get-shop-order-statuses'
+              examples:
+                Response:
+                  value:
+                    data:
+                      - external_id: 17-B
+                        status: Delivered
+                        deleted_at: null
+                        translations:
+                          - status: Delivered
+                            language: en-gb
+                          - status: Verzonden
+                            language: nl-nl
+                          - status: Geliefert
+                            language: de-de
+                      - external_id: 14-A
+                        status: Cancelled
+                        deleted_at: '2023-11-04T14:15:22Z'
+                        translations:
+                          - status: Cancelled
+                            language: en-gb
+                          - status: Geannuleerd
+                            language: nl-nl
+                          - status: Abgesagt
+                            language: de-de
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/errors'
+              examples:
+                NotSupportedIntegrationType:
+                  summary: Integration isn't a PrestaShop V2 integration
+                  value:
+                    errors:
+                      - status: 400
+                        code: value_error
+                        title: Value Error
+                        detail: Not supported integration type
+                        source:
+                          parameter: integration_id
+                IntegrationNotFound:
+                  summary: Integration not found
+                  value:
+                    errors:
+                      - status: 400
+                        code: value_error
+                        title: Value Error
+                        detail: Integration not found
+                        source:
+                          parameter: integration_id
+                IntegrationIdMissing:
+                  summary: Integration ID missing
+                  value:
+                    errors:
+                      - status: 400
+                        code: missing
+                        title: Missing
+                        detail: Field required
+                        source:
+                          parameter: integration_id
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+      operationId: sc-public-v3-integrations-get-shop_order_statuses
+      security:
+        - HTTPBasicAuth: []
+        - OAuth2ClientCreds:
+            - read:integration
+      tags:
+        - Integrations
+    post:
+      summary: Create or overwrite shop order statuses
+      description: 'Saves the full list of order statuses of a PrestaShop V2 shop for an integration, so they can be used in the custom status mapping. It replaces the saved list: new statuses are created, existing ones are updated, and statuses you leave out are marked as deleted. Mappings that point to a deleted status become invalid. Sending a deleted status again restores it. Only PrestaShop V2 integrations are supported.'
+      x-mint:
+        href: /api/v3/integrations/create-or-overwrite-shop-order-statuses
+        content: |-
+          <Info>
+            OAuth2 scopes required: `write:integration`. See [Scopes for OAuth apps](/api/v3/scopes).
+          </Info>
+
+          <Warning>
+            Only the PrestaShop V2 integration is supported.
+          </Warning>
+
+          Note that:
+
+          - Integrations can have their own custom shop statuses.
+          - To get your order updates in time, Sendcloud needs to know what statuses are available.
+          - This endpoint replaces the full list of statuses for the integration: statuses that are new are created, and existing ones are updated.
+          - Statuses you leave out are marked as deleted. They're still returned by [Retrieve shop order statuses for an integration](/api/v3/integrations/retrieve-shop-order-statuses-for-an-integration) with `show_deleted=true`, and a status mapping that points to them is returned with `is_valid: false`.
+          - Sending a deleted status again restores it.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/post-shop-order-statuses'
+            examples:
+              PostOrderShopStatuses:
+                summary: Upserting available shop order statuses
+                description: Setting all available shop order statuses with their available translations.
+                value:
+                  integration_id: 23452345
+                  statuses:
+                    - external_id: Send-4
+                      translations:
+                        - status: Sent
+                          language: en-gb
+                        - status: Verzonden
+                          language: nl-nl
+                    - external_id: '15'
+                      translations:
+                        - status: Delivered
+                          language: en-gb
+                        - status: Bezorgt
+                          language: nl-nl
+      responses:
+        '200':
+          description: OK.
+          content:
+            application/json:
+              schema:
+                type: 'null'
+              examples:
+                Response:
+                  value: null
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/errors'
+              examples:
+                NotSupportedIntegrationType:
+                  summary: Integration isn't a PrestaShop V2 integration
+                  value:
+                    errors:
+                      - status: 400
+                        code: value_error
+                        title: Value Error
+                        detail: Not supported integration type
+                        source:
+                          pointer: body/integration_id
+                DuplicateExternalIds:
+                  summary: Duplicate external IDs
+                  value:
+                    errors:
+                      - status: 400
+                        code: value_error
+                        title: Value Error
+                        detail: No duplicated external ids allowed
+                        source:
+                          pointer: body/statuses
+                DuplicateLanguages:
+                  summary: Duplicate languages in one status
+                  value:
+                    errors:
+                      - status: 400
+                        code: value_error
+                        title: Value Error
+                        detail: No duplicated languages allowed
+                        source:
+                          pointer: body/statuses/0/translations
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+      operationId: sc-public-v3-integrations-post-shop_order_statuses
+      security:
+        - HTTPBasicAuth: []
+        - OAuth2ClientCreds:
+            - write:integration
+      tags:
+        - Integrations
+  /shop-order-statuses/mapping:
+    get:
+      summary: Retrieve custom status mapping for an integration
+      description: Retrieves which shop order status each Sendcloud status category is mapped to for an integration. A mapping that points to a deleted shop order status is marked as not valid. Only PrestaShop V2 integrations are supported.
+      x-mint:
+        href: /api/v3/integrations/retrieve-custom-status-mapping-for-an-integration
+        content: |-
+          <Info>
+            OAuth2 scopes required: `read:integration`. See [Scopes for OAuth apps](/api/v3/scopes).
+          </Info>
+
+          <Warning>
+            Only the PrestaShop V2 integration is supported.
+          </Warning>
+
+          The mapping is empty until one is saved with [Create or update custom status mapping for an integration](/api/v3/integrations/create-or-update-custom-status-mapping-for-an-integration). After that, it has one entry per status category, sorted alphabetically.
+      parameters:
+        - $ref: '#/components/parameters/required_integration_id'
+      responses:
+        '200':
+          description: Custom status mapping for an integration.
+          content:
+            application/json:
+              schema:
+                type: object
+                $ref: '#/components/schemas/get-custom-status-mapping'
+              examples:
+                Response:
+                  value:
+                    data:
+                      integration_id: 23452345
+                      mapping:
+                        - status_category: CANCEL
+                          external_id: '1'
+                          is_valid: false
+                        - status_category: DELIVERED
+                          external_id: null
+                          is_valid: true
+                        - status_category: IN_TRANSIT
+                          external_id: '11'
+                          is_valid: true
+                        - status_category: READY_TO_SEND
+                          external_id: '11'
+                          is_valid: true
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/errors'
+              examples:
+                NotSupportedIntegrationType:
+                  summary: Integration isn't a PrestaShop V2 integration
+                  value:
+                    errors:
+                      - status: 400
+                        code: value_error
+                        title: Value Error
+                        detail: Not supported integration type
+                        source:
+                          parameter: integration_id
+                IntegrationNotFound:
+                  summary: Integration not found
+                  value:
+                    errors:
+                      - status: 400
+                        code: value_error
+                        title: Value Error
+                        detail: Integration not found
+                        source:
+                          parameter: integration_id
+                IntegrationIdMissing:
+                  summary: Integration ID missing
+                  value:
+                    errors:
+                      - status: 400
+                        code: missing
+                        title: Missing
+                        detail: Field required
+                        source:
+                          parameter: integration_id
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+      operationId: sc-public-v3-integrations-get-shop_order_statuses_mapping
+      security:
+        - HTTPBasicAuth: []
+        - OAuth2ClientCreds:
+            - read:integration
+      tags:
+        - Integrations
+    post:
+      summary: Create or update custom status mapping for an integration
+      description: Creates or replaces the mapping of Sendcloud status categories to the shop order statuses of an integration. When a parcel reaches a status category, the order in the shop gets the mapped shop order status. To see which shop order statuses you can map to, list them first. Only PrestaShop V2 integrations are supported.
+      x-mint:
+        href: /api/v3/integrations/create-or-update-custom-status-mapping-for-an-integration
+        content: |-
+          <Info>
+            OAuth2 scopes required: `write:integration`. See [Scopes for OAuth apps](/api/v3/scopes).
+          </Info>
+
+          <Warning>
+            Only the PrestaShop V2 integration is supported.
+          </Warning>
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/create-custom-status-mapping'
+            examples:
+              PostOrderStatusesMapping:
+                summary: Map each status category to a shop order status
+                value:
+                  integration_id: 23452345
+                  mapping:
+                    - status_category: READY_TO_SEND
+                      external_id: '11'
+                    - status_category: IN_TRANSIT
+                      external_id: '11'
+                    - status_category: DELIVERED
+                      external_id: '12'
+                    - status_category: CANCEL
+                      external_id: null
+      responses:
+        '200':
+          description: OK.
+          content:
+            application/json:
+              schema:
+                type: 'null'
+              examples:
+                Response:
+                  value: null
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/errors'
+              examples:
+                NotSupportedIntegrationType:
+                  summary: Integration isn't a PrestaShop V2 integration
+                  value:
+                    errors:
+                      - status: 400
+                        code: value_error
+                        title: Value Error
+                        detail: Not supported integration type
+                        source:
+                          pointer: body/integration_id
+                MissingStatusCategory:
+                  summary: Status category missing
+                  value:
+                    errors:
+                      - status: 400
+                        code: value_error
+                        title: Value Error
+                        detail: 'Missing status_category: [''CANCEL'']'
+                        source:
+                          pointer: body/mapping/status_category
+                DuplicateStatusCategory:
+                  summary: Duplicate status category
+                  value:
+                    errors:
+                      - status: 400
+                        code: value_error
+                        title: Value Error
+                        detail: Duplicate status_category not allowed
+                        source:
+                          pointer: body/mapping/status_category
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+      operationId: sc-public-v3-integrations-post-shop_order_statuses_mapping
+      security:
+        - HTTPBasicAuth: []
+        - OAuth2ClientCreds:
+            - write:integration
+      tags:
+        - Integrations
+components:
+  securitySchemes:
+    HTTPBasicAuth:
+      type: http
+      description: Basic Authentication using API key and secrets is currently the main authentication mechanism.
+      scheme: basic
+    OAuth2ClientCreds:
+      type: oauth2
+      description: OAuth2 is a standardized protocol for authorization that allows users to share their private resources stored on one site with another site without having to provide their credentials. OAuth2 Client Credentials Grant workflow. This workflow is typically used for server-to-server interactions that require authorization to access specific resources.
+      flows:
+        clientCredentials:
+          tokenUrl: https://account.sendcloud.com/oauth2/token/
+          scopes:
+            read:analytics: View your shipping analytics
+            read:audit-log: View your account's audit log
+            read:brand: View your brands
+            write:brand: Manage your brands
+            write:carrier: Configure carriers and contracts
+            read:checkout: View your dynamic checkout configurations and templates
+            read:event-subscription: View your event subscriptions
+            write:event-subscription: Create and manage your event subscriptions
+            read:integration: View your integrations
+            write:integration: Connect and manage integrations
+            read:invoice: View your invoices
+            read:notification: View your notifications
+            write:notification: Manage your notifications
+            read:operational-settings: View your warehouses, shipping lanes, and other operational settings
+            write:operational-settings: Manage your warehouses, shipping lanes, and other operational settings
+            read:order: View your orders
+            write:order: Import and process your orders
+            read:organization: View organization settings
+            write:organization: Change organization settings
+            read:parcel: View your shipments and their tracking status
+            write:parcel: Create, announce, and cancel shipments
+            read:pickup: View carrier pickups and the options available for scheduling them
+            write:pickup: Schedule and manage carrier pickups
+            read:price: View shipping prices
+            read:print: Receive print jobs and download their documents
+            write:print: Register printers and report print job status
+            write:product: Manage your product catalog
+            read:return: View your returns
+            write:return: Create and manage returns
+            read:return-settings: View your return settings
+            write:return-settings: Configure your return settings
+            read:saved-contact: View your saved contacts
+            write:saved-contact: Manage your saved contacts
+            read:service-point: View carrier service points
+            read:shipping-method: View shipping methods, products and prices
+            read:shipping-rule: View your shipping rules
+            write:shipping-rule: Create and manage shipping rules
+            read:support-ticket: View your support tickets
+            write:support-ticket: Manage your support tickets
+            read:tracking-message: View your tracking notifications
+            write:tracking-message: Manage your tracking notifications
+            read:tracking-page: View your tracking page
+            write:tracking-page: Customize your tracking page
+            read:user: Read your basic account information
+  parameters:
+    required_integration_id:
+      in: query
+      required: true
+      name: integration_id
+      schema:
+        type: integer
+        example: 251
+      description: Filter response on `integration_id`.
+    language:
+      in: query
+      name: language
+      schema:
+        type: string
+        enum:
+          - en-us
+          - en-gb
+          - fr-fr
+          - de-de
+          - nl-nl
+          - es-es
+          - it-it
+          - pt-pt
+          - da-dk
+          - sv-se
+      description: Language of the `status` names in the response. Defaults to `en-gb`.
+      example: en-gb
+    show_deleted:
+      in: query
+      name: show_deleted
+      schema:
+        type: boolean
+      description: Set to `true` to also return deleted shop order statuses.
+      example: true
+  responses:
+    Unauthorized:
+      description: Unauthorized. The credentials are missing or invalid.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Oathkeeper401Error'
+          examples:
+            InvalidCredentials:
+              summary: Missing or invalid credentials
+              value:
+                error:
+                  code: 401
+                  status: Unauthorized
+                  message: Access credentials are invalid
+    Forbidden:
+      description: Forbidden. The OAuth2 access token doesn't have the scope this endpoint needs.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/errors'
+          examples:
+            MissingScope:
+              summary: Missing scope
+              value:
+                errors:
+                  - status: 403
+                    code: forbidden
+                    title: Forbidden
+                    detail: Request forbidden -- authorization will not help
+  schemas:
+    integration-model:
+      title: Integration Object
+      type: object
+      description: Integration object.
+      properties:
+        shop_name:
+          type: string
+          title: Shop Name
+          maxLength: 250
+          minLength: 1
+          description: Name of the shop.
+          example: My Shop Integration
+        shop_url:
+          type:
+            - string
+            - 'null'
+          title: Shop url
+          description: URL of the shop the integration connects to. `null` if it was never set. Set it to `null` to clear it.
+          format: uri
+          minLength: 1
+          example: https://www.my-shop-integration.com/
+        service_point_enabled:
+          type: boolean
+          title: Service point enabled
+          description: Flag indicating if delivery to service points is enabled.
+          example: false
+        service_point_carriers:
+          type: array
+          title: Service point carriers
+          description: List of carriers available for the service point picker. If service point delivery is enabled, make sure to provide at least one carrier. Use the service point carrier codes of carriers that offer service point delivery and are enabled for your account, for example `postnl` or `dhl`. Other codes are rejected.
+          items:
+            type: string
+            example: ups
+          example:
+            - ups
+            - dhl
+        webhook_active:
+          type: boolean
+          title: Webhook active
+          description: Flag indicating if parcel updates should be sent via the webhook.
+          example: false
+        webhook_url:
+          type:
+            - string
+            - 'null'
+          title: Webhook url
+          format: uri
+          description: URL for sending updates on a parcel. A value for `webhook_url` is required if `webhook_active` is set to `true`. `null` if it was never set. Set it to `null` to clear it.
+          minLength: 1
+          example: https://my-shop-integration.integrator/api/webhooks/sendcloud
+        feedback_type:
+          type:
+            - string
+            - 'null'
+          title: Feedback Type
+          enum:
+            - eager
+            - delayed
+            - none
+            - null
+          description: |-
+            Defines when Sendcloud marks the order as shipped in the shop and sends it the tracking information. This doesn't apply to PrestaShop V2, where the custom status mapping defines it.
+               - `eager`: once the label is created.
+               - `delayed`: once the carrier first scans the parcel.
+               - `none`: never.
+
+            This setting has no effect on Sendcloud API integrations: their webhooks are sent either way.
+
+            Returned as `null` if it was never set, which works like `none`.
+          minLength: 1
+    integration-response-model:
+      title: Integration Response Object
+      type: object
+      description: Integration object.
+      allOf:
+        - $ref: '#/components/schemas/integration-model'
+        - type: object
+          properties:
+            id:
+              type: integer
+              description: ID of an integration.
+              example: 23452345
+            type:
+              type: string
+              description: Type of shop/system the integration connects to, for example `shopify_v2`, `woocommerce_v2`, `amazon_v2` or `api`. In Integrations API V2, this attribute was referred to as `system`.
+              example: api
+            started_failing_at:
+              type:
+                - string
+                - 'null'
+              format: date-time
+              description: When the integration started failing, or `null` if it isn't failing. For shop integrations, it's set when Sendcloud can't fetch orders from the shop. The value is in [ISO 8601 format](https://datatracker.ietf.org/doc/html/rfc3339#section-5.6). In the Integrations API V2, this attribute was referred to as `failing_since`.
+              example: '2023-11-10T16:16:42Z'
+            last_fetched_at:
+              type:
+                - string
+                - 'null'
+              format: date-time
+              description: When Sendcloud last fetched orders from the shop. For most shop systems, it's when the last successful fetch started. For some, such as Shopify, it's the update time of the newest order fetched so far. The value is in [ISO 8601 format](https://datatracker.ietf.org/doc/html/rfc3339#section-5.6). In the Integrations API V2, this attribute was referred to as `last_fetch`.
+              example: '2023-11-10T16:15:09Z'
+            created_at:
+              type: string
+              format: date-time
+              description: Timestamp when the integration was created. The value is in [ISO 8601 format](https://datatracker.ietf.org/doc/html/rfc3339#section-5.6).
+              example: '2023-11-04T14:15:22Z'
+            updated_at:
+              type: string
+              format: date-time
+              description: Timestamp when the integration was last updated. The value is in [ISO 8601 format](https://datatracker.ietf.org/doc/html/rfc3339#section-5.6).
+              example: '2023-11-08T12:23:56Z'
+    Oathkeeper401Error:
+      title: OAuth2 Unauthorized Object
+      description: Unauthorized. The client’s request lacks valid authentication credentials for the target resource.
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: object
+          required:
+            - code
+            - message
+          properties:
+            code:
+              type: number
+              enum:
+                - 401
+            status:
+              type: string
+              enum:
+                - Unauthorized
+            message:
+              type: string
+            request:
+              type: string
+            reason:
+              type: string
+      example:
+        error:
+          code: 401
+          status: Unauthorized
+          reason: Access token is not active
+          message: Access credentials are invalid
+    errors:
+      title: Errors
+      type: object
+      description: Errors returned by the Integrations API.
+      properties:
+        errors:
+          type: array
+          items:
+            type: object
+            required:
+              - status
+              - code
+              - title
+              - detail
+            properties:
+              status:
+                type: integer
+                description: The HTTP status code of the error.
+                example: 400
+              code:
+                type: string
+                description: A code for the error, in snake case.
+                example: value_error
+              title:
+                type: string
+                description: A short, human-readable summary of the error.
+                example: Value Error
+              detail:
+                type: string
+                description: A human-readable explanation of the error.
+                example: Value error, Webhook URL must be set
+              source:
+                type: object
+                description: Where the error is in the request. Only returned for validation errors.
+                properties:
+                  pointer:
+                    type: string
+                    description: Path to the field in the request body that caused the error, for example `body/service_point_carriers`.
+                  parameter:
+                    type: string
+                    description: The query parameter that caused the error.
+    shop_name:
+      type: string
+      title: Shop Name
+      maxLength: 250
+      minLength: 1
+      description: Name of the shop.
+      example: My Shop Integration
+    shop_url:
+      type:
+        - string
+        - 'null'
+      title: Shop url
+      description: URL of the shop the integration connects to. `null` if it was never set. Set it to `null` to clear it.
+      format: uri
+      minLength: 1
+      example: https://www.my-shop-integration.com/
+    service_point_enabled:
+      type: boolean
+      title: Service point enabled
+      description: Flag indicating if delivery to service points is enabled.
+      example: false
+    service_point_carriers:
+      type: array
+      title: Service point carriers
+      description: List of carriers available for the service point picker. If service point delivery is enabled, make sure to provide at least one carrier. Use the service point carrier codes of carriers that offer service point delivery and are enabled for your account, for example `postnl` or `dhl`. Other codes are rejected.
+      items:
+        type: string
+        example: ups
+      example:
+        - ups
+        - dhl
+    webhook_active:
+      type: boolean
+      title: Webhook active
+      description: Flag indicating if parcel updates should be sent via the webhook.
+      example: false
+    webhook_url:
+      type:
+        - string
+        - 'null'
+      title: Webhook url
+      format: uri
+      description: URL for sending updates on a parcel. A value for `webhook_url` is required if `webhook_active` is set to `true`. `null` if it was never set. Set it to `null` to clear it.
+      minLength: 1
+      example: https://my-shop-integration.integrator/api/webhooks/sendcloud
+    integration-update-model:
+      title: Integration Update Object
+      type: object
+      description: The integration fields to update.
+      properties:
+        shop_name:
+          $ref: '#/components/schemas/shop_name'
+        shop_url:
+          $ref: '#/components/schemas/shop_url'
+        service_point_enabled:
+          $ref: '#/components/schemas/service_point_enabled'
+        service_point_carriers:
+          $ref: '#/components/schemas/service_point_carriers'
+        webhook_active:
+          $ref: '#/components/schemas/webhook_active'
+        webhook_url:
+          $ref: '#/components/schemas/webhook_url'
+        feedback_type:
+          type: string
+          title: Feedback Type
+          enum:
+            - eager
+            - delayed
+            - none
+          description: |-
+            Defines when Sendcloud marks the order as shipped in the shop and sends it the tracking information. This doesn't apply to PrestaShop V2, where the custom status mapping defines it.
+               - `eager`: once the label is created.
+               - `delayed`: once the carrier first scans the parcel.
+               - `none`: never.
+
+            This setting has no effect on Sendcloud API integrations: their webhooks are sent either way.
+          minLength: 1
+    integration-log:
+      type: object
+      title: Integration Log Object
+      description: An integration exception log record containing information about a failed API request to a shop system.
+      properties:
+        id:
+          type: integer
+          title: ID
+          description: ID of the log record
+          minimum: 1
+          example: 123
+          readOnly: true
+        integration_id:
+          type:
+            - integer
+            - 'null'
+          description: ID of the integration to which this log belongs
+          minimum: 1
+          example: 123
+        base_url:
+          description: Base shop URL
+          type: string
+          example: https://example.com
+          minLength: 1
+        full_url:
+          description: Full path to resource where error happened
+          type:
+            - string
+            - 'null'
+          example: https://example.com/order-note.json
+        method:
+          type: string
+          description: HTTP method that caused an error
+          example: POST
+        response_code:
+          type:
+            - integer
+            - 'null'
+          description: Standard HTTP error code
+          example: 495
+          minimum: 0
+        response:
+          type:
+            - object
+            - 'null'
+          title: Response object
+          description: Response JSON containing response body and headers
+          properties:
+            headers:
+              title: HTTP headers
+              description: HTTP headers which were sent within a response
+              type:
+                - object
+                - 'null'
+            body:
+              title: HTTP response body
+              description: HTTP response body
+              type:
+                - string
+                - object
+                - 'null'
+        request:
+          type:
+            - object
+            - 'null'
+          title: Request object
+          description: Request JSON containing request body and headers
+          properties:
+            headers:
+              title: HTTP headers
+              description: HTTP headers which were sent within a request
+              type:
+                - object
+                - string
+                - 'null'
+            payload:
+              title: HTTP request body
+              description: HTTP request body
+              type:
+                - object
+                - string
+                - 'null'
+        created_at:
+          type: string
+          format: date-time
+          description: Timestamp indicating when an exception occurred, in UTC.
+          example: '2023-03-01T01:02:00Z'
+        exception_type:
+          type:
+            - string
+            - 'null'
+          description: Internal field to store Python exception type. We use this field to suggest to our users how they can fix issues.
+          example: requests.exceptions.SSLError
+        exception:
+          type:
+            - string
+            - 'null'
+          title: Exception text
+          description: Human readable description of exception
+          example: An SSL error occurred
+        protected:
+          type: boolean
+          description: '`true` when the request and response are left out of the log, which is the case for most shop systems, including Shopify. `request` then has empty `headers` and a `null` `payload`, and `response` has empty `headers` and an empty `body`.'
+          example: false
+          readOnly: true
+        additional_data:
+          type:
+            - object
+            - string
+          description: Always an empty string.
+          default: ''
+      required:
+        - base_url
+    integration-log-create:
+      type: object
+      title: Integration Log Create Object
+      description: Request body for creating an integration exception log.
+      properties:
+        base_url:
+          description: Base shop URL
+          type: string
+          example: https://example.com
+          minLength: 1
+          maxLength: 500
+        full_url:
+          description: Full path to resource where error happened
+          type:
+            - string
+            - 'null'
+          example: https://example.com/order-note.json
+        method:
+          type:
+            - string
+            - 'null'
+          description: HTTP method that caused an error
+          example: POST
+          default: ''
+          maxLength: 10
+        response_code:
+          type:
+            - integer
+            - 'null'
+          description: Standard HTTP error code
+          example: 495
+          minimum: 0
+          maximum: 32767
+        response:
+          type:
+            - object
+            - 'null'
+          title: Response object
+          description: Response JSON containing response body and headers
+          properties:
+            headers:
+              title: HTTP headers
+              description: HTTP headers which were sent within a response
+              type:
+                - object
+                - 'null'
+            body:
+              title: HTTP response body
+              description: HTTP response body
+              type:
+                - string
+                - object
+                - 'null'
+        request:
+          type:
+            - object
+            - 'null'
+          title: Request object
+          description: Request JSON containing request body and headers
+          properties:
+            headers:
+              title: HTTP headers
+              description: HTTP headers which were sent within a request
+              type:
+                - object
+                - string
+                - 'null'
+            payload:
+              title: HTTP request body
+              description: HTTP request body
+              type:
+                - object
+                - string
+                - 'null'
+        created_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+          description: Timestamp indicating when an exception occurred. If not provided, the current date will be used.
+          example: '2023-03-01T01:02:00Z'
+        exception_type:
+          type:
+            - string
+            - 'null'
+          description: Internal field to store Python exception type. We use this field to suggest to our users how they can fix issues.
+          example: requests.exceptions.SSLError
+        exception:
+          type:
+            - string
+            - 'null'
+          title: Exception text
+          description: Human readable description of exception
+          example: An SSL error occurred
+      required:
+        - base_url
+      additionalProperties: false
+    get-shop-order-statuses:
+      title: Shop Order Statuses
+      type: object
+      description: Available shop order statuses with translations.
+      properties:
+        data:
+          type: array
+          description: Array holding all available shop order statuses for an integration
+          items:
+            type: object
+            properties:
+              external_id:
+                type: string
+                description: ID linked to the order status inside the integrated webshop.
+                example: 17-B
+              status:
+                type: string
+                description: Translated status name.
+                example: Delivered
+              deleted_at:
+                type:
+                  - string
+                  - 'null'
+                format: date-time
+                description: Timestamp when the status got removed from available statuses.
+                example: '2023-11-04T14:15:22Z'
+              translations:
+                type: array
+                minItems: 1
+                items:
+                  type: object
+                  properties:
+                    status:
+                      type: string
+                      description: Order status.
+                      example: Delivered
+                    language:
+                      type: string
+                      description: Language of the status.
+                      example: en-gb
+                      enum:
+                        - en-us
+                        - en-gb
+                        - fr-fr
+                        - de-de
+                        - nl-nl
+                        - es-es
+                        - it-it
+                        - pt-pt
+                        - da-dk
+                        - sv-se
+    post-shop-order-statuses:
+      title: POST Shop Order Statuses
+      description: POST request with shop order statuses with translations.
+      type: object
+      required:
+        - integration_id
+        - statuses
+      properties:
+        integration_id:
+          type: integer
+          description: ID of the integration to which these statuses belong.
+          example: 252345
+        statuses:
+          type: array
+          description: Available shop statuses.
+          uniqueItems: true
+          minItems: 0
+          items:
+            type: object
+            required:
+              - external_id
+              - translations
+            properties:
+              external_id:
+                type: string
+                description: ID linked to the order status inside the integrated webshop.
+                example: 17-B
+              translations:
+                type: array
+                minItems: 1
+                maxItems: 10
+                uniqueItems: true
+                items:
+                  type: object
+                  required:
+                    - status
+                    - language
+                  properties:
+                    status:
+                      type: string
+                      description: Order status
+                      example: Delivered
+                    language:
+                      type: string
+                      description: Language of the status.
+                      example: en-gb
+                      enum:
+                        - en-us
+                        - en-gb
+                        - fr-fr
+                        - de-de
+                        - nl-nl
+                        - es-es
+                        - it-it
+                        - pt-pt
+                        - da-dk
+                        - sv-se
+    get-custom-status-mapping:
+      title: Get Custom Status Mapping
+      type: object
+      description: The mapping of Sendcloud status categories to the integration's shop order statuses.
+      properties:
+        data:
+          type: object
+          properties:
+            integration_id:
+              type: integer
+              description: Sendcloud Integration ID.
+              example: 23452345
+            mapping:
+              type: array
+              description: |-
+                The shop order status each Sendcloud status category is mapped to. When a parcel reaches a status category, the order in the shop gets the mapped shop order status.
+                  - Empty until a mapping is saved. After that, it has one entry per status category, sorted alphabetically.
+                  - Each status category is mapped to one shop order status, or to `null` for none.
+                  - Two status categories can be mapped to the same shop order status.
+                  - Shop order statuses that aren't mapped don't appear here.
+              items:
+                type: object
+                description: A status category and the shop order status it's mapped to.
+                properties:
+                  status_category:
+                    type: string
+                    enum:
+                      - READY_TO_SEND
+                      - IN_TRANSIT
+                      - DELIVERED
+                      - CANCEL
+                    description: Sendcloud status category.
+                    example: READY_TO_SEND
+                  external_id:
+                    type:
+                      - string
+                      - 'null'
+                    description: The `external_id` of the mapped shop order status, or `null` if the status category isn't mapped.
+                    example: '11'
+                  is_valid:
+                    type: boolean
+                    description: '`true` if the mapped shop order status exists, `false` if it has been deleted. To restore a deleted status, send it again with [Create or overwrite shop order statuses](/api/v3/integrations/create-or-overwrite-shop-order-statuses).'
+                    example: true
+    create-custom-status-mapping:
+      title: Create Custom Status Mapping
+      type: object
+      required:
+        - integration_id
+        - mapping
+      description: The mapping of Sendcloud status categories to the integration's shop order statuses.
+      properties:
+        integration_id:
+          type: integer
+          description: Sendcloud Integration ID.
+          example: 23452345
+        mapping:
+          type: array
+          minItems: 4
+          maxItems: 4
+          uniqueItems: true
+          description: |-
+            The shop order status to map each Sendcloud status category to. When a parcel reaches a status category, the order in the shop gets the mapped shop order status.
+              - Include each of the four status categories exactly once. This replaces the saved mapping.
+              - Map each status category to the `external_id` of one of the integration's shop order statuses that isn't deleted, or to `null` to leave it unmapped.
+              - Two status categories can be mapped to the same shop order status.
+          items:
+            type: object
+            required:
+              - status_category
+            description: A status category and the shop order status it's mapped to.
+            properties:
+              status_category:
+                type: string
+                enum:
+                  - READY_TO_SEND
+                  - IN_TRANSIT
+                  - DELIVERED
+                  - CANCEL
+                description: Sendcloud status category.
+                example: READY_TO_SEND
+              external_id:
+                type:
+                  - string
+                  - 'null'
+                description: The `external_id` of the shop order status to map the status category to. Leave it out or set it to `null` to leave the status category unmapped.
+                example: '11'

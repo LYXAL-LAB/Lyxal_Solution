@@ -1,0 +1,82 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "organization_id": 102045,
+    "email": "operateur@exemple.test",
+    "external_ids": "external_ids_key:external_ids_value",
+    "external_ids_in": "key1:value1,key1:value2,key2:value3",
+    "id": 3,
+    "id_in": [
+      1,
+      2,
+      3
+    ]
+  },
+  "request": {
+    "method": "GET",
+    "path": "/pay/v2/organizations/102045/users",
+    "query": {
+      "email": "operateur@exemple.test",
+      "external_ids": "external_ids_key:external_ids_value",
+      "external_ids__in": "key1:value1,key1:value2,key2:value3",
+      "id": "3",
+      "id__in": [
+        "1",
+        "2",
+        "3"
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "link": "<https://api.weezevent.com/page-2>; rel=\"next\""
+    },
+    "body": [
+      {
+        "id": 1,
+        "external_ids": {
+          "third_party_alpha:ae45242": null
+        },
+        "first_name": "John",
+        "last_name": "Doe",
+        "language": "fr-FR",
+        "accept_orga_contact": true,
+        "wallet_ids": [
+          1,
+          42
+        ],
+        "email": "participant@exemple.test",
+        "birthdate": "2000-01-01",
+        "password": "password"
+      }
+    ]
+  },
+  "output": [
+    {
+      "id": 1,
+      "external_ids": {
+        "third_party_alpha:ae45242": null
+      },
+      "first_name": "John",
+      "last_name": "Doe",
+      "language": "fr-FR",
+      "accept_orga_contact": true,
+      "wallet_ids": [
+        1,
+        42
+      ],
+      "email": "participant@exemple.test",
+      "birthdate": "2000-01-01",
+      "password": "password"
+    }
+  ],
+  "next": {
+    "url": "https://api.weezevent.com/page-2"
+  }
+}

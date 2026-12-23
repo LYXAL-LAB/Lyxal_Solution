@@ -1,0 +1,91 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "product_id": 1,
+    "event_id": 1,
+    "organization_id": 102045,
+    "menu_step_id": 2,
+    "choices": [
+      {
+        "extra_price_id": 1,
+        "id": 5678
+      }
+    ],
+    "id": 5678
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/pay/v2/organizations/102045/events/1/products/1/menu-steps/2",
+    "query": {},
+    "body_json": {
+      "choices": [
+        {
+          "extra_price_id": 1,
+          "id": 5678
+        }
+      ],
+      "id": 5678
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "can_select_choice_multiple_times": false,
+      "choices": [
+        {
+          "extra_price_id": 1,
+          "id": 5678,
+          "lump_price": null,
+          "position": 0,
+          "product_id": 4
+        }
+      ],
+      "id": 5678,
+      "max_choices": 1,
+      "min_choices": 1,
+      "name": "Main dish",
+      "position": 3,
+      "translations": {
+        "name": {
+          "{lang}": "exemple"
+        },
+        "description": {
+          "{lang}": "exemple"
+        }
+      }
+    }
+  },
+  "output": {
+    "can_select_choice_multiple_times": false,
+    "choices": [
+      {
+        "extra_price_id": 1,
+        "id": 5678,
+        "lump_price": null,
+        "position": 0,
+        "product_id": 4
+      }
+    ],
+    "id": 5678,
+    "max_choices": 1,
+    "min_choices": 1,
+    "name": "Main dish",
+    "position": 3,
+    "translations": {
+      "name": {
+        "{lang}": "exemple"
+      },
+      "description": {
+        "{lang}": "exemple"
+      }
+    }
+  }
+}

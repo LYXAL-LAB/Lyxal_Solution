@@ -1,0 +1,132 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "organization_id": 1,
+    "search": "searchValue",
+    "limit": 200,
+    "operators": "1, 2",
+    "error_type": "error-1, error-2",
+    "checklists": "1, 2",
+    "rates": "1, 2",
+    "scan_type": "pairing, succeed",
+    "scan_status": "in",
+    "events": "1, 2, 3",
+    "start_date": "2023-12-16T09:15:00Z",
+    "end_date": "2023-12-17T09:15:00Z",
+    "unique_count": true,
+    "resolution_mode": "online"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/access/organizations/1/scans",
+    "query": {
+      "search": "searchValue",
+      "limit": "200",
+      "operators": "1, 2",
+      "error_type": "error-1, error-2",
+      "checklists": "1, 2",
+      "rates": "1, 2",
+      "scan_type": "pairing, succeed",
+      "scan_status": "in",
+      "events": "1, 2, 3",
+      "start_date": "2023-12-16T09:15:00Z",
+      "end_date": "2023-12-17T09:15:00Z",
+      "unique_count": "true",
+      "resolution_mode": "online"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "uuid": "39eeb2c1-82a8-4aac-8256-ba2ba1df9d17",
+        "attendee": {
+          "id": 42,
+          "first_name": "Mike",
+          "last_name": "Snow",
+          "rate": {
+            "id": 43,
+            "name": "Rate-43",
+            "event": {}
+          }
+        },
+        "barcode": "3051813084712020818461",
+        "checkpoint": {
+          "id": 1,
+          "name": "exemple"
+        },
+        "checkpoint_ids": [
+          1,
+          2,
+          3
+        ],
+        "device_name": "Device-23",
+        "origin": "was",
+        "type": "succeed",
+        "status": "IN",
+        "validated": "2023-12-16T09:15:00.000000Z",
+        "pairing_info": "PAIRED",
+        "partner": {
+          "id": 42,
+          "username": "mike-wazowski",
+          "email": "utilisateur@exemple.test",
+          "name": "Mike Wazowski"
+        },
+        "error": "no_error",
+        "is_offline_resolved": true,
+        "offline_response_ms": 1000,
+        "online_response_ms": 1000,
+        "offline_result": "AlreadyPaired"
+      }
+    ]
+  },
+  "output": [
+    {
+      "uuid": "39eeb2c1-82a8-4aac-8256-ba2ba1df9d17",
+      "attendee": {
+        "id": 42,
+        "first_name": "Mike",
+        "last_name": "Snow",
+        "rate": {
+          "id": 43,
+          "name": "Rate-43",
+          "event": {}
+        }
+      },
+      "barcode": "3051813084712020818461",
+      "checkpoint": {
+        "id": 1,
+        "name": "exemple"
+      },
+      "checkpoint_ids": [
+        1,
+        2,
+        3
+      ],
+      "device_name": "Device-23",
+      "origin": "was",
+      "type": "succeed",
+      "status": "IN",
+      "validated": "2023-12-16T09:15:00.000000Z",
+      "pairing_info": "PAIRED",
+      "partner": {
+        "id": 42,
+        "username": "mike-wazowski",
+        "email": "utilisateur@exemple.test",
+        "name": "Mike Wazowski"
+      },
+      "error": "no_error",
+      "is_offline_resolved": true,
+      "offline_response_ms": 1000,
+      "online_response_ms": 1000,
+      "offline_result": "AlreadyPaired"
+    }
+  ]
+}

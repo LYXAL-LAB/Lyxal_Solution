@@ -1,0 +1,3812 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "version": "1.0.0",
+    "title": "Weezticket API",
+    "termsOfService": "https://weezevent.com/fr/cgus/",
+    "license": {
+      "name": "Apache 2.0",
+      "url": "http://www.apache.org/licenses/LICENSE-2.0.html"
+    },
+    "x-logo": {
+      "url": "images/weezticket-logo-dark.svg"
+    },
+    "description": "\nWelcome to the WeezTicket API Documentation.\n# Introduction\nWith the WeezTicket API, you'll be able to interract with the WeezTicket product.\nSome examples of usage :\n- Pushing attendees from API\n- Retrieving attendees\n- Configuring sales\n- Retrieving stats\n- ...\n# Warning\nThis documentation is work in progress, and not yet finalized. Please continue to use the legacy V3 if you are not specifically requested to use this one.\n"
+  },
+  "servers": [
+    {
+      "url": "https://api.weezevent.com/ticket",
+      "description": "Default server"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "OAuth 2.0"
+    },
+    {
+      "name": "Events"
+    },
+    {
+      "name": "Rate"
+    },
+    {
+      "name": "Attendees"
+    },
+    {
+      "name": "Orders"
+    },
+    {
+      "name": "Invoice"
+    },
+    {
+      "name": "Promo codes",
+      "description": "Create, list and delete promo codes (called *discount codes* in the API), and attach them to events and rates.\n\n### Typical flow (for example, one quota of codes per partner)\n1. Generate codes with `async_bulk_create`: set a `name` (label), an `end_datetime` (expiration),\n   a `quota` of `1` for single-use codes, and `bulk_quantity` to generate unique codes.\n   Add `rates` to limit them to some ticket types, or `account_wide` to make them valid on all your events.\n2. Follow the task with the Async tasks endpoint until `state` is `SUCCESS`.\n3. List the codes. `status` tells if a code is `active`, `expired`, `unavailable` (used up), `inactive` or `removed`, and `usage`\n   counts the discounted tickets. Use `usage=never` and `status__in=expired` to find the codes to clean up.\n4. Delete the codes you no longer need with `async_bulk_delete`.\n\nDeleted codes stay in the list with the `removed` status, and their value cannot be reused.\nReading and writing promo codes requires the promo code permission on the organization\n(`PyvarCapacity:DISCOUNT`); ask your Weezevent contact to grant it to your API client.\n"
+    },
+    {
+      "name": "Async tasks",
+      "description": "Follow operations that run in the background, such as promo code creation."
+    },
+    {
+      "name": "Resale"
+    },
+    {
+      "name": "Webhooks",
+      "description": "**Guide:** the [Webhooks](index.html#/webhooks) page explains delivery, timeouts, pausing and how to verify the signature.\n\nWeezTicket can notify your systems in real time when events or attendees\nchange. Configure a webhook endpoint to receive `POST` requests with the\npayloads described below.\n\n### Configuration\nWebhooks are currently configured by your contact at Weezevent. Provide\nan HTTPS endpoint and, optionally, a secret we will use to sign the\nrequest.\n\n### Errors and retries\nReturn any `2XX` status to acknowledge receipt. Non-`2XX` responses are\nrecorded on our side; there is no automatic retry yet, but failed\ndeliveries can be replayed on request.\n"
+    }
+  ],
+  "externalDocs": {
+    "description": "Find out the Weezevent API portal",
+    "url": "https://api.weezevent.com/doc"
+  },
+  "paths": {
+    "/realms/accounts/protocol/openid-connect/token": {
+      "post": {
+        "tags": [
+          "OAuth 2.0"
+        ],
+        "servers": [
+          {
+            "url": "https://accounts.weezevent.com"
+          }
+        ],
+        "summary": "Client Credentials Grant",
+        "description": "The Client Credentials flow grant is basically used for server to server authentication.\nAn application (server) sends its client ID and client secret and get an access token if the provided credentials are valid.\nThis flow is useful for apps that need to perform API on their resources.  \n\n _To generate your **client ID** and **client secret**, you must send a request to Weezevent Support (support@weezevent.com)._\n",
+        "operationId": "client-credentials-grant",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/Oauth2ClientCredentialsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Access token created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Oauth2ClientCredentialsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid credentials supplied."
+          }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "Ruby",
+            "source": "CLIENT_ID = '<REPLACE ME>'\nCLIENT_SECRET = '<REPLACE ME>'\n\n# We use the Farady gem for this example `gem install faraday`\nrequire 'faraday'\nrequire 'json'\n\npost_data = {\n  grant_type: 'client_credentials',\n  client_id: CLIENT_ID,\n  client_secret: CLIENT_SECRET\n}\n\nresponse = Faraday.post 'https://accounts.weezevent.com/realms/accounts/protocol/openid-connect/token', post_data\n\nif response.status == 200\n  access_token = JSON.parse(response.body)['access_token']\nelse\n  puts response.body\n  puts \"-> Please check your credentials, response status was #{response.status}\"\nend\n\nputs \"access_token: #{access_token}\"\n"
+          },
+          {
+            "lang": "PHP",
+            "source": "<?\n  /*\n  * GLOBAL ATTRIBUTES\n  */\n  $token_url = \"https://accounts.weezevent.com/realms/accounts/protocol/openid-connect/token\";\n  $client_id = \"<REPLACE ME>\";\n  $client_secret = \"<REPLACE ME>\";\n\n  /*\n  * MAIN\n  */\n  $access_token = getAccessToken();\n  echo \"\\nAccess Token: \" . $access_token . \"\\n\";\n\n  /*\n  * METHODS\n  */\n  function getAccessToken()\n  {\n    global $token_url, $client_id, $client_secret;\n\n    $authorization = base64_encode(\"$client_id:$client_secret\");\n    $header = array(\n        \"Authorization: Basic {$authorization}\",\n        \"Content-Type: application/x-www-form-urlencoded\"\n    );\n    $content = \"grant_type=client_credentials\";\n\n    $curl = curl_init();\n    curl_setopt_array($curl, array(\n        CURLOPT_URL => $token_url,\n        CURLOPT_HTTPHEADER => $header,\n        CURLOPT_RETURNTRANSFER => true,\n        CURLOPT_POST => true,\n        CURLOPT_POSTFIELDS => $content\n    ));\n    $response = curl_exec($curl);\n    curl_close($curl);\n\n    return json_decode($response)->access_token;\n  }\n?>"
+          }
+        ]
+      }
+    },
+    "/organizations/{organization_id}/events": {
+      "post": {
+        "tags": [
+          "Events"
+        ],
+        "summary": "Create an Event for a given organizer",
+        "description": "Create an Event for a given organizer.\n",
+        "operationId": "orga_event_id_create",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/organization_id"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/event-details"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "PyvarCapacity:EVENT",
+              "PyvarCapacity:EVENT_CREATE"
+            ]
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/event"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Organization or Event not found"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Events"
+        ],
+        "summary": "List of events for a given organizer",
+        "description": "Retrieves a list of events for a given organizer. Pagination is enabled by default at 500 elements.\n",
+        "operationId": "orga_event",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/organization_id"
+          },
+          {
+            "$ref": "#/components/parameters/event_expand"
+          },
+          {
+            "$ref": "#/components/parameters/event_id"
+          },
+          {
+            "$ref": "#/components/parameters/event_name"
+          },
+          {
+            "$ref": "#/components/parameters/event__chart"
+          },
+          {
+            "$ref": "#/components/parameters/event_publication_status_in"
+          },
+          {
+            "$ref": "#/components/parameters/event_end_date"
+          },
+          {
+            "$ref": "#/components/parameters/event_tag__in"
+          },
+          {
+            "$ref": "#/components/parameters/event_time_status"
+          },
+          {
+            "$ref": "#/components/parameters/event_ordering"
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": [
+              "PyvarCapacity:EVENT"
+            ]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/event-basic"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Organization or Event not found"
+          }
+        }
+      }
+    },
+    "/organizations/{organization_id}/events/{eventId}": {
+      "get": {
+        "tags": [
+          "Events"
+        ],
+        "summary": "Retrieve an Event for a given organizer",
+        "description": "Retrieve an Event for a given organizer.\n",
+        "operationId": "orga_event_id",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/organization_id"
+          },
+          {
+            "$ref": "#/components/parameters/eventId"
+          },
+          {
+            "$ref": "#/components/parameters/event_expand"
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": [
+              "PyvarCapacity:EVENT"
+            ]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/event-basic"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Organization or Event not found"
+          }
+        }
+      }
+    },
+    "/organizations/{organization_id}/events/{eventId}/rates": {
+      "get": {
+        "tags": [
+          "Rate"
+        ],
+        "summary": "Retrieve a list of rates for given event",
+        "description": "Retrieves a list of rates for given event. Pagination is enabled by default at 500 elements.\n\nWhenever a Rate is liked to a Rate Template they might not have a name, description, category or price (you will need to look for them in rate_template).\n",
+        "operationId": "orga_event_rates_list",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/organization_id"
+          },
+          {
+            "$ref": "#/components/parameters/eventId"
+          },
+          {
+            "$ref": "#/components/parameters/expand"
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": [
+              "PyvarCapacity:RATE",
+              "PyvarCapacity:ADMIN",
+              "PyvarCapacity:OWNER"
+            ]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/rate"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Organization or Event not found"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Rate"
+        ],
+        "summary": "Create a Rate for given event",
+        "description": "Creates a rate for a given event. You can add prices and dependencies as well",
+        "operationId": "orga_event_rates_create",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/organization_id"
+          },
+          {
+            "$ref": "#/components/parameters/eventId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/rate-basic"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/rate"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Organization or Event not found"
+          }
+        }
+      }
+    },
+    "/organizations/{organization_id}/events/{eventId}/attendees/{attendee_id}": {
+      "get": {
+        "tags": [
+          "Attendees"
+        ],
+        "summary": "Retrieve attendee",
+        "description": "Retrieve Attendee\n",
+        "operationId": "orga_event_attendees_details",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/organization_id"
+          },
+          {
+            "$ref": "#/components/parameters/eventId"
+          },
+          {
+            "$ref": "#/components/parameters/attendee_id"
+          },
+          {
+            "$ref": "#/components/parameters/include_deleted"
+          },
+          {
+            "$ref": "#/components/parameters/order__status__in"
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": [
+              "PyvarCapacity:ADMIN",
+              "PyvarCapacity:OWNER"
+            ]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "$ref": "#/components/schemas/attendee"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Organization or Event or Attendee not found."
+          }
+        }
+      }
+    },
+    "/organizations/{organization_id}/events/{eventId}/attendees": {
+      "get": {
+        "tags": [
+          "Attendees"
+        ],
+        "summary": "List attendee of a given event",
+        "description": "Retrieve the list of Attendees for a given event.\n",
+        "operationId": "orga_event_attendees_list",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/organization_id"
+          },
+          {
+            "$ref": "#/components/parameters/eventId"
+          },
+          {
+            "$ref": "#/components/parameters/rate__in"
+          },
+          {
+            "$ref": "#/components/parameters/order__sold_date_before"
+          },
+          {
+            "$ref": "#/components/parameters/order__sold_date_after"
+          },
+          {
+            "$ref": "#/components/parameters/scan_status"
+          },
+          {
+            "$ref": "#/components/parameters/booking__seat__zone__in"
+          },
+          {
+            "$ref": "#/components/parameters/booking__inventory__in"
+          },
+          {
+            "$ref": "#/components/parameters/booking__rate__in"
+          },
+          {
+            "$ref": "#/components/parameters/buyer_email"
+          },
+          {
+            "$ref": "#/components/parameters/partner_id"
+          },
+          {
+            "$ref": "#/components/parameters/rate_template__in"
+          },
+          {
+            "$ref": "#/components/parameters/modified__gt"
+          },
+          {
+            "$ref": "#/components/parameters/include_deleted"
+          },
+          {
+            "$ref": "#/components/parameters/order__status__in"
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": [
+              "PyvarCapacity:ADMIN",
+              "PyvarCapacity:OWNER"
+            ]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/attendee"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Organization or Event not found."
+          }
+        }
+      }
+    },
+    "/organizations/{organization_id}/events/{eventId}/barcode/{barcode}": {
+      "get": {
+        "tags": [
+          "Attendees"
+        ],
+        "summary": "Retrieve attendee by barcode",
+        "description": "Retrieve a single attendee by their ticket barcode.\n\nThis endpoint returns the full attendee object plus a `totp_secret` field.\nUse `totp_secret` to generate a dynamic QR code that refreshes every 30 seconds\nand is scannable by the Butter app. See the `totp_secret` field description for\nthe exact QR code payload format and code generation steps.\n",
+        "operationId": "orga_event_barcode_detail",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/organization_id"
+          },
+          {
+            "$ref": "#/components/parameters/eventId"
+          },
+          {
+            "$ref": "#/components/parameters/barcode"
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": [
+              "PyvarCapacity:BARCODE_DETAIL_RO"
+            ]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/barcode-attendee"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Organization, Event or barcode not found."
+          }
+        }
+      }
+    },
+    "/organizations/{organization_id}/events/{eventId}/orders/{order_id}": {
+      "get": {
+        "tags": [
+          "Orders"
+        ],
+        "summary": "Retrieve order",
+        "description": "Retrieve one order.\n",
+        "operationId": "orga_event_order_details",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/organization_id"
+          },
+          {
+            "$ref": "#/components/parameters/eventId"
+          },
+          {
+            "$ref": "#/components/parameters/order_id"
+          },
+          {
+            "$ref": "#/components/parameters/id_transaction__in"
+          },
+          {
+            "$ref": "#/components/parameters/modified__gt"
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": [
+              "PyvarCapacity:ADMIN",
+              "PyvarCapacity:OWNER"
+            ]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "$ref": "#/components/schemas/order"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Organization or Event or Order not found."
+          }
+        }
+      }
+    },
+    "/organizations/{organization_id}/events/{eventId}/orders": {
+      "get": {
+        "tags": [
+          "Orders"
+        ],
+        "summary": "List orders of event",
+        "description": "Retrieve the list of Orders for a given event.\n",
+        "operationId": "orga_event_order_list",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/organization_id"
+          },
+          {
+            "$ref": "#/components/parameters/eventId"
+          },
+          {
+            "$ref": "#/components/parameters/id_transaction__in"
+          },
+          {
+            "$ref": "#/components/parameters/modified__gt"
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": [
+              "PyvarCapacity:ADMIN",
+              "PyvarCapacity:OWNER"
+            ]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/order"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Organization or Event not found."
+          }
+        }
+      }
+    },
+    "/organizations/{organization_id}/events/{eventId}/orders/{order_id}/invoice": {
+      "get": {
+        "tags": [
+          "Invoice"
+        ],
+        "summary": "Retrieve invoice of order",
+        "description": "Retrieve the invoice of given order.\n",
+        "operationId": "orga_event_invoice_details",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/organization_id"
+          },
+          {
+            "$ref": "#/components/parameters/eventId"
+          },
+          {
+            "$ref": "#/components/parameters/order_id"
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": [
+              "PyvarCapacity:ADMIN",
+              "PyvarCapacity:OWNER"
+            ]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "$ref": "#/components/schemas/invoice"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Organization or Event or Order not found, or Order do not have Invoice"
+          }
+        }
+      }
+    },
+    "/organizations/{organization_id}/discount-codes": {
+      "get": {
+        "tags": [
+          "Promo codes"
+        ],
+        "summary": "List the promo codes of an organization",
+        "description": "Lists the promo codes of the organization, all events together.\n\nEach code has a computed `status` and a `usage` counter (number of discounted tickets), so you\ncan tell used codes from unused and expired ones. Use `expand=discount` to also get the label and\nthe events and rates the code applies to.\n\nDeleted codes are not removed from the list: they come back with the `removed` status. Filter\nwith `status__in` if you do not want them.\n\nPagination is enabled by default at 500 elements.\n",
+        "operationId": "orga_discount_codes_list",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/organization_id"
+          },
+          {
+            "name": "status__in",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Comma-separated statuses to keep, for example `active,scheduled`. Values: `active`, `inactive`,\n`removed`, `unavailable`, `scheduled`, `expired`.\n",
+            "example": "active,scheduled"
+          },
+          {
+            "name": "usage",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "used",
+                "never"
+              ]
+            },
+            "description": "`used` keeps the codes that discounted at least one ticket, `never` the codes that were never used."
+          },
+          {
+            "name": "enabled",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Filter on the `enabled` flag."
+          },
+          {
+            "name": "discount_type",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "amount",
+                "percentage",
+                "grid"
+              ]
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Search in the code and in the label (`name`) of the promo code."
+          },
+          {
+            "name": "ordering",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Sort field: `code`, `created` or `id`. Prefix with `-` for descending order.",
+            "example": "-created"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Page size (default 500)."
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Number of items to skip. Next and previous pages are also given in the `Link` header."
+          },
+          {
+            "name": "expand",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Use `discount` to get the label, the type and the events and rates each code applies to, instead of the discount ID.",
+            "example": "discount"
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": [
+              "PyvarCapacity:DISCOUNT",
+              "PyvarCapacity:ADMIN"
+            ]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/discount-code"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Your token does not have the promo code permission on this organization"
+          },
+          "404": {
+            "description": "Organization not found"
+          }
+        }
+      }
+    },
+    "/organizations/{organization_id}/events/{eventId}/discount-codes": {
+      "get": {
+        "tags": [
+          "Promo codes"
+        ],
+        "summary": "List the promo codes of an event",
+        "description": "Lists the promo codes that work on an event: the codes created on this event and the codes valid on\nevery event of the organization.\n\nEach code has a computed `status` and a `usage` counter (number of discounted tickets), so you\ncan tell used codes from unused and expired ones. Use `expand=discount` to also get the label and\nthe events and rates the code applies to.\n\nDeleted codes are not removed from the list: they come back with the `removed` status. Filter\nwith `status__in` if you do not want them.\n\nPagination is enabled by default at 500 elements.\n",
+        "operationId": "orga_event_discount_codes_list",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/organization_id"
+          },
+          {
+            "$ref": "#/components/parameters/eventId"
+          },
+          {
+            "name": "status__in",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Comma-separated statuses to keep, for example `active,scheduled`. Values: `active`, `inactive`,\n`removed`, `unavailable`, `scheduled`, `expired`.\n",
+            "example": "active,scheduled"
+          },
+          {
+            "name": "usage",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "used",
+                "never"
+              ]
+            },
+            "description": "`used` keeps the codes that discounted at least one ticket, `never` the codes that were never used."
+          },
+          {
+            "name": "enabled",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Filter on the `enabled` flag."
+          },
+          {
+            "name": "discount_type",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "amount",
+                "percentage",
+                "grid"
+              ]
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Search in the code and in the label (`name`) of the promo code."
+          },
+          {
+            "name": "ordering",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Sort field: `code`, `created` or `id`. Prefix with `-` for descending order.",
+            "example": "-created"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Page size (default 500)."
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Number of items to skip. Next and previous pages are also given in the `Link` header."
+          },
+          {
+            "name": "expand",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Use `discount` to get the label, the type and the events and rates each code applies to, instead of the discount ID.",
+            "example": "discount"
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": [
+              "PyvarCapacity:DISCOUNT",
+              "PyvarCapacity:ADMIN"
+            ]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/discount-code"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Your token does not have the promo code permission on this organization"
+          },
+          "404": {
+            "description": "Organization or Event not found"
+          }
+        }
+      }
+    },
+    "/organizations/{organization_id}/events/{eventId}/discount-codes/{discount_code_id}": {
+      "get": {
+        "tags": [
+          "Promo codes"
+        ],
+        "summary": "Retrieve a promo code",
+        "description": "Retrieves one promo code with its status and usage. Use `expand=discount` to also get the label\nand the events and rates it applies to.\n",
+        "operationId": "orga_event_discount_codes_retrieve",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/organization_id"
+          },
+          {
+            "$ref": "#/components/parameters/eventId"
+          },
+          {
+            "$ref": "#/components/parameters/discount_code_id"
+          },
+          {
+            "name": "expand",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Use `discount` to get the discount object instead of its ID.",
+            "example": "discount"
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": [
+              "PyvarCapacity:DISCOUNT",
+              "PyvarCapacity:ADMIN"
+            ]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/discount-code"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Your token does not have the promo code permission on this organization"
+          },
+          "404": {
+            "description": "Organization, Event or promo code not found"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Promo codes"
+        ],
+        "summary": "Delete a promo code",
+        "description": "Deletes one promo code. To delete several codes at once, use the `async_bulk_delete` action of\n[Create, update or delete promo codes in bulk](#tag/Promo-codes/operation/orga_event_discount_codes_actions).\n\nThe code is marked as deleted: it can no longer be used, its status becomes `removed`, and it\nstill appears in the list. **The code value stays reserved**: you cannot create another code\nwith the same value. If you count codes against a quota on your side, do not count the\n`removed` ones.\n",
+        "operationId": "orga_event_discount_codes_delete",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/organization_id"
+          },
+          {
+            "$ref": "#/components/parameters/eventId"
+          },
+          {
+            "$ref": "#/components/parameters/discount_code_id"
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": [
+              "PyvarCapacity:DISCOUNT",
+              "PyvarCapacity:ADMIN"
+            ]
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Your token does not have the promo code permission on this organization"
+          },
+          "404": {
+            "description": "Organization, Event or promo code not found"
+          }
+        }
+      }
+    },
+    "/organizations/{organization_id}/events/{eventId}/discount-codes/actions": {
+      "post": {
+        "tags": [
+          "Promo codes"
+        ],
+        "summary": "Create, update or delete promo codes in bulk",
+        "description": "Creates, enables, disables, restores or deletes promo codes. The work runs in the background: the\ncall returns a `task_id` right away, and you follow the result with\n[List the status of background tasks](#tag/Async-tasks/operation/async_tasks_actions_list).\n\nChoose the operation with `type`:\n\n| `type` | What it does | `config` |\n| --- | --- | --- |\n| `async_bulk_create` | Creates one code, several codes, or generates a batch of unique codes (`bulk_quantity`). | A list of code definitions (see below). |\n| `async_bulk_update` | Enables or disables codes (`enabled`), or restores deleted codes (`removed: null`). | `{\"pks\": [...], \"enabled\": true}` or `{\"pks\": [...], \"removed\": null}` |\n| `async_bulk_delete` | Deletes codes. | `{\"pks\": [...]}` |\n\n### Creating codes\n\n- **Generate a batch**: set `bulk_quantity` (and optionally `prefix`). Codes are unique across your\n  organization, deleted codes included. The back office generates 100 codes at most per batch; stay under this limit.\n- **Create a code you chose**: set `code`.\n- **Expiration date**: set `end_datetime`. After this date the code is `expired` and refused at checkout. It is\n  not deleted: delete it yourself if you want to clean up.\n- **Attach codes to events and rates**: create the codes on one event by calling this endpoint\n  on that event (the event in the URL), or set `account_wide` to `true` to make them valid on every event\n  of the organization. Add `rates` to limit them to given ticket types of the event.\n- **Label**: `name` is the label shown in the back office, for example the name of a gallery.\n  Every code of a batch gets the same label.\n\nEach code of a batch is created on its own: if one fails, the others are still created. The failed\ncodes and their error are in `report.errors` of the task.\n\nTo change other properties of an existing code (for example its expiration date), there is no\npublic endpoint yet: delete the code and create a new one.\n",
+        "operationId": "orga_event_discount_codes_actions",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/organization_id"
+          },
+          {
+            "$ref": "#/components/parameters/eventId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "title": "async_bulk_create",
+                    "type": "object",
+                    "required": [
+                      "type",
+                      "config"
+                    ],
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "async_bulk_create"
+                        ]
+                      },
+                      "config": {
+                        "type": "array",
+                        "minItems": 1,
+                        "items": {
+                          "$ref": "#/components/schemas/create-config"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "title": "async_bulk_update",
+                    "type": "object",
+                    "required": [
+                      "type",
+                      "config"
+                    ],
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "async_bulk_update"
+                        ]
+                      },
+                      "config": {
+                        "type": "object",
+                        "required": [
+                          "pks"
+                        ],
+                        "properties": {
+                          "pks": {
+                            "type": "array",
+                            "items": {
+                              "type": "integer"
+                            },
+                            "description": "IDs of the promo codes."
+                          },
+                          "enabled": {
+                            "type": "boolean",
+                            "description": "`true` enables the codes, `false` disables them."
+                          },
+                          "removed": {
+                            "type": "null",
+                            "description": "Send `null` to restore deleted codes."
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "title": "async_bulk_delete",
+                    "type": "object",
+                    "required": [
+                      "type",
+                      "config"
+                    ],
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "async_bulk_delete"
+                        ]
+                      },
+                      "config": {
+                        "type": "object",
+                        "required": [
+                          "pks"
+                        ],
+                        "properties": {
+                          "pks": {
+                            "type": "array",
+                            "items": {
+                              "type": "integer"
+                            },
+                            "description": "IDs of the promo codes to delete."
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              "examples": {
+                "generate_batch": {
+                  "summary": "Generate 50 single-use codes that expire on 28 Feb 2027",
+                  "value": {
+                    "type": "async_bulk_create",
+                    "config": [
+                      {
+                        "name": "Galerie Alpha 2027",
+                        "organization": 12345,
+                        "discount_type": "percentage",
+                        "value": 100,
+                        "bulk_quantity": 50,
+                        "prefix": "ALPHA-",
+                        "quota": 1,
+                        "end_datetime": "2027-02-28T23:59:59Z",
+                        "account_wide": false
+                      }
+                    ]
+                  }
+                },
+                "restrict_to_rate": {
+                  "summary": "One code, limited to one rate, 5 EUR off",
+                  "value": {
+                    "type": "async_bulk_create",
+                    "config": [
+                      {
+                        "name": "Press",
+                        "organization": 12345,
+                        "discount_type": "amount",
+                        "value": 5,
+                        "code": "PRESS-2027",
+                        "rates": [
+                          {
+                            "rate": 678,
+                            "value": 5
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "delete_codes": {
+                  "summary": "Delete codes",
+                  "value": {
+                    "type": "async_bulk_delete",
+                    "config": {
+                      "pks": [
+                        109797280,
+                        109797281
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "PyvarCapacity:DISCOUNT",
+              "PyvarCapacity:ADMIN"
+            ]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The task was accepted. Use `task_id` to follow it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "task_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid payload, for example a code that already exists or a missing required field"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Your token does not have the promo code permission on this organization"
+          },
+          "404": {
+            "description": "Organization or Event not found"
+          }
+        }
+      }
+    },
+    "/async-tasks/actions": {
+      "get": {
+        "tags": [
+          "Async tasks"
+        ],
+        "summary": "List the status of background tasks",
+        "description": "Some operations (for example promo code creation) run in the background and give you a `task_id`.\nCall this endpoint with that ID to know if the task is finished and how many items succeeded.\nRepeat the `task_id` parameter to follow several tasks at once.\n\n`state` is `SUCCESS` when the task is done and `ERROR` when it failed; other values mean it is still running.\n`report` tells how many items were processed, and lists the ones that failed in `errors`.\n",
+        "operationId": "async_tasks_actions_list",
+        "parameters": [
+          {
+            "name": "task_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            "style": "form",
+            "explode": true,
+            "description": "ID returned by the call that started the task."
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "count": {
+                      "type": "integer"
+                    },
+                    "next": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "previous": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "task_id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "state": {
+                            "type": "string",
+                            "example": "SUCCESS"
+                          },
+                          "error": {
+                            "type": "string",
+                            "description": "Error message when `state` is `ERROR`."
+                          },
+                          "type": {
+                            "type": "string",
+                            "example": "async_bulk_create"
+                          },
+                          "task_created_at": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "task_started_at": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "date-time"
+                          },
+                          "task_ended_at": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "date-time"
+                          },
+                          "report": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "properties": {
+                              "count_items_total": {
+                                "type": "integer"
+                              },
+                              "count_items_success": {
+                                "type": "integer"
+                              },
+                              "count_items_error": {
+                                "type": "integer"
+                              },
+                              "errors": {
+                                "type": "array",
+                                "items": {}
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      }
+    },
+    "/organizations/{organization_id}/events/{eventId}/resale/validate": {
+      "get": {
+        "tags": [
+          "Resale"
+        ],
+        "summary": "Validate a resale ticket",
+        "description": "Validates a resale ticket based on its barcode.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/organization_id"
+          },
+          {
+            "$ref": "#/components/parameters/eventId"
+          },
+          {
+            "$ref": "#/components/parameters/barcode-2"
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": [
+              "PyvarCapacity:RESALE",
+              "PyvarCapacity:RESALE_API"
+            ]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resale validation successful",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "rate": {
+                      "type": "object",
+                      "description": "Details of the rate associated with the ticket",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "group_name": {
+                          "type": "string"
+                        },
+                        "price": {
+                          "type": "number",
+                          "format": "float"
+                        },
+                        "service_fee": {
+                          "type": "number"
+                        },
+                        "currency": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "type": "string"
+                        },
+                        "translations": {
+                          "$ref": "#/components/schemas/translations"
+                        },
+                        "is_membership_rate": {
+                          "type": "boolean"
+                        },
+                        "category_name": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "event": {
+                      "type": "object",
+                      "description": "Details of the event associated with the ticket",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "publication_status": {
+                          "type": "string"
+                        },
+                        "timezone": {
+                          "type": "string"
+                        },
+                        "description": {
+                          "type": "string"
+                        },
+                        "translations": {
+                          "$ref": "#/components/schemas/translations"
+                        },
+                        "start_date": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "end_date": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "currency": {
+                          "type": "string"
+                        },
+                        "default_language": {
+                          "type": "string"
+                        },
+                        "languages": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "is_seated": {
+                          "type": "boolean"
+                        },
+                        "is_member": {
+                          "type": "boolean"
+                        },
+                        "address": {
+                          "type": "object",
+                          "description": "Address details of the event",
+                          "properties": {
+                            "name": {
+                              "type": "string"
+                            },
+                            "address1": {
+                              "type": "string"
+                            },
+                            "address2": {
+                              "type": "string"
+                            },
+                            "state": {
+                              "type": "string"
+                            },
+                            "zip_code": {
+                              "type": "string"
+                            },
+                            "city": {
+                              "type": "string"
+                            },
+                            "country": {
+                              "type": "string"
+                            },
+                            "coordinates": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "organizations": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "description": "Details of the organization associated with the event",
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "timezone": {
+                                "type": "string"
+                              },
+                              "default_locale": {
+                                "type": "string"
+                              },
+                              "languages": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "currency": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        },
+                        "inventories": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "description": "Details of the inventory associated with the event",
+                            "properties": {
+                              "uuid": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "sub_inventories": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "description": "Details of the sub-inventory associated with the inventory",
+                                  "properties": {
+                                    "uuid": {
+                                      "type": "string",
+                                      "format": "uuid"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    },
+                                    "sub_inventories": {
+                                      "type": "array"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "barcode": {
+                      "type": "string"
+                    },
+                    "swappable": {
+                      "type": "boolean"
+                    },
+                    "valid": {
+                      "type": "boolean"
+                    },
+                    "buyer_email": {
+                      "type": "string"
+                    },
+                    "order_reference": {
+                      "type": "string"
+                    },
+                    "is_deleted": {
+                      "type": "boolean"
+                    },
+                    "deleted_date": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "is_refunded": {
+                      "type": "boolean"
+                    },
+                    "refund_date": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "booking_data": {
+                      "type": "object",
+                      "description": "Details of the booking associated with the ticket",
+                      "properties": {
+                        "inventory_name": {
+                          "type": "string"
+                        },
+                        "zone_name": {
+                          "type": "string"
+                        },
+                        "category_name": {
+                          "type": "string"
+                        },
+                        "is_seated": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request"
+          },
+          "404": {
+            "description": "Ticket not found"
+          }
+        }
+      }
+    },
+    "/organizations/{organization_id}/events/{eventId}/resale/swap": {
+      "post": {
+        "tags": [
+          "Resale"
+        ],
+        "summary": "Swap a resale ticket",
+        "description": "Swaps a resale ticket and updates customer details.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/organization_id"
+          },
+          {
+            "$ref": "#/components/parameters/eventId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/swap"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "PyvarCapacity:RESALE",
+              "PyvarCapacity:RESALE_API"
+            ]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Swap successful",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer",
+                      "description": "Unique identifier of the swapped ticket"
+                    },
+                    "barcode": {
+                      "type": "string",
+                      "description": "Barcode of the swapped ticket"
+                    },
+                    "pdf": {
+                      "type": "string",
+                      "format": "uri",
+                      "description": "URL to the PDF of the swapped ticket"
+                    },
+                    "order_reference": {
+                      "type": "string",
+                      "description": "Reference number of the order"
+                    },
+                    "already_swapped": {
+                      "type": "boolean",
+                      "description": "Indicates if the ticket was already swapped"
+                    }
+                  }
+                },
+                "examples": {
+                  "successfulSwap": {
+                    "summary": "Example of a successful swap response",
+                    "value": {
+                      "id": 359244747,
+                      "barcode": "66188726735784",
+                      "pdf": "https://www.weezevent.com/widget/passbook/pdf/v2_XXXX",
+                      "order_reference": "C8735E998502O318901",
+                      "already_swapped": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request"
+          },
+          "404": {
+            "description": "Ticket not found"
+          }
+        }
+      }
+    },
+    "/organizations/{organization_id}/events/{eventId}/swap_history": {
+      "get": {
+        "tags": [
+          "Resale"
+        ],
+        "summary": "Swap history",
+        "description": "Retrieves the history of swaps for a specific ticket based on its barcode",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/organization_id"
+          },
+          {
+            "$ref": "#/components/parameters/eventId"
+          },
+          {
+            "$ref": "#/components/parameters/barcode-2"
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": [
+              "PyvarCapacity:RESALE",
+              "PyvarCapacity:RESALE_API"
+            ]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request successful",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer",
+                      "description": "Unique identifier of the swapped ticket"
+                    },
+                    "barcode": {
+                      "type": "string",
+                      "description": "Barcode of the swapped ticket"
+                    },
+                    "pdf": {
+                      "type": "string",
+                      "format": "uri",
+                      "description": "URL to the PDF of the swapped ticket"
+                    },
+                    "order_reference": {
+                      "type": "string",
+                      "description": "Reference number of the order"
+                    },
+                    "already_swapped": {
+                      "type": "boolean",
+                      "description": "Indicates if the ticket was already swapped"
+                    }
+                  }
+                },
+                "examples": {
+                  "successfulSwap": {
+                    "summary": "Example of a successful swap_history response",
+                    "value": {
+                      "id": 359244747,
+                      "barcode": "66188726735784",
+                      "pdf": "https://www.weezevent.com/widget/passbook/pdf/v2_XXXX",
+                      "order_reference": "C8735E998502O318901",
+                      "already_swapped": false
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request"
+          },
+          "404": {
+            "description": "Ticket not found"
+          }
+        }
+      }
+    }
+  },
+  "webhooks": {
+    "Event": {
+      "post": {
+        "operationId": "webhookEvent",
+        "security": [],
+        "summary": "Event",
+        "tags": [
+          "Webhooks"
+        ],
+        "description": "An event was created or updated",
+        "requestBody": {
+          "description": "Information about the event",
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Webhook"
+                  },
+                  {
+                    "$ref": "#/components/schemas/EventWebhook"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Return a 2XX status to indicate that the data was received successfully"
+          }
+        }
+      }
+    },
+    "Attendee": {
+      "post": {
+        "operationId": "webhookAttendee",
+        "security": [],
+        "summary": "Attendee",
+        "tags": [
+          "Webhooks"
+        ],
+        "description": "An attendee was created or updated",
+        "requestBody": {
+          "description": "Information about the attendee",
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Webhook"
+                  },
+                  {
+                    "$ref": "#/components/schemas/AttendeeWebhook"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Return a 2XX status to indicate that the data was received successfully"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "OauthSecurity": {
+        "type": "oauth2",
+        "flows": {
+          "clientCredentials": {
+            "tokenUrl": "https://accounts.weezevent.com/realms/accounts/protocol/openid-connect/token",
+            "scopes": {}
+          }
+        }
+      },
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "To use the WeezTicket API you will need to do the following process:\n1. Generate an access token and add this HTTP header: `Authorization: Bearer <your-access-token>`\n2. Send your request to the API.\n"
+      }
+    },
+    "schemas": {
+      "Oauth2ClientCredentialsRequest": {
+        "type": "object",
+        "properties": {
+          "grant_type": {
+            "description": "The OAuth 2 authentication type (grant type).  \nMust be `client_credentials` here.\n",
+            "type": "string"
+          },
+          "client_id": {
+            "description": "The ID of the client.",
+            "type": "string"
+          },
+          "client_secret": {
+            "description": "The secret of the client.",
+            "type": "string"
+          }
+        }
+      },
+      "Oauth2ClientCredentialsResponse": {
+        "type": "object",
+        "properties": {
+          "access_token": {
+            "description": "The access token for the Client Credentials flow.",
+            "type": "string"
+          },
+          "expires_in": {
+            "description": "The expiry time in seconds of the access_token.",
+            "type": "integer",
+            "example": 300
+          },
+          "token_type": {
+            "description": "The token type for the Client Credentials flow.",
+            "type": "string",
+            "example": "Bearer"
+          },
+          "scope": {
+            "description": "The scope this access_token grants.",
+            "type": "string",
+            "example": "write"
+          }
+        }
+      },
+      "event-basic": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "id",
+            "example": 13718
+          },
+          "name": {
+            "type": "string",
+            "example": "My event"
+          },
+          "publication_status": {
+            "type": "string",
+            "example": "closed"
+          },
+          "time_status": {
+            "type": "string",
+            "example": "over"
+          },
+          "timezone": {
+            "type": "string",
+            "example": "Europe/Paris"
+          },
+          "description": {
+            "type": "string",
+            "example": ""
+          },
+          "address": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "example": ""
+              },
+              "address1": {
+                "type": "string",
+                "example": ""
+              },
+              "address2": {
+                "type": "string",
+                "example": ""
+              },
+              "state": {
+                "type": "string",
+                "example": ""
+              },
+              "zip_code": {
+                "type": "string",
+                "example": ""
+              },
+              "city": {
+                "type": "string",
+                "example": ""
+              },
+              "country": {
+                "type": "string",
+                "example": ""
+              },
+              "coordinates": {
+                "type": "string",
+                "example": null
+              }
+            }
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2013-09-01T12:00:00Z"
+          },
+          "end_date": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2013-09-01T12:00:00Z"
+          },
+          "picture": {
+            "type": "string",
+            "example": null
+          },
+          "full_picture": {
+            "type": "string",
+            "example": null
+          },
+          "subtitle": {
+            "type": "string",
+            "example": ""
+          },
+          "surtitle": {
+            "type": "string",
+            "example": ""
+          },
+          "website": {
+            "type": "string",
+            "example": ""
+          },
+          "status": {
+            "type": "string",
+            "example": "closed"
+          },
+          "type": {
+            "type": "string",
+            "example": "event"
+          },
+          "currency": {
+            "type": "string",
+            "example": "EUR"
+          },
+          "chart": {
+            "type": "string",
+            "example": "844bad67-c821-4f00-a886-2a6524bafbe3"
+          },
+          "site": {
+            "type": "string",
+            "example": null
+          },
+          "gemino_url": {
+            "type": "string",
+            "example": null
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "created": {
+            "type": "string",
+            "example": "2011-09-30T15:43:47Z"
+          },
+          "attendees": {
+            "type": "integer",
+            "example": 0
+          },
+          "inventories": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "organizations": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "use_sessions": {
+            "type": "boolean",
+            "example": false
+          },
+          "default_language": {
+            "type": "string",
+            "example": "fr"
+          },
+          "default_widget_access_code": {
+            "type": "string",
+            "example": null
+          },
+          "languages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "fr-fr",
+              "en-gb",
+              "es-es",
+              "it"
+            ]
+          },
+          "removed": {
+            "type": "string",
+            "format": "date-time",
+            "example": null
+          },
+          "tax_id": {
+            "type": "string",
+            "example": null
+          },
+          "subtype": {
+            "type": "string",
+            "example": "test"
+          },
+          "page_url": {
+            "type": "string",
+            "example": null
+          },
+          "is_seated": {
+            "type": "boolean",
+            "example": false
+          },
+          "is_moderation_enabled": {
+            "type": "boolean",
+            "example": false
+          },
+          "feature_flags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "FLAG",
+              "TEST_FLAG"
+            ]
+          },
+          "contact": {
+            "type": "integer",
+            "example": null
+          },
+          "spam_score": {
+            "type": "integer",
+            "example": 0
+          }
+        }
+      },
+      "event-details": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "My event"
+          },
+          "timezone": {
+            "type": "string",
+            "example": "Europe/Paris",
+            "description": "Europe/Paris"
+          },
+          "description": {
+            "type": "string",
+            "example": ""
+          },
+          "address": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "example": ""
+              },
+              "address1": {
+                "type": "string",
+                "example": ""
+              },
+              "address2": {
+                "type": "string",
+                "example": ""
+              },
+              "state": {
+                "type": "string",
+                "example": ""
+              },
+              "zip_code": {
+                "type": "string",
+                "example": ""
+              },
+              "city": {
+                "type": "string",
+                "example": ""
+              },
+              "country": {
+                "type": "string",
+                "example": ""
+              },
+              "coordinates": {
+                "type": "string",
+                "example": null
+              }
+            }
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2013-09-01T12:00:00Z",
+            "description": "2013-9-01"
+          },
+          "end_date": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2013-09-01T12:00:00Z",
+            "description": "2013-9-01"
+          },
+          "subtitle": {
+            "type": "string",
+            "example": ""
+          },
+          "surtitle": {
+            "type": "string",
+            "example": ""
+          },
+          "website": {
+            "type": "string",
+            "example": ""
+          },
+          "status": {
+            "type": "string",
+            "example": "closed"
+          },
+          "type": {
+            "type": "string",
+            "example": "event",
+            "description": "event"
+          },
+          "currency": {
+            "type": "string",
+            "example": "EUR",
+            "description": "EUR"
+          },
+          "site": {
+            "type": "string",
+            "example": null
+          },
+          "default_language": {
+            "type": "string",
+            "example": "fr",
+            "description": "fr"
+          },
+          "languages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "fr-fr",
+              "en-gb",
+              "es-es",
+              "it"
+            ],
+            "description": [
+              "fr-fr",
+              "en-gb",
+              "es-es",
+              "it"
+            ]
+          },
+          "subtype": {
+            "type": "string",
+            "example": "test"
+          }
+        },
+        "required": [
+          "name",
+          "start_date"
+        ]
+      },
+      "Timestampable": {
+        "type": "object",
+        "allOf": [
+          {
+            "type": "object"
+          },
+          {
+            "properties": {
+              "created": {
+                "description": "The creation date of the object / record.",
+                "type": "string",
+                "format": "date-time",
+                "example": "2015-03-30T15:21:43.782+02:00"
+              },
+              "updated": {
+                "description": "The last update date of the object / record.",
+                "type": "string",
+                "format": "date-time",
+                "example": "2015-04-10T18:00:02.982+02:00"
+              },
+              "removed": {
+                "description": "The deletion date of the object / record.",
+                "type": "string",
+                "format": "date-time",
+                "example": "2015-12-24T00:00:00.000+02:00"
+              }
+            }
+          }
+        ]
+      },
+      "event": {
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Timestampable"
+          },
+          {
+            "$ref": "#/components/schemas/event-basic"
+          },
+          {
+            "type": "object"
+          }
+        ]
+      },
+      "rate-basic": {
+        "type": "object",
+        "properties": {
+          "price": {
+            "type": "number",
+            "example": 15.06
+          },
+          "name": {
+            "type": "string",
+            "example": "My rate"
+          },
+          "description": {
+            "type": "string",
+            "example": "This is my first rate!"
+          },
+          "distributor": {
+            "type": "integer",
+            "description": "ID of the Rate Distributor (ex: Fnac = 1)",
+            "example": 1
+          }
+        }
+      },
+      "rate": {
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Timestampable"
+          },
+          {
+            "$ref": "#/components/schemas/rate-basic"
+          },
+          {
+            "type": "object"
+          }
+        ]
+      },
+      "booking": {
+        "description": "Booking of ticket",
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "booking_uuid": {
+            "type": "string",
+            "description": "Identification number of your Booking",
+            "example": "78967457-2ed8-4923-9b6d-ec18a2819368"
+          },
+          "booking_order": {
+            "type": "string",
+            "description": "Identification number of your Booking",
+            "example": "78967457-2ed8-4923-9b6d-ec18a2819368"
+          },
+          "inventory": {
+            "type": "string",
+            "description": "Identification number of your Inventory",
+            "example": "b5705914-77d3-4bab-b5f7-2608aa7af794"
+          },
+          "label": {
+            "type": "string",
+            "description": "Label of Booking",
+            "example": "Seat A"
+          },
+          "area_category": {
+            "type": "string",
+            "description": "Identification number of your Category in Area",
+            "example": "ffb2efff-2091-4280-9135-3029782162b6"
+          },
+          "area_zone": {
+            "type": "string",
+            "description": "Identification number of your Zone in Area",
+            "example": "ffb2efff-2091-4280-9135-3029782162b6"
+          },
+          "area_zone_name": {
+            "type": "string",
+            "description": "Name of Area",
+            "example": "North"
+          },
+          "contingent": {
+            "type": "string",
+            "description": "Identification number of your Contingent",
+            "example": "c46b3dae-7bad-4b68-aa9e-bf342908aa39"
+          },
+          "seat_uuid": {
+            "type": "string",
+            "description": "Identification number of your Seat",
+            "example": "c46b3dae-7bad-4b68-aa9e-bf342908aa39"
+          },
+          "seat_category": {
+            "type": "string",
+            "description": "Identification number of your Category in Seat",
+            "example": "c46b3dae-7bad-4b68-aa9e-bf342908aa39"
+          },
+          "seat_zone": {
+            "type": "string",
+            "description": "Identification number of your Zone in Seat",
+            "example": "c46b3dae-7bad-4b68-aa9e-bf342908aa39"
+          },
+          "seat_zone_name": {
+            "type": "string",
+            "description": "Name of Zone seat",
+            "example": "North"
+          },
+          "seat_metadata": {
+            "type": "object",
+            "description": "Meta datas of your seat (color, ... )",
+            "example": {}
+          },
+          "seat_access": {
+            "type": "string",
+            "description": "Access of your seat",
+            "example": "S1R1"
+          },
+          "seat_row": {
+            "type": "string",
+            "description": "Row of your seat",
+            "example": "R1"
+          },
+          "seat_seat": {
+            "type": "string",
+            "description": "Name of your seat",
+            "example": "S1"
+          },
+          "seat_x": {
+            "type": "integer",
+            "description": "Position X of your seat",
+            "example": 1
+          },
+          "seat_y": {
+            "type": "integer",
+            "description": "Position Y of your seat",
+            "example": 1
+          },
+          "rate": {
+            "type": "integer",
+            "description": "Rate id",
+            "example": 1
+          },
+          "rate_name": {
+            "type": "string",
+            "description": "Rate name",
+            "example": "My free rate"
+          },
+          "rate_category_name": {
+            "type": "string",
+            "description": "Name of group of rate",
+            "example": "My Group of rate"
+          },
+          "inventory_name": {
+            "type": "string",
+            "description": "Name of Inventory",
+            "example": "Stadium"
+          }
+        }
+      },
+      "minimal-attendee": {
+        "type": "object",
+        "description": "Minimal informations about attendees.",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Identification number of your Attendee",
+            "example": 1
+          },
+          "id_weez_ticket": {
+            "type": "string",
+            "description": "Identification number of ticket",
+            "example": "TXXXXXXOXXXXXEXXXXX"
+          },
+          "barcode": {
+            "type": "string",
+            "description": "Barcode of your ticket, composed by numbers",
+            "example": "XXXXXXXXXXXXXX"
+          },
+          "email": {
+            "type": "string",
+            "description": "Email of Attendee",
+            "example": "cynthiajohnson@gmail.com"
+          },
+          "first_name": {
+            "type": "string",
+            "description": "First name of Attendee",
+            "example": "John"
+          },
+          "last_name": {
+            "type": "string",
+            "description": "Last name of Attendee",
+            "example": "WeezDoe"
+          },
+          "membership_code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Membership code of Attendee, for membership event",
+            "example": "WE3Z"
+          },
+          "paid_price": {
+            "type": "string",
+            "description": "Price paid for the ticket",
+            "example": "10.0"
+          },
+          "scanned": {
+            "type": "boolean",
+            "description": "Is ticket is already scanned",
+            "example": "false"
+          },
+          "rate": {
+            "type": "integer",
+            "description": "Identification number of the ticket rate",
+            "example": 1
+          },
+          "event": {
+            "type": "integer",
+            "description": "Identification number of the event",
+            "example": 1
+          },
+          "form": {
+            "type": "object",
+            "description": "Form answers of your attendee",
+            "example": {}
+          },
+          "booking": {
+            "$ref": "#/components/schemas/booking"
+          },
+          "ticket_url": {
+            "description": "Url to download ticket pdf",
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "https://google.com"
+          },
+          "comment": {
+            "description": "Comment on your Attendee",
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": ""
+          },
+          "created": {
+            "description": "Created at timestamp of the record",
+            "type": "string",
+            "format": "date-time",
+            "example": "2015-03-30T15:21:43.782+02:00"
+          },
+          "removed": {
+            "description": "Created at timestamp of the record",
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "example": "2015-03-30T15:21:43.782+02:00"
+          }
+        }
+      },
+      "minimal-order": {
+        "type": "object",
+        "description": "Minimal informations about order",
+        "properties": {
+          "id_transaction": {
+            "type": "integer",
+            "description": "Identification number of your order",
+            "example": 1
+          },
+          "sold_date": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Date of transaction",
+            "example": "2021-04-04T05:19:13Z"
+          },
+          "buyer_email": {
+            "type": "string",
+            "description": "Buyer email",
+            "example": "name.last_name@weezevent.com"
+          },
+          "buyer_last_name": {
+            "type": "string",
+            "description": "Buyer last name",
+            "example": "WeezDoe"
+          },
+          "buyer_first_name": {
+            "type": "string",
+            "description": "Buyer first name",
+            "example": "John"
+          },
+          "transaction_reference": {
+            "type": "string",
+            "description": "Internal reference of your transaction",
+            "example": "CXEXXXXXOXXXXX"
+          },
+          "origin": {
+            "type": "string",
+            "description": "Origin of your transaction (web, guichet, ... )",
+            "example": "Weezevent Web"
+          },
+          "quantity": {
+            "type": "integer",
+            "description": "Number of tickets in your order",
+            "example": 2
+          },
+          "locale": {
+            "type": "string",
+            "description": "Language of order",
+            "example": "fr_FR"
+          },
+          "currency": {
+            "type": "string",
+            "description": "Currency of the transaction",
+            "example": "EUR"
+          },
+          "status": {
+            "type": "string",
+            "description": "Status of your order (valid, reservation, unknown)",
+            "example": "valid"
+          }
+        }
+      },
+      "attendee": {
+        "type": "object",
+        "description": "Informations about attendees.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/minimal-attendee"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "order": {
+                "$ref": "#/components/schemas/minimal-order"
+              }
+            }
+          }
+        ]
+      },
+      "barcode-attendee": {
+        "type": "object",
+        "description": "Attendee retrieved by barcode, including a TOTP secret for dynamic QR code generation.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/attendee"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "totp_secret": {
+                "type": "string",
+                "description": "Base64-encoded TOTP secret derived from the master key using HKDF-SHA256,\nscoped to `organization_id → event_id → barcode`.\n\n## Generating the TOTP code\n\nDecode the secret from base64, then generate a standard TOTP code (RFC 6238):\n- **Algorithm**: SHA-1\n- **Digits**: 6\n- **Time step**: 30 seconds\n\n```python\nimport base64\nfrom cryptography.hazmat.primitives import hashes\nfrom cryptography.hazmat.primitives.twofactor.totp import TOTP\n\nsecret_bytes = base64.b64decode(totp_secret)\ntotp = TOTP(secret_bytes, length=6, algorithm=hashes.SHA1(), time_step=30)\ncode = totp.generate(int(time.time())).decode(\"ascii\")  # e.g. \"343452\"\n```\n\n## Building the QR code payload\n\nEncode the following string as a QR code:\n\n```\n{barcode}\\nk:{TOTP}\\no:{origin}\n```\n\nWhere:\n- `{barcode}` — the attendee's barcode value (same as the path parameter)\n- `\\n` — a literal newline character\n- `k:{TOTP}` — the 6-digit TOTP code generated from this secret at the current time\n- `o:{origin}` — **optional** free-text field to track the scan origin\n  (e.g. `app-1`, `app-2`, `page-checkout`, `kiosk-3`). Omit the entire `o:` line if unused.\n\n**Example payload (with origin):**\n```\n66880072260150\nk:343452\no:app-1\n```\n\n**Example payload (without origin):**\n```\n66880072260150\nk:343452\n```\n\n## Validity window\n\nThe TOTP code changes every 30 seconds. Regenerate the QR code content and refresh\nthe displayed QR code on each new time window to keep it scannable by Butter.\n\nThe scanner accepts the current window and typically one adjacent window (±30 s)\nto account for clock drift.\n",
+                "example": "dGhpcyBpcyBhIGZha2UgYmFzZTY0IGV4YW1wbGU=",
+                "readOnly": true
+              }
+            }
+          }
+        ]
+      },
+      "invoice": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "description": "Invoice informations",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Identification number of the invoice",
+            "example": 1
+          },
+          "company": {
+            "type": "string",
+            "description": "Company of the customer",
+            "example": "Weezevent"
+          },
+          "vat_number": {
+            "type": "string",
+            "description": "VAT number of the customer",
+            "example": "FR 31 734820078"
+          },
+          "address": {
+            "type": "string",
+            "description": "Address of the customer",
+            "example": "106 avenue ambroise croizat"
+          },
+          "zip_code": {
+            "type": "string",
+            "description": "Zip code of the customer",
+            "example": "93060"
+          },
+          "city": {
+            "type": "string",
+            "description": "City of the customer",
+            "example": "Saint Denis"
+          },
+          "region": {
+            "type": "string",
+            "description": "Region of the customer",
+            "example": "Ile-de-france"
+          },
+          "country": {
+            "type": "string",
+            "description": "Country of the customer",
+            "example": "FR"
+          },
+          "information": {
+            "type": "string",
+            "description": "Information filled by the customer",
+            "example": ""
+          },
+          "pdf_url": {
+            "type": "string",
+            "description": "Link to download the invoice PDF",
+            "example": "https://www.weezevent.be/downloadFile?custom_uuid"
+          }
+        }
+      },
+      "order": {
+        "type": "object",
+        "description": "Information about Order",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/minimal-order"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "attendees": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/minimal-attendee"
+                }
+              },
+              "invoice": {
+                "$ref": "#/components/schemas/invoice"
+              }
+            }
+          }
+        ]
+      },
+      "discount": {
+        "type": "object",
+        "description": "Discount configuration attached to a promo code. Only returned with `expand=discount`.",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Label of the promo code in the back office.",
+            "example": "Galerie Alpha 2027"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "organization": {
+            "type": "integer"
+          },
+          "discount_type": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "grid",
+              "amount",
+              "percentage",
+              null
+            ],
+            "description": "- `amount`: fixed amount off each ticket.\n- `percentage`: percentage off each ticket.\n- `grid`: a specific amount off per rate (see the rules).\n"
+          },
+          "is_account_wide": {
+            "type": "boolean",
+            "description": "`true` when the code works on all the events of the organization."
+          },
+          "discount_rules": {
+            "type": "array",
+            "description": "Where the code applies and how much it takes off.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "organization": {
+                  "type": "integer"
+                },
+                "event": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "description": "Event the rule applies to. `null` means every event of the organization."
+                },
+                "rate": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "description": "Rate (ticket type) the rule is limited to. `null` means every rate."
+                },
+                "amount": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Amount off, for `amount` and `grid` types.",
+                  "example": "5.00"
+                },
+                "percentage": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Percentage off, for the `percentage` type."
+                }
+              }
+            }
+          }
+        }
+      },
+      "discount-code": {
+        "type": "object",
+        "description": "A promo code (called *discount code* in the API).",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true,
+            "example": 109797280
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "discount": {
+            "description": "ID of the discount configuration attached to the code. With `expand=discount`, the full\nobject is returned instead: its `name` (the label shown in the back office), its\n`discount_type`, and its `discount_rules` (which events and rates the code applies to, and the\namount or percentage).\n",
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "$ref": "#/components/schemas/discount"
+              }
+            ]
+          },
+          "code": {
+            "type": "string",
+            "description": "The code your customers type at checkout.",
+            "example": "GALERIE-K7M2PQ"
+          },
+          "start_datetime": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "The code cannot be used before this date. `null` means no start date."
+          },
+          "end_datetime": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "The code cannot be used after this date (it becomes `expired`). `null` means it never expires."
+          },
+          "quota": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Maximum number of discounted tickets for this code. `null` means unlimited. Once `usage`\nreaches `quota`, the status becomes `unavailable`.\n",
+            "example": 1
+          },
+          "usage": {
+            "type": "integer",
+            "readOnly": true,
+            "description": "Number of tickets that were discounted with this code.",
+            "example": 0
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "`false` means the code was disabled (status `inactive`). It can be enabled again."
+          },
+          "status": {
+            "type": "string",
+            "readOnly": true,
+            "enum": [
+              "active",
+              "inactive",
+              "removed",
+              "unavailable",
+              "scheduled",
+              "expired"
+            ],
+            "description": "Computed status. When several apply, the first one in this list wins:\n\n1. `removed`: the code was deleted.\n2. `unavailable`: `usage` reached `quota`.\n3. `scheduled`: `start_datetime` is in the future.\n4. `expired`: `end_datetime` is in the past.\n5. `inactive`: `enabled` is `false`.\n6. `active`: the code can be used.\n"
+          },
+          "event": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "ID of the event the code was created on."
+          }
+        }
+      },
+      "create-config": {
+        "type": "object",
+        "required": [
+          "name",
+          "organization",
+          "discount_type",
+          "value"
+        ],
+        "description": "One promo code to create, or one batch of codes to generate (when `bulk_quantity` is set).",
+        "properties": {
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Label of the code (or of the batch) in the back office, for example a gallery name. The key is required, the value can be `null`.",
+            "example": "Galerie Alpha 2027"
+          },
+          "organization": {
+            "type": "integer",
+            "description": "ID of your organization (the same as in the URL)."
+          },
+          "discount_type": {
+            "type": "string",
+            "enum": [
+              "amount",
+              "percentage",
+              "grid"
+            ],
+            "description": "- `amount`: fixed amount off each ticket (`value`).\n- `percentage`: percentage off each ticket (`value`, 100 at most).\n- `grid`: a specific amount per rate. `rates` is then required, `value` is ignored (send `null`).\n"
+          },
+          "value": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "Amount or percentage. Must not be `0` or `null` unless `discount_type` is `grid`.",
+            "example": 10
+          },
+          "code": {
+            "type": "string",
+            "description": "The code to create. Use it for a single code. Leave it out when you set `bulk_quantity`.",
+            "example": "GALERIE-ALPHA-1"
+          },
+          "bulk_quantity": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "description": "Number of unique codes to generate automatically (for example `50`). Each code is 6 random\ncharacters (letters and digits, without `O`, `0`, `1`, `I`), after the optional `prefix`.\n\nThe back office generates 100 codes at most per batch; stay under this limit.\n",
+            "example": 50
+          },
+          "prefix": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Text put in front of every generated code. Only used with `bulk_quantity`.",
+            "example": "ALPHA-"
+          },
+          "quota": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "How many discounted tickets each code allows. `1` makes a single-use code. `null` means unlimited.\n",
+            "example": 1
+          },
+          "start_datetime": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "First moment the code can be used. `null` means immediately."
+          },
+          "end_datetime": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Expiration date. After it, the code is `expired` and refused at checkout. `null` means it never expires.",
+            "example": "2027-02-28T23:59:59Z"
+          },
+          "enabled": {
+            "type": "boolean",
+            "default": true
+          },
+          "account_wide": {
+            "type": "boolean",
+            "description": "`true` makes the codes valid on every event of the organization instead of only the event in\nthe URL.\n"
+          },
+          "rates": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "description": "Limits the codes to specific rates (ticket types) of the event. Without it, the codes apply\nto all the rates. For `amount` and `percentage` types, each `value` must be equal to the main\n`value`.\n",
+            "items": {
+              "type": "object",
+              "required": [
+                "rate"
+              ],
+              "properties": {
+                "rate": {
+                  "type": "integer",
+                  "description": "Rate ID, see the Rate endpoints."
+                },
+                "value": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "description": "Amount off for this rate (required for `grid`)."
+                }
+              }
+            }
+          }
+        }
+      },
+      "translations": {
+        "type": "object",
+        "description": "Translations of the fields",
+        "additionalProperties": {
+          "type": "object",
+          "description": "Field name as key, and object as value",
+          "additionalProperties": {
+            "type": "string",
+            "description": "Locale as key, and translated value as value"
+          }
+        }
+      },
+      "swap": {
+        "type": "object",
+        "properties": {
+          "ticket": {
+            "type": "object",
+            "properties": {
+              "barcode": {
+                "type": "string",
+                "description": "Barcode of the ticket to be swapped"
+              }
+            }
+          },
+          "customer": {
+            "type": "object",
+            "properties": {
+              "first_name": {
+                "type": "string",
+                "description": "First name of the customer"
+              },
+              "last_name": {
+                "type": "string",
+                "description": "Last name of the customer"
+              },
+              "email": {
+                "type": "string",
+                "format": "email",
+                "description": "Email of the customer"
+              }
+            }
+          }
+        },
+        "required": [
+          "ticket",
+          "customer"
+        ]
+      },
+      "Webhook": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "The type of the object transmitted by this webhook.\n",
+            "enum": [
+              "transaction",
+              "wallet",
+              "refill",
+              "scan",
+              "transfer",
+              "event",
+              "attendee"
+            ]
+          },
+          "method": {
+            "type": "string",
+            "description": "The type of action that triggered the webhook.",
+            "enum": [
+              "create",
+              "update",
+              "delete"
+            ]
+          },
+          "origin": {
+            "type": "string",
+            "description": "Backend source (internal name of the micro-service originating the webhook message.  \n`gill`: WeezPay  \n`butter`: WeezAccess  \n`pyvar`: WeezTicket\n",
+            "enum": [
+              "gill",
+              "butter",
+              "pyvar"
+            ]
+          },
+          "organization_id": {
+            "type": "integer",
+            "description": "Organization ID in Weezevent system"
+          },
+          "id": {
+            "type": "integer",
+            "description": "Object Id"
+          }
+        }
+      },
+      "EventWebhook": {
+        "type": "object",
+        "example": {
+          "codex": {
+            "collection": "weez:event",
+            "id": "2464005",
+            "references": {
+              "weez:organization": "818075"
+            }
+          },
+          "event_id": 2464005,
+          "id": 2464005,
+          "method": "update",
+          "organization_id": 818075,
+          "origin": "pyvar",
+          "type": "event",
+          "values": {
+            "address": {
+              "address1": "10 Rue Morice",
+              "address2": "",
+              "city": "Clichy",
+              "coordinates": null,
+              "country": "FR",
+              "name": "Weezevent",
+              "state": "Île-de-France",
+              "zip_code": "92110"
+            },
+            "description": "<p>Description (rich text)</p>",
+            "end_date": "2028-09-14T15:00:00Z",
+            "full_picture": "https://static.weezevent.com/ticket/images/O818075/3d9e30bf-1d19-484c-8ecc-2f9eb8258ada.png",
+            "id": 2464005,
+            "name": "New event to test webhook",
+            "picture": "https://wzeweb-p-visuelorga-evn-affiche-thumb.s3.eu-west-1.amazonaws.com/3d9e30bf-1d19-484c-8ecc-2f9eb8258ada.thumb0350.1789389201.png",
+            "publication_status": "published",
+            "start_date": "2027-09-14T15:00:00Z",
+            "status": "published",
+            "subtitle": "",
+            "surtitle": "",
+            "time_status": "upcoming",
+            "timezone": "Europe/London",
+            "translations": {},
+            "use_sessions": false,
+            "website": ""
+          }
+        },
+        "properties": {
+          "values": {
+            "description": "Event details",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/event-details"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "integer",
+                    "description": "Identification number of the event",
+                    "example": 2464005
+                  },
+                  "picture": {
+                    "type": "string",
+                    "description": "URL of the event thumbnail picture",
+                    "example": null
+                  },
+                  "full_picture": {
+                    "type": "string",
+                    "description": "URL of the event full-size picture",
+                    "example": null
+                  },
+                  "publication_status": {
+                    "type": "string",
+                    "description": "Publication status of the event",
+                    "example": "published"
+                  },
+                  "time_status": {
+                    "type": "string",
+                    "description": "Time status of the event (e.g. upcoming, over)",
+                    "example": "upcoming"
+                  },
+                  "use_sessions": {
+                    "type": "boolean",
+                    "description": "Whether the event uses sessions",
+                    "example": false
+                  },
+                  "translations": {
+                    "type": "object",
+                    "description": "Translations of the event fields per language",
+                    "example": {}
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "AttendeeWebhook": {
+        "type": "object",
+        "example": {
+          "id": 561869079,
+          "method": "create",
+          "organization_id": 818075,
+          "origin": "pyvar",
+          "type": "attendee",
+          "values": {
+            "barcode": "66036567336104",
+            "booking": {
+              "area_category": "1cf45f68-c2d0-4541-a74d-19a63a375a07",
+              "area_zone": "472cf1e9-9d48-470e-bba6-817ae4b4eed6",
+              "area_zone_name": "Zone de placement libre",
+              "booking_order": "383ff330-2bcb-47fa-871f-27de3c87c004",
+              "booking_uuid": "fdf0893f-8de5-4ad8-80f4-2bb3aa94e63b",
+              "contingent": null,
+              "inventory": "99a3bb13-2895-4b48-a798-ba8216942fdc",
+              "inventory_name": "Emoji",
+              "inventory_start_date": null,
+              "inventory_weez_date_id": null,
+              "label": "Zone de placement libre",
+              "rate": "5352014",
+              "rate_category_color": "#f8e71c",
+              "rate_category_name": "Placement Libre",
+              "rate_name": "E"
+            },
+            "buyer_email": "",
+            "buyer_first_name": "",
+            "buyer_form": [],
+            "buyer_last_name": "",
+            "comment": "",
+            "commission": "0.0000",
+            "count_moderation_mail_sent": 0,
+            "created": "2026-09-14T12:28:06.991944Z",
+            "email": "",
+            "event": "1328190",
+            "event_id": 1328190,
+            "fees_amount_ht": "0.00",
+            "fees_amount_ttc": "0.00",
+            "first_name": "",
+            "form": [],
+            "id": 561869079,
+            "id_transaction": 208378199,
+            "id_weez_ticket": "T114E1328190O818075",
+            "is_allowed_for_access": true,
+            "last_name": "",
+            "membership_code": null,
+            "moderation_status": "pending",
+            "order_date": "2026-09-14T12:27:18Z",
+            "order_origin": "weez_manual_add",
+            "order_reference": "C89E1328190O818075",
+            "organization_id": 818075,
+            "paid_price": "10.00",
+            "price_ticket": "10.00",
+            "rate": "5352014",
+            "reduction_amount": "0.00",
+            "refund_ticket_office": false,
+            "refund_ticket_office_amount": "0.00",
+            "removed": null,
+            "scanned": false,
+            "status": "paid",
+            "tax": 4,
+            "ticket_url": "https://www.weezevent.com/widget/passbook/pdf/v2...unique url of pdf...In0=",
+            "upgraded_from": null,
+            "utm_origin": {
+              "utm_source": "newsletter",
+              "utm_medium": "email",
+              "utm_campaign": "summer2026"
+            }
+          }
+        },
+        "properties": {
+          "values": {
+            "description": "Attendee details",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/minimal-attendee"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "buyer_email": {
+                    "type": "string",
+                    "description": "Email of the ticket buyer",
+                    "example": "cynthiajohnson@gmail.com"
+                  },
+                  "buyer_first_name": {
+                    "type": "string",
+                    "description": "First name of the ticket buyer",
+                    "example": "John"
+                  },
+                  "buyer_last_name": {
+                    "type": "string",
+                    "description": "Last name of the ticket buyer",
+                    "example": "WeezDoe"
+                  },
+                  "buyer_form": {
+                    "type": "object",
+                    "description": "Form answers of the ticket buyer",
+                    "example": {}
+                  },
+                  "commission": {
+                    "type": "string",
+                    "description": "Commission collected on the ticket",
+                    "example": "0.0000"
+                  },
+                  "count_moderation_mail_sent": {
+                    "type": "integer",
+                    "description": "Number of moderation emails sent for this attendee",
+                    "example": 0
+                  },
+                  "event_id": {
+                    "type": "integer",
+                    "description": "Identification number of the event",
+                    "example": 1328190
+                  },
+                  "fees_amount_ht": {
+                    "type": "string",
+                    "description": "Fees amount excluding taxes",
+                    "example": "0.00"
+                  },
+                  "fees_amount_ttc": {
+                    "type": "string",
+                    "description": "Fees amount including taxes",
+                    "example": "0.00"
+                  },
+                  "id_transaction": {
+                    "type": "integer",
+                    "description": "Identification number of the transaction linked to this ticket",
+                    "example": 208378199
+                  },
+                  "is_allowed_for_access": {
+                    "type": "boolean",
+                    "description": "Whether the attendee is allowed for access",
+                    "example": true
+                  },
+                  "moderation_status": {
+                    "type": "string",
+                    "description": "Moderation status of the ticket",
+                    "example": "pending"
+                  },
+                  "order_date": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "Date at which the order was placed",
+                    "example": "2026-09-14T12:27:18Z"
+                  },
+                  "order_origin": {
+                    "type": "string",
+                    "description": "Origin channel of the order",
+                    "example": "weez_manual_add"
+                  },
+                  "order_reference": {
+                    "type": "string",
+                    "description": "Reference of the order this attendee belongs to",
+                    "example": "C89E1328190O818075"
+                  },
+                  "organization_id": {
+                    "type": "integer",
+                    "description": "Identification number of the organization",
+                    "example": 818075
+                  },
+                  "price_ticket": {
+                    "type": "string",
+                    "description": "Original price of the ticket",
+                    "example": "10.00"
+                  },
+                  "reduction_amount": {
+                    "type": "string",
+                    "description": "Reduction amount applied on the ticket",
+                    "example": "0.00"
+                  },
+                  "refund_ticket_office": {
+                    "type": "boolean",
+                    "description": "Whether the ticket was refunded at the ticket office",
+                    "example": false
+                  },
+                  "refund_ticket_office_amount": {
+                    "type": "string",
+                    "description": "Amount refunded at the ticket office",
+                    "example": "0.00"
+                  },
+                  "status": {
+                    "type": "string",
+                    "description": "Payment status of the ticket",
+                    "example": "paid"
+                  },
+                  "tax": {
+                    "type": "integer",
+                    "description": "Tax rate applied to the ticket",
+                    "example": 4
+                  },
+                  "utm_origin": {
+                    "type": "object",
+                    "description": "UTM tracking parameters of the order this attendee belongs to (for example `utm_source`, `utm_medium`, `utm_campaign`). Empty object when the order has none.",
+                    "additionalProperties": {
+                      "type": "string"
+                    },
+                    "example": {
+                      "utm_source": "newsletter",
+                      "utm_medium": "email",
+                      "utm_campaign": "summer2026"
+                    }
+                  },
+                  "upgraded_from": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "description": "Identification number of the attendee this ticket was upgraded from",
+                    "example": null
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "parameters": {
+      "organization_id": {
+        "name": "organization_id",
+        "in": "path",
+        "schema": {
+          "type": "integer"
+        },
+        "required": true,
+        "description": "ID of the current Organization"
+      },
+      "event_expand": {
+        "in": "query",
+        "name": "expand",
+        "schema": {
+          "type": "string"
+        },
+        "description": "Allows to retrieve linked objects instead of their ids. Allowed values are: `forms`, `contact`"
+      },
+      "event_id": {
+        "in": "query",
+        "name": "id",
+        "schema": {
+          "type": "integer"
+        },
+        "description": "Filter on event id for a given organizer.",
+        "example": 13718
+      },
+      "event_name": {
+        "in": "query",
+        "name": "name",
+        "schema": {
+          "type": "string"
+        },
+        "description": "Filter on event name for a given organizer.",
+        "example": "test"
+      },
+      "event__chart": {
+        "in": "query",
+        "name": "chart",
+        "schema": {
+          "type": "string"
+        },
+        "description": "Filter on chart id for a given organizer.",
+        "example": "844bad67-c821-4f00-a886-2a6524bafbe3"
+      },
+      "event_publication_status_in": {
+        "in": "query",
+        "name": "publication_status__in",
+        "schema": {
+          "type": "string"
+        },
+        "description": "Filter on event's publication status for a given organizer.",
+        "example": "draft"
+      },
+      "event_end_date": {
+        "in": "query",
+        "name": "end_date",
+        "schema": {
+          "type": "string"
+        },
+        "description": "Filter on event's end date for a given organizer.",
+        "example": "2023-3-8"
+      },
+      "event_tag__in": {
+        "in": "query",
+        "name": "tag__in",
+        "schema": {
+          "type": "integer"
+        },
+        "description": "Filter on event's tags id for a given organizer.",
+        "example": 78
+      },
+      "event_time_status": {
+        "in": "query",
+        "name": "time_status",
+        "schema": {
+          "type": "string"
+        },
+        "description": "Filter on event's time status for a given organizer.",
+        "example": "upcoming"
+      },
+      "event_ordering": {
+        "in": "query",
+        "name": "ordering",
+        "schema": {
+          "type": "string"
+        },
+        "description": "Order events list for a given organizer.",
+        "example": "id, name, start_date"
+      },
+      "eventId": {
+        "name": "eventId",
+        "in": "path",
+        "schema": {
+          "type": "integer"
+        },
+        "required": true,
+        "description": "ID of the current Event"
+      },
+      "expand": {
+        "in": "query",
+        "name": "expand",
+        "schema": {
+          "type": "array"
+        },
+        "description": "Allows to retrieve linked objects instead of their ids. Allowed values are: `group`, `relays`"
+      },
+      "attendee_id": {
+        "name": "attendee_id",
+        "in": "path",
+        "schema": {
+          "type": "integer"
+        },
+        "required": true,
+        "description": "ID of the current Attendee"
+      },
+      "include_deleted": {
+        "in": "query",
+        "name": "include_deleted",
+        "schema": {
+          "type": "boolean"
+        },
+        "description": "Also return attendees that were removed (default: false).\nA removed attendee has a `removed` date.\n",
+        "example": true
+      },
+      "order__status__in": {
+        "in": "query",
+        "name": "order__status__in",
+        "schema": {
+          "type": "string"
+        },
+        "description": "Filter on order status. Possible choices are valid, reservation and unknown",
+        "example": "valid,unknown"
+      },
+      "rate__in": {
+        "in": "query",
+        "name": "rate__in",
+        "schema": {
+          "type": "string"
+        },
+        "description": "Filter on id rate.",
+        "example": "1,2,3,4"
+      },
+      "order__sold_date_before": {
+        "in": "query",
+        "name": "order__sold_date_before",
+        "schema": {
+          "type": "string"
+        },
+        "description": "Filter on order sold date before.",
+        "example": "2018-12-30"
+      },
+      "order__sold_date_after": {
+        "in": "query",
+        "name": "order__sold_date_after",
+        "schema": {
+          "type": "string"
+        },
+        "description": "Filter on order sold date after.",
+        "example": "2018-12-30"
+      },
+      "scan_status": {
+        "in": "query",
+        "name": "scan_status",
+        "schema": {
+          "type": "boolean"
+        },
+        "description": "Filter on scan status of attendee.",
+        "example": true
+      },
+      "booking__seat__zone__in": {
+        "in": "query",
+        "name": "booking__seat__zone__in",
+        "schema": {
+          "type": "string"
+        },
+        "description": "Filter on zone of seat.",
+        "example": "3e62c62f-757f-4c0f-8380-52d950598146,2307d0ad-5893-4950-b64f-771463db8935"
+      },
+      "booking__inventory__in": {
+        "in": "query",
+        "name": "booking__inventory__in",
+        "schema": {
+          "type": "string"
+        },
+        "description": "Filter on Inventory of booking.",
+        "example": "3e62c62f-757f-4c0f-8380-52d950598146,2307d0ad-5893-4950-b64f-771463db8935"
+      },
+      "booking__rate__in": {
+        "in": "query",
+        "name": "booking__rate__in",
+        "schema": {
+          "type": "string"
+        },
+        "description": "Filter on Rate of booking.",
+        "example": "1,2,3,4"
+      },
+      "buyer_email": {
+        "in": "query",
+        "name": "buyer_email",
+        "schema": {
+          "type": "string"
+        },
+        "description": "Filter on buyer email of Order.",
+        "example": "john.weezdoe@weezevent.com"
+      },
+      "partner_id": {
+        "in": "query",
+        "name": "partner_id",
+        "schema": {
+          "type": "string"
+        },
+        "description": "Filter on Partner id that booking belong.",
+        "example": "d65161d5-19f9-477e-981b-2d649bee5334,3e62c62f-757f-4c0f-8380-52d950598146"
+      },
+      "rate_template__in": {
+        "in": "query",
+        "name": "rate_template__in",
+        "schema": {
+          "type": "string"
+        },
+        "description": "Filter Attendee on rate template that attendee's rate belong.",
+        "example": "d65161d5-19f9-477e-981b-2d649bee5334,3e62c62f-757f-4c0f-8380-52d950598146"
+      },
+      "modified__gt": {
+        "in": "query",
+        "name": "modified__gt",
+        "schema": {
+          "type": "string"
+        },
+        "description": "Filter Attendee on last update greater than the date filled.",
+        "example": "2021-04-26"
+      },
+      "barcode": {
+        "in": "path",
+        "name": "barcode",
+        "schema": {
+          "type": "string"
+        },
+        "required": true,
+        "description": "The barcode of the ticket.",
+        "example": "66880072260150"
+      },
+      "order_id": {
+        "name": "order_id",
+        "in": "path",
+        "schema": {
+          "type": "integer"
+        },
+        "required": true,
+        "description": "ID of the current Order"
+      },
+      "id_transaction__in": {
+        "in": "query",
+        "name": "id_transaction__in",
+        "schema": {
+          "type": "string"
+        },
+        "description": "Filter on id transactions.",
+        "example": "1,2,3,4"
+      },
+      "discount_code_id": {
+        "name": "discount_code_id",
+        "in": "path",
+        "schema": {
+          "type": "integer"
+        },
+        "required": true,
+        "description": "ID of the promo code (discount code)"
+      },
+      "barcode-2": {
+        "in": "query",
+        "name": "barcode",
+        "schema": {
+          "type": "string"
+        },
+        "required": true,
+        "description": "Filter on a barcode.",
+        "example": "66880072260150"
+      }
+    }
+  }
+}

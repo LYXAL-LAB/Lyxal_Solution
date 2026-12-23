@@ -1,0 +1,63 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "tracking_number": "3SABCD1234567",
+    "contents_sales_price": {
+      "price": 10.55,
+      "currency": "EUR"
+    },
+    "contents_purchase_price": {
+      "price": 8,
+      "currency": "EUR"
+    },
+    "contents_description": "The parcel contains 3 T-shirts and 1 pair of shoes.",
+    "parcel_exterior_description": "The box has our branding.",
+    "sales_invoice": {
+      "file_token": "b90e7a70-57c6-4338-992a-eae50d637261-6170706c69636174696f6e2f706466"
+    },
+    "purchase_invoice": {
+      "file_token": "b90e7a70-57c6-4338-992a-eae50d637261-6170706c69636174696f6e2f706466"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v3/dsf/tickets/delay",
+    "query": {},
+    "body_json": {
+      "tracking_number": "3SABCD1234567",
+      "contents_sales_price": {
+        "price": 10.55,
+        "currency": "EUR"
+      },
+      "contents_purchase_price": {
+        "price": 8,
+        "currency": "EUR"
+      },
+      "contents_description": "The parcel contains 3 T-shirts and 1 pair of shoes.",
+      "parcel_exterior_description": "The box has our branding.",
+      "sales_invoice": {
+        "file_token": "b90e7a70-57c6-4338-992a-eae50d637261-6170706c69636174696f6e2f706466"
+      },
+      "purchase_invoice": {
+        "file_token": "b90e7a70-57c6-4338-992a-eae50d637261-6170706c69636174696f6e2f706466"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 202,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ticket_id": 155
+    }
+  },
+  "output": {
+    "ticket_id": 155
+  }
+}

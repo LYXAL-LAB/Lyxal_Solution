@@ -1,0 +1,615 @@
+# Sendcloud — API v3 (expéditions, étiquettes, retours, enlèvements, points relais, commandes).
+# Descriptions OpenAPI 3.1 publiées par Sendcloud sous licence Apache 2.0 (info.license), une par
+# domaine de l'API : 32 des 34 fichiers recopiés sans modification dans specs/sendcloud/ (auth :
+# point de jeton d'un autre hôte, repris dans [auth] ; webhooks : messages reçus, lus pour le
+# déclencheur). Réunies par le générateur (même adresse de base).
+[connector]
+id = "sendcloud"
+version = "0.1.0"
+stability = "beta"
+categories = ["logistics"]
+documentation = "https://sendcloud.dev/api/v3"
+
+[source]
+path = "../../specs/sendcloud"
+url = "https://sendcloud.dev/llms.txt (liste des 34 descriptions OpenAPI de l'API v3, téléchargées le 2026-12-23 ; 32 recopiées sans modification)"
+download = "https://sendcloud.dev/.openapi/v3/shipments/openapi.yaml"
+license = "Apache 2.0 (info.license de chaque description), recopiées avec le texte de la licence dans crates/lyxal_connect/specs/sendcloud/LICENSE"
+
+[services.files]
+shipments = "shipments"
+ship-an-order = "shipments"
+carriers-dp = "shipments"
+duties-and-taxes = "shipments"
+parcel-documents = "parcels"
+parcel-statuses = "parcels"
+parcel-tracking = "parcels"
+shipping-options = "shipping_options"
+compat = "shipping_options"
+dynamic-checkout = "shipping_options"
+orders = "orders"
+integrations = "integrations"
+returns = "returns"
+pickups = "pickups"
+service-points = "service_points"
+saved-contacts = "addresses"
+sender-addresses = "addresses"
+contracts = "contracts"
+cut-off-times = "shipping_settings"
+shipping-defaults = "shipping_settings"
+shipping-rules = "shipping_settings"
+invoices = "invoices"
+invoice-items = "invoices"
+exchange-rates = "invoices"
+analytics = "analytics"
+reporting = "analytics"
+support = "support"
+event-subscriptions = "event_subscriptions"
+events = "account"
+user = "account"
+organization = "account"
+brands = "account"
+
+[services.labels.account]
+fr = "Compte, marques et événements"
+en = "Account, brands and events"
+
+[services.labels.addresses]
+fr = "Contacts enregistrés et adresses d'expédition"
+en = "Saved contacts and sender addresses"
+
+[services.labels.analytics]
+fr = "Délais de transport et rapports"
+en = "Transit times and reports"
+
+[services.labels.contracts]
+fr = "Contrats transporteurs"
+en = "Carrier contracts"
+
+[services.labels.event_subscriptions]
+fr = "Abonnements aux événements"
+en = "Event subscriptions"
+
+[services.labels.integrations]
+fr = "Intégrations de boutiques"
+en = "Shop integrations"
+
+[services.labels.invoices]
+fr = "Factures Sendcloud et taux de change"
+en = "Sendcloud invoices and exchange rates"
+
+[services.labels.orders]
+fr = "Commandes"
+en = "Orders"
+
+[services.labels.parcels]
+fr = "Colis : documents, statuts et suivi"
+en = "Parcels: documents, statuses and tracking"
+
+[services.labels.pickups]
+fr = "Enlèvements"
+en = "Pickups"
+
+[services.labels.returns]
+fr = "Retours"
+en = "Returns"
+
+[services.labels.service_points]
+fr = "Points relais"
+en = "Service points"
+
+[services.labels.shipments]
+fr = "Expéditions et étiquettes"
+en = "Shipments and labels"
+
+[services.labels.shipping_options]
+fr = "Options et tarifs d'expédition"
+en = "Shipping options and prices"
+
+[services.labels.shipping_settings]
+fr = "Règles, valeurs par défaut et heures limites"
+en = "Shipping rules, defaults and cut-off times"
+
+[services.labels.support]
+fr = "Assistance : tickets et réclamations"
+en = "Support: tickets and claims"
+
+# Clé publique et clé secrète d'une intégration « API » de Sendcloud : connexion d'application
+# OAuth 2.0 (client_credentials au point de jeton account.sendcloud.com, client en Basic, portée
+# « api » de l'exemple de la documentation, jeton d'une heure sans jeton de renouvellement), ou
+# Basic à chaque appel (clé publique en identifiant, clé secrète en mot de passe). La description
+# donne les deux en alternatives sur chaque opération.
+[auth]
+entries = [
+    { kind = "oauth2_client_credentials", apply = "bearer", token_url = "https://account.sendcloud.com/oauth2/token", client_auth = "client_secret_basic", default_scopes = ["api"] },
+    { kind = "basic", apply = "basic" },
+]
+
+# Erreurs : codes HTTP (401, 403, 404, 422, 429) ; le corps { errors: [ … ] } n'est pas repris
+[errors]
+style = "http_status"
+
+# Débit documenté (« Rate limits ») : 1 000 lectures et 100 écritures par minute ; le plus bas
+# retenu (1,6 par seconde, arrondi à 1)
+[rate_limit]
+per_second = 1
+level = "connection"
+
+# Documents d'un colis (étiquette, déclaration en douane, lettre de transport) : PDF par défaut,
+# rendus { size, content_type, content_base64 } (l'en-tête Accept de la description, qui choisit
+# ZPL ou PNG, n'est pas repris)
+[output]
+binary = true
+
+[output.operations]
+# Liste des retours : corps entier rendu (next, previous, data), voir [pagination.operations]
+return_list = {}
+
+# Listes à curseur : page suivante lue dans l'en-tête Link (guide « Pagination »), choisi par le
+# générateur. Liste des retours : adresses next et previous rendues dans le corps, en http://
+# dans l'exemple de la description : jamais suivies, cursor et page_size gardés en entrées
+[pagination.operations]
+return_list = { style = "none" }
+
+# Requêtes POST qui ne font que lire (calculs, contrôles et listes filtrées par un corps)
+[effects]
+"POST /addresses/validate" = "read"
+"POST /shipping-options" = "read"
+"POST /compat/shipping-options" = "read"
+"POST /checkout/delivery-options" = "read"
+"POST /shipping/duties-and-taxes" = "read"
+"POST /returns/validate" = "read"
+"POST /service-points/{service_point_id}/check-availability" = "read"
+
+[exclude]
+"POST /contracts" = "identifiants du compte chez le transporteur en entrée (contract_data : champs libres de la connexion au transporteur) : un secret ne passe jamais par l'entrée d'une opération"
+"PATCH /contracts/{id}" = "identifiants du compte chez le transporteur en entrée (contract_data) : un secret ne passe jamais par l'entrée d'une opération"
+"POST /event-subscriptions/connections" = "secret d'authentification de la destination en entrée (auth_config : jeton, mot de passe ou clé d'API du point appelé) : un secret ne passe jamais par l'entrée d'une opération"
+"PATCH /event-subscriptions/connections/{id}" = "secret d'authentification de la destination en entrée (auth_config) : un secret ne passe jamais par l'entrée d'une opération"
+"POST /event-subscriptions/connections/{id}/authorization" = "parcours d'autorisation OAuth d'un service tiers (Klaviyo) mené par une personne dans son navigateur"
+
+# Écritures sensibles ajoutées aux suppressions : annonce d'une expédition au transporteur
+# (étiquette payante), étiquettes d'une commande, annulations, retours et enlèvements commandés,
+# clôture d'un ordre Deutsche Post
+[writes]
+sensitive = [
+    "shipment_announce",
+    "shipment_announce_async",
+    "shipment_announce_with_rules",
+    "shipment_announce_with_rules_async",
+    "shipment_cancel",
+    "order_label_create_sync",
+    "order_label_create_async",
+    "deutsche_post_order_finalize",
+    "return_create",
+    "return_create_sync",
+    "return_cancel",
+    "pickup_create",
+    "pickup_cancel",
+]
+
+# Essai : fiche de l'organisation (aucune entrée). Pas de « qui suis-je » déclaré : la sortie
+# { data: { id, name } } demande une fonction propre (à venir)
+[test]
+operation = "organization_get"
+
+# Téléphones en saisie libre (aucun format déclaré par la description) : texte, la règle phone
+# du Core (E.164) déduite du nom n'est pas posée
+[inputs]
+plain = ["phone_number", "telephone", "emergency_contact_phone"]
+# Commande désignée par son identifiant ou par son numéro (allOf dont une partie est un oneOf
+# d'objets) : propriétés des deux formes admises, aucune exigée (Sendcloud refuse l'absence)
+merge_alternatives = true
+
+[cases]
+auth = "oauth2_client_credentials"
+
+# Exemple de la description contraire à son schéma (montants en texte pour un nombre) : entrées
+# du cas fixées au type déclaré
+[cases.input.duties_and_taxes_calculate]
+items = [{ description = "leather oxford shoes", hs_code = "640359", quantity = 2, price = { value = 49.99, currency = "EUR" }, weight = { value = "0.8", unit = "kg" }, origin_country = "CN", sku = "SHOE-001" }]
+shipping_cost = { value = 14.99, currency = "EUR" }
+
+# Exemples de la description qui envoient un texte vide dans des champs facultatifs (refusé par
+# les règles du Core : le champ s'omet) : entrées du cas sans ces champs, ou avec un texte
+[cases.input.parcel_tracking_create]
+from_address = { address_line_1 = "33 rue de Stalingrad", city = "Cermenate", company_name = "Company", country_code = "IT", email = "facturation@exemple.test", house_number = "45", name = "Laurent Kuchto", po_box = "12345", postal_code = "78500", state_province_code = "IT-CO" }
+to_address = { address_line_1 = "33 rue de Stalingrad", city = "Cermenate", company_name = "Company", country_code = "IT", email = "facturation@exemple.test", house_number = "45", name = "Laurent Kuchto", po_box = "12345", postal_code = "78500", state_province_code = "IT-CO" }
+
+[cases.input.pickup_create]
+body = { address = { name = "John Doe", company_name = "Sendcloud", country_code = "NL", city = "Eindhoven", email = "contact@exemple.test", address_line_1 = "Stadhuisplein", house_number = "10", postal_code = "5611 EM", phone_number = "+33199000002" }, time_slots = [{ start_at = "2022-04-06T12:00:00Z", end_at = "2022-04-06T17:00:00Z" }], items = [{ quantity = 20, container_type = "parcel", total_weight = { value = "1.00", unit = "kg" } }], carrier_code = "dhl_express" }
+
+[cases.input.saved_contact_create]
+address_line2 = "Bâtiment B"
+
+# Exemples de la description : adresses électroniques et numéros de téléphone remplacés par des
+# valeurs fictives
+[cases.replace]
+"marie.doe@sendcloud.com" = "destinataire@exemple.test"
+"john.doe@sendcloud.com" = "expediteur@exemple.test"
+"test@test.com" = "contact@exemple.test"
+"billing@mail.com" = "facturation@exemple.test"
+"johndoe@example.com" = "expediteur@exemple.test"
+"marie.doe@example.com" = "destinataire@exemple.test"
+"johndoe@gmail.com" = "expediteur@exemple.test"
+"info@sendcloud.com" = "contact@exemple.test"
+"example@sendcloud.com" = "contact@exemple.test"
+"johndoe@sendcloud.com" = "expediteur@exemple.test"
+"dpd@email.com" = "transporteur@exemple.test"
+"carrier@email.com" = "transporteur@exemple.test"
+"merchant@email.com" = "marchand@exemple.test"
+"janedoe@example.com" = "destinataire@exemple.test"
+"info@importer-of-record-example.com" = "importateur@exemple.test"
+"customer@email.com" = "client@exemple.test"
+"+31612345678" = "+33199000000"
+"+319881729999" = "+33199000001"
+"+310612345678" = "+33199000002"
+"+31626262626" = "+33199000004"
+
+# Portées : la description donne à chaque opération une portée fine (read:parcel…) en
+# alternative de Basic. La documentation demande le jeton avec la portée « api » (toutes les
+# portées accordées à l'intégration) : aucune portée fine exigée par opération, le refus vient
+# de Sendcloud (403)
+[scopes]
+"DELETE /addresses/saved-contacts/{id}" = []
+"DELETE /contracts/{id}" = []
+"DELETE /dsf/carrier-support-contacts/{id}" = []
+"DELETE /event-subscriptions/connections/{id}" = []
+"DELETE /event-subscriptions/subscriptions/{id}" = []
+"DELETE /integrations/{id}" = []
+"DELETE /orders/{id}" = []
+"DELETE /shipping-rules/rules/{rule_id}" = []
+"GET /addresses/saved-contacts" = []
+"GET /addresses/saved-contacts/{id}" = []
+"GET /addresses/sender-addresses" = []
+"GET /addresses/sender-addresses/{id}" = []
+"GET /analytics/transit-times/carriers" = []
+"GET /analytics/transit-times/shipping-options" = []
+"GET /brands" = []
+"GET /brands/{id}" = []
+"GET /contracts" = []
+"GET /contracts/schemas" = []
+"GET /contracts/{id}" = []
+"GET /dsf/carrier-support-contacts" = []
+"GET /dsf/tickets" = []
+"GET /dsf/tickets/requested-data" = []
+"GET /dsf/tickets/{ticket_id}" = []
+"GET /event-subscriptions/connections" = []
+"GET /event-subscriptions/connections/{id}" = []
+"GET /event-subscriptions/subscriptions" = []
+"GET /event-subscriptions/subscriptions/{id}" = []
+"GET /events" = []
+"GET /exchange-rates" = []
+"GET /integrations" = []
+"GET /integrations/logs" = []
+"GET /integrations/{id}" = []
+"GET /integrations/{id}/logs" = []
+"GET /invoice-items" = []
+"GET /invoice-items/{invoice_item_id}" = []
+"GET /invoices" = []
+"GET /invoices/{invoice_id}" = []
+"GET /operational-settings/cut-off-times" = []
+"GET /operational-settings/cut-off-times/{cut_off_time_id}" = []
+"GET /orders" = []
+"GET /orders/{id}" = []
+"GET /organization" = []
+"GET /parcel-documents/{type}" = []
+"GET /parcels/statuses" = []
+"GET /parcels/tracking/{tracking_number}" = []
+"GET /parcels/{id}/documents/{type}" = []
+"GET /pickups" = []
+"GET /pickups/{id}" = []
+"GET /reporting/parcels/{report_id}" = []
+"GET /returns" = []
+"GET /returns/{id}" = []
+"GET /service-points" = []
+"GET /service-points/{service_point_id}" = []
+"GET /shipments" = []
+"GET /shipments/{id}" = []
+"GET /shipments/{id}/return-portal-url" = []
+"GET /shipping-defaults" = []
+"GET /shipping-rules/actions" = []
+"GET /shipping-rules/actions/{identifier}" = []
+"GET /shipping-rules/conditions" = []
+"GET /shipping-rules/conditions/{identifier}" = []
+"GET /shipping-rules/operators" = []
+"GET /shipping-rules/rules" = []
+"GET /shipping-rules/rules/{rule_id}" = []
+"GET /shop-order-statuses" = []
+"GET /shop-order-statuses/mapping" = []
+"GET /user/auth/metadata" = []
+"PATCH /addresses/saved-contacts/{id}" = []
+"PATCH /dsf/carrier-support-contacts/{id}" = []
+"PATCH /event-subscriptions/subscriptions/{id}" = []
+"PATCH /integrations/{id}" = []
+"PATCH /operational-settings/cut-off-times/{cut_off_time_id}" = []
+"PATCH /orders/{id}" = []
+"PATCH /returns/{id}/cancel" = []
+"PATCH /shipping-defaults" = []
+"PATCH /shipping-rules/rules/{rule_id}" = []
+"POST /addresses/saved-contacts" = []
+"POST /addresses/validate" = []
+"POST /carriers/dp/finalize-order" = []
+"POST /checkout/delivery-options" = []
+"POST /compat/shipping-options" = []
+"POST /dsf/carrier-support-contacts" = []
+"POST /dsf/documents/generate/claim-letter" = []
+"POST /dsf/documents/generate/invoice" = []
+"POST /dsf/tickets/address-change" = []
+"POST /dsf/tickets/damage" = []
+"POST /dsf/tickets/delay" = []
+"POST /dsf/tickets/delivered-but-not-received" = []
+"POST /dsf/tickets/late-delivery" = []
+"POST /dsf/tickets/lost" = []
+"POST /dsf/tickets/other" = []
+"POST /dsf/tickets/requested-data" = []
+"POST /dsf/tickets/unjust-return" = []
+"POST /event-subscriptions/broadcast/test/{subscription_id}" = []
+"POST /event-subscriptions/subscriptions" = []
+"POST /integrations/{id}/logs" = []
+"POST /operational-settings/cut-off-times" = []
+"POST /orders" = []
+"POST /orders/create-label-sync" = []
+"POST /orders/create-labels-async" = []
+"POST /parcels/tracking" = []
+"POST /pickups" = []
+"POST /pickups/{id}/cancel" = []
+"POST /reporting/parcels" = []
+"POST /returns" = []
+"POST /returns/announce-synchronously" = []
+"POST /returns/validate" = []
+"POST /service-points/{service_point_id}/check-availability" = []
+"POST /shipments" = []
+"POST /shipments/announce" = []
+"POST /shipments/announce-with-shipping-rules" = []
+"POST /shipments/create-with-shipping-rules" = []
+"POST /shipments/{id}/cancel" = []
+"POST /shipping-options" = []
+"POST /shipping-rules/rules" = []
+"POST /shipping-rules/rules/reorder" = []
+"POST /shipping/duties-and-taxes" = []
+"POST /shop-order-statuses" = []
+"POST /shop-order-statuses/mapping" = []
+
+[labels_fr]
+address_validate = "Valider une adresse de livraison"
+brand_get = "Lire une marque"
+brand_list = "Lister les marques"
+carrier_support_contact_create = "Créer un contact d'assistance d'un transporteur"
+carrier_support_contact_delete = "Supprimer un contact d'assistance d'un transporteur"
+carrier_support_contact_list = "Lister les contacts d'assistance des transporteurs"
+carrier_support_contact_update = "Modifier un contact d'assistance d'un transporteur"
+checkout_delivery_option_list = "Lister les options de livraison d'un panier"
+claim_letter_create = "Générer une lettre de réclamation (PDF)"
+contract_delete = "Supprimer un contrat transporteur"
+contract_get = "Lire un contrat transporteur"
+contract_list = "Lister les contrats transporteurs"
+contract_schema_list = "Lister les schémas de contrat des transporteurs"
+cut_off_time_create = "Créer une heure limite d'expédition"
+cut_off_time_get = "Lire une heure limite d'expédition"
+cut_off_time_list = "Lister les heures limites d'expédition"
+cut_off_time_update = "Modifier une heure limite d'expédition"
+deutsche_post_order_finalize = "Clôturer un ordre Deutsche Post (lettres de transport)"
+duties_and_taxes_calculate = "Calculer les droits et taxes d'une expédition internationale"
+event_connection_delete = "Supprimer une connexion de remise des événements"
+event_connection_get = "Lire une connexion de remise des événements"
+event_connection_list = "Lister les connexions de remise des événements"
+event_list = "Lister les événements du compte"
+event_subscription_create = "Créer un abonnement à un type d'événement"
+event_subscription_delete = "Supprimer un abonnement aux événements"
+event_subscription_get = "Lire un abonnement aux événements"
+event_subscription_list = "Lister les abonnements aux événements"
+event_subscription_test_send = "Envoyer un événement d'essai à un abonnement"
+event_subscription_update = "Modifier un abonnement aux événements"
+exchange_rate_list = "Lister les taux de change"
+integration_delete = "Supprimer une intégration"
+integration_get = "Lire une intégration"
+integration_list = "Lister les intégrations"
+integration_log_create = "Écrire des journaux d'anomalies d'une intégration"
+integration_log_list = "Lister les journaux d'anomalies d'une intégration"
+integration_log_list_all = "Lister les journaux d'anomalies de toutes les intégrations"
+integration_update = "Modifier une intégration"
+invoice_get = "Lire une facture Sendcloud"
+invoice_item_get = "Lire une ligne de facture"
+invoice_item_list = "Lister les lignes de facture"
+invoice_list = "Lister les factures Sendcloud"
+order_batch_upsert = "Créer ou mettre à jour des commandes par lot"
+order_delete = "Supprimer une commande"
+order_get = "Lire une commande"
+order_label_create_async = "Demander les étiquettes d'une ou de plusieurs commandes"
+order_label_create_sync = "Demander l'étiquette d'une commande et attendre la réponse"
+order_list = "Lister les commandes"
+order_update = "Modifier une commande"
+organization_get = "Lire la fiche de l'organisation"
+parcel_document_bulk_get = "Télécharger un document pour plusieurs colis"
+parcel_document_get = "Télécharger un document d'un colis"
+parcel_report_create = "Demander un rapport des colis (CSV)"
+parcel_report_get = "Lire l'état d'un rapport des colis"
+parcel_status_list = "Lister les statuts de colis"
+parcel_tracking_create = "Enregistrer un colis extérieur pour le suivre"
+parcel_tracking_get = "Lire le suivi d'un colis"
+pickup_cancel = "Annuler un enlèvement"
+pickup_create = "Commander un enlèvement"
+pickup_get = "Lire un enlèvement"
+pickup_list = "Lister les enlèvements"
+return_cancel = "Demander l'annulation d'un retour"
+return_create = "Créer un retour"
+return_create_sync = "Créer un retour et attendre la réponse du transporteur"
+return_get = "Lire un retour"
+return_list = "Lister les retours"
+return_validate = "Contrôler un retour sans le créer"
+sales_invoice_create = "Générer une facture de vente pour une réclamation (PDF)"
+saved_contact_create = "Créer un contact enregistré"
+saved_contact_delete = "Supprimer un contact enregistré"
+saved_contact_get = "Lire un contact enregistré"
+saved_contact_list = "Lister les contacts enregistrés"
+saved_contact_update = "Modifier un contact enregistré"
+sender_address_get = "Lire une adresse d'expédition"
+sender_address_list = "Lister les adresses d'expédition"
+service_point_check_availability = "Vérifier la disponibilité d'un point relais"
+service_point_get = "Lire un point relais"
+service_point_list = "Lister les points relais"
+shipment_announce = "Créer et annoncer une expédition"
+shipment_announce_async = "Créer et annoncer une expédition (sans attendre le transporteur)"
+shipment_announce_with_rules = "Créer et annoncer une expédition avec les règles et valeurs par défaut"
+shipment_announce_with_rules_async = "Créer et annoncer une expédition avec les règles (sans attendre le transporteur)"
+shipment_cancel = "Annuler une expédition"
+shipment_get = "Lire une expédition"
+shipment_list = "Lister les expéditions"
+shipment_return_portal_url_get = "Lire l'adresse du portail de retour d'une expédition"
+shipping_default_list = "Lire les valeurs par défaut d'expédition"
+shipping_default_update = "Modifier les valeurs par défaut d'expédition"
+shipping_option_list = "Lister les options d'expédition et leurs prix"
+shipping_option_list_by_method = "Lister les options d'expédition de méthodes données"
+shipping_rule_action_get = "Lire une action de règle d'expédition"
+shipping_rule_action_list = "Lister les actions possibles d'une règle d'expédition"
+shipping_rule_condition_get = "Lire une condition de règle d'expédition"
+shipping_rule_condition_list = "Lister les conditions possibles d'une règle d'expédition"
+shipping_rule_create = "Créer une règle d'expédition"
+shipping_rule_delete = "Supprimer une règle d'expédition"
+shipping_rule_get = "Lire une règle d'expédition"
+shipping_rule_list = "Lister les règles d'expédition"
+shipping_rule_operator_list = "Lister les opérateurs des règles d'expédition"
+shipping_rule_reorder = "Réordonner les règles d'expédition"
+shipping_rule_update = "Modifier une règle d'expédition"
+shop_order_status_list = "Lister les statuts de commande de la boutique d'une intégration"
+shop_order_status_mapping_get = "Lire la correspondance des statuts d'une intégration"
+shop_order_status_mapping_set = "Définir la correspondance des statuts d'une intégration"
+shop_order_status_replace = "Remplacer les statuts de commande de la boutique d'une intégration"
+support_ticket_address_change_create = "Ouvrir un ticket de changement d'adresse"
+support_ticket_damage_create = "Ouvrir un ticket pour un colis endommagé"
+support_ticket_delay_create = "Ouvrir un ticket pour un colis en retard"
+support_ticket_get = "Lire un ticket d'assistance"
+support_ticket_late_delivery_create = "Ouvrir un ticket pour une livraison tardive"
+support_ticket_list = "Lister les tickets d'assistance"
+support_ticket_lost_create = "Ouvrir un ticket pour un colis perdu"
+support_ticket_not_received_create = "Ouvrir un ticket pour un colis livré mais non reçu"
+support_ticket_other_create = "Ouvrir un ticket pour un autre problème"
+support_ticket_requested_data_list = "Lister les données demandées pour les tickets ouverts"
+support_ticket_requested_data_submit = "Répondre à une demande de données d'un ticket"
+support_ticket_unjust_return_create = "Ouvrir un ticket pour un colis retourné à tort"
+transit_time_carrier_list = "Lire les délais de transport par transporteur"
+transit_time_shipping_option_list = "Lire les délais de transport par option d'expédition"
+user_auth_metadata_get = "Lire les informations du moyen d'authentification utilisé"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /addresses/saved-contacts/{id}" = "saved_contact_delete"
+"DELETE /contracts/{id}" = "contract_delete"
+"DELETE /dsf/carrier-support-contacts/{id}" = "carrier_support_contact_delete"
+"DELETE /event-subscriptions/connections/{id}" = "event_connection_delete"
+"DELETE /event-subscriptions/subscriptions/{id}" = "event_subscription_delete"
+"DELETE /integrations/{id}" = "integration_delete"
+"DELETE /orders/{id}" = "order_delete"
+"DELETE /shipping-rules/rules/{rule_id}" = "shipping_rule_delete"
+"GET /addresses/saved-contacts" = "saved_contact_list"
+"GET /addresses/saved-contacts/{id}" = "saved_contact_get"
+"GET /addresses/sender-addresses" = "sender_address_list"
+"GET /addresses/sender-addresses/{id}" = "sender_address_get"
+"GET /analytics/transit-times/carriers" = "transit_time_carrier_list"
+"GET /analytics/transit-times/shipping-options" = "transit_time_shipping_option_list"
+"GET /brands" = "brand_list"
+"GET /brands/{id}" = "brand_get"
+"GET /contracts" = "contract_list"
+"GET /contracts/schemas" = "contract_schema_list"
+"GET /contracts/{id}" = "contract_get"
+"GET /dsf/carrier-support-contacts" = "carrier_support_contact_list"
+"GET /dsf/tickets" = "support_ticket_list"
+"GET /dsf/tickets/requested-data" = "support_ticket_requested_data_list"
+"GET /dsf/tickets/{ticket_id}" = "support_ticket_get"
+"GET /event-subscriptions/connections" = "event_connection_list"
+"GET /event-subscriptions/connections/{id}" = "event_connection_get"
+"GET /event-subscriptions/subscriptions" = "event_subscription_list"
+"GET /event-subscriptions/subscriptions/{id}" = "event_subscription_get"
+"GET /events" = "event_list"
+"GET /exchange-rates" = "exchange_rate_list"
+"GET /integrations" = "integration_list"
+"GET /integrations/logs" = "integration_log_list_all"
+"GET /integrations/{id}" = "integration_get"
+"GET /integrations/{id}/logs" = "integration_log_list"
+"GET /invoice-items" = "invoice_item_list"
+"GET /invoice-items/{invoice_item_id}" = "invoice_item_get"
+"GET /invoices" = "invoice_list"
+"GET /invoices/{invoice_id}" = "invoice_get"
+"GET /operational-settings/cut-off-times" = "cut_off_time_list"
+"GET /operational-settings/cut-off-times/{cut_off_time_id}" = "cut_off_time_get"
+"GET /orders" = "order_list"
+"GET /orders/{id}" = "order_get"
+"GET /organization" = "organization_get"
+"GET /parcel-documents/{type}" = "parcel_document_bulk_get"
+"GET /parcels/statuses" = "parcel_status_list"
+"GET /parcels/tracking/{tracking_number}" = "parcel_tracking_get"
+"GET /parcels/{id}/documents/{type}" = "parcel_document_get"
+"GET /pickups" = "pickup_list"
+"GET /pickups/{id}" = "pickup_get"
+"GET /reporting/parcels/{report_id}" = "parcel_report_get"
+"GET /returns" = "return_list"
+"GET /returns/{id}" = "return_get"
+"GET /service-points" = "service_point_list"
+"GET /service-points/{service_point_id}" = "service_point_get"
+"GET /shipments" = "shipment_list"
+"GET /shipments/{id}" = "shipment_get"
+"GET /shipments/{id}/return-portal-url" = "shipment_return_portal_url_get"
+"GET /shipping-defaults" = "shipping_default_list"
+"GET /shipping-rules/actions" = "shipping_rule_action_list"
+"GET /shipping-rules/actions/{identifier}" = "shipping_rule_action_get"
+"GET /shipping-rules/conditions" = "shipping_rule_condition_list"
+"GET /shipping-rules/conditions/{identifier}" = "shipping_rule_condition_get"
+"GET /shipping-rules/operators" = "shipping_rule_operator_list"
+"GET /shipping-rules/rules" = "shipping_rule_list"
+"GET /shipping-rules/rules/{rule_id}" = "shipping_rule_get"
+"GET /shop-order-statuses" = "shop_order_status_list"
+"GET /shop-order-statuses/mapping" = "shop_order_status_mapping_get"
+"GET /user/auth/metadata" = "user_auth_metadata_get"
+"PATCH /addresses/saved-contacts/{id}" = "saved_contact_update"
+"PATCH /dsf/carrier-support-contacts/{id}" = "carrier_support_contact_update"
+"PATCH /event-subscriptions/subscriptions/{id}" = "event_subscription_update"
+"PATCH /integrations/{id}" = "integration_update"
+"PATCH /operational-settings/cut-off-times/{cut_off_time_id}" = "cut_off_time_update"
+"PATCH /orders/{id}" = "order_update"
+"PATCH /returns/{id}/cancel" = "return_cancel"
+"PATCH /shipping-defaults" = "shipping_default_update"
+"PATCH /shipping-rules/rules/{rule_id}" = "shipping_rule_update"
+"POST /addresses/saved-contacts" = "saved_contact_create"
+"POST /addresses/validate" = "address_validate"
+"POST /carriers/dp/finalize-order" = "deutsche_post_order_finalize"
+"POST /checkout/delivery-options" = "checkout_delivery_option_list"
+"POST /compat/shipping-options" = "shipping_option_list_by_method"
+"POST /dsf/carrier-support-contacts" = "carrier_support_contact_create"
+"POST /dsf/documents/generate/claim-letter" = "claim_letter_create"
+"POST /dsf/documents/generate/invoice" = "sales_invoice_create"
+"POST /dsf/tickets/address-change" = "support_ticket_address_change_create"
+"POST /dsf/tickets/damage" = "support_ticket_damage_create"
+"POST /dsf/tickets/delay" = "support_ticket_delay_create"
+"POST /dsf/tickets/delivered-but-not-received" = "support_ticket_not_received_create"
+"POST /dsf/tickets/late-delivery" = "support_ticket_late_delivery_create"
+"POST /dsf/tickets/lost" = "support_ticket_lost_create"
+"POST /dsf/tickets/other" = "support_ticket_other_create"
+"POST /dsf/tickets/requested-data" = "support_ticket_requested_data_submit"
+"POST /dsf/tickets/unjust-return" = "support_ticket_unjust_return_create"
+"POST /event-subscriptions/broadcast/test/{subscription_id}" = "event_subscription_test_send"
+"POST /event-subscriptions/subscriptions" = "event_subscription_create"
+"POST /integrations/{id}/logs" = "integration_log_create"
+"POST /operational-settings/cut-off-times" = "cut_off_time_create"
+"POST /orders" = "order_batch_upsert"
+"POST /orders/create-label-sync" = "order_label_create_sync"
+"POST /orders/create-labels-async" = "order_label_create_async"
+"POST /parcels/tracking" = "parcel_tracking_create"
+"POST /pickups" = "pickup_create"
+"POST /pickups/{id}/cancel" = "pickup_cancel"
+"POST /reporting/parcels" = "parcel_report_create"
+"POST /returns" = "return_create"
+"POST /returns/announce-synchronously" = "return_create_sync"
+"POST /returns/validate" = "return_validate"
+"POST /service-points/{service_point_id}/check-availability" = "service_point_check_availability"
+"POST /shipments" = "shipment_announce_async"
+"POST /shipments/announce" = "shipment_announce"
+"POST /shipments/announce-with-shipping-rules" = "shipment_announce_with_rules"
+"POST /shipments/create-with-shipping-rules" = "shipment_announce_with_rules_async"
+"POST /shipments/{id}/cancel" = "shipment_cancel"
+"POST /shipping-options" = "shipping_option_list"
+"POST /shipping-rules/rules" = "shipping_rule_create"
+"POST /shipping-rules/rules/reorder" = "shipping_rule_reorder"
+"POST /shipping/duties-and-taxes" = "duties_and_taxes_calculate"
+"POST /shop-order-statuses" = "shop_order_status_replace"
+"POST /shop-order-statuses/mapping" = "shop_order_status_mapping_set"

@@ -1,0 +1,136 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "organization_id": 102045,
+    "limit": 25,
+    "offset": 50,
+    "category_id": 2,
+    "category_in": [
+      1,
+      2,
+      3
+    ],
+    "merchant_id": 3,
+    "expand": "packagings",
+    "sold_in_location_id_in": "1, 2",
+    "tag_id": 2,
+    "tag_id_in": "1, 2",
+    "type": "STANDARD",
+    "type_not": "STANDARD"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/pay/v2/organizations/102045/products",
+    "query": {
+      "limit": "25",
+      "offset": "50",
+      "category_id": "2",
+      "category__in": [
+        "1",
+        "2",
+        "3"
+      ],
+      "merchant_id": "3",
+      "expand": "packagings",
+      "sold_in_location_id__in": "1, 2",
+      "tag_id": "2",
+      "tag_id__in": "1, 2",
+      "type": "STANDARD",
+      "type__not": "STANDARD"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "link": "<https://api.weezevent.com/page-2>; rel=\"next\""
+    },
+    "body": [
+      {
+        "category_id": 6,
+        "description": "exemple",
+        "empty_vessel_id": 78,
+        "id": 2,
+        "image_path": "exemple",
+        "is_counted_in_stock": false,
+        "is_using_variable_price": false,
+        "merchant_id": 3,
+        "name": "St-Feuillien Grand Cru",
+        "nature": "DRINK",
+        "online_description": "The best Belgian beer ever. Served fresh.",
+        "online_image_path": "exemple",
+        "online_name": "exemple",
+        "packagings": [
+          {
+            "packaging_id": 90,
+            "quantity": 6
+          }
+        ],
+        "preparation_time": 1,
+        "SKU": "BEER-50CL",
+        "return_of_id": 1,
+        "stock_value": 50,
+        "stock_measure_unit": "KG",
+        "subnature": "BEER_PREMIUM",
+        "tag_ids": [
+          1
+        ],
+        "translations": {},
+        "type": "STANDARD",
+        "used_in_event_ids": [
+          1,
+          3
+        ],
+        "variant_name": "exemple",
+        "variant_of_id": 1
+      }
+    ]
+  },
+  "output": [
+    {
+      "category_id": 6,
+      "description": "exemple",
+      "empty_vessel_id": 78,
+      "id": 2,
+      "image_path": "exemple",
+      "is_counted_in_stock": false,
+      "is_using_variable_price": false,
+      "merchant_id": 3,
+      "name": "St-Feuillien Grand Cru",
+      "nature": "DRINK",
+      "online_description": "The best Belgian beer ever. Served fresh.",
+      "online_image_path": "exemple",
+      "online_name": "exemple",
+      "packagings": [
+        {
+          "packaging_id": 90,
+          "quantity": 6
+        }
+      ],
+      "preparation_time": 1,
+      "SKU": "BEER-50CL",
+      "return_of_id": 1,
+      "stock_value": 50,
+      "stock_measure_unit": "KG",
+      "subnature": "BEER_PREMIUM",
+      "tag_ids": [
+        1
+      ],
+      "translations": {},
+      "type": "STANDARD",
+      "used_in_event_ids": [
+        1,
+        3
+      ],
+      "variant_name": "exemple",
+      "variant_of_id": 1
+    }
+  ],
+  "next": {
+    "url": "https://api.weezevent.com/page-2"
+  }
+}

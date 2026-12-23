@@ -1,0 +1,69 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "rule_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v3/shipping-rules/rules/1",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": 1,
+      "name": "Insure high-value parcels",
+      "is_active": true,
+      "is_invalid": false,
+      "order": 1,
+      "updated_at": "2026-06-26T10:15:00Z",
+      "criteria": {
+        "is_and": true,
+        "conditions": [
+          {
+            "property": "total_order_value",
+            "operator": "greater_than",
+            "compare_to": "100"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "identifier": "set_insurance",
+          "value": "500"
+        }
+      ]
+    }
+  },
+  "output": {
+    "id": 1,
+    "name": "Insure high-value parcels",
+    "is_active": true,
+    "is_invalid": false,
+    "order": 1,
+    "updated_at": "2026-06-26T10:15:00Z",
+    "criteria": {
+      "is_and": true,
+      "conditions": [
+        {
+          "property": "total_order_value",
+          "operator": "greater_than",
+          "compare_to": "100"
+        }
+      ]
+    },
+    "actions": [
+      {
+        "identifier": "set_insurance",
+        "value": "500"
+      }
+    ]
+  }
+}

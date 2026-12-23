@@ -1,0 +1,53 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "carrier_code": [
+      "postnl",
+      "dhl"
+    ],
+    "from_country_code": [
+      "NL"
+    ],
+    "to_country_code": [
+      "AT",
+      "DE"
+    ],
+    "start_date": "2025-03-01",
+    "end_date": "2025-03-31"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v3/analytics/transit-times/carriers",
+    "query": {
+      "carrier_code": [
+        "postnl",
+        "dhl"
+      ],
+      "from_country_code": [
+        "NL"
+      ],
+      "to_country_code": [
+        "AT",
+        "DE"
+      ],
+      "start_date": "2025-03-01",
+      "end_date": "2025-03-31"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

@@ -229,6 +229,16 @@ pub const PROCORE: EmbeddedPackage = embedded!("procore");
 /// Connecteur Inqom (comptabilité : comptes, journaux, exercices, écritures, lignes d'écriture,
 /// balances, lettrages, cabinets et dossiers comptables ; OAuth 2.0).
 pub const INQOM: EmbeddedPackage = embedded!("inqom");
+/// Connecteur Sendcloud (expédition : expéditions et étiquettes, retours, enlèvements, points
+/// relais, commandes, options et tarifs, règles d'expédition, assistance ; connexion d'application
+/// OAuth 2.0 ou clés de l'intégration en Basic).
+pub const SENDCLOUD: EmbeddedPackage = embedded!("sendcloud");
+/// Connecteur Boxtal (expédition : points de proximité, commandes d'expédition, suivi et
+/// documents ; clés de l'application en Basic).
+pub const BOXTAL: EmbeddedPackage = embedded!("boxtal");
+/// Connecteur Weezevent (billetterie WeezTicket, contrôle d'accès WeezAccess et paiement sans
+/// espèces WeezPay ; connexion d'application OAuth 2.0).
+pub const WEEZEVENT: EmbeddedPackage = embedded!("weezevent");
 /// Webhook entrant générique (réception seule).
 pub const WEBHOOK: EmbeddedPackage = embedded!("webhook");
 
@@ -297,6 +307,9 @@ pub const RELEASE_CONNECTORS: &[EmbeddedPackage] = &[
     BRIDGE,
     PROCORE,
     INQOM,
+    SENDCLOUD,
+    BOXTAL,
+    WEEZEVENT,
 ];
 
 /// Module `lyxal_connect`.

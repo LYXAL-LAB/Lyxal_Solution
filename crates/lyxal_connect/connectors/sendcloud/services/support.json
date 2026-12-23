@@ -1,0 +1,1641 @@
+{
+  "operations": [
+    {
+      "id": "carrier_support_contact_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les contacts d'assistance des transporteurs",
+        "en": "Retrieve carrier support contacts"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "dsf",
+          "carrier-support-contacts"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "carrier_support_contact_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un contact d'assistance d'un transporteur",
+        "en": "Create carrier support contact"
+      },
+      "input": {
+        "fields": {
+          "carrier_code": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "amazon",
+                    "bpost",
+                    "bol",
+                    "bring",
+                    "brt",
+                    "budbee",
+                    "cainiao",
+                    "chronopost",
+                    "colisprive",
+                    "colissimo",
+                    "colissimo_ec2c",
+                    "correos",
+                    "correos_express",
+                    "cirro",
+                    "dachser",
+                    "dbschenker",
+                    "delivengo",
+                    "der_kurier",
+                    "dp",
+                    "dhl",
+                    "dhl_de",
+                    "dhl_ecommerce",
+                    "dhl_freight",
+                    "dhl_gb",
+                    "dhl_parcel_gb",
+                    "dhl_parcel_iberia",
+                    "dhl_express",
+                    "dpd",
+                    "dpd_at",
+                    "dpd_fr",
+                    "dpd_gb",
+                    "dpd_local",
+                    "fadello",
+                    "fairsenden",
+                    "fedex",
+                    "fedexcrossborder",
+                    "fietskoeriers",
+                    "geodis",
+                    "gls_de",
+                    "gls_es",
+                    "gls_eu",
+                    "gls_it",
+                    "gls_nl",
+                    "glovo",
+                    "hermes_c2c_gb",
+                    "hermes_at",
+                    "hermes_de",
+                    "hermes_gb",
+                    "hived",
+                    "homerr",
+                    "hurby",
+                    "inpost_gb",
+                    "inpost_es",
+                    "inpost_it",
+                    "inpost_pl",
+                    "jongstra",
+                    "landmark",
+                    "lettresuivie",
+                    "mondial_relay",
+                    "mhi",
+                    "nacex",
+                    "ontime",
+                    "paack",
+                    "packs",
+                    "parcelforce",
+                    "mrw",
+                    "plx",
+                    "postat",
+                    "poste_italiane",
+                    "poste_it_delivery",
+                    "postnl",
+                    "postnl_fulfilment",
+                    "postnl_large",
+                    "postnord",
+                    "quicargo",
+                    "relais_colis",
+                    "rjpv2",
+                    "rjp",
+                    "royal_mail",
+                    "royal_mailv2",
+                    "sandd",
+                    "sendcloud",
+                    "seur",
+                    "skymail",
+                    "storeshippers",
+                    "tipsa",
+                    "transmission",
+                    "trunkrs",
+                    "ups",
+                    "van_straaten",
+                    "viatim",
+                    "ctt_express",
+                    "tnt_it",
+                    "yodel",
+                    "europaket",
+                    "spring",
+                    "evri_international",
+                    "asendia",
+                    "transforce",
+                    "dhl_2_man_handling"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ],
+            "required": true
+          },
+          "language": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "de-de",
+                    "en-gb",
+                    "en-us",
+                    "es-es",
+                    "fr-fr",
+                    "nl-nl",
+                    "it-it"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "dsf",
+          "carrier-support-contacts"
+        ],
+        "body": {
+          "json": {
+            "carrier_code": "input.carrier_code",
+            "email": "input.email",
+            "language": "input.language"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "carrier_support_contact_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un contact d'assistance d'un transporteur",
+        "en": "Update a carrier support contact"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ]
+          },
+          "language": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "de-de",
+                    "en-gb",
+                    "en-us",
+                    "es-es",
+                    "fr-fr",
+                    "nl-nl",
+                    "it-it"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "dsf",
+          "carrier-support-contacts",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "email": "input.email",
+            "language": "input.language"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "carrier_support_contact_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un contact d'assistance d'un transporteur",
+        "en": "Delete a carrier support contact"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "dsf",
+          "carrier-support-contacts",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "claim_letter_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Générer une lettre de réclamation (PDF)",
+        "en": "Create a claim letter"
+      },
+      "input": {
+        "fields": {
+          "tracking_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "items": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "description": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "quantity": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer",
+                                  "options": {
+                                    "min_value": 1
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "unit_price": {
+                              "pipeline": [
+                                {
+                                  "rule": "number"
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "currency_code": {
+            "pipeline": [
+              {
+                "rule": "currency_code"
+              }
+            ],
+            "required": true
+          },
+          "tax_rate": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 99
+                }
+              }
+            ],
+            "required": true
+          },
+          "ticket_category": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "damaged",
+                    "lost",
+                    "unjust_return",
+                    "delivered_not_received"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "force": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "dsf",
+          "documents",
+          "generate",
+          "claim-letter"
+        ],
+        "body": {
+          "json": {
+            "tracking_number": "input.tracking_number",
+            "items": "input.items",
+            "currency_code": "input.currency_code",
+            "tax_rate": "input.tax_rate",
+            "ticket_category": "input.ticket_category",
+            "force": "input.force"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "sales_invoice_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Générer une facture de vente pour une réclamation (PDF)",
+        "en": "Create a sales invoice"
+      },
+      "input": {
+        "fields": {
+          "tracking_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "items": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "description": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "quantity": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer",
+                                  "options": {
+                                    "min_value": 1
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "unit_price": {
+                              "pipeline": [
+                                {
+                                  "rule": "number"
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "currency_code": {
+            "pipeline": [
+              {
+                "rule": "currency_code"
+              }
+            ],
+            "required": true
+          },
+          "tax_rate": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 99
+                }
+              }
+            ],
+            "required": true
+          },
+          "company_logo_path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "force": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "dsf",
+          "documents",
+          "generate",
+          "invoice"
+        ],
+        "body": {
+          "json": {
+            "tracking_number": "input.tracking_number",
+            "items": "input.items",
+            "currency_code": "input.currency_code",
+            "tax_rate": "input.tax_rate",
+            "company_logo_path": "input.company_logo_path",
+            "force": "input.force"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "support_ticket_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les tickets d'assistance",
+        "en": "Retrieve support tickets"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 20
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "action_required",
+                    "carrier_reminder_sent",
+                    "carrier_update_received",
+                    "claim_paid",
+                    "closed",
+                    "communicated_to_carrier",
+                    "customer_documents_requested",
+                    "customer_reminder_sent",
+                    "delayed",
+                    "delivered_scan_received",
+                    "delivery_confirmation_rejected",
+                    "delivery_confirmation_requested",
+                    "documents_forwarded_to_carrier",
+                    "escalated",
+                    "escalated_ava",
+                    "hold",
+                    "manually_solved",
+                    "new_scan_received",
+                    "pending",
+                    "processing",
+                    "smart_refund_available",
+                    "smart_refund_update",
+                    "solved",
+                    "solved_by_automation",
+                    "unknown",
+                    "waiting_for_carrier",
+                    "waiting_for_customer",
+                    "waiting_for_scan"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "parcel_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "carrier": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tracking_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "created_after": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "created_before": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "dsf",
+          "tickets"
+        ],
+        "query": {
+          "page": "input.page",
+          "size": "input.size",
+          "status": "input.status",
+          "parcel_id": "input.parcel_id",
+          "carrier": "input.carrier",
+          "tracking_number": "input.tracking_number",
+          "created_after": "input.created_after",
+          "created_before": "input.created_before"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.size"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "tickets"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "support_ticket_address_change_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Ouvrir un ticket de changement d'adresse",
+        "en": "Create a ticket for an address change"
+      },
+      "input": {
+        "fields": {
+          "is_portal_claim": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "dsf",
+          "tickets",
+          "address-change"
+        ],
+        "query": {
+          "is_portal_claim": "input.is_portal_claim"
+        },
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "support_ticket_damage_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Ouvrir un ticket pour un colis endommagé",
+        "en": "Create a ticket for a damaged parcel"
+      },
+      "input": {
+        "fields": {
+          "is_portal_claim": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "dsf",
+          "tickets",
+          "damage"
+        ],
+        "query": {
+          "is_portal_claim": "input.is_portal_claim"
+        },
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "support_ticket_delay_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Ouvrir un ticket pour un colis en retard",
+        "en": "Create a ticket for a delayed parcel"
+      },
+      "input": {
+        "fields": {
+          "is_portal_claim": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "tracking_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "contents_sales_price": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "price": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ]
+                      },
+                      "currency": {
+                        "pipeline": [
+                          {
+                            "rule": "currency_code"
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[A-Z]{3}$"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "contents_purchase_price": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "price": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ]
+                      },
+                      "currency": {
+                        "pipeline": [
+                          {
+                            "rule": "currency_code"
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[A-Z]{3}$"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "contents_description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "parcel_exterior_description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "sales_invoice": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "file_token": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "purchase_invoice": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "file_token": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "dsf",
+          "tickets",
+          "delay"
+        ],
+        "query": {
+          "is_portal_claim": "input.is_portal_claim"
+        },
+        "body": {
+          "json": {
+            "tracking_number": "input.tracking_number",
+            "contents_sales_price": "input.contents_sales_price",
+            "contents_purchase_price": "input.contents_purchase_price",
+            "contents_description": "input.contents_description",
+            "parcel_exterior_description": "input.parcel_exterior_description",
+            "sales_invoice": "input.sales_invoice",
+            "purchase_invoice": "input.purchase_invoice"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "support_ticket_not_received_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Ouvrir un ticket pour un colis livré mais non reçu",
+        "en": "Create a ticket for a delivered but not received parcel"
+      },
+      "input": {
+        "fields": {
+          "is_portal_claim": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "dsf",
+          "tickets",
+          "delivered-but-not-received"
+        ],
+        "query": {
+          "is_portal_claim": "input.is_portal_claim"
+        },
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "support_ticket_late_delivery_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Ouvrir un ticket pour une livraison tardive",
+        "en": "Create a ticket for a late delivery"
+      },
+      "input": {
+        "fields": {
+          "is_portal_claim": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "tracking_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "carrier_contract_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "additional_remarks": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "dsf",
+          "tickets",
+          "late-delivery"
+        ],
+        "query": {
+          "is_portal_claim": "input.is_portal_claim"
+        },
+        "body": {
+          "json": {
+            "tracking_number": "input.tracking_number",
+            "carrier_contract_id": "input.carrier_contract_id",
+            "additional_remarks": "input.additional_remarks"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "support_ticket_lost_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Ouvrir un ticket pour un colis perdu",
+        "en": "Create a ticket for a lost parcel"
+      },
+      "input": {
+        "fields": {
+          "is_portal_claim": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "dsf",
+          "tickets",
+          "lost"
+        ],
+        "query": {
+          "is_portal_claim": "input.is_portal_claim"
+        },
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "support_ticket_other_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Ouvrir un ticket pour un autre problème",
+        "en": "Create a ticket for another issue"
+      },
+      "input": {
+        "fields": {
+          "is_portal_claim": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "dsf",
+          "tickets",
+          "other"
+        ],
+        "query": {
+          "is_portal_claim": "input.is_portal_claim"
+        },
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "support_ticket_requested_data_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les données demandées pour les tickets ouverts",
+        "en": "Retrieve requested data for open tickets"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "dsf",
+          "tickets",
+          "requested-data"
+        ],
+        "query": {
+          "page": "input.page",
+          "size": "input.size"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.size"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "requested_data"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "support_ticket_requested_data_submit",
+      "effect": "write",
+      "labels": {
+        "fr": "Répondre à une demande de données d'un ticket",
+        "en": "Create a requested data response"
+      },
+      "input": {
+        "fields": {
+          "request_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "comment": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "attachments": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "file_token": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "sales_data": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "product_description": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "quantity": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "selling_price_per_item": {
+                              "pipeline": [
+                                {
+                                  "rule": "number"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "selling_price": {
+                              "pipeline": [
+                                {
+                                  "rule": "number"
+                                }
+                              ]
+                            },
+                            "currency": {
+                              "pipeline": [
+                                {
+                                  "rule": "currency_code"
+                                },
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[A-Z]{3}$"
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "tax_rate": {
+                              "pipeline": [
+                                {
+                                  "rule": "number"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "sales_date": {
+                              "pipeline": [
+                                {
+                                  "rule": "iso8601",
+                                  "options": {
+                                    "allow_fractional_seconds": true
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "force": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "dsf",
+          "tickets",
+          "requested-data"
+        ],
+        "body": {
+          "json": {
+            "request_id": "input.request_id",
+            "comment": "input.comment",
+            "attachments": "input.attachments",
+            "sales_data": "input.sales_data",
+            "force": "input.force"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "support_ticket_unjust_return_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Ouvrir un ticket pour un colis retourné à tort",
+        "en": "Create a ticket for an unjustly returned parcel"
+      },
+      "input": {
+        "fields": {
+          "is_portal_claim": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "dsf",
+          "tickets",
+          "unjust-return"
+        ],
+        "query": {
+          "is_portal_claim": "input.is_portal_claim"
+        },
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "support_ticket_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un ticket d'assistance",
+        "en": "Retrieve a support ticket"
+      },
+      "input": {
+        "fields": {
+          "ticket_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "dsf",
+          "tickets",
+          "input.ticket_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

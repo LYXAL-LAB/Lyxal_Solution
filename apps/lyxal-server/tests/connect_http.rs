@@ -730,6 +730,7 @@ async fn connectors_are_hosted_and_served_through_http() {
             "bdnb",
             "boamp",
             "bodacc",
+            "boxtal",
             "brevo",
             "bridge",
             "chorus_pro",
@@ -770,6 +771,7 @@ async fn connectors_are_hosted_and_served_through_http() {
             "recherche_entreprises",
             "rnb",
             "sellsy",
+            "sendcloud",
             "shopify",
             "slack",
             "spendesk",
@@ -780,6 +782,7 @@ async fn connectors_are_hosted_and_served_through_http() {
             "urssaf_tiers_prestation",
             "webhook",
             "webstat",
+            "weezevent",
             "whatsapp",
             "yousign",
         ]

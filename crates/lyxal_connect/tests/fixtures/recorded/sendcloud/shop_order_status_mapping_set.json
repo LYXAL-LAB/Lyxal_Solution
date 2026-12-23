@@ -1,0 +1,63 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "integration_id": 23452345,
+    "mapping": [
+      {
+        "status_category": "READY_TO_SEND",
+        "external_id": "11"
+      },
+      {
+        "status_category": "IN_TRANSIT",
+        "external_id": "11"
+      },
+      {
+        "status_category": "DELIVERED",
+        "external_id": "12"
+      },
+      {
+        "status_category": "CANCEL",
+        "external_id": null
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v3/shop-order-statuses/mapping",
+    "query": {},
+    "body_json": {
+      "integration_id": 23452345,
+      "mapping": [
+        {
+          "status_category": "READY_TO_SEND",
+          "external_id": "11"
+        },
+        {
+          "status_category": "IN_TRANSIT",
+          "external_id": "11"
+        },
+        {
+          "status_category": "DELIVERED",
+          "external_id": "12"
+        },
+        {
+          "status_category": "CANCEL",
+          "external_id": null
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": null
+  },
+  "output": null
+}

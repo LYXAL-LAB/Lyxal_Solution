@@ -1,0 +1,95 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "carrier_code": [
+      "postnl",
+      "dhl"
+    ],
+    "from_country_code": [
+      "NL"
+    ],
+    "to_country_code": [
+      "AT",
+      "DE"
+    ],
+    "start_date": "2025-03-01",
+    "end_date": "2025-03-31"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v3/analytics/transit-times/carriers",
+    "query": {
+      "carrier_code": [
+        "postnl",
+        "dhl"
+      ],
+      "from_country_code": [
+        "NL"
+      ],
+      "to_country_code": [
+        "AT",
+        "DE"
+      ],
+      "start_date": "2025-03-01",
+      "end_date": "2025-03-31"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "transit_times": [
+        {
+          "carrier_code": "postnl",
+          "from_country_code": "NL",
+          "to_country_code": "AT",
+          "start_date": "2025-03-01T00:00:00Z",
+          "end_date": "2025-03-31T23:59:59Z",
+          "total_parcels": 1284,
+          "transit_time_hours": 48.5,
+          "transit_time_days": 2
+        },
+        {
+          "carrier_code": "postnl",
+          "from_country_code": "NL",
+          "to_country_code": "DE",
+          "start_date": "2025-03-01T00:00:00Z",
+          "end_date": "2025-03-31T23:59:59Z",
+          "total_parcels": 932,
+          "transit_time_hours": 36.2,
+          "transit_time_days": 2
+        }
+      ]
+    }
+  },
+  "output": {
+    "carriers": [
+      {
+        "carrier_code": "postnl",
+        "from_country_code": "NL",
+        "to_country_code": "AT",
+        "start_date": "2025-03-01T00:00:00Z",
+        "end_date": "2025-03-31T23:59:59Z",
+        "total_parcels": 1284,
+        "transit_time_hours": 48.5,
+        "transit_time_days": 2
+      },
+      {
+        "carrier_code": "postnl",
+        "from_country_code": "NL",
+        "to_country_code": "DE",
+        "start_date": "2025-03-01T00:00:00Z",
+        "end_date": "2025-03-31T23:59:59Z",
+        "total_parcels": 932,
+        "transit_time_hours": 36.2,
+        "transit_time_days": 2
+      }
+    ]
+  }
+}

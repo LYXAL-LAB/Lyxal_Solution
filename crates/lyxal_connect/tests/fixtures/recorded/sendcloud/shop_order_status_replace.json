@@ -1,0 +1,83 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "integration_id": 23452345,
+    "statuses": [
+      {
+        "external_id": "Send-4",
+        "translations": [
+          {
+            "status": "Sent",
+            "language": "en-gb"
+          },
+          {
+            "status": "Verzonden",
+            "language": "nl-nl"
+          }
+        ]
+      },
+      {
+        "external_id": "15",
+        "translations": [
+          {
+            "status": "Delivered",
+            "language": "en-gb"
+          },
+          {
+            "status": "Bezorgt",
+            "language": "nl-nl"
+          }
+        ]
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v3/shop-order-statuses",
+    "query": {},
+    "body_json": {
+      "integration_id": 23452345,
+      "statuses": [
+        {
+          "external_id": "Send-4",
+          "translations": [
+            {
+              "status": "Sent",
+              "language": "en-gb"
+            },
+            {
+              "status": "Verzonden",
+              "language": "nl-nl"
+            }
+          ]
+        },
+        {
+          "external_id": "15",
+          "translations": [
+            {
+              "status": "Delivered",
+              "language": "en-gb"
+            },
+            {
+              "status": "Bezorgt",
+              "language": "nl-nl"
+            }
+          ]
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": null
+  },
+  "output": null
+}

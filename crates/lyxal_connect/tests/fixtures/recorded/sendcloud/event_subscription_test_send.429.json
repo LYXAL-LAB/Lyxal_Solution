@@ -1,0 +1,36 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "subscription_id": 1,
+    "phase": "delivered",
+    "exception": "none",
+    "sub_status": "signature"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v3/event-subscriptions/broadcast/test/1",
+    "query": {},
+    "body_json": {
+      "phase": "delivered",
+      "exception": "none",
+      "sub_status": "signature"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

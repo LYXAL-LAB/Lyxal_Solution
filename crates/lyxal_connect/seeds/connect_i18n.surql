@@ -15,7 +15,8 @@
 -- insee_metadonnees, webstat, bdnb) et du lot C4 (facturation électronique : axonaut, sellsy, abby) et du
 -- lot C5 (social et paie : factorial, taleez, urssaf_tiers_prestation) et du lot C6 (banque et
 -- paiement : sumup, helloasso, spendesk) et du lot C6 bis (banque : swan) et du lot CM1 (evoliz, alma,
--- inpi_rne) et du lot CM2 (chorus_pro, bridge) et du lot C7 (BTP et comptabilité : procore, inqom) : nom, description, déclencheurs. Les libellés d'un connecteur publié à chaud sont
+-- inpi_rne) et du lot CM2 (chorus_pro, bridge) et du lot C7 (BTP et comptabilité : procore, inqom) et du lot C7 bis
+-- (commerce et logistique : sendcloud, boxtal, weezevent) : nom, description, déclencheurs. Les libellés d'un connecteur publié à chaud sont
 -- des clés de cet espace, ajoutées par lyxal_i18n (CONNECTORS.md).
 
 IF !record::exists(i18n_namespace:connect) THEN (
@@ -1819,4 +1820,97 @@ IF !record::exists(i18n_translation:["connect.inqom.description", "fr", "install
 ) END;
 IF !record::exists(i18n_translation:["connect.inqom.description", "en", "installation"]) THEN (
     CREATE i18n_translation:["connect.inqom.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.inqom.description⟩, locale: i18n_locale:⟨en⟩, text: "Inqom accounting: accounts, journals, accounting periods, entries, entry lines, balances and letterings of a dossier; accounting firms, accounting folders, permanent file, users and assignments.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Comptabilité d'Inqom : comptes, journaux, exercices, écritures, lignes d'écriture, balances et lettrages d'un dossier ; cabinets, dossiers comptables, dossier permanent, utilisateurs et affectations."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+-- Lot C7 bis (commerce et logistique) : catégories « logistics » et « events », sendcloud, boxtal,
+-- weezevent
+
+IF !record::exists(i18n_key:⟨connect.category.logistics⟩) THEN (
+    CREATE i18n_key:⟨connect.category.logistics⟩ CONTENT { namespace: i18n_namespace:connect, name: "category.logistics", full_key: "connect.category.logistics", description: "Catégorie de connecteurs", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.category.logistics", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.category.logistics", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.category.logistics⟩, locale: i18n_locale:⟨fr⟩, text: "Logistique et expédition", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Logistique et expédition"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.category.logistics", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.category.logistics", "en", "installation"] CONTENT { key: i18n_key:⟨connect.category.logistics⟩, locale: i18n_locale:⟨en⟩, text: "Logistics and shipping", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Logistique et expédition"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.category.events⟩) THEN (
+    CREATE i18n_key:⟨connect.category.events⟩ CONTENT { namespace: i18n_namespace:connect, name: "category.events", full_key: "connect.category.events", description: "Catégorie de connecteurs", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.category.events", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.category.events", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.category.events⟩, locale: i18n_locale:⟨fr⟩, text: "Événementiel et billetterie", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événementiel et billetterie"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.category.events", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.category.events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.category.events⟩, locale: i18n_locale:⟨en⟩, text: "Events and ticketing", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événementiel et billetterie"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.sendcloud.name⟩) THEN (
+    CREATE i18n_key:⟨connect.sendcloud.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "sendcloud.name", full_key: "connect.sendcloud.name", description: "Nom du connecteur sendcloud", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.sendcloud.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.sendcloud.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.sendcloud.name⟩, locale: i18n_locale:⟨fr⟩, text: "Sendcloud", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Sendcloud"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.sendcloud.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.sendcloud.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.sendcloud.name⟩, locale: i18n_locale:⟨en⟩, text: "Sendcloud", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Sendcloud"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.sendcloud.description⟩) THEN (
+    CREATE i18n_key:⟨connect.sendcloud.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "sendcloud.description", full_key: "connect.sendcloud.description", description: "Description du connecteur sendcloud", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.sendcloud.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.sendcloud.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.sendcloud.description⟩, locale: i18n_locale:⟨fr⟩, text: "Expédition par Sendcloud : expéditions et étiquettes, retours, enlèvements, points relais, commandes, options et tarifs d'expédition, règles, contrats transporteurs, factures et tickets d'assistance.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Expédition par Sendcloud : expéditions et étiquettes, retours, enlèvements, points relais, commandes, options et tarifs d'expédition, règles, contrats transporteurs, factures et tickets d'assistance."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.sendcloud.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.sendcloud.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.sendcloud.description⟩, locale: i18n_locale:⟨en⟩, text: "Shipping with Sendcloud: shipments and labels, returns, pickups, service points, orders, shipping options and prices, rules, carrier contracts, invoices and support tickets.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Expédition par Sendcloud : expéditions et étiquettes, retours, enlèvements, points relais, commandes, options et tarifs d'expédition, règles, contrats transporteurs, factures et tickets d'assistance."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.sendcloud.events⟩) THEN (
+    CREATE i18n_key:⟨connect.sendcloud.events⟩ CONTENT { namespace: i18n_namespace:connect, name: "sendcloud.events", full_key: "connect.sendcloud.events", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.sendcloud.events", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.sendcloud.events", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.sendcloud.events⟩, locale: i18n_locale:⟨fr⟩, text: "Événements de Sendcloud (webhook : colis, intégration, retours)", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événements de Sendcloud (webhook : colis, intégration, retours)"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.sendcloud.events", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.sendcloud.events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.sendcloud.events⟩, locale: i18n_locale:⟨en⟩, text: "Sendcloud events (webhook: parcels, integration, returns)", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événements de Sendcloud (webhook : colis, intégration, retours)"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.boxtal.name⟩) THEN (
+    CREATE i18n_key:⟨connect.boxtal.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "boxtal.name", full_key: "connect.boxtal.name", description: "Nom du connecteur boxtal", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.boxtal.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.boxtal.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.boxtal.name⟩, locale: i18n_locale:⟨fr⟩, text: "Boxtal", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Boxtal"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.boxtal.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.boxtal.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.boxtal.name⟩, locale: i18n_locale:⟨en⟩, text: "Boxtal", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Boxtal"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.boxtal.description⟩) THEN (
+    CREATE i18n_key:⟨connect.boxtal.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "boxtal.description", full_key: "connect.boxtal.description", description: "Description du connecteur boxtal", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.boxtal.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.boxtal.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.boxtal.description⟩, locale: i18n_locale:⟨fr⟩, text: "Expédition par Boxtal (API v3) : points de proximité, commandes d'expédition, suivi des colis et documents d'expédition.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Expédition par Boxtal (API v3) : points de proximité, commandes d'expédition, suivi des colis et documents d'expédition."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.boxtal.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.boxtal.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.boxtal.description⟩, locale: i18n_locale:⟨en⟩, text: "Shipping with Boxtal (API v3): parcel points, shipping orders, parcel tracking and shipping documents.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Expédition par Boxtal (API v3) : points de proximité, commandes d'expédition, suivi des colis et documents d'expédition."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.weezevent.name⟩) THEN (
+    CREATE i18n_key:⟨connect.weezevent.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "weezevent.name", full_key: "connect.weezevent.name", description: "Nom du connecteur weezevent", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.weezevent.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.weezevent.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.weezevent.name⟩, locale: i18n_locale:⟨fr⟩, text: "Weezevent", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Weezevent"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.weezevent.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.weezevent.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.weezevent.name⟩, locale: i18n_locale:⟨en⟩, text: "Weezevent", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Weezevent"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.weezevent.description⟩) THEN (
+    CREATE i18n_key:⟨connect.weezevent.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "weezevent.description", full_key: "connect.weezevent.description", description: "Description du connecteur weezevent", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.weezevent.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.weezevent.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.weezevent.description⟩, locale: i18n_locale:⟨fr⟩, text: "Événements Weezevent : billetterie WeezTicket (événements, tarifs, participants, commandes, codes promotionnels), contrôle d'accès WeezAccess et paiement sans espèces WeezPay (produits, porte-monnaie, rechargements, transactions).", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événements Weezevent : billetterie WeezTicket (événements, tarifs, participants, commandes, codes promotionnels), contrôle d'accès WeezAccess et paiement sans espèces WeezPay (produits, porte-monnaie, rechargements, transactions)."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.weezevent.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.weezevent.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.weezevent.description⟩, locale: i18n_locale:⟨en⟩, text: "Weezevent events: WeezTicket ticketing (events, rates, attendees, orders, promo codes), WeezAccess access control and WeezPay cashless payment (products, wallets, top-ups, transactions).", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événements Weezevent : billetterie WeezTicket (événements, tarifs, participants, commandes, codes promotionnels), contrôle d'accès WeezAccess et paiement sans espèces WeezPay (produits, porte-monnaie, rechargements, transactions)."), created_at: time::now(), updated_at: time::now() }
 ) END;

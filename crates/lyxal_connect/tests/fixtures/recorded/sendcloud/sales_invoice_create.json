@@ -1,0 +1,61 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "tracking_number": "3SABCD1234567",
+    "items": [
+      {
+        "description": "T-Shirt",
+        "quantity": 3,
+        "unit_price": 19.95
+      },
+      {
+        "description": "Pants",
+        "quantity": 1,
+        "unit_price": 45
+      }
+    ],
+    "currency_code": "EUR",
+    "tax_rate": 21
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v3/dsf/documents/generate/invoice",
+    "query": {},
+    "body_json": {
+      "tracking_number": "3SABCD1234567",
+      "items": [
+        {
+          "description": "T-Shirt",
+          "quantity": 3,
+          "unit_price": 19.95
+        },
+        {
+          "description": "Pants",
+          "quantity": 1,
+          "unit_price": 45
+        }
+      ],
+      "currency_code": "EUR",
+      "tax_rate": 21
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "file_token": "b90e7a70-57c6-4338-992a-eae50d637261",
+      "preview_url": "https://s3.example.com/sales_invoice.pdf?token=..."
+    }
+  },
+  "output": {
+    "file_token": "b90e7a70-57c6-4338-992a-eae50d637261",
+    "preview_url": "https://s3.example.com/sales_invoice.pdf?token=..."
+  }
+}

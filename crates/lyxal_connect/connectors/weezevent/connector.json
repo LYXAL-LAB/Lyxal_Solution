@@ -1,0 +1,77 @@
+{
+  "id": "weezevent",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.weezevent.name",
+    "description": "connect.weezevent.description"
+  },
+  "categories": [
+    "events"
+  ],
+  "stability": "beta",
+  "documentation": "https://docapi.weezevent.com/",
+  "hosts": {
+    "exact": [
+      "accounts.weezevent.com",
+      "api.weezevent.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.weezevent.com",
+  "auth": [
+    {
+      "kind": "oauth2_client_credentials",
+      "apply": "bearer",
+      "token_url": "https://accounts.weezevent.com/realms/accounts/protocol/openid-connect/token",
+      "client_auth": "client_secret_post",
+      "default_scopes": []
+    }
+  ],
+  "test": {
+    "operation": "service_check"
+  },
+  "services": [
+    {
+      "id": "ticket",
+      "labels": {
+        "fr": "WeezTicket : événements, tarifs, participants et commandes",
+        "en": "WeezTicket: events, rates, attendees and orders"
+      }
+    },
+    {
+      "id": "access",
+      "labels": {
+        "fr": "WeezAccess : participants et passages au contrôle d'accès",
+        "en": "WeezAccess: attendees and access control scans"
+      }
+    },
+    {
+      "id": "pay_events",
+      "labels": {
+        "fr": "WeezPay : événements, lieux, monnaies et produits d'un événement",
+        "en": "WeezPay: events, locations, currencies and event products"
+      }
+    },
+    {
+      "id": "pay_catalog",
+      "labels": {
+        "fr": "WeezPay : produits, prix, catégories et moyens de paiement",
+        "en": "WeezPay: products, prices, categories and payment methods"
+      }
+    },
+    {
+      "id": "pay_wallets",
+      "labels": {
+        "fr": "WeezPay : porte-monnaie, groupes, utilisateurs et rechargements",
+        "en": "WeezPay: wallets, wallet groups, users and top-ups"
+      }
+    },
+    {
+      "id": "pay_transactions",
+      "labels": {
+        "fr": "WeezPay : transactions et transferts",
+        "en": "WeezPay: transactions and transfers"
+      }
+    }
+  ]
+}

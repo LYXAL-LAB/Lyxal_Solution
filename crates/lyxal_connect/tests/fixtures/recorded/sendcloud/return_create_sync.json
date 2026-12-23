@@ -1,0 +1,167 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "from_address": {
+      "name": "My name",
+      "company_name": "Sendcloud",
+      "address_line_1": "Stadhuisplein",
+      "house_number": "50",
+      "postal_code": "1013 AB",
+      "city": "Amsterdam",
+      "country_code": "NL",
+      "phone_number": "+33199000001",
+      "email": "contact@exemple.test"
+    },
+    "to_address": {
+      "name": "My name",
+      "company_name": "Sendcloud",
+      "address_line_1": "Stadhuisplein",
+      "house_number": "50",
+      "postal_code": "1013 AB",
+      "city": "Amsterdam",
+      "country_code": "NL",
+      "phone_number": "+33199000001",
+      "email": "contact@exemple.test"
+    },
+    "ship_with": {
+      "type": "shipping_option_code",
+      "shipping_option_code": "dpd:return/return",
+      "contract": 123456
+    },
+    "dimensions": {
+      "height": 10,
+      "width": 10,
+      "length": 10,
+      "unit": "cm"
+    },
+    "weight": {
+      "value": 0.4,
+      "unit": "kg"
+    },
+    "collo_count": 1,
+    "parcel_items": [
+      {
+        "description": "T-Shirt XL",
+        "quantity": 1,
+        "weight": {
+          "value": 0.4,
+          "unit": "kg"
+        },
+        "value": {
+          "value": 6.15,
+          "currency": "EUR"
+        },
+        "sku": "TS1234",
+        "product_id": "19283"
+      }
+    ],
+    "send_tracking_emails": false,
+    "brand_id": 1,
+    "total_insured_value": {
+      "value": 6.15,
+      "currency": "EUR"
+    },
+    "order_number": "ORD123456",
+    "total_order_value": {
+      "value": 6.15,
+      "currency": "EUR"
+    },
+    "external_reference": "RET98765",
+    "delivery_option": "drop_off_point"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v3/returns/announce-synchronously",
+    "query": {},
+    "body_json": {
+      "from_address": {
+        "name": "My name",
+        "company_name": "Sendcloud",
+        "address_line_1": "Stadhuisplein",
+        "house_number": "50",
+        "postal_code": "1013 AB",
+        "city": "Amsterdam",
+        "country_code": "NL",
+        "phone_number": "+33199000001",
+        "email": "contact@exemple.test"
+      },
+      "to_address": {
+        "name": "My name",
+        "company_name": "Sendcloud",
+        "address_line_1": "Stadhuisplein",
+        "house_number": "50",
+        "postal_code": "1013 AB",
+        "city": "Amsterdam",
+        "country_code": "NL",
+        "phone_number": "+33199000001",
+        "email": "contact@exemple.test"
+      },
+      "ship_with": {
+        "type": "shipping_option_code",
+        "shipping_option_code": "dpd:return/return",
+        "contract": 123456
+      },
+      "dimensions": {
+        "height": 10,
+        "width": 10,
+        "length": 10,
+        "unit": "cm"
+      },
+      "weight": {
+        "value": 0.4,
+        "unit": "kg"
+      },
+      "collo_count": 1,
+      "parcel_items": [
+        {
+          "description": "T-Shirt XL",
+          "quantity": 1,
+          "weight": {
+            "value": 0.4,
+            "unit": "kg"
+          },
+          "value": {
+            "value": 6.15,
+            "currency": "EUR"
+          },
+          "sku": "TS1234",
+          "product_id": "19283"
+        }
+      ],
+      "send_tracking_emails": false,
+      "brand_id": 1,
+      "total_insured_value": {
+        "value": 6.15,
+        "currency": "EUR"
+      },
+      "order_number": "ORD123456",
+      "total_order_value": {
+        "value": 6.15,
+        "currency": "EUR"
+      },
+      "external_reference": "RET98765",
+      "delivery_option": "drop_off_point"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "return_id": 12345,
+      "parcel_id": 67880,
+      "multi_collo_ids": []
+    }
+  },
+  "output": {
+    "return_id": 12345,
+    "parcel_id": 67880,
+    "multi_collo_ids": []
+  }
+}

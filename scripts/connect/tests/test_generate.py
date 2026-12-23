@@ -1896,5 +1896,80 @@ class Repository(unittest.TestCase):
         self.assertEqual(generate.main([str(TEST_OPENAPI), "--check"]), 0)
 
 
+class LotC7Bis(unittest.TestCase):
+    """Cas enregistrés ajoutés au lot C7 bis : en-tête attendu d'un moyen `basic` (identifiant et
+    mot de passe fictifs de la connexion du rejeu : Boxtal) ; plusieurs types déclarés ensemble
+    (`type: [string, object]` : Sendcloud, Weezevent)."""
+
+    def test_declared_type_lists_with_a_scalar_allow_those_types(self):
+        spec = copy.deepcopy(MINIMAL)
+        schema = spec["paths"]["/v1/widgets"]["post"]["requestBody"]["content"]["application/json"]["schema"]
+        schema["properties"]["body"] = {"type": ["string", "object", "null"]}
+        schema["properties"]["code"] = {"type": ["integer", "string"]}
+        schema["properties"]["shape"] = {"type": ["object", "array"]}
+        schema["properties"]["label"] = {"type": ["string", None], "maxLength": 20}
+        schema["required"] = ["code"]
+        workspace = Workspace(spec, SETTINGS)
+        try:
+            self.assertEqual(workspace.run(), 0)
+            fields = workspace.operations()["widget_create"]["input"]["fields"]
+            self.assertEqual(fields["body"], {
+                "pipeline": [{"rule": "allowed_types", "options": {"allowed_types": ["object", "string"]}}], "nullable": True})
+            self.assertEqual(fields["code"]["pipeline"],
+                             [{"rule": "allowed_types", "options": {"allowed_types": ["int", "string"]}}])
+            # Objet ou liste : forme la plus large, bornée par sa taille sérialisée
+            self.assertEqual(fields["shape"]["pipeline"], [{"rule": "max_serialized_length", "options": {"max_length": 65536}}])
+            # `null` sans guillemets : texte qui peut être nul
+            self.assertTrue(fields["label"]["nullable"])
+            self.assertEqual(fields["label"]["pipeline"][0]["rule"], "required_string")
+            # Valeur d'exemple d'une entrée exigée : un des types admis
+            case = json.loads((workspace.cases / "widget_create.json").read_text(encoding="utf-8"))
+            self.assertEqual(case["input"]["code"], "exemple")
+            self.assertEqual(workspace.run("--check"), 0)
+        finally:
+            workspace.close()
+
+    def test_basic_cases_expect_the_authorization_header(self):
+        settings = SETTINGS.replace(
+            "[test]", '[auth]\nentries = [\n    { kind = "basic", apply = "basic" },\n]\n\n[cases]\nauth = "basic"\n\n[test]')
+        workspace = Workspace(MINIMAL, settings)
+        try:
+            self.assertEqual(workspace.run(), 0)
+            for name in ("widget_list", "widget_create", "widget_get"):
+                case = json.loads((workspace.cases / f"{name}.json").read_text(encoding="utf-8"))
+                self.assertEqual((case["connection"], case["auth_mode"]), ("static", "basic"))
+                self.assertEqual(case["request"]["headers"]["authorization"],
+                                 "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp")
+            self.assertEqual(workspace.run("--check"), 0)
+        finally:
+            workspace.close()
+
+    def test_merge_alternatives_admits_the_properties_of_every_form(self):
+        spec = copy.deepcopy(MINIMAL)
+        schema = spec["paths"]["/v1/widgets"]["post"]["requestBody"]["content"]["application/json"]["schema"]
+        schema["properties"]["order"] = {"allOf": [
+            {"type": "object", "properties": {"parcels": {"type": "integer"}}},
+            {"oneOf": [{"type": "object", "properties": {"order_id": {"type": "string"}}, "required": ["order_id"]},
+                       {"type": "object", "properties": {"order_number": {"type": "string"}}, "required": ["order_number"]}]}]}
+        for settings, expected in ((SETTINGS, ["parcels"]),
+                                   (SETTINGS.replace("[test]", "[inputs]\nmerge_alternatives = true\n\n[test]"),
+                                    ["order_id", "order_number", "parcels"])):
+            workspace = Workspace(spec, settings)
+            try:
+                self.assertEqual(workspace.run(), 0)
+                order = workspace.operations()["widget_create"]["input"]["fields"]["order"]["pipeline"][1]["options"]["schema"]
+                self.assertEqual(sorted(order["fields"]), expected)
+                # Formes au choix : aucune propriété exigée
+                self.assertFalse(any(field.get("required") for field in order["fields"].values()))
+                self.assertEqual(workspace.run("--check"), 0)
+            finally:
+                workspace.close()
+        workspace = Workspace(spec, SETTINGS.replace("[test]", '[inputs]\nmerge_alternatives = "oui"\n\n[test]'))
+        try:
+            self.assertEqual(workspace.run(), 2)
+        finally:
+            workspace.close()
+
+
 if __name__ == "__main__":
     unittest.main()

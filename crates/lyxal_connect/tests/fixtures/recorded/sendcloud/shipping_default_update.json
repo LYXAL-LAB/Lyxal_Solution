@@ -1,0 +1,93 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "weight": {
+      "value": "1.500",
+      "unit": "kg"
+    }
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/api/v3/shipping-defaults",
+    "query": {},
+    "body_json": {
+      "weight": {
+        "value": "1.500",
+        "unit": "kg"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "weight": {
+          "value": "1.500",
+          "unit": "kg"
+        },
+        "ship_with": {
+          "type": "shipping_method_id",
+          "properties": {
+            "shipping_method_id": 8
+          }
+        },
+        "insurance": {
+          "type": "percentage",
+          "properties": {
+            "percentage": 100
+          }
+        },
+        "customs_options": {
+          "export_reason": "commercial_goods",
+          "use_order_number_as_invoice_number": false
+        },
+        "label_options": {
+          "label_notes": [
+            "order_reference"
+          ],
+          "show_qr_code_letter": true,
+          "show_port_letter": false
+        }
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "weight": {
+        "value": "1.500",
+        "unit": "kg"
+      },
+      "ship_with": {
+        "type": "shipping_method_id",
+        "properties": {
+          "shipping_method_id": 8
+        }
+      },
+      "insurance": {
+        "type": "percentage",
+        "properties": {
+          "percentage": 100
+        }
+      },
+      "customs_options": {
+        "export_reason": "commercial_goods",
+        "use_order_number_as_invoice_number": false
+      },
+      "label_options": {
+        "label_notes": [
+          "order_reference"
+        ],
+        "show_qr_code_letter": true,
+        "show_port_letter": false
+      }
+    }
+  }
+}

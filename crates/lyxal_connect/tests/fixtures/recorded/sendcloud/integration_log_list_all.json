@@ -1,0 +1,103 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "cursor": "MjAyMy0wMy0wMVQwMTowMjowMCswMDowMA==",
+    "page_size": 25
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v3/integrations/logs",
+    "query": {
+      "cursor": "MjAyMy0wMy0wMVQwMTowMjowMCswMDowMA==",
+      "page_size": "25"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "link": "<https://panel.sendcloud.sc/api/v3/page-2>; rel=\"next\""
+    },
+    "body": {
+      "data": [
+        {
+          "id": 123,
+          "integration_id": 123,
+          "base_url": "https://example.com",
+          "full_url": "https://example.com/order-note.json",
+          "method": "POST",
+          "response_code": 495,
+          "response": {
+            "headers": {
+              "Cache-Control": "max-age=3600",
+              "Content-Type": "text/html; charset=utf-8",
+              "Connection": "keep-alive"
+            },
+            "body": "<!doctype html>\n<html>\n <head>\n <title>SSL Certificate Error</title>\n </head>\n </html>\n"
+          },
+          "request": {
+            "headers": {
+              "Cache-Control": "max-age=3600",
+              "Content-Type": "text/html; charset=utf-8",
+              "Connection": "keep-alive"
+            },
+            "payload": {
+              "order_note": {
+                "note": "Success"
+              }
+            }
+          },
+          "created_at": "2023-03-01T01:02:00Z",
+          "exception_type": "requests.exceptions.SSLError",
+          "exception": "An SSL error occurred",
+          "protected": false,
+          "additional_data": ""
+        }
+      ]
+    }
+  },
+  "output": {
+    "logs": [
+      {
+        "id": 123,
+        "integration_id": 123,
+        "base_url": "https://example.com",
+        "full_url": "https://example.com/order-note.json",
+        "method": "POST",
+        "response_code": 495,
+        "response": {
+          "headers": {
+            "Cache-Control": "max-age=3600",
+            "Content-Type": "text/html; charset=utf-8",
+            "Connection": "keep-alive"
+          },
+          "body": "<!doctype html>\n<html>\n <head>\n <title>SSL Certificate Error</title>\n </head>\n </html>\n"
+        },
+        "request": {
+          "headers": {
+            "Cache-Control": "max-age=3600",
+            "Content-Type": "text/html; charset=utf-8",
+            "Connection": "keep-alive"
+          },
+          "payload": {
+            "order_note": {
+              "note": "Success"
+            }
+          }
+        },
+        "created_at": "2023-03-01T01:02:00Z",
+        "exception_type": "requests.exceptions.SSLError",
+        "exception": "An SSL error occurred",
+        "protected": false,
+        "additional_data": ""
+      }
+    ]
+  },
+  "next": {
+    "url": "https://panel.sendcloud.sc/api/v3/page-2"
+  }
+}

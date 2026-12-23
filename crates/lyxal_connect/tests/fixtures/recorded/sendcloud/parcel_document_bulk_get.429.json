@@ -1,0 +1,40 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "parcels": [
+      1,
+      2,
+      3
+    ],
+    "type": "customs-declaration",
+    "paper_size": "A4"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v3/parcel-documents/customs-declaration",
+    "query": {
+      "parcels": [
+        "1",
+        "2",
+        "3"
+      ],
+      "paper_size": "A4"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

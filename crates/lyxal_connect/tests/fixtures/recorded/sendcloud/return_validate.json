@@ -1,0 +1,388 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "from_address": {
+      "name": "My name",
+      "company_name": "Sendcloud",
+      "address_line_1": "Stadhuisplein",
+      "house_number": "50",
+      "postal_code": "1013 AB",
+      "city": "Amsterdam",
+      "country_code": "NL",
+      "phone_number": "+33199000001",
+      "email": "contact@exemple.test"
+    },
+    "to_address": {
+      "name": "My name",
+      "company_name": "Sendcloud",
+      "address_line_1": "Stadhuisplein",
+      "house_number": "50",
+      "postal_code": "1013 AB",
+      "city": "Amsterdam",
+      "country_code": "NL",
+      "phone_number": "+33199000001",
+      "email": "contact@exemple.test"
+    },
+    "ship_with": {
+      "type": "shipping_option_code",
+      "shipping_option_code": "dpd:return/return",
+      "contract": 123456
+    },
+    "dimensions": {
+      "height": 10,
+      "width": 10,
+      "length": 10,
+      "unit": "cm"
+    },
+    "weight": {
+      "value": 0.4,
+      "unit": "kg"
+    },
+    "collo_count": 1,
+    "parcel_items": [
+      {
+        "description": "T-Shirt XL",
+        "quantity": 1,
+        "weight": {
+          "value": 0.4,
+          "unit": "kg"
+        },
+        "value": {
+          "value": 6.15,
+          "currency": "EUR"
+        },
+        "sku": "TS1234",
+        "product_id": "19283"
+      }
+    ],
+    "send_tracking_emails": false,
+    "brand_id": 1,
+    "total_insured_value": {
+      "value": 6.15,
+      "currency": "EUR"
+    },
+    "order_number": "ORD123456",
+    "total_order_value": {
+      "value": 6.15,
+      "currency": "EUR"
+    },
+    "external_reference": "RET98765",
+    "delivery_option": "drop_off_point"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v3/returns/validate",
+    "query": {},
+    "body_json": {
+      "from_address": {
+        "name": "My name",
+        "company_name": "Sendcloud",
+        "address_line_1": "Stadhuisplein",
+        "house_number": "50",
+        "postal_code": "1013 AB",
+        "city": "Amsterdam",
+        "country_code": "NL",
+        "phone_number": "+33199000001",
+        "email": "contact@exemple.test"
+      },
+      "to_address": {
+        "name": "My name",
+        "company_name": "Sendcloud",
+        "address_line_1": "Stadhuisplein",
+        "house_number": "50",
+        "postal_code": "1013 AB",
+        "city": "Amsterdam",
+        "country_code": "NL",
+        "phone_number": "+33199000001",
+        "email": "contact@exemple.test"
+      },
+      "ship_with": {
+        "type": "shipping_option_code",
+        "shipping_option_code": "dpd:return/return",
+        "contract": 123456
+      },
+      "dimensions": {
+        "height": 10,
+        "width": 10,
+        "length": 10,
+        "unit": "cm"
+      },
+      "weight": {
+        "value": 0.4,
+        "unit": "kg"
+      },
+      "collo_count": 1,
+      "parcel_items": [
+        {
+          "description": "T-Shirt XL",
+          "quantity": 1,
+          "weight": {
+            "value": 0.4,
+            "unit": "kg"
+          },
+          "value": {
+            "value": 6.15,
+            "currency": "EUR"
+          },
+          "sku": "TS1234",
+          "product_id": "19283"
+        }
+      ],
+      "send_tracking_emails": false,
+      "brand_id": 1,
+      "total_insured_value": {
+        "value": 6.15,
+        "currency": "EUR"
+      },
+      "order_number": "ORD123456",
+      "total_order_value": {
+        "value": 6.15,
+        "currency": "EUR"
+      },
+      "external_reference": "RET98765",
+      "delivery_option": "drop_off_point"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "from_address": {
+        "name": "John Doe",
+        "company_name": "Sendcloud",
+        "address_line_1": "Stadhuisplein",
+        "house_number": "50",
+        "address_line_2": "Apartment 17B",
+        "postal_code": "1013 AB",
+        "city": "Eindhoven",
+        "po_box": "exemple",
+        "state_province_code": "IT-RM",
+        "country_code": "NL",
+        "email": "expediteur@exemple.test",
+        "phone_number": "+33199000001"
+      },
+      "to_address": {
+        "name": "John Doe",
+        "company_name": "Sendcloud",
+        "address_line_1": "Stadhuisplein",
+        "house_number": "50",
+        "address_line_2": "Apartment 17B",
+        "postal_code": "1013 AB",
+        "city": "Eindhoven",
+        "po_box": "exemple",
+        "state_province_code": "IT-RM",
+        "country_code": "NL",
+        "email": "expediteur@exemple.test",
+        "phone_number": "+33199000001"
+      },
+      "ship_with": {
+        "type": "shipping_option_code",
+        "shipping_option_code": "dpd:return/return",
+        "shipping_product_code": "dpd:return/return",
+        "functionalities": {
+          "age_check": 16,
+          "b2b": false,
+          "b2c": false,
+          "boxable": false,
+          "bulky_goods": false,
+          "carrier_billing_type": "country",
+          "cash_on_delivery": 1,
+          "dangerous_goods": false,
+          "delivery_attempts": 1,
+          "delivery_before": "exemple",
+          "delivery_deadline": "best_effort",
+          "direct_contract_only": false,
+          "eco_delivery": false,
+          "first_mile": "pickup",
+          "flex_delivery": false,
+          "form_factor": "letter",
+          "fragile_goods": false,
+          "fresh_goods": false,
+          "harmonized_label": false,
+          "id_check": false,
+          "incoterm": "dap",
+          "insurance": 1,
+          "last_mile": "home_delivery",
+          "manually": false,
+          "multicollo": false,
+          "neighbor_delivery": false,
+          "non_conveyable": false,
+          "personalized_delivery": false,
+          "premium": false,
+          "priority": "economical",
+          "registered_delivery": false,
+          "returns": false,
+          "segment": "a+",
+          "service_area": "domestic",
+          "signature": false,
+          "size": "xs",
+          "sorted": false,
+          "surcharge": false,
+          "tracked": false,
+          "tyres": false,
+          "weekend_delivery": "saturday",
+          "ers": false,
+          "pick_up": false,
+          "labelless": false
+        },
+        "contract": 1
+      },
+      "dimensions": {
+        "height": 10,
+        "width": 10,
+        "length": 10
+      },
+      "weight": 2.8,
+      "collo_count": 1,
+      "parcel_items": [
+        {
+          "item_id": "5552",
+          "description": "T-Shirt XL",
+          "quantity": 1,
+          "weight": {
+            "value": 14.5,
+            "unit": "kg"
+          },
+          "price": {
+            "value": 2,
+            "currency": "EUR"
+          },
+          "value": {
+            "value": 2,
+            "currency": "EUR"
+          },
+          "hs_code": "6205.20",
+          "origin_country": "NL",
+          "sku": "TS1234",
+          "product_id": "19284",
+          "return_reason_id": "1",
+          "return_message": "Too big",
+          "mid_code": "NLOZR92MEL",
+          "material_content": "100% Cotton",
+          "intended_use": "Personal use",
+          "dangerous_goods": {
+            "chemical_record_identifier": "exemple",
+            "regulation_set": "IATA",
+            "packaging_type_quantity": "exemple",
+            "packaging_type": "exemple",
+            "packaging_instruction_code": "exemple",
+            "id_number": "exemple",
+            "class_division_number": "exemple",
+            "quantity": "exemple",
+            "unit_of_measurement": "kg",
+            "proper_shipping_name": "exemple",
+            "commodity_regulated_level_code": "LQ",
+            "transportation_mode": "Highway",
+            "emergency_contact_name": "exemple",
+            "emergency_contact_phone": "exemple",
+            "adr_packing_group_letter": "I",
+            "local_proper_shipping_name": "exemple",
+            "transport_category": "exemple",
+            "tunnel_restriction_code": "exemple",
+            "weight_type": "net"
+          },
+          "dds_reference": "25FIYPEK0A7573",
+          "taric_doc_code": "Y142",
+          "manufacturer_product_id": "ABC-12345",
+          "manufacturer_product_id_std": "01234567890128",
+          "cpsc": {
+            "product_id": "12345",
+            "certifier_id": "67890",
+            "version_id": "1"
+          },
+          "properties": {
+            "size": "red",
+            "color": "green"
+          },
+          "variant_id": "size-l"
+        }
+      ],
+      "send_tracking_emails": false,
+      "brand_id": 1,
+      "total_insured_value": {
+        "value": 2,
+        "currency": "EUR"
+      },
+      "order_number": "ORD12355",
+      "total_order_value": {
+        "value": 2,
+        "currency": "EUR"
+      },
+      "external_reference": "RET9876",
+      "customs_shipment_type": 0,
+      "delivery_option": "drop_off_point"
+    }
+  },
+  "output": {
+    "validate": [
+      {
+        "item_id": "5552",
+        "description": "T-Shirt XL",
+        "quantity": 1,
+        "weight": {
+          "value": 14.5,
+          "unit": "kg"
+        },
+        "price": {
+          "value": 2,
+          "currency": "EUR"
+        },
+        "value": {
+          "value": 2,
+          "currency": "EUR"
+        },
+        "hs_code": "6205.20",
+        "origin_country": "NL",
+        "sku": "TS1234",
+        "product_id": "19284",
+        "return_reason_id": "1",
+        "return_message": "Too big",
+        "mid_code": "NLOZR92MEL",
+        "material_content": "100% Cotton",
+        "intended_use": "Personal use",
+        "dangerous_goods": {
+          "chemical_record_identifier": "exemple",
+          "regulation_set": "IATA",
+          "packaging_type_quantity": "exemple",
+          "packaging_type": "exemple",
+          "packaging_instruction_code": "exemple",
+          "id_number": "exemple",
+          "class_division_number": "exemple",
+          "quantity": "exemple",
+          "unit_of_measurement": "kg",
+          "proper_shipping_name": "exemple",
+          "commodity_regulated_level_code": "LQ",
+          "transportation_mode": "Highway",
+          "emergency_contact_name": "exemple",
+          "emergency_contact_phone": "exemple",
+          "adr_packing_group_letter": "I",
+          "local_proper_shipping_name": "exemple",
+          "transport_category": "exemple",
+          "tunnel_restriction_code": "exemple",
+          "weight_type": "net"
+        },
+        "dds_reference": "25FIYPEK0A7573",
+        "taric_doc_code": "Y142",
+        "manufacturer_product_id": "ABC-12345",
+        "manufacturer_product_id_std": "01234567890128",
+        "cpsc": {
+          "product_id": "12345",
+          "certifier_id": "67890",
+          "version_id": "1"
+        },
+        "properties": {
+          "size": "red",
+          "color": "green"
+        },
+        "variant_id": "size-l"
+      }
+    ]
+  }
+}

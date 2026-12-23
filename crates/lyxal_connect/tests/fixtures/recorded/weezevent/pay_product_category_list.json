@@ -1,0 +1,76 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "organization_id": 102045,
+    "event_ids": 2,
+    "event_ids_in": [
+      1,
+      4
+    ],
+    "id_in": [
+      1,
+      2,
+      3
+    ],
+    "merchant_id": 3,
+    "name": "obj1",
+    "name_in": [
+      "obj1",
+      "obj2"
+    ]
+  },
+  "request": {
+    "method": "GET",
+    "path": "/pay/v2/organizations/102045/product-categories",
+    "query": {
+      "event_ids": "2",
+      "event_ids__in": [
+        "1",
+        "4"
+      ],
+      "id__in": [
+        "1",
+        "2",
+        "3"
+      ],
+      "merchant_id": "3",
+      "name": "obj1",
+      "name__in": [
+        "obj1",
+        "obj2"
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "event_ids": [
+        [
+          1,
+          2
+        ]
+      ],
+      "id": 1,
+      "merchant_id": 4,
+      "name": "Drinks"
+    }
+  },
+  "output": {
+    "event_ids": [
+      [
+        1,
+        2
+      ]
+    ],
+    "id": 1,
+    "merchant_id": 4,
+    "name": "Drinks"
+  }
+}

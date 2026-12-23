@@ -2137,6 +2137,42 @@ Possibilités SurrealDB évaluées : sans objet (aucun schéma, fonction, évén
 touché ; paquets déclarés lus par les fonctions existantes). Détail et décisions à valider :
 README, « Connecteurs du lot C7 » et « Décisions prises au lot C7 ».
 
+### 8.1 quaterdecies. Lot C7 bis : commerce et logistique (exécuté en partie ; décisions hors plan à valider par le CTO)
+
+Lot du programme France (§8.2). Il reste dans la chaîne existante : descriptions OpenAPI lues
+sans compte, générateur, moyens d'authentification déjà offerts (`oauth2_client_credentials`,
+`basic`), aucune table, fonction publique, code d'erreur, droit, format déclaré, règle du Core,
+primitive cryptographique ni dépendance nouveaux. Aucun compte n'est créé et aucune API n'est
+appelée avec une clé : les essais réels viennent à l'étape finale (§9).
+
+* Connecteurs livrés : `sendcloud` (119 opérations de l'API v3 dans 16 services, déclencheur
+  `events` vérifié en `hmac`), `boxtal` (8 opérations de l'API v3 dans 2 services) et
+  `weezevent` (127 opérations de WeezTicket, WeezAccess et WeezPay dans 6 services, dont l'essai
+  `service_check` écrit à la main). Descriptions de Sendcloud et de Weezevent sous licence
+  Apache 2.0, recopiées ; celle de Boxtal sans licence, non recopiée.
+* Fonctions de `lyxal_core` réutilisées : celles des pipelines d'entrée générés (`integer`,
+  `number`, `required_string`, `enum`, `enum_any`, `boolean`, `iso8601`, `email`,
+  `country_code_iso2`, `currency_code`, tableaux et objets). Règle manquante déjà signalée,
+  non ajoutée : UUID en texte (remplacé par `regex`). La règle `phone` (E.164) n'est pas posée
+  sur les téléphones en saisie libre (`[inputs] plain`).
+* Générateur : en-tête `Authorization: Basic` attendu dans les cas d'un moyen `basic`
+  (identifiant et mot de passe fictifs), connexion du banc de rejeu ouverte avec eux
+  (`tests/it/execute.rs`) ; types déclarés ensemble dont un scalaire (`type: [string, object]`)
+  contrôlés par `allowed_types`, `null` sans guillemets lu comme `"null"` ; réglage
+  `[inputs] merge_alternatives` (partie d'un `allOf` en `oneOf` d'objets : propriétés de toutes
+  les formes admises) ; essais dans `scripts/connect/tests/test_generate.py` ; génération des
+  autres connecteurs identique.
+* Catégories nouvelles `logistics` et `events` ; glossaire : section `[expedition]`.
+* Besoin cryptographique signalé, aucune implémentation : vérification des webhooks de
+  Weezevent par PBKDF2-HMAC-SHA256 (absente de `lyxal_crypto`).
+* Reportés avec leur raison (`ROADMAP.md`, « Compléments du lot C7 bis ») : Ankorstore (corps
+  JSON:API : réglage du générateur à ajouter), Mirakl, Mondial Relay, Chronopost, PrestaShop,
+  Cdiscount, WiziShop, leboncoin (pro), Hiboutik, Lightspeed, Zelty, Zenchef.
+
+Possibilités SurrealDB évaluées : sans objet (aucun schéma, fonction, événement ni index
+touché ; paquets déclarés lus par les fonctions existantes). Détail et décisions à valider :
+README, « Connecteurs du lot C7 bis » et « Décisions prises au lot C7 bis ».
+
 ### 8.2. Lots C (≈ 15 connecteurs par lot)
 
 Ordre : **intérêt pour la France, puis demande** (inventaire, colonne « Lot »). Un connecteur de

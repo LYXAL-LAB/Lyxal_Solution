@@ -1,0 +1,1094 @@
+openapi: 3.1.0
+info:
+  title: Shipping Rules [BETA]
+  version: 3.0.0
+  description: The Sendcloud Shipping Rules API lets you automate how shipments are handled. A shipping rule applies one or more actions to a shipment whenever the shipment matches the rule's conditions, so you can set shipping methods, add insurance, or update other properties without manual work.
+  contact:
+    name: Sendcloud API Support
+    url: https://www.sendcloud.dev
+    email: contact@sendcloud.com
+  license:
+    name: Apache 2.0
+    url: https://www.apache.org/licenses/LICENSE-2.0.html
+servers:
+  - url: https://panel.sendcloud.sc/api/v3
+    description: Sendcloud Production
+tags:
+  - name: Rules
+    description: Create and manage the shipping rules that are applied to your shipments.
+  - name: Possibilities
+    description: Look up the properties, operators, and actions available to build shipping rules.
+paths:
+  /shipping-rules/rules:
+    get:
+      summary: Retrieve a list of shipping rules
+      description: |-
+        Retrieve the shipping rules configured for your account, in the order they are evaluated.
+
+        This endpoint uses cursor-based pagination via `Link` headers. See [Pagination](/api/v3/pagination) for details.
+      x-mint:
+        href: /api/v3/shipping-rules/retrieve-a-list-of-shipping-rules
+        metadata:
+          tag: Beta
+        content: |-
+          <Info>
+            OAuth2 scopes required: `read:shipping-rule`. See [Scopes for OAuth apps](/api/v3/scopes).
+          </Info>
+      operationId: sc-public-v3-shipping-rules-list-rules
+      tags:
+        - Rules
+      parameters:
+        - schema:
+            type:
+              - boolean
+              - 'null'
+          in: query
+          name: active
+          description: Filter rules by active state; omit to return both active and inactive rules.
+          example: true
+        - $ref: '#/components/parameters/Cursor'
+        - schema:
+            type: integer
+            maximum: 200
+          in: query
+          name: page_size
+          description: The size of the page to fetch.
+          example: 50
+      security:
+        - HTTPBasicAuth: []
+        - OAuth2ClientCreds:
+            - read:shipping-rule
+      x-sendcloud-paginated: true
+      x-sendcloud-paginated-discriminator: data
+      responses:
+        '200':
+          description: OK
+          headers:
+            Link:
+              description: The pagination links, according to the web linking specification (RFC8288).
+              schema:
+                type: string
+                example: <https://panel.sendcloud.sc/api/v3/shipping-rules/rules?cursor=cD0yNTM1NDIyODI%3D>; rel="next"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RuleListResponse'
+              examples:
+                RetrieveAListOfShippingRules:
+                  summary: Retrieve a list of shipping rules
+                  value:
+                    data:
+                      - id: 1
+                        name: Insure high-value parcels
+                        is_active: true
+                        is_invalid: false
+                        order: 1
+                        updated_at: '2026-06-26T10:15:00Z'
+                        criteria:
+                          is_and: true
+                          conditions:
+                            - property: total_order_value
+                              operator: greater_than
+                              compare_to: '100'
+                        actions:
+                          - identifier: set_insurance
+                            value: '500'
+    post:
+      summary: Create a shipping rule
+      description: Creates a shipping rule that automatically applies its actions to every shipment that matches its conditions, for example setting the shipping method or the insurance. The rule is active immediately unless you set `is_active` to `false`, and it applies to all matching shipments created from then on, so confirm the rule with the user before creating it. Use the list conditions, list operators and list actions functionalities to find valid values. To change an existing rule, use the update shipping rule functionality instead.
+      x-mint:
+        href: /api/v3/shipping-rules/create-a-shipping-rule
+        metadata:
+          tag: Beta
+        content: |-
+          <Info>
+            OAuth2 scopes required: `write:shipping-rule`. See [Scopes for OAuth apps](/api/v3/scopes).
+          </Info>
+      operationId: sc-public-v3-shipping-rules-create-rule
+      tags:
+        - Rules
+      security:
+        - HTTPBasicAuth: []
+        - OAuth2ClientCreds:
+            - write:shipping-rule
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RuleCreate'
+            examples:
+              InsureHighValueOrders:
+                summary: Insure orders of €200 or more
+                value:
+                  name: Insure high-value orders
+                  is_active: true
+                  criteria:
+                    is_and: true
+                    conditions:
+                      - property: order_value
+                        operator: ge
+                        compare_to: '200'
+                  actions:
+                    - identifier: insurance_pc
+                      value: '100'
+              CashOnDeliveryForSpain:
+                summary: Cash on delivery for Spain
+                value:
+                  name: Cash on delivery — Spain
+                  is_active: true
+                  criteria:
+                    is_and: true
+                    conditions:
+                      - property: shipping_country
+                        operator: eq
+                        compare_to: ES
+                  actions:
+                    - identifier: set_cod
+                      value: 'true'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RuleDetail'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /shipping-rules/rules/reorder:
+    post:
+      summary: Reorder your shipping rules
+      description: Change the order in which your shipping rules are evaluated. Rules are applied from first to last.
+      x-mint:
+        href: /api/v3/shipping-rules/reorder-your-shipping-rules
+        metadata:
+          tag: Beta
+        content: |-
+          <Info>
+            OAuth2 scopes required: `write:shipping-rule`. See [Scopes for OAuth apps](/api/v3/scopes).
+          </Info>
+      operationId: sc-public-v3-shipping-rules-reorder-rules
+      tags:
+        - Rules
+      security:
+        - HTTPBasicAuth: []
+        - OAuth2ClientCreds:
+            - write:shipping-rule
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RuleReorderInput'
+            examples:
+              ReorderYourShippingRules:
+                summary: Reorder shipping rules
+                value:
+                  rule_list:
+                    - 3
+                    - 1
+                    - 2
+      responses:
+        '200':
+          description: OK
+  /shipping-rules/rules/{rule_id}:
+    parameters:
+      - name: rule_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 1
+        description: The unique id of the shipping rule.
+    get:
+      summary: Retrieve a shipping rule
+      description: Retrieve a single shipping rule, including its conditions and actions, by its unique ID.
+      x-mint:
+        href: /api/v3/shipping-rules/retrieve-a-shipping-rule
+        metadata:
+          tag: Beta
+        content: |-
+          <Info>
+            OAuth2 scopes required: `read:shipping-rule`. See [Scopes for OAuth apps](/api/v3/scopes).
+          </Info>
+      operationId: sc-public-v3-shipping-rules-get-rule
+      tags:
+        - Rules
+      security:
+        - HTTPBasicAuth: []
+        - OAuth2ClientCreds:
+            - read:shipping-rule
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RuleDetail'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                RuleNotFound:
+                  summary: Rule not found
+                  value:
+                    errors:
+                      - status: '404'
+                        code: not_found
+                        detail: No Rule matches the given query.
+    patch:
+      summary: Update a shipping rule
+      description: Updates an existing shipping rule. You can change its name, whether it is active, its conditions or its actions. Only the fields you send are changed, but a new `criteria` or `actions` value replaces the whole existing block or list, so include every condition or action you want to keep. Changes apply to matching shipments created from now on, and setting `is_active` to `false` switches the rule off. Use the get shipping rule functionality first to see the current conditions and actions. To create a new rule, use the create shipping rule functionality instead.
+      x-mint:
+        href: /api/v3/shipping-rules/update-a-shipping-rule
+        metadata:
+          tag: Beta
+        content: |-
+          <Info>
+            OAuth2 scopes required: `write:shipping-rule`. See [Scopes for OAuth apps](/api/v3/scopes).
+          </Info>
+      operationId: sc-public-v3-shipping-rules-update-rule
+      tags:
+        - Rules
+      security:
+        - HTTPBasicAuth: []
+        - OAuth2ClientCreds:
+            - write:shipping-rule
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RuleUpdate'
+            examples:
+              DeactivateARule:
+                summary: Deactivate a rule
+                value:
+                  is_active: false
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RuleDetail'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      summary: Delete a shipping rule
+      description: Delete a shipping rule by its unique ID. The rule stops being applied to new shipments immediately.
+      x-mint:
+        href: /api/v3/shipping-rules/delete-a-shipping-rule
+        metadata:
+          tag: Beta
+        content: |-
+          <Info>
+            OAuth2 scopes required: `write:shipping-rule`. See [Scopes for OAuth apps](/api/v3/scopes).
+          </Info>
+      operationId: sc-public-v3-shipping-rules-delete-rule
+      tags:
+        - Rules
+      security:
+        - HTTPBasicAuth: []
+        - OAuth2ClientCreds:
+            - write:shipping-rule
+      responses:
+        '204':
+          description: No Content
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /shipping-rules/actions:
+    get:
+      summary: Retrieve a list of available actions
+      description: Retrieve the actions you can apply in a shipping rule. The accepted values for each action are omitted.
+      x-mint:
+        href: /api/v3/shipping-rules/retrieve-a-list-of-available-actions
+        metadata:
+          tag: Beta
+        content: |-
+          <Info>
+            OAuth2 scopes required: `read:shipping-rule`. See [Scopes for OAuth apps](/api/v3/scopes).
+          </Info>
+      operationId: sc-public-v3-shipping-rules-list-actions
+      tags:
+        - Possibilities
+      security:
+        - HTTPBasicAuth: []
+        - OAuth2ClientCreds:
+            - read:shipping-rule
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionsListResponse'
+  /shipping-rules/actions/{identifier}:
+    parameters:
+      - name: identifier
+        in: path
+        required: true
+        schema:
+          type: string
+          example: set_shipping_method
+        description: The stable identifier of the action.
+    get:
+      summary: Retrieve an action
+      description: Retrieve a single action, including the full list of values it accepts, by its identifier.
+      x-mint:
+        href: /api/v3/shipping-rules/retrieve-an-action
+        metadata:
+          tag: Beta
+        content: |-
+          <Info>
+            OAuth2 scopes required: `read:shipping-rule`. See [Scopes for OAuth apps](/api/v3/scopes).
+          </Info>
+      operationId: sc-public-v3-shipping-rules-get-action
+      tags:
+        - Possibilities
+      security:
+        - HTTPBasicAuth: []
+        - OAuth2ClientCreds:
+            - read:shipping-rule
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionDetail'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /shipping-rules/operators:
+    get:
+      summary: Retrieve a list of available operators
+      description: Retrieve the operators you can use to compare a property to a value when building a rule condition.
+      x-mint:
+        href: /api/v3/shipping-rules/retrieve-a-list-of-available-operators
+        metadata:
+          tag: Beta
+        content: |-
+          <Info>
+            OAuth2 scopes required: `read:shipping-rule`. See [Scopes for OAuth apps](/api/v3/scopes).
+          </Info>
+      operationId: sc-public-v3-shipping-rules-list-operators
+      tags:
+        - Possibilities
+      security:
+        - HTTPBasicAuth: []
+        - OAuth2ClientCreds:
+            - read:shipping-rule
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperatorsListResponse'
+  /shipping-rules/conditions:
+    get:
+      summary: Retrieve a list of available conditions
+      description: Retrieve the properties and operators you can combine to build shipping rule conditions. The accepted values for each property are omitted.
+      x-mint:
+        href: /api/v3/shipping-rules/retrieve-a-list-of-available-conditions
+        metadata:
+          tag: Beta
+        content: |-
+          <Info>
+            OAuth2 scopes required: `read:shipping-rule`. See [Scopes for OAuth apps](/api/v3/scopes).
+          </Info>
+      operationId: sc-public-v3-shipping-rules-list-conditions
+      tags:
+        - Possibilities
+      security:
+        - HTTPBasicAuth: []
+        - OAuth2ClientCreds:
+            - read:shipping-rule
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConditionsListResponse'
+  /shipping-rules/conditions/{identifier}:
+    parameters:
+      - name: identifier
+        in: path
+        required: true
+        schema:
+          type: string
+          example: total_order_value
+        description: The stable identifier of the condition property.
+    get:
+      summary: Retrieve a condition property
+      description: Retrieve a single condition property, including the full list of values it accepts, by its identifier.
+      x-mint:
+        href: /api/v3/shipping-rules/retrieve-a-condition-property
+        metadata:
+          tag: Beta
+        content: |-
+          <Info>
+            OAuth2 scopes required: `read:shipping-rule`. See [Scopes for OAuth apps](/api/v3/scopes).
+          </Info>
+      operationId: sc-public-v3-shipping-rules-get-condition
+      tags:
+        - Possibilities
+      security:
+        - HTTPBasicAuth: []
+        - OAuth2ClientCreds:
+            - read:shipping-rule
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PropertyDetail'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+components:
+  securitySchemes:
+    HTTPBasicAuth:
+      type: http
+      description: Basic Authentication using API key and secrets is currently the main authentication mechanism.
+      scheme: basic
+    OAuth2ClientCreds:
+      type: oauth2
+      description: OAuth2 is a standardized protocol for authorization that allows users to share their private resources stored on one site with another site without having to provide their credentials. OAuth2 Client Credentials Grant workflow. This workflow is typically used for server-to-server interactions that require authorization to access specific resources.
+      flows:
+        clientCredentials:
+          tokenUrl: https://account.sendcloud.com/oauth2/token/
+          scopes:
+            read:analytics: View your shipping analytics
+            read:audit-log: View your account's audit log
+            read:brand: View your brands
+            write:brand: Manage your brands
+            write:carrier: Configure carriers and contracts
+            read:checkout: View your dynamic checkout configurations and templates
+            read:event-subscription: View your event subscriptions
+            write:event-subscription: Create and manage your event subscriptions
+            read:integration: View your integrations
+            write:integration: Connect and manage integrations
+            read:invoice: View your invoices
+            read:notification: View your notifications
+            write:notification: Manage your notifications
+            read:operational-settings: View your warehouses, shipping lanes, and other operational settings
+            write:operational-settings: Manage your warehouses, shipping lanes, and other operational settings
+            read:order: View your orders
+            write:order: Import and process your orders
+            read:organization: View organization settings
+            write:organization: Change organization settings
+            read:parcel: View your shipments and their tracking status
+            write:parcel: Create, announce, and cancel shipments
+            read:pickup: View carrier pickups and the options available for scheduling them
+            write:pickup: Schedule and manage carrier pickups
+            read:price: View shipping prices
+            read:print: Receive print jobs and download their documents
+            write:print: Register printers and report print job status
+            write:product: Manage your product catalog
+            read:return: View your returns
+            write:return: Create and manage returns
+            read:return-settings: View your return settings
+            write:return-settings: Configure your return settings
+            read:saved-contact: View your saved contacts
+            write:saved-contact: Manage your saved contacts
+            read:service-point: View carrier service points
+            read:shipping-method: View shipping methods, products and prices
+            read:shipping-rule: View your shipping rules
+            write:shipping-rule: Create and manage shipping rules
+            read:support-ticket: View your support tickets
+            write:support-ticket: Manage your support tickets
+            read:tracking-message: View your tracking notifications
+            write:tracking-message: Manage your tracking notifications
+            read:tracking-page: View your tracking page
+            write:tracking-page: Customize your tracking page
+            read:user: Read your basic account information
+  schemas:
+    RuleListResponse:
+      title: RuleListResponse
+      type: object
+      description: A page of shipping rules.
+      properties:
+        data:
+          type: array
+          description: Rules on the current page, in evaluation order.
+          items:
+            $ref: '#/components/schemas/RuleDetail'
+      required:
+        - data
+    RuleDetail:
+      title: RuleDetail
+      type: object
+      description: A shipping rule including its conditions and actions.
+      properties:
+        id:
+          type: integer
+          description: ID of the rule.
+          example: 1
+        name:
+          type: string
+          description: Name of the rule.
+          example: Insure high-value parcels
+        is_active:
+          type: boolean
+          description: Whether the rule is currently evaluating shipments.
+          example: true
+        is_invalid:
+          type: boolean
+          description: True when the rule cannot be evaluated (e.g. references an unavailable property or action).
+          example: false
+        order:
+          type:
+            - integer
+            - 'null'
+          description: Position in the organization's evaluation order; lower values are evaluated first.
+          example: 1
+        updated_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+          description: Timestamp of the last update to the rule.
+          example: '2026-06-26T10:15:00Z'
+        criteria:
+          oneOf:
+            - $ref: '#/components/schemas/RuleCriteriaDetail'
+            - type: 'null'
+          description: Criteria that determine when this rule fires.
+        actions:
+          type: array
+          description: Actions executed when the rule fires.
+          items:
+            $ref: '#/components/schemas/RuleActionDetail'
+      required:
+        - id
+        - name
+        - is_active
+        - is_invalid
+    RuleCriteriaDetail:
+      title: RuleCriteriaDetail
+      type: object
+      description: A set of conditions combined with a boolean operator.
+      properties:
+        is_and:
+          type: boolean
+          description: True when all conditions must match; false when any single condition is sufficient.
+          example: true
+        conditions:
+          type: array
+          description: Conditions belonging to this criteria block.
+          items:
+            $ref: '#/components/schemas/RuleConditionDetail'
+      required:
+        - is_and
+    RuleConditionDetail:
+      title: RuleConditionDetail
+      type: object
+      description: A single condition that compares a property to a value.
+      properties:
+        property:
+          type: string
+          description: Property identifier evaluated by this condition.
+          example: total_order_value
+        operator:
+          type: string
+          description: Operator identifier used by this condition.
+          example: greater_than
+        compare_to:
+          type:
+            - string
+            - 'null'
+          description: Compared value; null for unary operators.
+          example: '100'
+      required:
+        - property
+        - operator
+    RuleActionDetail:
+      title: RuleActionDetail
+      type: object
+      description: An action stored on a shipping rule.
+      properties:
+        identifier:
+          type: string
+          description: Action identifier describing the action type.
+          example: set_insurance
+        value:
+          type:
+            - string
+            - 'null'
+          description: Action parameter value; null when the action has no parameter.
+          example: '500'
+      required:
+        - identifier
+    ActionDetail:
+      title: ActionDetail
+      type: object
+      description: An action together with the full list of values it accepts.
+      properties:
+        identifier:
+          type: string
+          description: Stable identifier for the action; use this in action payloads.
+          example: set_insurance
+        name:
+          type: string
+          description: Name of the action.
+          example: Set insurance
+        type:
+          type: string
+          description: Value type of the action — "SELECT", "TEXT", "NUMBER", …
+          example: NUMBER
+        help_text:
+          type: string
+          default: ''
+          description: Optional explanatory text shown next to the action in the UI.
+        trigger_update:
+          type: boolean
+          default: false
+          description: If true, selecting this action should re-fetch dependent possibilities.
+        possibilities:
+          type: array
+          description: '[[key, label], …] for SELECT-typed actions; empty for free-form.'
+          items:
+            type: array
+            items:
+              type: string
+      required:
+        - identifier
+        - name
+        - type
+    RuleCreate:
+      title: RuleCreate
+      type: object
+      description: Payload to create a shipping rule.
+      properties:
+        name:
+          type: string
+          maxLength: 100
+          description: Name of the rule.
+          example: Insure high-value parcels
+        is_active:
+          type: boolean
+          default: true
+          description: Whether the rule should evaluate against shipments after creation.
+        criteria:
+          allOf:
+            - $ref: '#/components/schemas/RuleCriteriaInput'
+          description: Conditions that determine when the rule's actions are applied.
+        actions:
+          type: array
+          description: Actions performed on a shipment when the criteria match.
+          items:
+            $ref: '#/components/schemas/RuleActionInput'
+      required:
+        - name
+        - criteria
+        - actions
+    RuleUpdate:
+      title: RuleUpdate
+      type: object
+      description: Payload to update a shipping rule. Omit any field to leave it unchanged.
+      properties:
+        name:
+          type:
+            - string
+            - 'null'
+          maxLength: 100
+          description: New name for the rule; omit to leave unchanged.
+        is_active:
+          type:
+            - boolean
+            - 'null'
+          description: New active flag; omit to leave unchanged.
+        criteria:
+          oneOf:
+            - $ref: '#/components/schemas/RuleCriteriaInput'
+            - type: 'null'
+          description: Replacement criteria block; omit to keep the existing criteria.
+        actions:
+          type:
+            - array
+            - 'null'
+          description: Replacement actions list; omit to keep the existing actions.
+          items:
+            $ref: '#/components/schemas/RuleActionInput'
+    RuleCriteriaInput:
+      title: RuleCriteriaInput
+      type: object
+      description: The set of conditions that decide when a rule fires.
+      properties:
+        is_and:
+          type: boolean
+          default: true
+          description: If true, all conditions must match (AND); if false, any condition matching is enough (OR).
+        conditions:
+          type: array
+          description: Conditions combined by `is_and` to decide whether the rule fires.
+          items:
+            $ref: '#/components/schemas/RuleConditionInput'
+      required:
+        - conditions
+    RuleConditionInput:
+      title: RuleConditionInput
+      type: object
+      description: A single condition to evaluate against a shipment.
+      properties:
+        property:
+          type: string
+          description: Property identifier evaluated against the shipment (e.g. "weight", "destination_country").
+          example: total_order_value
+        operator:
+          type: string
+          description: Operator identifier used to compare the property to `compare_to` (e.g. "greater_than", "equals").
+          example: greater_than
+        compare_to:
+          type:
+            - string
+            - 'null'
+          description: Value the property is compared against; must be null for unary operators.
+          example: '100'
+      required:
+        - property
+        - operator
+    RuleActionInput:
+      title: RuleActionInput
+      type: object
+      description: An action to perform when a rule's criteria match.
+      properties:
+        identifier:
+          type: string
+          description: Action identifier (e.g. "set_shipping_method") describing what to do when the rule matches.
+          example: set_insurance
+        value:
+          type:
+            - string
+            - 'null'
+          description: Optional value for the action; required by actions that take a parameter.
+          example: '500'
+      required:
+        - identifier
+    RuleReorderInput:
+      title: RuleReorderInput
+      type: object
+      description: The desired evaluation order of shipping rules.
+      properties:
+        rule_list:
+          type: array
+          description: Rule ids in the desired evaluation order (first id will be evaluated first).
+          items:
+            type: integer
+          example:
+            - 3
+            - 1
+            - 2
+      required:
+        - rule_list
+    ActionsListResponse:
+      title: ActionsListResponse
+      type: object
+      description: The actions available for building rules.
+      properties:
+        actions:
+          type: array
+          default: []
+          description: Available actions (metadata only, no value tables).
+          items:
+            $ref: '#/components/schemas/ActionConfig'
+    ActionConfig:
+      title: ActionConfig
+      type: object
+      description: Action metadata without the (potentially large) value table.
+      properties:
+        identifier:
+          type: string
+          description: Stable identifier for the action; use this in action payloads.
+          example: set_insurance
+        name:
+          type: string
+          description: Name of the action.
+          example: Set insurance
+        type:
+          type: string
+          description: Value type of the action — "SELECT", "TEXT", "NUMBER", …
+          example: NUMBER
+        help_text:
+          type: string
+          default: ''
+          description: Optional explanatory text shown next to the action in the UI.
+        trigger_update:
+          type: boolean
+          default: false
+          description: If true, selecting this action should re-fetch dependent possibilities.
+      required:
+        - identifier
+        - name
+        - type
+    ConditionsListResponse:
+      title: ConditionsListResponse
+      type: object
+      description: The properties and operators available for building conditions.
+      properties:
+        properties:
+          type: array
+          default: []
+          description: Available properties (metadata only, no value tables).
+          items:
+            $ref: '#/components/schemas/PropertyConfig'
+        operators:
+          type: array
+          default: []
+          description: Operators usable across properties.
+          items:
+            $ref: '#/components/schemas/OperatorConfig'
+    OperatorsListResponse:
+      title: OperatorsListResponse
+      type: object
+      description: All operators available for building conditions.
+      properties:
+        operators:
+          type: array
+          default: []
+          description: All operators with their intrinsic capabilities.
+          items:
+            $ref: '#/components/schemas/OperatorConfig'
+    OperatorConfig:
+      title: OperatorConfig
+      type: object
+      description: An operator usable in a rule condition.
+      properties:
+        identifier:
+          type: string
+          description: Stable identifier for the operator; use this in condition payloads.
+          example: greater_than
+        name:
+          type: string
+          description: Name of the operator.
+          example: Greater than
+        multiple:
+          type: boolean
+          default: false
+          description: In `/shipping-rules/operators` this is the operator's intrinsic capability. Inside a property's `operators` list it is precomputed as `property.multiple AND operator.multiple` (effective capability for that property/operator pair).
+        unary:
+          type: boolean
+          default: false
+          description: If true, `compare_to` is omitted in conditions using this operator.
+        help_text:
+          type: string
+          default: ''
+          description: Optional explanatory text shown next to the operator in the UI.
+      required:
+        - identifier
+        - name
+    PropertyConfig:
+      title: PropertyConfig
+      type: object
+      description: Property metadata without the (potentially large) value table.
+      properties:
+        identifier:
+          type: string
+          description: Stable identifier for the property; use this in condition payloads.
+          example: total_order_value
+        name:
+          type: string
+          description: Name of the property.
+          example: Total order value
+        operators:
+          type: array
+          description: Operators compatible with this property, with `multiple` precomputed for the pair.
+          items:
+            $ref: '#/components/schemas/OperatorConfig'
+        type:
+          type: string
+          description: Value type of the property — "SELECT", "TEXT", "NUMBER", …
+          example: NUMBER
+        help_text:
+          type: string
+          default: ''
+          description: Optional explanatory text shown next to the property in the UI.
+        multiple:
+          type: boolean
+          default: false
+          description: Whether the property can take multiple values in a single condition.
+        delimiter:
+          type: string
+          default: ''
+          description: Delimiter used when `multiple` values are encoded as a single string.
+        trigger_update:
+          type: boolean
+          default: false
+          description: If true, selecting this property should re-fetch dependent possibilities.
+      required:
+        - identifier
+        - name
+        - operators
+        - type
+    PropertyDetail:
+      title: PropertyDetail
+      type: object
+      description: Property metadata plus the full value table for SELECT-typed properties.
+      properties:
+        identifier:
+          type: string
+          description: Stable identifier for the property; use this in condition payloads.
+          example: destination_country
+        name:
+          type: string
+          description: Name of the property.
+          example: Destination country
+        operators:
+          type: array
+          description: Operators compatible with this property, with `multiple` precomputed for the pair.
+          items:
+            $ref: '#/components/schemas/OperatorConfig'
+        type:
+          type: string
+          description: Value type of the property — "SELECT", "TEXT", "NUMBER", …
+          example: SELECT
+        help_text:
+          type: string
+          default: ''
+          description: Optional explanatory text shown next to the property in the UI.
+        multiple:
+          type: boolean
+          default: false
+          description: Whether the property can take multiple values in a single condition.
+        delimiter:
+          type: string
+          default: ''
+          description: Delimiter used when `multiple` values are encoded as a single string.
+        trigger_update:
+          type: boolean
+          default: false
+          description: If true, selecting this property should re-fetch dependent possibilities.
+        possibilities:
+          type: array
+          description: '[[key, label], …] for SELECT-typed properties; empty for free-form.'
+          items:
+            type: array
+            items:
+              type: string
+      required:
+        - identifier
+        - name
+        - operators
+        - type
+    ErrorResponse:
+      title: ErrorResponse
+      type: object
+      description: A standardized format for errors in JSON:API responses.
+      properties:
+        errors:
+          type: array
+          items:
+            $ref: '#/components/schemas/ErrorObject'
+      required:
+        - errors
+    ErrorObject:
+      title: Error
+      type: object
+      description: Error in a JSON:API error format
+      properties:
+        id:
+          type: string
+          description: A unique identifier for the error.
+        links:
+          type: object
+          description: A set of hyperlinks that provide additional information about the error.
+          properties:
+            about:
+              type: string
+              description: A URL that provides additional information about the error.
+        status:
+          type: string
+          format: int32
+          description: The HTTP status code of the error.
+          minLength: 1
+        code:
+          type: string
+          description: A unique error code for the error, in snake case format.
+          minLength: 1
+          enum:
+            - unknown_field
+            - invalid
+            - forbidden
+            - invalid_choice
+            - min_value
+            - 'null'
+            - not_found
+            - required
+            - not_a_list
+            - non_field_errors
+            - authentication_failed
+            - validation_error
+            - parcel_announcement_error
+        title:
+          type: string
+          description: A short, human-readable summary of the error.
+          minLength: 1
+        detail:
+          type: string
+          description: A human-readable explanation of the error.
+          minLength: 1
+        source:
+          type: object
+          description: An object that identifies the source of the error within the request payload.
+          properties:
+            pointer:
+              type: string
+              description: A `JSON` pointer to the location of the error within the request payload.
+            parameter:
+              type: string
+              description: The name of the `query` parameter that caused the error.
+            header:
+              type: string
+              description: The name of the `header` parameter that caused the error.
+        meta:
+          type: object
+          description: Additional metadata about the error.
+  parameters:
+    Cursor:
+      in: query
+      name: cursor
+      description: |-
+        The cursor query string is used as the pivot value to filter results. If no value is provided, the first page of results will be returned. To get this value, you must encode the offset, reverse and position into a base64 string.
+
+        There are 3 possible parameters to encode:
+        - `o`: Offset
+        - `r`: Reverse
+        - `p`: Position
+          
+        For example, `r=1&p=300` encoded as a base64 string would be `cj0xJnA9MzAw`. The query string would then be `cursor=cj0xJnA9MzAw`.
+      schema:
+        type: string
+        example: cj0xJnA9MzAw

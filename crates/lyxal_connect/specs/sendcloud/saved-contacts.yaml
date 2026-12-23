@@ -1,0 +1,603 @@
+openapi: 3.1.0
+info:
+  title: Saved contacts API
+  version: 3.0.0
+  description: |
+    Saved contacts are the recipients you ship to. A contact is saved when you choose to save the recipient while creating a shipment in the Sendcloud platform, and you can manage your saved contacts yourself with this API.
+
+    Saved contacts are only for recipients. To retrieve the addresses you ship from, use the [Sender addresses API](/api/v3/sender-addresses/retrieve-a-list-of-sender-addresses).
+  contact:
+    name: Sendcloud API Support
+    url: https://www.sendcloud.dev
+    email: contact@sendcloud.com
+  license:
+    name: Apache 2.0
+    url: https://www.apache.org/licenses/LICENSE-2.0.html
+servers:
+  - url: https://panel.sendcloud.sc/api/v3
+    description: Sendcloud Production
+tags:
+  - name: Saved Contacts
+paths:
+  /addresses/saved-contacts:
+    get:
+      summary: Retrieve a list of saved contacts
+      description: |-
+        Returns the recipient contacts saved to your account, newest first.
+
+        This endpoint uses cursor-based pagination via `Link` headers. See [Pagination](/api/v3/pagination) for details.
+      operationId: sc-public-v3-scp-get-saved_contacts
+      x-mint:
+        href: /api/v3/saved-contacts/retrieve-a-list-of-saved-contacts
+        content: |-
+          <Info>
+            OAuth2 scopes required: `read:saved-contact`. See [Scopes for OAuth apps](/api/v3/scopes).
+          </Info>
+      security:
+        - HTTPBasicAuth: []
+        - OAuth2ClientCreds:
+            - read:saved-contact
+      tags:
+        - Saved Contacts
+      parameters:
+        - $ref: '#/components/parameters/Cursor'
+        - schema:
+            type: integer
+            minimum: 1
+            default: 100
+          in: query
+          name: page_size
+          description: The number of contacts per page. Values above 100 return 100 contacts.
+          example: 100
+        - schema:
+            type: string
+          in: query
+          name: search
+          description: Only return contacts where the name, company name, email address, city, address lines or postal code contain this text. The match is not case-sensitive.
+          example: Eindhoven
+      responses:
+        '200':
+          description: A list of saved contacts.
+          headers:
+            Link:
+              description: The pagination links, according to the web linking specification (RFC8288).
+              schema:
+                type: string
+                example: <https://panel.sendcloud.sc/api/v3/addresses/saved-contacts?cursor=cD0yNTM1NDIyODI%3D>; rel="next"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/SavedContact'
+        '400':
+          $ref: '#/components/responses/InvalidQuery'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      summary: Create a saved contact
+      description: Save a recipient as a contact.
+      operationId: sc-public-v3-scp-post-saved_contact
+      x-mint:
+        href: /api/v3/saved-contacts/create-a-saved-contact
+        content: |-
+          <Info>
+            OAuth2 scopes required: `write:saved-contact`. See [Scopes for OAuth apps](/api/v3/scopes).
+          </Info>
+
+          The address is validated before it is saved. For example, the postal code must match the format of the country (and is normalized, so `5611EM` is stored as `5611 EM`), and a house number is required in countries that need one, such as the Netherlands.
+
+          A house number that is already part of `address_line_1` is rejected. If you send a `state_province_code`, it must belong to the `country_code`.
+
+          Fields that are not listed below, including `id`, are rejected.
+      security:
+        - HTTPBasicAuth: []
+        - OAuth2ClientCreds:
+            - write:saved-contact
+      tags:
+        - Saved Contacts
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              description: The recipient to save.
+              unevaluatedProperties: false
+              allOf:
+                - $ref: '#/components/schemas/SavedContactFields'
+                - required:
+                    - name
+                    - address_line_1
+                    - postal_code
+                    - city
+                    - country_code
+      responses:
+        '201':
+          $ref: '#/components/responses/SavedContact'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /addresses/saved-contacts/{id}:
+    parameters:
+      - schema:
+          type: integer
+          example: 1
+        name: id
+        in: path
+        required: true
+        description: The unique identifier of the saved contact
+    get:
+      summary: Retrieve a saved contact
+      description: Retrieve a single saved contact.
+      operationId: sc-public-v3-scp-get-saved_contact
+      x-mint:
+        href: /api/v3/saved-contacts/retrieve-a-saved-contact
+        content: |-
+          <Info>
+            OAuth2 scopes required: `read:saved-contact`. See [Scopes for OAuth apps](/api/v3/scopes).
+          </Info>
+      security:
+        - HTTPBasicAuth: []
+        - OAuth2ClientCreds:
+            - read:saved-contact
+      tags:
+        - Saved Contacts
+      responses:
+        '200':
+          $ref: '#/components/responses/SavedContact'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      summary: Update a saved contact
+      description: Change one or more fields of a saved contact.
+      operationId: sc-public-v3-scp-patch-saved_contact
+      x-mint:
+        href: /api/v3/saved-contacts/update-a-saved-contact
+        content: |-
+          <Info>
+            OAuth2 scopes required: `write:saved-contact`. See [Scopes for OAuth apps](/api/v3/scopes).
+          </Info>
+
+          Only the fields you send are changed. Send `"state_province_code": null` to remove the state. No other field accepts `null`.
+
+          The complete address, including the fields you did not send, is validated again before it is saved. If a stored field no longer passes validation, for example a missing house number for a Dutch address, include a corrected value for that field in the same request.
+
+          When you change the `country_code` without sending a `state_province_code`, the stored state is removed, because it belongs to the previous country.
+
+          Fields that are not listed below, including `id`, are rejected. Remove `id` before you send back a contact you retrieved.
+      security:
+        - HTTPBasicAuth: []
+        - OAuth2ClientCreds:
+            - write:saved-contact
+      tags:
+        - Saved Contacts
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              unevaluatedProperties: false
+              allOf:
+                - $ref: '#/components/schemas/SavedContactFields'
+            examples:
+              UpdateSavedContact:
+                summary: Change the name and email address
+                value:
+                  name: Jane Doe
+                  email: janedoe@example.com
+      responses:
+        '200':
+          $ref: '#/components/responses/SavedContact'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      summary: Delete a saved contact
+      description: Delete a saved contact.
+      operationId: sc-public-v3-scp-delete-saved_contact
+      x-mint:
+        href: /api/v3/saved-contacts/delete-a-saved-contact
+        content: |-
+          <Info>
+            OAuth2 scopes required: `write:saved-contact`. See [Scopes for OAuth apps](/api/v3/scopes).
+          </Info>
+      security:
+        - HTTPBasicAuth: []
+        - OAuth2ClientCreds:
+            - write:saved-contact
+      tags:
+        - Saved Contacts
+      responses:
+        '204':
+          description: The saved contact was deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+components:
+  securitySchemes:
+    HTTPBasicAuth:
+      type: http
+      description: Basic Authentication using API key and secrets is currently the main authentication mechanism.
+      scheme: basic
+    OAuth2ClientCreds:
+      type: oauth2
+      description: OAuth2 is a standardized protocol for authorization that allows users to share their private resources stored on one site with another site without having to provide their credentials. OAuth2 Client Credentials Grant workflow. This workflow is typically used for server-to-server interactions that require authorization to access specific resources.
+      flows:
+        clientCredentials:
+          tokenUrl: https://account.sendcloud.com/oauth2/token/
+          scopes:
+            read:analytics: View your shipping analytics
+            read:audit-log: View your account's audit log
+            read:brand: View your brands
+            write:brand: Manage your brands
+            write:carrier: Configure carriers and contracts
+            read:checkout: View your dynamic checkout configurations and templates
+            read:event-subscription: View your event subscriptions
+            write:event-subscription: Create and manage your event subscriptions
+            read:integration: View your integrations
+            write:integration: Connect and manage integrations
+            read:invoice: View your invoices
+            read:notification: View your notifications
+            write:notification: Manage your notifications
+            read:operational-settings: View your warehouses, shipping lanes, and other operational settings
+            write:operational-settings: Manage your warehouses, shipping lanes, and other operational settings
+            read:order: View your orders
+            write:order: Import and process your orders
+            read:organization: View organization settings
+            write:organization: Change organization settings
+            read:parcel: View your shipments and their tracking status
+            write:parcel: Create, announce, and cancel shipments
+            read:pickup: View carrier pickups and the options available for scheduling them
+            write:pickup: Schedule and manage carrier pickups
+            read:price: View shipping prices
+            read:print: Receive print jobs and download their documents
+            write:print: Register printers and report print job status
+            write:product: Manage your product catalog
+            read:return: View your returns
+            write:return: Create and manage returns
+            read:return-settings: View your return settings
+            write:return-settings: Configure your return settings
+            read:saved-contact: View your saved contacts
+            write:saved-contact: Manage your saved contacts
+            read:service-point: View carrier service points
+            read:shipping-method: View shipping methods, products and prices
+            read:shipping-rule: View your shipping rules
+            write:shipping-rule: Create and manage shipping rules
+            read:support-ticket: View your support tickets
+            write:support-ticket: Manage your support tickets
+            read:tracking-message: View your tracking notifications
+            write:tracking-message: Manage your tracking notifications
+            read:tracking-page: View your tracking page
+            write:tracking-page: Customize your tracking page
+            read:user: Read your basic account information
+  responses:
+    SavedContact:
+      description: The saved contact.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data:
+                $ref: '#/components/schemas/SavedContact'
+    ValidationError:
+      description: The request is invalid.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/errors'
+          examples:
+            MissingHouseNumber:
+              summary: A house number is required in this country
+              value:
+                errors:
+                  - status: '400'
+                    code: validation_error
+                    detail: This field cannot be blank.
+                    source:
+                      pointer: /house_number
+    InvalidQuery:
+      description: A query parameter is invalid.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/errors'
+          examples:
+            InvalidPageSize:
+              summary: The page size is not a number
+              value:
+                errors:
+                  - status: '400'
+                    code: validation_error
+                    detail: Input should be a valid integer, unable to parse string as an integer
+                    source:
+                      parameter: page_size
+    Unauthorized:
+      description: The request has no valid credentials.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/errors'
+          examples:
+            Unauthorized:
+              summary: Not authenticated
+              value:
+                errors:
+                  - status: '401'
+                    code: not_authenticated
+                    detail: Unauthorized
+    Forbidden:
+      description: The credentials lack the required scope, `read:saved-contact` to read or `write:saved-contact` to make changes.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/errors'
+          examples:
+            Forbidden:
+              summary: Missing scope
+              value:
+                errors:
+                  - status: '403'
+                    code: forbidden
+                    detail: You do not have permission to perform this action.
+    NotFound:
+      description: The saved contact does not exist.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/errors'
+          examples:
+            NotFound:
+              summary: Not found
+              value:
+                errors:
+                  - status: '404'
+                    code: not_found
+                    detail: Not found
+  schemas:
+    SavedContactFields:
+      type: object
+      description: The fields of a saved contact. Leading and trailing whitespace is removed from all text fields.
+      properties:
+        name:
+          type: string
+          description: Name of the person
+          minLength: 1
+          maxLength: 75
+          example: John Doe
+        company_name:
+          type: string
+          description: Name of the company
+          maxLength: 50
+          example: Sendcloud
+        email:
+          type: string
+          description: A valid email address, or an empty string for none
+          maxLength: 511
+          example: johndoe@example.com
+        phone_number:
+          type: string
+          description: Phone number
+          maxLength: 20
+          example: '+31612345678'
+        address_line_1:
+          type: string
+          description: First line of the address, usually the street name
+          minLength: 1
+          maxLength: 150
+          example: Stadhuisplein
+        house_number:
+          type: string
+          description: House number. Required in countries that need one, such as the Netherlands. Do not repeat it in `address_line_1`.
+          maxLength: 20
+          example: '10'
+        address_line_2:
+          type: string
+          description: Additional address information, such as an apartment number
+          maxLength: 150
+          example: ''
+        postal_code:
+          type: string
+          description: Postal code. It must match the format of the country.
+          minLength: 1
+          maxLength: 12
+          example: 5611 EM
+        city:
+          type: string
+          description: City
+          minLength: 1
+          maxLength: 30
+          example: Eindhoven
+        country_code:
+          type: string
+          description: Country code as ISO 3166-1 alpha-2
+          example: NL
+        state_province_code:
+          type:
+            - string
+            - 'null'
+          description: State or province code as ISO 3166-2, for example `US-FL`. It must belong to the `country_code`.
+          example: null
+    SavedContact:
+      type: object
+      description: A recipient saved as a contact. Contacts saved from shipments can hold values that the create and update endpoints would reject, such as an empty postal code.
+      properties:
+        id:
+          type: integer
+          description: The unique identifier of the saved contact
+          readOnly: true
+          example: 1
+        name:
+          type: string
+          description: Name of the person
+          example: John Doe
+        company_name:
+          type: string
+          description: Name of the company
+          example: Sendcloud
+        email:
+          type: string
+          description: Email address
+          example: johndoe@example.com
+        phone_number:
+          type: string
+          description: Phone number
+          example: '+31612345678'
+        address_line_1:
+          type: string
+          description: First line of the address, usually the street name
+          example: Stadhuisplein
+        house_number:
+          type: string
+          description: House number
+          example: '10'
+        address_line_2:
+          type: string
+          description: Additional address information, such as an apartment number
+          example: ''
+        postal_code:
+          type: string
+          description: Postal code
+          example: 5611 EM
+        city:
+          type: string
+          description: City
+          example: Eindhoven
+        country_code:
+          type: string
+          description: Country code as ISO 3166-1 alpha-2
+          example: NL
+        state_province_code:
+          type:
+            - string
+            - 'null'
+          description: State or province code as ISO 3166-2
+          example: null
+      required:
+        - id
+        - name
+        - company_name
+        - email
+        - phone_number
+        - address_line_1
+        - house_number
+        - address_line_2
+        - postal_code
+        - city
+        - country_code
+        - state_province_code
+    ErrorObject:
+      title: Error
+      type: object
+      description: Error in a JSON:API error format
+      properties:
+        id:
+          type: string
+          description: A unique identifier for the error.
+        links:
+          type: object
+          description: A set of hyperlinks that provide additional information about the error.
+          properties:
+            about:
+              type: string
+              description: A URL that provides additional information about the error.
+        status:
+          type: string
+          format: int32
+          description: The HTTP status code of the error.
+          minLength: 1
+        code:
+          type: string
+          description: A unique error code for the error, in snake case format.
+          minLength: 1
+          enum:
+            - unknown_field
+            - invalid
+            - forbidden
+            - invalid_choice
+            - min_value
+            - 'null'
+            - not_found
+            - required
+            - not_a_list
+            - non_field_errors
+            - authentication_failed
+            - validation_error
+            - parcel_announcement_error
+        title:
+          type: string
+          description: A short, human-readable summary of the error.
+          minLength: 1
+        detail:
+          type: string
+          description: A human-readable explanation of the error.
+          minLength: 1
+        source:
+          type: object
+          description: An object that identifies the source of the error within the request payload.
+          properties:
+            pointer:
+              type: string
+              description: A `JSON` pointer to the location of the error within the request payload.
+            parameter:
+              type: string
+              description: The name of the `query` parameter that caused the error.
+            header:
+              type: string
+              description: The name of the `header` parameter that caused the error.
+        meta:
+          type: object
+          description: Additional metadata about the error.
+    errors:
+      title: Errors
+      type: object
+      description: A standardized format for errors in JSON:API responses.
+      properties:
+        errors:
+          type:
+            - array
+            - object
+          items:
+            type: object
+            allOf:
+              - $ref: '#/components/schemas/ErrorObject'
+            required:
+              - status
+              - code
+              - detail
+  parameters:
+    Cursor:
+      in: query
+      name: cursor
+      description: |-
+        The cursor query string is used as the pivot value to filter results. If no value is provided, the first page of results will be returned. To get this value, you must encode the offset, reverse and position into a base64 string.
+
+        There are 3 possible parameters to encode:
+        - `o`: Offset
+        - `r`: Reverse
+        - `p`: Position
+          
+        For example, `r=1&p=300` encoded as a base64 string would be `cj0xJnA9MzAw`. The query string would then be `cursor=cj0xJnA9MzAw`.
+      schema:
+        type: string
+        example: cj0xJnA9MzAw
