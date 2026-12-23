@@ -1,0 +1,5662 @@
+{
+  "operations": [
+    {
+      "id": "invoice_complete",
+      "effect": "write",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Compléter une facture suspendue",
+        "en": "Complete a suspended invoice"
+      },
+      "input": {
+        "fields": {
+          "id_utilisateur_courant": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "identifiant_facture_cpp": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "piece_jointe_complementaire": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "pieceJointeComplementaireDesignation": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "pieceJointeComplementaireType": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "pieceJointeComplementaireNumeroLigneFacture": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "pieceJointeComplementaireId": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "commentaire": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "completer"
+        ],
+        "body": {
+          "json": {
+            "idUtilisateurCourant": "input.id_utilisateur_courant",
+            "identifiantFactureCPP": "input.identifiant_facture_cpp",
+            "pieceJointeComplementaire": "input.piece_jointe_complementaire",
+            "commentaire": "input.commentaire"
+          }
+        }
+      },
+      "functions": {
+        "response": true
+      }
+    },
+    {
+      "id": "invoice_supplier_get",
+      "effect": "read",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Lire une facture émise (fournisseur)",
+        "en": "Read an issued invoice (supplier)"
+      },
+      "input": {
+        "fields": {
+          "id_utilisateur_courant": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "identifiant_facture_cpp": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "code_langue": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "getp_ligne_recap_tva": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "pageResultatDemandeeListeRecapitulatifTVA": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "nbResultatsParPageListeListeRecapitulatifTVA": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "triSensListeRecapitulatifTVA": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Descendant",
+                                "Ascendant"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "triColonneListeRecapitulatifTVA": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "LigneTvaMontantTvaParTaux",
+                                "LigneTvaTauxRefCode",
+                                "LigneTvaTauxRefLibelle",
+                                "LigneTvaTauxRefValeur",
+                                "LigneTvaTauxManuel",
+                                "LigneTvaMontantBaseHtParTaux"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "champsDeTri": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      },
+                      "ordreTriGenerique": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Descendant",
+                                "Ascendant"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "taillePageGenerique": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "indexPageGenerique": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "getp_liste_pieces_jointes": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "pageResultatDemandeeListePieceJointe": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "nbResultatsParPageListePieceJointe": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "triSensListePiecesJointes": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Descendant",
+                                "Ascendant"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "triColonneListePiecesJointes": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "PieceJointeTypeCode",
+                                "PieceJointeTypeLibelle",
+                                "PieceJointeDesignation",
+                                "PieceJointeNumeroLigneFacture",
+                                "PieceJointeExtension"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "champsDeTri": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      },
+                      "ordreTriGenerique": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Descendant",
+                                "Ascendant"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "taillePageGenerique": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "indexPageGenerique": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "getp_lignes_poste": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "pageResultatDemandeeLignesPoste": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "nbResultatsParPageLignesPoste": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "triSensListeLignesPoste": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Descendant",
+                                "Ascendant"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "triColonneListeLignesPoste": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "LignePosteNumero",
+                                "LignePosteReference",
+                                "LignePosteDenomination",
+                                "LignePosteQuantite",
+                                "LignePosteUniteCode",
+                                "LignePosteUniteLibelle",
+                                "LignePosteMontantUnitaireHT",
+                                "LignePosteMontantRemiseHT",
+                                "LignePosteTauxTva",
+                                "LignePosteTauxTvaManuel",
+                                "LignePosteMontantHtApresRemise",
+                                "LignePosteMontantTva",
+                                "LignePosteMontantTtcApresRemise"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "champsDeTri": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      },
+                      "ordreTriGenerique": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Descendant",
+                                "Ascendant"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "taillePageGenerique": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "indexPageGenerique": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "consulter",
+          "fournisseur"
+        ],
+        "body": {
+          "json": {
+            "idUtilisateurCourant": "input.id_utilisateur_courant",
+            "identifiantFactureCPP": "input.identifiant_facture_cpp",
+            "codeLangue": "input.code_langue",
+            "getpLigneRecapTva": "input.getp_ligne_recap_tva",
+            "getpListePiecesJointes": "input.getp_liste_pieces_jointes",
+            "getpLignesPoste": "input.getp_lignes_poste"
+          }
+        }
+      },
+      "functions": {
+        "response": true
+      }
+    },
+    {
+      "id": "invoice_history_get",
+      "effect": "read",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Lire l'historique et le statut d'une facture",
+        "en": "Read the history and status of an invoice"
+      },
+      "input": {
+        "fields": {
+          "id_utilisateur_courant": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "id_facture": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "id_espace": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "nb_resultats_maximum": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "param_recherche_histo_statuts": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "pageResultatDemandeeListeHistoStatut": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "nbResultatsParPageListeHistoStatut": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "triSensListeHistoStatut": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Descendant",
+                                "Ascendant"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "triColonneListeHistoStatut": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "HistoStatutCode",
+                                "HistoStatutDatePassage",
+                                "HistoStatutCommentaire",
+                                "HistoStatutUtilisateurPrenom",
+                                "HistoStatutUtilisateurNom",
+                                "HistoStatutUtilisateurEmail",
+                                "HistoStatutUtilisateurTelephone"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "champsDeTri": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      },
+                      "ordreTriGenerique": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Descendant",
+                                "Ascendant"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "taillePageGenerique": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "indexPageGenerique": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "param_recherche_histo_evenements_complementaires": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "pageResultatDemandeeListeHistoEvenement": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "nbResultatsParPageListeHistoEvenement": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "triSensListeHistoEvenement": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Descendant",
+                                "Ascendant"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "triColonneListeHistoEvenement": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "EvenementLibelle",
+                                "EvenementQui",
+                                "EvenementDateHeure"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "champsDeTri": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      },
+                      "ordreTriGenerique": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Descendant",
+                                "Ascendant"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "taillePageGenerique": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "indexPageGenerique": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "param_recherche_histo_actions_utilisateurs": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "pageResultatDemandeeListeHistoAction": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "triSensListeHistoAction": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Descendant",
+                                "Ascendant"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "triColonneListeHistoAction": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "HistoActionDateHeure",
+                                "HistoActionCode",
+                                "HistoAction",
+                                "HistoActionUtilisateurPrenom",
+                                "HistoActionUtilisateurNom",
+                                "HistoActionUtilisateurEmail",
+                                "HistoActionUtilisateurTelephone"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "champsDeTri": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      },
+                      "ordreTriGenerique": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Descendant",
+                                "Ascendant"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "taillePageGenerique": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "indexPageGenerique": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "nbResultatsParPageListeHistoAction": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "consulter",
+          "historique"
+        ],
+        "body": {
+          "json": {
+            "idUtilisateurCourant": "input.id_utilisateur_courant",
+            "idFacture": "input.id_facture",
+            "idEspace": "input.id_espace",
+            "nbResultatsMaximum": "input.nb_resultats_maximum",
+            "paramRechercheHistoStatuts": "input.param_recherche_histo_statuts",
+            "paramRechercheHistoEvenementsComplementaires": "input.param_recherche_histo_evenements_complementaires",
+            "paramRechercheHistoActionsUtilisateurs": "input.param_recherche_histo_actions_utilisateurs"
+          }
+        }
+      },
+      "functions": {
+        "response": true
+      }
+    },
+    {
+      "id": "invoice_recipient_get",
+      "effect": "read",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Lire une facture reçue (destinataire)",
+        "en": "Read a received invoice (recipient)"
+      },
+      "input": {
+        "fields": {
+          "id_utilisateur_courant": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "identifiant_facture_cpp": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "code_langue": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "rechercheligne_tva_recap": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "pageResultatDemandeeListeRecapitulatifTVA": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "nbResultatsParPageListeListeRecapitulatifTVA": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "triSensListeRecapitulatifTVA": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Descendant",
+                                "Ascendant"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "triColonneListeRecapitulatifTVA": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "LigneTvaMontantTvaParTaux",
+                                "LigneTvaTauxRefCode",
+                                "LigneTvaTauxRefLibelle",
+                                "LigneTvaTauxRefValeur",
+                                "LigneTvaTauxManuel",
+                                "LigneTvaMontantBaseHtParTaux"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "champsDeTri": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      },
+                      "ordreTriGenerique": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Descendant",
+                                "Ascendant"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "taillePageGenerique": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "indexPageGenerique": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "recherche_pj": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "pageResultatDemandeeListePieceJointe": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "nbResultatsParPageListePieceJointe": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "triSensListePiecesJointes": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Descendant",
+                                "Ascendant"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "triColonneListePiecesJointes": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "PieceJointeTypeCode",
+                                "PieceJointeTypeLibelle",
+                                "PieceJointeDesignation",
+                                "PieceJointeNumeroLigneFacture",
+                                "PieceJointeExtension"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "champsDeTri": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      },
+                      "ordreTriGenerique": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Descendant",
+                                "Ascendant"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "taillePageGenerique": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "indexPageGenerique": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "recherche_ligne_poste": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "pageResultatDemandeeLignesPoste": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "nbResultatsParPageLignesPoste": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "triSensListeLignesPoste": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Descendant",
+                                "Ascendant"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "triColonneListeLignesPoste": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "LignePosteNumero",
+                                "LignePosteReference",
+                                "LignePosteDenomination",
+                                "LignePosteQuantite",
+                                "LignePosteUniteCode",
+                                "LignePosteUniteLibelle",
+                                "LignePosteMontantUnitaireHT",
+                                "LignePosteMontantRemiseHT",
+                                "LignePosteTauxTva",
+                                "LignePosteTauxTvaManuel",
+                                "LignePosteMontantHtApresRemise",
+                                "LignePosteMontantTva",
+                                "LignePosteMontantTtcApresRemise"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "champsDeTri": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      },
+                      "ordreTriGenerique": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Descendant",
+                                "Ascendant"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "taillePageGenerique": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "indexPageGenerique": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "consulter",
+          "recipiendaire"
+        ],
+        "body": {
+          "json": {
+            "idUtilisateurCourant": "input.id_utilisateur_courant",
+            "identifiantFactureCPP": "input.identifiant_facture_cpp",
+            "codeLangue": "input.code_langue",
+            "rechercheligneTvaRecap": "input.rechercheligne_tva_recap",
+            "recherchePj": "input.recherche_pj",
+            "rechercheLignePoste": "input.recherche_ligne_poste"
+          }
+        }
+      },
+      "functions": {
+        "response": true
+      }
+    },
+    {
+      "id": "invoice_validator_get",
+      "effect": "read",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Lire une facture en tant que valideur",
+        "en": "Read an invoice as a validator"
+      },
+      "input": {
+        "fields": {
+          "id_utilisateur_courant": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "identifiant_facture_cpp": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "code_langue": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "recherche_ligne_tva_recap": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "pageResultatDemandeeListeRecapitulatifTVA": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "nbResultatsParPageListeListeRecapitulatifTVA": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "triSensListeRecapitulatifTVA": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Descendant",
+                                "Ascendant"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "triColonneListeRecapitulatifTVA": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "LigneTvaMontantTvaParTaux",
+                                "LigneTvaTauxRefCode",
+                                "LigneTvaTauxRefLibelle",
+                                "LigneTvaTauxRefValeur",
+                                "LigneTvaTauxManuel",
+                                "LigneTvaMontantBaseHtParTaux"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "champsDeTri": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      },
+                      "ordreTriGenerique": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Descendant",
+                                "Ascendant"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "taillePageGenerique": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "indexPageGenerique": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "recherche_pj": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "pageResultatDemandeeListePieceJointe": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "nbResultatsParPageListePieceJointe": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "triSensListePiecesJointes": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Descendant",
+                                "Ascendant"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "triColonneListePiecesJointes": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "PieceJointeTypeCode",
+                                "PieceJointeTypeLibelle",
+                                "PieceJointeDesignation",
+                                "PieceJointeNumeroLigneFacture",
+                                "PieceJointeExtension"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "champsDeTri": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      },
+                      "ordreTriGenerique": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Descendant",
+                                "Ascendant"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "taillePageGenerique": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "indexPageGenerique": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "recherche_ligne_poste": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "pageResultatDemandeeLignesPoste": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "nbResultatsParPageLignesPoste": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "triSensListeLignesPoste": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Descendant",
+                                "Ascendant"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "triColonneListeLignesPoste": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "LignePosteNumero",
+                                "LignePosteReference",
+                                "LignePosteDenomination",
+                                "LignePosteQuantite",
+                                "LignePosteUniteCode",
+                                "LignePosteUniteLibelle",
+                                "LignePosteMontantUnitaireHT",
+                                "LignePosteMontantRemiseHT",
+                                "LignePosteTauxTva",
+                                "LignePosteTauxTvaManuel",
+                                "LignePosteMontantHtApresRemise",
+                                "LignePosteMontantTva",
+                                "LignePosteMontantTtcApresRemise"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "champsDeTri": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      },
+                      "ordreTriGenerique": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Descendant",
+                                "Ascendant"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "taillePageGenerique": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "indexPageGenerique": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "consulter",
+          "valideur"
+        ],
+        "body": {
+          "json": {
+            "idUtilisateurCourant": "input.id_utilisateur_courant",
+            "identifiantFactureCPP": "input.identifiant_facture_cpp",
+            "codeLangue": "input.code_langue",
+            "rechercheLigneTvaRecap": "input.recherche_ligne_tva_recap",
+            "recherchePj": "input.recherche_pj",
+            "rechercheLignePoste": "input.recherche_ligne_poste"
+          }
+        }
+      },
+      "functions": {
+        "response": true
+      }
+    },
+    {
+      "id": "invoice_validator_correct",
+      "effect": "write",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Corriger le valideur d'une facture rejetée",
+        "en": "Correct the validator of a rejected invoice"
+      },
+      "input": {
+        "fields": {
+          "id_facture": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "id_structure": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "type_identifiant_structure": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "SIRET",
+                    "UE_HORS_FRANCE",
+                    "HORS_UE",
+                    "RIDET",
+                    "TAHITI",
+                    "AUTRE",
+                    "PARTICULIER"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "identifiant_structure": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "corriger",
+          "valideur",
+          "facture"
+        ],
+        "body": {
+          "json": {
+            "idFacture": "input.id_facture",
+            "idStructure": "input.id_structure",
+            "typeIdentifiantStructure": "input.type_identifiant_structure",
+            "identifiantStructure": "input.identifiant_structure"
+          }
+        }
+      },
+      "functions": {
+        "response": true
+      }
+    },
+    {
+      "id": "invoice_flow_deposit",
+      "effect": "write",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Déposer un flux de factures",
+        "en": "Deposit an invoice flow file"
+      },
+      "input": {
+        "fields": {
+          "id_utilisateur_courant": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "fichier_flux": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "nom_fichier": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "syntaxe_flux": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "IN_DP_E1_UBL_INVOICE",
+                    "IN_DP_E1_CII",
+                    "IN_DP_E1_PES_FACTURE",
+                    "IN_DP_E1_XCBL",
+                    "IN_DP_E2_UBL_INVOICE_MIN",
+                    "IN_DP_E2_CII_MIN",
+                    "IN_DP_E2_PES_FACTURE_MIN",
+                    "IN_DP_E2_CPP_FACTURE_MIN",
+                    "IN_DP_PDFARCHIVE_UBL_INVOICE_MUG",
+                    "IN_DP_PDFARCHIVE_CII_MUG",
+                    "IN_DP_E1_CII_16B",
+                    "IN_DP_E2_CII_MIN_16B",
+                    "IN_DP_E2_CII_FACTURX"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "avec_signature": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "deposer",
+          "flux"
+        ],
+        "body": {
+          "json": {
+            "idUtilisateurCourant": "input.id_utilisateur_courant",
+            "fichierFlux": "input.fichier_flux",
+            "nomFichier": "input.nom_fichier",
+            "syntaxeFlux": "input.syntaxe_flux",
+            "avecSignature": "input.avec_signature"
+          }
+        }
+      },
+      "functions": {
+        "response": true
+      }
+    },
+    {
+      "id": "invoice_pdf_deposit",
+      "effect": "write",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Déposer une facture au format PDF pour reconnaissance",
+        "en": "Deposit a PDF invoice for recognition"
+      },
+      "input": {
+        "fields": {
+          "id_utilisateur_courant": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "fichier_facture": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "nom_fichier": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "format_depot": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "PDF_NON_SIGNE",
+                    "PDF_SIGNE_PADES",
+                    "PDF_SIGNE_XADES"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "deposer",
+          "pdf"
+        ],
+        "body": {
+          "json": {
+            "idUtilisateurCourant": "input.id_utilisateur_courant",
+            "fichierFacture": "input.fichier_facture",
+            "nomFichier": "input.nom_fichier",
+            "formatDepot": "input.format_depot"
+          }
+        }
+      },
+      "functions": {
+        "response": true
+      }
+    },
+    {
+      "id": "invoice_validator_pending_search",
+      "effect": "read",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Rechercher les factures à traiter par le valideur",
+        "en": "Search invoices to be handled by the validator"
+      },
+      "input": {
+        "fields": {
+          "id_utilisateur_courant": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "id_structure": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "type_identifiant_structure": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "SIRET",
+                    "UE_HORS_FRANCE",
+                    "HORS_UE",
+                    "RIDET",
+                    "TAHITI",
+                    "AUTRE",
+                    "PARTICULIER"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "identifiant_structure": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "pagination": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "pageResultatDemandee": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "nbResultatsParPage": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "triSens": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Descendant",
+                                "Ascendant"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "triColonne": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "IdFacture",
+                                "TypeDemandePaiement",
+                                "IdFournisseur",
+                                "IdentifiantFournisseur",
+                                "TypeIdentifiantFournisseur",
+                                "DesignationFournisseur",
+                                "CodeServiceFournisseur",
+                                "NomServiceFournisseur",
+                                "IdMoe",
+                                "TypeIdentifiantMoe",
+                                "IdentifiantMoe",
+                                "DesignationMoe",
+                                "IdServiceMoe",
+                                "CodeServiceMoe",
+                                "NomServiceMoe",
+                                "IdMoa",
+                                "TypeIdentifiantMoa",
+                                "IdentifiantMoa",
+                                "DesignationMoa",
+                                "IdServiceMoa",
+                                "CodeServiceMoa",
+                                "NomServiceMoa",
+                                "IdDestinataire",
+                                "TypeIdentifiantDestinataire",
+                                "IdentifiantDestinataire",
+                                "DesignationDestinataire",
+                                "IdServiceExecutant",
+                                "CodeServiceExecutant",
+                                "NomServiceExecutant",
+                                "IdValideur",
+                                "TypeIdentifiantValideur",
+                                "IdentifiantValideur",
+                                "DesignationValideur",
+                                "TypeFacture",
+                                "TypeFactureTravaux",
+                                "NumeroFacture",
+                                "DateFacture",
+                                "DateDepot",
+                                "MontantHT",
+                                "MontantTTC",
+                                "MontantAPayer",
+                                "Devise",
+                                "Statut",
+                                "NumeroMarche",
+                                "NumeroEngagement"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "champsDeTri": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      },
+                      "ordreTriGenerique": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Descendant",
+                                "Ascendant"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "taillePageGenerique": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "indexPageGenerique": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "rechercher",
+          "aTraiter",
+          "valideur"
+        ],
+        "body": {
+          "json": {
+            "idUtilisateurCourant": "input.id_utilisateur_courant",
+            "idStructure": "input.id_structure",
+            "typeIdentifiantStructure": "input.type_identifiant_structure",
+            "identifiantStructure": "input.identifiant_structure",
+            "pagination": "input.pagination"
+          }
+        }
+      },
+      "functions": {
+        "response": true
+      }
+    },
+    {
+      "id": "invoice_supplier_pending_search",
+      "effect": "read",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Rechercher les factures à traiter par le fournisseur",
+        "en": "Search invoices to be handled by the supplier"
+      },
+      "input": {
+        "fields": {
+          "id_utilisateur_courant": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "id_structure": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "masquer_rejetee": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "recherche_facture_a_traiter_par_fournisseur": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "nbResultatsMaximum": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "pageResultatDemandee": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "nbResultatsParPage": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "triSens": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Descendant",
+                                "Ascendant"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "triColonne": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "TypeDemandePaiement",
+                                "CodeFournisseur",
+                                "TypeIdentifiantFournisseur",
+                                "DesignationFournisseur",
+                                "CodeServiceFournisseur",
+                                "NomServiceFournisseur",
+                                "CodeDestinataire",
+                                "DesignationDestinataire",
+                                "CodeServiceExecutant",
+                                "NomServiceExecutant",
+                                "TypeFacture",
+                                "NumeroFacture",
+                                "DateFacture",
+                                "DateDepot",
+                                "MontantHT",
+                                "MontantTTC",
+                                "MontantAPayer",
+                                "Devise",
+                                "Statut",
+                                "NumeroMarche",
+                                "NumeroBonCommande"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "champsDeTri": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      },
+                      "ordreTriGenerique": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Descendant",
+                                "Ascendant"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "taillePageGenerique": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "indexPageGenerique": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "recuperer_taille": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "rechercher",
+          "atraiter",
+          "fournisseur"
+        ],
+        "body": {
+          "json": {
+            "idUtilisateurCourant": "input.id_utilisateur_courant",
+            "idStructure": "input.id_structure",
+            "masquerRejetee": "input.masquer_rejetee",
+            "rechercheFactureATraiterParFournisseur": "input.recherche_facture_a_traiter_par_fournisseur",
+            "recupererTaille": "input.recuperer_taille"
+          }
+        }
+      },
+      "functions": {
+        "response": true
+      }
+    },
+    {
+      "id": "invoice_recipient_pending_search",
+      "effect": "read",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Rechercher les factures à traiter par le destinataire",
+        "en": "Search invoices to be processed by the recipient"
+      },
+      "input": {
+        "fields": {
+          "id_utilisateur_courant": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "id_structure": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "recuperer_taille": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "parametre_recherche_facture_a_traiter_par_recipiendaire": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "getnbResultatsMaximum": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "triColonne": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "TypeDemandePaiement",
+                                "CodeFournisseur",
+                                "TypeIdentifiantFournisseur",
+                                "DesignationFournisseur",
+                                "CodeServiceFournisseur",
+                                "NomServiceFournisseur",
+                                "CodeDestinataire",
+                                "DesignationDestinataire",
+                                "CodeServiceExecutant",
+                                "NomServiceExecutant",
+                                "TypeFacture",
+                                "TypeFactureTravaux",
+                                "NumeroFacture",
+                                "DateFacture",
+                                "DateDepot",
+                                "MontantHT",
+                                "MontantTTC",
+                                "MontantAPayer",
+                                "Devise",
+                                "Statut",
+                                "NumeroMarche",
+                                "NumeroBonCommande",
+                                "FactureTelechargeeParDestinataire"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "triSens": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Descendant",
+                                "Ascendant"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "champsDeTri": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      },
+                      "nbResultatsParPage": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "pageResultatDemandee": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "ordreTriGenerique": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Descendant",
+                                "Ascendant"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "taillePageGenerique": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "indexPageGenerique": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "rechercher",
+          "atraiter",
+          "recipiendaire"
+        ],
+        "body": {
+          "json": {
+            "idUtilisateurCourant": "input.id_utilisateur_courant",
+            "idStructure": "input.id_structure",
+            "recupererTaille": "input.recuperer_taille",
+            "parametreRechercheFactureATraiterParRecipiendaire": "input.parametre_recherche_facture_a_traiter_par_recipiendaire"
+          }
+        }
+      },
+      "functions": {
+        "response": true
+      }
+    },
+    {
+      "id": "invoice_supplier_search",
+      "effect": "read",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Rechercher les factures émises (fournisseur)",
+        "en": "Search issued invoices (supplier)"
+      },
+      "input": {
+        "fields": {
+          "id_utilisateur_courant": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "liste_destinataire": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "idDestinataire": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "listeIdServiceExecutant": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_integers"
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                }
+                              ]
+                            },
+                            "raisonSocialeStuctDmd": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "recherche_siren_destinataire": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "numero_facture": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "periode_date_depot_du": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "periode_date_depot_au": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "type_facture": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "FACTURE",
+                    "AVOIR",
+                    "ACOMPTE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "id_fournisseur": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "id_service_fournisseur": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "id_structure_valideur": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "cadre_facturation": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "A1_FACTURE_FOURNISSEUR",
+                    "A2_FACTURE_FOURNISSEUR_DEJA_PAYEE",
+                    "A3_MEMOIRE_JUSTICE",
+                    "A4_PROJET_DECOMPTE_MENSUEL_FOURNISSEUR",
+                    "A5_ETAT_ACOMPTE_FOURNISSEUR",
+                    "A6_ETAT_ACOMPTE_VALIDE_FOURNISSEUR",
+                    "A7_PROJET_DECOMPTE_FINAL_FOURNISSEUR",
+                    "A8_DECOMPTE_GENERAL_DEFINITIF_FOURNISSEUR",
+                    "A9_FACTURE_SOUSTRAITANT",
+                    "A10_PROJET_DECOMPTE_MENSUEL_SOUSTRAITANT",
+                    "A11_PROJET_DECOMPTE_FINAL_SOUSTRAITANT",
+                    "A12_FACTURE_COTRAITANT",
+                    "A13_PROJET_DECOMPTE_MENSUEL_COTRAITANT",
+                    "A14_PROJET_DECOMPTE_FINAL_COTRAITANT",
+                    "A15_ETAT_ACOMPTE_MOE",
+                    "A16_ETAT_ACOMPTE_VALIDE_MOE",
+                    "A17_PROJET_DECOMPTE_GENERAL_MOE",
+                    "A18_DECOMPTE_GENERAL_MOE",
+                    "A19_ETAT_ACOMPTE_VALIDE_MOA",
+                    "A20_DECOMPTE_GENERAL_MOA",
+                    "A21_DEMANDE_REMBOURSEMENT_TIC",
+                    "A22_PROJET_DECOMPTE_GENERAL_FOURNISSEUR_PROCEDURE_TACITE",
+                    "A23_DECOMPTE_GENERAL_DEFINITIF_TACITE_FOURNISSEUR",
+                    "A24_DECOMPTE_GENERAL_DEFINITIF_TACITE_MOE",
+                    "A25_DECOMPTE_GENERAL_DEFINITIF_MOE_PROCEDURE_TACITE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "statut_courant": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "periode_date_facture_du": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "periode_date_facture_au": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "montant_ht_min": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "montant_ht_max": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "montant_ttc_min": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "montant_ttc_max": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "montant_apayer_min": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "montant_apayer_max": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "coordonnee_bancaire": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "id_utilisateur_createur": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "numero_marche": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "numero_bon_commande": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "numero_facture_origine": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "mode_depot": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "SAISIE_WEB",
+                    "PORTAIL_PDF",
+                    "EDI_XML_STRUCT",
+                    "EDI_MIXTE",
+                    "EDI_PDF_ARCHIVE",
+                    "SAISIE_PORTAIL",
+                    "SAISIE_API",
+                    "DEPOT_PDF_PORTAIL",
+                    "DEPOT_PDF_SIGNE_PORTAIL",
+                    "DEPOT_PDF_API",
+                    "DEPOT_PDF_SIGNE_API",
+                    "EDI",
+                    "UPLOAD_PORTAIL",
+                    "UPLOAD_API",
+                    "EDI_NUMERISATION"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "numero_flux_depot": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "recherche_facture_par_fournisseur": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "nbResultatsMaximum": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "pageResultatDemandee": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "nbResultatsParPage": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "triSens": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Descendant",
+                                "Ascendant"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "triColonne": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "TypeDemandePaiement",
+                                "CodeFournisseur",
+                                "TypeIdentifiantFournisseur",
+                                "DesignationFournisseur",
+                                "CodeServiceFournisseur",
+                                "NomServiceFournisseur",
+                                "CodeDestinataire",
+                                "DesignationDestinataire",
+                                "CodeServiceExecutant",
+                                "NomServiceExecutant",
+                                "TypeFacture",
+                                "NumeroFacture",
+                                "DateFacture",
+                                "DateDepot",
+                                "MontantHT",
+                                "MontantTTC",
+                                "MontantAPayer",
+                                "Devise",
+                                "Statut",
+                                "NumeroMarche",
+                                "NumeroBonCommande",
+                                "NumeroFluxDepot",
+                                "TypeIdentifiantValideur1",
+                                "CodeValideur1",
+                                "RaisonSocialeValideur1",
+                                "NomValideur1",
+                                "PrenomValideur1",
+                                "DateValidation1",
+                                "TypeIdentifiantValideur2",
+                                "CodeValideur2",
+                                "RaisonSocialeValideur2",
+                                "NomValideur2",
+                                "PrenomValideur2",
+                                "DateValidation2",
+                                "NumeroFactureOrigine",
+                                "ModeDepot",
+                                "CoordBancairesFournisseurCleIban",
+                                "CoordBancairesFournisseurCleRib",
+                                "CoordBancairesFournisseurCodeBanque",
+                                "CoordBancairesFournisseurCodePays",
+                                "CoordBancairesFournisseurCompteBancaire",
+                                "CoordBancairesFournisseurNomCb",
+                                "AffactureurCode",
+                                "AffactureurTypeIdentifiant",
+                                "AffactureurRaisonSociale",
+                                "NomPrenomUtilisateurCreateur"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "champsDeTri": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      },
+                      "ordreTriGenerique": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Descendant",
+                                "Ascendant"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "taillePageGenerique": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "indexPageGenerique": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "recuperer_taille": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "periode_date_heure_etat_courant_du": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "periode_date_heure_etat_courant_au": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "rejet_traite": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "rechercher",
+          "fournisseur"
+        ],
+        "body": {
+          "json": {
+            "idUtilisateurCourant": "input.id_utilisateur_courant",
+            "listeDestinataire": "input.liste_destinataire",
+            "rechercheSirenDestinataire": "input.recherche_siren_destinataire",
+            "numeroFacture": "input.numero_facture",
+            "periodeDateDepotDu": "input.periode_date_depot_du",
+            "periodeDateDepotAu": "input.periode_date_depot_au",
+            "typeFacture": "input.type_facture",
+            "idFournisseur": "input.id_fournisseur",
+            "idServiceFournisseur": "input.id_service_fournisseur",
+            "idStructureValideur": "input.id_structure_valideur",
+            "cadreFacturation": "input.cadre_facturation",
+            "statutCourant": "input.statut_courant",
+            "periodeDateFactureDu": "input.periode_date_facture_du",
+            "periodeDateFactureAu": "input.periode_date_facture_au",
+            "montantHTMin": "input.montant_ht_min",
+            "montantHTMax": "input.montant_ht_max",
+            "montantTTCMin": "input.montant_ttc_min",
+            "montantTTCMax": "input.montant_ttc_max",
+            "montantApayerMin": "input.montant_apayer_min",
+            "montantApayerMax": "input.montant_apayer_max",
+            "coordonneeBancaire": "input.coordonnee_bancaire",
+            "idUtilisateurCreateur": "input.id_utilisateur_createur",
+            "numeroMarche": "input.numero_marche",
+            "numeroBonCommande": "input.numero_bon_commande",
+            "numeroFactureOrigine": "input.numero_facture_origine",
+            "modeDepot": "input.mode_depot",
+            "numeroFluxDepot": "input.numero_flux_depot",
+            "rechercheFactureParFournisseur": "input.recherche_facture_par_fournisseur",
+            "recupererTaille": "input.recuperer_taille",
+            "periodeDateHeureEtatCourantDu": "input.periode_date_heure_etat_courant_du",
+            "periodeDateHeureEtatCourantAu": "input.periode_date_heure_etat_courant_au",
+            "rejetTraite": "input.rejet_traite"
+          }
+        }
+      },
+      "functions": {
+        "response": true
+      }
+    },
+    {
+      "id": "invoice_recipient_search",
+      "effect": "read",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Rechercher les factures reçues (destinataire)",
+        "en": "Search received invoices (recipient)"
+      },
+      "input": {
+        "fields": {
+          "id_utilisateur_courant": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "type_demande_paiement": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "FACTURE",
+                    "FACTURE_TRAVAUX"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "id_destinataire": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "id_service_executant": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "numero_facture": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "periode_date_depot_du": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "periode_date_depot_au": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "liste_type_facture": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "AVOIR",
+                          "FACTURE"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "liste_type_facture_travaux": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "DP_DE_SOUSTRAITANT_TRAVAUX",
+                          "PROJET_DECOMPTE_MENSUEL",
+                          "ETAT_ACOMPTE",
+                          "ETAT_ACOMPTE_VALIDE",
+                          "PROJET_DECOMPTE_FINAL",
+                          "PROJET_DECOMPTE_GENERAL",
+                          "PROJET_DECOMPTE_GENERAL_PROCEDURE_TACITE",
+                          "DECOMPTE_GENERAL",
+                          "DECOMPTE_GENERAL_SIGNE",
+                          "DECOMPTE_GENERAL_DEFINITIF_TACITE",
+                          "DECOMPTE_GENERAL_DEFINITIF_PROCEDURE_TACITE"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "liste_fournisseurs": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "idFournisseur": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "listeIdService": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_integers"
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "recherche_siren_fournisseur": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "id_structure_valideur": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "cadre_facturation": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "A1_FACTURE_FOURNISSEUR",
+                    "A2_FACTURE_FOURNISSEUR_DEJA_PAYEE",
+                    "A9_FACTURE_SOUSTRAITANT",
+                    "A12_FACTURE_COTRAITANT",
+                    "A4_PROJET_DECOMPTE_MENSUEL_FOURNISSEUR",
+                    "A5_ETAT_ACOMPTE_FOURNISSEUR",
+                    "A6_ETAT_ACOMPTE_VALIDE_FOURNISSEUR",
+                    "A7_PROJET_DECOMPTE_FINAL_FOURNISSEUR",
+                    "A8_DECOMPTE_GENERAL_DEFINITIF_FOURNISSEUR",
+                    "A10_PROJET_DECOMPTE_MENSUEL_SOUSTRAITANT",
+                    "A11_PROJET_DECOMPTE_FINAL_SOUSTRAITANT",
+                    "A13_PROJET_DECOMPTE_MENSUEL_COTRAITANT",
+                    "A14_PROJET_DECOMPTE_FINAL_COTRAITANT",
+                    "A15_ETAT_ACOMPTE_MOE",
+                    "A16_ETAT_ACOMPTE_VALIDE_MOE",
+                    "A17_PROJET_DECOMPTE_GENERAL_MOE",
+                    "A18_DECOMPTE_GENERAL_MOE",
+                    "A19_ETAT_ACOMPTE_VALIDE_MOA",
+                    "A20_DECOMPTE_GENERAL_MOA"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "statut_courant": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "BROUILLON",
+                          "A_VALIDER_1",
+                          "ERREUR_FOURNISSEUR_SUR_VALIDEUR",
+                          "REFUSEE_1",
+                          "VALIDEE_1",
+                          "ABSENCE_VALIDATION_1_HORS_DELAI",
+                          "A_VALIDER_2",
+                          "ERREUR_COTRAITANT_SUR_VALIDEUR",
+                          "REFUSEE_2",
+                          "VALIDEE_2",
+                          "ABSENCE_VALIDATION_2_HORS_DELAI",
+                          "DEPOSEE",
+                          "ERREUR_FOURNISSEUR_SUR_MOE",
+                          "EN_COURS_ACHEMINEMENT",
+                          "MISE_A_DISPOSITION",
+                          "A_RECYCLER",
+                          "SUSPENDUE",
+                          "REJETEE",
+                          "MANDATEE",
+                          "MISE_EN_PAIEMENT",
+                          "COMPTABILISEE",
+                          "MISE_A_DISPOSITION_COMPTABLE",
+                          "ABANDONNEE",
+                          "SUPPRIMEE",
+                          "ASSOCIEE",
+                          "EN_COURS_TRAITEMENT_PIVOT_S",
+                          "A_VALIDER_MOE",
+                          "REFUSEE_MOE",
+                          "EN_ATTENTE_RECYCLAGE_FOURNISSEUR",
+                          "ERREUR_MOE_SUR_FOURNISSEUR",
+                          "ERREUR_MOA_SUR_FOURNISSEUR",
+                          "INTERPRETEE_OCR",
+                          "COMPLETEE",
+                          "ERREUR_FOURNISSEUR_SUR_MOA",
+                          "ERREUR_MOE_SUR_MOA",
+                          "ERREUR_DESTINATAIRE_PD",
+                          "ERREUR_DESTINATAIRE_EA",
+                          "SERVICE_FAIT",
+                          "NON_CONFORME",
+                          "A_ASSOCIER_MOE",
+                          "ERREUR_DE_MOE",
+                          "MISE_A_DISPOSITION_MOE",
+                          "PRISE_EN_COMPTE_MOE",
+                          "A_ASSOCIER_MOA",
+                          "ERREUR_DE_MOA",
+                          "REFUSEE_MOA",
+                          "A_ASSOCIER_FOURNISSEUR",
+                          "REFUSEE_FOURNISSEUR",
+                          "A_COMPLETER",
+                          "TRANSMISE_MOA",
+                          "PRISE_EN_COMPTE_DESTINATAIRE",
+                          "REMPLACEE_PAR_A22",
+                          "DUPLIQUE_APRES_REFUS",
+                          "MISE_A_DISPOSITION_MOA",
+                          "PRISE_EN_COMPTE_MOA",
+                          "TECHNIQUE_INCONNU"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "periode_date_facture_du": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "periode_date_facture_au": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "montant_ht_min": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "montant_ht_max": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "montant_ttc_min": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "montant_ttc_max": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "montant_apayer_min": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "montant_apayer_max": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "numero_marche": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "numero_bon_commande": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "facture_telechargee_par_destinataire": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "param_recherche": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "nbResultatsMaximum": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "pageResultatDemandee": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "nbResultatsParPage": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "triSens": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Descendant",
+                                "Ascendant"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "triColonne": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "TypeDemandePaiement",
+                                "CodeFournisseur",
+                                "TypeIdentifiantFournisseur",
+                                "Fournisseur",
+                                "CodeServiceFournisseur",
+                                "NomServiceFournisseur",
+                                "CodeDestinataire",
+                                "Destinataire",
+                                "CodeServiceExecutant",
+                                "NomServiceExecutant",
+                                "TypeFacture",
+                                "TypeFactureTravaux",
+                                "NumeroFacture",
+                                "DateFacture",
+                                "DateDepot",
+                                "MontantHT",
+                                "MontantTTC",
+                                "MontantAPayer",
+                                "Devise",
+                                "Statut",
+                                "NumeroMarche",
+                                "NumeroBonCommande",
+                                "FactureTelechargeeParDestinataire"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "champsDeTri": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      },
+                      "ordreTriGenerique": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Descendant",
+                                "Ascendant"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "taillePageGenerique": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "indexPageGenerique": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "recuperer_taille": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "periode_date_heure_etat_courant_du": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "periode_date_heure_etat_courant_au": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "rechercher",
+          "recipiendaire"
+        ],
+        "body": {
+          "json": {
+            "idUtilisateurCourant": "input.id_utilisateur_courant",
+            "typeDemandePaiement": "input.type_demande_paiement",
+            "idDestinataire": "input.id_destinataire",
+            "idServiceExecutant": "input.id_service_executant",
+            "numeroFacture": "input.numero_facture",
+            "periodeDateDepotDu": "input.periode_date_depot_du",
+            "periodeDateDepotAu": "input.periode_date_depot_au",
+            "listeTypeFacture": "input.liste_type_facture",
+            "listeTypeFactureTravaux": "input.liste_type_facture_travaux",
+            "listeFournisseurs": "input.liste_fournisseurs",
+            "rechercheSirenFournisseur": "input.recherche_siren_fournisseur",
+            "idStructureValideur": "input.id_structure_valideur",
+            "cadreFacturation": "input.cadre_facturation",
+            "statutCourant": "input.statut_courant",
+            "periodeDateFactureDu": "input.periode_date_facture_du",
+            "periodeDateFactureAu": "input.periode_date_facture_au",
+            "montantHTMin": "input.montant_ht_min",
+            "montantHTMax": "input.montant_ht_max",
+            "montantTTCMin": "input.montant_ttc_min",
+            "montantTTCMax": "input.montant_ttc_max",
+            "montantApayerMin": "input.montant_apayer_min",
+            "montantApayerMax": "input.montant_apayer_max",
+            "numeroMarche": "input.numero_marche",
+            "numeroBonCommande": "input.numero_bon_commande",
+            "factureTelechargeeParDestinataire": "input.facture_telechargee_par_destinataire",
+            "paramRecherche": "input.param_recherche",
+            "recupererTaille": "input.recuperer_taille",
+            "periodeDateHeureEtatCourantDu": "input.periode_date_heure_etat_courant_du",
+            "periodeDateHeureEtatCourantAu": "input.periode_date_heure_etat_courant_au"
+          }
+        }
+      },
+      "functions": {
+        "response": true
+      }
+    },
+    {
+      "id": "invoice_validator_search",
+      "effect": "read",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Rechercher les factures en tant que valideur",
+        "en": "Search invoices as a validator"
+      },
+      "input": {
+        "fields": {
+          "id_utilisateur_courant": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "type_demande_paiement": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "FACTURE",
+                    "FACTURE_TRAVAUX",
+                    "MEMOIRE_JUSTICE",
+                    "DEMANDE_REMBOURSEMENT"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "id_destinataire": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "recherche_siren_destinataire": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "id_service_executant": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "numero_facture": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "periode_date_depot_du": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "periode_date_depot_au": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "liste_type_facture": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "FACTURE",
+                          "AVOIR",
+                          "ACOMPTE"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "liste_type_facture_travaux": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "DP_DE_SOUSTRAITANT_TRAVAUX",
+                          "PROJET_DECOMPTE_MENSUEL",
+                          "ETAT_ACOMPTE",
+                          "ETAT_ACOMPTE_VALIDE",
+                          "PROJET_DECOMPTE_FINAL",
+                          "PROJET_DECOMPTE_GENERAL",
+                          "PROJET_DECOMPTE_GENERAL_PROCEDURE_TACITE",
+                          "DECOMPTE_GENERAL",
+                          "DECOMPTE_GENERAL_SIGNE",
+                          "DECOMPTE_GENERAL_DEFINITIF_TACITE",
+                          "DECOMPTE_GENERAL_DEFINITIF_PROCEDURE_TACITE"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "id_fournisseur": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "recherche_siren_fournisseur": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "id_service_fournisseur": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "id_structure_valideur": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "id_structure_moe": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "id_structure_moa": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "cadre_facturation": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "A1_FACTURE_FOURNISSEUR",
+                    "A2_FACTURE_FOURNISSEUR_DEJA_PAYEE",
+                    "A3_MEMOIRE_JUSTICE",
+                    "A4_PROJET_DECOMPTE_MENSUEL_FOURNISSEUR",
+                    "A5_ETAT_ACOMPTE_FOURNISSEUR",
+                    "A6_ETAT_ACOMPTE_VALIDE_FOURNISSEUR",
+                    "A7_PROJET_DECOMPTE_FINAL_FOURNISSEUR",
+                    "A8_DECOMPTE_GENERAL_DEFINITIF_FOURNISSEUR",
+                    "A9_FACTURE_SOUSTRAITANT",
+                    "A10_PROJET_DECOMPTE_MENSUEL_SOUSTRAITANT",
+                    "A11_PROJET_DECOMPTE_FINAL_SOUSTRAITANT",
+                    "A12_FACTURE_COTRAITANT",
+                    "A13_PROJET_DECOMPTE_MENSUEL_COTRAITANT",
+                    "A14_PROJET_DECOMPTE_FINAL_COTRAITANT",
+                    "A15_ETAT_ACOMPTE_MOE",
+                    "A16_ETAT_ACOMPTE_VALIDE_MOE",
+                    "A17_PROJET_DECOMPTE_GENERAL_MOE",
+                    "A18_DECOMPTE_GENERAL_MOE",
+                    "A19_ETAT_ACOMPTE_VALIDE_MOA",
+                    "A20_DECOMPTE_GENERAL_MOA",
+                    "A21_DEMANDE_REMBOURSEMENT_TIC",
+                    "A22_PROJET_DECOMPTE_GENERAL_FOURNISSEUR_PROCEDURE_TACITE",
+                    "A23_DECOMPTE_GENERAL_DEFINITIF_TACITE_FOURNISSEUR",
+                    "A24_DECOMPTE_GENERAL_DEFINITIF_TACITE_MOE",
+                    "A25_DECOMPTE_GENERAL_DEFINITIF_MOE_PROCEDURE_TACITE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "statut_courant": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "BROUILLON",
+                          "A_VALIDER_1",
+                          "ERREUR_FOURNISSEUR_SUR_VALIDEUR",
+                          "REFUSEE_1",
+                          "VALIDEE_1",
+                          "ABSENCE_VALIDATION_1_HORS_DELAI",
+                          "A_VALIDER_2",
+                          "ERREUR_COTRAITANT_SUR_VALIDEUR",
+                          "REFUSEE_2",
+                          "VALIDEE_2",
+                          "ABSENCE_VALIDATION_2_HORS_DELAI",
+                          "DEPOSEE",
+                          "ERREUR_FOURNISSEUR_SUR_MOE",
+                          "EN_COURS_ACHEMINEMENT",
+                          "MISE_A_DISPOSITION",
+                          "A_RECYCLER",
+                          "SUSPENDUE",
+                          "REJETEE",
+                          "MANDATEE",
+                          "MISE_EN_PAIEMENT",
+                          "COMPTABILISEE",
+                          "MISE_A_DISPOSITION_COMPTABLE",
+                          "ABANDONNEE",
+                          "SUPPRIMEE",
+                          "ASSOCIEE",
+                          "EN_COURS_TRAITEMENT_PIVOT_S",
+                          "A_VALIDER_MOE",
+                          "REFUSEE_MOE",
+                          "EN_ATTENTE_RECYCLAGE_FOURNISSEUR",
+                          "ERREUR_MOE_SUR_FOURNISSEUR",
+                          "ERREUR_MOA_SUR_FOURNISSEUR",
+                          "INTERPRETEE_OCR",
+                          "COMPLETEE",
+                          "ERREUR_FOURNISSEUR_SUR_MOA",
+                          "ERREUR_MOE_SUR_MOA",
+                          "ERREUR_DESTINATAIRE_PD",
+                          "ERREUR_DESTINATAIRE_EA",
+                          "SERVICE_FAIT",
+                          "NON_CONFORME",
+                          "A_ASSOCIER_MOE",
+                          "ERREUR_DE_MOE",
+                          "MISE_A_DISPOSITION_MOE",
+                          "PRISE_EN_COMPTE_MOE",
+                          "A_ASSOCIER_MOA",
+                          "ERREUR_DE_MOA",
+                          "REFUSEE_MOA",
+                          "A_ASSOCIER_FOURNISSEUR",
+                          "REFUSEE_FOURNISSEUR",
+                          "A_COMPLETER",
+                          "TRANSMISE_MOA",
+                          "PRISE_EN_COMPTE_DESTINATAIRE",
+                          "REMPLACEE_PAR_A22",
+                          "DUPLIQUE_APRES_REFUS",
+                          "MISE_A_DISPOSITION_MOA",
+                          "PRISE_EN_COMPTE_MOA",
+                          "TECHNIQUE_INCONNU"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "periode_date_facture_du": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "periode_date_facture_au": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "montant_ht_min": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "montant_ht_max": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "montant_ttc_min": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "montant_ttc_max": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "montant_a_payer_min": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "montant_a_payer_max": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "numero_marche": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "numero_engagement": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "pagination": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "pageResultatDemandee": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "nbResultatsParPage": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "triSens": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Descendant",
+                                "Ascendant"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "triColonne": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "IdFacture",
+                                "TypeDemandePaiement",
+                                "IdFournisseur",
+                                "IdentifiantFournisseur",
+                                "TypeIdentifiantFournisseur",
+                                "DesignationFournisseur",
+                                "CodeServiceFournisseur",
+                                "NomServiceFournisseur",
+                                "IdMoe",
+                                "TypeIdentifiantMoe",
+                                "IdentifiantMoe",
+                                "DesignationMoe",
+                                "IdServiceMoe",
+                                "CodeServiceMoe",
+                                "NomServiceMoe",
+                                "IdMoa",
+                                "IdentifiantMoa",
+                                "DesignationMoa",
+                                "IdServiceMoa",
+                                "CodeServiceMoa",
+                                "NomServiceMoa",
+                                "IdDestinataire",
+                                "IdentifiantDestinataire",
+                                "DesignationDestinataire",
+                                "IdServiceExecutant",
+                                "CodeServiceExecutant",
+                                "NomServiceExecutant",
+                                "TypeFacture",
+                                "TypeFactureTravaux",
+                                "NumeroFacture",
+                                "DateFacture",
+                                "DateDepot",
+                                "MontantHT",
+                                "MontantTTC",
+                                "MontantAPayer",
+                                "Devise",
+                                "Statut",
+                                "NumeroMarche",
+                                "NumeroEngagement"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "champsDeTri": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      },
+                      "ordreTriGenerique": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Descendant",
+                                "Ascendant"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "taillePageGenerique": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "indexPageGenerique": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "rechercher",
+          "valideur"
+        ],
+        "body": {
+          "json": {
+            "idUtilisateurCourant": "input.id_utilisateur_courant",
+            "typeDemandePaiement": "input.type_demande_paiement",
+            "idDestinataire": "input.id_destinataire",
+            "rechercheSirenDestinataire": "input.recherche_siren_destinataire",
+            "idServiceExecutant": "input.id_service_executant",
+            "numeroFacture": "input.numero_facture",
+            "periodeDateDepotDu": "input.periode_date_depot_du",
+            "periodeDateDepotAu": "input.periode_date_depot_au",
+            "listeTypeFacture": "input.liste_type_facture",
+            "listeTypeFactureTravaux": "input.liste_type_facture_travaux",
+            "idFournisseur": "input.id_fournisseur",
+            "rechercheSirenFournisseur": "input.recherche_siren_fournisseur",
+            "idServiceFournisseur": "input.id_service_fournisseur",
+            "idStructureValideur": "input.id_structure_valideur",
+            "idStructureMoe": "input.id_structure_moe",
+            "idStructureMoa": "input.id_structure_moa",
+            "cadreFacturation": "input.cadre_facturation",
+            "statutCourant": "input.statut_courant",
+            "periodeDateFactureDu": "input.periode_date_facture_du",
+            "periodeDateFactureAu": "input.periode_date_facture_au",
+            "montantHTMin": "input.montant_ht_min",
+            "montantHTMax": "input.montant_ht_max",
+            "montantTTCMin": "input.montant_ttc_min",
+            "montantTTCMax": "input.montant_ttc_max",
+            "montantAPayerMin": "input.montant_a_payer_min",
+            "montantAPayerMax": "input.montant_a_payer_max",
+            "numeroMarche": "input.numero_marche",
+            "numeroEngagement": "input.numero_engagement",
+            "pagination": "input.pagination"
+          }
+        }
+      },
+      "functions": {
+        "response": true
+      }
+    },
+    {
+      "id": "invoice_validator_status_list",
+      "effect": "read",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Lister les statuts des factures visibles par le valideur",
+        "en": "List the invoice statuses visible to the validator"
+      },
+      "input": {
+        "fields": {
+          "id_utilisateur_courant": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "recuperer",
+          "statutsFactureVisibles",
+          "valideur"
+        ],
+        "body": {
+          "json": {
+            "idUtilisateurCourant": "input.id_utilisateur_courant"
+          }
+        }
+      },
+      "functions": {
+        "response": true
+      }
+    },
+    {
+      "id": "invoice_recycle",
+      "effect": "write",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Recycler une facture (changer ses données d'acheminement)",
+        "en": "Recycle an invoice (change its routing data)"
+      },
+      "input": {
+        "fields": {
+          "id_utilisateur_courant": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "identifiant_facture_cpp": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "destinataire": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "codeDestinataire": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "codeServiceExecutant": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "commentaire": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "reference": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "deviseFacture": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "typeFacture": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "AVOIR",
+                                "FACTURE"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "typeTva": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "TVA_SUR_DEBIT",
+                                "TVA_SUR_ENCAISSEMENT",
+                                "EXONERATION",
+                                "SANS_TVA"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "motifExonerationTva": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "numeroMarche": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "numeroBonCommande": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "numeroFactureOrigine": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "modePaiement": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "CHEQUE",
+                                "PRELEVEMENT",
+                                "VIREMENT",
+                                "ESPECE",
+                                "AUTRE",
+                                "REPORT"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "recycler"
+        ],
+        "body": {
+          "json": {
+            "idUtilisateurCourant": "input.id_utilisateur_courant",
+            "identifiantFactureCPP": "input.identifiant_facture_cpp",
+            "destinataire": "input.destinataire",
+            "commentaire": "input.commentaire",
+            "reference": "input.reference"
+          }
+        }
+      },
+      "functions": {
+        "response": true
+      }
+    },
+    {
+      "id": "invoice_submit",
+      "effect": "write",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Soumettre une facture",
+        "en": "Submit an invoice"
+      },
+      "input": {
+        "fields": {
+          "id_utilisateur_courant": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "mode_depot": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "SAISIE_API",
+                    "DEPOT_PDF_API",
+                    "DEPOT_PDF_SIGNE_API"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "numero_facture_saisi": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "date_facture": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "destinataire": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "codeDestinataire": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "codeServiceExecutant": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "fournisseur": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "idFournisseur": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "idServiceFournisseur": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "codeCoordonneesBancairesFournisseur": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "cadre_de_facturation": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "codeCadreFacturation": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "A1_FACTURE_FOURNISSEUR",
+                                "A2_FACTURE_FOURNISSEUR_DEJA_PAYEE",
+                                "A9_FACTURE_SOUSTRAITANT",
+                                "A12_FACTURE_COTRAITANT"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "codeStructureValideur": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "codeServiceValideur": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "references": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "deviseFacture": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "typeFacture": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "AVOIR",
+                                "FACTURE"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "typeTva": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "TVA_SUR_DEBIT",
+                                "TVA_SUR_ENCAISSEMENT",
+                                "EXONERATION",
+                                "SANS_TVA"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "motifExonerationTva": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "numeroMarche": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "numeroBonCommande": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "numeroFactureOrigine": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "modePaiement": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "CHEQUE",
+                                "PRELEVEMENT",
+                                "VIREMENT",
+                                "ESPECE",
+                                "AUTRE",
+                                "REPORT"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "ligne_poste": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "lignePosteNumero": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "lignePosteReference": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "lignePosteDenomination": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "lignePosteQuantite": {
+                              "pipeline": [
+                                {
+                                  "rule": "number"
+                                }
+                              ]
+                            },
+                            "lignePosteUnite": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "lignePosteMontantUnitaireHT": {
+                              "pipeline": [
+                                {
+                                  "rule": "number"
+                                }
+                              ]
+                            },
+                            "lignePosteMontantRemiseHT": {
+                              "pipeline": [
+                                {
+                                  "rule": "number"
+                                }
+                              ]
+                            },
+                            "lignePosteTauxTva": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "lignePosteTauxTvaManuel": {
+                              "pipeline": [
+                                {
+                                  "rule": "number"
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "ligne_tva": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "ligneTvaTaux": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "ligneTvaMontantBaseHtParTaux": {
+                              "pipeline": [
+                                {
+                                  "rule": "number"
+                                }
+                              ]
+                            },
+                            "ligneTvaMontantTvaParTaux": {
+                              "pipeline": [
+                                {
+                                  "rule": "number"
+                                }
+                              ]
+                            },
+                            "ligneTvaTauxManuel": {
+                              "pipeline": [
+                                {
+                                  "rule": "number"
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "montant_total": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "montantHtTotal": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ]
+                      },
+                      "montantTVA": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ]
+                      },
+                      "montantTtcTotal": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ]
+                      },
+                      "montantRemiseGlobaleTTC": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ]
+                      },
+                      "motifRemiseGlobaleTTC": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "montantAPayer": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "piece_jointe_principale": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "pieceJointePrincipaleDesignation": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "pieceJointePrincipaleId": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "piece_jointe_complementaire": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "pieceJointeComplementaireDesignation": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "pieceJointeComplementaireType": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "pieceJointeComplementaireNumeroLigneFacture": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "pieceJointeComplementaireId": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "pieceJointeComplementaireIdLiaison": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "commentaire": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "soumettre"
+        ],
+        "body": {
+          "json": {
+            "idUtilisateurCourant": "input.id_utilisateur_courant",
+            "modeDepot": "input.mode_depot",
+            "numeroFactureSaisi": "input.numero_facture_saisi",
+            "dateFacture": "input.date_facture",
+            "destinataire": "input.destinataire",
+            "fournisseur": "input.fournisseur",
+            "cadreDeFacturation": "input.cadre_de_facturation",
+            "references": "input.references",
+            "lignePoste": "input.ligne_poste",
+            "ligneTva": "input.ligne_tva",
+            "montantTotal": "input.montant_total",
+            "pieceJointePrincipale": "input.piece_jointe_principale",
+            "pieceJointeComplementaire": "input.piece_jointe_complementaire",
+            "commentaire": "input.commentaire"
+          }
+        }
+      },
+      "functions": {
+        "response": true
+      }
+    },
+    {
+      "id": "invoice_download",
+      "effect": "write",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Télécharger une ou plusieurs factures",
+        "en": "Download one or more invoices"
+      },
+      "input": {
+        "fields": {
+          "id_utilisateur_courant": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "id_espace": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "format": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "avec_pieces_jointes_complementaires": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "liste_facture": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "idFacture": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "telecharger",
+          "groupe"
+        ],
+        "body": {
+          "json": {
+            "idUtilisateurCourant": "input.id_utilisateur_courant",
+            "idEspace": "input.id_espace",
+            "format": "input.format",
+            "avecPiecesJointesComplementaires": "input.avec_pieces_jointes_complementaires",
+            "listeFacture": "input.liste_facture"
+          }
+        }
+      },
+      "functions": {
+        "response": true
+      }
+    },
+    {
+      "id": "invoice_validation_process",
+      "effect": "write",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Traiter une facture à valider (valider ou refuser)",
+        "en": "Process an invoice to validate (validate or refuse)"
+      },
+      "input": {
+        "fields": {
+          "id_facture": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "action": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "type_valideur": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "id_valideur": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "motif_refus": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "complement_info": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "traiter",
+          "factureAValider"
+        ],
+        "body": {
+          "json": {
+            "idFacture": "input.id_facture",
+            "action": "input.action",
+            "typeValideur": "input.type_valideur",
+            "idValideur": "input.id_valideur",
+            "motifRefus": "input.motif_refus",
+            "complementInfo": "input.complement_info"
+          }
+        }
+      },
+      "functions": {
+        "response": true
+      }
+    },
+    {
+      "id": "invoice_received_process",
+      "effect": "write",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Traiter une facture reçue (changer son statut)",
+        "en": "Process a received invoice (change its status)"
+      },
+      "input": {
+        "fields": {
+          "id_utilisateur_courant": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "id_facture": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "nouveau_statut": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "BROUILLON",
+                    "A_VALIDER_1",
+                    "ERREUR_FOURNISSEUR_SUR_VALIDEUR",
+                    "REFUSEE_1",
+                    "VALIDEE_1",
+                    "ABSENCE_VALIDATION_1_HORS_DELAI",
+                    "A_VALIDER_2",
+                    "ERREUR_COTRAITANT_SUR_VALIDEUR",
+                    "REFUSEE_2",
+                    "VALIDEE_2",
+                    "ABSENCE_VALIDATION_2_HORS_DELAI",
+                    "DEPOSEE",
+                    "ERREUR_FOURNISSEUR_SUR_MOE",
+                    "EN_COURS_ACHEMINEMENT",
+                    "MISE_A_DISPOSITION",
+                    "A_RECYCLER",
+                    "SUSPENDUE",
+                    "REJETEE",
+                    "MANDATEE",
+                    "MISE_EN_PAIEMENT",
+                    "COMPTABILISEE",
+                    "MISE_A_DISPOSITION_COMPTABLE",
+                    "ABANDONNEE",
+                    "SUPPRIMEE",
+                    "ASSOCIEE",
+                    "EN_COURS_TRAITEMENT_PIVOT_S",
+                    "A_VALIDER_MOE",
+                    "REFUSEE_MOE",
+                    "EN_ATTENTE_RECYCLAGE_FOURNISSEUR",
+                    "ERREUR_MOE_SUR_FOURNISSEUR",
+                    "ERREUR_MOA_SUR_FOURNISSEUR",
+                    "INTERPRETEE_OCR",
+                    "COMPLETEE",
+                    "ERREUR_FOURNISSEUR_SUR_MOA",
+                    "ERREUR_MOE_SUR_MOA",
+                    "ERREUR_DESTINATAIRE_PD",
+                    "ERREUR_DESTINATAIRE_EA",
+                    "SERVICE_FAIT",
+                    "NON_CONFORME",
+                    "A_ASSOCIER_MOE",
+                    "ERREUR_DE_MOE",
+                    "MISE_A_DISPOSITION_MOE",
+                    "PRISE_EN_COMPTE_MOE",
+                    "A_ASSOCIER_MOA",
+                    "ERREUR_DE_MOA",
+                    "REFUSEE_MOA",
+                    "A_ASSOCIER_FOURNISSEUR",
+                    "REFUSEE_FOURNISSEUR",
+                    "A_COMPLETER",
+                    "TRANSMISE_MOA",
+                    "PRISE_EN_COMPTE_DESTINATAIRE",
+                    "REMPLACEE_PAR_A22",
+                    "DUPLIQUE_APRES_REFUS",
+                    "MISE_A_DISPOSITION_MOA",
+                    "PRISE_EN_COMPTE_MOA",
+                    "TECHNIQUE_INCONNU"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "motif": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "numero_dp_mandat": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "traiter",
+          "recue"
+        ],
+        "body": {
+          "json": {
+            "idUtilisateurCourant": "input.id_utilisateur_courant",
+            "idFacture": "input.id_facture",
+            "nouveauStatut": "input.nouveau_statut",
+            "motif": "input.motif",
+            "numeroDPMandat": "input.numero_dp_mandat"
+          }
+        }
+      },
+      "functions": {
+        "response": true
+      }
+    }
+  ]
+}

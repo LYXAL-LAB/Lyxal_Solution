@@ -1,0 +1,187 @@
+{
+  "id": "bridge",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.bridge.name",
+    "description": "connect.bridge.description"
+  },
+  "categories": [
+    "banking",
+    "payment"
+  ],
+  "stability": "beta",
+  "documentation": "https://docs.bridgeapi.io/reference",
+  "hosts": {
+    "exact": [
+      "api.bridgeapi.io"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.bridgeapi.io",
+  "auth": [
+    {
+      "kind": "session",
+      "apply": "bearer",
+      "parts": [
+        "client_id",
+        "client_secret"
+      ],
+      "login": {
+        "url": "https://api.bridgeapi.io/v3/aggregation/authorization/token",
+        "body": {
+          "json": {
+            "user_uuid": "config.user_uuid"
+          }
+        },
+        "headers": [
+          {
+            "name": "client-id",
+            "template": "{client_id}"
+          },
+          {
+            "name": "client-secret",
+            "template": "{client_secret}"
+          },
+          {
+            "name": "bridge-version",
+            "template": "2025-01-15"
+          }
+        ],
+        "token": "/access_token",
+        "expires_at": "/expires_at",
+        "ttl_seconds": 7200
+      },
+      "headers": [
+        {
+          "name": "client-id",
+          "template": "{client_id}"
+        },
+        {
+          "name": "client-secret",
+          "template": "{client_secret}"
+        }
+      ],
+      "test": {
+        "operation": "item_list"
+      }
+    },
+    {
+      "kind": "composite_key",
+      "apply": "composite_key",
+      "parts": [
+        "client_id",
+        "client_secret"
+      ],
+      "headers": [
+        {
+          "name": "client-id",
+          "template": "{client_id}"
+        },
+        {
+          "name": "client-secret",
+          "template": "{client_secret}"
+        }
+      ]
+    }
+  ],
+  "rate_limit": {
+    "per_second": 1,
+    "burst": 60
+  },
+  "test": {
+    "operation": "provider_list"
+  },
+  "services": [
+    {
+      "id": "users",
+      "labels": {
+        "fr": "Utilisateurs",
+        "en": "Users"
+      }
+    },
+    {
+      "id": "sessions",
+      "labels": {
+        "fr": "Sessions de connexion bancaire",
+        "en": "Bank connection sessions"
+      }
+    },
+    {
+      "id": "items",
+      "labels": {
+        "fr": "Connexions bancaires",
+        "en": "Items"
+      }
+    },
+    {
+      "id": "accounts",
+      "labels": {
+        "fr": "Comptes bancaires",
+        "en": "Bank accounts"
+      }
+    },
+    {
+      "id": "transactions",
+      "labels": {
+        "fr": "Transactions",
+        "en": "Transactions"
+      }
+    },
+    {
+      "id": "categories",
+      "labels": {
+        "fr": "Catégories et indicateurs",
+        "en": "Categories and insights"
+      }
+    },
+    {
+      "id": "stocks",
+      "labels": {
+        "fr": "Titres",
+        "en": "Stocks"
+      }
+    },
+    {
+      "id": "providers",
+      "labels": {
+        "fr": "Banques",
+        "en": "Providers"
+      }
+    },
+    {
+      "id": "payment_links",
+      "labels": {
+        "fr": "Liens de paiement",
+        "en": "Payment links"
+      }
+    },
+    {
+      "id": "payment_requests",
+      "labels": {
+        "fr": "Demandes de paiement",
+        "en": "Payment requests"
+      }
+    },
+    {
+      "id": "payment_account",
+      "labels": {
+        "fr": "Compte de paiement",
+        "en": "Payment account"
+      }
+    },
+    {
+      "id": "guidance",
+      "labels": {
+        "fr": "Conseil financier",
+        "en": "Guidance"
+      }
+    },
+    {
+      "id": "applications",
+      "labels": {
+        "fr": "Applications",
+        "en": "Applications"
+      }
+    }
+  ]
+}

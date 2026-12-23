@@ -1,0 +1,124 @@
+{
+  "operations": [
+    {
+      "id": "transaction_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les transactions de l'utilisateur",
+        "en": "List transactions"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ]
+          },
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "since": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "min_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "max_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "aggregation",
+          "transactions"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "account_id": "input.account_id",
+          "since": "input.since",
+          "min_date": "input.min_date",
+          "max_date": "input.max_date"
+        },
+        "headers": {
+          "bridge-version": "2025-01-15"
+        },
+        "auth": "bearer"
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/pagination/next_uri"
+      },
+      "max_pages": 50,
+      "functions": {
+        "response": true
+      }
+    },
+    {
+      "id": "transaction_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une transaction",
+        "en": "Get a single transaction"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "aggregation",
+          "transactions",
+          "input.id"
+        ],
+        "headers": {
+          "bridge-version": "2025-01-15"
+        },
+        "auth": "bearer"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    }
+  ]
+}

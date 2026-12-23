@@ -1,0 +1,118 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "config": {
+    "user_uuid": "6b2af12a-171f-43fe-841c-34b7771cacfe"
+  },
+  "credentials": {
+    "parts": {
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/v3/aggregation/authorization/token",
+      "headers": {
+        "client-id": "client-id-essai",
+        "client-secret": "client-secret-essai",
+        "bridge-version": "2025-01-15",
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "user_uuid": "6b2af12a-171f-43fe-841c-34b7771cacfe"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_at": "{window_end}"
+      }
+    }
+  },
+  "input": {
+    "id": 14534314534
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3/aggregation/transactions/14534314534",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "client-id": "client-id-essai",
+      "client-secret": "client-secret-essai",
+      "bridge-version": "2025-01-15"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "account_id": 2341339,
+      "amount": -6.92,
+      "attachments": [
+        {
+          "file_name": "attachment.pdf",
+          "id": "attachment-id"
+        }
+      ],
+      "booking_date": "2024-11-09",
+      "bridge_payment_information": {
+        "payment_link_id": "2e33f3f9-1b9f-4ba6-8a4b-ddabbc71cb11",
+        "payment_request_id": "773a347c-a7ae-4bda-8ab5-d768631088ee",
+        "payment_transaction_id": "bf8f3e2a-6b04-412a-b2a3-be7fef470b4a"
+      },
+      "category_id": 249,
+      "clean_description": "CB Mad Cours Marjane M.m G",
+      "currency_code": "EUR",
+      "date": "2024-11-09",
+      "deleted": "false",
+      "future": "false",
+      "id": 1000013102238,
+      "mcc_code": "5411",
+      "operation_type": "card",
+      "provider_description": "PAIEMENT PAR CARTE 09/11/2024 73.6 MAD COURS 0.09402 MARJANE M.M G",
+      "provider_external_id": "2026080312345678971e96405379f41bcb5eb8c0f2f3c5244",
+      "transaction_date": "2024-11-09",
+      "updated_at": "2024-11-09T16:10:10.143Z",
+      "value_date": "2024-11-09"
+    }
+  },
+  "output": {
+    "account_id": 2341339,
+    "amount": -6.92,
+    "attachments": [
+      {
+        "file_name": "attachment.pdf",
+        "id": "attachment-id"
+      }
+    ],
+    "booking_date": "2024-11-09",
+    "bridge_payment_information": {
+      "payment_link_id": "2e33f3f9-1b9f-4ba6-8a4b-ddabbc71cb11",
+      "payment_request_id": "773a347c-a7ae-4bda-8ab5-d768631088ee",
+      "payment_transaction_id": "bf8f3e2a-6b04-412a-b2a3-be7fef470b4a"
+    },
+    "category_id": 249,
+    "clean_description": "CB Mad Cours Marjane M.m G",
+    "currency_code": "EUR",
+    "date": "2024-11-09",
+    "deleted": "false",
+    "future": "false",
+    "id": 1000013102238,
+    "mcc_code": "5411",
+    "operation_type": "card",
+    "provider_description": "PAIEMENT PAR CARTE 09/11/2024 73.6 MAD COURS 0.09402 MARJANE M.M G",
+    "provider_external_id": "2026080312345678971e96405379f41bcb5eb8c0f2f3c5244",
+    "transaction_date": "2024-11-09",
+    "updated_at": "2024-11-09T16:10:10.143Z",
+    "value_date": "2024-11-09"
+  }
+}

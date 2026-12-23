@@ -1,0 +1,237 @@
+{
+  "connection": "static",
+  "auth_mode": "composite_key",
+  "credentials": {
+    "parts": {
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "input": {
+    "country_code": "FR",
+    "capabilities": "aggregation",
+    "aggregation_release_status": "active",
+    "payment_release_status": "active",
+    "segment": "b2c",
+    "aggregation_provider_environments": "prod",
+    "payment_provider_environments": "prod"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3/providers",
+    "query": {
+      "country_code": "FR",
+      "capabilities": "aggregation",
+      "aggregation_release_status": "active",
+      "payment_release_status": "active",
+      "segment": "b2c",
+      "aggregation_provider_environments": "prod",
+      "payment_provider_environments": "prod"
+    },
+    "headers": {
+      "client-id": "client-id-essai",
+      "client-secret": "client-secret-essai",
+      "bridge-version": "2025-01-15"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "pagination": {
+        "next_uri": "/v3/providers?after=MTAw&limit=50"
+      },
+      "resources": [
+        {
+          "aggregation_metadata": {
+            "release_status": "active"
+          },
+          "capabilities": [
+            "single_payment_scheduled",
+            "instant_single_payment"
+          ],
+          "country_code": "FR",
+          "group_name": "Crédit Agricole",
+          "health_status": {
+            "aggregation": {
+              "status": "healthy"
+            },
+            "single_payment": {
+              "status": "healthy"
+            }
+          },
+          "id": 70,
+          "images": {
+            "logo": "https://web.bridgeapi.io/img/banks-logo/fr/creditagricole-dsp2.png"
+          },
+          "name": "Crédit Agricole Morbihan",
+          "payment_metadata": {
+            "execution_status_available": true,
+            "max_size_label": 140,
+            "nb_max_transactions": 80,
+            "provider_environments": [
+              "prod"
+            ],
+            "release_status": "active",
+            "sender_iban_available": false
+          },
+          "tags": {
+            "keywords": [
+              "ca"
+            ],
+            "region": [
+              "Morbihan"
+            ],
+            "segment": [
+              "b2c",
+              "b2b"
+            ]
+          }
+        },
+        {
+          "aggregation_metadata": {
+            "release_status": "active"
+          },
+          "capabilities": [
+            "aggregation",
+            "account_check",
+            "single_payment",
+            "bulk_payment",
+            "bulk_payment_scheduled",
+            "single_payment_scheduled"
+          ],
+          "country_code": "FR",
+          "group_name": "Qonto",
+          "health_status": {
+            "aggregation": {
+              "status": "healthy"
+            },
+            "single_payment": {
+              "status": "healthy"
+            }
+          },
+          "id": 421,
+          "images": {
+            "logo": "https://web.bridgeapi.io/img/banks-logo/fr/qonto.png"
+          },
+          "name": "Qonto FR",
+          "payment_metadata": {
+            "execution_status_available": true,
+            "max_size_label": 140,
+            "multiple_dates_payments": true,
+            "nb_max_transactions": 400,
+            "provider_environments": [
+              "prod"
+            ],
+            "release_status": "active",
+            "sender_iban_available": false
+          },
+          "tags": {
+            "segment": [
+              "b2b"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "providers": [
+      {
+        "aggregation_metadata": {
+          "release_status": "active"
+        },
+        "capabilities": [
+          "single_payment_scheduled",
+          "instant_single_payment"
+        ],
+        "country_code": "FR",
+        "group_name": "Crédit Agricole",
+        "health_status": {
+          "aggregation": {
+            "status": "healthy"
+          },
+          "single_payment": {
+            "status": "healthy"
+          }
+        },
+        "id": 70,
+        "images": {
+          "logo": "https://web.bridgeapi.io/img/banks-logo/fr/creditagricole-dsp2.png"
+        },
+        "name": "Crédit Agricole Morbihan",
+        "payment_metadata": {
+          "execution_status_available": true,
+          "max_size_label": 140,
+          "nb_max_transactions": 80,
+          "provider_environments": [
+            "prod"
+          ],
+          "release_status": "active",
+          "sender_iban_available": false
+        },
+        "tags": {
+          "keywords": [
+            "ca"
+          ],
+          "region": [
+            "Morbihan"
+          ],
+          "segment": [
+            "b2c",
+            "b2b"
+          ]
+        }
+      },
+      {
+        "aggregation_metadata": {
+          "release_status": "active"
+        },
+        "capabilities": [
+          "aggregation",
+          "account_check",
+          "single_payment",
+          "bulk_payment",
+          "bulk_payment_scheduled",
+          "single_payment_scheduled"
+        ],
+        "country_code": "FR",
+        "group_name": "Qonto",
+        "health_status": {
+          "aggregation": {
+            "status": "healthy"
+          },
+          "single_payment": {
+            "status": "healthy"
+          }
+        },
+        "id": 421,
+        "images": {
+          "logo": "https://web.bridgeapi.io/img/banks-logo/fr/qonto.png"
+        },
+        "name": "Qonto FR",
+        "payment_metadata": {
+          "execution_status_available": true,
+          "max_size_label": 140,
+          "multiple_dates_payments": true,
+          "nb_max_transactions": 400,
+          "provider_environments": [
+            "prod"
+          ],
+          "release_status": "active",
+          "sender_iban_available": false
+        },
+        "tags": {
+          "segment": [
+            "b2b"
+          ]
+        }
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api.bridgeapi.io/v3/providers?after=MTAw&limit=50"
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "config": {
+    "user_uuid": "6b2af12a-171f-43fe-841c-34b7771cacfe"
+  },
+  "credentials": {
+    "parts": {
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/v3/aggregation/authorization/token",
+      "headers": {
+        "client-id": "client-id-essai",
+        "client-secret": "client-secret-essai",
+        "bridge-version": "2025-01-15",
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "user_uuid": "6b2af12a-171f-43fe-841c-34b7771cacfe"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_at": "{window_end}"
+      }
+    }
+  },
+  "input": {
+    "amount": 10,
+    "client_reference": "client-reference",
+    "description": "My product refund description",
+    "end_to_end_id": "E2E_TEST-123",
+    "payment_account_transaction_id": "9f7052e8-96cd-45da-8e5c-08c82ef83164"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v3/payment/payment-account/refunds",
+    "query": {},
+    "body_json": {
+      "amount": 10,
+      "client_reference": "client-reference",
+      "description": "My product refund description",
+      "end_to_end_id": "E2E_TEST-123",
+      "payment_account_transaction_id": "9f7052e8-96cd-45da-8e5c-08c82ef83164"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "client-id": "client-id-essai",
+      "client-secret": "client-secret-essai",
+      "bridge-version": "2025-01-15",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "amount": 150,
+      "client_reference": "client-ref-1234",
+      "created_at": "2023-05-03T14:13:43.618Z",
+      "currency": "EUR",
+      "description": "Reimbursement B",
+      "end_to_end_id": "E2E_TEST-123",
+      "id": "5d838eace5f64cb3b8b395ae5cf4a6fe",
+      "payment_account_transaction_id": "9f7052e8-96cd-45da-8e5c-08c82ef83164",
+      "status": "paid",
+      "updated_at": "2023-05-03T14:13:50.021Z"
+    }
+  },
+  "output": {
+    "amount": 150,
+    "client_reference": "client-ref-1234",
+    "created_at": "2023-05-03T14:13:43.618Z",
+    "currency": "EUR",
+    "description": "Reimbursement B",
+    "end_to_end_id": "E2E_TEST-123",
+    "id": "5d838eace5f64cb3b8b395ae5cf4a6fe",
+    "payment_account_transaction_id": "9f7052e8-96cd-45da-8e5c-08c82ef83164",
+    "status": "paid",
+    "updated_at": "2023-05-03T14:13:50.021Z"
+  }
+}

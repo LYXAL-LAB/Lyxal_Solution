@@ -564,7 +564,11 @@ aux portées `scopes`, jeton `jeton-essai`) ; `request` : méthode, chemin reçu
 réponse étant servie autant de fois (un `429` est repris trois fois par le transport avant
 `CONNECT_REMOTE_RATE_LIMITED`) ; moyen `session` : `credentials.parts` (parties saisies du
 cas) et `login` (`request` attendue et `response` servie de l'appel de connexion, joué une fois
-par cas sur une connexion neuve ; jeton servi `jeton-session-essai`, échéance `{window_end}` remplacée au rejeu). Le secret appliqué est toujours `jeton-essai` (ou `cle-essai`), écrit selon le gabarit `token_template` du moyen quand il en déclare un ; un fichier
+par cas sur une connexion neuve ; jeton servi `jeton-session-essai`, échéance `{window_end}` remplacée au rejeu) ; `connection: "application"` (lot CM2 : connexion d'application
+`oauth2_client_credentials` à parties jointes) : application créée par le banc, connexion créée
+avec `credentials.parts` puis activée, demande de jeton `token` (`request` : méthode et chemin
+attendus au point de jeton ; `response` servie, jeton `jeton-essai`), reçue une seule fois et
+sans aucun en-tête joint ; `auth_mode: "composite_key"` : `credentials.parts`. Le secret appliqué est toujours `jeton-essai` (ou `cle-essai`), écrit selon le gabarit `token_template` du moyen quand il en déclare un ; un fichier
 qui contient un motif de vrai jeton (`sk_live_`, `xoxb-`, `ya29.`, `eyJ`…) fait échouer l'essai.
 
 **Libellés** : les opérations et les services portent leurs libellés `fr` et `en` dans le paquet
@@ -665,7 +669,18 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   première dont `path`, expression régulière, trouve tout le chemin, et `methods` s'il est donné,
   décide : retenue, dans le service `service` s'il est donné, ou exclue pour sa raison avec
   `keep = false` et `reason` ; exclusions du périmètre comptées par raison dans `coverage.md`),
-  `[auth] entries` (moyens écrits à la main),
+  `[auth] entries` (moyens écrits à la main), `[auth.operations]` (lot CM2 :
+  `<opération> = "<apply d'un moyen de [auth] entries>"`, écrit dans `http.auth` : opération
+  réservée aux connexions de ce moyen, refusée localement pour les autres — opérations de
+  Bridge appelées avec le jeton d'un utilisateur ; opération inconnue, moyen absent ou moyen des
+  cas incompatible refusés), `[functions] response` (lot CM2 : noms des opérations dont la
+  réponse est lue par la fonction propre `fn::connect_op_<id>_v<majeure>_<opération>_response`
+  écrite dans `functions/` : l'opération reçoit `functions.response`, ni `output` ni `errors`,
+  et garde sa pagination déclarée pour la requête ; la sortie attendue du cas reste celle du
+  modèle (`[output.operations]` pour un corps rendu entier), une suite `next_url` relative de
+  l'exemple y est rendue complète sur l'adresse de base, aucune adresse n'est inventée quand
+  l'exemple n'en porte pas ; nom inconnu refusé ; noté dans le rapport, colonne « Erreurs » :
+  « fonction propre »),
   `[inputs]` (`headers_omitted` : en-têtes jamais repris comme entrées ; `skip_marked` :
   extensions `x-…` qui écartent une propriété des entrées comme `readOnly` (navigations
   `x-ms-navigationProperty` de Graph) ; `keep_marked` (`[inputs.keep_marked]`,
@@ -730,7 +745,10 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   et l'appel de connexion `login` composé depuis le gabarit du corps déclaré, les champs
   `config.<champ>` étant lus dans `[cases] config`, avec la réponse servie : jeton au pointeur
   déclaré, `expires_in` = `ttl_seconds` ou `expires_at` = `{window_end}` ; pointeur mal formé
-  ou champ de configuration absent refusés),
+  ou champ de configuration absent refusés ; en-têtes joints du moyen, `headers`, attendus
+  dans la requête de chaque cas, encodage Base64 compris, et `login.headers` dans l'appel de
+  connexion ; `auth = "oauth2_client_credentials"` d'un moyen à parties : cas de forme
+  `connection: "application"`, avec `credentials.parts` et la demande de jeton `token` servie),
   `[cases.replace]` (`"texte de l'exemple" = "texte fictif"` : remplacement dans les entrées et
   les réponses des cas, le plus long d'abord, pour qu'aucune donnée personnelle d'un exemple
   n'entre dans le dépôt ; un texte absent de tous les exemples est refusé ; nombre noté dans le
@@ -982,6 +1000,8 @@ téléchargement).
 | [`swan`](connectors/swan/) | 16 services (généré depuis le schéma GraphQL « Partner » de Swan, licence MIT, recopié dans `specs/swan/`) | Jeton de projet (application `client_credentials`, identifiants dans le corps) ; jeton d'utilisateur OAuth 2.0 par code (`openid offline`, sans PKCE) | 165 : générées ; 50 exclues (dépréciées, parcours sans jeton, numéros de carte, secrets des webhooks, téléversements par adresse signée, consentement par signature du serveur, annoncées mais pas servies) | Environnement `live-partner` ou `sandbox-partner` en étiquette d'adresse ; mutations à résultat en union : sortie au champ du succès, rejet typé dans un `200` rendu en `CONNECT_RESPONSE_INVALID` ; adresse de consentement `consentUrl` rendue ; connexions Relay par arêtes ; essai `project_info_get` ; pas de « qui suis-je » |
 | [`evoliz`](connectors/evoliz/) | 28 services (généré ; non recopiée, aucune licence) | `session` : clé publique et clé secrète, jeton de 20 minutes par `POST /api/login`, déconnexion `DELETE /api/v1/token` | 226 : générées ; 10 exclues (connexion et révocation du jeton, création d'une clé d'API qui rend son secret, clé d'un tiers en entrée, envois `multipart/form-data`, dépréciée) | Listes par l'adresse complète `links.next` ; erreurs `{ error, message }` ; débit d'une requête par seconde (rafale 20) ; téléphones en texte libre ; essai `company_list` ; pas de « qui suis-je » |
 | [`alma`](connectors/alma/) | 3 services (généré depuis 17 blocs OpenAPI de la référence ; non recopiés, aucune licence) | Clé d'API, en-tête `Authorization: Alma-Auth <clé>` (`token_template`) | 16 : générées ; 1 exclue (dépréciée) | Description publique mince (réponses non décrites) ; listes `{ data, has_more }` par `starting_after` ; éligibilité en `POST` en lecture (`[effects]`) ; essai `payment_list` ; pas de « qui suis-je » ; débit et bac à sable non déclarés |
+| [`chorus_pro`](connectors/chorus_pro/) | `invoices`, `payment_requests` (généré depuis la description Swagger 2.0 de l'API « Factures », copie publique de betagouv ; non recopiée, aucune licence) | Application PISTE `client_credentials` **et** en-tête joint `cpro-account` (Base64 de `login:mot de passe` du compte technique, parties dans `lyxal_secrets`) | 22 : générées, toutes en `POST` (12 lectures par `[effects]`) | Environnement de PISTE en deux étiquettes d'adresse (`environment`, `oauth_environment`) ; réponses lues par des fonctions propres (`functions/chorus_pro.surql` : refus rendu dans un `200` par `codeRetour` ≠ 0) ; recherches paginées par leurs entrées ; essai `invoice_supplier_search` ; pas de « qui suis-je » ; débit non déclaré |
+| [`bridge`](connectors/bridge/) | 13 services (généré depuis 43 blocs OpenAPI de la référence ; non recopiés, licence « Proprietary ») | `session` : en-têtes `Client-Id` et `Client-Secret` joints au jeton d'un utilisateur (`POST /v3/aggregation/authorization/token`, `user_uuid` de la configuration, 2 heures) ; `composite_key` : les deux en-têtes seuls | 41 : générées ; 2 exclues (appel de connexion, pièce jointe rendue par une adresse sans authentification) | En-tête `Bridge-Version` fixé ; 13 opérations réservées au moyen `session` (`http.auth`) ; listes `{ resources, pagination.next_uri }` à suite relative rendue complète par des fonctions propres (`functions/bridge.surql`) ; erreurs sur `/errors/0/code` ; débit d'une requête par seconde, rafale de 60 ; essais `provider_list` et `item_list` (`session`) ; pas de « qui suis-je » |
 | [`inpi_rne`](connectors/inpi_rne/) | 3 services (écrit à la main depuis les documentations PDF publiques de l'INPI, non recopiées) | `session` : identifiant et mot de passe, jeton par `POST /api/sso/login` (durée non documentée : `ttl_seconds` 3 600), sans déconnexion | 14 : lectures seulement (10 déclarées, 4 listes à fonctions propres) | Suite des listes à curseur lue dans l'en-tête `pagination-search-after` (`functions/inpi_rne.surql`) ; recherche des entreprises par `page` ; PDF d'actes et de comptes en sortie binaire (4 Mio au plus) ; essai `service_check` ; pas de « qui suis-je » |
 | [`webhook`](connectors/webhook/) | aucun | aucune (réception seule) | aucune | Webhook entrant générique : déclencheurs `received` (HMAC-SHA256 horodaté) et `received_token` (jeton partagé) ; point d'arrivée de l'organisation, sans connexion |
 

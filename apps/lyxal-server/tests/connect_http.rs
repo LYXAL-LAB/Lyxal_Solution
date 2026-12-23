@@ -731,6 +731,8 @@ async fn connectors_are_hosted_and_served_through_http() {
             "boamp",
             "bodacc",
             "brevo",
+            "bridge",
+            "chorus_pro",
             "data_ademe",
             "data_economie",
             "data_laposte",

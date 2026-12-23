@@ -1,0 +1,330 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur bridge (lot CM2 ; plan
+# §17.12). Bridge API (agrégation bancaire et paiements par virement : utilisateurs, connexions
+# bancaires, comptes, transactions, liens et demandes de paiement, compte de paiement), générée
+# depuis la référence publiée par Bridge, puis relue (plan §6.3).
+#
+# Bridge ne publie pas de description OpenAPI complète : chaque page de la référence
+# (https://docs.bridgeapi.io/reference/<page>, en Markdown par le suffixe .md, liste de l'index
+# https://docs.bridgeapi.io/llms.txt) porte un bloc OpenAPI 3.1.0 de son opération, version
+# 2025-01-15 de l'API.
+#
+# Spécification lue : répertoire des 43 blocs d'opération extraits des pages de la référence,
+# chacun enregistré sous le nom de sa page (extension .json ; JSON indenté de 2 espaces, clés
+# triées), réunis par merge_openapi. Préparation faite à l'extraction :
+#   1. seule l'opération de la page est gardée (operationId égal au nom de la page) : plusieurs
+#      blocs recopient les opérations voisines du même chemin ;
+#   2. les références « #/paths/… » (schéma d'une opération voisine) sont remplacées par leur
+#      cible ;
+#   3. les extensions x-readme sont retirées.
+# Licence « Proprietary » déclarée par les blocs : non recopiés dans le dépôt, pas de [source]
+# download (aucune adresse unique ; spec_watch.py la dit indisponible). Régénérer :
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/bridge --spec <répertoire>
+# (empreinte du répertoire notée dans coverage.md : SHA-256 de la liste triée « nom:SHA-256 »).
+#
+# Les réponses des listes sont lues par des fonctions propres (functions/bridge.surql) : la page
+# suivante est rendue en adresse relative (pagination.next_uri), qu'aucun style déclaré ne lit.
+
+[connector]
+id = "bridge"
+version = "0.1.0"
+stability = "beta"
+categories = ["banking", "payment"]
+documentation = "https://docs.bridgeapi.io/reference"
+base_url = "https://api.bridgeapi.io"
+
+[source]
+url = "https://docs.bridgeapi.io/reference (blocs OpenAPI des pages de la référence, version 2025-01-15 de l'API, extraits le 2026-12-23 ; non recopiés)"
+license = "licence « Proprietary » déclarée par les blocs : non recopiés dans le dépôt, lus pour les noms, chemins et schémas"
+
+[services.map]
+"Users" = "users"
+"Connect sessions" = "sessions"
+"User management sessions" = "sessions"
+"Items" = "items"
+"Accounts" = "accounts"
+"Account check" = "accounts"
+"Transactions" = "transactions"
+"Categories" = "categories"
+"Insights" = "categories"
+"Stocks" = "stocks"
+"Providers" = "providers"
+"Payment links" = "payment_links"
+"Payment requests" = "payment_requests"
+"Payment consents" = "payment_requests"
+"Payment account" = "payment_account"
+"Guidance" = "guidance"
+"Applications" = "applications"
+
+[services.labels.users]
+fr = "Utilisateurs"
+en = "Users"
+
+[services.labels.sessions]
+fr = "Sessions de connexion bancaire"
+en = "Bank connection sessions"
+
+[services.labels.items]
+fr = "Connexions bancaires"
+en = "Items"
+
+[services.labels.accounts]
+fr = "Comptes bancaires"
+en = "Bank accounts"
+
+[services.labels.transactions]
+fr = "Transactions"
+en = "Transactions"
+
+[services.labels.categories]
+fr = "Catégories et indicateurs"
+en = "Categories and insights"
+
+[services.labels.stocks]
+fr = "Titres"
+en = "Stocks"
+
+[services.labels.providers]
+fr = "Banques"
+en = "Providers"
+
+[services.labels.payment_links]
+fr = "Liens de paiement"
+en = "Payment links"
+
+[services.labels.payment_requests]
+fr = "Demandes de paiement"
+en = "Payment requests"
+
+[services.labels.payment_account]
+fr = "Compte de paiement"
+en = "Payment account"
+
+[services.labels.guidance]
+fr = "Conseil financier"
+en = "Guidance"
+
+[services.labels.applications]
+fr = "Applications"
+en = "Applications"
+
+[exclude]
+"POST /v3/aggregation/authorization/token" = "appel de connexion du moyen « session » (jeton d'un utilisateur), tenu par lyxal_connect (jeton gardé en mémoire par nœud), jamais une opération : une opération ne rend jamais de jeton"
+"GET /v3/aggregation/transactions/{transactionId}/attachments/{attachmentId}" = "la réponse porte une adresse de téléchargement qui donne le fichier sans autre authentification (une opération ne rend jamais de secret) ; téléchargement d'un autre hôte, non déclaré"
+
+# Deux moyens (https://docs.bridgeapi.io/docs/api-credentials, …/user-creation-authentication) :
+#   * session : identifiants de l'application (Client-Id, Client-Secret) et jeton d'un
+#     utilisateur. Le jeton est rendu par POST /v3/aggregation/authorization/token, appelé avec
+#     les en-têtes de l'application et { user_uuid } (identifiant Bridge de l'utilisateur, champ
+#     user_uuid de la configuration de la connexion, fixé à sa création) ; valable 2 heures
+#     (expires_at). Les en-têtes de l'application sont joints au jeton à chaque appel. Une
+#     connexion par utilisateur. Variante { external_user_id } de l'appel de connexion : reportée ;
+#   * composite_key : identifiants de l'application seuls, pour les opérations qui ne portent sur
+#     aucun utilisateur (utilisateurs, banques, catégories, paiements, compte de paiement).
+# Les opérations qui exigent le jeton d'un utilisateur sont réservées au moyen session
+# ([auth.operations]).
+[auth]
+entries = [
+    { kind = "session", apply = "bearer", parts = ["client_id", "client_secret"], login = { url = "https://api.bridgeapi.io/v3/aggregation/authorization/token", body = { json = { user_uuid = "config.user_uuid" } }, headers = [{ name = "client-id", template = "{client_id}" }, { name = "client-secret", template = "{client_secret}" }, { name = "bridge-version", template = "2025-01-15" }], token = "/access_token", expires_at = "/expires_at", ttl_seconds = 7200 }, headers = [{ name = "client-id", template = "{client_id}" }, { name = "client-secret", template = "{client_secret}" }], test = { operation = "item_list" } },
+    { kind = "composite_key", apply = "composite_key", parts = ["client_id", "client_secret"], headers = [{ name = "client-id", template = "{client_id}" }, { name = "client-secret", template = "{client_secret}" }] },
+]
+
+# Opérations dont la description exige le jeton d'un utilisateur (userTokenBearerAuth)
+[auth.operations]
+connect_session_create = "bearer"
+user_management_session_create = "bearer"
+item_list = "bearer"
+item_get = "bearer"
+item_delete = "bearer"
+account_list = "bearer"
+account_get = "bearer"
+account_information_list = "bearer"
+transaction_list = "bearer"
+transaction_get = "bearer"
+stock_list = "bearer"
+stock_get = "bearer"
+insight_get = "bearer"
+
+# Débit (https://docs.bridgeapi.io/docs/basics, « Rate limits ») : 3 000 requêtes par application
+# en 5 minutes et 60 requêtes par utilisateur en 60 secondes ; le plus étroit est déclaré (une
+# connexion du moyen session porte sur un utilisateur)
+[rate_limit]
+per_second = 1
+burst = 60
+
+# Erreurs : { errors: [{ code, message, property }] } à tous les statuts
+[errors]
+style = "json_pointer"
+code = "/errors/0/code"
+
+# Version de l'API, exigée à chaque appel (en-tête Bridge-Version) : fixée
+[headers]
+"bridge-version" = "2025-01-15"
+
+[inputs]
+headers_omitted = ["Bridge-Version"]
+
+# Listes : { resources, pagination: { next_uri } } ; next_uri est l'adresse relative de la page
+# suivante (« /v3/aggregation/transactions?after=…&limit=50 »), rendue complète par la fonction
+# de réponse de l'opération ([functions] response)
+[pagination.operations]
+account_list = { style = "next_url", next = "/pagination/next_uri" }
+beneficiary_list = { style = "next_url", next = "/pagination/next_uri" }
+category_list = { style = "next_url", next = "/pagination/next_uri" }
+item_list = { style = "next_url", next = "/pagination/next_uri" }
+payment_link_list = { style = "next_url", next = "/pagination/next_uri" }
+payment_request_list = { style = "next_url", next = "/pagination/next_uri" }
+payout_list = { style = "next_url", next = "/pagination/next_uri" }
+provider_list = { style = "next_url", next = "/pagination/next_uri" }
+refund_list = { style = "next_url", next = "/pagination/next_uri" }
+stock_list = { style = "next_url", next = "/pagination/next_uri" }
+transaction_list = { style = "next_url", next = "/pagination/next_uri" }
+user_list = { style = "next_url", next = "/pagination/next_uri" }
+
+[functions]
+response = [
+    "account_list",
+    "beneficiary_list",
+    "category_list",
+    "item_list",
+    "payment_link_list",
+    "payment_request_list",
+    "payout_list",
+    "provider_list",
+    "refund_list",
+    "stock_list",
+    "transaction_list",
+    "user_list",
+]
+
+# Indicateurs par catégorie : la description annonce { resources }, son exemple un seul objet ;
+# corps rendu tel quel
+[output.operations]
+insight_get = {}
+
+# Écritures sensibles ajoutées aux suppressions et aux paiements : sessions ouvertes au nom d'un
+# utilisateur (adresse d'un parcours qui donne accès à ses banques), création d'un utilisateur,
+# consentements, création d'applications de production
+[writes]
+sensitive = [
+    "application_create",
+    "connect_session_create",
+    "user_management_session_create",
+    "guidance_consent_create",
+    "guidance_session_create",
+    "user_create",
+]
+
+[test]
+operation = "provider_list"
+
+# Exemples de la référence : adresses, noms, numéros de téléphone et IBAN remplacés par des
+# valeurs fictives
+[cases.replace]
+"j.doe@mail.com" = "camille.martin@exemple.test"
+"j.doe@bridgeapi.io" = "admin@exemple.test"
+"contact@example.com" = "contact@exemple.test"
+"user@company.com" = "utilisateur@exemple.test"
+"test@gmail.com" = "essai@exemple.test"
+"Thomas Pichet" = "Camille Martin"
+"Thomas" = "Camille"
+"Pichet" = "Martin"
+"MICHEL" = "CAMILLE"
+"DUPONT" = "MARTIN"
+"+33612345678" = "+33639980000"
+"FR7630006000011234567890189" = "FR76XXXXXXXXXXXXXXXXXXXX001"
+"FR6914508000303386763591H62" = "FR76XXXXXXXXXXXXXXXXXXXX002"
+"FR4117569000301446331456R06" = "FR76XXXXXXXXXXXXXXXXXXXX003"
+"FR0530003000402916465922J55" = "FR76XXXXXXXXXXXXXXXXXXXX004"
+"FR2420020202260600024M02606" = "FR76XXXXXXXXXXXXXXXXXXXX005"
+"GB77BARC20035391348945" = "GB00XXXXXXXXXXXXXXX006"
+
+[cases]
+auth = "session"
+config = { user_uuid = "6b2af12a-171f-43fe-841c-34b7771cacfe" }
+
+[labels_fr]
+account_get = "Lire un compte bancaire"
+account_information_list = "Lire l'identité du titulaire et les IBAN de ses comptes"
+account_list = "Lister les comptes bancaires de l'utilisateur"
+application_create = "Créer des applications de production"
+beneficiary_list = "Lister les bénéficiaires du compte de paiement"
+category_get = "Lire une catégorie de transactions"
+category_list = "Lister les catégories de transactions"
+connect_session_create = "Ouvrir une session de connexion à une banque pour l'utilisateur"
+guidance_consent_create = "Enregistrer le consentement d'un utilisateur au conseil financier"
+guidance_consent_delete = "Retirer le consentement d'un utilisateur au conseil financier"
+guidance_report_get = "Lire le dernier rapport de conseil financier d'un utilisateur"
+guidance_session_create = "Ouvrir une session de conseil financier"
+insight_get = "Lire les indicateurs par catégorie des transactions de l'utilisateur"
+item_delete = "Supprimer une connexion bancaire, ses comptes et ses transactions"
+item_get = "Lire une connexion bancaire"
+item_list = "Lister les connexions bancaires de l'utilisateur"
+payment_consent_create = "Créer un consentement de paiement"
+payment_link_create = "Créer un lien de paiement"
+payment_link_get = "Lire un lien de paiement"
+payment_link_list = "Lister les liens de paiement"
+payment_link_revoke = "Révoquer un lien de paiement"
+payment_request_create = "Créer une demande de paiement"
+payment_request_get = "Lire une demande de paiement"
+payment_request_list = "Lister les demandes de paiement"
+payout_create = "Créer un virement sortant du compte de paiement"
+payout_get = "Lire un virement sortant du compte de paiement"
+payout_list = "Lister les virements sortants du compte de paiement"
+provider_get = "Lire une banque prise en charge"
+provider_list = "Lister les banques prises en charge"
+refund_create = "Rembourser une transaction du compte de paiement"
+refund_get = "Lire un remboursement"
+refund_list = "Lister les remboursements"
+stock_get = "Lire un titre"
+stock_list = "Lister les titres de l'utilisateur"
+transaction_get = "Lire une transaction"
+transaction_list = "Lister les transactions de l'utilisateur"
+user_create = "Créer un utilisateur"
+user_delete = "Supprimer un utilisateur et toutes ses données"
+user_get = "Lire un utilisateur"
+user_list = "Lister les utilisateurs"
+user_management_session_create = "Ouvrir une session de gestion des connexions bancaires de l'utilisateur"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /v3/aggregation/items/{id}" = "item_delete"
+"DELETE /v3/aggregation/users/{uuid}" = "user_delete"
+"DELETE /v3/guidance/consents/{user_uuid}" = "guidance_consent_delete"
+"GET /v3/aggregation/accounts" = "account_list"
+"GET /v3/aggregation/accounts-information" = "account_information_list"
+"GET /v3/aggregation/accounts/{id}" = "account_get"
+"GET /v3/aggregation/categories" = "category_list"
+"GET /v3/aggregation/categories/{id}" = "category_get"
+"GET /v3/aggregation/insights/category" = "insight_get"
+"GET /v3/aggregation/items" = "item_list"
+"GET /v3/aggregation/items/{id}" = "item_get"
+"GET /v3/aggregation/stocks" = "stock_list"
+"GET /v3/aggregation/stocks/{id}" = "stock_get"
+"GET /v3/aggregation/transactions" = "transaction_list"
+"GET /v3/aggregation/transactions/{id}" = "transaction_get"
+"GET /v3/aggregation/users" = "user_list"
+"GET /v3/aggregation/users/{uuid}" = "user_get"
+"GET /v3/guidance/reports/latest" = "guidance_report_get"
+"GET /v3/payment/payment-account/beneficiaries" = "beneficiary_list"
+"GET /v3/payment/payment-account/payouts" = "payout_list"
+"GET /v3/payment/payment-account/payouts/{id}" = "payout_get"
+"GET /v3/payment/payment-account/refunds" = "refund_list"
+"GET /v3/payment/payment-account/refunds/{id}" = "refund_get"
+"GET /v3/payment/payment-links" = "payment_link_list"
+"GET /v3/payment/payment-links/{id}" = "payment_link_get"
+"GET /v3/payment/payment-requests" = "payment_request_list"
+"GET /v3/payment/payment-requests/{id}" = "payment_request_get"
+"GET /v3/providers" = "provider_list"
+"GET /v3/providers/{id}" = "provider_get"
+"POST /v3/aggregation/connect-sessions" = "connect_session_create"
+"POST /v3/aggregation/user-management-sessions" = "user_management_session_create"
+"POST /v3/aggregation/users" = "user_create"
+"POST /v3/applications" = "application_create"
+"POST /v3/guidance/consents" = "guidance_consent_create"
+"POST /v3/guidance/guidance-sessions" = "guidance_session_create"
+"POST /v3/payment/consents" = "payment_consent_create"
+"POST /v3/payment/payment-account/payouts" = "payout_create"
+"POST /v3/payment/payment-account/refunds" = "refund_create"
+"POST /v3/payment/payment-links" = "payment_link_create"
+"POST /v3/payment/payment-links/{id}/revoke" = "payment_link_revoke"
+"POST /v3/payment/payment-requests" = "payment_request_create"

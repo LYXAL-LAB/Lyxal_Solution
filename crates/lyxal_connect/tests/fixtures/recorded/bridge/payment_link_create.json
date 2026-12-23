@@ -1,0 +1,142 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "config": {
+    "user_uuid": "6b2af12a-171f-43fe-841c-34b7771cacfe"
+  },
+  "credentials": {
+    "parts": {
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/v3/aggregation/authorization/token",
+      "headers": {
+        "client-id": "client-id-essai",
+        "client-secret": "client-secret-essai",
+        "bridge-version": "2025-01-15",
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "user_uuid": "6b2af12a-171f-43fe-841c-34b7771cacfe"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_at": "{window_end}"
+      }
+    }
+  },
+  "input": {
+    "body": {
+      "client_reference": "ABCDE_FG-HI_12345",
+      "transactions": [
+        {
+          "amount": 1000,
+          "beneficiary": {
+            "iban": "FR76XXXXXXXXXXXXXXXXXXXX001"
+          },
+          "currency": "EUR",
+          "end_to_end_id": "E2E_ID-1234",
+          "label": "first transaction"
+        },
+        {
+          "amount": 500,
+          "beneficiary": {
+            "iban": "FR76XXXXXXXXXXXXXXXXXXXX001"
+          },
+          "currency": "EUR",
+          "end_to_end_id": "E2E_ID-5678",
+          "label": "second transaction"
+        },
+        {
+          "amount": 250,
+          "beneficiary": {
+            "iban": "FR76XXXXXXXXXXXXXXXXXXXX001"
+          },
+          "currency": "EUR",
+          "end_to_end_id": "E2E_ID-9012",
+          "label": "third transaction"
+        }
+      ],
+      "user": {
+        "email": "essai@exemple.test",
+        "external_reference": "REF-1234_AZ",
+        "first_name": "Firstname",
+        "last_name": "Lastname"
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v3/payment/payment-links",
+    "query": {},
+    "body_json": {
+      "client_reference": "ABCDE_FG-HI_12345",
+      "transactions": [
+        {
+          "amount": 1000,
+          "beneficiary": {
+            "iban": "FR76XXXXXXXXXXXXXXXXXXXX001"
+          },
+          "currency": "EUR",
+          "end_to_end_id": "E2E_ID-1234",
+          "label": "first transaction"
+        },
+        {
+          "amount": 500,
+          "beneficiary": {
+            "iban": "FR76XXXXXXXXXXXXXXXXXXXX001"
+          },
+          "currency": "EUR",
+          "end_to_end_id": "E2E_ID-5678",
+          "label": "second transaction"
+        },
+        {
+          "amount": 250,
+          "beneficiary": {
+            "iban": "FR76XXXXXXXXXXXXXXXXXXXX001"
+          },
+          "currency": "EUR",
+          "end_to_end_id": "E2E_ID-9012",
+          "label": "third transaction"
+        }
+      ],
+      "user": {
+        "email": "essai@exemple.test",
+        "external_reference": "REF-1234_AZ",
+        "first_name": "Firstname",
+        "last_name": "Lastname"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "client-id": "client-id-essai",
+      "client-secret": "client-secret-essai",
+      "bridge-version": "2025-01-15",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "697aa2b2-a65f-473b-a5c9-4bd9a2ecefbd",
+      "url": "https://pay.bridgeapi.io/link/e2ce0722fd15b9e6270680d96faa46357069c15eca35eeda3878cf023ab99fe5"
+    }
+  },
+  "output": {
+    "id": "697aa2b2-a65f-473b-a5c9-4bd9a2ecefbd",
+    "url": "https://pay.bridgeapi.io/link/e2ce0722fd15b9e6270680d96faa46357069c15eca35eeda3878cf023ab99fe5"
+  }
+}

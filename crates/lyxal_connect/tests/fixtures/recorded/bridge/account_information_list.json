@@ -1,0 +1,142 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "config": {
+    "user_uuid": "6b2af12a-171f-43fe-841c-34b7771cacfe"
+  },
+  "credentials": {
+    "parts": {
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/v3/aggregation/authorization/token",
+      "headers": {
+        "client-id": "client-id-essai",
+        "client-secret": "client-secret-essai",
+        "bridge-version": "2025-01-15",
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "user_uuid": "6b2af12a-171f-43fe-841c-34b7771cacfe"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_at": "{window_end}"
+      }
+    }
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v3/aggregation/accounts-information",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "client-id": "client-id-essai",
+      "client-secret": "client-secret-essai",
+      "bridge-version": "2025-01-15"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "resources": [
+        {
+          "accounts": [
+            {
+              "currency_code": "EUR",
+              "iban": "FR76XXXXXXXXXXXXXXXXXXXX002",
+              "id": 48451587,
+              "name": "Compte Courant 1",
+              "provider_id": 574,
+              "type": "checking"
+            },
+            {
+              "currency_code": "EUR",
+              "iban": "FR76XXXXXXXXXXXXXXXXXXXX003",
+              "id": 48451588,
+              "name": "Compte Courant 2",
+              "provider_id": 574,
+              "type": "checking"
+            },
+            {
+              "currency_code": "EUR",
+              "iban": "FR76XXXXXXXXXXXXXXXXXXXX004",
+              "id": 48451589,
+              "name": "Compte Courant 3",
+              "provider_id": 574,
+              "type": "checking"
+            },
+            {
+              "currency_code": "GBP",
+              "iban": "GB00XXXXXXXXXXXXXXX006",
+              "id": 48451590,
+              "name": "Pocket GBP",
+              "provider_id": 574,
+              "type": "checking"
+            }
+          ],
+          "first_name": "CAMILLE",
+          "item_id": 10207792,
+          "last_name": "MARTIN"
+        }
+      ]
+    }
+  },
+  "output": {
+    "accounts_information": [
+      {
+        "accounts": [
+          {
+            "currency_code": "EUR",
+            "iban": "FR76XXXXXXXXXXXXXXXXXXXX002",
+            "id": 48451587,
+            "name": "Compte Courant 1",
+            "provider_id": 574,
+            "type": "checking"
+          },
+          {
+            "currency_code": "EUR",
+            "iban": "FR76XXXXXXXXXXXXXXXXXXXX003",
+            "id": 48451588,
+            "name": "Compte Courant 2",
+            "provider_id": 574,
+            "type": "checking"
+          },
+          {
+            "currency_code": "EUR",
+            "iban": "FR76XXXXXXXXXXXXXXXXXXXX004",
+            "id": 48451589,
+            "name": "Compte Courant 3",
+            "provider_id": 574,
+            "type": "checking"
+          },
+          {
+            "currency_code": "GBP",
+            "iban": "GB00XXXXXXXXXXXXXXX006",
+            "id": 48451590,
+            "name": "Pocket GBP",
+            "provider_id": 574,
+            "type": "checking"
+          }
+        ],
+        "first_name": "CAMILLE",
+        "item_id": 10207792,
+        "last_name": "MARTIN"
+      }
+    ]
+  }
+}

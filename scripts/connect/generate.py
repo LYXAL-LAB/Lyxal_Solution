@@ -67,7 +67,7 @@ import re
 import sys
 import tomllib
 from pathlib import Path
-from urllib.parse import quote, urlparse
+from urllib.parse import quote, urljoin, urlparse
 
 METHODS = ("get", "post", "put", "patch", "delete")
 OTHER_METHODS = ("head", "options", "trace")
@@ -2965,6 +2965,24 @@ class Generator:
         for key, text in document.get("x-lyxal-notes", []):
             self.ctx.note(key, text)
         self.names_by_key: dict[str, str] = {}
+        # Opérations dont la réponse est lue par une fonction propre du connecteur, écrite à la
+        # main dans functions/*.surql ([functions] response, lot CM2 : code de retour d'un refus
+        # rendu dans un 200, page suivante en adresse relative). La requête reste générée
+        response_functions = (settings.get("functions") or {}).get("response", [])
+        if not isinstance(response_functions, list) or not all(isinstance(n, str) and is_snake(n) for n in response_functions):
+            raise GenerateError("[functions] response : liste de noms d'opérations attendue")
+        self.response_functions = frozenset(response_functions)
+        self.response_functions_used: set[str] = set()
+        # Opérations réservées aux connexions d'un moyen ([auth.operations] : { <opération> =
+        # "<application du moyen>" }, lot CM2 : opérations de Bridge qui exigent le jeton d'un
+        # utilisateur, refusées à une connexion par les seuls identifiants de l'application)
+        auth_settings = settings.get("auth") or {}
+        self.auth_operations: dict[str, str] = auth_settings.get("operations", {})
+        applied = {entry.get("apply") for entry in auth_settings.get("entries") or []}
+        if not isinstance(self.auth_operations, dict) or not all(
+                isinstance(k, str) and is_snake(k) and v in applied for k, v in self.auth_operations.items()):
+            raise GenerateError("[auth.operations] : { <opération> = \"<application d'un moyen de [auth] entries>\" } attendu")
+        self.auth_operations_used: set[str] = set()
         # Portées lues dans les exigences des opérations : exigées (déclarées par une opération)
         # et offertes (toutes celles d'une exigence, alternatives comprises)
         self.required_scopes: set[str] = set()
@@ -3872,6 +3890,11 @@ class Generator:
                 http["body"] = {"encoder": "form_brackets", "value": template} if brackets else {"form": template} if form else {"json": template}
         if self.unauthenticated(operation):
             http["auth"] = "none"
+        elif name in self.auth_operations:
+            # Opération réservée aux connexions d'un moyen ([auth.operations]) : refusée avant
+            # tout envoi pour une connexion d'un autre moyen
+            self.auth_operations_used.add(name)
+            http["auth"] = self.auth_operations[name]
         declaration: dict = {"id": name, "effect": operation.effect}
         scopes = self.scopes(operation, oauth_schemes)
         if scopes:
@@ -3890,14 +3913,22 @@ class Generator:
         if pagination:
             declaration["pagination"] = pagination
             declaration["max_pages"] = int(self.settings.get("connector", {}).get("max_pages", 50))
-        if output:
-            declaration["output"] = output
-        declaration["errors"] = self.errors(name, operation)
+        errors = self.errors(name, operation)
+        if name in self.response_functions:
+            # Réponse lue par une fonction propre du connecteur ([functions] response) : ni sortie
+            # ni erreurs déclarées ; la pagination reste déclarée pour la requête de la page
+            # suivante, et le modèle (sortie, page suivante) sert au calcul des cas
+            self.response_functions_used.add(name)
+            declaration["functions"] = {"response": True}
+        else:
+            if output:
+                declaration["output"] = output
+            declaration["errors"] = errors
         if idempotency and operation.effect == "write":
             declaration["idempotency_header"] = idempotency
         model.update({"media": operation.media, "base": own_base,
                       "inputs": inputs, "fields": fields, "pagination": pagination, "output": output,
-                      "errors": declaration["errors"], "idempotency": declaration.get("idempotency_header"),
+                      "errors": errors, "idempotency": declaration.get("idempotency_header"),
                       "auth": http.get("auth", "default"), "scopes": scopes, "service": service})
         return declaration, model
 
@@ -3988,7 +4019,9 @@ class Generator:
             style = pagination["style"]
             if style in ("cursor_param", "page_token", "body_cursor", "continue_operation", "graphql_cursor") and pointer_get(body, pagination["next"]) in (None, ""):
                 pointer_set(body, pagination["next"], "c2")
-            if style == "next_url" and not isinstance(pointer_get(body, pagination["next"]), str):
+            # Réponse lue par une fonction propre ([functions] response) : la forme de la suite
+            # est la sienne (adresse relative de Bridge), aucune adresse n'est ajoutée à l'exemple
+            if style == "next_url" and model["name"] not in self.response_functions and not isinstance(pointer_get(body, pagination["next"]), str):
                 pointer_set(body, pagination["next"], f"{self.base}/page-2")
         return body
 
@@ -4016,6 +4049,8 @@ class Generator:
                 query[original] = as_text(values[field_name])
         if self.unauthenticated(operation):
             auth = {**auth, "apply": "none"}
+        elif model["auth"] not in ("default", auth["apply"]):
+            raise GenerateError(f"[cases] auth : le moyen {auth['kind']} des cas n'appelle pas une opération réservée au moyen {model['auth']} ([auth.operations])")
         if auth["apply"] == "api_key_query":
             query[auth["param"]] = TEST_SECRET["api_key"]
         query.update(model.get("fixed_query") or {})
@@ -4031,6 +4066,8 @@ class Generator:
             headers["authorization"] = (auth.get("token_template") or "Bearer {token}").replace("{token}", secret)
         elif auth["apply"] == "api_key_header":
             headers[auth["header"]] = TEST_SECRET["api_key"]
+        if auth["apply"] != "none":
+            headers.update(self.joined_headers(auth))
         for name, field_name in model["headers"].items():
             if values.get(field_name) is not None:
                 headers[name] = as_text(values[field_name])
@@ -4102,6 +4139,50 @@ class Generator:
         self.ctx.note("cases", "aucun moyen rejouable par les cas enregistrés (bearer, clé, OAuth, session) : cas à écrire à la main")
         return auth_entries[0]
 
+    @staticmethod
+    def case_parts(auth: dict) -> dict[str, str]:
+        """Parties saisies fictives d'un cas (`credentials.parts`) : `<partie>-essai`."""
+        return {name: f"{name.replace('_', '-')}-essai" for name in auth.get("parts") or []}
+
+    @staticmethod
+    def composed_header(header: dict, parts: dict[str, str]) -> str:
+        """Valeur d'un en-tête composé `{ name, template, encoding }` aux parties `parts`."""
+        text = header["template"]
+        for name, value in parts.items():
+            text = text.replace("{" + name + "}", value)
+        if header.get("encoding") == "base64":
+            return base64.b64encode(text.encode("utf-8")).decode("ascii")
+        if header.get("encoding") is not None:
+            raise GenerateError(f"[auth] en-tête {header['name']} : encodage inconnu {header['encoding']}")
+        return text
+
+    def joined_headers(self, auth: dict) -> dict[str, str]:
+        """En-têtes secrets joints au jeton d'un moyen `session` ou `oauth2_client_credentials`
+        (CONNECTORS.md §8.2), attendus dans la requête de chaque cas."""
+        if auth["kind"] not in ("session", "oauth2_client_credentials"):
+            return {}
+        parts = self.case_parts(auth)
+        return {header["name"].lower(): self.composed_header(header, parts) for header in auth.get("headers") or []}
+
+    def application_token(self, auth: dict) -> dict:
+        """Parties saisies et demande de jeton d'un cas d'une connexion d'application à en-têtes
+        joints (`oauth2_client_credentials` avec `parts`) : `credentials.parts` fictives, demande
+        attendue au point de jeton déclaré et réponse servie (jeton `jeton-essai` d'une heure)."""
+        config = (self.settings.get("cases") or {}).get("config") or {}
+        path = urlparse(str(auth.get("token_url") or "")).path or "/"
+        for label, value in config.items():
+            path = path.replace("{" + label + "}", quote(as_text(value), safe="-._~"))
+        if "{" in path:
+            raise GenerateError("[auth] oauth2_client_credentials : étiquette du point de jeton à donner dans [cases] config")
+        return {
+            "credentials": {"parts": self.case_parts(auth)},
+            "token": {
+                "request": {"method": "POST", "path": path},
+                "response": {"status": 200, "headers": {"content-type": "application/json"},
+                             "body": {"access_token": TEST_SECRET["bearer"], "token_type": "Bearer", "expires_in": 3600}},
+            },
+        }
+
     def session_login(self, auth: dict) -> dict:
         """Parties saisies et appel de connexion d'un cas du moyen `session` (CONNECTORS.md §8.1,
         §10) : `credentials.parts` fictives, requête de connexion attendue (gabarit du corps rempli
@@ -4109,7 +4190,7 @@ class Generator:
         pointeur déclaré, durée `ttl_seconds` ou échéance `{window_end}` remplacée au rejeu)."""
         login = auth.get("login") or {}
         config = (self.settings.get("cases") or {}).get("config") or {}
-        parts = {name: f"{name.replace('_', '-')}-essai" for name in auth.get("parts") or []}
+        parts = self.case_parts(auth)
 
         def leaf(value):
             if isinstance(value, str) and value.startswith("secret."):
@@ -4138,10 +4219,7 @@ class Generator:
         request: dict = {"method": "POST", "path": path}
         headers = {}
         for header in login.get("headers") or []:
-            text = header["template"]
-            for name, value in parts.items():
-                text = text.replace("{" + name + "}", value)
-            headers[header["name"].lower()] = text
+            headers[header["name"].lower()] = self.composed_header(header, parts)
         if "json" in body:
             headers["content-type"] = "application/json"
             request["headers"] = headers
@@ -4172,7 +4250,10 @@ class Generator:
         auth = self.case_auth(auth_entries)
         session = self.session_login(auth) if auth["kind"] == "session" else None
         self.replace_used: set[str] = set()
-        connection = "oauth" if auth["kind"].startswith("oauth2") else "static"
+        # Connexion d'application à en-têtes joints : créée par le rejeu avec ses parties, jeton
+        # demandé au point de jeton servi par le cas (jamais un jeton OAuth rangé)
+        application = self.application_token(auth) if auth["kind"] == "oauth2_client_credentials" and auth.get("parts") else None
+        connection = "application" if application else "oauth" if auth["kind"].startswith("oauth2") else "static"
         out: dict[str, dict] = {}
         first_of_service: dict[str, str] = {}
         for operation in operations:
@@ -4196,10 +4277,10 @@ class Generator:
             if (model["pagination"] or {}).get("style") == "link_header":
                 headers["link"] = f"<{self.base}/page-2>; rel=\"next\""
             case: dict = {"connection": connection}
-            if connection == "static":
-                case["auth_mode"] = auth["kind"]
-            else:
+            if connection == "oauth":
                 case["scopes"] = model["scopes"]
+            else:
+                case["auth_mode"] = auth["kind"]
             # Configuration de la connexion des cas ([cases] config : étiquettes d'adresse,
             # boutique de l'adresse de base de Shopify, compte et environnement de Lucca ; pour une
             # connexion OAuth, valeurs des étiquettes d'adresse de la connexion)
@@ -4207,6 +4288,8 @@ class Generator:
                 case["config"] = dict(self.settings["cases"]["config"])
             if session is not None and not self.unauthenticated(operation):
                 case.update(copy.deepcopy(session))
+            if application is not None:
+                case.update(copy.deepcopy(application))
             case["input"] = values
             case["request"] = self.expected_request(operation, model, values, auth)
             case["response"] = {"status": status, "headers": headers, "body": body}
@@ -4216,6 +4299,12 @@ class Generator:
                                      "content_base64": base64.b64encode(served).decode("ascii")}, None
             else:
                 result, following, _ = self.expected_output(model, body, headers, values)
+                if name in self.response_functions and isinstance(following, dict) and isinstance(following.get("url"), str):
+                    # Page suivante lue par la fonction propre : une adresse relative (chemin
+                    # absolu « /… ») est rendue complète, une adresse HTTPS gardée, tout autre
+                    # texte (« null » d'un exemple) n'annonce aucune suite
+                    url = following["url"]
+                    following = {"url": urljoin(self.base, url)} if url.startswith("/") else following if url.startswith("https://") else None
             case["output"] = result
             if following is not None:
                 case["next"] = following
@@ -4295,8 +4384,16 @@ class Generator:
             unknown = sorted(set(configured) - used)
             if unknown:
                 raise GenerateError(f"{section} : opérations inconnues ou sans corps d'objet : {', '.join(unknown)}")
+        unknown_functions = sorted(self.response_functions - self.response_functions_used)
+        if unknown_functions:
+            raise GenerateError(f"[functions] response : opérations inconnues : {', '.join(unknown_functions)}")
+        unknown_auth = sorted(set(self.auth_operations) - self.auth_operations_used)
+        if unknown_auth:
+            raise GenerateError(f"[auth.operations] : opérations inconnues ou sans authentification : {', '.join(unknown_auth)}")
+        if self.response_functions:
+            self.ctx.note("functions", f"réponses lues par une fonction propre du connecteur (réglages [functions] response, functions/*.surql) : {len(self.response_functions)} opération(s)")
         keep = set(self.settings.get("keep", []))
-        kept_ops = previous.hand_written(keep)
+        kept_ops = previous.hand_written(keep, self.response_functions)
         for service, ops in kept_ops.items():
             for op in ops:
                 if any(op["id"] == d["id"] for s in services.values() for d in s):
@@ -4462,7 +4559,7 @@ class Generator:
             declaration = declared[name]
             paging = declaration.get("pagination", {}).get("style", "—")
             lines.append(f"| `{service}` | `{name}` | `{operation.key}` | "
-                         f"{declaration['effect']} | {paging} | {declaration['errors']['style']} |")
+                         f"{declaration['effect']} | {paging} | {declaration['errors']['style'] if 'errors' in declaration else 'fonction propre'} |")
         kept = sorted(set(declared) - {name for _, name, _ in rows})
         if kept:
             lines += ["", "Écrites à la main et gardées : " + ", ".join(f"`{k}`" for k in kept) + "."]
@@ -4687,10 +4784,14 @@ class Previous:
     def operations(self) -> dict[str, dict]:
         return {op["id"]: op for content in self.services.values() for op in content.get("operations", [])}
 
-    def hand_written(self, keep: set[str]) -> dict[str, list[dict]]:
+    def hand_written(self, keep: set[str], generated: frozenset[str]) -> dict[str, list[dict]]:
+        """Opérations écrites à la main (fonctions propres, ou nommées par `keep`) ; `generated` :
+        opérations générées dont seule la réponse est lue par une fonction propre."""
         out: dict[str, list[dict]] = {}
         for service, content in self.services.items():
             for op in content.get("operations", []):
+                if op["id"] in generated:
+                    continue
                 if op.get("functions") or op["id"] in keep:
                     out.setdefault(service, []).append(op)
         return out

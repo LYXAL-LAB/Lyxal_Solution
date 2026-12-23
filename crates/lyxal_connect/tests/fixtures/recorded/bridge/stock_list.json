@@ -1,0 +1,109 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "config": {
+    "user_uuid": "6b2af12a-171f-43fe-841c-34b7771cacfe"
+  },
+  "credentials": {
+    "parts": {
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/v3/aggregation/authorization/token",
+      "headers": {
+        "client-id": "client-id-essai",
+        "client-secret": "client-secret-essai",
+        "bridge-version": "2025-01-15",
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "user_uuid": "6b2af12a-171f-43fe-841c-34b7771cacfe"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_at": "{window_end}"
+      }
+    }
+  },
+  "input": {
+    "since": "2025-07-13T00:00:00.000Z",
+    "account_id": 5468789123
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3/aggregation/stocks",
+    "query": {
+      "since": "2025-07-13T00:00:00.000Z",
+      "account_id": "5468789123"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "client-id": "client-id-essai",
+      "client-secret": "client-secret-essai",
+      "bridge-version": "2025-01-15"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "pagination": {
+        "next_uri": "null"
+      },
+      "resources": [
+        {
+          "account_id": 16717622,
+          "average_purchase_price": 94.12,
+          "created_at": "2024-10-16T07:59:11.785Z",
+          "currency_code": "USD",
+          "current_price": 124.96,
+          "deleted": false,
+          "id": 1510467,
+          "isin": "US30303M1027",
+          "label": "Facebook",
+          "marketplace": "null",
+          "quantity": 8,
+          "stock_key": "US30303M1027-FACEBOOK--USD",
+          "ticker": "AAPL",
+          "total_value": 999.68,
+          "updated_at": "2024-10-16T07:59:11.785Z",
+          "value_date": "2015-08-23"
+        }
+      ]
+    }
+  },
+  "output": {
+    "stocks": [
+      {
+        "account_id": 16717622,
+        "average_purchase_price": 94.12,
+        "created_at": "2024-10-16T07:59:11.785Z",
+        "currency_code": "USD",
+        "current_price": 124.96,
+        "deleted": false,
+        "id": 1510467,
+        "isin": "US30303M1027",
+        "label": "Facebook",
+        "marketplace": "null",
+        "quantity": 8,
+        "stock_key": "US30303M1027-FACEBOOK--USD",
+        "ticker": "AAPL",
+        "total_value": 999.68,
+        "updated_at": "2024-10-16T07:59:11.785Z",
+        "value_date": "2015-08-23"
+      }
+    ]
+  }
+}

@@ -2373,11 +2373,12 @@ la chaîne stable ; la relecture humaine des points 1, 2 et 4 du §6.3 fixe le d
 
 ## 17. Lot M — moyens d'authentification manquants (validé en partie, voir §17.13)
 
-> **État : validé en partie (§17.13), PR M1, CM1 et M2 réalisées (CM1 : §17.17, décisions hors plan validées par le CTO le 2026-12-22 (délégation) ; M2 : §17.18, décisions hors plan validées par le CTO le 2026-12-23 (délégation)).** Le gabarit de l'en-tête du jeton
+> **État : validé en partie (§17.13), PR M1, CM1, M2 et CM2 réalisées (CM1 : §17.17, décisions hors plan validées par le CTO le 2026-12-22 (délégation) ; M2 : §17.18, décisions hors plan validées par le CTO le 2026-12-23 (délégation) ; CM2 : §17.19, décisions hors plan validées par le CTO le 2026-12-23 (délégation)).** Le gabarit de l'en-tête du jeton
 > (**L47**) et le moyen « session » (**L48**) sont écrits et décrits par le `README.md`
 > (« Jeton de session et gabarit de l'en-tête du jeton (lot M1) ») ; les écarts sont au §17.16,
 > validés par le CTO le 2026-12-22 (délégation) ; les en-têtes secrets joints à un jeton (**L49**) sont écrits et décrits
-> par le `README.md` (« En-têtes secrets joints à un jeton (lot M2) »). Les autres PR (CM2, F1, M3, CM3, F2) restent à faire ; M3 (**L50**) et
+> par le `README.md` (« En-têtes secrets joints à un jeton (lot M2) ») ; les connecteurs `chorus_pro` et `bridge` sont écrits et décrits
+> par le `README.md` (« Connecteurs Chorus Pro et Bridge (lot CM2) »). Les autres PR (F1, M3, CM3, F2) restent à faire ; M3 (**L50**) et
 > les deux besoins du groupe B (§17.8), **besoins cryptographiques signalés**
 > (`lyxal_standards_and_checklist.md` §11.3), attendent la décision du CTO : aucune
 > implémentation avant validation explicite.
@@ -2769,7 +2770,7 @@ M1, M2 et F1 n'ajoutent aucun code : ils réutilisent `CONNECT_REMOTE_AUTH_FAILE
 | 1 | **M1 — réalisée** (écarts : §17.16) | Gabarit du jeton (L47) et moyen « session » (L48) ; `test_auth` | **Evoliz** (236 opérations, facturation électronique), **INPI RNE** (lot C3 bis), **Alma** ; prérequis de Bridge et des plans DSN et DPAE | moyenne |
 | 2 | **CM1 — réalisée** (décisions hors plan : §17.17, validées par le CTO le 2026-12-22 (délégation)) | Connecteurs : `evoliz` (généré, 226 opérations), `inpi_rne` (écrit depuis les PDF, 14 lectures), `alma` (généré depuis 17 blocs de la référence, 16 opérations) | — | moyenne |
 | 3 | **M2 — réalisée** (décisions hors plan : §17.18, validées par le CTO le 2026-12-23 (délégation)) | En-têtes secrets joints à un jeton (L49), encodage Base64 d'un en-tête composé | **Chorus Pro** (factures au secteur public), **Bridge** | petite |
-| 4 | **CM2** | Connecteurs : `chorus_pro` (description à obtenir : portail PISTE injoignable le 2026-12-22, copie partielle de betagouv), `bridge` | — | moyenne |
+| 4 | **CM2 — réalisée** (décisions hors plan : §17.19, validées par le CTO le 2026-12-23 (délégation)) | Connecteurs : `chorus_pro` (généré depuis la copie publique de betagouv de l'API « Factures », 22 opérations ; autres API reportées, portail PISTE injoignable le 2026-12-23), `bridge` (généré depuis 43 blocs de la référence, 41 opérations) | — | moyenne |
 | 5 | **F1** | Formats (L51) : Svix, pagination par total, fin par page vide ; reprise de `payfit` (webhooks), `spendesk` (15 listes), `helloasso` (listes à jeton, déclencheur `x-ha-signature`) | trois connecteurs livrés complétés | petite |
 | 6 | **M3** | Signature HTTP (L50) : `lyxal_outbound`, clé de l'application, `test_auth` | **Fintecture** | moyenne |
 | 7 | **CM3** | Connecteur `fintecture` (blocs OpenAPI de la référence, à confirmer) | — | petite |
@@ -2824,7 +2825,9 @@ produit) restent à écrire après M1.
 * Rien n'a été compilé ; aucune requête SurrealQL exécutée ; aucun appel chez un fournisseur.
 * **Chorus Pro** : page de la communauté en erreur 503 ; besoin lu dans un extrait de recherche
   et dans les notes du dépôt. Adresses de production de PISTE, forme exacte du jeton et
-  description de l'API non relues.
+  description de l'API non relues. À la PR CM2 (§17.19) : description « Factures » lue dans la
+  copie publique de betagouv, adresses et en-tête recoupés avec un client public (Tryton) ;
+  portail toujours injoignable, rien n'a été confirmé chez le fournisseur.
 * **INPI RNE** : PDF non lus directement. Inconnus : durée du jeton, présence d'un jeton de
   renouvellement, nombre de sessions permises, verrouillage du compte après des refus.
 * **API DSN et DPAE** : guide non relu ; reprises des notes du dépôt.
@@ -2836,7 +2839,7 @@ produit) restent à écrire après M1.
 * **Alma** : hôte de l'API et étendue de la description publique (trois opérations notées au
   lot C6).
 * **Bridge** : jeton d'utilisateur lu ; opérations sans utilisateur (application seule) et
-  façon de les déclarer dans le même connecteur à trancher à la PR CM2.
+  façon de les déclarer dans le même connecteur tranchées à la PR CM2 (§17.19 point 6).
 * **Evoliz** : chemin de connexion lu dans la description ; effet d'une seconde connexion sur
   le premier jeton inconnu.
 * **Svix** : tolérance de l'horodatage non donnée par la page ; en-têtes `webhook-*` de
@@ -3102,6 +3105,115 @@ Décisions prises pendant l'exécution, absentes du plan ou qui le précisent, v
 
 Non vérifié chez un fournisseur : forme exacte de l'en-tête `cpro-account` de Chorus Pro
 (encodage, séparateur) et en-têtes de Bridge, à confirmer à la PR CM2 et aux essais réels.
+
+### 17.19. Exécution de la PR CM2 (faite) — décisions hors plan de CM2 (validées par le CTO le 2026-12-23 (délégation))
+
+Réalisé, sans compte créé ni appel réel : connecteurs `chorus_pro` (22 opérations, 2 services)
+et `bridge` (41 opérations, 13 services), générés par `scripts/connect/generate.py` puis relus ;
+description : `README.md`, « Connecteurs Chorus Pro et Bridge (lot CM2) », et `CONNECTORS.md`
+§10, §11 et §13. **Aucun changement du format du paquet ni du code Rust d'exécution de
+`lyxal_connect`** (seuls ajouts dans `src/` : les deux paquets embarqués et leur inscription à
+`RELEASE_CONNECTORS`) ; aucun moyen, schéma, table, champ, code d'erreur ni fonction publique
+SurrealQL nouveau ; `lyxal_crypto` et `lyxal_outbound` ne sont pas touchés. Changés hors des
+paquets : le générateur et ses essais, le banc de rejeu des cas (`tests/it/execute.rs`), les
+libellés (`seeds/connect_i18n.surql`), la liste attendue du catalogue de la release
+(`apps/lyxal-server/tests/connect_http.rs`). Essais : `recorded_cases_lot_cm2`,
+`tests/connectors/{chorus_pro,bridge}.test.surql`, `LotCM2` de
+`scripts/connect/tests/test_generate.py`.
+
+Décisions prises pendant l'exécution, absentes du plan ou qui le précisent, validées par le CTO le
+2026-12-23 (délégation) :
+
+1. **Périmètre de Chorus Pro** : seule l'API « Factures » est livrée. C'est la seule dont une
+   description lisible par machine est publique (copie de `betagouv/api_gouv_swaggers`,
+   Swagger 2.0, sans licence : non recopiée, `[source] download` et empreinte). Portail PISTE
+   (503), communauté Chorus Pro et portail des développeurs de l'AIFE injoignables le
+   2026-12-23. Les autres API (Structures, Utilisateurs, Transverses, Engagements…) sont
+   reportées plutôt que décrites de mémoire.
+2. **Adresses de PISTE** : la description déclare l'ancien hôte de l'AIFE. Adresse de base
+   `https://{environment}.piste.gouv.fr/cpro/factures` et point de jeton
+   `https://{oauth_environment}.piste.gouv.fr/api/oauth/token`, hôtes et chemin repris d'un
+   client public de l'API (module `account_fr_chorus` de Tryton). Deux étiquettes d'adresse de
+   source `config`, de liste fermée (`api`, `sandbox-api` ; `oauth`, `sandbox-oauth`), écrites à
+   la main dans `connector.json` : une seule étiquette ne suffit pas, les deux noms d'hôte ne se
+   déduisent pas l'un de l'autre par un gabarit. Rien n'empêche une connexion de mêler
+   production et qualification ; le jeton serait alors refusé par PISTE.
+3. **Moyen de Chorus Pro** : `oauth2_client_credentials` (`client_secret_post`, portée `openid`)
+   avec `parts` `login` et `password` et l'en-tête joint `cpro-account` de gabarit
+   `{login}:{password}` encodé en Base64 (forme confirmée par le même client public).
+   Authentification du client dans le corps choisie faute de documentation lisible ; à
+   confirmer aux essais réels. L'en-tête n'est jamais une entrée (`[inputs] headers_omitted`).
+4. **Réponses de Chorus Pro lues par des fonctions propres** : le service rend ses refus dans
+   une réponse `200` par un `codeRetour` différent de 0, qu'aucun style d'erreur déclaré ne lit.
+   Plutôt qu'un style d'erreur nouveau (changement de format), une aide
+   `fn::connect_op_chorus_pro_v0_read` et une fonction de réponse par opération (22) : refus en
+   `CONNECT_REMOTE_REJECTED` avec `provider_code` = le code, jamais le libellé (il peut porter
+   des données de la facture) ; corps d'un succès rendu entier ; statuts d'erreur traduits
+   comme le style `http_status`. **Besoin de format signalé, non réalisé** : un style d'erreur
+   déclaré « code dans un succès » (pointeur et valeur de réussite) éviterait ces 22 fonctions
+   et servirait d'autres API d'administrations.
+5. **Effets et écritures sensibles de Chorus Pro** : douze recherches et consultations en
+   `POST` déclarées en lecture (`[effects]`) ; le téléchargement reste une écriture (il marque
+   les factures comme téléchargées par le destinataire). Sensibles (`[writes] sensitive`) :
+   soumission, dépôt d'un flux, complément, recyclage, correction par le valideur, traitement
+   d'une facture reçue ou à valider, traitement d'un rejet. Le dépôt d'un PDF ne l'est pas (il
+   prépare une soumission, sans engager). Recherches paginées par leurs entrées, sans suite
+   automatique.
+6. **Deux moyens pour Bridge** (point « à trancher » du §17.14) : `session` (parties
+   `client_id` et `client_secret`, jeton d'un utilisateur par
+   `POST /v3/aggregation/authorization/token`, en-têtes `client-id` et `client-secret` joints)
+   et `composite_key` (les deux en-têtes seuls). L'utilisateur est le champ `user_uuid` de la
+   configuration : une connexion `session` par utilisateur Bridge. Les treize opérations que la
+   référence déclare sous le jeton d'un utilisateur sont **réservées au moyen `session`** par
+   `http.auth: "bearer"` (champ existant du format ; refus local pour une connexion
+   `composite_key`). Les opérations de l'application restent ouvertes aux deux moyens : une
+   connexion `session` les appelle avec le jeton en plus des identifiants (à confirmer aux
+   essais réels). Variante `external_user_id` de l'appel de connexion reportée.
+7. **Appel de connexion de Bridge** (confirme le point 9 du §17.18) : il porte les identifiants
+   de l'application et la version par `login.headers` (`bridge-version` en gabarit littéral),
+   jamais les en-têtes joints ; durée `ttl_seconds` de 7 200 s et échéance lue sur
+   `/expires_at` ; aucune déconnexion déclarée (la référence n'en décrit pas).
+8. **Listes de Bridge lues par des fonctions propres** : `pagination.next_uri` est une adresse
+   relative, que le style `next_url` ne lit pas. Douze fonctions de réponse la rendent complète
+   sur l'adresse du service (chemin `/v3/…`, 2 000 caractères au plus, ignorée si elle
+   n'avance pas) ; la requête reste déclarée et l'adresse est contrôlée par Rust contre les
+   hôtes déclarés. **Besoin de format signalé, non réalisé** : un style `next_url` acceptant
+   une adresse relative à l'adresse de base éviterait ces fonctions.
+9. **Exclusions et réglages de Bridge** : appel de connexion (tenu par le moyen) et pièce
+   jointe d'une transaction (adresse de téléchargement sans authentification, autre hôte)
+   exclus ; version `2025-01-15` fixée en en-tête ; débit d'une requête par seconde et rafale
+   de 60 (le plus étroit des deux plafonds documentés) ; écritures sensibles nommées en plus
+   des paiements et suppressions (utilisateur, application, sessions, consentements) ; webhooks
+   non déclarés ; blocs de la référence extraits hors dépôt (licence « Proprietary »), trois
+   préparations notées en tête de `generate.toml`.
+10. **Générateur, réglages nouveaux** : `[functions] response` (réponse lue par une fonction
+    propre : `functions.response`, ni `output` ni `errors`, pagination gardée, opération jamais
+    prise pour une opération écrite à la main ; dans le cas, suite relative rendue complète,
+    aucune adresse inventée quand l'exemple n'en porte pas) et `[auth.operations]` (opération
+    réservée aux connexions d'un moyen). Avant ce lot, une opération à fonction propre devait
+    être écrite à la main et gardée par `keep`.
+11. **Générateur, cas** : en-têtes joints d'un moyen attendus dans la requête des cas
+    (`session`, `oauth2_client_credentials` à parties ; Base64 compris) ; forme de cas nouvelle
+    `connection: "application"` (`credentials.parts`, demande de jeton `token` attendue et
+    servie) pour un moyen `oauth2_client_credentials` à parties ; `auth_mode` écrit pour toute
+    connexion qui n'est pas `oauth`. Les cas existants ne changent pas.
+12. **Banc de rejeu** (`tests/it/execute.rs`, lève la limite du point 13 du §17.18) : une
+    connexion `application` crée l'application, crée la connexion avec ses parties, l'active et
+    sert la demande de jeton, reçue une seule fois et sans aucun en-tête joint ; parties d'un
+    cas `composite_key` lues dans `credentials.parts`.
+13. **Cas écrits à la main** en plus des cas générés : refus de Chorus Pro rendu dans un `200`
+    (`invoice_submit.refus.json`) et liste de Bridge appelée en `composite_key` avec sa page
+    suivante (`provider_list.application.json`).
+14. **Point à relire `sensitive` de Chorus Pro** : le rapport y range `invoice_download`
+    (le générateur reconnaît « charge » dans le chemin de « telecharger ») ; note de relecture
+    sans effet sur la déclaration.
+
+Non vérifié chez un fournisseur (tout reste à confirmer aux essais réels) : chemin de
+production de Chorus Pro, authentification du client et portée au point de jeton de PISTE,
+recherche sans critère comme essai de connexion, codes `codeRetour`, taille des fichiers déposés
+et téléchargés (réponses bornées à 4 Mio), quotas de PISTE ; opérations de l'application de
+Bridge appelées avec un jeton d'utilisateur, partage du débit entre connexions d'une même
+application, `next_uri` de la dernière page, durée réelle du jeton.
 
 ## Annexe A — Décisions L1 à L32 en vigueur
 

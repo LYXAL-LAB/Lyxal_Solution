@@ -1,0 +1,151 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "config": {
+    "user_uuid": "6b2af12a-171f-43fe-841c-34b7771cacfe"
+  },
+  "credentials": {
+    "parts": {
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/v3/aggregation/authorization/token",
+      "headers": {
+        "client-id": "client-id-essai",
+        "client-secret": "client-secret-essai",
+        "bridge-version": "2025-01-15",
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "user_uuid": "6b2af12a-171f-43fe-841c-34b7771cacfe"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_at": "{window_end}"
+      }
+    }
+  },
+  "input": {
+    "account_id": 456423147,
+    "since": "2025-07-13T00:00:00.000Z",
+    "min_date": "2025-07-13",
+    "max_date": "2025-07-31"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3/aggregation/transactions",
+    "query": {
+      "account_id": "456423147",
+      "since": "2025-07-13T00:00:00.000Z",
+      "min_date": "2025-07-13",
+      "max_date": "2025-07-31"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "client-id": "client-id-essai",
+      "client-secret": "client-secret-essai",
+      "bridge-version": "2025-01-15"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "generated_at": "2024-11-25T16:41:18.533Z",
+      "pagination": {
+        "next_uri": "/v3/aggregation/transactions?after=MTczMjExOTAxMDE0MjozMzAwMDE5MTAzNTY5OQ&limit=50"
+      },
+      "resources": [
+        {
+          "account_id": 48178050,
+          "amount": -6.92,
+          "booking_date": "2024-11-09",
+          "category_id": 249,
+          "clean_description": "CB Mad Cours Marjane M.m G",
+          "currency_code": "EUR",
+          "date": "2024-11-09",
+          "deleted": false,
+          "future": false,
+          "id": 33000191035700,
+          "operation_type": "card",
+          "provider_description": "PAIEMENT PAR CARTE 09/11/2024 73.6 MAD COURS 0.09402 MARJANE M.M G",
+          "provider_external_id": "2026080312345678971e96405379f41bcb5eb8c0f2f3c5244",
+          "transaction_date": "2024-11-09",
+          "updated_at": "2024-11-09T18:10:10.143Z",
+          "value_date": "2024-11-09"
+        },
+        {
+          "account_id": 48178050,
+          "amount": -194,
+          "booking_date": "2024-11-25",
+          "category_id": 247,
+          "clean_description": "CB Idfs G",
+          "currency_code": "EUR",
+          "date": "2024-11-25",
+          "deleted": false,
+          "future": false,
+          "id": 33000191035701,
+          "operation_type": "card",
+          "provider_description": "PAIEMENT PAR CARTE 25/11/2024 IDFS T2 G",
+          "transaction_date": "2024-11-25",
+          "updated_at": "2024-11-25T16:10:10.144Z",
+          "value_date": "2024-11-25"
+        }
+      ]
+    }
+  },
+  "output": {
+    "transactions": [
+      {
+        "account_id": 48178050,
+        "amount": -6.92,
+        "booking_date": "2024-11-09",
+        "category_id": 249,
+        "clean_description": "CB Mad Cours Marjane M.m G",
+        "currency_code": "EUR",
+        "date": "2024-11-09",
+        "deleted": false,
+        "future": false,
+        "id": 33000191035700,
+        "operation_type": "card",
+        "provider_description": "PAIEMENT PAR CARTE 09/11/2024 73.6 MAD COURS 0.09402 MARJANE M.M G",
+        "provider_external_id": "2026080312345678971e96405379f41bcb5eb8c0f2f3c5244",
+        "transaction_date": "2024-11-09",
+        "updated_at": "2024-11-09T18:10:10.143Z",
+        "value_date": "2024-11-09"
+      },
+      {
+        "account_id": 48178050,
+        "amount": -194,
+        "booking_date": "2024-11-25",
+        "category_id": 247,
+        "clean_description": "CB Idfs G",
+        "currency_code": "EUR",
+        "date": "2024-11-25",
+        "deleted": false,
+        "future": false,
+        "id": 33000191035701,
+        "operation_type": "card",
+        "provider_description": "PAIEMENT PAR CARTE 25/11/2024 IDFS T2 G",
+        "transaction_date": "2024-11-25",
+        "updated_at": "2024-11-25T16:10:10.144Z",
+        "value_date": "2024-11-25"
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api.bridgeapi.io/v3/aggregation/transactions?after=MTczMjExOTAxMDE0MjozMzAwMDE5MTAzNTY5OQ&limit=50"
+  }
+}

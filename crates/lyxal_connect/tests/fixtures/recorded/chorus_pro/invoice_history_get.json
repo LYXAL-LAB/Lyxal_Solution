@@ -1,0 +1,175 @@
+{
+  "connection": "application",
+  "auth_mode": "oauth2_client_credentials",
+  "config": {
+    "environment": "sandbox-api",
+    "oauth_environment": "sandbox-oauth"
+  },
+  "credentials": {
+    "parts": {
+      "login": "login-essai",
+      "password": "password-essai"
+    }
+  },
+  "token": {
+    "request": {
+      "method": "POST",
+      "path": "/api/oauth/token"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-essai",
+        "token_type": "Bearer",
+        "expires_in": 3600
+      }
+    }
+  },
+  "input": {
+    "id_facture": 1001
+  },
+  "request": {
+    "method": "POST",
+    "path": "/cpro/factures/v1/consulter/historique",
+    "query": {},
+    "body_json": {
+      "idFacture": 1001
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "cpro-account": "bG9naW4tZXNzYWk6cGFzc3dvcmQtZXNzYWk=",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "codeRetour": 0,
+      "libelle": "TRA_MSG_00.000",
+      "idFacture": 1,
+      "numeroFacture": "exemple",
+      "modeDepot": "SAISIE_WEB",
+      "statutCourantCode": "BROUILLON",
+      "historiquesDesStatuts": {
+        "histoStatut": [
+          {
+            "histoStatutId": 1,
+            "histoStatutCode": "BROUILLON",
+            "histoStatutDatePassage": "2026-01-15T10:00:00Z",
+            "histoStatutCommentaire": "exemple",
+            "histoStatutUtilisateurPrenom": "exemple",
+            "histoStatutUtilisateurNom": "exemple",
+            "histoStatutUtilisateurEmail": "exemple",
+            "histoStatutUtilisateurTelephone": "exemple"
+          }
+        ],
+        "pageCouranteHistoStatut": 1,
+        "pagesHistoStatut": 1,
+        "nbResultatsParPageHistoStatut": 1,
+        "totalHistoStatut": 1
+      },
+      "historiquesDesEvenementsComplementaires": {
+        "evenement": [
+          {
+            "evenementId": 1,
+            "evenementLibelle": "exemple",
+            "evenementQui": "exemple",
+            "evenementDateHeure": "2026-01-15T10:00:00Z"
+          }
+        ],
+        "pageCouranteEvenement": 1,
+        "pagesEvenement": 1,
+        "nbResultatsParPageEvenement": 1,
+        "totalEvenement": 1
+      },
+      "historiquesDesActionsUtilisateurs": {
+        "histoAction": [
+          {
+            "histoActionId": 1,
+            "histoActionCode": "TELECHARGEMENT_FACTURE",
+            "histoActionDateHeure": "2026-01-15T10:00:00Z",
+            "histoActionUtilisateurPrenom": "exemple",
+            "histoActionUtilisateurNom": "exemple",
+            "histoActionUtilisateurEmail": "exemple",
+            "histoActionUtilisateurTelephone": "exemple"
+          }
+        ],
+        "pageCouranteHistoAction": 1,
+        "pagesHistoAction": 1,
+        "nbResultatsParPageHistoAction": 1,
+        "totalHistoAction": 1
+      },
+      "derniereAction": {
+        "derniereActionId": 1,
+        "derniereActionCode": "TELECHARGEMENT_FACTURE"
+      }
+    }
+  },
+  "output": {
+    "codeRetour": 0,
+    "libelle": "TRA_MSG_00.000",
+    "idFacture": 1,
+    "numeroFacture": "exemple",
+    "modeDepot": "SAISIE_WEB",
+    "statutCourantCode": "BROUILLON",
+    "historiquesDesStatuts": {
+      "histoStatut": [
+        {
+          "histoStatutId": 1,
+          "histoStatutCode": "BROUILLON",
+          "histoStatutDatePassage": "2026-01-15T10:00:00Z",
+          "histoStatutCommentaire": "exemple",
+          "histoStatutUtilisateurPrenom": "exemple",
+          "histoStatutUtilisateurNom": "exemple",
+          "histoStatutUtilisateurEmail": "exemple",
+          "histoStatutUtilisateurTelephone": "exemple"
+        }
+      ],
+      "pageCouranteHistoStatut": 1,
+      "pagesHistoStatut": 1,
+      "nbResultatsParPageHistoStatut": 1,
+      "totalHistoStatut": 1
+    },
+    "historiquesDesEvenementsComplementaires": {
+      "evenement": [
+        {
+          "evenementId": 1,
+          "evenementLibelle": "exemple",
+          "evenementQui": "exemple",
+          "evenementDateHeure": "2026-01-15T10:00:00Z"
+        }
+      ],
+      "pageCouranteEvenement": 1,
+      "pagesEvenement": 1,
+      "nbResultatsParPageEvenement": 1,
+      "totalEvenement": 1
+    },
+    "historiquesDesActionsUtilisateurs": {
+      "histoAction": [
+        {
+          "histoActionId": 1,
+          "histoActionCode": "TELECHARGEMENT_FACTURE",
+          "histoActionDateHeure": "2026-01-15T10:00:00Z",
+          "histoActionUtilisateurPrenom": "exemple",
+          "histoActionUtilisateurNom": "exemple",
+          "histoActionUtilisateurEmail": "exemple",
+          "histoActionUtilisateurTelephone": "exemple"
+        }
+      ],
+      "pageCouranteHistoAction": 1,
+      "pagesHistoAction": 1,
+      "nbResultatsParPageHistoAction": 1,
+      "totalHistoAction": 1
+    },
+    "derniereAction": {
+      "derniereActionId": 1,
+      "derniereActionCode": "TELECHARGEMENT_FACTURE"
+    }
+  }
+}

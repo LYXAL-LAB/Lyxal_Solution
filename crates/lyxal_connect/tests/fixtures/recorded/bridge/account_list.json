@@ -1,0 +1,181 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "config": {
+    "user_uuid": "6b2af12a-171f-43fe-841c-34b7771cacfe"
+  },
+  "credentials": {
+    "parts": {
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/v3/aggregation/authorization/token",
+      "headers": {
+        "client-id": "client-id-essai",
+        "client-secret": "client-secret-essai",
+        "bridge-version": "2025-01-15",
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "user_uuid": "6b2af12a-171f-43fe-841c-34b7771cacfe"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_at": "{window_end}"
+      }
+    }
+  },
+  "input": {
+    "item_id": 9465465
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3/aggregation/accounts",
+    "query": {
+      "item_id": "9465465"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "client-id": "client-id-essai",
+      "client-secret": "client-secret-essai",
+      "bridge-version": "2025-01-15"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "generated_at": "2024-11-21T16:35:16.846Z",
+      "pagination": {
+        "next_uri": "/v3/aggregation/accounts?after=NDgxNTE3OTg&limit=50"
+      },
+      "resources": [
+        {
+          "accounting_balance": 1489.54,
+          "balance": 1489.54,
+          "currency_code": "EUR",
+          "data_access": "enabled",
+          "iban": "FR76XXXXXXXXXXXXXXXXXXXX002",
+          "id": 48178048,
+          "instant_balance": 1463.89,
+          "item_id": 10154848,
+          "last_refresh_status": "failed",
+          "name": "Compte Courant 1",
+          "pro": false,
+          "provider_id": 574,
+          "type": "checking",
+          "updated_at": "2024-11-20T16:10:09.429Z"
+        },
+        {
+          "balance": 427928,
+          "currency_code": "EUR",
+          "data_access": "enabled",
+          "id": 48152385,
+          "item_id": 10149741,
+          "last_refresh_status": "successful",
+          "loan_details": {
+            "borrowed_capital": 500000,
+            "interest_rate": 2.42,
+            "maturity_date": "2041-12-01",
+            "next_payment_amount": 2772,
+            "next_payment_date": "2024-12-01",
+            "opening_date": "2021-01-01",
+            "remaining_capital": 427928,
+            "repaid_capital": 72072,
+            "total_estimated_interests": 107947.56252904824
+          },
+          "name": "Crédit Immo",
+          "pro": false,
+          "provider_id": 574,
+          "type": "loan",
+          "updated_at": "2024-11-19T16:15:56.670Z"
+        },
+        {
+          "balance": 496,
+          "currency_code": "EUR",
+          "data_access": "enabled",
+          "id": 48152384,
+          "item_id": 10149741,
+          "last_refresh_status": "successful",
+          "name": "Livret A",
+          "pro": false,
+          "provider_id": 574,
+          "type": "savings",
+          "updated_at": "2024-11-19T16:15:56.653Z"
+        }
+      ]
+    }
+  },
+  "output": {
+    "accounts": [
+      {
+        "accounting_balance": 1489.54,
+        "balance": 1489.54,
+        "currency_code": "EUR",
+        "data_access": "enabled",
+        "iban": "FR76XXXXXXXXXXXXXXXXXXXX002",
+        "id": 48178048,
+        "instant_balance": 1463.89,
+        "item_id": 10154848,
+        "last_refresh_status": "failed",
+        "name": "Compte Courant 1",
+        "pro": false,
+        "provider_id": 574,
+        "type": "checking",
+        "updated_at": "2024-11-20T16:10:09.429Z"
+      },
+      {
+        "balance": 427928,
+        "currency_code": "EUR",
+        "data_access": "enabled",
+        "id": 48152385,
+        "item_id": 10149741,
+        "last_refresh_status": "successful",
+        "loan_details": {
+          "borrowed_capital": 500000,
+          "interest_rate": 2.42,
+          "maturity_date": "2041-12-01",
+          "next_payment_amount": 2772,
+          "next_payment_date": "2024-12-01",
+          "opening_date": "2021-01-01",
+          "remaining_capital": 427928,
+          "repaid_capital": 72072,
+          "total_estimated_interests": 107947.56252904824
+        },
+        "name": "Crédit Immo",
+        "pro": false,
+        "provider_id": 574,
+        "type": "loan",
+        "updated_at": "2024-11-19T16:15:56.670Z"
+      },
+      {
+        "balance": 496,
+        "currency_code": "EUR",
+        "data_access": "enabled",
+        "id": 48152384,
+        "item_id": 10149741,
+        "last_refresh_status": "successful",
+        "name": "Livret A",
+        "pro": false,
+        "provider_id": 574,
+        "type": "savings",
+        "updated_at": "2024-11-19T16:15:56.653Z"
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api.bridgeapi.io/v3/aggregation/accounts?after=NDgxNTE3OTg&limit=50"
+  }
+}
