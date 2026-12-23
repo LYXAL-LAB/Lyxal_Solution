@@ -19,9 +19,8 @@
 # environment (api ou sandbox-api) et oauth_environment (oauth ou sandbox-oauth). À confirmer aux
 # essais réels.
 #
-# Les réponses sont lues par des fonctions propres (functions/chorus_pro.surql) : un refus du
-# service est rendu dans une réponse 200 par un codeRetour différent de 0, qu'aucun style
-# d'erreur déclaré ne lit.
+# Un refus du service est rendu dans une réponse 200 par un codeRetour différent de 0 : style
+# d'erreur déclaré success_code (lot F1), aucune fonction propre.
 #
 # Seule l'API « Factures » a une description publique : les autres API de Chorus Pro
 # (Structures, Utilisateurs, Transverses, Engagements juridiques…) sont reportées (ROADMAP).
@@ -51,6 +50,10 @@ entries = [
 ]
 
 [inputs]
+# Contenus de fichier en Base64 (dépôt d'un PDF, dépôt d'un flux), que la description déclare en
+# texte sans format : 4 000 000 de caractères au plus (un fichier de 3 000 000 d'octets), sous
+# la limite de 4 Mio du corps d'une requête
+base64_content = ["fichierFacture", "fichierFlux"]
 headers_omitted = ["cpro-account"]
 
 [services]
@@ -88,34 +91,8 @@ en = "Payment requests"
 "POST /v1/consulter/historique" = "read"
 "POST /v1/rechercher/demandePaiement" = "read"
 
-# Réponses lues par la fonction propre de chaque opération (codeRetour) ; corps rendu entier.
 # Recherches : la page est demandée dans le corps (pageResultatDemandee, nbResultatsParPage des
 # paramètres de recherche) et rendue dans parametresRetour ; aucune suite automatique
-[functions]
-response = [
-    "invoice_supplier_search",
-    "invoice_supplier_pending_search",
-    "invoice_supplier_get",
-    "invoice_recipient_search",
-    "invoice_recipient_pending_search",
-    "invoice_recipient_get",
-    "invoice_validator_search",
-    "invoice_validator_pending_search",
-    "invoice_validator_get",
-    "invoice_validator_status_list",
-    "invoice_history_get",
-    "payment_request_search",
-    "invoice_download",
-    "invoice_submit",
-    "invoice_flow_deposit",
-    "invoice_pdf_deposit",
-    "invoice_complete",
-    "invoice_recycle",
-    "invoice_validator_correct",
-    "invoice_received_process",
-    "invoice_validation_process",
-    "payment_request_rejection_process",
-]
 
 # Écritures sensibles : soumission et dépôt d'un flux (factures qui engagent l'émetteur),
 # compléments, recyclage et correction du valideur d'une facture, traitements par le
@@ -133,9 +110,8 @@ sensitive = [
     "payment_request_rejection_process",
 ]
 
-# Recherches : le corps est rendu entier par la fonction de réponse (liste, codeRetour, libelle,
-# parametresRetour avec la page courante, le nombre de pages et le total) ; aucune sortie
-# déclarée ne s'applique à une opération à fonction propre, ceci fixe la sortie attendue des cas
+# Recherches : corps rendu entier (liste, codeRetour, libelle, parametresRetour avec la page
+# courante, le nombre de pages et le total)
 [output.operations]
 invoice_supplier_search = {}
 invoice_supplier_pending_search = {}
@@ -146,10 +122,13 @@ invoice_validator_pending_search = {}
 invoice_validator_status_list = {}
 payment_request_search = {}
 
-# Cas d'erreur générés (404, 429) : réponses d'erreur sans forme propre (passerelle PISTE) ;
-# les opérations lisent leurs réponses par leur fonction, aucune erreur n'est déclarée
+# Erreurs : refus du service dans une réponse 2xx par un codeRetour différent de 0 (rendu en
+# CONNECT_REMOTE_REJECTED avec ce code, jamais le libellé) ; hors 2xx, statuts HTTP (réponses
+# d'erreur sans forme propre de la passerelle PISTE)
 [errors]
-style = "http_status"
+style = "success_code"
+code = "/codeRetour"
+success = 0
 
 [test]
 operation = "invoice_supplier_search"

@@ -148,8 +148,8 @@ programme France ci-dessous ; C8 à C29 intérêt fort ;
 C30 à C122 moyen ; C123 à C153 faible ; puis la longue traîne à la demande. Compléments du lot
 C1 :
 
-* PayFit : OAuth 2.0 des partenaires, webhooks Svix (schéma de signature à ajouter à la
-  vérification `hmac` : `id.horodatage.corps` et secret `whsec_`).
+* PayFit : OAuth 2.0 des partenaires ; types des événements remis par Svix (forme des charges
+  non documentée publiquement ; en-têtes `svix-*` à confirmer aux essais réels).
 * Lucca : environnements `ilucca-test.net` et `ilucca-demo.net` (contrôle de l'en-tête à étendre
   aux hôtes de deux étiquettes), comptes `.ch` et bacs à sable, webhooks, interrogation des
   collaborateurs par `lastUpdatedAt`, envoi de fichier `multipart/form-data`.
@@ -340,15 +340,15 @@ Compléments du lot C6 :
   connexion d'application `client_credentials` (documentée, absente de la description) ;
   « qui suis-je » (profil du marchand du jeton) ; export CSV des versements ; fin de la liste
   des ventes, portées accordées et débit à confirmer aux essais réels.
-* HelloAsso : réception des notifications (signature HMAC-SHA256 hexadécimale du corps dans
-  `x-ha-signature`, clé `signatureKey` réservée aux partenaires : point d'arrivée à secret saisi ;
-  3 opérations qui rendent cette clé exclues d'ici là) ; remboursement (authentification forte
-  de la personne) ; bac à sable (`api.helloasso-sandbox.com`, autre domaine) ; suite des listes
-  de l'annuaire par `continuationToken` (fin = page vide : style à décider) ; renouvellement du
+* HelloAsso : enregistrement de l'adresse de notification par l'API (schéma d'abonnement
+  `helloasso_notification`, réservé aux partenaires : la clé `signatureKey` serait rangée par
+  Rust ; 3 opérations qui rendent cette clé exclues d'ici là, la clé est saisie) ; remboursement
+  (authentification forte de la personne) ; bac à sable (`api.helloasso-sandbox.com`, autre
+  domaine) ; fin des listes de l'annuaire par une page vide à confirmer ; renouvellement du
   jeton d'une clé d'association par le jeton de renouvellement (limites du point de jeton) et
   forme des listes d'articles vendus à confirmer aux essais réels.
-* Spendesk : pagination des listes de la version 1 (fin lue dans `meta.pagination.total`, `404`
-  après la dernière page : style à décider, quinze listes rendues entières d'ici là) ;
+* Spendesk : total rendu sur chaque page des listes de la version 1 à confirmer aux essais
+  réels (`wallet_load_list` sans total : sans pagination) ;
   téléversements par adresse signée (justificatifs, factures reçues : 4 opérations) ; réception
   des webhooks (secret rendu à la création : abonnement tenu en Rust, 2 créations exclues d'ici
   là) ; environnement de démonstration (`public-api.demo.spendesk.com`, autre hôte) ;
@@ -486,10 +486,8 @@ et Bridge (lot CM2) ») ; reste à faire :
   * **M3** — signature HTTP de chaque requête (`Signature`, `Digest`, `Date`, identifiant de
     requête), par `RsaSigningKey::sign_rs256` et `sha256` de `lyxal_crypto` tels qu'ils sont :
     Fintecture.
-* **Formats hors authentification** : **F1** — vérification Svix (PayFit), pagination par
-  total (Spendesk v1), fin par page vide avec jeton (HelloAsso) ; `x-ha-signature` de HelloAsso
-  est déjà couvert par la vérification `hmac` (déclencheur à écrire dans le connecteur) ;
-  **F2** — lecture du membre rendu d'une union GraphQL (Swan, connecteur à régénérer).
+* **Formats hors authentification** : **F2** — lecture du membre rendu d'une union GraphQL
+  (Swan, connecteur à régénérer).
 * **Groupe B, besoins `lyxal_crypto` signalés, décision du CTO** (plan §17.8) : certificat
   client TLS (Treezor ; règle §11.3 n° 10 à changer) et OAuth 1.0a (signature HMAC-SHA1).
   Recommandation du plan : ni l'un ni l'autre maintenant.
@@ -539,13 +537,24 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
   `bearer` ou `api_key_header` ; contrôle des valeurs saisies ; déconnexion sans en-têtes
   joints ; règles ajoutées à `fn::connect_definition_check` ; route de création ; correction du
   moyen « session » (jeton et identité gardés ensemble, plan §17.16 point 17).
+* Décisions prises au lot F1, absentes du plan (plan §17.20), validées par le CTO le 2026-12-23 (délégation) :
+  `pagination.total` aussi sur `offset_limit` et règle de la taille connue avec `page_number` ;
+  clés `id_header`, `secret_encoding`, `secret_prefix` et forme de liste `versioned` de la
+  vérification `hmac`, secret encodé contrôlé à la création et à la rotation (champs
+  `secret_encoding` et `secret_prefix` des résultats) ; style d'erreur `success_code` (point 5
+  du lot) et adresse relative d'une page suivante rendue complète par Rust (point 6), fonctions
+  propres de Chorus Pro et de Bridge supprimées, réglage `[functions] response` du générateur
+  retiré ; mot nu et adresse inchangée d'un `next_url` lus comme une fin de liste ; sortie sous
+  une clé des listes converties de HelloAsso et de Spendesk (rupture de contrat) ; réglage
+  `[inputs] base64_content` et limite de 4 000 000 de caractères des contenus de fichier de
+  Chorus Pro ; description de Spendesk relue (empreinte nouvelle).
 * Décisions prises au lot CM2, absentes du plan (plan §17.19, validées par le CTO le 2026-12-23 (délégation)) :
-  réglages `[functions] response` et `[auth.operations]` du générateur ; cas d'une connexion
+  réglage `[auth.operations]` du générateur (`[functions] response`, retiré au lot F1) ; cas d'une connexion
   d'application à parties (`connection: "application"`, demande de jeton servie) et branche du
   banc de rejeu ; environnement de PISTE en deux étiquettes d'adresse ; réponses de Chorus Pro
-  lues par des fonctions propres (`codeRetour`) ; deux moyens pour Bridge et opérations d'un
+  lues par des fonctions propres (`codeRetour` ; déclarées depuis le lot F1) ; deux moyens pour Bridge et opérations d'un
   utilisateur réservées au moyen « session » ; suite relative des listes de Bridge rendue
-  complète par des fonctions propres ; périmètre (API « Factures » seule, exclusions de Bridge).
+  complète par des fonctions propres (par le transport depuis le lot F1) ; périmètre (API « Factures » seule, exclusions de Bridge).
 * **Lot M, moyens d'authentification manquants** (plan §17 ; M3, certificat client TLS et OAuth 1.0a en attente) : décisions
   proposées L47 à L53 et dix points du §17.13 — ordre des PR, mot de passe d'une personne gardé
   dans le coffre-fort pour le moyen « session », jeton de session par nœud, gabarit de l'en-tête
@@ -573,8 +582,8 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
   moyen combiné de Bridge (clé composée et jeton d'utilisateur par appel de connexion, voisin du
   moyen « session » ; réalisé depuis : lots M2 et CM2) ; signature HTTP des requêtes de Fintecture (`lyxal_outbound`,
   `lyxal_crypto`) ; certificat client TLS de Treezor ; style de pagination par total de Spendesk et fin par page vide d'un
-  jeton de HelloAsso (formats déclarés) ; vérification `x-ha-signature` de HelloAsso (à
-  rapprocher du schéma `hmac` paramétré de la PR A4).
+  jeton de HelloAsso (formats déclarés ; réalisés depuis : lot F1) ; vérification
+  `x-ha-signature` de HelloAsso (réalisée depuis : lot F1, vérification `hmac` de la PR A4).
 * Décisions prises au lot C5, absentes du plan (README, « Décisions prises au lot C5 ») : trois
   connecteurs livrés sur treize services visés, les autres reportés avec leur raison ; réglage
   nouveau du générateur `[inputs.body_patterns]`, valeurs admises déclarées sur un tableau lues

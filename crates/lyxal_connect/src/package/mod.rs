@@ -870,9 +870,27 @@ fn operation_check(
         if !ERROR_STYLES.contains(&errors.style.as_str()) {
             refuse(format!("errors.style hors liste : {}", errors.style));
         }
-        let wants_code = errors.style == "json_pointer";
+        let wants_code = matches!(errors.style.as_str(), "json_pointer" | "success_code");
         if wants_code != errors.code.as_deref().is_some_and(pointer) {
-            refuse("errors.code : pointeur du style json_pointer seulement".into());
+            refuse(
+                "errors.code : pointeur des styles json_pointer et success_code seulement".into(),
+            );
+        }
+        // Code rendu dans un succès : pointeur non vide et valeur de réussite littérale
+        let success = errors.success.as_ref().is_some_and(|v| match v {
+            Value::String(text) => !text.is_empty() && text.len() <= 128,
+            Value::Number(_) | Value::Bool(_) => true,
+            _ => false,
+        });
+        if errors.style == "success_code" {
+            if !success || errors.code.as_deref().is_some_and(str::is_empty) {
+                refuse(
+                    "errors success_code : pointeur code non vide et valeur success (texte, nombre ou booléen)"
+                        .into(),
+                );
+            }
+        } else if errors.success.is_some() {
+            refuse("errors.success : style success_code seulement".into());
         }
         if errors
             .user_errors
@@ -960,6 +978,37 @@ fn operation_check(
                 .is_some_and(|b| b.json.as_ref().is_some_and(Value::is_object))
         {
             refuse("pagination body_cursor : corps JSON objet attendu".into());
+        }
+        if pagination
+            .total
+            .as_deref()
+            .is_some_and(|p| !needs_size || p.is_empty() || !pointer(p))
+        {
+            refuse("pagination.total : pointeur de offset_limit et page_number seulement".into());
+        }
+        // Total d'une liste par numéro de page : la taille d'une page doit être connue à chaque
+        // appel (nombre, ou entrée obligatoire ou à valeur par défaut)
+        if style == "page_number" && pagination.total.is_some() {
+            let known = pagination.size.as_ref().is_some_and(|size| {
+                size.is_u64()
+                    || size
+                        .as_str()
+                        .and_then(|binding| binding.strip_prefix("input."))
+                        .and_then(|name| op.input.as_ref()?.get("fields")?.get(name))
+                        .is_some_and(|field| {
+                            field.get("default").is_some_and(Value::is_u64)
+                                || field.get("required") == Some(&Value::Bool(true))
+                        })
+            });
+            if !known {
+                refuse(
+                    "pagination.total : taille connue attendue (nombre, ou entrée obligatoire ou à valeur par défaut)"
+                        .into(),
+                );
+            }
+        }
+        if pagination.stop_on_empty && !matches!(style, "cursor_param" | "page_token") {
+            refuse("pagination.stop_on_empty : cursor_param et page_token seulement".into());
         }
         if style == "continue_operation" {
             let next = pagination.operation.as_deref().and_then(|name| {

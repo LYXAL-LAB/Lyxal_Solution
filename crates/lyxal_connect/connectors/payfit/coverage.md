@@ -7,7 +7,7 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 * Empreinte de la spécification : `sha256:06aad5ee7c6d04c8183d644ac40446104891229fdc53fa1f842d6168afc83648`
 * Source : https://developers.payfit.io/openapi/partner-api.json (téléchargée le 2026-12-21, non recopiée)
 * Licence de la spécification : aucune licence déclarée par la description : non recopiée dans le dépôt, lue pour les noms, chemins et schémas
-* Version du connecteur : `0.1.0`
+* Version du connecteur : `0.1.1`
 * Opérations : 29 générées, 3 exclues
 
 ## Opérations couvertes

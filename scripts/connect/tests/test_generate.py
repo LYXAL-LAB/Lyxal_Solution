@@ -263,6 +263,44 @@ class Pages(unittest.TestCase):
         self.assertEqual(generate.expected_next(page, {"items": [1]}, {}, None, {"page_index": 7}, {"page": "page_index"}),
                          {"page": 8})
 
+    def test_expected_next_by_total(self):
+        # Pages comptées : suite tant que les pages lues restent sous le total
+        page = {"style": "page_number", "param": "page", "size": "input.page_size", "total": "/meta/total"}
+        body = lambda total: {"data": [1, 2], "meta": {"total": total}}
+        self.assertEqual(generate.expected_next(page, body(5), {}, [1, 2], {"page_size": 2}), {"page": 2})
+        self.assertIsNone(generate.expected_next(page, body(2), {}, [1, 2], {"page_size": 2}))
+        bound = {"page": "page", "pageSize": "page_size"}
+        self.assertEqual(generate.expected_next(page, body(5), {}, [1, 2], {"page_size": 2, "page": 2}, bound), {"page": 3})
+        self.assertIsNone(generate.expected_next(page, body(5), {}, [1, 2], {"page_size": 2, "page": 3}, bound))
+        # Total absent ou taille inconnue : aucune suite
+        self.assertIsNone(generate.expected_next(page, {"data": [1, 2]}, {}, [1, 2], {"page_size": 2}))
+        self.assertIsNone(generate.expected_next(page, body(5), {}, [1, 2], {}))
+        # Décalage : éléments lus comparés au total, sans taille
+        offset = {"style": "offset_limit", "param": "offset", "total": "/meta/total"}
+        self.assertEqual(generate.expected_next(offset, body(5), {}, [1, 2], {}), {"offset": 2})
+        self.assertIsNone(generate.expected_next(offset, body(4), {}, [1, 2], {"offset": 2}, {"offset": "offset"}))
+        self.assertIsNone(generate.expected_next(offset, {"data": [], "meta": {"total": 5}}, {}, [], {}))
+
+    def test_expected_next_stops_on_an_empty_page(self):
+        token = {"style": "cursor_param", "param": "token", "next": "/token", "stop_on_empty": True}
+        self.assertEqual(generate.expected_next(token, {"token": "t2"}, {}, [1], {}), {"token": "t2"})
+        self.assertIsNone(generate.expected_next(token, {"token": "t2"}, {}, [], {}))
+        self.assertIsNone(generate.expected_next(token, {"token": "t2"}, {}, None, {}))
+        listed = dict(token, items="/rows")
+        self.assertIsNone(generate.expected_next(listed, {"token": "t2", "rows": []}, {}, [1], {}))
+        self.assertEqual(generate.expected_next(listed, {"token": "t2", "rows": [1]}, {}, [], {}), {"token": "t2"})
+
+    def test_expected_next_address(self):
+        style = {"style": "next_url", "next": "/next"}
+        self.assertEqual(generate.expected_next(style, {"next": "https://api.essai.lyxal.test/p2"}, {}, None, {}),
+                         {"url": "https://api.essai.lyxal.test/p2"})
+        # Adresse relative à l'adresse de base : rendue telle quelle (complétée par le transport)
+        self.assertEqual(generate.expected_next(style, {"next": "/v1/widgets?after=w1"}, {}, None, {}),
+                         {"url": "/v1/widgets?after=w1"})
+        # Mot nu (« null » d'un exemple) : aucune suite
+        self.assertIsNone(generate.expected_next(style, {"next": "null"}, {}, None, {}))
+        self.assertIsNone(generate.expected_next(style, {"next": None}, {}, None, {}))
+
     def test_texts(self):
         self.assertEqual(generate.as_text(True), "true")
         self.assertEqual(generate.as_text(3), "3")
@@ -1601,8 +1639,7 @@ class LotCM1(unittest.TestCase):
 
 
 class LotCM2(unittest.TestCase):
-    """Réglages et cas ajoutés au lot CM2 : réponse lue par une fonction propre du connecteur
-    (`[functions] response` : Chorus Pro, listes de Bridge), opération réservée aux connexions
+    """Réglages et cas ajoutés au lot CM2 : opération réservée aux connexions
     d'un moyen (`[auth.operations]`), en-têtes secrets joints au jeton attendus dans les cas
     (`session`, `oauth2_client_credentials` à parties), cas d'une connexion d'application à
     parties (`connection: "application"`, demande de jeton servie)."""
@@ -1619,80 +1656,6 @@ class LotCM2(unittest.TestCase):
                '    { kind = "composite_key", apply = "composite_key", parts = ["client_id", "client_secret"], '
                'headers = [{ name = "client-id", template = "{client_id}" }, { name = "client-secret", template = "{client_secret}" }] },\n]\n\n'
                '[auth.operations]\nwidget_get = "bearer"\n\n[cases]\nauth = "session"\nconfig = { user = "u-1" }\n\n[test]')
-
-    def relative_pages(self) -> dict:
-        spec = copy.deepcopy(MINIMAL)
-        schema = spec["paths"]["/v1/widgets"]["get"]["responses"]["200"]["content"]["application/json"]
-        schema["schema"]["properties"] = {
-            "data": {"type": "array", "items": {"type": "object", "properties": {"id": {"type": "string"}}}},
-            "pagination": {"type": "object", "properties": {"next_uri": {"type": "string"}}},
-        }
-        schema["example"] = {"data": [{"id": "w1"}], "pagination": {"next_uri": "/v1/widgets?after=w1"}}
-        return spec
-
-    def test_response_function_replaces_output_and_errors(self):
-        settings = SETTINGS.replace(
-            "[test]", '[functions]\nresponse = ["widget_list"]\n\n[pagination.operations]\n'
-                      'widget_list = { style = "next_url", next = "/pagination/next_uri" }\n\n[test]')
-        workspace = Workspace(self.relative_pages(), settings)
-        try:
-            self.assertEqual(workspace.run(), 0)
-            operations = workspace.operations()
-            listed = operations["widget_list"]
-            self.assertEqual(listed["functions"], {"response": True})
-            self.assertNotIn("output", listed)
-            self.assertNotIn("errors", listed)
-            self.assertEqual(listed["pagination"], {"style": "next_url", "next": "/pagination/next_uri"})
-            self.assertNotIn("functions", operations["widget_get"])
-            self.assertIn("errors", operations["widget_get"])
-            # Cas : sortie du modèle déclaré, adresse relative de la page suivante rendue complète
-            case = json.loads((workspace.cases / "widget_list.json").read_text(encoding="utf-8"))
-            self.assertEqual(case["output"], {"widgets": [{"id": "w1"}]})
-            self.assertEqual(case["next"], {"url": "https://api.essai.lyxal.test/v1/widgets?after=w1"})
-            coverage = (workspace.directory / "coverage.md").read_text(encoding="utf-8")
-            self.assertIn("| read | next_url | fonction propre |", coverage)
-            self.assertIn("réponses lues par une fonction propre", coverage)
-            # Régénération : l'opération reste générée (jamais prise pour une opération écrite à la main)
-            self.assertEqual(workspace.run("--check"), 0)
-            self.assertNotIn("gardées", (workspace.directory / "coverage.md").read_text(encoding="utf-8"))
-        finally:
-            workspace.close()
-
-    def test_response_function_next_that_is_not_an_address_ends_the_list(self):
-        spec = self.relative_pages()
-        spec["paths"]["/v1/widgets"]["get"]["responses"]["200"]["content"]["application/json"]["example"]["pagination"]["next_uri"] = "null"
-        settings = SETTINGS.replace(
-            "[test]", '[functions]\nresponse = ["widget_list"]\n\n[pagination.operations]\n'
-                      'widget_list = { style = "next_url", next = "/pagination/next_uri" }\n\n[test]')
-        workspace = Workspace(spec, settings)
-        try:
-            self.assertEqual(workspace.run(), 0)
-            self.assertNotIn("next", json.loads((workspace.cases / "widget_list.json").read_text(encoding="utf-8")))
-        finally:
-            workspace.close()
-
-    def test_response_function_without_example_gets_no_invented_next(self):
-        spec = self.relative_pages()
-        del spec["paths"]["/v1/widgets"]["get"]["responses"]["200"]["content"]["application/json"]["example"]
-        settings = SETTINGS.replace(
-            "[test]", '[functions]\nresponse = ["widget_list"]\n\n[pagination.operations]\n'
-                      'widget_list = { style = "next_url", next = "/pagination/next_uri" }\n\n[test]')
-        workspace = Workspace(spec, settings)
-        try:
-            self.assertEqual(workspace.run(), 0)
-            case = json.loads((workspace.cases / "widget_list.json").read_text(encoding="utf-8"))
-            self.assertNotIn("next", case)
-            self.assertNotIn("page-2", json.dumps(case["response"]["body"]))
-        finally:
-            workspace.close()
-
-    def test_unknown_response_function_is_refused(self):
-        for value in ('["widget_delete"]', '"widget_list"', '["Widget-List"]'):
-            workspace = Workspace(MINIMAL, SETTINGS.replace("[test]", f"[functions]\nresponse = {value}\n\n[test]"))
-            try:
-                self.assertNotEqual(workspace.run(), 0, value)
-            finally:
-                workspace.close()
 
     def test_application_cases_carry_parts_token_call_and_joined_header(self):
         workspace = Workspace(MINIMAL, SETTINGS.replace("[test]", self.JOINED))
@@ -1755,6 +1718,123 @@ class LotCM2(unittest.TestCase):
             workspace = Workspace(MINIMAL, SETTINGS.replace("[test]", self.SESSION.replace(old, new)))
             try:
                 self.assertNotEqual(workspace.run(), 0, new)
+            finally:
+                workspace.close()
+
+
+class LotF1(unittest.TestCase):
+    """Formats du lot F1 : pagination par total, fin par page vide, adresse relative de la page
+    suivante, refus rendu dans un succès (`success_code`), contenus de fichier en Base64
+    (`[inputs] base64_content`)."""
+
+    def listed(self, extra: dict, example: dict | None = None) -> dict:
+        spec = copy.deepcopy(MINIMAL)
+        get = spec["paths"]["/v1/widgets"]["get"]
+        get["parameters"] = [{"name": "page", "in": "query", "schema": {"type": "integer", "minimum": 1}},
+                             {"name": "pageSize", "in": "query", "schema": {"type": "integer", "minimum": 1, "maximum": 50}}]
+        content = get["responses"]["200"]["content"]["application/json"]
+        content["schema"]["properties"] = {
+            "data": {"type": "array", "items": {"type": "object", "properties": {"id": {"type": "string"}}}}, **extra}
+        if example is not None:
+            content["example"] = example
+        return spec
+
+    def generated(self, spec: dict, settings: str) -> tuple[dict, dict, str]:
+        workspace = Workspace(spec, SETTINGS.replace("[test]", settings + "\n\n[test]"))
+        try:
+            self.assertEqual(workspace.run(), 0)
+            self.assertEqual(workspace.run("--check"), 0)
+            case = json.loads((workspace.cases / "widget_list.json").read_text(encoding="utf-8"))
+            return workspace.operations(), case, (workspace.directory / "coverage.md").read_text(encoding="utf-8")
+        finally:
+            workspace.close()
+
+    def test_pages_counted_up_to_the_total(self):
+        spec = self.listed({"meta": {"type": "object", "properties": {"total": {"type": "integer"}}}})
+        operations, case, _ = self.generated(spec, (
+            '[pagination.operations]\nwidget_list = { style = "page_number", param = "page", size = "input.page_size", total = "/meta/total" }\n\n'
+            '[inputs.defaults.widget_list]\npage_size = 20'))
+        listed = operations["widget_list"]
+        self.assertEqual(listed["pagination"], {"style": "page_number", "param": "page", "size": "input.page_size", "total": "/meta/total"})
+        self.assertEqual(listed["input"]["fields"]["page_size"]["default"], 20)
+        # Cas : une page d'un élément sous un total plus grand, la page suivante est attendue
+        self.assertEqual(case["input"], {"page_size": 1})
+        self.assertEqual(case["response"]["body"]["meta"]["total"], generate.CASE_TOTAL)
+        self.assertEqual(case["next"], {"page": 2})
+
+    def test_offsets_counted_up_to_the_total(self):
+        spec = self.listed({"total": {"type": "integer"}})
+        spec["paths"]["/v1/widgets"]["get"]["parameters"] = [{"name": "offset", "in": "query", "schema": {"type": "integer", "minimum": 0}}]
+        operations, case, _ = self.generated(spec, '[pagination.operations]\nwidget_list = { style = "offset_limit", param = "offset", total = "/total" }')
+        self.assertEqual(operations["widget_list"]["pagination"], {"style": "offset_limit", "param": "offset", "total": "/total"})
+        self.assertEqual(case["next"], {"offset": len(case["output"]["widgets"])})
+
+    def test_token_list_ends_on_an_empty_page(self):
+        spec = self.listed({"token": {"type": "string"}})
+        spec["paths"]["/v1/widgets"]["get"]["parameters"] = [{"name": "token", "in": "query", "schema": {"type": "string"}}]
+        settings = '[pagination.operations]\nwidget_list = { style = "cursor_param", param = "token", next = "/token", stop_on_empty = true }'
+        operations, case, _ = self.generated(spec, settings)
+        self.assertEqual(operations["widget_list"]["pagination"],
+                         {"style": "cursor_param", "param": "token", "next": "/token", "stop_on_empty": True})
+        self.assertEqual(case["next"], {"token": case["response"]["body"]["token"]})
+        self.assertTrue(case["output"]["widgets"])
+        # Page vide : le jeton rendu n'annonce aucune suite
+        spec = self.listed({"token": {"type": "string"}}, {"data": [], "token": "encore"})
+        spec["paths"]["/v1/widgets"]["get"]["parameters"] = [{"name": "token", "in": "query", "schema": {"type": "string"}}]
+        _, case, _ = self.generated(spec, settings)
+        self.assertEqual(case["output"], {"widgets": []})
+        self.assertNotIn("next", case)
+
+    def test_relative_next_address_is_declared(self):
+        extra = {"pagination": {"type": "object", "properties": {"next_uri": {"type": "string"}}}}
+        settings = '[pagination.operations]\nwidget_list = { style = "next_url", next = "/pagination/next_uri" }'
+        spec = self.listed(extra, {"data": [{"id": "w1"}], "pagination": {"next_uri": "/v1/widgets?after=w1"}})
+        operations, case, coverage = self.generated(spec, settings)
+        listed = operations["widget_list"]
+        self.assertNotIn("functions", listed)
+        self.assertEqual(listed["pagination"], {"style": "next_url", "next": "/pagination/next_uri"})
+        self.assertEqual(listed["output"], {"pointer": "/data", "key": "widgets"})
+        self.assertIn("errors", listed)
+        self.assertEqual(case["output"], {"widgets": [{"id": "w1"}]})
+        self.assertEqual(case["next"], {"url": "/v1/widgets?after=w1"})
+        self.assertNotIn("fonction propre", coverage)
+        # Mot nu de l'exemple : aucune suite
+        spec = self.listed(extra, {"data": [{"id": "w1"}], "pagination": {"next_uri": "null"}})
+        _, case, _ = self.generated(spec, settings)
+        self.assertNotIn("next", case)
+
+    def test_refusal_inside_a_success_is_declared(self):
+        spec = self.listed({"codeRetour": {"type": "integer"}, "libelle": {"type": "string"}})
+        operations, case, coverage = self.generated(spec, '[errors]\nstyle = "success_code"\ncode = "/codeRetour"\nsuccess = 0')
+        for operation in operations.values():
+            self.assertEqual(operation["errors"], {"style": "success_code", "code": "/codeRetour", "success": 0})
+        # Cas de succès : le corps porte la valeur du succès
+        self.assertEqual(case["response"]["body"]["codeRetour"], 0)
+        self.assertIn("success_code", coverage)
+
+    def test_base64_content_is_bounded_by_the_request_body(self):
+        spec = copy.deepcopy(MINIMAL)
+        properties = spec["paths"]["/v1/widgets"]["post"]["requestBody"]["content"]["application/json"]["schema"]["properties"]
+        properties["fichierWidget"] = {"type": "string"}
+        workspace = Workspace(spec, SETTINGS.replace("[test]", '[inputs]\nbase64_content = ["fichierWidget"]\n\n[test]'))
+        try:
+            self.assertEqual(workspace.run(), 0)
+            fields = workspace.operations()["widget_create"]["input"]["fields"]
+            self.assertEqual(fields["fichier_widget"]["pipeline"], [
+                {"rule": "max_length", "options": {"max_length": generate.BASE64_CONTENT_MAX}},
+                {"rule": "base64", "options": {"url_safe": False, "require_padding": True}}])
+            self.assertLess(generate.BASE64_CONTENT_MAX, 4 * 1024 * 1024)
+            # Les autres textes gardent leur limite
+            self.assertEqual(fields["name"]["pipeline"][0]["options"]["max_length"], 80)
+            self.assertIn("base64_content", (workspace.directory / "coverage.md").read_text(encoding="utf-8"))
+        finally:
+            workspace.close()
+
+    def test_unknown_base64_content_is_refused(self):
+        for value in ('["absent"]', '"fichierWidget"'):
+            workspace = Workspace(MINIMAL, SETTINGS.replace("[test]", f"[inputs]\nbase64_content = {value}\n\n[test]"))
+            try:
+                self.assertNotEqual(workspace.run(), 0, value)
             finally:
                 workspace.close()
 

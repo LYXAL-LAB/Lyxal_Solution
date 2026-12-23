@@ -180,6 +180,87 @@ fn declaration_rules() {
         &|s| s["operations"][2]["output"]["pointer"] = json!("data"),
         "output",
     );
+    // Total d'une liste : numéro de page ou décalage seulement, taille d'une page connue
+    check(
+        &|s| s["operations"][2]["pagination"]["total"] = json!("/total"),
+        "pagination.total",
+    );
+    for refused_total in [
+        json!({ "style": "page_number", "param": "page", "size": 20, "total": "total" }),
+        json!({ "style": "page_number", "param": "page", "size": 20, "total": "" }),
+        json!({ "style": "page_number", "param": "page", "size": "input.cursor", "total": "/total" }),
+        json!({ "style": "page_number", "param": "page", "size": "input.absent", "total": "/total" }),
+    ] {
+        check(
+            &|s| s["operations"][2]["pagination"] = refused_total.clone(),
+            "pagination.total",
+        );
+    }
+    for accepted in [
+        json!({ "style": "page_number", "param": "page", "size": 20, "total": "/meta/total" }),
+        json!({ "style": "offset_limit", "param": "offset", "size": "input.cursor", "total": "/total" }),
+        json!({ "style": "cursor_param", "param": "cursor", "next": "/next_cursor", "stop_on_empty": true, "items": "/items" }),
+    ] {
+        let mut files = echo_files();
+        edit_service(&mut files, |s| {
+            s["operations"][2]["pagination"] = accepted.clone();
+        });
+        ConnectorPackage::check(files, Some("test_echo")).expect("pagination acceptée");
+    }
+    for (size_field, accepted) in [
+        (
+            json!({ "pipeline": [{ "rule": "is_int" }], "default": 20 }),
+            true,
+        ),
+        (
+            json!({ "pipeline": [{ "rule": "is_int" }], "required": true }),
+            true,
+        ),
+        (json!({ "pipeline": [{ "rule": "is_int" }] }), false),
+    ] {
+        let mut files = echo_files();
+        edit_service(&mut files, |s| {
+            s["operations"][2]["input"]["fields"]["page_size"] = size_field.clone();
+            s["operations"][2]["pagination"] = json!({ "style": "page_number", "param": "page", "size": "input.page_size", "total": "/total" });
+        });
+        let outcome = ConnectorPackage::check(files, Some("test_echo"));
+        assert_eq!(outcome.is_ok(), accepted, "{size_field}");
+    }
+    // Fin par page vide : curseur ou jeton seulement
+    check(
+        &|s| {
+            s["operations"][2]["pagination"] = json!({ "style": "page_number", "param": "page", "size": 20, "stop_on_empty": true })
+        },
+        "pagination.stop_on_empty",
+    );
+    // Code rendu dans un succès : pointeur non vide et valeur de réussite littérale
+    for refused_errors in [
+        json!({ "style": "success_code", "code": "/codeRetour" }),
+        json!({ "style": "success_code", "code": "", "success": 0 }),
+        json!({ "style": "success_code", "success": 0 }),
+        json!({ "style": "success_code", "code": "/codeRetour", "success": [0] }),
+        json!({ "style": "success_code", "code": "/codeRetour", "success": null }),
+        json!({ "style": "http_status", "success": 0 }),
+    ] {
+        let mut files = echo_files();
+        edit_service(&mut files, |s| {
+            s["operations"][2]["errors"] = refused_errors.clone();
+        });
+        let violations = refused(files);
+        assert!(
+            violations
+                .iter()
+                .any(|v| v.rule == "declaration" && v.detail.contains("errors")),
+            "{refused_errors} : {violations:?}"
+        );
+    }
+    for accepted in [json!(0), json!("OK"), json!(true)] {
+        let mut files = echo_files();
+        edit_service(&mut files, |s| {
+            s["operations"][2]["errors"] = json!({ "style": "success_code", "code": "/codeRetour", "success": accepted.clone() });
+        });
+        ConnectorPackage::check(files, Some("test_echo")).expect("code de réussite accepté");
+    }
     check(
         &|s| s["operations"][2]["max_pages"] = json!(500),
         "max_pages",

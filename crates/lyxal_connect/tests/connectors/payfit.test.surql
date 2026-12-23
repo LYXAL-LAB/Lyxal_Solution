@@ -1,7 +1,8 @@
 -- lyxal-test: assertions
 -- Connecteur payfit : fonctions propres jouées sous l'identité sans droits des fonctions de
 -- connecteurs (« qui suis-je » de l'entreprise de la connexion, erreurs de PayFit) ; en-tête
--- (clé d'API en Bearer, essai) ; opérations déclarées : page suivante par jeton.
+-- (clé d'API en Bearer, essai) ; opérations déclarées : page suivante par jeton ; événements remis par
+-- Svix (signature de l'identifiant, de l'horodatage et du corps, secret saisi ; lot F1).
 -- connecteurs: payfit
 --
 -- identité runner: { "id": "connect_runner:runner" }
@@ -19,7 +20,9 @@
         AND ($op("collaborator_list")).effect = "read" AND ($op("absence_create")).effect = "write"
         AND ($op("collaborator_list")).pagination == { style: "page_token", param: "nextPageToken", next: "/meta/nextPageToken" }
         AND ($op("collaborator_list")).errors == { style: "http_status" }
-        AND ($op("payslip_get")).output IS NONE;
+        AND ($op("payslip_get")).output IS NONE
+        AND $pkg.header.triggers == [{ id: "events", kind: "webhook_manual", verification: "hmac", signature: { header: "svix-signature", id_header: "svix-id", timestamp_header: "svix-timestamp", content: "id.timestamp.body", encoding: "base64", secret_encoding: "base64", secret_prefix: "whsec_", list: { form: "versioned", signature: "v1" } }, secret: "supplied", event_id_headers: ["svix-id"], labels: { name: "connect.payfit.events" } }]
+        AND fn::connect_trigger_problems($pkg.header.triggers[0]) == [];
 };
 
 -- test: opérations déclarées : requête, page suivante par jeton, dernière page, refus

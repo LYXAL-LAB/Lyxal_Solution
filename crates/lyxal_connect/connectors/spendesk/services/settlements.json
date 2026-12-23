@@ -31,7 +31,8 @@
                   "max_value": 30
                 }
               }
-            ]
+            ],
+            "default": 30
           },
           "from": {
             "pipeline": [
@@ -100,6 +101,17 @@
           "x-company-id": "input.x_company_id"
         }
       },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size",
+        "total": "/meta/pagination/total"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "bank_fees"
+      },
       "errors": {
         "style": "http_status"
       }
@@ -135,7 +147,8 @@
                   "max_value": 30
                 }
               }
-            ]
+            ],
+            "default": 30
           },
           "exported_after": {
             "pipeline": [
@@ -422,6 +435,17 @@
         "headers": {
           "x-company-id": "input.x_company_id"
         }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size",
+        "total": "/meta/pagination/total"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "settlements"
       },
       "errors": {
         "style": "http_status"

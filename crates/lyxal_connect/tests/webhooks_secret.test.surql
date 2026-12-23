@@ -372,6 +372,41 @@ RETURN fn::connect_trigger_problems({ id: "t", kind: "webhook_manual", verificat
     AND fn::connect_trigger_problems({ id: "t", kind: "webhook_manual", verification: "shared_token", secret: "handshake", handshake: "asana_hook_secret", signature: { header: "x-s" } }) == [["triggers.t", "CONNECT_SIGNATURE_INVALID"]]
     AND array::all(fn::test_connector_test_echo().header.triggers, |$t| $t.kind = "polling" OR fn::connect_trigger_problems(object::extend({ secret: "generated" }, $t)) == []);
 
+-- test: déclarations de la vérification Svix : identifiant signé, liste « version,signature », secret saisi encodé et préfixé
+{
+    LET $svix = { header: "svix-signature", id_header: "svix-id", timestamp_header: "svix-timestamp", content: "id.timestamp.body", encoding: "base64", secret_encoding: "base64", secret_prefix: "whsec_", list: { form: "versioned", signature: "v1" } };
+    LET $problems = |$secret: string, $signature: object| fn::connect_trigger_problems({ id: "t", kind: "webhook_manual", verification: "hmac", secret: $secret, signature: $signature });
+    LET $refused = [["triggers.t", "CONNECT_SIGNATURE_INVALID"]];
+    RETURN $problems("supplied", $svix) == []
+        -- Contenu à identifiant sans son en-tête, en-tête d'identifiant sans ce contenu
+        AND $problems("supplied", object::remove($svix, "id_header")) == $refused
+        AND $problems("supplied", object::extend($svix, { content: "timestamp.body" })) == $refused
+        -- Horodatage exigé ; liste « version,signature » : jamais d'horodatage dans la liste, ni de préfixe
+        AND $problems("supplied", object::remove($svix, "timestamp_header")) == [["triggers.t", "CONNECT_SIGNATURE_REQUIRED"]]
+        AND $problems("supplied", object::extend($svix, { list: { form: "versioned", signature: "v1", timestamp: "t" } })) == $refused
+        AND $problems("supplied", object::extend($svix, { prefix: "v1," })) == $refused
+        -- Liste de paires : l'horodatage reste dans la liste
+        AND $problems("supplied", { header: "x-s", timestamp_header: "x-t", content: "timestamp.body", list: { form: "pairs", signature: "v1" } }) == $refused
+        -- Secret encodé : saisi (ou rendu par le fournisseur), jamais tiré par Lyxal ; préfixe avec l'encodage seulement
+        AND $problems("generated", $svix) == $refused
+        AND $problems("supplied", object::remove($svix, "secret_encoding")) == $refused
+        -- Paramètres propres au HMAC refusés aux autres schémas
+        AND fn::connect_trigger_problems({ id: "t", kind: "webhook_manual", verification: "ed25519", secret: "supplied", signature: { header: "x-s", secret_encoding: "base64" } }) == $refused;
+};
+
+-- test: en-tête refusé : forme de liste, encodage ou préfixe de secret hors des listes fermées
+{
+    LET $base = object::extend(fn::test_connector_test_echo().header, { version: "0.2.0" });
+    LET $svix = array::find($base.triggers, |$t| $t.id = "svix");
+    LET $check = |$signature: object| fn::connect_definition_check({ data: object::extend($base, { triggers: [object::extend($svix, { signature: object::extend($svix.signature, $signature) })] }), connector: "test_echo", version: "0.2.0", major: 0, operations: fn::test_connector_test_echo().profiles, schemes: { auth: ["none", "api_key_header", "api_key_query", "basic", "bearer", "oauth2_code", "oauth2_client_credentials", "oauth2_jwt_bearer", "github_app_installation", "composite_key", "aws_sigv4"], apply: ["none", "api_key_header", "api_key_query", "basic", "bearer", "composite_key", "aws_sigv4"], verification: ["hmac", "shared_token", "ed25519", "rsa_sha256"], handshake: ["slack_url_verification", "ms_graph_validation_token", "google_channel_sync", "meta_hub_challenge", "dropbox_challenge", "zoom_url_validation", "asana_hook_secret", "twitter_crc", "notion_verification_token"], encoder: ["mime_base64url", "multipart_related", "multipart_form_data", "form_brackets"], subscription: ["google_watch", "ms_graph_subscription", "stripe_webhook_endpoint", "github_hook", "shopify_webhook_subscription", "brevo_webhook", "qonto_webhook_subscription", "pennylane_webhook_subscription"] } });
+    RETURN ($check({})).valid
+        AND !($check({ list: { form: "spaced", signature: "v1" } })).valid
+        AND !($check({ secret_encoding: "hex" })).valid
+        AND !($check({ secret_prefix: "whsec avec espace" })).valid
+        AND !($check({ id_header: "Svix Id" })).valid
+        AND !($check({ content: "id.body" })).valid;
+};
+
 -- test: en-tête refusé : valeur inconnue d'un paramètre de signature, schéma retiré de la liste fermée
 {
     LET $base = object::extend(fn::test_connector_test_echo().header, { version: "0.2.0" });

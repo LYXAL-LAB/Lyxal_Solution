@@ -137,7 +137,11 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_failure($errors: object, $respons
     -- Erreurs d'utilisateur d'une mutation GraphQL (userErrors de Shopify, pointeur déclaré)
     LET $user_errors = IF $style = "graphql_errors" AND $errors.user_errors IS NOT NONE { fn::connect_declared_pointer($body, $errors.user_errors) } ELSE { NONE };
     LET $user_failed = type::is_array($user_errors) AND array::len($user_errors) > 0;
-    LET $success = $status >= 200 AND $status < 300 AND ($style != "slack_ok" OR $body.ok = true) AND !$graphql_errors AND !$user_failed;
+    -- Code rendu dans un succès (success_code : codeRetour de Chorus Pro) : toute valeur au
+    -- pointeur autre que la valeur de réussite est un refus ; pointeur sans valeur : succès
+    LET $returned = IF $style = "success_code" { fn::connect_declared_pointer($body, $errors.code) } ELSE { NONE };
+    LET $code_failed = $returned IS NOT NONE AND $returned != NULL AND $returned != $errors.success;
+    LET $success = $status >= 200 AND $status < 300 AND ($style != "slack_ok" OR $body.ok = true) AND !$graphql_errors AND !$user_failed AND !$code_failed;
     IF $success { RETURN NONE; };
     IF $status >= 200 AND $status < 300 AND $user_failed {
         LET $user_code = fn::connect_declared_text($user_errors[0].code);
@@ -149,12 +153,15 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_failure($errors: object, $respons
         ELSE IF $style = "slack_ok" { $body.error }
         ELSE IF $style = "graphql_errors" { $body.errors[0].extensions.code }
         ELSE IF $style = "json_pointer" { fn::connect_declared_pointer($body, $errors.code) }
+        ELSE IF $style = "success_code" { $returned }
         ELSE IF $style = "github" { $body.errors[0].code }
         ELSE IF $style = "meta" { $body.error.code }
         ELSE IF $style = "hubspot" { $body.category }
         ELSE { NONE };
     LET $provider = fn::connect_declared_text($found);
-    LET $details = fn::connect_declared_compact({ status: $status, provider_code: IF type::is_string($provider) { $provider } ELSE { NONE } });
+    LET $details = fn::connect_declared_compact({ status: $status, provider_code: IF type::is_string($provider) AND ($style != "success_code" OR string::len($provider) <= 128) { $provider } ELSE { NONE } });
+    -- Refus rendu dans une réponse 2xx : jamais repris, quel que soit le code
+    IF $code_failed AND $status >= 200 AND $status < 300 { RETURN { code: "CONNECT_REMOTE_REJECTED", details: $details }; };
     -- Attente : en-tête Retry-After, sinon coût GraphQL (extensions.cost : coût demandé moins
     -- coût disponible, divisé par le débit de reconstitution, en secondes entières)
     LET $cost = $body.extensions.cost;
@@ -196,7 +203,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_failure($errors: object, $respons
         RETURN { code: "CONNECT_INPUT_INVALID", details: object::extend($details, { param: $body.errors[0].field }) };
     };
     RETURN { code: "CONNECT_REMOTE_REJECTED", details: $details };
-} COMMENT "Interne (opérations déclarées) : échec d'une réponse lu selon le style déclaré ($errors : http_status, stripe, google, graph, slack_ok, graphql_errors avec le pointeur user_errors facultatif, json_pointer avec le pointeur code, github, meta (Graph API de Meta : error.code), hubspot (category)) : NONE pour un succès (2xx ; ok vrai pour slack_ok ; sans errors ni userErrors pour graphql_errors), sinon { code (liste fermée : refus pour des userErrors non vides avec le code du premier ; débit avec retry_after, lu dans Retry-After, calculé par le coût GraphQL extensions.cost ou par x-ratelimit-reset de GitHub (403 ou 429 avec x-ratelimit-remaining à 0 ou Retry-After), indisponibilité, identifiants refusés (Meta : code 190), portée manquante (Meta : codes 10 et 200 à 299 ; HubSpot : MISSING_SCOPES ; GraphQL : ACCESS_DENIED de Shopify), débit de Meta (codes 4, 17, 32, 613, 80007, 130429, 131048, 131056) et de HubSpot (RATE_LIMITS), paramètre refusé par Stripe ou par la validation de GitHub (422, champ du premier élément de errors), refus), details ({ status, provider_code, retry_after, param }) }";
+} COMMENT "Interne (opérations déclarées) : échec d'une réponse lu selon le style déclaré ($errors : http_status, stripe, google, graph, slack_ok, graphql_errors avec le pointeur user_errors facultatif, json_pointer avec le pointeur code, github, meta (Graph API de Meta : error.code), hubspot (category), success_code avec le pointeur code et la valeur de réussite success (code rendu dans une réponse 2xx : toute autre valeur est un refus, CONNECT_REMOTE_REJECTED avec ce code de 128 caractères au plus, jamais le libellé)) : NONE pour un succès (2xx ; ok vrai pour slack_ok ; sans errors ni userErrors pour graphql_errors ; code égal à success ou absent pour success_code), sinon { code (liste fermée : refus pour des userErrors non vides avec le code du premier ; débit avec retry_after, lu dans Retry-After, calculé par le coût GraphQL extensions.cost ou par x-ratelimit-reset de GitHub (403 ou 429 avec x-ratelimit-remaining à 0 ou Retry-After), indisponibilité, identifiants refusés (Meta : code 190), portée manquante (Meta : codes 10 et 200 à 299 ; HubSpot : MISSING_SCOPES ; GraphQL : ACCESS_DENIED de Shopify), débit de Meta (codes 4, 17, 32, 613, 80007, 130429, 131048, 131056) et de HubSpot (RATE_LIMITS), paramètre refusé par Stripe ou par la validation de GitHub (422, champ du premier élément de errors), refus), details ({ status, provider_code, retry_after, param }) }";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_declared_next (interne)
@@ -210,24 +217,47 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_next($pagination: any, $p: object
     IF $style IN ["cursor_param", "page_token", "body_cursor", "continue_operation", "graphql_cursor"] {
         LET $cursor = fn::connect_declared_text(fn::connect_declared_pointer($body, $pagination.next));
         IF !type::is_string($cursor) OR string::len($cursor) = 0 { RETURN NONE; };
+        -- Fin par page vide (stop_on_empty : HelloAsso rend encore un jeton sur la dernière page)
+        IF $pagination.stop_on_empty = true {
+            LET $listed = IF $pagination.items IS NONE { $data } ELSE { fn::connect_declared_pointer($body, $pagination.items) };
+            IF !type::is_array($listed) OR array::len($listed) = 0 { RETURN NONE; };
+        };
         LET $key = IF $style IN ["body_cursor", "graphql_cursor"] { $pagination.field } ELSE IF $style = "continue_operation" { "cursor" } ELSE { $pagination.param };
         RETURN object::from_entries([[$key, $cursor]]);
     };
     IF $style IN ["next_url", "link_header"] {
         LET $url = IF $style = "next_url" { fn::connect_declared_pointer($body, $pagination.next) } ELSE { fn::connect_declared_link_next($p.response.headers.link) };
-        RETURN IF type::is_string($url) AND string::len($url) > 0 { { url: $url } } ELSE { NONE };
+        -- Adresse au pointeur : complète (« schéma://… ») ou chemin absolu (« /… ») ; un mot nu
+        -- (« null » en texte) n'est pas une adresse et n'annonce aucune suite
+        LET $address = $style = "link_header" OR (type::is_string($url) AND (string::starts_with($url, "/") OR string::contains($url, "://")));
+        -- Une adresse égale à celle de la page lue ne fait pas tourner l'appelant en rond
+        RETURN IF type::is_string($url) AND string::len($url) > 0 AND $address AND $url != $p.page.url { { url: $url } } ELSE { NONE };
     };
     IF $style IN ["offset_limit", "page_number"] {
         LET $items = IF $pagination.items IS NONE { $data } ELSE { fn::connect_declared_pointer($body, $pagination.items) };
         IF !type::is_array($items) OR array::len($items) = 0 { RETURN NONE; };
         LET $size = IF type::is_number($pagination.size) { $pagination.size } ELSE { fn::connect_declared_bind($pagination.size, $p) };
-        IF type::is_number($size) AND array::len($items) < $size { RETURN NONE; };
         LET $current = $p.page[$pagination.param];
+        -- Total déclaré (Spendesk : une page demandée après la dernière est une erreur) : la
+        -- suite s'arrête quand les éléments lus atteignent le total, jamais sur la taille de la page
+        IF $pagination.total IS NOT NONE {
+            LET $total = fn::connect_declared_pointer($body, $pagination.total);
+            IF !type::is_number($total) { RETURN NONE; };
+            IF $style = "offset_limit" {
+                LET $seen = ($current ?? $pagination.start ?? 0) + array::len($items);
+                RETURN IF $seen < $total { object::from_entries([[$pagination.param, $seen]]) } ELSE { NONE };
+            };
+            IF !type::is_number($size) OR $size <= 0 { RETURN NONE; };
+            LET $first_page = $pagination.declared_start ?? 1;
+            LET $number = $current ?? $pagination.start ?? $first_page;
+            RETURN IF ($number - $first_page + 1) * $size < $total { object::from_entries([[$pagination.param, $number + 1]]) } ELSE { NONE };
+        };
+        IF type::is_number($size) AND array::len($items) < $size { RETURN NONE; };
         LET $next = IF $style = "offset_limit" { ($current ?? $pagination.start ?? 0) + array::len($items) } ELSE { ($current ?? $pagination.start ?? 1) + 1 };
         RETURN object::from_entries([[$pagination.param, $next]]);
     };
     RETURN NONE;
-} COMMENT "Interne (opérations déclarées) : page suivante selon la pagination déclarée ($pagination), la réponse ($p) et la sortie ($data) : { <param> : curseur ou jeton } (cursor_param, page_token), { <field> : curseur } (body_cursor, graphql_cursor : variable), { cursor } (continue_operation), { url } (next_url, link_header), { <param> : décalage ou numéro } (offset_limit, page_number : page pleine seulement) ; NONE sur la dernière page (has_more faux, valeur absente ou vide)";
+} COMMENT "Interne (opérations déclarées) : page suivante selon la pagination déclarée ($pagination), la réponse ($p) et la sortie ($data) : { <param> : curseur ou jeton } (cursor_param, page_token ; stop_on_empty : aucune suite après une page sans élément), { <field> : curseur } (body_cursor, graphql_cursor : variable), { cursor } (continue_operation), { url } (next_url, link_header : adresse complète, ou chemin absolu « /… » que Rust rend complet sur l'adresse de base ; un texte au pointeur de next_url qui n'est ni l'un ni l'autre n'annonce aucune suite ; jamais l'adresse de la page lue), { <param> : décalage ou numéro } (offset_limit, page_number : page pleine seulement ; avec le pointeur total : tant que les éléments lus, décalage plus éléments ou rang de la page fois sa taille, restent sous le total) ; NONE sur la dernière page (has_more faux, valeur absente ou vide, total atteint ou illisible)";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_declared_body (interne)
@@ -270,7 +300,10 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_request($op: object, $p: object) 
     });
     -- Page suivante donnée par une adresse complète (next_url, link_header)
     IF $page IS NOT NONE AND $style IN ["next_url", "link_header"] {
-        RETURN object::extend($base, { url: $page.url });
+        -- Chemin absolu « /… » : rendu complet par Rust sur l'adresse de base, celle de
+        -- l'opération si elle en déclare une
+        LET $relative = type::is_string($page.url) AND string::starts_with($page.url, "/");
+        RETURN object::extend($base, fn::connect_declared_compact({ url: $page.url, base_url: IF $relative { $http.base_url } ELSE { NONE } }));
     };
     LET $query = fn::connect_declared_fields($http.query, $p);
     LET $paged = $page IS NOT NONE AND $style IN ["cursor_param", "page_token", "offset_limit", "page_number"] AND $page[$pagination.param] IS NOT NONE;
@@ -283,7 +316,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_request($op: object, $p: object) 
     }));
     LET $body = fn::connect_declared_body($http.body, $p, $cursor);
     RETURN IF $body IS NONE { $request } ELSE { object::extend($request, { body: $body }) };
-} COMMENT "Opérations déclarées (accès lyxal_connect_runner, appelée par ConnectorRunner) : description de requête d'une opération déclarée ($op : http, pagination) avec les paramètres ($p : input, config, account, page, language) : méthode, adresse de base propre à l'opération (base_url : autre hôte déclaré du connecteur), segments (trailing_slash : barre oblique finale exigée par le fournisseur, chemins de Django REST Framework), paramètres et en-têtes liés (valeurs absentes omises), en-têtes JSON (json_headers, sérialisés par Rust), corps (json, form, graphql, encoder), auth ; page suivante ajoutée selon la pagination (paramètre, champ du corps, variable GraphQL, ou adresse complète url)";
+} COMMENT "Opérations déclarées (accès lyxal_connect_runner, appelée par ConnectorRunner) : description de requête d'une opération déclarée ($op : http, pagination) avec les paramètres ($p : input, config, account, page, language) : méthode, adresse de base propre à l'opération (base_url : autre hôte déclaré du connecteur), segments (trailing_slash : barre oblique finale exigée par le fournisseur, chemins de Django REST Framework), paramètres et en-têtes liés (valeurs absentes omises), en-têtes JSON (json_headers, sérialisés par Rust), corps (json, form, graphql, encoder), auth ; page suivante ajoutée selon la pagination (paramètre, champ du corps, variable GraphQL, ou adresse url : complète, ou chemin absolu « /… » rendu complet par Rust sur l'adresse de base)";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_declared_response
@@ -299,7 +332,9 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_response($op: object, $p: object)
     LET $output = IF $op.output.key IS NONE { $data } ELSE { object::from_entries([[$op.output.key, $data]]) };
     -- Départ donné par l'appelant : le paramètre de page lié à une entrée (offset, page) sert de départ à la première page
     LET $first = IF $op.pagination.style IN ["offset_limit", "page_number"] AND $op.http.query IS NOT NONE { fn::connect_declared_bind($op.http.query[$op.pagination.param], $p) } ELSE { NONE };
-    LET $pagination = IF type::is_int($first) { object::extend($op.pagination, { start: $first }) } ELSE { $op.pagination };
+    -- Rang de la première page de la liste (declared_start) : gardé pour compter les pages lues sous un total
+    LET $declared = object::extend($op.pagination ?? {}, { declared_start: $op.pagination.start ?? 1 });
+    LET $pagination = IF $op.pagination IS NONE { NONE } ELSE IF type::is_int($first) { object::extend($declared, { start: $first }) } ELSE { $declared };
     LET $next = fn::connect_declared_next($pagination, $p, $data);
     RETURN fn::result_ok(IF $next IS NONE { { output: $output } } ELSE { { output: $output, next: $next } });
 } COMMENT "Opérations déclarées (accès lyxal_connect_runner, appelée par ConnectorRunner) : lit la réponse d'une opération déclarée ($op : errors, output, pagination) avec les paramètres ($p : response, input, page, language) : échec selon le style d'erreur (code de la liste fermée), sinon fn::result_ok({ output (valeur au pointeur, sous la clé déclarée ; corps entier par défaut ; pointeur sans valeur : CONNECT_RESPONSE_INVALID), next (page suivante déclarée) })";

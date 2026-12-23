@@ -2373,12 +2373,13 @@ la chaîne stable ; la relecture humaine des points 1, 2 et 4 du §6.3 fixe le d
 
 ## 17. Lot M — moyens d'authentification manquants (validé en partie, voir §17.13)
 
-> **État : validé en partie (§17.13), PR M1, CM1, M2 et CM2 réalisées (CM1 : §17.17, décisions hors plan validées par le CTO le 2026-12-22 (délégation) ; M2 : §17.18, décisions hors plan validées par le CTO le 2026-12-23 (délégation) ; CM2 : §17.19, décisions hors plan validées par le CTO le 2026-12-23 (délégation)).** Le gabarit de l'en-tête du jeton
+> **État : validé en partie (§17.13), PR M1, CM1, M2, CM2 et F1 réalisées (CM1 : §17.17, décisions hors plan validées par le CTO le 2026-12-22 (délégation) ; M2 : §17.18, décisions hors plan validées par le CTO le 2026-12-23 (délégation) ; CM2 : §17.19, décisions hors plan validées par le CTO le 2026-12-23 (délégation) ; F1 : §17.20, décisions hors plan validées par le CTO le 2026-12-23 (délégation)).** Le gabarit de l'en-tête du jeton
 > (**L47**) et le moyen « session » (**L48**) sont écrits et décrits par le `README.md`
 > (« Jeton de session et gabarit de l'en-tête du jeton (lot M1) ») ; les écarts sont au §17.16,
 > validés par le CTO le 2026-12-22 (délégation) ; les en-têtes secrets joints à un jeton (**L49**) sont écrits et décrits
 > par le `README.md` (« En-têtes secrets joints à un jeton (lot M2) ») ; les connecteurs `chorus_pro` et `bridge` sont écrits et décrits
-> par le `README.md` (« Connecteurs Chorus Pro et Bridge (lot CM2) »). Les autres PR (F1, M3, CM3, F2) restent à faire ; M3 (**L50**) et
+> par le `README.md` (« Connecteurs Chorus Pro et Bridge (lot CM2) ») ; les formats hors authentification (**L51**) sont écrits et décrits
+> par le `README.md` (« Formats hors authentification (lot F1) »). Les autres PR (M3, CM3, F2) restent à faire ; M3 (**L50**) et
 > les deux besoins du groupe B (§17.8), **besoins cryptographiques signalés**
 > (`lyxal_standards_and_checklist.md` §11.3), attendent la décision du CTO : aucune
 > implémentation avant validation explicite.
@@ -2454,7 +2455,7 @@ C6 et C6 bis, non relus chez le fournisseur pour ce plan.
 | Signature HMAC-SHA1 | **Non, interdit** | `API_CONTRACT.md` : `verify_external_hmac_sha1` « vérification seulement : aucune fonction de signature HMAC-SHA1 n'est offerte » |
 | `x-ha-signature` (HelloAsso) | **Oui** | vérification `hmac` : `algorithm` `sha256`, `encoding` `hex` et `content` `body` sont les valeurs par défaut (`CONNECTORS.md` §14) ; il manque seulement l'origine du secret (§17.9) |
 | Svix | **Non** | `Content::of` (`src/webhook/verify.rs`) n'a pas de contenu `id.timestamp.body` ; le secret est pris tel quel, jamais décodé de Base64 ; la liste d'un en-tête est de la forme `k=v,…` |
-| Secret partagé `x-swan-secret` (Swan) | **Semble couvert, à confirmer** | vérification `shared_token` avec `{ header }` (`src/webhook/verify.rs`) ; le lot C6 bis l'a pourtant noté comme besoin : raison à relire à la PR F1 (la création d'un webhook Swan prend le secret en entrée et a été exclue) |
+| Secret partagé `x-swan-secret` (Swan) | **Semble couvert, à confirmer** | vérification `shared_token` avec `{ header }` (`src/webhook/verify.rs`) ; le lot C6 bis l'a pourtant noté comme besoin : relu à la PR F1 (§17.20 point 16) : la vérification suffit ; il manque le déclencheur du connecteur, à écrire avec sa régénération (PR F2) |
 
 ### 17.4. Groupe A — conception
 
@@ -2771,7 +2772,7 @@ M1, M2 et F1 n'ajoutent aucun code : ils réutilisent `CONNECT_REMOTE_AUTH_FAILE
 | 2 | **CM1 — réalisée** (décisions hors plan : §17.17, validées par le CTO le 2026-12-22 (délégation)) | Connecteurs : `evoliz` (généré, 226 opérations), `inpi_rne` (écrit depuis les PDF, 14 lectures), `alma` (généré depuis 17 blocs de la référence, 16 opérations) | — | moyenne |
 | 3 | **M2 — réalisée** (décisions hors plan : §17.18, validées par le CTO le 2026-12-23 (délégation)) | En-têtes secrets joints à un jeton (L49), encodage Base64 d'un en-tête composé | **Chorus Pro** (factures au secteur public), **Bridge** | petite |
 | 4 | **CM2 — réalisée** (décisions hors plan : §17.19, validées par le CTO le 2026-12-23 (délégation)) | Connecteurs : `chorus_pro` (généré depuis la copie publique de betagouv de l'API « Factures », 22 opérations ; autres API reportées, portail PISTE injoignable le 2026-12-23), `bridge` (généré depuis 43 blocs de la référence, 41 opérations) | — | moyenne |
-| 5 | **F1** | Formats (L51) : Svix, pagination par total, fin par page vide ; reprise de `payfit` (webhooks), `spendesk` (15 listes), `helloasso` (listes à jeton, déclencheur `x-ha-signature`) | trois connecteurs livrés complétés | petite |
+| 5 | **F1 — réalisée** (décisions hors plan : §17.20, validées par le CTO le 2026-12-23 (délégation)) | Formats (L51) : Svix, pagination par total, fin par page vide ; reprise de `payfit` (webhooks), `spendesk` (14 listes), `helloasso` (listes à jeton, déclencheur `x-ha-signature`) ; en plus : refus rendu dans un succès et page suivante en adresse relative, `chorus_pro` et `bridge` sans fonction propre | trois connecteurs livrés complétés, deux allégés | petite |
 | 6 | **M3** | Signature HTTP (L50) : `lyxal_outbound`, clé de l'application, `test_auth` | **Fintecture** | moyenne |
 | 7 | **CM3** | Connecteur `fintecture` (blocs OpenAPI de la référence, à confirmer) | — | petite |
 | 8 | **F2** | Union GraphQL : style d'erreur, générateur, `swan` régénéré | motif des rejets de Swan | moyenne |
@@ -2854,7 +2855,7 @@ produit) restent à écrire après M1.
 ### 17.15. Checklist du lot M (`lyxal_standards_and_checklist.md` §13)
 
 Cases cochées pour les **PR M1 et M2** seulement (« M1 : fait », « M2 : fait ») ; chaque case
-reste ouverte pour les PR suivantes.
+reste ouverte pour les PR suivantes. PR F1 : §17.20, « Checklist de F1 ».
 
 * [ ] **Architecture** : `lyxal_outbound` (mécanismes sans état) et `lyxal_connect` seulement ;
   aucune dépendance nouvelle entre modules ; déclarations en données, protocole en Rust.
@@ -3214,6 +3215,131 @@ recherche sans critère comme essai de connexion, codes `codeRetour`, taille des
 et téléchargés (réponses bornées à 4 Mio), quotas de PISTE ; opérations de l'application de
 Bridge appelées avec un jeton d'utilisateur, partage du débit entre connexions d'une même
 application, `next_uri` de la dernière page, durée réelle du jeton.
+
+### 17.20. Exécution de la PR F1 (faite) — décisions hors plan de F1 (validées par le CTO le 2026-12-23 (délégation))
+
+Réalisé, sans compte créé ni appel réel : les trois formats du §17.9 (vérification Svix,
+pagination par total, fin par page vide), les deux formats facultatifs demandés avec le lot
+(refus rendu dans un succès, page suivante en adresse relative) et la reprise de cinq
+connecteurs (`payfit`, `helloasso`, `spendesk`, `chorus_pro`, `bridge`) ; description :
+`README.md`, « Formats hors authentification (lot F1) », et `CONNECTORS.md` §5, §11, §13 et §14.
+`lyxal_crypto`, `lyxal_outbound` et `lyxal_core` ne sont pas touchés ; aucune table, aucun
+champ, aucun code d'erreur, aucune fonction publique SurrealQL nouvelle, aucune dépendance
+nouvelle. Svix n'a demandé aucune primitive : la clé décodée de Base64 est importée par
+`ExternalHmacKey` et vérifiée par le HMAC-SHA256 existant.
+
+Changé : `src/package/{format,mod}.rs` (format et contrôle du paquet), `src/webhook/verify.rs`
+et `src/webhooks.rs` (Svix, secret encodé), `src/models/webhook.rs`, `src/request.rs` et
+`src/client.rs` (adresse relative), `functions/connect_declared.surql`,
+`functions/connect_publish.surql`, `functions/connect_webhook.surql`,
+`functions/connect_webhook_secret.surql`, `seeds/connect_i18n.surql` (deux libellés de
+déclencheurs), le générateur et ses essais, les cinq paquets et leurs cas, les connecteurs
+d'essai `test_openapi` et `test_echo`. Supprimés : `connectors/chorus_pro/functions/` (22
+fonctions de réponse et une aide), `connectors/bridge/functions/` (12 fonctions de réponse et
+leurs aides), le réglage `[functions] response` du générateur.
+
+Décisions prises pendant l'exécution, absentes du plan ou qui le précisent, validées par le CTO le 2026-12-23
+(délégation) :
+
+1. **`pagination.total` aussi sur `offset_limit`** (le §17.9 ne nomme que `page_number`) : le
+   plan comptable de Spendesk (`account_list`) se lit par décalage (`offset`, `fetch`) et rend
+   `totalResults`. Suite tant que le décalage plus les éléments lus reste sous le total.
+2. **Taille connue exigée avec `page_number` et `total`** : `size` est un nombre, ou une entrée
+   obligatoire ou à valeur par défaut ; sinon le paquet est refusé (`declaration`), car le
+   nombre d'éléments lus ne se calcule pas. Calcul : `(numéro − première page + 1) × taille <
+   total`. Total absent ou non numérique : fin de liste. Spendesk : `page_size` reçoit la
+   valeur par défaut 30 du service (`[inputs.defaults]`).
+3. **Spendesk : quatorze listes, non quinze** : treize par pages et le plan comptable par
+   décalage ; `wallet_load_list` ne rend pas de total et reste sans pagination déclarée.
+4. **Sortie des listes converties sous une clé** (`{ suppliers: […] }`,
+   `{ organizations: […] }`) au lieu du corps entier : rupture du contrat de sortie de 14
+   opérations de Spendesk et de 3 de HelloAsso, sans appelant dans le dépôt.
+5. **Svix, précisions du format** : la forme de liste `versioned` admet `timestamp_header` et
+   refuse `list.timestamp` et `prefix` ; `id_header` est exigé avec le contenu
+   `id.timestamp.body` et refusé sans lui ; `secret_encoding` n'est admis qu'avec un secret
+   `supplied` ou `provider` ; `secret_prefix` (16 caractères au plus, lettres, chiffres, `_`,
+   `-`) seulement avec `secret_encoding`. Valeur inconnue de `list.form` ou de
+   `secret_encoding` : jamais acceptée à la vérification, même si elle avait passé le contrôle.
+6. **Secret encodé contrôlé à la saisie** : un secret `supplied` qui ne se décode pas (préfixe
+   retiré, Base64) est refusé à la création du point d'arrivée et à la rotation
+   (`CONNECT_INVALID_PARAMETERS`), plutôt qu'accepté puis jamais vérifiable. Pour cela, les
+   résultats de `fn::connect_webhook_create` et de `fn::connect_webhook_rotate_begin` portent
+   `secret_encoding` et `secret_prefix` du déclencheur (contrat changé : champs ajoutés,
+   `WebhookCreated` et `WebhookRotateBegun`).
+7. **Déclencheur de PayFit sans type d'événement** : la forme des charges remises par Svix
+   n'est pas documentée publiquement ; événements dédoublonnés par `svix-id`, `event_type`
+   non déclaré. La version du paquet (`0.1.1`) est écrite à la main dans `connector.json` : le
+   générateur ne compte pas un déclencheur écrit à la main comme un écart.
+8. **Déclencheur de HelloAsso** : `webhook_manual`, clé de signature du partenaire saisie, type
+   lu dans `/eventType` ; l'enregistrement de l'adresse par l'API (qui rend la clé) reste à
+   faire (ROADMAP).
+9. **Refus rendu dans un succès : style `success_code`** (point facultatif 5 du lot) :
+   `{ style, code, success }`, `success` scalaire (texte de 128 caractères au plus, nombre ou
+   booléen), exigé pour ce style et refusé pour les autres. Valeur absente ou nulle au
+   pointeur : succès (les réponses de dépôt de Chorus Pro ne portent pas toutes `codeRetour`).
+   Hors 2xx : statuts HTTP, avec la valeur du pointeur en `provider_code` quand elle est là.
+   Écarts avec les fonctions supprimées de Chorus Pro : un corps 2xx qui n'est pas un objet est
+   rendu tel quel (il était refusé en `CONNECT_RESPONSE_INVALID`) ; un refus hors 2xx porte
+   `provider_code` quand le corps a un `codeRetour`.
+10. **Page suivante en adresse relative** (point facultatif 6) : un chemin absolu (`/…`, jamais
+    `//`, sans barre oblique inverse, espace ni caractère de contrôle, 8 Kio au plus) est admis
+    dans `url` d'une description de requête et rendu complet par Rust (`src/request.rs`,
+    `src/client.rs`) sur l'adresse de base de l'opération ; l'origine obtenue doit être celle
+    de l'adresse de base (sinon `CONNECT_REQUEST_INVALID`), puis les contrôles ordinaires de la
+    destination s'appliquent. `lyxal_outbound` n'est pas touché.
+11. **Mot nu et adresse inchangée d'un `next_url` : fin de liste** : une valeur qui ne commence
+    pas par `/` et ne contient pas `://` (le `"null"` de la dernière page de Bridge) n'annonce
+    aucune suite, de même qu'une adresse égale à celle de la page lue. Changement pour tous les
+    connecteurs à `next_url` (Microsoft, Evoliz, WhatsApp, Lucca, RNB, Data Fair, Melodi) : une
+    telle valeur échouait auparavant à la requête suivante. `link_header` n'est pas concerné.
+    Conséquence dans les cas enregistrés : le générateur écrit une adresse (`<base>/page-2`) à
+    la place du mot d'une réponse synthétisée — 542 cas de `microsoft`, 4 de `rnb`, 1 de
+    `whatsapp` et 1 de `insee_melodi` régénérés ; `data_ademe` et `data_laposte` (1 cas
+    chacun) corrigés à la main de la même façon, leurs descriptions ayant changé chez l'éditeur
+    depuis leur génération (régénération hors du lot).
+12. **Fonctions propres supprimées et réglage `[functions] response` retiré** (zéro dette) :
+    plus aucun connecteur ne l'utilise ; ses essais (`LotCM2`) sont remplacés par ceux du lot
+    (`LotF1`). Le format `functions: { request, response }` d'une opération reste (`inpi_rne`,
+    opérations écrites à la main).
+13. **Contenus de fichier de Chorus Pro** (constat de relecture de la PR 323) : réglage nouveau
+    `[inputs] base64_content` (noms de propriétés) ; `fichier_facture` et `fichier_flux`
+    reçoivent `max_length` 4 000 000 et la règle `base64` du Core, au lieu de la limite par
+    défaut des textes (4 096, qui refusait tout fichier de plus de 3 Kio). La limite est
+    choisie sous celle du corps d'une requête (`MAX_BODY_BYTES`, 4 Mio = 4 194 304 octets,
+    `src/request.rs`) : 4 000 000 de caractères, soit un fichier de 3 000 000 d'octets, et
+    194 304 octets pour le reste du corps JSON. Aucun autre champ du connecteur ne porte un
+    contenu (les pièces jointes sont désignées par identifiant) ; `payfit`, `spendesk`,
+    `helloasso` et `bridge` n'ont aucune entrée de contenu de fichier.
+14. **Description de Spendesk relue** le 2026-12-23 (empreinte nouvelle dans `coverage.md`) :
+    aucune opération ajoutée ni retirée, 14 modifiées par les réglages du lot ; trois
+    propositions d'interrogation de plus au rapport (non retenues dans ce lot).
+15. **Connecteurs d'essai** : `test_openapi` passe de 13 à 18 opérations (version `0.1.1`) —
+    total par pages, total par décalage, page vide, adresse relative, refus dans un succès —
+    avec cinq cas écrits à la main (`.fin`, `.suite`, `.refus`) ; `test_echo` reçoit le
+    déclencheur `svix` ; paquet refusé `packages_refused/total_sans_taille`. Dans les cas
+    générés, une liste à total porte le total 1 000 (`CASE_TOTAL`) pour annoncer une suite.
+16. **`x-swan-secret` relu** (§17.3) : la vérification `shared_token` avec `{ header }` le
+    couvre ; rien n'est changé dans ce lot. Le déclencheur `webhook_manual` de `swan` est à
+    écrire avec sa régénération (PR F2).
+
+**Checklist de F1** (`lyxal_standards_and_checklist.md` §13) : *Architecture* — `lyxal_connect`
+seulement, protocole en Rust (clé décodée, adresse rendue complète), déclarations en données.
+*Core* — entrées et formes par le moteur du Core (`fn::connect_definition_check`, règle
+`base64` des contenus de fichier) ; aucune règle réécrite, aucun manque. *SurrealQL* — aucune
+fonction publique nouvelle ; `fn::connect_declared_*`, `fn::connect_trigger_problems`,
+`fn::connect_definition_check`, `fn::connect_webhook_create` et `_rotate_begin` modifiées ;
+aucun schéma changé. *Possibilités SurrealDB* — sans objet (aucune table, aucun champ, aucun
+index). *Rust* — aucun `panic!`, secret décodé tenu en `SecretBytes` jusqu'à l'import de la clé,
+tout appel par `lyxal_outbound`. *Erreurs* — aucun code nouveau. *Événements* — aucun.
+*Cryptographie* — aucune primitive ni dépendance nouvelle (Base64 par la crate `base64` déjà
+employée). *Zéro dette* — fonctions propres et réglage du générateur supprimés, sans alias.
+*Validation CTO* — lot validé le 2026-12-22 (délégation) ; décisions ci-dessus **non
+validées**.
+
+**À confirmer aux essais réels** : en-têtes `svix-*` posés par PayFit et forme des charges ;
+page vide en fin des listes de l'annuaire de HelloAsso ; total rendu sur chaque page par
+Spendesk ; `codeRetour` et taille réellement admise d'un fichier chez Chorus Pro ; `next_uri`
+de la dernière page de Bridge.
 
 ## Annexe A — Décisions L1 à L32 en vigueur
 

@@ -82,7 +82,7 @@ use crate::models::{
 use crate::store::ConnectStore;
 use crate::subscriptions::{self, Rotated, SubscriptionOutcome, SUBSCRIPTION_FAILED};
 use crate::tokens::{datetime_from_unix, now_unix};
-use crate::webhook::verify::public_key_readable;
+use crate::webhook::verify::{encoded_secret_readable, public_key_readable};
 use crate::webhook::{WebhookReceiver, WEBHOOK_PATH};
 use crate::MODULE_ID;
 
@@ -322,13 +322,21 @@ fn invalid_parameters(detail: &str) -> ConnectError {
     ConnectError::refused(INVALID_PARAMETERS, detail.to_string())
 }
 
-/// Un secret saisi pour une signature asymétrique doit être une clé publique lisible.
-fn check_supplied(verification: &str, secret: &SecretString) -> ConnectResult<()> {
-    if public_key_readable(verification, secret) {
-        Ok(())
-    } else {
-        Err(invalid_parameters("clé publique illisible"))
+/// Un secret saisi pour une signature asymétrique doit être une clé publique lisible ; un
+/// secret que le déclencheur déclare encodé (`secret_encoding`, Svix) doit se décoder.
+fn check_supplied(
+    verification: &str,
+    encoding: Option<&str>,
+    prefix: Option<&str>,
+    secret: &SecretString,
+) -> ConnectResult<()> {
+    if !public_key_readable(verification, secret) {
+        return Err(invalid_parameters("clé publique illisible"));
     }
+    if !encoded_secret_readable(encoding, prefix, secret) {
+        return Err(invalid_parameters("secret de signature mal encodé"));
+    }
+    Ok(())
 }
 
 impl Webhooks {
@@ -427,7 +435,12 @@ impl Webhooks {
         };
         let (secret, returned) = match (created.secret.as_str(), supplied) {
             ("supplied" | "provider", Some(secret)) => {
-                check_supplied(&created.verification, &secret)?;
+                check_supplied(
+                    &created.verification,
+                    created.secret_encoding.as_deref(),
+                    created.secret_prefix.as_deref(),
+                    &secret,
+                )?;
                 (Some(secret), false)
             }
             ("supplied", None) => {
@@ -1122,7 +1135,12 @@ impl Webhooks {
         let mut settled = true;
         let (secret, returned) = match (begun.secret.as_str(), supplied) {
             ("supplied", Some(secret)) => {
-                check_supplied(&begun.verification, &secret)?;
+                check_supplied(
+                    &begun.verification,
+                    begun.secret_encoding.as_deref(),
+                    begun.secret_prefix.as_deref(),
+                    &secret,
+                )?;
                 (Some(secret), false)
             }
             ("provider", Some(secret)) if subscription.is_none() => (Some(secret), false),

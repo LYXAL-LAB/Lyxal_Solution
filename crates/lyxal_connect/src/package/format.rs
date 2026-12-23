@@ -239,21 +239,31 @@ pub struct Signature {
     pub encoding: Option<String>,
     /// Contenu signé (liste fermée).
     pub content: Option<String>,
-    /// En-tête en liste `k=v,…` (Stripe).
+    /// En-tête en liste : `k=v,…` (Stripe) ou `v1,<signature> …` (Svix).
     pub list: Option<SignatureList>,
+    /// En-tête de l'identifiant du message, signé avec lui (contenu `id.timestamp.body`, Svix).
+    pub id_header: Option<String>,
+    /// Encodage du secret saisi (`base64` : clé du HMAC = octets décodés, Svix) ; absent : le
+    /// texte du secret tel quel.
+    pub secret_encoding: Option<String>,
+    /// Préfixe du secret saisi, retiré avant le décodage (`whsec_`).
+    pub secret_prefix: Option<String>,
     /// Unité de l'horodatage (`seconds`, `milliseconds`).
     pub timestamp_unit: Option<String>,
     /// Tolérance de l'horodatage, en secondes.
     pub tolerance_seconds: Option<i64>,
 }
 
-/// En-tête de signature en liste `k=v,…` : clés de l'horodatage et des signatures.
+/// En-tête de signature en liste : clés de l'horodatage et des signatures.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct SignatureList {
-    /// Clé de l'horodatage (`t`).
+    /// Forme de la liste : `pairs` (défaut : `k=v` séparés par des virgules, Stripe) ou
+    /// `versioned` (`<version>,<signature>` séparés par des espaces, Svix).
+    pub form: Option<String>,
+    /// Clé de l'horodatage (`t`), forme `pairs` seulement.
     pub timestamp: Option<String>,
-    /// Clé des signatures (`v1`).
+    /// Clé (`pairs` : `v1`) ou version (`versioned` : `v1`) des signatures.
     pub signature: String,
 }
 
@@ -457,6 +467,13 @@ pub struct Pagination {
     pub start: Option<i64>,
     /// Opération de la suite (`continue_operation`).
     pub operation: Option<String>,
+    /// Pointeur JSON du nombre total d'éléments de la liste (`page_number`, `offset_limit`) :
+    /// la suite s'arrête quand les pages lues atteignent ce total, pas sur une page incomplète.
+    pub total: Option<String>,
+    /// Pas de page suivante après une page sans élément, même si la réponse porte encore un
+    /// jeton (`cursor_param`, `page_token` ; HelloAsso).
+    #[serde(default)]
+    pub stop_on_empty: bool,
 }
 
 /// Lecture déclarée des erreurs (liste fermée de styles).
@@ -465,8 +482,11 @@ pub struct Pagination {
 pub struct Errors {
     /// Style.
     pub style: String,
-    /// Pointeur JSON du code du fournisseur (`json_pointer`).
+    /// Pointeur JSON du code du fournisseur (`json_pointer`, `success_code`).
     pub code: Option<String>,
+    /// Valeur du code d'une réponse réussie (`success_code` : texte, nombre ou booléen) ; toute
+    /// autre valeur au pointeur `code` d'une réponse 2xx est un refus du fournisseur.
+    pub success: Option<Value>,
     /// Pointeur JSON des erreurs d'utilisateur d'une mutation GraphQL (`graphql_errors` :
     /// `userErrors` de Shopify) ; une liste non vide est un refus.
     pub user_errors: Option<String>,
@@ -543,4 +563,5 @@ pub const ERROR_STYLES: &[&str] = &[
     "github",
     "meta",
     "hubspot",
+    "success_code",
 ];

@@ -118,10 +118,13 @@ DEFINE FUNCTION OVERWRITE fn::connect_trigger_problems($t: object) -> array {
     LET $sig = $t.signature ?? {};
     LET $content = $sig.content ?? "body";
     -- Contenus signés qui portent un horodatage : lu dans un en-tête ou dans la liste de l'en-tête
-    LET $timed = $content IN ["timestamp.body", "timestamp+body", "v0:timestamp:body", "method+url+body+timestamp"];
+    LET $timed = $content IN ["timestamp.body", "timestamp+body", "v0:timestamp:body", "method+url+body+timestamp", "id.timestamp.body"];
     LET $has_stamp = $sig.timestamp_header IS NOT NONE OR $sig.list.timestamp IS NOT NONE;
-    -- Paramètres propres au HMAC (algorithme, liste) ; communs aux schémas signés
-    LET $hmac_only = [$sig.algorithm, $sig.list];
+    -- Liste « version,signature » séparée par des espaces (Svix) : horodatage dans son en-tête
+    LET $versioned = $sig.list.form = "versioned";
+    -- Paramètres propres au HMAC (algorithme, liste, identifiant signé, forme du secret) ;
+    -- communs aux schémas signés
+    LET $hmac_only = [$sig.algorithm, $sig.list, $sig.id_header, $sig.secret_encoding, $sig.secret_prefix];
     LET $signed_only = [$sig.encoding, $sig.content, $sig.timestamp_header, $sig.timestamp_unit, $sig.tolerance_seconds];
     -- Poignées de main qui portent le secret de signature (origine handshake)
     LET $learning = $t.handshake IN ["asana_hook_secret", "notion_verification_token"];
@@ -130,7 +133,12 @@ DEFINE FUNCTION OVERWRITE fn::connect_trigger_problems($t: object) -> array {
         IF $t.verification = "hmac" AND $sig.header IS NONE { [[$field, "CONNECT_SIGNATURE_REQUIRED"]] } ELSE { [] },
         IF $t.verification IN ["hmac", "ed25519", "rsa_sha256"] AND $timed AND !$has_stamp { [[$field, "CONNECT_SIGNATURE_REQUIRED"]] } ELSE { [] },
         IF $t.verification = "hmac" AND $sig.pointer IS NOT NONE { [[$field, "CONNECT_SIGNATURE_INVALID"]] } ELSE { [] },
-        IF $sig.list IS NOT NONE AND ($sig.prefix IS NOT NONE OR $sig.timestamp_header IS NOT NONE) { [[$field, "CONNECT_SIGNATURE_INVALID"]] } ELSE { [] },
+        IF $sig.list IS NOT NONE AND ($sig.prefix IS NOT NONE OR ($sig.timestamp_header IS NOT NONE AND !$versioned) OR ($sig.list.timestamp IS NOT NONE AND $versioned)) { [[$field, "CONNECT_SIGNATURE_INVALID"]] } ELSE { [] },
+        -- Identifiant du message signé (Svix) : son en-tête, et lui seul, avec le contenu qui le porte
+        IF ($content = "id.timestamp.body") != ($sig.id_header IS NOT NONE) { [[$field, "CONNECT_SIGNATURE_INVALID"]] } ELSE { [] },
+        -- Secret encodé (clé du HMAC décodée de Base64) ou préfixé : saisi, jamais tiré par Lyxal
+        -- ni appris d'une poignée de main ; préfixe seulement avec l'encodage
+        IF ($sig.secret_encoding IS NOT NONE AND $t.secret NOT IN ["supplied", "provider"]) OR ($sig.secret_prefix IS NOT NONE AND $sig.secret_encoding IS NONE) { [[$field, "CONNECT_SIGNATURE_INVALID"]] } ELSE { [] },
         -- Signatures asymétriques (Discord, Wise) : en-tête, clé publique saisie, aucun paramètre du HMAC
         IF $t.verification IN ["ed25519", "rsa_sha256"] AND $sig.header IS NONE { [[$field, "CONNECT_SIGNATURE_REQUIRED"]] } ELSE { [] },
         IF $t.verification IN ["ed25519", "rsa_sha256"] AND (array::any($hmac_only, |$v| $v IS NOT NONE) OR $sig.pointer IS NOT NONE OR $content = "url+sorted_params") { [[$field, "CONNECT_SIGNATURE_INVALID"]] } ELSE { [] },
@@ -152,7 +160,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_trigger_problems($t: object) -> array {
         -- Aucun en-tête de signature, de jeton ni de session gardé dans la boîte d'arrivée
         IF array::len(array::intersect($kept, array::filter([$sig.header, "authorization", "cookie", "proxy-authorization"], |$h| $h IS NOT NONE))) > 0 { [[$field, "CONNECT_HEADER_NOT_KEPT"]] } ELSE { [] }
     ]);
-} COMMENT "Interne (fn::connect_definition_check) : incohérences d'un déclencheur de webhook ($t) : en-tête de signature d'un HMAC paramétré ou d'une signature asymétrique, horodatage d'un contenu horodaté, paramètres propres à un schéma (CONNECT_SIGNATURE_INVALID), clé publique saisie (ed25519, rsa_sha256), en-tête ou pointeur d'un jeton partagé, cycle de vie d'un abonnement, routage d'un webhook d'application, origine du secret (provider : abonnement chez le fournisseur ; webhook d'application : saisi ; handshake : poignée de main qui le porte, sinon CONNECT_HANDSHAKE_REQUIRED), en-têtes gardés sans signature ni jeton. Liste de [champ, code]";
+} COMMENT "Interne (fn::connect_definition_check) : incohérences d'un déclencheur de webhook ($t) : en-tête de signature d'un HMAC paramétré ou d'une signature asymétrique, horodatage d'un contenu horodaté, liste de signatures (pairs : horodatage dans la liste ; versioned : dans son en-tête), identifiant signé (id_header avec le contenu id.timestamp.body seulement), secret encodé ou préfixé (saisi seulement ; préfixe avec l'encodage), paramètres propres à un schéma (CONNECT_SIGNATURE_INVALID), clé publique saisie (ed25519, rsa_sha256), en-tête ou pointeur d'un jeton partagé, cycle de vie d'un abonnement, routage d'un webhook d'application, origine du secret (provider : abonnement chez le fournisseur ; webhook d'application : saisi ; handshake : poignée de main qui le porte, sinon CONNECT_HANDSHAKE_REQUIRED), en-têtes gardés sans signature ni jeton. Liste de [champ, code]";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_poll_trigger_problems (interne)
@@ -282,8 +290,12 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_check($params: object) -> objec
                         pointer: $text,
                         algorithm: { pipeline: [{ rule: "enum", options: { allowed: ["sha256", "sha1"], case_sensitive: true } }] },
                         encoding: { pipeline: [{ rule: "enum", options: { allowed: ["hex", "base64"], case_sensitive: true } }] },
-                        content: { pipeline: [{ rule: "enum", options: { allowed: ["body", "timestamp.body", "timestamp+body", "v0:timestamp:body", "url+body", "body+url", "method+url+body+timestamp", "url+sorted_params"], case_sensitive: true } }] },
+                        content: { pipeline: [{ rule: "enum", options: { allowed: ["body", "timestamp.body", "timestamp+body", "v0:timestamp:body", "url+body", "body+url", "method+url+body+timestamp", "url+sorted_params", "id.timestamp.body"], case_sensitive: true } }] },
+                        id_header: $header,
+                        secret_encoding: { pipeline: [{ rule: "enum", options: { allowed: ["base64"], case_sensitive: true } }] },
+                        secret_prefix: { pipeline: [{ rule: "regex", options: { pattern: "^[A-Za-z0-9_-]{1,16}$" } }] },
                         list: { pipeline: [{ rule: "is_object" }, { rule: "object", options: { schema: { fields: {
+                            form: { pipeline: [{ rule: "enum", options: { allowed: ["pairs", "versioned"], case_sensitive: true } }] },
                             timestamp: { pipeline: [{ rule: "optional_string", options: { min_length: 1, max_length: 16 } }] },
                             signature: { pipeline: [{ rule: "required_string", options: { min_length: 1, max_length: 16 } }], required: true }
                         }, unknown_keys: "reject" } } }] },

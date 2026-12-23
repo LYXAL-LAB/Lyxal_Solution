@@ -4,12 +4,15 @@
     "user:read"
   ],
   "input": {
-    "company_id": "exemple"
+    "company_id": "exemple",
+    "page_size": 1
   },
   "request": {
     "method": "GET",
     "path": "/v2/companies/exemple/users",
-    "query": {},
+    "query": {
+      "pageSize": "1"
+    },
     "headers": {
       "authorization": "Bearer jeton-essai"
     }
@@ -55,13 +58,13 @@
         "pagination": {
           "page": 1,
           "pageSize": 1,
-          "total": 1
+          "total": 1000
         }
       }
     }
   },
   "output": {
-    "data": [
+    "users": [
       {
         "companyId": "exemple",
         "costCenter": {
@@ -91,13 +94,9 @@
           }
         ]
       }
-    ],
-    "meta": {
-      "pagination": {
-        "page": 1,
-        "pageSize": 1,
-        "total": 1
-      }
-    }
+    ]
+  },
+  "next": {
+    "page": 2
   }
 }

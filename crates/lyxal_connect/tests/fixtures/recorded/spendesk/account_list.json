@@ -3,11 +3,15 @@
   "scopes": [
     "experimental:chart-of-accounts:read"
   ],
-  "input": {},
+  "input": {
+    "fetch": 1
+  },
   "request": {
     "method": "GET",
     "path": "/v1/experimental/accounts",
-    "query": {},
+    "query": {
+      "fetch": "1"
+    },
     "headers": {
       "authorization": "Bearer jeton-essai"
     }
@@ -40,13 +44,11 @@
           "type": "bank"
         }
       ],
-      "totalResults": 2
+      "totalResults": 1000
     }
   },
   "output": {
-    "currentFetch": 2,
-    "currentOffset": 2,
-    "data": [
+    "accounts": [
       {
         "auxiliaryCode": "exemple",
         "code": "exemple",
@@ -65,7 +67,9 @@
         "taxRate": 2,
         "type": "bank"
       }
-    ],
-    "totalResults": 2
+    ]
+  },
+  "next": {
+    "offset": 1
   }
 }

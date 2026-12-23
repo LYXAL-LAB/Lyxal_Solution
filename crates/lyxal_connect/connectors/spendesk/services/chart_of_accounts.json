@@ -159,6 +159,17 @@
           "x-company-id": "input.x_company_id"
         }
       },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.fetch",
+        "total": "/totalResults"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "accounts"
+      },
       "errors": {
         "style": "http_status"
       }

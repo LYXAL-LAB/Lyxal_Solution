@@ -1,6 +1,6 @@
 {
   "id": "helloasso",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "labels": {
     "name": "connect.helloasso.name",
     "description": "connect.helloasso.description"
@@ -99,6 +99,21 @@
       "labels": {
         "fr": "Référentiels et étiquettes",
         "en": "Reference values and tags"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "notifications",
+      "kind": "webhook_manual",
+      "verification": "hmac",
+      "signature": {
+        "header": "x-ha-signature"
+      },
+      "secret": "supplied",
+      "event_type": "/eventType",
+      "labels": {
+        "name": "connect.helloasso.notifications"
       }
     }
   ]
