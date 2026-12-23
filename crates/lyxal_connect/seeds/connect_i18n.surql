@@ -1659,6 +1659,16 @@ IF !record::exists(i18n_translation:["connect.swan.description", "en", "installa
     CREATE i18n_translation:["connect.swan.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.swan.description⟩, locale: i18n_locale:⟨en⟩, text: "Swan banking (Partner API): accounts and IBANs, account holders and onboardings, memberships, cards, credit transfers and standing orders, direct debits and mandates, merchant payments, consents, exports. Live or sandbox environment chosen by the connection.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Banque Swan (API Partner) : comptes et IBAN, titulaires et entrées en relation, membres, cartes, virements et ordres permanents, prélèvements et mandats, encaissements, consentements, exports. Environnement de production ou bac à sable choisi par la connexion."), created_at: time::now(), updated_at: time::now() }
 ) END;
 
+IF !record::exists(i18n_key:⟨connect.swan.events⟩) THEN (
+    CREATE i18n_key:⟨connect.swan.events⟩ CONTENT { namespace: i18n_namespace:connect, name: "swan.events", full_key: "connect.swan.events", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.swan.events", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.swan.events", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.swan.events⟩, locale: i18n_locale:⟨fr⟩, text: "Événement Swan", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement Swan"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.swan.events", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.swan.events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.swan.events⟩, locale: i18n_locale:⟨en⟩, text: "Swan event", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement Swan"), created_at: time::now(), updated_at: time::now() }
+) END;
+
 IF !record::exists(i18n_key:⟨connect.evoliz.name⟩) THEN (
     CREATE i18n_key:⟨connect.evoliz.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "evoliz.name", full_key: "connect.evoliz.name", description: "Nom du connecteur evoliz", params: [], created_at: time::now(), updated_at: time::now() }
 ) END;

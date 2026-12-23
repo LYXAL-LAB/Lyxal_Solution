@@ -1,0 +1,71 @@
+{
+  "operations": [
+    {
+      "id": "lire",
+      "effect": "read",
+      "scopes": [],
+      "labels": {
+        "fr": "Lire",
+        "en": "Read"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    },
+    {
+      "id": "fermer",
+      "effect": "write",
+      "scopes": [],
+      "labels": {
+        "fr": "Fermer",
+        "en": "Close"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 64
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation Fermer($id: ID!) { fermer(id: $id) { ... on FermetureReussie { compte { id } } } }",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "Fermer"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/fermer/compte",
+        "key": "compte"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "rejection": {
+          "pointer": "/data/fermer",
+          "success": [
+            "FermetureReussie"
+          ]
+        }
+      }
+    }
+  ]
+}

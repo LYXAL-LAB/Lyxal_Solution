@@ -304,19 +304,21 @@ Compléments du lot C5 :
 
 Compléments du lot C6 bis (Swan) :
 
-* Motif d'un rejet : une mutation rejetée rend `CONNECT_RESPONSE_INVALID` sans dire pourquoi
-  (type et message du rejet non lus : « Points soumis au CTO ») ; `updateAccountSettings`
-  (deux succès sans champ commun) et `verifyBeneficiary` (succès à trois champs, dont le jeton à
-  remettre au virement) exclues d'ici là ; champs secondaires des succès à plusieurs champs non
-  rendus (14 mutations).
+* Rejets typés (réalisé au lot F2 : type du rejet rendu en `provider_code`) : restent
+  `verifyBeneficiary` (en développement chez Swan ; son succès rend un jeton à remettre au
+  virement : à décider) et les champs secondaires des succès à plusieurs champs (14 mutations :
+  un seul champ rendu par `[graphql.results]` ; retirer l'entrée rend le membre de succès
+  entier, rupture de la sortie à décider).
 * Incarnation d'un utilisateur par un jeton de projet (en-tête `x-swan-user-id`) : réglage de
   connexion ou entrée, à décider ; d'ici là les opérations sensibles passent par une connexion
   au jeton d'utilisateur.
 * Consentement par la signature du serveur (`grantConsentWithServerSignature`, clé privée du
   partenaire) : exclu, décision de produit.
-* Réception des webhooks : secret partagé joint tel quel dans l'en-tête `x-swan-secret` (schéma
-  de jeton partagé de la PR A4 à rapprocher), abonnement tenu en Rust avec le secret dans
-  `lyxal_secrets` ; création, modification et sonde d'un abonnement exclues d'ici là.
+* Webhooks (réception réalisée au lot F2 : déclencheur `events`, secret partagé saisi) :
+  abonnement créé par l'API et tenu en Rust (schéma d'abonnement propre, secret tiré par Lyxal
+  de 36 caractères au plus, rangé dans `lyxal_secrets`) ; création, modification et sonde d'un
+  abonnement exclues d'ici là ; longueur minimale d'un secret partagé saisi, à décider pour tous
+  les déclencheurs à secret `supplied`.
 * Listes sans requête racine, à écrire à la main (documents propres avec pagination de la
   connexion imbriquée) : IBAN virtuels, relevés et factures d'un compte, transactions d'un
   compte, ordres permanents, bénéficiaires de confiance, sources d'alimentation, mandats.
@@ -463,8 +465,9 @@ Hors programme :
 
 ## Lot M — moyens d'authentification manquants (plan validé en partie le 2026-12-22, délégation : M3 et groupe B en attente)
 
-Plan §17 : ce qui manque aux services reportés des lots C3 à C6, en deux groupes. **M1, CM1, M2
-et CM2 sont réalisés** (gabarit de l'en-tête du jeton et moyen « session » : README, « Jeton de
+Plan §17 : ce qui manque aux services reportés des lots C3 à C6, en deux groupes. **M1, CM1, M2,
+CM2, F1 et F2 sont réalisés** (formats hors authentification : README, « Formats hors
+authentification (lot F1) » et « Membre rendu d'une union GraphQL (lot F2) » ; gabarit de l'en-tête du jeton et moyen « session » : README, « Jeton de
 session et gabarit de l'en-tête du jeton (lot M1) » ; connecteurs `evoliz`, `alma` et
 `inpi_rne` : README, « Connecteurs Evoliz, Alma et INPI RNE (lot CM1) » ; en-têtes secrets
 joints à un jeton et encodage Base64 d'un en-tête composé : README, « En-têtes secrets joints à
@@ -486,8 +489,6 @@ et Bridge (lot CM2) ») ; reste à faire :
   * **M3** — signature HTTP de chaque requête (`Signature`, `Digest`, `Date`, identifiant de
     requête), par `RsaSigningKey::sign_rs256` et `sha256` de `lyxal_crypto` tels qu'ils sont :
     Fintecture.
-* **Formats hors authentification** : **F2** — lecture du membre rendu d'une union GraphQL
-  (Swan, connecteur à régénérer).
 * **Groupe B, besoins `lyxal_crypto` signalés, décision du CTO** (plan §17.8) : certificat
   client TLS (Treezor ; règle §11.3 n° 10 à changer) et OAuth 1.0a (signature HMAC-SHA1).
   Recommandation du plan : ni l'un ni l'autre maintenant.
@@ -537,6 +538,13 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
   `bearer` ou `api_key_header` ; contrôle des valeurs saisies ; déconnexion sans en-têtes
   joints ; règles ajoutées à `fn::connect_definition_check` ; route de création ; correction du
   moyen « session » (jeton et identité gardés ensemble, plan §17.16 point 17).
+* Décisions prises au lot F2, absentes du plan (plan §17.21, **à valider**) : `errors.rejection`
+  en objet `{ pointer, success }` (types de succès déclarés, tout autre type rendu est un
+  rejet) ; libellé `message` d'un rejet ni sélectionné ni lu (le plan le lisait) ;
+  `provider_code` limité à un nom GraphQL ; rejet lu pour les mutations seulement ; document
+  qui sélectionne `__typename` exigé ; mutation sans champ de succès unique rendue entière,
+  `update_account_settings` ajoutée, `verifyBeneficiary` toujours exclue ; déclencheur `events`
+  de Swan à secret saisi ; `provider_code` facultatif d'un cas enregistré.
 * Décisions prises au lot F1, absentes du plan (plan §17.20), validées par le CTO le 2026-12-23 (délégation) :
   `pagination.total` aussi sur `offset_limit` et règle de la taille connue avec `page_number` ;
   clés `id_header`, `secret_encoding`, `secret_prefix` et forme de liste `versioned` de la
@@ -567,12 +575,11 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
   un `200` rendu en `CONNECT_RESPONSE_INVALID` ; mutations à consentement gardées quand
   `consentUrl` est rendu, toutes sensibles ; réglages nouveaux du générateur (`[graphql]
   union_results`, `rejections`, `edge_nodes`, `implementations`, `expand`, `omit_fields`,
-  `[graphql.results]`, `[graphql.scalars]`). Besoins relevés, **non réalisés** : lecture du
-  membre rendu d'une union par le style `graphql_errors` (type `__typename` et `message` d'un
-  rejet, traduits en `CONNECT_REMOTE_REJECTED` avec leur motif : format déclaré) ; sortie d'une
-  mutation à plusieurs membres ou plusieurs champs de succès ; en-tête d'incarnation
-  `x-swan-user-id` ; consentement par signature du serveur ; vérification du secret partagé
-  `x-swan-secret` des webhooks.
+  `[graphql.results]`, `[graphql.scalars]`). Besoins relevés alors, réalisés au lot F2 : lecture
+  du membre rendu d'une union (type du rejet en `provider_code`), sortie d'une mutation à
+  plusieurs membres de succès, réception des webhooks (`x-swan-secret`) ; **non réalisés** :
+  sortie de plusieurs champs d'un succès ; en-tête d'incarnation `x-swan-user-id` ;
+  consentement par signature du serveur.
 * Décisions prises au lot C6, absentes du plan (README, « Décisions prises au lot C6 ») : trois
   connecteurs livrés sur dix-huit services visés, les autres reportés avec leur raison ; SumUp :
   traitement d'un paiement par les données de la carte exclu (PCI DSS), portées en alternatives

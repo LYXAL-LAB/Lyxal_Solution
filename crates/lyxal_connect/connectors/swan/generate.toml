@@ -14,11 +14,13 @@
 #
 # Résultats en union. Presque toutes les mutations de Swan rendent une union : un membre de
 # succès, ou un rejet typé (… Rejection, champ message) dans une réponse 200 sans « errors ». Le
-# format déclaré ne lit pas le membre rendu (graphql_errors ne lit que « errors » et un tableau
-# userErrors). Pour qu'un rejet ne passe jamais pour un succès, la sortie de chaque mutation
-# pointe le champ du membre de succès, seul sélectionné ([graphql] union_results) : un rejet,
-# qui ne porte pas ce champ, donne CONNECT_RESPONSE_INVALID (statut 200) ; son motif n'est pas
-# rendu (besoin noté à la ROADMAP). Rien n'est fait par Swan quand il rend un rejet.
+# document sélectionne __typename et le seul membre de succès ([graphql] union_results) ; le
+# style graphql_errors lit le membre rendu (errors.rejection, lot F2) : un rejet sort en
+# CONNECT_REMOTE_REJECTED avec le nom de son type en provider_code (AccountNotFoundRejection).
+# Le libellé d'un rejet (message) n'est ni demandé ni rendu : il peut porter des données
+# personnelles. Rien n'est fait par Swan quand il rend un rejet. La sortie pointe le champ du
+# succès ; une mutation à plusieurs succès sans champ commun rend le membre de succès entier
+# (updateAccountSettings).
 #
 # Consentement. Les opérations sensibles de Swan demandent le consentement de la personne par
 # redirection : la réponse porte un consentement (consentUrl), directement (… SuccessPayload
@@ -118,7 +120,7 @@ PhoneNumber = "string"
 "mutation startUserCreation" = "annoncée « Coming soon » par le schéma : pas encore servie"
 "mutation createInPersonPaymentIntent" = "annoncée « Coming soon » par le schéma : pas encore servie ; l'intention de paiement rendue porte un secret"
 "mutation requestTerminalConnectionToken" = "annoncée « Coming soon » par le schéma : pas encore servie ; rend un jeton de connexion du terminal (une opération ne rend jamais de secret)"
-"mutation verifyBeneficiary" = "annoncée en cours de développement par le schéma ; son succès porte trois champs dont le jeton de vérification à remettre au virement, que la sortie d'une opération (une seule valeur pointée) ne rend pas ensemble"
+"mutation verifyBeneficiary" = "annoncée en cours de développement par le schéma ; son succès rend un jeton de vérification du bénéficiaire à remettre au virement (une opération ne rend jamais de jeton : à décider avec le CTO quand Swan la sert)"
 "mutation generateSupportingDocumentUploadUrl" = "téléversement par adresse signée : le fichier est envoyé à un autre hôte par l'adresse rendue, hors des hôtes déclarés du connecteur"
 "mutation generateTransactionSupportingDocumentUploadUrl" = "téléversement par adresse signée : le fichier est envoyé à un autre hôte par l'adresse rendue, hors des hôtes déclarés du connecteur"
 "mutation generateCapitalDepositDocumentUploadUrl" = "téléversement par adresse signée : le fichier est envoyé à un autre hôte par l'adresse rendue, hors des hôtes déclarés du connecteur"
@@ -131,7 +133,6 @@ PhoneNumber = "string"
 "mutation addWebhookSubscription" = "porte en entrée le secret partagé des webhooks : abonnement à tenir en Rust avec le secret rangé dans lyxal_secrets (réception des webhooks reportée, ROADMAP)"
 "mutation updateWebhookSubscription" = "porte en entrée le secret partagé des webhooks : abonnement à tenir en Rust avec le secret rangé dans lyxal_secrets (réception des webhooks reportée, ROADMAP)"
 "mutation probeWebhookEndpoint" = "porte en entrée le secret partagé du point d'arrivée sondé (une entrée d'opération n'est pas un secret)"
-"mutation updateAccountSettings" = "deux membres de succès sans champ commun (compte modifié, ou consentement attendu) : aucun pointeur de sortie unique ne distingue le succès d'un rejet (besoin noté à la ROADMAP)"
 
 # Services : premier motif qui trouve la clé (« query account », « mutation addCard »), sinon project
 [services]
@@ -294,7 +295,7 @@ level = "connection"
 # masse les données d'un projet
 [writes]
 sensitive = [
-    "open_account", "close_account", "update_account", "allow_sdd", "deny_sdd",
+    "open_account", "close_account", "update_account", "update_account_settings", "allow_sdd", "deny_sdd",
     "add_virtual_iban_entry", "cancel_virtual_iban_entry", "allow_sdd_virtual_iban_entry", "deny_sdd_virtual_iban_entry",
     "add_external_account", "add_or_update_external_account_balance",
     "update_account_holder", "update_account_holder_pricing_policy", "update_account_holder_risk_info",
@@ -400,6 +401,7 @@ deny_sdd_virtual_iban_entry = "Refuser les prélèvements SEPA reçus sur un IBA
 generate_account_statement = "Générer un relevé de compte"
 open_account = "Ouvrir un compte supplémentaire"
 update_account = "Modifier un compte"
+update_account_settings = "Modifier les réglages d'un compte"
 account_get = "Lire un compte"
 account_invoice_get = "Lire une facture de frais d'un compte"
 account_statement_get = "Lire un relevé de compte"
@@ -648,6 +650,7 @@ webhook_subscription_list = "Lister les abonnements de webhook"
 "mutation updateAccountHolderPricingPolicy" = "update_account_holder_pricing_policy"
 "mutation updateAccountHolderRiskInfo" = "update_account_holder_risk_info"
 "mutation updateAccountMembership" = "update_account_membership"
+"mutation updateAccountSettings" = "update_account_settings"
 "mutation updateCapitalDepositCaseCompany" = "update_capital_deposit_case_company"
 "mutation updateCapitalDepositShareholderAmount" = "update_capital_deposit_shareholder_amount"
 "mutation updateCard" = "update_card"

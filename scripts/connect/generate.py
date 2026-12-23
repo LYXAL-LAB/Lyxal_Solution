@@ -1138,13 +1138,13 @@ class GraphqlConverter:
         kind = self.kind(target)
         connection = self.connection(field) if root == "query" else None
         args = [a for a in field["args"] if not (connection and a["name"] == "after")]
-        result_field = None
+        result_field = accepted = None
         if kind in ("OBJECT", "INTERFACE"):
             selection = (self.selection(target, 1) + self.implementation_fragments(target, 1)) or [self.typename()]
             if connection and connection["items"] == "edges" and self.settings.get("edge_nodes"):
                 selection = [self.edge_nodes(entry) if entry[0] == "edges" else entry for entry in selection]
         elif kind == "UNION" and self.union_results and root == "mutation":
-            selection, result_field = self.mutation_result(name, target, not field["deprecated"])
+            selection, result_field, accepted = self.mutation_result(name, target, not field["deprecated"])
         elif kind == "UNION":
             selection = self.value_selection(field["type"], 1, f"{root}.{name}")
         else:
@@ -1193,6 +1193,9 @@ class GraphqlConverter:
         errors = {"style": "graphql_errors"}
         if root == "mutation" and selection and any(n == "userErrors" for n, _, _ in selection):
             errors["user_errors"] = f"/data/{name}/userErrors"
+        if accepted:
+            # Résultat en union : tout membre rendu hors des succès est un rejet typé du service
+            errors["rejection"] = {"pointer": f"/data/{name}", "success": accepted}
         properties = {a["name"]: self.input_schema(a["type"]) for a in args}
         required = sorted(a["name"] for a in args if a["type"]["kind"] == "NON_NULL" and not a["default"])
         # Taille de page par défaut d'une connexion (`[graphql] page_size` : Shopify exige `first`
@@ -1264,17 +1267,21 @@ class GraphqlConverter:
                 sub.append((inner["name"], None, inner))
         return (name, sub, field)
 
-    def mutation_result(self, name: str, union: str, reported: bool) -> tuple[list, str | None]:
+    def mutation_result(self, name: str, union: str, reported: bool) -> tuple[list, str | None, list[str] | None]:
         """Mutation dont le résultat est une union de succès et de rejets typés (`[graphql]
-        union_results`, rejets reconnus par `rejections`). Le format déclaré ne lit pas le membre
-        rendu : la sortie pointe le champ du succès (`[graphql.results]`, sinon son seul champ),
-        seul sélectionné ; un rejet, rendu dans un 200 sans ce champ, donne alors
-        `CONNECT_RESPONSE_INVALID` au lieu de passer pour un succès. Sans champ de succès unique,
-        toute l'union est rendue (signalé : à régler ou à exclure)."""
+        union_results`, rejets reconnus par `rejections`). Seuls `__typename` et les membres de
+        succès sont sélectionnés : le style `graphql_errors` lit le membre rendu
+        (`errors.rejection` : pointeur du résultat et noms des succès) et rend tout autre membre
+        en refus du service, avec le nom de son type ; rien d'un rejet n'est sélectionné (son
+        libellé peut porter des données personnelles). La sortie pointe le champ du succès
+        (`[graphql.results]`, sinon son seul champ) ; sans champ de succès unique, le membre de
+        succès rendu sort entier. Rend la sélection, le champ de la sortie et les noms des
+        succès (`None` pour une union sans rejet)."""
         members = self.types[union].get("possibleTypes") or []
         success = [m for m in members if not (self.rejection and self.rejection.search(m))]
+        accepted = success if success and len(success) != len(members) else None
         key = f"mutation {name}"
-        reported = reported and key not in self.excluded and len(success) != len(members)
+        reported = reported and key not in self.excluded and accepted is not None
         chosen = self.results.get(key)
         if chosen is None and len(success) == 1:
             fields = [f for f in self.types[success[0]]["fields"] if self.selectable(f)]
@@ -1283,7 +1290,7 @@ class GraphqlConverter:
         if chosen is None:
             if reported:
                 self.open_results.append(name)
-            return self.member_fragments(union, members, 1), None
+            return self.member_fragments(union, success if accepted else members, 1), None, accepted
         fragments = [self.typename()]
         for member in success:
             inner = next((f for f in self.types[member]["fields"] if f["name"] == chosen), None)
@@ -1293,7 +1300,7 @@ class GraphqlConverter:
                               {"type": {"kind": "NAMED", "name": member}}))
         if reported:
             self.rejected_results.append(name)
-        return fragments, chosen
+        return fragments, chosen, accepted
 
     def convert(self) -> dict:
         mutations = {f"mutation {f['name']}" for f in self.types[self.schema["mutation"]]["fields"]} if self.schema.get("mutation") else set()
@@ -1325,12 +1332,13 @@ class GraphqlConverter:
             notes.append(["graphql", f"connexions imbriquées non sélectionnées ([graphql] skip_connections) : {len(self.connections_skipped)} types, à lire par leur propre requête"])
         if self.settings.get("page_size"):
             notes.append(["graphql", f"taille de page par défaut des connexions : first = {int(self.settings['page_size'])} ([graphql] page_size)"])
-        if self.rejected_results:
-            notes.append(["graphql", f"mutations à résultat en union ([graphql] union_results) : {len(self.rejected_results)} dont la sortie pointe le champ du succès, "
-                          "seul sélectionné ; un rejet typé rendu dans un 200 donne CONNECT_RESPONSE_INVALID (le format déclaré ne lit pas le membre rendu : motif du rejet non rendu)"])
+        if self.rejected_results or self.open_results:
+            notes.append(["graphql", f"mutations à résultat en union ([graphql] union_results) : {len(self.rejected_results) + len(self.open_results)} dont les rejets typés "
+                          "sont lus par errors.rejection (membre rendu hors des succès : CONNECT_REMOTE_REJECTED, nom du type en provider_code ; rien d'un rejet n'est sélectionné) ; "
+                          f"{len(self.rejected_results)} dont la sortie pointe le champ du succès"])
         if self.open_results:
-            notes.append(["graphql", "mutations à résultat en union sans champ de succès unique (union rendue entière : un rejet passerait pour un succès ; "
-                          "à régler par [graphql.results] ou à exclure) : " + ", ".join(sorted(self.open_results))])
+            notes.append(["graphql", "mutations à résultat en union sans champ de succès unique (membre de succès rendu entier, avec __typename ; "
+                          "un champ se choisit par [graphql.results]) : " + ", ".join(sorted(self.open_results))])
         if self.fragments_added:
             notes.append(["graphql", "implémentations d'interface sélectionnées par fragment ([graphql] implementations) : " + ", ".join(sorted(self.fragments_added))])
         if self.shape_dropped:
