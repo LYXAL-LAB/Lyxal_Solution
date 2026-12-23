@@ -1,0 +1,65 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "procore_company_id": 1,
+    "company_id": "exemple",
+    "engine_name": "assets",
+    "filters_name": "renovation",
+    "sort": "-project_active,name"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/rest/v2.0/companies/exemple/project_tools/assets",
+    "query": {
+      "filters[name]": "renovation",
+      "sort": "-project_active,name"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "procore-company-id": "1"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "link": "<https://api.procore.com/rest/page-2>; rel=\"next\""
+    },
+    "body": {
+      "data": [
+        {
+          "id": "100",
+          "name": "1234 - Project Alpha",
+          "project_active": true,
+          "tool_active": true
+        },
+        {
+          "id": "101",
+          "name": "Project Beta",
+          "project_active": false,
+          "tool_active": false
+        }
+      ]
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "id": "100",
+        "name": "1234 - Project Alpha",
+        "project_active": true,
+        "tool_active": true
+      },
+      {
+        "id": "101",
+        "name": "Project Beta",
+        "project_active": false,
+        "tool_active": false
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api.procore.com/rest/page-2"
+  }
+}

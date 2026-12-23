@@ -1,0 +1,341 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur inqom (lot C7 ; plan §8.1).
+# API comptable d'Inqom (« Fred Api ») : lecture et écriture comptables d'un dossier (comptes,
+# journaux, exercices, écritures, lignes d'écriture, balances, lettrages, analytique) et
+# mise en place des cabinets et de leurs dossiers (« provisioning » : dossiers, dossier
+# permanent, utilisateurs, affectations, imports), générée depuis la description OpenAPI 3.0
+# servie par la documentation d'Inqom, puis relue (plan §6.3).
+#
+# La description ne porte aucune licence : elle n'est pas recopiée dans le dépôt. Elle est
+# inscrite dans la page de documentation (état de Redoc) : l'extraire de [source] download, puis
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/inqom --spec <fichier>
+#
+# Périmètre ([scope]) : la description réunit l'API de l'application web d'Inqom (/api/app, 766
+# opérations internes, sans engagement de stabilité) et les chemins destinés aux intégrations :
+# /v1 (comptabilité d'un dossier) et /provisioning (cabinets et dossiers). Seuls ces deux
+# derniers sont retenus. Les API de facturation, de paiement et d'analytique d'Inqom ont leurs
+# propres descriptions (autres chemins de base, autres portées) : reportées (ROADMAP).
+#
+# Production (api.inqom.com, auth.inqom.com) seulement ; la préproduction est servie par
+# d'autres hôtes (api-staging.inqom.com, auth-staging.inqom.com) : reportée (ROADMAP).
+
+[connector]
+id = "inqom"
+version = "0.1.0"
+stability = "beta"
+categories = ["accounting"]
+documentation = "https://api.inqom.com/api/documentation"
+base_url = "https://api.inqom.com"
+
+[source]
+url = "https://api.inqom.com/api/documentation (« Fred Api », version v1, description extraite de la page le 2026-12-23, non recopiée)"
+download = "https://api.inqom.com/api/documentation"
+license = "aucune licence déclarée par la description : non recopiée dans le dépôt, lue pour les noms, chemins et schémas"
+
+[scope]
+reason = "API interne de l'application web d'Inqom (/api/app et chemins voisins) : hors des chemins destinés aux intégrations"
+
+[[scope.rules]]
+path = "/v1/.*"
+
+[[scope.rules]]
+path = "/provisioning/.*"
+
+[services.map]
+ProvisioningCompany = "companies"
+ProvisioningAccountingFolders = "folders"
+ProvisioningAssignments = "assignments"
+ProvisioningReferences = "references"
+AccountingDocuments = "documents"
+PublicV1Accounts = "accounting"
+PublicV1AccountingPeriods = "accounting"
+PublicV1Journals = "accounting"
+PublicV1Entries = "entries"
+PublicV1EntryLines = "entries"
+PublicV1Letterings = "entries"
+PublicV1Analytics = "entries"
+PublicV1ANouveaux = "entries"
+PublicV1Balances = "accounting"
+
+[services.labels.companies]
+fr = "Cabinets et entreprises"
+en = "Accounting firms and companies"
+
+[services.labels.folders]
+fr = "Dossiers comptables et dossier permanent"
+en = "Accounting folders and permanent file"
+
+[services.labels.assignments]
+fr = "Utilisateurs et affectations"
+en = "Users and assignments"
+
+[services.labels.references]
+fr = "Référentiels"
+en = "Reference lists"
+
+[services.labels.documents]
+fr = "Pièces comptables"
+en = "Accounting documents"
+
+[services.labels.accounting]
+fr = "Comptes, journaux, exercices et balances"
+en = "Accounts, journals, periods and balances"
+
+[services.labels.entries]
+fr = "Écritures, lignes d'écriture et lettrages"
+en = "Entries, entry lines and letterings"
+
+[auth]
+entries = [
+    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://auth.inqom.com/identity/connect/authorize", token_url = "https://auth.inqom.com/identity/connect/token", pkce = "none", client_auth = "client_secret_post", scope_separator = " ", default_scopes = ["openid", "email", "offline_access", "apidata", "accountingdocumentsapi"] },
+]
+
+[errors]
+style = "http_status"
+
+[rate_limit]
+per_second = 2
+burst = 5
+level = "app"
+
+# Dates des filtres : la description déclare date-time, la documentation attend « yyyy-MM-dd » :
+# texte, format écarté
+[inputs]
+# Dates des filtres en « yyyy-MM-dd » ; téléphones et pays en saisie libre (aucun format déclaré)
+plain = ["start_date", "end_date", "changed_before", "changed_after", "begin_date", "Phone", "Telephone", "telephone", "Country"]
+
+# Requêtes dont la méthode ne dit pas l'effet : GET qui écrivent (désarchivage, suppression d'un
+# dossier archivé), POST qui ne fait que calculer (à-nouveaux virtuels)
+[effects]
+"GET /provisioning/accounting-folders/{accountingFolderId}/unarchive" = "write"
+"GET /provisioning/accounting-folders/{accountingFolderId}/delete-archived-folder" = "write"
+"POST /v1/dossier/{dossierId}/anouveaux/virtual" = "read"
+
+[exclude]
+"GET /provisioning/companies/{companyId}/bulk-import/templates/{template}/file" = "fichier du gabarit d'import : contenu binaire déclaré en application/json, forme de la réponse à confirmer"
+
+# Écritures sensibles en plus des suppressions : suppression d'un dossier archivé (GET), archivage,
+# déplacements de dossiers entre cabinets, retraits d'utilisateurs, écritures comptables par lot
+[writes]
+sensitive = ["folder_archived_delete", "folder_archive", "company_folder_migrate", "company_folder_bulk_move", "company_folder_move", "company_user_unassign", "company_user_disable", "folder_client_remove", "company_folder_accounting_type_bulk_update", "dossier_entry_bulk_create", "dossier_entry_bulk_update"]
+
+[test]
+operation = "user_internal_access_list"
+
+[cases]
+auth = "oauth2_code"
+
+# Libellés écrits pour Lyxal (résumés de la description en français et en anglais mêlés, ou trop
+# longs) : anglais relu, français écrit (scripts/connect/glossaire.toml)
+[labels_en]
+folder_delete = "Delete an accounting folder"
+company_natural_person_delete = "Delete a natural person of a company"
+dossier_lettering_delete = "Delete letterings of a dossier"
+folder_by_external_id_list = "List the accounting folders matching an external identifier"
+folder_client_list = "List the client collaborators of an accounting folder"
+folder_archived_delete = "Delete an archived accounting folder"
+folder_permanent_file_fiscal_get = "Get the fiscal permanent file of an accounting folder"
+folder_permanent_file_general_get = "Get the general permanent file of an accounting folder"
+folder_permanent_file_legal_get = "Get the legal permanent file of an accounting folder"
+folder_permanent_file_social_get = "Get the social permanent file of an accounting folder"
+folder_unarchive = "Unarchive an accounting folder"
+company_folder_list = "List the accounting folders of a company"
+company_folder_search = "Search the accounting folders of a company (name, external identifier)"
+company_folder_user_list = "List the company users assigned to an accounting folder"
+company_bulk_import_template_column_list = "List the columns of a bulk import template"
+company_natural_person_list = "List the natural persons of a company"
+company_user_list = "List the users of a company"
+reference_legal_form_list = "List the legal forms"
+reference_naf_code_list = "List the NAF codes"
+reference_tax_system_list = "List the tax systems"
+reference_vat_system_list = "List the VAT systems"
+user_internal_access_list = "List the companies the current user can access"
+user_folder_list = "List the accounting folders of a user in a company"
+dossier_accounting_document_get = "Get an accounting document of a dossier"
+dossier_accounting_period_list = "List the accounting periods of a dossier"
+dossier_account_list = "List the accounts of a dossier"
+dossier_balance_list = "List the account balances of a dossier over a date range"
+dossier_entry_line_list = "List one page of the entry lines of a dossier over a date range"
+dossier_entry_line_change_list = "List one page of the changed entry lines of a dossier"
+dossier_entry_line_change_with_analytics_list = "List one page of the changed entry lines of a dossier, with analytics"
+dossier_entry_line_change_count_get = "Count the changed entry lines of a dossier (lines and pages)"
+dossier_entry_line_count_get = "Count the entry lines of a dossier over a date range (lines and pages)"
+dossier_journal_list = "List the journals of a dossier"
+folder_permanent_file_update = "Partially update the permanent file of an accounting folder"
+folder_accounting_period_create = "Create an accounting period of an accounting folder"
+folder_activate = "Activate an accounting folder"
+folder_archive = "Archive an accounting folder"
+folder_client_invite = "Invite a client collaborator to an accounting folder"
+folder_client_remove = "Remove a user from an accounting folder"
+company_create = "Create a company"
+company_folder_create = "Create an accounting folder in a company"
+company_folder_assign = "Assign company users to accounting folders"
+company_folder_accounting_type_bulk_update = "Switch the accounting type (accrual or cash) of several accounting folders"
+company_folder_bulk_import = "Import several accounting folders into a company"
+company_folder_import = "Import one accounting folder into a company"
+company_folder_migrate = "Move accounting folders to another company of the caller"
+company_folder_unassign = "Unassign company users from accounting folders"
+company_user_assign = "Assign a user to a company with roles"
+company_folder_bulk_move = "Move several accounting folders from a company to other companies"
+company_folder_move = "Move an accounting folder to another company and assign users"
+company_participation_bulk_import = "Import several participations into an accounting folder"
+company_participation_import = "Import one participation into an accounting folder"
+company_shareholder_bulk_import = "Import several shareholders into an accounting folder"
+company_shareholder_import = "Import one shareholder into an accounting folder"
+company_user_unassign = "Unassign a user from a company"
+company_user_create = "Create a user of a company"
+company_user_bulk_create = "Create several users of a company"
+dossier_virtual_opening_entry_get = "Compute the virtual opening (à-nouveaux) entry of a dossier"
+dossier_account_create = "Create an account in a dossier"
+dossier_account_get_or_create = "Get or create accounts of a dossier"
+dossier_entry_line_analytics_add = "Add analytics to entry lines (1,000 at most)"
+dossier_entry_bulk_create = "Create book entries in a dossier"
+dossier_lettering_create = "Create letterings in a dossier"
+folder_permanent_file_general_update = "Update the general permanent file of an accounting folder"
+company_update = "Update a company"
+company_user_disable = "Remove a user from a company (assignments and rights)"
+folder_permanent_file_fiscal_update = "Update the fiscal permanent file of an accounting folder"
+folder_permanent_file_legal_update = "Update the legal permanent file of an accounting folder"
+dossier_entry_bulk_update = "Update book entries of a dossier"
+
+[labels_fr]
+folder_delete = "Supprimer un dossier comptable"
+company_natural_person_delete = "Supprimer une personne physique d'un cabinet"
+dossier_lettering_delete = "Supprimer des lettrages d'un dossier"
+folder_by_external_id_list = "Lister les dossiers comptables d'un identifiant externe"
+folder_client_list = "Lister les collaborateurs clients d'un dossier comptable"
+folder_archived_delete = "Supprimer un dossier comptable archivé"
+folder_permanent_file_fiscal_get = "Lire le dossier permanent fiscal d'un dossier comptable"
+folder_permanent_file_general_get = "Lire le dossier permanent général d'un dossier comptable"
+folder_permanent_file_legal_get = "Lire le dossier permanent juridique d'un dossier comptable"
+folder_permanent_file_social_get = "Lire le dossier permanent social d'un dossier comptable"
+folder_unarchive = "Désarchiver un dossier comptable"
+company_folder_list = "Lister les dossiers comptables d'un cabinet ou d'une PME"
+company_folder_search = "Rechercher des dossiers comptables d'un cabinet (nom, identifiant externe)"
+company_folder_user_list = "Lister les utilisateurs du cabinet affectés à un dossier comptable"
+company_bulk_import_template_column_list = "Lister les colonnes d'un gabarit d'import en masse"
+company_natural_person_list = "Lister les personnes physiques d'un cabinet"
+company_user_list = "Lister les utilisateurs d'un cabinet ou d'une PME"
+reference_legal_form_list = "Lister les formes juridiques"
+reference_naf_code_list = "Lister les codes NAF"
+reference_tax_system_list = "Lister les régimes d'imposition"
+reference_vat_system_list = "Lister les régimes de TVA"
+user_internal_access_list = "Lister les cabinets et PME accessibles à l'utilisateur connecté"
+user_folder_list = "Lister les dossiers comptables d'un utilisateur dans un cabinet"
+dossier_accounting_document_get = "Lire une pièce comptable d'un dossier"
+dossier_accounting_period_list = "Lister les exercices comptables d'un dossier"
+dossier_account_list = "Lister les comptes d'un dossier"
+dossier_balance_list = "Lister les soldes des comptes d'un dossier sur une période"
+dossier_entry_line_list = "Lister une page des lignes d'écriture d'un dossier sur une période"
+dossier_entry_line_change_list = "Lister une page des lignes d'écriture modifiées d'un dossier"
+dossier_entry_line_change_with_analytics_list = "Lister une page des lignes d'écriture modifiées d'un dossier, avec leur analytique"
+dossier_entry_line_change_count_get = "Compter les lignes d'écriture modifiées d'un dossier (lignes et pages)"
+dossier_entry_line_count_get = "Compter les lignes d'écriture d'un dossier sur une période (lignes et pages)"
+dossier_journal_list = "Lister les journaux d'un dossier"
+folder_permanent_file_update = "Modifier en partie le dossier permanent d'un dossier comptable"
+folder_accounting_period_create = "Créer un exercice comptable d'un dossier comptable"
+folder_activate = "Activer un dossier comptable"
+folder_archive = "Archiver un dossier comptable"
+folder_client_invite = "Inviter un collaborateur client dans un dossier comptable"
+folder_client_remove = "Retirer un utilisateur d'un dossier comptable"
+company_create = "Créer un cabinet ou une PME"
+company_folder_create = "Créer un dossier comptable dans un cabinet ou une PME"
+company_folder_assign = "Affecter des utilisateurs du cabinet à des dossiers comptables"
+company_folder_accounting_type_bulk_update = "Changer le type de comptabilité (engagement ou trésorerie) de plusieurs dossiers"
+company_folder_bulk_import = "Importer plusieurs dossiers comptables dans un cabinet"
+company_folder_import = "Importer un dossier comptable dans un cabinet"
+company_folder_migrate = "Déplacer des dossiers comptables vers un autre cabinet de l'appelant"
+company_folder_unassign = "Retirer l'affectation d'utilisateurs du cabinet à des dossiers comptables"
+company_user_assign = "Affecter un utilisateur à un cabinet avec ses rôles"
+company_folder_bulk_move = "Déplacer plusieurs dossiers comptables d'un cabinet vers d'autres cabinets"
+company_folder_move = "Déplacer un dossier comptable vers un autre cabinet et y affecter des utilisateurs"
+company_participation_bulk_import = "Importer plusieurs participations dans un dossier comptable"
+company_participation_import = "Importer une participation dans un dossier comptable"
+company_shareholder_bulk_import = "Importer plusieurs associés dans un dossier comptable"
+company_shareholder_import = "Importer un associé dans un dossier comptable"
+company_user_unassign = "Retirer un utilisateur d'un cabinet"
+company_user_create = "Créer un utilisateur d'un cabinet"
+company_user_bulk_create = "Créer plusieurs utilisateurs d'un cabinet"
+dossier_virtual_opening_entry_get = "Calculer l'écriture d'à-nouveaux virtuelle d'un dossier"
+dossier_account_create = "Créer un compte dans un dossier"
+dossier_account_get_or_create = "Lire ou créer des comptes d'un dossier"
+dossier_entry_line_analytics_add = "Ajouter de l'analytique à des lignes d'écriture (1 000 au plus)"
+dossier_entry_bulk_create = "Créer des écritures comptables dans un dossier"
+dossier_lettering_create = "Créer des lettrages dans un dossier"
+folder_permanent_file_general_update = "Modifier le dossier permanent général d'un dossier comptable"
+company_update = "Modifier un cabinet ou une PME"
+company_user_disable = "Retirer un utilisateur d'un cabinet (affectations et droits)"
+folder_permanent_file_fiscal_update = "Modifier le dossier permanent fiscal d'un dossier comptable"
+folder_permanent_file_legal_update = "Modifier le dossier permanent juridique d'un dossier comptable"
+dossier_entry_bulk_update = "Modifier des écritures comptables d'un dossier"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /provisioning/accounting-folders/{accountingFolderId}" = "folder_delete"
+"DELETE /provisioning/companies/{companyId}/natural-persons/{naturalPersonId}" = "company_natural_person_delete"
+"DELETE /v1/dossiers/{dossierId}/letterings" = "dossier_lettering_delete"
+"GET /provisioning/accounting-folders/by-external-id" = "folder_by_external_id_list"
+"GET /provisioning/accounting-folders/{accountingFolderId}/client-listing" = "folder_client_list"
+"GET /provisioning/accounting-folders/{accountingFolderId}/delete-archived-folder" = "folder_archived_delete"
+"GET /provisioning/accounting-folders/{accountingFolderId}/permanent-file/fiscal" = "folder_permanent_file_fiscal_get"
+"GET /provisioning/accounting-folders/{accountingFolderId}/permanent-file/general" = "folder_permanent_file_general_get"
+"GET /provisioning/accounting-folders/{accountingFolderId}/permanent-file/legal" = "folder_permanent_file_legal_get"
+"GET /provisioning/accounting-folders/{accountingFolderId}/permanent-file/social" = "folder_permanent_file_social_get"
+"GET /provisioning/accounting-folders/{accountingFolderId}/unarchive" = "folder_unarchive"
+"GET /provisioning/companies/{companyId}/accounting-folders" = "company_folder_list"
+"GET /provisioning/companies/{companyId}/accounting-folders/search" = "company_folder_search"
+"GET /provisioning/companies/{companyId}/accounting-folders/{accountingFolderId}/users" = "company_folder_user_list"
+"GET /provisioning/companies/{companyId}/bulk-import/templates/{template}/columns" = "company_bulk_import_template_column_list"
+"GET /provisioning/companies/{companyId}/natural-persons" = "company_natural_person_list"
+"GET /provisioning/companies/{companyId}/users" = "company_user_list"
+"GET /provisioning/references/legal-forms" = "reference_legal_form_list"
+"GET /provisioning/references/naf-codes" = "reference_naf_code_list"
+"GET /provisioning/references/tax-system" = "reference_tax_system_list"
+"GET /provisioning/references/vats" = "reference_vat_system_list"
+"GET /provisioning/users/internal-access" = "user_internal_access_list"
+"GET /provisioning/users/{userId}/accounting-folders" = "user_folder_list"
+"GET /v1/dossiers/{dossierId}/accounting-documents/{documentId}" = "dossier_accounting_document_get"
+"GET /v1/dossiers/{dossierId}/accounting-periods" = "dossier_accounting_period_list"
+"GET /v1/dossiers/{dossierId}/accounts" = "dossier_account_list"
+"GET /v1/dossiers/{dossierId}/balances" = "dossier_balance_list"
+"GET /v1/dossiers/{dossierId}/entry-lines" = "dossier_entry_line_list"
+"GET /v1/dossiers/{dossierId}/entry-lines/changes" = "dossier_entry_line_change_list"
+"GET /v1/dossiers/{dossierId}/entry-lines/changes-with-analytics" = "dossier_entry_line_change_with_analytics_list"
+"GET /v1/dossiers/{dossierId}/entry-lines/changes/count" = "dossier_entry_line_change_count_get"
+"GET /v1/dossiers/{dossierId}/entry-lines/count" = "dossier_entry_line_count_get"
+"GET /v1/dossiers/{dossierId}/journals" = "dossier_journal_list"
+"PATCH /provisioning/accounting-folders/{accountingFolderId}/permanent-file" = "folder_permanent_file_update"
+"POST /provisioning/accounting-folders/{accountingFolderId}/accounting-periods" = "folder_accounting_period_create"
+"POST /provisioning/accounting-folders/{accountingFolderId}/active" = "folder_activate"
+"POST /provisioning/accounting-folders/{accountingFolderId}/archive" = "folder_archive"
+"POST /provisioning/accounting-folders/{accountingFolderId}/client-invitation" = "folder_client_invite"
+"POST /provisioning/accounting-folders/{accountingFolderId}/client-remove" = "folder_client_remove"
+"POST /provisioning/companies" = "company_create"
+"POST /provisioning/companies/{companyId}/accounting-folders" = "company_folder_create"
+"POST /provisioning/companies/{companyId}/accounting-folders/assign" = "company_folder_assign"
+"POST /provisioning/companies/{companyId}/accounting-folders/bulk-change-accounting-type" = "company_folder_accounting_type_bulk_update"
+"POST /provisioning/companies/{companyId}/accounting-folders/bulk-import" = "company_folder_bulk_import"
+"POST /provisioning/companies/{companyId}/accounting-folders/import" = "company_folder_import"
+"POST /provisioning/companies/{companyId}/accounting-folders/migrate" = "company_folder_migrate"
+"POST /provisioning/companies/{companyId}/accounting-folders/unassign" = "company_folder_unassign"
+"POST /provisioning/companies/{companyId}/assign" = "company_user_assign"
+"POST /provisioning/companies/{companyId}/bulk-migrate" = "company_folder_bulk_move"
+"POST /provisioning/companies/{companyId}/migrate" = "company_folder_move"
+"POST /provisioning/companies/{companyId}/participations/bulk-import" = "company_participation_bulk_import"
+"POST /provisioning/companies/{companyId}/participations/import" = "company_participation_import"
+"POST /provisioning/companies/{companyId}/shareholders/bulk-import" = "company_shareholder_bulk_import"
+"POST /provisioning/companies/{companyId}/shareholders/import" = "company_shareholder_import"
+"POST /provisioning/companies/{companyId}/unassign" = "company_user_unassign"
+"POST /provisioning/companies/{companyId}/users" = "company_user_create"
+"POST /provisioning/companies/{companyId}/users/many" = "company_user_bulk_create"
+"POST /v1/dossier/{dossierId}/anouveaux/virtual" = "dossier_virtual_opening_entry_get"
+"POST /v1/dossiers/{dossierId}/accounts" = "dossier_account_create"
+"POST /v1/dossiers/{dossierId}/accounts/get-or-create" = "dossier_account_get_or_create"
+"POST /v1/dossiers/{dossierId}/analytics/entrylines/add" = "dossier_entry_line_analytics_add"
+"POST /v1/dossiers/{dossierId}/entries" = "dossier_entry_bulk_create"
+"POST /v1/dossiers/{dossierId}/letterings" = "dossier_lettering_create"
+"PUT /provisioning/accounting-folders/{accountingFolderId}/permanent-file/general" = "folder_permanent_file_general_update"
+"PUT /provisioning/companies/{companyId}" = "company_update"
+"PUT /provisioning/companies/{companyId}/users/{userId}/disable" = "company_user_disable"
+"PUT /v1/accounting-folders/{accountingFolderId}/permanent-file/fiscal" = "folder_permanent_file_fiscal_update"
+"PUT /v1/accounting-folders/{accountingFolderId}/permanent-file/legal" = "folder_permanent_file_legal_update"
+"PUT /v1/dossiers/{dossierId}/entries" = "dossier_entry_bulk_update"

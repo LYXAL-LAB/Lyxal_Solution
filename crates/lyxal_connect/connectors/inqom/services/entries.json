@@ -1,0 +1,1833 @@
+{
+  "operations": [
+    {
+      "id": "dossier_virtual_opening_entry_get",
+      "effect": "read",
+      "scopes": [
+        "apidata"
+      ],
+      "labels": {
+        "fr": "Calculer l'écriture d'à-nouveaux virtuelle d'un dossier",
+        "en": "Compute the virtual opening (à-nouveaux) entry of a dossier"
+      },
+      "input": {
+        "fields": {
+          "dossier_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "begin_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "dossier",
+          "input.dossier_id",
+          "anouveaux",
+          "virtual"
+        ],
+        "query": {
+          "beginDate": "input.begin_date"
+        }
+      },
+      "output": {
+        "pointer": "/Lines",
+        "key": "virtual"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "dossier_entry_line_analytics_add",
+      "effect": "write",
+      "scopes": [
+        "apidata"
+      ],
+      "labels": {
+        "fr": "Ajouter de l'analytique à des lignes d'écriture (1 000 au plus)",
+        "en": "Add analytics to entry lines (1,000 at most)"
+      },
+      "input": {
+        "fields": {
+          "dossier_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "entry_lines_analytics": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "EntryLineId": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "Axises": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_objects",
+                                  "options": {
+                                    "allow_empty_objects": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "AxisId": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "integer"
+                                                  }
+                                                ],
+                                                "required": true
+                                              },
+                                              "Unit": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "enum",
+                                                    "options": {
+                                                      "allowed": [
+                                                        "Percent",
+                                                        "Numeric",
+                                                        "Set",
+                                                        "Kilogram",
+                                                        "Tonne",
+                                                        "Liter",
+                                                        "Hectoliter",
+                                                        "CubicMeter",
+                                                        "Hectare",
+                                                        "Hour",
+                                                        "KilowattHour",
+                                                        "Milligram",
+                                                        "Centigram",
+                                                        "Decigram",
+                                                        "Gram",
+                                                        "Milliliter",
+                                                        "Centiliter",
+                                                        "Deciliter",
+                                                        "Decaliter",
+                                                        "Kiloliter",
+                                                        "Millimeter",
+                                                        "Centimeter",
+                                                        "Decimeter",
+                                                        "Meter",
+                                                        "Kilometer",
+                                                        "Decameter",
+                                                        "Hectometer",
+                                                        "SquareMeter",
+                                                        "Day",
+                                                        "Quintal",
+                                                        "Are",
+                                                        "Percentage",
+                                                        "Unknown"
+                                                      ],
+                                                      "case_sensitive": true
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              },
+                                              "Tags": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "array_objects",
+                                                    "options": {
+                                                      "allow_empty_objects": true
+                                                    }
+                                                  },
+                                                  {
+                                                    "rule": "array_length",
+                                                    "options": {
+                                                      "max_length": 1000
+                                                    }
+                                                  },
+                                                  {
+                                                    "rule": "each",
+                                                    "options": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "is_object"
+                                                        },
+                                                        {
+                                                          "rule": "max_serialized_length",
+                                                          "options": {
+                                                            "max_length": 65536
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "dossiers",
+          "input.dossier_id",
+          "analytics",
+          "entrylines",
+          "add"
+        ],
+        "body": {
+          "json": {
+            "EntryLinesAnalytics": "input.entry_lines_analytics"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "dossier_entry_bulk_create",
+      "effect": "write",
+      "scopes": [
+        "apidata"
+      ],
+      "labels": {
+        "fr": "Créer des écritures comptables dans un dossier",
+        "en": "Create book entries in a dossier"
+      },
+      "input": {
+        "fields": {
+          "dossier_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 500
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "JournalId": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "Date": {
+                              "pipeline": [
+                                {
+                                  "rule": "iso8601",
+                                  "options": {
+                                    "allow_fractional_seconds": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "EntryRef": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 100
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "ExternalId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 200
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "Document": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "Reference": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 256
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "Date": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "iso8601",
+                                              "options": {
+                                                "allow_fractional_seconds": true
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "OriginalReference": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 256
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            "Lines": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_objects",
+                                  "options": {
+                                    "allow_empty_objects": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "Label": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 256
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              },
+                                              "DebitAmount": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "number"
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "CreditAmount": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "number"
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "Currency": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 5
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              },
+                                              "AccountNumber": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              },
+                                              "ExternalId": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 200
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "ExternalSource": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "enum",
+                                                    "options": {
+                                                      "allowed": [
+                                                        "Unknown",
+                                                        "WaitingLine",
+                                                        "Sellsy",
+                                                        "CapPar",
+                                                        "CcaPca",
+                                                        "Loan",
+                                                        "Lease",
+                                                        "QuickBooks",
+                                                        "PublicApi",
+                                                        "VatDeclaration",
+                                                        "ANouveau",
+                                                        "FixedAsset",
+                                                        "Grant",
+                                                        "Meg",
+                                                        "Silae",
+                                                        "Billing",
+                                                        "Transfer",
+                                                        "Banking",
+                                                        "Chaintrust",
+                                                        "Payment",
+                                                        "CurrentAccountInterest",
+                                                        "Provision",
+                                                        "Reverse",
+                                                        "ViDA",
+                                                        "EdiFlux",
+                                                        "VidaDeposit"
+                                                      ],
+                                                      "case_sensitive": true
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "Revision": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "enum",
+                                                    "options": {
+                                                      "allowed": [
+                                                        "Unrevised",
+                                                        "Revised"
+                                                      ],
+                                                      "case_sensitive": true
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "Quantities": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "array_objects",
+                                                    "options": {
+                                                      "allow_empty_objects": true
+                                                    }
+                                                  },
+                                                  {
+                                                    "rule": "array_length",
+                                                    "options": {
+                                                      "max_length": 1000
+                                                    }
+                                                  },
+                                                  {
+                                                    "rule": "each",
+                                                    "options": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "is_object"
+                                                        },
+                                                        {
+                                                          "rule": "max_serialized_length",
+                                                          "options": {
+                                                            "max_length": 65536
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "Analytics": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "array_objects",
+                                                    "options": {
+                                                      "allow_empty_objects": true
+                                                    }
+                                                  },
+                                                  {
+                                                    "rule": "array_length",
+                                                    "options": {
+                                                      "max_length": 1000
+                                                    }
+                                                  },
+                                                  {
+                                                    "rule": "each",
+                                                    "options": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "is_object"
+                                                        },
+                                                        {
+                                                          "rule": "max_serialized_length",
+                                                          "options": {
+                                                            "max_length": 65536
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "AccountingDocumentId": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "ExternalSource": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "ByUser",
+                                      "ImportFec",
+                                      "Server",
+                                      "ImportBalance",
+                                      "ImportFred",
+                                      "FixedAsset",
+                                      "Sellsy",
+                                      "CutOff",
+                                      "QuickBooks",
+                                      "Loan",
+                                      "Lease",
+                                      "PublicApi",
+                                      "VatDeclaration",
+                                      "ANouveau",
+                                      "Meg",
+                                      "Silae",
+                                      "Billing",
+                                      "Grant",
+                                      "Transfer",
+                                      "Banking",
+                                      "Chaintrust",
+                                      "Payment",
+                                      "CurrentAccountInterest",
+                                      "Provision",
+                                      "Stock",
+                                      "Reverse",
+                                      "ViDA",
+                                      "Cashbook",
+                                      "EdiFlux",
+                                      "VidaDeposit"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "Revision": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "Unrevised",
+                                      "Revised"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "DueDate": {
+                              "pipeline": [
+                                {
+                                  "rule": "iso8601",
+                                  "options": {
+                                    "allow_fractional_seconds": true
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "PaymentMethod": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "Unknown",
+                                      "Check",
+                                      "Transfer",
+                                      "DirectDebit",
+                                      "BankCard",
+                                      "Cash",
+                                      "BillOfExchange",
+                                      "Other"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "dossiers",
+          "input.dossier_id",
+          "entries"
+        ],
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "dossier_entry_bulk_update",
+      "effect": "write",
+      "scopes": [
+        "apidata"
+      ],
+      "labels": {
+        "fr": "Modifier des écritures comptables d'un dossier",
+        "en": "Update book entries of a dossier"
+      },
+      "input": {
+        "fields": {
+          "dossier_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 500
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "Id": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "JournalId": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "Date": {
+                              "pipeline": [
+                                {
+                                  "rule": "iso8601",
+                                  "options": {
+                                    "allow_fractional_seconds": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "Document": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "Reference": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 256
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            "Lines": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_objects",
+                                  "options": {
+                                    "allow_empty_objects": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "Id": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "integer"
+                                                  }
+                                                ]
+                                              },
+                                              "Label": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 256
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              },
+                                              "DebitAmount": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "number"
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "CreditAmount": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "number"
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "Currency": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 5
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              },
+                                              "AccountNumber": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              },
+                                              "ExternalId": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 200
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "ExternalSource": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "enum",
+                                                    "options": {
+                                                      "allowed": [
+                                                        "Unknown",
+                                                        "WaitingLine",
+                                                        "Sellsy",
+                                                        "CapPar",
+                                                        "CcaPca",
+                                                        "Loan",
+                                                        "Lease",
+                                                        "QuickBooks",
+                                                        "PublicApi",
+                                                        "VatDeclaration",
+                                                        "ANouveau",
+                                                        "FixedAsset",
+                                                        "Grant",
+                                                        "Meg",
+                                                        "Silae",
+                                                        "Billing",
+                                                        "Transfer",
+                                                        "Banking",
+                                                        "Chaintrust",
+                                                        "Payment",
+                                                        "CurrentAccountInterest",
+                                                        "Provision",
+                                                        "Reverse",
+                                                        "ViDA",
+                                                        "EdiFlux",
+                                                        "VidaDeposit"
+                                                      ],
+                                                      "case_sensitive": true
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "Revision": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "enum",
+                                                    "options": {
+                                                      "allowed": [
+                                                        "Unrevised",
+                                                        "Revised"
+                                                      ],
+                                                      "case_sensitive": true
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "Quantities": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "array_objects",
+                                                    "options": {
+                                                      "allow_empty_objects": true
+                                                    }
+                                                  },
+                                                  {
+                                                    "rule": "array_length",
+                                                    "options": {
+                                                      "max_length": 1000
+                                                    }
+                                                  },
+                                                  {
+                                                    "rule": "each",
+                                                    "options": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "is_object"
+                                                        },
+                                                        {
+                                                          "rule": "max_serialized_length",
+                                                          "options": {
+                                                            "max_length": 65536
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "ExternalSource": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "ByUser",
+                                      "ImportFec",
+                                      "Server",
+                                      "ImportBalance",
+                                      "ImportFred",
+                                      "FixedAsset",
+                                      "Sellsy",
+                                      "CutOff",
+                                      "QuickBooks",
+                                      "Loan",
+                                      "Lease",
+                                      "PublicApi",
+                                      "VatDeclaration",
+                                      "ANouveau",
+                                      "Meg",
+                                      "Silae",
+                                      "Billing",
+                                      "Grant",
+                                      "Transfer",
+                                      "Banking",
+                                      "Chaintrust",
+                                      "Payment",
+                                      "CurrentAccountInterest",
+                                      "Provision",
+                                      "Stock",
+                                      "Reverse",
+                                      "ViDA",
+                                      "Cashbook",
+                                      "EdiFlux",
+                                      "VidaDeposit"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "Revision": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "Unrevised",
+                                      "Revised"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "DueDate": {
+                              "pipeline": [
+                                {
+                                  "rule": "iso8601",
+                                  "options": {
+                                    "allow_fractional_seconds": true
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "PaymentMethod": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "Unknown",
+                                      "Check",
+                                      "Transfer",
+                                      "DirectDebit",
+                                      "BankCard",
+                                      "Cash",
+                                      "BillOfExchange",
+                                      "Other"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "v1",
+          "dossiers",
+          "input.dossier_id",
+          "entries"
+        ],
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "dossier_entry_line_list",
+      "effect": "read",
+      "scopes": [
+        "apidata"
+      ],
+      "labels": {
+        "fr": "Lister une page des lignes d'écriture d'un dossier sur une période",
+        "en": "List one page of the entry lines of a dossier over a date range"
+      },
+      "input": {
+        "fields": {
+          "dossier_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "page_number": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "account_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "journal_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "dossiers",
+          "input.dossier_id",
+          "entry-lines"
+        ],
+        "query": {
+          "startDate": "input.start_date",
+          "endDate": "input.end_date",
+          "pageNumber": "input.page_number",
+          "accountNumber": "input.account_number",
+          "journalId": "input.journal_id"
+        }
+      },
+      "output": {
+        "pointer": "/EntryLines",
+        "key": "entry_lines"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "dossier_entry_line_change_list",
+      "effect": "read",
+      "scopes": [
+        "apidata"
+      ],
+      "labels": {
+        "fr": "Lister une page des lignes d'écriture modifiées d'un dossier",
+        "en": "List one page of the changed entry lines of a dossier"
+      },
+      "input": {
+        "fields": {
+          "dossier_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "changed_before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "changed_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "account_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_number": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "dossiers",
+          "input.dossier_id",
+          "entry-lines",
+          "changes"
+        ],
+        "query": {
+          "startDate": "input.start_date",
+          "endDate": "input.end_date",
+          "changedBefore": "input.changed_before",
+          "changedAfter": "input.changed_after",
+          "accountNumber": "input.account_number",
+          "pageNumber": "input.page_number"
+        }
+      },
+      "output": {
+        "pointer": "/EntryLines",
+        "key": "changes"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "dossier_entry_line_change_with_analytics_list",
+      "effect": "read",
+      "scopes": [
+        "apidata"
+      ],
+      "labels": {
+        "fr": "Lister une page des lignes d'écriture modifiées d'un dossier, avec leur analytique",
+        "en": "List one page of the changed entry lines of a dossier, with analytics"
+      },
+      "input": {
+        "fields": {
+          "dossier_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "changed_before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "changed_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_number": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "page_item_count": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100000
+                }
+              }
+            ],
+            "required": true
+          },
+          "account_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "dossiers",
+          "input.dossier_id",
+          "entry-lines",
+          "changes-with-analytics"
+        ],
+        "query": {
+          "startDate": "input.start_date",
+          "endDate": "input.end_date",
+          "changedBefore": "input.changed_before",
+          "changedAfter": "input.changed_after",
+          "pageNumber": "input.page_number",
+          "pageItemCount": "input.page_item_count",
+          "accountNumber": "input.account_number"
+        }
+      },
+      "output": {
+        "pointer": "/EntryLines",
+        "key": "changes_with_analytics"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "dossier_entry_line_change_count_get",
+      "effect": "read",
+      "scopes": [
+        "apidata"
+      ],
+      "labels": {
+        "fr": "Compter les lignes d'écriture modifiées d'un dossier (lignes et pages)",
+        "en": "Count the changed entry lines of a dossier (lines and pages)"
+      },
+      "input": {
+        "fields": {
+          "dossier_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "changed_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "account_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "dossiers",
+          "input.dossier_id",
+          "entry-lines",
+          "changes",
+          "count"
+        ],
+        "query": {
+          "startDate": "input.start_date",
+          "endDate": "input.end_date",
+          "changedAfter": "input.changed_after",
+          "accountNumber": "input.account_number"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "dossier_entry_line_count_get",
+      "effect": "read",
+      "scopes": [
+        "apidata"
+      ],
+      "labels": {
+        "fr": "Compter les lignes d'écriture d'un dossier sur une période (lignes et pages)",
+        "en": "Count the entry lines of a dossier over a date range (lines and pages)"
+      },
+      "input": {
+        "fields": {
+          "dossier_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "account_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "dossiers",
+          "input.dossier_id",
+          "entry-lines",
+          "count"
+        ],
+        "query": {
+          "startDate": "input.start_date",
+          "endDate": "input.end_date",
+          "accountNumber": "input.account_number"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "dossier_lettering_create",
+      "effect": "write",
+      "scopes": [
+        "apidata"
+      ],
+      "labels": {
+        "fr": "Créer des lettrages dans un dossier",
+        "en": "Create letterings in a dossier"
+      },
+      "input": {
+        "fields": {
+          "dossier_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "create_letterring_commands": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "EntryLineIds": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_integers"
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "dossiers",
+          "input.dossier_id",
+          "letterings"
+        ],
+        "body": {
+          "json": {
+            "CreateLetterringCommands": "input.create_letterring_commands"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "dossier_lettering_delete",
+      "effect": "write",
+      "scopes": [
+        "apidata"
+      ],
+      "labels": {
+        "fr": "Supprimer des lettrages d'un dossier",
+        "en": "Delete letterings of a dossier"
+      },
+      "input": {
+        "fields": {
+          "dossier_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "lettering_ids": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v1",
+          "dossiers",
+          "input.dossier_id",
+          "letterings"
+        ],
+        "body": {
+          "json": {
+            "LetteringIds": "input.lettering_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

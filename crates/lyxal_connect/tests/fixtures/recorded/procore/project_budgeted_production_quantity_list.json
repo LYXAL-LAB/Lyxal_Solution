@@ -1,0 +1,103 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "procore_company_id": 1,
+    "project_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/rest/v1.0/projects/1/budgeted_production_quantities",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "procore-company-id": "1"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "link": "<https://api.procore.com/rest/page-2>; rel=\"next\""
+    },
+    "body": [
+      {
+        "id": 75414,
+        "unit_of_measure": "lf",
+        "project_id": 1,
+        "wbs_code_id": 1234,
+        "cost_code": {
+          "id": 12345,
+          "biller_id": 12345,
+          "biller_type": "Project",
+          "code": "300",
+          "created_at": "2015-05-15T00:00:00Z",
+          "deleted_at": "2017-07-29T21:39:40Z",
+          "full_code": "02-300",
+          "name": "Earthwork",
+          "parent_id": 2345,
+          "position": 1,
+          "sortable_code": "02-300",
+          "standard_cost_code_id": 122334,
+          "updated_at": "2015-05-15T00:00:00Z"
+        },
+        "quantity": 1000.5,
+        "updated_at": "2015-11-12T21:26:28Z",
+        "created_at": "2015-11-12T21:26:28Z",
+        "deleted_at": "2017-07-29T21:39:40Z",
+        "wbs_code": {
+          "id": 1234,
+          "flat_code": "02-300",
+          "description": "Earthwork",
+          "flat_name": "Earthwork"
+        },
+        "created_by": {
+          "login": "carl.contractor@exemple.test",
+          "id": 161072,
+          "name": "Carl the Contractor"
+        }
+      }
+    ]
+  },
+  "output": [
+    {
+      "id": 75414,
+      "unit_of_measure": "lf",
+      "project_id": 1,
+      "wbs_code_id": 1234,
+      "cost_code": {
+        "id": 12345,
+        "biller_id": 12345,
+        "biller_type": "Project",
+        "code": "300",
+        "created_at": "2015-05-15T00:00:00Z",
+        "deleted_at": "2017-07-29T21:39:40Z",
+        "full_code": "02-300",
+        "name": "Earthwork",
+        "parent_id": 2345,
+        "position": 1,
+        "sortable_code": "02-300",
+        "standard_cost_code_id": 122334,
+        "updated_at": "2015-05-15T00:00:00Z"
+      },
+      "quantity": 1000.5,
+      "updated_at": "2015-11-12T21:26:28Z",
+      "created_at": "2015-11-12T21:26:28Z",
+      "deleted_at": "2017-07-29T21:39:40Z",
+      "wbs_code": {
+        "id": 1234,
+        "flat_code": "02-300",
+        "description": "Earthwork",
+        "flat_name": "Earthwork"
+      },
+      "created_by": {
+        "login": "carl.contractor@exemple.test",
+        "id": 161072,
+        "name": "Carl the Contractor"
+      }
+    }
+  ],
+  "next": {
+    "url": "https://api.procore.com/rest/page-2"
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "procore_company_id": 1,
+    "project_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/rest/v1.0/task_items/assignees",
+    "query": {
+      "project_id": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "procore-company-id": "1"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "link": "<https://api.procore.com/rest/page-2>; rel=\"next\""
+    },
+    "body": [
+      {
+        "login": "carl.contractor@exemple.test",
+        "id": 161072,
+        "name": "Carl the Contractor",
+        "locale": "en-US"
+      }
+    ]
+  },
+  "output": [
+    {
+      "login": "carl.contractor@exemple.test",
+      "id": 161072,
+      "name": "Carl the Contractor",
+      "locale": "en-US"
+    }
+  ],
+  "next": {
+    "url": "https://api.procore.com/rest/page-2"
+  }
+}

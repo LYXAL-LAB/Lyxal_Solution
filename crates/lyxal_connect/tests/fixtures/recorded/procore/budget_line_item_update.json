@@ -1,0 +1,76 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "procore_company_id": 1,
+    "id": 1,
+    "project_id": 12345,
+    "budget_line_item": {
+      "wbs_code_id": 67890,
+      "original_budget_amount": 10000.0,
+      "uom": "hours",
+      "quantity": 250.5,
+      "unit_cost": 123.5,
+      "calculation_strategy": "manual"
+    }
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/rest/v1.1/budget_line_items/1",
+    "query": {},
+    "body_json": {
+      "project_id": 12345,
+      "budget_line_item": {
+        "wbs_code_id": 67890,
+        "original_budget_amount": 10000.0,
+        "uom": "hours",
+        "quantity": 250.5,
+        "unit_cost": 123.5,
+        "calculation_strategy": "manual"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "procore-company-id": "1",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": 75414,
+      "original_budget_amount": "20000.0",
+      "uom": "hours",
+      "quantity": "250.5",
+      "unit_cost": "123.5",
+      "calculation_strategy": "manual",
+      "wbs_code": {
+        "id": 44,
+        "flat_code": "2.E",
+        "description": "Earthwork.Equipment"
+      },
+      "currency_configuration": {
+        "currency_iso_code": "USD"
+      }
+    }
+  },
+  "output": {
+    "id": 75414,
+    "original_budget_amount": "20000.0",
+    "uom": "hours",
+    "quantity": "250.5",
+    "unit_cost": "123.5",
+    "calculation_strategy": "manual",
+    "wbs_code": {
+      "id": 44,
+      "flat_code": "2.E",
+      "description": "Earthwork.Equipment"
+    },
+    "currency_configuration": {
+      "currency_iso_code": "USD"
+    }
+  }
+}

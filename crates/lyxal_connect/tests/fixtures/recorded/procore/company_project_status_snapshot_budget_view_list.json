@@ -1,0 +1,53 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "procore_company_id": 1,
+    "company_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/rest/v2.0/companies/exemple/project_status_snapshots/budget_views",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "procore-company-id": "1"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "link": "<https://api.procore.com/rest/page-2>; rel=\"next\""
+    },
+    "body": {
+      "data": [
+        {
+          "id": "12345",
+          "name": "Master Budget",
+          "created_by": {
+            "id": "67890",
+            "name": "John Doe"
+          },
+          "created_at": "2025-01-09T23:35:27Z"
+        }
+      ]
+    }
+  },
+  "output": {
+    "budget_views": [
+      {
+        "id": "12345",
+        "name": "Master Budget",
+        "created_by": {
+          "id": "67890",
+          "name": "John Doe"
+        },
+        "created_at": "2025-01-09T23:35:27Z"
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api.procore.com/rest/page-2"
+  }
+}

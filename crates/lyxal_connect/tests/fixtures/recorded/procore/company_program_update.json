@@ -1,0 +1,71 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "procore_company_id": 1,
+    "company_id": 1,
+    "id": 1,
+    "program": {
+      "name": "Program A",
+      "address_freeform": "500 Construction Way, Santa Barbara",
+      "website": "https://exemple.test/a",
+      "zip": "91013"
+    }
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/rest/v1.0/companies/1/programs/1",
+    "query": {},
+    "body_json": {
+      "program": {
+        "name": "Program A",
+        "address_freeform": "500 Construction Way, Santa Barbara",
+        "website": "https://exemple.test/a",
+        "zip": "91013"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "procore-company-id": "1",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": 1,
+      "name": "NW USA",
+      "address_freeform": "Seattle",
+      "website": "http://www.example.com",
+      "zip": "91013",
+      "longitude": -122.4194,
+      "latitude": 37.7749,
+      "projects": [
+        {
+          "id": 46146,
+          "name": "2014 Draft",
+          "project_number": "1234"
+        }
+      ]
+    }
+  },
+  "output": {
+    "id": 1,
+    "name": "NW USA",
+    "address_freeform": "Seattle",
+    "website": "http://www.example.com",
+    "zip": "91013",
+    "longitude": -122.4194,
+    "latitude": 37.7749,
+    "projects": [
+      {
+        "id": 46146,
+        "name": "2014 Draft",
+        "project_number": "1234"
+      }
+    ]
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "procore_company_id": 1,
+    "project_id": 1,
+    "rfi_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/rest/v1.0/projects/1/rfis/1/replies",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "procore-company-id": "1"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "link": "<https://api.procore.com/rest/page-2>; rel=\"next\""
+    },
+    "body": [
+      {
+        "id": 999,
+        "official": true,
+        "answer_date": "2016-08-29T14:37:22Z",
+        "plain_text_body": "No, they need to follow the guidelines on Schedule D",
+        "rich_text_body": "<p>No, they need to follow the guidelines on Schedule D</p>",
+        "created_by": "Jane Doe",
+        "created_by_id": 42,
+        "attachments": [
+          {
+            "id": 1,
+            "name": "exemple",
+            "url": "exemple",
+            "filename": "january_receipt_copy.jpg"
+          }
+        ]
+      }
+    ]
+  },
+  "output": [
+    {
+      "id": 999,
+      "official": true,
+      "answer_date": "2016-08-29T14:37:22Z",
+      "plain_text_body": "No, they need to follow the guidelines on Schedule D",
+      "rich_text_body": "<p>No, they need to follow the guidelines on Schedule D</p>",
+      "created_by": "Jane Doe",
+      "created_by_id": 42,
+      "attachments": [
+        {
+          "id": 1,
+          "name": "exemple",
+          "url": "exemple",
+          "filename": "january_receipt_copy.jpg"
+        }
+      ]
+    }
+  ],
+  "next": {
+    "url": "https://api.procore.com/rest/page-2"
+  }
+}

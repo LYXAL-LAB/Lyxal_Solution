@@ -1,0 +1,55 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "procore_company_id": 1,
+    "company_id": "exemple",
+    "project_id": "exemple",
+    "view": "extended"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/rest/v2.0/companies/exemple/projects/exemple/links",
+    "query": {
+      "view": "extended"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "procore-company-id": "1"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "link": "<https://api.procore.com/rest/page-2>; rel=\"next\""
+    },
+    "body": {
+      "data": [
+        {
+          "id": "999",
+          "title": "Site cam",
+          "url": "https://developers.procore.com/reference/authentication",
+          "position": 1,
+          "project_id": "99",
+          "created_at": "2016-10-25T17:53:35Z"
+        }
+      ]
+    }
+  },
+  "output": {
+    "links": [
+      {
+        "id": "999",
+        "title": "Site cam",
+        "url": "https://developers.procore.com/reference/authentication",
+        "position": 1,
+        "project_id": "99",
+        "created_at": "2016-10-25T17:53:35Z"
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api.procore.com/rest/page-2"
+  }
+}

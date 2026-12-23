@@ -1,0 +1,38 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "apidata"
+  ],
+  "input": {
+    "dossier_id": 1,
+    "start_date": "2026-01-15T10:00:00Z",
+    "end_date": "2026-01-15T10:00:00Z",
+    "changed_after": "2026-01-15T10:00:00Z"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/dossiers/1/entry-lines/changes/count",
+    "query": {
+      "startDate": "2026-01-15T10:00:00Z",
+      "endDate": "2026-01-15T10:00:00Z",
+      "changedAfter": "2026-01-15T10:00:00Z"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "TotalLinesCount": 1,
+      "TotalPagesCount": 1
+    }
+  },
+  "output": {
+    "TotalLinesCount": 1,
+    "TotalPagesCount": 1
+  }
+}

@@ -1,0 +1,149 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "procore_company_id": 1,
+    "project_id": 10,
+    "budget_template_id": 99,
+    "budget_view_id": 99,
+    "name": "New Year Budget",
+    "description": "This is the budget snapshot for the new year",
+    "snapshot_type": "ad_hoc",
+    "approval_status": "approved",
+    "status_id": 12345,
+    "date_range_for_actuals": [
+      "2024-01-01",
+      "2024-12-31"
+    ],
+    "only_actuals_with_dates": false,
+    "financial_period_id": 42,
+    "reassign_financial_period": false
+  },
+  "request": {
+    "method": "POST",
+    "path": "/rest/v1.0/budget_view_snapshots",
+    "query": {},
+    "body_json": {
+      "project_id": 10,
+      "budget_template_id": 99,
+      "budget_view_id": 99,
+      "name": "New Year Budget",
+      "description": "This is the budget snapshot for the new year",
+      "snapshot_type": "ad_hoc",
+      "approval_status": "approved",
+      "status_id": 12345,
+      "date_range_for_actuals": [
+        "2024-01-01",
+        "2024-12-31"
+      ],
+      "only_actuals_with_dates": false,
+      "financial_period_id": 42,
+      "reassign_financial_period": false
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "procore-company-id": "1",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "id": 75414,
+        "name": "January Snapshot",
+        "description": "This is the January Budget Snapshot",
+        "created_at": "2018-01-17T18:09:03Z",
+        "created_by": {
+          "id": 1234,
+          "name": "John Doe",
+          "login": "john.doe@exemple.test"
+        },
+        "budget_view": {
+          "id": 1234
+        },
+        "snapshot_type": "ad_hoc",
+        "approval_status": "approved",
+        "status": {
+          "id": "1234",
+          "name": "Approved",
+          "mapped_to_status": "closed",
+          "available": true,
+          "initial": false,
+          "standard_type": "approved",
+          "created_at": "2018-01-17T18:09:03Z",
+          "updated_at": "2018-01-17T18:09:03Z"
+        },
+        "financial_period_id": 42,
+        "date_range_for_actuals": [
+          "2024-01-01",
+          "2024-12-31"
+        ],
+        "include_actuals_without_dates": true,
+        "forecast_start_date": "2024-01-01",
+        "financial_period": {
+          "id": "1234",
+          "name": "January 2026",
+          "group_name": "FY2026",
+          "status": "open",
+          "start_date": "2026-01-01",
+          "end_date": "2026-01-31"
+        },
+        "links": {
+          "detail_rows": "https://app.procore.com/rest/v1.0/budget_view_snapshots/1/detail_rows?project_id=2",
+          "summary_rows": "https://app.procore.com/rest/v1.0/budget_view_snapshots/1/summary_rows?project_id=2"
+        }
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "id": 75414,
+      "name": "January Snapshot",
+      "description": "This is the January Budget Snapshot",
+      "created_at": "2018-01-17T18:09:03Z",
+      "created_by": {
+        "id": 1234,
+        "name": "John Doe",
+        "login": "john.doe@exemple.test"
+      },
+      "budget_view": {
+        "id": 1234
+      },
+      "snapshot_type": "ad_hoc",
+      "approval_status": "approved",
+      "status": {
+        "id": "1234",
+        "name": "Approved",
+        "mapped_to_status": "closed",
+        "available": true,
+        "initial": false,
+        "standard_type": "approved",
+        "created_at": "2018-01-17T18:09:03Z",
+        "updated_at": "2018-01-17T18:09:03Z"
+      },
+      "financial_period_id": 42,
+      "date_range_for_actuals": [
+        "2024-01-01",
+        "2024-12-31"
+      ],
+      "include_actuals_without_dates": true,
+      "forecast_start_date": "2024-01-01",
+      "financial_period": {
+        "id": "1234",
+        "name": "January 2026",
+        "group_name": "FY2026",
+        "status": "open",
+        "start_date": "2026-01-01",
+        "end_date": "2026-01-31"
+      },
+      "links": {
+        "detail_rows": "https://app.procore.com/rest/v1.0/budget_view_snapshots/1/detail_rows?project_id=2",
+        "summary_rows": "https://app.procore.com/rest/v1.0/budget_view_snapshots/1/summary_rows?project_id=2"
+      }
+    }
+  }
+}

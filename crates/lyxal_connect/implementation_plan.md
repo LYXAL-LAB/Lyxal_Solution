@@ -2107,6 +2107,36 @@ Décisions hors plan, validées par le CTO le 2026-12-22 (délégation) :
 Aucun format déclaré, moyen d'authentification, table, fonction publique, code d'erreur ni
 primitive nouveaux. Détail et décisions : README, « Connecteurs du lot C6 bis ».
 
+### 8.1 terdecies. Lot C7 : BTP, ERP et comptabilité (exécuté en partie ; décisions hors plan à valider par le CTO)
+
+Lot du programme France (§8.2). Il reste dans la chaîne existante : descriptions OpenAPI lues
+sans compte, générateur, moyens d'authentification déjà offerts (`oauth2_code`,
+`oauth2_client_credentials`), aucune table, fonction publique, code d'erreur, droit, format
+déclaré, règle du Core, primitive cryptographique ni dépendance nouveaux. Aucun compte n'est
+créé et aucune API n'est appelée avec une clé : les essais réels viennent à l'étape finale (§9).
+
+* Connecteurs livrés : `procore` (575 opérations du cœur d'un chantier dans 14 services, sur
+  3 463 décrites : périmètre `[scope]` par étiquettes) et `inqom` (69 opérations des chemins
+  `/v1` et `/provisioning` dans 7 services). Descriptions sans licence, non recopiées.
+* Fonctions de `lyxal_core` réutilisées : celles des pipelines d'entrée générés (`integer`,
+  `number`, `required_string`, `enum`, `date_string`, `iso8601`, `email`, `siren`,
+  `country_code_iso2`, tableaux et objets) ; aucune règle manquante signalée. La règle `phone`
+  (E.164) n'est pas posée sur les téléphones en saisie libre des deux fournisseurs
+  (`[inputs] plain`).
+* Générateur : `tag` d'une règle `[[scope.rules]]` (API rangée par étiquettes) et
+  `[inputs] open_values` (liste de valeurs déclarée non reprise pour les propriétés nommées :
+  la « liste » d'une unité de mesure de Procore est une phrase) ; essais dans
+  `scripts/connect/tests/test_generate.py` ; génération des autres connecteurs identique.
+* Catégorie nouvelle `construction` ; glossaire : section `[chantier]`.
+* Reportés avec leur raison (`ROADMAP.md`, « Compléments du lot C7 ») : reste de Procore,
+  Fieldwire (suite des listes dans des en-têtes de réponse : style à ajouter), Dolibarr
+  (opérations déclarées en destination choisie), noCRM.io, PlanRadar, MyUnisoft, Finalcad,
+  Archireport, Divalto, Cegid, EBP, EBP Bâtiment, Sage, Odoo.
+
+Possibilités SurrealDB évaluées : sans objet (aucun schéma, fonction, événement ni index
+touché ; paquets déclarés lus par les fonctions existantes). Détail et décisions à valider :
+README, « Connecteurs du lot C7 » et « Décisions prises au lot C7 ».
+
 ### 8.2. Lots C (≈ 15 connecteurs par lot)
 
 Ordre : **intérêt pour la France, puis demande** (inventaire, colonne « Lot »). Un connecteur de

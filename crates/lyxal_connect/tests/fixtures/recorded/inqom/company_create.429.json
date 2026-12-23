@@ -1,0 +1,41 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "apidata"
+  ],
+  "input": {
+    "company_name": "exemple",
+    "phone_number": "exemple",
+    "last_name": "exemple",
+    "company_type": "None",
+    "contract_type": "Normal"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/provisioning/companies",
+    "query": {},
+    "body_json": {
+      "CompanyName": "exemple",
+      "PhoneNumber": "exemple",
+      "LastName": "exemple",
+      "CompanyType": "None",
+      "ContractType": "Normal"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

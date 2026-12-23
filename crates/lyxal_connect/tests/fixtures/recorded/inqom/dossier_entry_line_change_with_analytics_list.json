@@ -1,0 +1,101 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "apidata"
+  ],
+  "input": {
+    "dossier_id": 1,
+    "start_date": "2026-01-15T10:00:00Z",
+    "end_date": "2026-01-15T10:00:00Z",
+    "changed_before": "2026-01-15T10:00:00Z",
+    "page_number": 1,
+    "page_item_count": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/dossiers/1/entry-lines/changes-with-analytics",
+    "query": {
+      "startDate": "2026-01-15T10:00:00Z",
+      "endDate": "2026-01-15T10:00:00Z",
+      "changedBefore": "2026-01-15T10:00:00Z",
+      "pageNumber": "1",
+      "pageItemCount": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "EntryLines": [
+        {
+          "Analytics": [
+            {
+              "AxisId": 1
+            }
+          ],
+          "TypeOfChange": "Creation",
+          "Id": 1,
+          "Label": "exemple",
+          "DebitAmount": 2,
+          "CreditAmount": 2,
+          "LetterId": 1,
+          "Letter": "exemple",
+          "LetterDate": "2026-01-15T10:00:00Z",
+          "Currency": "EUR",
+          "Entry": {
+            "Id": 1,
+            "Date": "2026-01-15T10:00:00Z"
+          },
+          "AccountNumber": "exemple",
+          "Journal": {
+            "Id": 1,
+            "Code": "exemple"
+          },
+          "AccountingDocument": {
+            "Id": 1,
+            "Reference": "exemple"
+          }
+        }
+      ],
+      "CurrentPage": 1
+    }
+  },
+  "output": {
+    "changes_with_analytics": [
+      {
+        "Analytics": [
+          {
+            "AxisId": 1
+          }
+        ],
+        "TypeOfChange": "Creation",
+        "Id": 1,
+        "Label": "exemple",
+        "DebitAmount": 2,
+        "CreditAmount": 2,
+        "LetterId": 1,
+        "Letter": "exemple",
+        "LetterDate": "2026-01-15T10:00:00Z",
+        "Currency": "EUR",
+        "Entry": {
+          "Id": 1,
+          "Date": "2026-01-15T10:00:00Z"
+        },
+        "AccountNumber": "exemple",
+        "Journal": {
+          "Id": 1,
+          "Code": "exemple"
+        },
+        "AccountingDocument": {
+          "Id": 1,
+          "Reference": "exemple"
+        }
+      }
+    ]
+  }
+}

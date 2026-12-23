@@ -1,0 +1,42 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "procore_company_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/rest/v2.0/work_scopes",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "procore-company-id": "1"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "link": "<https://api.procore.com/rest/page-2>; rel=\"next\""
+    },
+    "body": {
+      "data": [
+        {
+          "id": "new_construction",
+          "name": "New Construction"
+        }
+      ]
+    }
+  },
+  "output": {
+    "work_scopes": [
+      {
+        "id": "new_construction",
+        "name": "New Construction"
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api.procore.com/rest/page-2"
+  }
+}

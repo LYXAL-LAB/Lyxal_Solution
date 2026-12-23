@@ -1,0 +1,66 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "procore_company_id": 1,
+    "company_id": "exemple",
+    "filters_from_date": "2026-01-01",
+    "filters_to_date": "2026-12-31",
+    "sort": "-date",
+    "page": 1,
+    "per_page": 10
+  },
+  "request": {
+    "method": "GET",
+    "path": "/rest/v2.0/companies/exemple/financial_periods/with_project_status_snapshots",
+    "query": {
+      "filters[from_date]": "2026-01-01",
+      "filters[to_date]": "2026-12-31",
+      "sort": "-date",
+      "page": "1",
+      "per_page": "10"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "procore-company-id": "1"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "link": "<https://api.procore.com/rest/page-2>; rel=\"next\""
+    },
+    "body": {
+      "data": [
+        {
+          "id": "1",
+          "group_name": "FY 2026",
+          "name": "Q1 2026",
+          "start_date": "2026-01-01",
+          "end_date": "2026-03-31",
+          "status": "open",
+          "created_at": "2026-05-11T13:14:15Z",
+          "updated_at": "2026-05-11T13:14:15Z"
+        }
+      ]
+    }
+  },
+  "output": {
+    "with_project_status_snapshots": [
+      {
+        "id": "1",
+        "group_name": "FY 2026",
+        "name": "Q1 2026",
+        "start_date": "2026-01-01",
+        "end_date": "2026-03-31",
+        "status": "open",
+        "created_at": "2026-05-11T13:14:15Z",
+        "updated_at": "2026-05-11T13:14:15Z"
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api.procore.com/rest/page-2"
+  }
+}

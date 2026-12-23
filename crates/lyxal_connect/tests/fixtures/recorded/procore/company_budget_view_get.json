@@ -1,0 +1,186 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "procore_company_id": 1,
+    "company_id": "exemple",
+    "budget_view_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/rest/v2.0/companies/exemple/budget_views/exemple",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "procore-company-id": "1"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "id": "1111",
+        "name": "Budget View 1",
+        "description": "A comprehensive budget view",
+        "role": "budgeting",
+        "created_by": "Doe, John",
+        "assignment_level": "company",
+        "assigned_projects_count": 15,
+        "total_projects_count": 100,
+        "date_created": "03/04/25 at 07:28 pm PST",
+        "columns": [
+          {
+            "id": "12",
+            "alias": "Approved Budget Changes",
+            "label": "Approved Budget Changes",
+            "position": 1,
+            "type": "standard",
+            "aggregatable": true,
+            "format": "currency",
+            "attribute": "approved_budget_changes",
+            "definition": {
+              "original_label": "Original Budget"
+            },
+            "editable": false,
+            "show_cell_details": true,
+            "spreadable": false,
+            "actuals": false,
+            "enable_lump_sum_manual_entries": false,
+            "importable": false,
+            "display_rules": null
+          },
+          {
+            "id": "3312",
+            "alias": "Committed Costs",
+            "label": "Committed Costs",
+            "position": 4,
+            "type": "source",
+            "aggregatable": true,
+            "format": "currency",
+            "attribute": "column_3312",
+            "definition": {
+              "sources": [
+                {
+                  "id": "123",
+                  "type": "prime_contract",
+                  "label": "Prime Contract",
+                  "filters": [
+                    {
+                      "type": "holder_status_filter",
+                      "label": "Status",
+                      "values": [
+                        {
+                          "label": "Approved",
+                          "value": "approved"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "editable": false,
+            "show_cell_details": true,
+            "spreadable": false,
+            "actuals": false,
+            "enable_lump_sum_manual_entries": false,
+            "importable": true,
+            "display_rules": null
+          }
+        ],
+        "groupings": [
+          {
+            "tier": 0,
+            "type": "segment",
+            "value": "10",
+            "label": "Cost Code"
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "id": "1111",
+      "name": "Budget View 1",
+      "description": "A comprehensive budget view",
+      "role": "budgeting",
+      "created_by": "Doe, John",
+      "assignment_level": "company",
+      "assigned_projects_count": 15,
+      "total_projects_count": 100,
+      "date_created": "03/04/25 at 07:28 pm PST",
+      "columns": [
+        {
+          "id": "12",
+          "alias": "Approved Budget Changes",
+          "label": "Approved Budget Changes",
+          "position": 1,
+          "type": "standard",
+          "aggregatable": true,
+          "format": "currency",
+          "attribute": "approved_budget_changes",
+          "definition": {
+            "original_label": "Original Budget"
+          },
+          "editable": false,
+          "show_cell_details": true,
+          "spreadable": false,
+          "actuals": false,
+          "enable_lump_sum_manual_entries": false,
+          "importable": false,
+          "display_rules": null
+        },
+        {
+          "id": "3312",
+          "alias": "Committed Costs",
+          "label": "Committed Costs",
+          "position": 4,
+          "type": "source",
+          "aggregatable": true,
+          "format": "currency",
+          "attribute": "column_3312",
+          "definition": {
+            "sources": [
+              {
+                "id": "123",
+                "type": "prime_contract",
+                "label": "Prime Contract",
+                "filters": [
+                  {
+                    "type": "holder_status_filter",
+                    "label": "Status",
+                    "values": [
+                      {
+                        "label": "Approved",
+                        "value": "approved"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "editable": false,
+          "show_cell_details": true,
+          "spreadable": false,
+          "actuals": false,
+          "enable_lump_sum_manual_entries": false,
+          "importable": true,
+          "display_rules": null
+        }
+      ],
+      "groupings": [
+        {
+          "tier": 0,
+          "type": "segment",
+          "value": "10",
+          "label": "Cost Code"
+        }
+      ]
+    }
+  }
+}

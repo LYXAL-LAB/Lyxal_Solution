@@ -1,0 +1,136 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "procore_company_id": 1,
+    "project_id": "exemple",
+    "filters_file_type": [
+      "pdf",
+      "txt"
+    ],
+    "filters_folder_id": "26"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/rest/v2.0/projects/exemple/documents",
+    "query": {
+      "filters[file_type]": [
+        "pdf",
+        "txt"
+      ],
+      "filters[folder_id]": "26"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "procore-company-id": "1"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "link": "<https://api.procore.com/rest/page-2>; rel=\"next\""
+    },
+    "body": {
+      "data": [
+        {
+          "id": "2",
+          "name": "file.png",
+          "parent_id": "1",
+          "created_at": "2017-01-04T21:27:18Z",
+          "created_by": {
+            "login": "carl.contractor@exemple.test",
+            "id": "161072",
+            "name": "Carl the Contractor"
+          },
+          "updated_at": "2017-01-04T21:27:18Z",
+          "read_only": false,
+          "is_deleted": false,
+          "is_recycle_bin": false,
+          "document_type": "file",
+          "is_tracked": false,
+          "private": false,
+          "private_parent": {
+            "id": "2",
+            "name": "Subfolder"
+          },
+          "tracked_folder": {
+            "id": "2",
+            "name": "Subfolder"
+          },
+          "file": {
+            "checked_out_by": {},
+            "checked_out_until": "2017-01-04T21:27:18Z",
+            "current_version": {},
+            "description": "some description",
+            "file_type": "PDF"
+          },
+          "children": {
+            "has_children": false,
+            "has_children_files": false,
+            "has_children_folders": false
+          },
+          "custom_fields": {
+            "custom_field_%{custom_field_string_definition_id}": {},
+            "custom_field_%{custom_field_decimal_definition_id}": {},
+            "custom_field_%{custom_field_boolean_definition_id}": {},
+            "custom_field_%{custom_field_lov_entry_definition_id}": {},
+            "custom_field_%{custom_field_lov_entries_definition_id}": {}
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "documents": [
+      {
+        "id": "2",
+        "name": "file.png",
+        "parent_id": "1",
+        "created_at": "2017-01-04T21:27:18Z",
+        "created_by": {
+          "login": "carl.contractor@exemple.test",
+          "id": "161072",
+          "name": "Carl the Contractor"
+        },
+        "updated_at": "2017-01-04T21:27:18Z",
+        "read_only": false,
+        "is_deleted": false,
+        "is_recycle_bin": false,
+        "document_type": "file",
+        "is_tracked": false,
+        "private": false,
+        "private_parent": {
+          "id": "2",
+          "name": "Subfolder"
+        },
+        "tracked_folder": {
+          "id": "2",
+          "name": "Subfolder"
+        },
+        "file": {
+          "checked_out_by": {},
+          "checked_out_until": "2017-01-04T21:27:18Z",
+          "current_version": {},
+          "description": "some description",
+          "file_type": "PDF"
+        },
+        "children": {
+          "has_children": false,
+          "has_children_files": false,
+          "has_children_folders": false
+        },
+        "custom_fields": {
+          "custom_field_%{custom_field_string_definition_id}": {},
+          "custom_field_%{custom_field_decimal_definition_id}": {},
+          "custom_field_%{custom_field_boolean_definition_id}": {},
+          "custom_field_%{custom_field_lov_entry_definition_id}": {},
+          "custom_field_%{custom_field_lov_entries_definition_id}": {}
+        }
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api.procore.com/rest/page-2"
+  }
+}

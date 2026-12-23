@@ -1,0 +1,76 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "procore_company_id": 1,
+    "company_id": "exemple",
+    "financial_period_group": {
+      "group_name": "FY 2026",
+      "periods": [
+        {
+          "name": "Q1 2026",
+          "start_date": "2026-01-01",
+          "end_date": "2026-03-31",
+          "status": "open"
+        }
+      ]
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/rest/v2.0/companies/exemple/financial_periods",
+    "query": {},
+    "body_json": {
+      "financial_period_group": {
+        "group_name": "FY 2026",
+        "periods": [
+          {
+            "name": "Q1 2026",
+            "start_date": "2026-01-01",
+            "end_date": "2026-03-31",
+            "status": "open"
+          }
+        ]
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "procore-company-id": "1",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "1",
+          "group_name": "FY 2026",
+          "name": "Q1 2026",
+          "start_date": "2026-01-01",
+          "end_date": "2026-03-31",
+          "status": "open",
+          "created_at": "2026-05-11T13:14:15Z",
+          "updated_at": "2026-05-11T13:14:15Z"
+        }
+      ]
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "id": "1",
+        "group_name": "FY 2026",
+        "name": "Q1 2026",
+        "start_date": "2026-01-01",
+        "end_date": "2026-03-31",
+        "status": "open",
+        "created_at": "2026-05-11T13:14:15Z",
+        "updated_at": "2026-05-11T13:14:15Z"
+      }
+    ]
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "procore_company_id": 1,
+    "company_id": "exemple",
+    "project_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/rest/v2.0/companies/exemple/projects/exemple/budget_line_items",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "procore-company-id": "1"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "link": "<https://api.procore.com/rest/page-2>; rel=\"next\""
+    },
+    "body": {
+      "data": [
+        {
+          "id": "123",
+          "original_budget_amount": "10000.0",
+          "quantity": 250.5,
+          "uom": "hours",
+          "unit_cost": "40.0",
+          "calculation_strategy": "manual",
+          "project_id": "456",
+          "company_id": "789",
+          "updated_at": "2026-01-15T10:00:00Z",
+          "created_at": "2026-01-15T10:00:00Z",
+          "wbs_code": {
+            "id": "999",
+            "flat_code": "01-011.CT1",
+            "description": "Earthwork.Equipment"
+          },
+          "currency_configuration": {
+            "base_currency_iso_code": "USD",
+            "currency_iso_code": "EUR",
+            "currency_exchange_rate": "1.234567"
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "budget_line_items": [
+      {
+        "id": "123",
+        "original_budget_amount": "10000.0",
+        "quantity": 250.5,
+        "uom": "hours",
+        "unit_cost": "40.0",
+        "calculation_strategy": "manual",
+        "project_id": "456",
+        "company_id": "789",
+        "updated_at": "2026-01-15T10:00:00Z",
+        "created_at": "2026-01-15T10:00:00Z",
+        "wbs_code": {
+          "id": "999",
+          "flat_code": "01-011.CT1",
+          "description": "Earthwork.Equipment"
+        },
+        "currency_configuration": {
+          "base_currency_iso_code": "USD",
+          "currency_iso_code": "EUR",
+          "currency_exchange_rate": "1.234567"
+        }
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api.procore.com/rest/page-2"
+  }
+}

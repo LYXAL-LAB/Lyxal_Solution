@@ -1,0 +1,67 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "procore_company_id": 1,
+    "project_id": 1,
+    "id": 1,
+    "budgeted_production_quantity": {
+      "project_id": 1,
+      "cost_code_id": 1,
+      "quantity": 10.49,
+      "unit_of_measure": "sf",
+      "scheme": {
+        "claiming_scheme_id": 77,
+        "steps": [
+          {
+            "claiming_scheme_step_id": 501,
+            "planned_quantity": 200
+          },
+          {
+            "claiming_scheme_step_id": 502,
+            "planned_quantity": 0
+          }
+        ]
+      }
+    }
+  },
+  "request": {
+    "method": "DELETE",
+    "path": "/rest/v1.0/projects/1/budgeted_production_quantities/1",
+    "query": {},
+    "body_json": {
+      "budgeted_production_quantity": {
+        "project_id": 1,
+        "cost_code_id": 1,
+        "quantity": 10.49,
+        "unit_of_measure": "sf",
+        "scheme": {
+          "claiming_scheme_id": 77,
+          "steps": [
+            {
+              "claiming_scheme_step_id": 501,
+              "planned_quantity": 200
+            },
+            {
+              "claiming_scheme_step_id": 502,
+              "planned_quantity": 0
+            }
+          ]
+        }
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "procore-company-id": "1",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {}
+  },
+  "output": {}
+}

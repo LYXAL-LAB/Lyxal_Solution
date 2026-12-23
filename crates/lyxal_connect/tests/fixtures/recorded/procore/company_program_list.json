@@ -1,0 +1,53 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "procore_company_id": 1,
+    "company_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/rest/v1.0/companies/1/programs",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "procore-company-id": "1"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "link": "<https://api.procore.com/rest/page-2>; rel=\"next\""
+    },
+    "body": [
+      {
+        "id": 1,
+        "name": "NW USA",
+        "address_freeform": "Seattle",
+        "website": "http://nwexampleprogram.com",
+        "photo_prostore_file_id": 1001,
+        "logo_prostore_file_id": 1002,
+        "photo_prostore_file_url": "https://storage.procore.com/programs/photo.jpg",
+        "logo_prostore_file_url": "https://storage.procore.com/programs/logo.jpg",
+        "project_count": 3
+      }
+    ]
+  },
+  "output": [
+    {
+      "id": 1,
+      "name": "NW USA",
+      "address_freeform": "Seattle",
+      "website": "http://nwexampleprogram.com",
+      "photo_prostore_file_id": 1001,
+      "logo_prostore_file_id": 1002,
+      "photo_prostore_file_url": "https://storage.procore.com/programs/photo.jpg",
+      "logo_prostore_file_url": "https://storage.procore.com/programs/logo.jpg",
+      "project_count": 3
+    }
+  ],
+  "next": {
+    "url": "https://api.procore.com/rest/page-2"
+  }
+}

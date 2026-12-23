@@ -1,0 +1,50 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "procore_company_id": 1,
+    "id": 1,
+    "company_id": 1,
+    "department": {
+      "name": "Department A",
+      "origin_data": "OD-1234",
+      "origin_id": "OI-5678"
+    }
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/rest/v1.0/departments/1",
+    "query": {},
+    "body_json": {
+      "company_id": 1,
+      "department": {
+        "name": "Department A",
+        "origin_data": "OD-1234",
+        "origin_id": "OI-5678"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "procore-company-id": "1",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": 1,
+      "name": "Department A",
+      "origin_data": "OD-123456",
+      "origin_id": "1234567"
+    }
+  },
+  "output": {
+    "id": 1,
+    "name": "Department A",
+    "origin_data": "OD-123456",
+    "origin_id": "1234567"
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "procore_company_id": 1,
+    "drawing_area_id": 1,
+    "drawing": {
+      "number": "A2",
+      "sheet_number": 5,
+      "title": "Architectural 2nd Floor",
+      "drawing_discipline": {
+        "name": "Architectural"
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/rest/v1.1/drawing_areas/1/drawings",
+    "query": {},
+    "body_json": {
+      "drawing": {
+        "number": "A2",
+        "sheet_number": 5,
+        "title": "Architectural 2nd Floor",
+        "drawing_discipline": {
+          "name": "Architectural"
+        }
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "procore-company-id": "1",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": 1,
+      "number": "A2",
+      "drawing_number": "A2",
+      "sheet_number": 1,
+      "title": "Architectural 2nd Floor",
+      "obsolete": true,
+      "discipline": "Architectural"
+    }
+  },
+  "output": {
+    "id": 1,
+    "number": "A2",
+    "drawing_number": "A2",
+    "sheet_number": 1,
+    "title": "Architectural 2nd Floor",
+    "obsolete": true,
+    "discipline": "Architectural"
+  }
+}

@@ -1,0 +1,146 @@
+{
+  "id": "procore",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.procore.name",
+    "description": "connect.procore.description"
+  },
+  "categories": [
+    "construction"
+  ],
+  "stability": "beta",
+  "documentation": "https://developers.procore.com/reference/rest",
+  "hosts": {
+    "exact": [
+      "api.procore.com",
+      "login.procore.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.procore.com/rest",
+  "auth": [
+    {
+      "kind": "oauth2_code",
+      "apply": "bearer",
+      "authorize_url": "https://login.procore.com/oauth/authorize",
+      "token_url": "https://login.procore.com/oauth/token",
+      "revoke_url": "https://login.procore.com/oauth/revoke",
+      "pkce": "none",
+      "client_auth": "client_secret_post"
+    },
+    {
+      "kind": "oauth2_client_credentials",
+      "apply": "bearer",
+      "token_url": "https://login.procore.com/oauth/token",
+      "client_auth": "client_secret_post"
+    }
+  ],
+  "rate_limit": {
+    "per_second": 1,
+    "burst": 10,
+    "level": "app"
+  },
+  "test": {
+    "operation": "me_get"
+  },
+  "services": [
+    {
+      "id": "account",
+      "labels": {
+        "fr": "Compte",
+        "en": "Account"
+      }
+    },
+    {
+      "id": "company",
+      "labels": {
+        "fr": "Entreprise et référentiels",
+        "en": "Company and reference lists"
+      }
+    },
+    {
+      "id": "projects",
+      "labels": {
+        "fr": "Projets",
+        "en": "Projects"
+      }
+    },
+    {
+      "id": "company_directory",
+      "labels": {
+        "fr": "Annuaire de l'entreprise",
+        "en": "Company directory"
+      }
+    },
+    {
+      "id": "project_directory",
+      "labels": {
+        "fr": "Annuaire du projet",
+        "en": "Project directory"
+      }
+    },
+    {
+      "id": "documents",
+      "labels": {
+        "fr": "Documents",
+        "en": "Documents"
+      }
+    },
+    {
+      "id": "tasks",
+      "labels": {
+        "fr": "Tâches",
+        "en": "Tasks"
+      }
+    },
+    {
+      "id": "rfis",
+      "labels": {
+        "fr": "Demandes d'information (RFI)",
+        "en": "RFIs"
+      }
+    },
+    {
+      "id": "drawings",
+      "labels": {
+        "fr": "Plans",
+        "en": "Drawings"
+      }
+    },
+    {
+      "id": "observations",
+      "labels": {
+        "fr": "Observations",
+        "en": "Observations"
+      }
+    },
+    {
+      "id": "punch_list",
+      "labels": {
+        "fr": "Liste de réserves",
+        "en": "Punch list"
+      }
+    },
+    {
+      "id": "daily_logs",
+      "labels": {
+        "fr": "Journal de chantier",
+        "en": "Daily log"
+      }
+    },
+    {
+      "id": "photos",
+      "labels": {
+        "fr": "Photos",
+        "en": "Photos"
+      }
+    },
+    {
+      "id": "budget",
+      "labels": {
+        "fr": "Budget",
+        "en": "Budget"
+      }
+    }
+  ]
+}

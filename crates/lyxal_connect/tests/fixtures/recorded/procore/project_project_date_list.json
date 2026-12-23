@@ -1,0 +1,76 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "procore_company_id": 1,
+    "project_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/rest/v1.0/projects/1/project_dates",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "procore-company-id": "1"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "link": "<https://api.procore.com/rest/page-2>; rel=\"next\""
+    },
+    "body": {
+      "schedule_dates": {
+        "substantial_completion_date": "2015-02-25T17:00:00Z",
+        "finish_variance": "0 days",
+        "percentage_complete": 5
+      },
+      "project_dates": [
+        {
+          "name": "Start",
+          "date": "2014-07-09",
+          "actual_date": "2015-07-09",
+          "display_on_timeline": false
+        },
+        {
+          "name": "caseys last day",
+          "date": "2014-09-19",
+          "actual_date": null,
+          "display_on_timeline": false
+        },
+        {
+          "name": "Finish",
+          "date": "2015-05-13",
+          "actual_date": "2016-07-09",
+          "display_on_timeline": true
+        }
+      ]
+    }
+  },
+  "output": {
+    "project_dates": [
+      {
+        "name": "Start",
+        "date": "2014-07-09",
+        "actual_date": "2015-07-09",
+        "display_on_timeline": false
+      },
+      {
+        "name": "caseys last day",
+        "date": "2014-09-19",
+        "actual_date": null,
+        "display_on_timeline": false
+      },
+      {
+        "name": "Finish",
+        "date": "2015-05-13",
+        "actual_date": "2016-07-09",
+        "display_on_timeline": true
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api.procore.com/rest/page-2"
+  }
+}

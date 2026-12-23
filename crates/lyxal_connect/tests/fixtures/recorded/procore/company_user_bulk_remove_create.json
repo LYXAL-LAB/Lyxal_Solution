@@ -1,0 +1,58 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "procore_company_id": 1,
+    "company_id": "exemple",
+    "users": [
+      {
+        "user_id": "12345",
+        "project_id": "23456"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/rest/v2.0/companies/exemple/users/bulk_remove",
+    "query": {},
+    "body_json": {
+      "users": [
+        {
+          "user_id": "12345",
+          "project_id": "23456"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "procore-company-id": "1",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "{user_id}": {
+            "1234": "success",
+            "5678": "skipped_managed"
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "{user_id}": {
+          "1234": "success",
+          "5678": "skipped_managed"
+        }
+      }
+    ]
+  }
+}

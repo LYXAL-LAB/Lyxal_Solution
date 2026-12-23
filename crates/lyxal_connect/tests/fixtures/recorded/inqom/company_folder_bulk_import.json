@@ -1,0 +1,58 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "apidata"
+  ],
+  "input": {
+    "company_id": 1,
+    "is_test_mode": false,
+    "accounting_folders": [
+      {
+        "ShareCapital": 2,
+        "ShareTotalCount": 1,
+        "ParValue": 2
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/provisioning/companies/1/accounting-folders/bulk-import",
+    "query": {},
+    "body_json": {
+      "IsTestMode": false,
+      "AccountingFolders": [
+        {
+          "ShareCapital": 2,
+          "ShareTotalCount": 1,
+          "ParValue": 2
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "AccountingFolders": [
+        1
+      ],
+      "Warnings": [
+        "exemple"
+      ]
+    }
+  },
+  "output": {
+    "AccountingFolders": [
+      1
+    ],
+    "Warnings": [
+      "exemple"
+    ]
+  }
+}

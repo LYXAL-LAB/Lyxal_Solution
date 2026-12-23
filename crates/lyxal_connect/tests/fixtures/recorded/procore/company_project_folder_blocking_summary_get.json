@@ -1,0 +1,54 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "procore_company_id": 1,
+    "company_id": "exemple",
+    "project_id": "exemple",
+    "id": "exemple",
+    "filters_file_type": [
+      "pdf",
+      "txt"
+    ],
+    "filters_folder_id": "26"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/rest/v2.0/companies/exemple/projects/exemple/folders/exemple/blocking_summary",
+    "query": {
+      "filters[file_type]": [
+        "pdf",
+        "txt"
+      ],
+      "filters[folder_id]": "26"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "procore-company-id": "1"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "blocking": {
+          "read_only": 12,
+          "checked_out": 7,
+          "in_recycle_bin": 0
+        }
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "blocking": {
+        "read_only": 12,
+        "checked_out": 7,
+        "in_recycle_bin": 0
+      }
+    }
+  }
+}

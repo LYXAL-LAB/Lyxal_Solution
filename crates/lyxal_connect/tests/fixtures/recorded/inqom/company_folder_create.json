@@ -1,0 +1,70 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "apidata"
+  ],
+  "input": {
+    "company_id": 1,
+    "name": "exemple",
+    "siren": "732829320",
+    "nic": "x",
+    "is_listed_on_trade_directory": false,
+    "has_accounting_software": false
+  },
+  "request": {
+    "method": "POST",
+    "path": "/provisioning/companies/1/accounting-folders",
+    "query": {},
+    "body_json": {
+      "Name": "exemple",
+      "Siren": "732829320",
+      "Nic": "x",
+      "IsListedOnTradeDirectory": false,
+      "HasAccountingSoftware": false
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ExternalSystemId": "exemple",
+      "ExternalId": "exemple",
+      "ManagementMode": "TotalProduction",
+      "Id": 1,
+      "Siren": "732829320",
+      "Nic": "exemple",
+      "Name": "exemple",
+      "UniqueName": "exemple",
+      "ContractType": "Normal",
+      "CreatedAt": "2026-01-15T10:00:00Z",
+      "Status": "Active",
+      "AccountingType": "Engagement",
+      "CompanyId": 1,
+      "StateMode": "Active",
+      "OwnerCompanyId": 1
+    }
+  },
+  "output": {
+    "ExternalSystemId": "exemple",
+    "ExternalId": "exemple",
+    "ManagementMode": "TotalProduction",
+    "Id": 1,
+    "Siren": "732829320",
+    "Nic": "exemple",
+    "Name": "exemple",
+    "UniqueName": "exemple",
+    "ContractType": "Normal",
+    "CreatedAt": "2026-01-15T10:00:00Z",
+    "Status": "Active",
+    "AccountingType": "Engagement",
+    "CompanyId": 1,
+    "StateMode": "Active",
+    "OwnerCompanyId": 1
+  }
+}

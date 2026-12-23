@@ -1,0 +1,163 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "procore_company_id": 1,
+    "company_id": 1,
+    "project_id": 1,
+    "requirements": [
+      {
+        "title": "Medical gas equipment 2-year warranty",
+        "description": "Provide a 2-year warranty on medical gas equipment, covering both sources and distribution, including labor necessary to rectify claims.",
+        "type": "DOCUMENT",
+        "scope": "Medical gas equipment (both sources and distribution), vacuum pumps",
+        "due_date": "2026-12-15",
+        "due_timing": "Within 30 days after Substantial Completion",
+        "completeness_criteria": "Warranty: 2 years from date of start-up, including labor to rectify claims",
+        "spec_section_number": "07 54 00",
+        "spec_section_title": "Medical Gas Systems",
+        "system": "HVAC",
+        "source_document": "226316-Medical-Gas-Systems_Rev_3.pdf",
+        "source_location_label": "01 78 00 §1.3.B"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/rest/v2.0/companies/1/projects/1/closeout/requirements/bulk_create",
+    "query": {},
+    "body_json": {
+      "requirements": [
+        {
+          "title": "Medical gas equipment 2-year warranty",
+          "description": "Provide a 2-year warranty on medical gas equipment, covering both sources and distribution, including labor necessary to rectify claims.",
+          "type": "DOCUMENT",
+          "scope": "Medical gas equipment (both sources and distribution), vacuum pumps",
+          "due_date": "2026-12-15",
+          "due_timing": "Within 30 days after Substantial Completion",
+          "completeness_criteria": "Warranty: 2 years from date of start-up, including labor to rectify claims",
+          "spec_section_number": "07 54 00",
+          "spec_section_title": "Medical Gas Systems",
+          "system": "HVAC",
+          "source_document": "226316-Medical-Gas-Systems_Rev_3.pdf",
+          "source_location_label": "01 78 00 §1.3.B"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "procore-company-id": "1",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+          "company_id": 1,
+          "project_id": 1,
+          "title": "exemple",
+          "description": "exemple",
+          "type": "exemple",
+          "kind": "exemple",
+          "necessity": "exemple",
+          "conditions": "exemple",
+          "scope": "exemple",
+          "status": "exemple",
+          "priority": "exemple",
+          "is_blocking": false,
+          "notes": "exemple",
+          "responsible_role": "exemple",
+          "responsible_company_id": 1,
+          "responsible_party": "exemple",
+          "assignee": "exemple",
+          "due_trigger": "exemple",
+          "due_offset_days": 1,
+          "due_date": "2026-01-15",
+          "due_timing": "exemple",
+          "acceptance_criteria": "exemple",
+          "completeness_criteria": "exemple",
+          "verification": "exemple",
+          "expected_evidence": "exemple",
+          "spec_section_id": 1,
+          "spec_section_number": "exemple",
+          "spec_section_title": "exemple",
+          "location_id": 1,
+          "system": "exemple",
+          "source_type": "exemple",
+          "source_id": "exemple",
+          "source_document": "exemple",
+          "source_page": 1,
+          "source_location_label": "exemple",
+          "source_quote": "exemple",
+          "confidence": "exemple",
+          "confidence_reason": "exemple",
+          "origin": "exemple",
+          "review_state": "exemple",
+          "created_at": "2026-01-15T10:00:00Z",
+          "updated_at": "2026-01-15T10:00:00Z",
+          "created_by_user_id": 1,
+          "updated_by_user_id": 1,
+          "version": 1
+        }
+      ]
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+        "company_id": 1,
+        "project_id": 1,
+        "title": "exemple",
+        "description": "exemple",
+        "type": "exemple",
+        "kind": "exemple",
+        "necessity": "exemple",
+        "conditions": "exemple",
+        "scope": "exemple",
+        "status": "exemple",
+        "priority": "exemple",
+        "is_blocking": false,
+        "notes": "exemple",
+        "responsible_role": "exemple",
+        "responsible_company_id": 1,
+        "responsible_party": "exemple",
+        "assignee": "exemple",
+        "due_trigger": "exemple",
+        "due_offset_days": 1,
+        "due_date": "2026-01-15",
+        "due_timing": "exemple",
+        "acceptance_criteria": "exemple",
+        "completeness_criteria": "exemple",
+        "verification": "exemple",
+        "expected_evidence": "exemple",
+        "spec_section_id": 1,
+        "spec_section_number": "exemple",
+        "spec_section_title": "exemple",
+        "location_id": 1,
+        "system": "exemple",
+        "source_type": "exemple",
+        "source_id": "exemple",
+        "source_document": "exemple",
+        "source_page": 1,
+        "source_location_label": "exemple",
+        "source_quote": "exemple",
+        "confidence": "exemple",
+        "confidence_reason": "exemple",
+        "origin": "exemple",
+        "review_state": "exemple",
+        "created_at": "2026-01-15T10:00:00Z",
+        "updated_at": "2026-01-15T10:00:00Z",
+        "created_by_user_id": 1,
+        "updated_by_user_id": 1,
+        "version": 1
+      }
+    ]
+  }
+}

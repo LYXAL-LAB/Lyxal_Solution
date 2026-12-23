@@ -1,0 +1,419 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "procore_company_id": 1,
+    "project_id": 1,
+    "id": 1,
+    "rfi": {
+      "subject": "Wall Color",
+      "reference": "Color of the kitchen wall",
+      "accepted": false,
+      "assignee_ids": [
+        123,
+        456
+      ],
+      "required_assignee_ids": [
+        123,
+        456
+      ],
+      "draft": false,
+      "due_date": "2021-07-26",
+      "received_from_login_information_id": 123,
+      "responsible_contractor_id": 123,
+      "distribution_ids": [
+        123,
+        456
+      ],
+      "number": "1234",
+      "private": false,
+      "project_stage_id": 42,
+      "location_id": 123,
+      "drawing_number": "1A",
+      "specification_section_id": 123,
+      "cost_code_id": 123,
+      "rfi_manager_id": 123,
+      "custom_field_%{custom_field_definition_id}": "custom field value"
+    }
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/rest/v1.0/projects/1/rfis/1",
+    "query": {},
+    "body_json": {
+      "rfi": {
+        "subject": "Wall Color",
+        "reference": "Color of the kitchen wall",
+        "accepted": false,
+        "assignee_ids": [
+          123,
+          456
+        ],
+        "required_assignee_ids": [
+          123,
+          456
+        ],
+        "draft": false,
+        "due_date": "2021-07-26",
+        "received_from_login_information_id": 123,
+        "responsible_contractor_id": 123,
+        "distribution_ids": [
+          123,
+          456
+        ],
+        "number": "1234",
+        "private": false,
+        "project_stage_id": 42,
+        "location_id": 123,
+        "drawing_number": "1A",
+        "specification_section_id": 123,
+        "cost_code_id": 123,
+        "rfi_manager_id": 123,
+        "custom_field_%{custom_field_definition_id}": "custom field value"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "procore-company-id": "1",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "accepted": false,
+      "ball_in_court_role": "assignees",
+      "created_by": {
+        "id": 161072,
+        "login": "carl.contractor@exemple.test",
+        "name": "Carl the Contractor",
+        "locale": "en-US",
+        "vendor": {
+          "id": 12345,
+          "name": "SID Architecture"
+        }
+      },
+      "custom_textfield_1": {
+        "label": "exemple",
+        "value": "exemple"
+      },
+      "custom_textfield_2": {
+        "label": "exemple",
+        "value": "exemple"
+      },
+      "distribution_list": [
+        {
+          "login": "carl.contractor@exemple.test",
+          "id": 161072,
+          "name": "Carl the Contractor"
+        }
+      ],
+      "draft": false,
+      "drawing_ids": [
+        999
+      ],
+      "drawing_number": "107.3D",
+      "questions": [
+        {
+          "id": 1,
+          "question_date": "2016-08-02T20:49:35Z",
+          "plain_text_body": "Are the items listed on Schedule C acceptable?",
+          "rich_text_body": "<p>Are the items listed on Schedule C acceptable?</p>",
+          "created_by": "Joseph Shabadoo",
+          "attachments": [
+            {}
+          ],
+          "answers": [
+            {}
+          ]
+        }
+      ],
+      "specification_section": {
+        "id": 1,
+        "description": "exemple",
+        "number": "exemple"
+      },
+      "custom_fields": {
+        "custom_field_%{custom_field_string_definition_id}": {
+          "data_type": "string",
+          "value": "custom field value"
+        },
+        "custom_field_%{custom_field_decimal_definition_id}": {
+          "data_type": "decimal",
+          "value": 2.2
+        },
+        "custom_field_%{custom_field_boolean_definition_id}": {
+          "data_type": "boolean",
+          "value": true
+        },
+        "custom_field_%{custom_field_lov_entry_definition_id}": {
+          "data_type": "lov_entry",
+          "value": {
+            "id": 1,
+            "label": "Open"
+          }
+        },
+        "custom_field_%{custom_field_lov_entries_definition_id}": {
+          "data_type": "lov_entries",
+          "value": [
+            {}
+          ]
+        }
+      },
+      "id": 999,
+      "assignee": {
+        "login": "carl.contractor@exemple.test",
+        "id": 161072,
+        "name": "Carl the Contractor"
+      },
+      "assignees": [
+        {
+          "login": "carl.contractor@exemple.test",
+          "id": 161072,
+          "name": "Carl the Contractor"
+        }
+      ],
+      "ball_in_court": {
+        "login": "carl.contractor@exemple.test",
+        "id": 161072,
+        "name": "Carl the Contractor"
+      },
+      "ball_in_courts": [
+        {
+          "login": "carl.contractor@exemple.test",
+          "id": 161072,
+          "name": "Carl the Contractor"
+        }
+      ],
+      "cost_code": {
+        "id": 12345,
+        "name": "Earthwork"
+      },
+      "cost_impact": {
+        "status": "yes_known",
+        "value": "12039.55"
+      },
+      "created_at": "2016-08-23T15:23:57Z",
+      "deleted": true,
+      "deleted_at": "2016-08-23T15:23:57Z",
+      "due_date": "2017-01-18",
+      "initiated_at": "2016-08-23T15:23:57Z",
+      "location": {
+        "id": 15504,
+        "name": "1space>1 space",
+        "node_name": "1 space",
+        "parent_id": 788866,
+        "created_at": "2016-08-01T23:33:54Z",
+        "updated_at": "2016-08-01T23:33:54Z"
+      },
+      "full_number": "C-1477",
+      "number": 1477,
+      "prefix": "C",
+      "private": true,
+      "received_from": {
+        "login": "carl.contractor@exemple.test",
+        "id": 161072,
+        "name": "Carl the Contractor"
+      },
+      "reference": "Schedule C",
+      "responsible_contractor": {
+        "id": 161072,
+        "name": "SID Architecture"
+      },
+      "rfi_manager": {
+        "login": "carl.contractor@exemple.test",
+        "id": 161072,
+        "name": "Carl the Contractor"
+      },
+      "schedule_impact": {
+        "status": "yes_known",
+        "value": 14
+      },
+      "status": "open",
+      "translated_status": "Abierto",
+      "subject": "Specifications [99 14.44B]",
+      "revision": "5",
+      "source_rfi_header_id": 12345,
+      "current_revision": true,
+      "has_revisions": true,
+      "time_resolved": "2017-01-12T17:09:15Z",
+      "updated_at": "2012-10-24T21:39:40Z",
+      "connect_export_origin": {
+        "source_provider_name": "SC Subcontractors",
+        "rfi_number": "RFI-042"
+      },
+      "connect_exported_project_ids": [
+        42
+      ]
+    }
+  },
+  "output": {
+    "accepted": false,
+    "ball_in_court_role": "assignees",
+    "created_by": {
+      "id": 161072,
+      "login": "carl.contractor@exemple.test",
+      "name": "Carl the Contractor",
+      "locale": "en-US",
+      "vendor": {
+        "id": 12345,
+        "name": "SID Architecture"
+      }
+    },
+    "custom_textfield_1": {
+      "label": "exemple",
+      "value": "exemple"
+    },
+    "custom_textfield_2": {
+      "label": "exemple",
+      "value": "exemple"
+    },
+    "distribution_list": [
+      {
+        "login": "carl.contractor@exemple.test",
+        "id": 161072,
+        "name": "Carl the Contractor"
+      }
+    ],
+    "draft": false,
+    "drawing_ids": [
+      999
+    ],
+    "drawing_number": "107.3D",
+    "questions": [
+      {
+        "id": 1,
+        "question_date": "2016-08-02T20:49:35Z",
+        "plain_text_body": "Are the items listed on Schedule C acceptable?",
+        "rich_text_body": "<p>Are the items listed on Schedule C acceptable?</p>",
+        "created_by": "Joseph Shabadoo",
+        "attachments": [
+          {}
+        ],
+        "answers": [
+          {}
+        ]
+      }
+    ],
+    "specification_section": {
+      "id": 1,
+      "description": "exemple",
+      "number": "exemple"
+    },
+    "custom_fields": {
+      "custom_field_%{custom_field_string_definition_id}": {
+        "data_type": "string",
+        "value": "custom field value"
+      },
+      "custom_field_%{custom_field_decimal_definition_id}": {
+        "data_type": "decimal",
+        "value": 2.2
+      },
+      "custom_field_%{custom_field_boolean_definition_id}": {
+        "data_type": "boolean",
+        "value": true
+      },
+      "custom_field_%{custom_field_lov_entry_definition_id}": {
+        "data_type": "lov_entry",
+        "value": {
+          "id": 1,
+          "label": "Open"
+        }
+      },
+      "custom_field_%{custom_field_lov_entries_definition_id}": {
+        "data_type": "lov_entries",
+        "value": [
+          {}
+        ]
+      }
+    },
+    "id": 999,
+    "assignee": {
+      "login": "carl.contractor@exemple.test",
+      "id": 161072,
+      "name": "Carl the Contractor"
+    },
+    "assignees": [
+      {
+        "login": "carl.contractor@exemple.test",
+        "id": 161072,
+        "name": "Carl the Contractor"
+      }
+    ],
+    "ball_in_court": {
+      "login": "carl.contractor@exemple.test",
+      "id": 161072,
+      "name": "Carl the Contractor"
+    },
+    "ball_in_courts": [
+      {
+        "login": "carl.contractor@exemple.test",
+        "id": 161072,
+        "name": "Carl the Contractor"
+      }
+    ],
+    "cost_code": {
+      "id": 12345,
+      "name": "Earthwork"
+    },
+    "cost_impact": {
+      "status": "yes_known",
+      "value": "12039.55"
+    },
+    "created_at": "2016-08-23T15:23:57Z",
+    "deleted": true,
+    "deleted_at": "2016-08-23T15:23:57Z",
+    "due_date": "2017-01-18",
+    "initiated_at": "2016-08-23T15:23:57Z",
+    "location": {
+      "id": 15504,
+      "name": "1space>1 space",
+      "node_name": "1 space",
+      "parent_id": 788866,
+      "created_at": "2016-08-01T23:33:54Z",
+      "updated_at": "2016-08-01T23:33:54Z"
+    },
+    "full_number": "C-1477",
+    "number": 1477,
+    "prefix": "C",
+    "private": true,
+    "received_from": {
+      "login": "carl.contractor@exemple.test",
+      "id": 161072,
+      "name": "Carl the Contractor"
+    },
+    "reference": "Schedule C",
+    "responsible_contractor": {
+      "id": 161072,
+      "name": "SID Architecture"
+    },
+    "rfi_manager": {
+      "login": "carl.contractor@exemple.test",
+      "id": 161072,
+      "name": "Carl the Contractor"
+    },
+    "schedule_impact": {
+      "status": "yes_known",
+      "value": 14
+    },
+    "status": "open",
+    "translated_status": "Abierto",
+    "subject": "Specifications [99 14.44B]",
+    "revision": "5",
+    "source_rfi_header_id": 12345,
+    "current_revision": true,
+    "has_revisions": true,
+    "time_resolved": "2017-01-12T17:09:15Z",
+    "updated_at": "2012-10-24T21:39:40Z",
+    "connect_export_origin": {
+      "source_provider_name": "SC Subcontractors",
+      "rfi_number": "RFI-042"
+    },
+    "connect_exported_project_ids": [
+      42
+    ]
+  }
+}

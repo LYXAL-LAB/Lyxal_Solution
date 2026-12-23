@@ -1,0 +1,51 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "procore_company_id": 1,
+    "project_id": 1,
+    "filters_category_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/rest/v1.0/observations/assignees",
+    "query": {
+      "project_id": "1",
+      "filters[category_id]": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "procore-company-id": "1"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "link": "<https://api.procore.com/rest/page-2>; rel=\"next\""
+    },
+    "body": [
+      {
+        "id": 9378,
+        "name": "Katrina Smith",
+        "vendor": {
+          "id": 2675,
+          "name": "Brick and Morty"
+        }
+      }
+    ]
+  },
+  "output": [
+    {
+      "id": 9378,
+      "name": "Katrina Smith",
+      "vendor": {
+        "id": 2675,
+        "name": "Brick and Morty"
+      }
+    }
+  ],
+  "next": {
+    "url": "https://api.procore.com/rest/page-2"
+  }
+}

@@ -1,0 +1,272 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "procore_company_id": 1,
+    "company_id": 1,
+    "updates": [
+      {
+        "id": 123,
+        "first_name": "Jane",
+        "last_name": "Doe",
+        "job_title": "QA Manager",
+        "address": "10 rue de l'Exemple",
+        "city": "Carpinteria",
+        "zip": "12345",
+        "business_phone": "1-555-555-1234",
+        "business_phone_extension": 123,
+        "mobile_phone": "1-555-555-1234",
+        "fax_number": "1-555-555-1234",
+        "email_address": "jane.doe@exemple.test",
+        "email_signature": "<p>Sent from Procore.</p>",
+        "is_active": true,
+        "is_employee": false,
+        "employee_id": "123456789",
+        "notes": "notes",
+        "country_code": "US",
+        "state_code": "CA",
+        "initials": "JD",
+        "origin_id": "foobar",
+        "origin_data": "OD-3483830-2",
+        "vendor_id": 161072,
+        "default_permission_template_id": 27,
+        "company_permission_template_id": 13,
+        "work_classification_id": 13,
+        "avatar": "avatar.jpg"
+      }
+    ]
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/rest/v1.3/companies/1/users/sync",
+    "query": {},
+    "body_json": {
+      "updates": [
+        {
+          "id": 123,
+          "first_name": "Jane",
+          "last_name": "Doe",
+          "job_title": "QA Manager",
+          "address": "10 rue de l'Exemple",
+          "city": "Carpinteria",
+          "zip": "12345",
+          "business_phone": "1-555-555-1234",
+          "business_phone_extension": 123,
+          "mobile_phone": "1-555-555-1234",
+          "fax_number": "1-555-555-1234",
+          "email_address": "jane.doe@exemple.test",
+          "email_signature": "<p>Sent from Procore.</p>",
+          "is_active": true,
+          "is_employee": false,
+          "employee_id": "123456789",
+          "notes": "notes",
+          "country_code": "US",
+          "state_code": "CA",
+          "initials": "JD",
+          "origin_id": "foobar",
+          "origin_data": "OD-3483830-2",
+          "vendor_id": 161072,
+          "default_permission_template_id": 27,
+          "company_permission_template_id": 13,
+          "work_classification_id": 13,
+          "avatar": "avatar.jpg"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "procore-company-id": "1",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "entities": [
+        {
+          "address": "10 rue de l'Exemple",
+          "avatar": "http://s3.amazonaws.com/pro-core.com/prostore/20150713184222_production_74548228.gif?AWSAccessKeyId=CLE-EXEMPLE&Expires=2067964943&Signature=signature-exemple",
+          "business_id": "89cac92d-fbd8-40ec-a1fc-24bbbd035a78",
+          "business_phone": "1-555-555-1234",
+          "business_phone_extension": 123,
+          "city": "Carpinteria",
+          "country_code": "US",
+          "email_address": "jane.doe@exemple.test",
+          "email_signature": "<p>Sent from Procore.</p>",
+          "employee_id": "123456789",
+          "fax_number": "1-555-555-1234",
+          "first_name": "Jane",
+          "id": 381006,
+          "initials": "JD",
+          "is_active": true,
+          "is_employee": false,
+          "is_insurance_manager": false,
+          "job_title": "QA Manager",
+          "last_login_at": "2016-06-30T20:41:58Z",
+          "last_name": "Doe",
+          "mobile_phone": "1-555-555-1234",
+          "name": "Leah Russell",
+          "notes": "notes",
+          "state_code": "CA",
+          "zip": "93013",
+          "locale": "pt-BR",
+          "origin_id": "foobar",
+          "origin_data": "OD-2398273424",
+          "created_at": "2016-10-23T21:39:40Z",
+          "updated_at": "2016-10-23T21:39:40Z",
+          "vendor": {
+            "id": 161072,
+            "name": "SID Architecture"
+          },
+          "work_classification_id": 13,
+          "default_permission_template_id": 27,
+          "company_permission_template_id": 28
+        }
+      ],
+      "errors": [
+        {
+          "address": "10 rue de l'Exemple",
+          "avatar": "http://s3.amazonaws.com/pro-core.com/prostore/20150713184222_production_74548228.gif?AWSAccessKeyId=CLE-EXEMPLE&Expires=2067964943&Signature=signature-exemple",
+          "business_phone": "1234567890",
+          "business_phone_extension": "21",
+          "city": "Carpinteria",
+          "country_code": "US",
+          "email_address": "jane.doe@exemple.test",
+          "email_signature": "<p>Sent from Procore.</p>",
+          "employee_id": "123456789",
+          "erp_integrated_accountant": true,
+          "fax_number": "5555555555",
+          "first_name": "Jane",
+          "id": 381006,
+          "initials": "JD",
+          "is_active": true,
+          "is_employee": false,
+          "job_title": "QA Manager",
+          "last_login_at": "2016-06-30T20:41:58Z",
+          "last_name": "Doe",
+          "mobile_phone": "5555555555",
+          "name": "Jane Doe",
+          "notes": "notes",
+          "state_code": "CA",
+          "welcome_email_sent_at": "2013-05-30T20:41:58Z",
+          "zip": "93013",
+          "origin_id": "foobar",
+          "origin_data": "OD-2398273424",
+          "created_at": "2016-10-23T21:39:40Z",
+          "updated_at": "2016-10-23T21:39:40Z",
+          "vendor": {
+            "id": 161072,
+            "name": "SID Architecture"
+          },
+          "work_classification_id": 13,
+          "default_permission_template_id": 27,
+          "permission_template": {
+            "id": 1,
+            "name": "General Contractor",
+            "project_specific": true,
+            "type": "global"
+          },
+          "company_permission_template_id": 28,
+          "errors": {
+            "field_name": []
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "entities": [
+      {
+        "address": "10 rue de l'Exemple",
+        "avatar": "http://s3.amazonaws.com/pro-core.com/prostore/20150713184222_production_74548228.gif?AWSAccessKeyId=CLE-EXEMPLE&Expires=2067964943&Signature=signature-exemple",
+        "business_id": "89cac92d-fbd8-40ec-a1fc-24bbbd035a78",
+        "business_phone": "1-555-555-1234",
+        "business_phone_extension": 123,
+        "city": "Carpinteria",
+        "country_code": "US",
+        "email_address": "jane.doe@exemple.test",
+        "email_signature": "<p>Sent from Procore.</p>",
+        "employee_id": "123456789",
+        "fax_number": "1-555-555-1234",
+        "first_name": "Jane",
+        "id": 381006,
+        "initials": "JD",
+        "is_active": true,
+        "is_employee": false,
+        "is_insurance_manager": false,
+        "job_title": "QA Manager",
+        "last_login_at": "2016-06-30T20:41:58Z",
+        "last_name": "Doe",
+        "mobile_phone": "1-555-555-1234",
+        "name": "Leah Russell",
+        "notes": "notes",
+        "state_code": "CA",
+        "zip": "93013",
+        "locale": "pt-BR",
+        "origin_id": "foobar",
+        "origin_data": "OD-2398273424",
+        "created_at": "2016-10-23T21:39:40Z",
+        "updated_at": "2016-10-23T21:39:40Z",
+        "vendor": {
+          "id": 161072,
+          "name": "SID Architecture"
+        },
+        "work_classification_id": 13,
+        "default_permission_template_id": 27,
+        "company_permission_template_id": 28
+      }
+    ],
+    "errors": [
+      {
+        "address": "10 rue de l'Exemple",
+        "avatar": "http://s3.amazonaws.com/pro-core.com/prostore/20150713184222_production_74548228.gif?AWSAccessKeyId=CLE-EXEMPLE&Expires=2067964943&Signature=signature-exemple",
+        "business_phone": "1234567890",
+        "business_phone_extension": "21",
+        "city": "Carpinteria",
+        "country_code": "US",
+        "email_address": "jane.doe@exemple.test",
+        "email_signature": "<p>Sent from Procore.</p>",
+        "employee_id": "123456789",
+        "erp_integrated_accountant": true,
+        "fax_number": "5555555555",
+        "first_name": "Jane",
+        "id": 381006,
+        "initials": "JD",
+        "is_active": true,
+        "is_employee": false,
+        "job_title": "QA Manager",
+        "last_login_at": "2016-06-30T20:41:58Z",
+        "last_name": "Doe",
+        "mobile_phone": "5555555555",
+        "name": "Jane Doe",
+        "notes": "notes",
+        "state_code": "CA",
+        "welcome_email_sent_at": "2013-05-30T20:41:58Z",
+        "zip": "93013",
+        "origin_id": "foobar",
+        "origin_data": "OD-2398273424",
+        "created_at": "2016-10-23T21:39:40Z",
+        "updated_at": "2016-10-23T21:39:40Z",
+        "vendor": {
+          "id": 161072,
+          "name": "SID Architecture"
+        },
+        "work_classification_id": 13,
+        "default_permission_template_id": 27,
+        "permission_template": {
+          "id": 1,
+          "name": "General Contractor",
+          "project_specific": true,
+          "type": "global"
+        },
+        "company_permission_template_id": 28,
+        "errors": {
+          "field_name": []
+        }
+      }
+    ]
+  }
+}

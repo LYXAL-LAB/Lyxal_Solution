@@ -1,0 +1,126 @@
+{
+  "operations": [
+    {
+      "id": "reference_legal_form_list",
+      "effect": "read",
+      "scopes": [
+        "apidata"
+      ],
+      "labels": {
+        "fr": "Lister les formes juridiques",
+        "en": "List the legal forms"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "provisioning",
+          "references",
+          "legal-forms"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "reference_naf_code_list",
+      "effect": "read",
+      "scopes": [
+        "apidata"
+      ],
+      "labels": {
+        "fr": "Lister les codes NAF",
+        "en": "List the NAF codes"
+      },
+      "input": {
+        "fields": {
+          "revision": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "NafRev2",
+                    "Naf2025"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "provisioning",
+          "references",
+          "naf-codes"
+        ],
+        "query": {
+          "revision": "input.revision"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "reference_tax_system_list",
+      "effect": "read",
+      "scopes": [
+        "apidata"
+      ],
+      "labels": {
+        "fr": "Lister les régimes d'imposition",
+        "en": "List the tax systems"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "provisioning",
+          "references",
+          "tax-system"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "reference_vat_system_list",
+      "effect": "read",
+      "scopes": [
+        "apidata"
+      ],
+      "labels": {
+        "fr": "Lister les régimes de TVA",
+        "en": "List the VAT systems"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "provisioning",
+          "references",
+          "vats"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "procore_company_id": 1,
+    "project_id": 1,
+    "drawing_set_id": 123,
+    "drawing_area_id": 456,
+    "distribute": true
+  },
+  "request": {
+    "method": "POST",
+    "path": "/rest/v1.0/projects/1/drawing_revisions/publish",
+    "query": {},
+    "body_json": {
+      "drawing_set_id": 123,
+      "drawing_area_id": 456,
+      "distribute": true
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "procore-company-id": "1",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "drawing_revisions": [
+        {
+          "id": 2
+        }
+      ],
+      "errors": [
+        "exemple"
+      ]
+    }
+  },
+  "output": {
+    "drawing_revisions": [
+      {
+        "id": 2
+      }
+    ],
+    "errors": [
+      "exemple"
+    ]
+  }
+}

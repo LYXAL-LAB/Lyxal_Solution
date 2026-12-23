@@ -1,0 +1,59 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "procore_company_id": 1,
+    "company_id": "exemple",
+    "project_id": "exemple",
+    "budget_view_id": "42"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/rest/v2.0/companies/exemple/projects/exemple/advanced_forecastings/rows",
+    "query": {},
+    "body_json": {
+      "budget_view_id": "42"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "procore-company-id": "1",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "budget_line_item_id": "56",
+          "wbs_code_id": "76",
+          "start_date": "2024-06-24",
+          "end_date": "2024-07-24",
+          "curve": "manual",
+          "forecast_to_complete": 100,
+          "periods": [
+            {}
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "budget_line_item_id": "56",
+        "wbs_code_id": "76",
+        "start_date": "2024-06-24",
+        "end_date": "2024-07-24",
+        "curve": "manual",
+        "forecast_to_complete": 100,
+        "periods": [
+          {}
+        ]
+      }
+    ]
+  }
+}

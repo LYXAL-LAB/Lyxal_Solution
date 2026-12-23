@@ -1,0 +1,304 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "procore_company_id": 1,
+    "project_id": 1,
+    "work_log": {
+      "comments": "All workers showed up",
+      "date": "2016-05-19",
+      "hourly_rate": 20,
+      "hours": 12,
+      "reimbursable": true,
+      "resource_name": "Alices Admin (Twenty Twelve Inc)",
+      "showed": true,
+      "workers": 6,
+      "vendor_id": 1120327,
+      "location_id": 153252,
+      "daily_log_segment_id": 123456,
+      "drawing_revision_ids": [
+        4,
+        5
+      ],
+      "file_version_ids": [
+        6,
+        7
+      ],
+      "form_ids": [
+        7,
+        8
+      ],
+      "image_ids": [
+        9,
+        10
+      ],
+      "upload_ids": [
+        "4120226e-36a8-416f-970e-880bae78164f",
+        "de07e35a-4860-4f96-acd8-8360833dc495"
+      ],
+      "document_management_document_revision_ids": [
+        "01JC3TZNKJK6121Z1A2V7G574Q",
+        "01JC3TZPXCJMC6P88CHHD6PTZ9"
+      ]
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/rest/v1.0/projects/1/work_logs",
+    "query": {},
+    "body_json": {
+      "work_log": {
+        "comments": "All workers showed up",
+        "date": "2016-05-19",
+        "hourly_rate": 20,
+        "hours": 12,
+        "reimbursable": true,
+        "resource_name": "Alices Admin (Twenty Twelve Inc)",
+        "showed": true,
+        "workers": 6,
+        "vendor_id": 1120327,
+        "location_id": 153252,
+        "daily_log_segment_id": 123456,
+        "drawing_revision_ids": [
+          4,
+          5
+        ],
+        "file_version_ids": [
+          6,
+          7
+        ],
+        "form_ids": [
+          7,
+          8
+        ],
+        "image_ids": [
+          9,
+          10
+        ],
+        "upload_ids": [
+          "4120226e-36a8-416f-970e-880bae78164f",
+          "de07e35a-4860-4f96-acd8-8360833dc495"
+        ],
+        "document_management_document_revision_ids": [
+          "01JC3TZNKJK6121Z1A2V7G574Q",
+          "01JC3TZPXCJMC6P88CHHD6PTZ9"
+        ]
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "procore-company-id": "1",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "rejection_reason": "You forgot to attach the completed forms.",
+      "rejected_by": {
+        "id": 42,
+        "name": "Jim Taylor",
+        "company": {
+          "id": 123,
+          "name": "Company Name"
+        }
+      },
+      "rejected_at": "2026-10-19T16:30:00Z",
+      "id": 333675,
+      "comments": "Work Log Comments",
+      "created_at": "2012-10-23T21:39:40Z",
+      "date": "2016-05-19",
+      "datetime": "2016-05-19T12:00:00Z",
+      "deleted_at": "2017-07-29T21:39:40Z",
+      "hourly_rate": 20,
+      "hours": 12,
+      "position": 142143,
+      "reimbursable": true,
+      "resource_name": "Alices Admin (Twenty Twelve Inc)",
+      "showed": true,
+      "workers": 6,
+      "status": "approved",
+      "updated_at": "2012-10-24T21:39:40Z",
+      "created_by": {
+        "id": 160586,
+        "login": "carl.contractor@exemple.test",
+        "name": "Carl Contractor"
+      },
+      "created_by_collaborator": false,
+      "custom_fields": {
+        "custom_field_%{custom_field_string_definition_id}": {
+          "data_type": "string",
+          "value": "custom field value",
+          "variant": "phone_number"
+        },
+        "custom_field_%{custom_field_decimal_definition_id}": {
+          "data_type": "decimal",
+          "value": 2.2
+        },
+        "custom_field_%{custom_field_boolean_definition_id}": {
+          "data_type": "boolean",
+          "value": true
+        },
+        "custom_field_%{custom_field_lov_entry_definition_id}": {
+          "data_type": "lov_entry",
+          "value": {
+            "id": 1,
+            "label": "Open"
+          },
+          "variant": "with_code"
+        },
+        "custom_field_%{custom_field_lov_entries_definition_id}": {
+          "data_type": "lov_entries",
+          "value": [
+            {}
+          ]
+        }
+      },
+      "vendor": {
+        "id": 161072,
+        "name": "SID Architecture"
+      },
+      "location": {
+        "id": 15504,
+        "name": "North Building>First Floor>Electrical Closet",
+        "node_name": "Electrical Closet",
+        "parent_id": 788866,
+        "created_at": "2016-08-01T23:33:54Z",
+        "updated_at": "2016-08-01T23:33:54Z"
+      },
+      "daily_log_segment_id": 123456,
+      "daily_log_segment": {
+        "id": 123456,
+        "name": "Morning Shift",
+        "description": "Work performed during the morning shift",
+        "deleted_at": "2025-01-15T10:30:00Z",
+        "deleted": false
+      },
+      "attachments": [
+        {
+          "id": 1,
+          "name": "exemple",
+          "url": "exemple",
+          "filename": "exemple"
+        }
+      ],
+      "scheduled_tasks": [
+        {
+          "id": 100884,
+          "work_log_id": 28652,
+          "task_name": "Concrete Pre-Pour",
+          "task_percentage": 50,
+          "task_id": 198325,
+          "task_row_number": 987654,
+          "start_datetime": "2016-05-19T08:00:00Z",
+          "finish_datetime": "2016-05-19T17:00:00Z"
+        }
+      ]
+    }
+  },
+  "output": {
+    "rejection_reason": "You forgot to attach the completed forms.",
+    "rejected_by": {
+      "id": 42,
+      "name": "Jim Taylor",
+      "company": {
+        "id": 123,
+        "name": "Company Name"
+      }
+    },
+    "rejected_at": "2026-10-19T16:30:00Z",
+    "id": 333675,
+    "comments": "Work Log Comments",
+    "created_at": "2012-10-23T21:39:40Z",
+    "date": "2016-05-19",
+    "datetime": "2016-05-19T12:00:00Z",
+    "deleted_at": "2017-07-29T21:39:40Z",
+    "hourly_rate": 20,
+    "hours": 12,
+    "position": 142143,
+    "reimbursable": true,
+    "resource_name": "Alices Admin (Twenty Twelve Inc)",
+    "showed": true,
+    "workers": 6,
+    "status": "approved",
+    "updated_at": "2012-10-24T21:39:40Z",
+    "created_by": {
+      "id": 160586,
+      "login": "carl.contractor@exemple.test",
+      "name": "Carl Contractor"
+    },
+    "created_by_collaborator": false,
+    "custom_fields": {
+      "custom_field_%{custom_field_string_definition_id}": {
+        "data_type": "string",
+        "value": "custom field value",
+        "variant": "phone_number"
+      },
+      "custom_field_%{custom_field_decimal_definition_id}": {
+        "data_type": "decimal",
+        "value": 2.2
+      },
+      "custom_field_%{custom_field_boolean_definition_id}": {
+        "data_type": "boolean",
+        "value": true
+      },
+      "custom_field_%{custom_field_lov_entry_definition_id}": {
+        "data_type": "lov_entry",
+        "value": {
+          "id": 1,
+          "label": "Open"
+        },
+        "variant": "with_code"
+      },
+      "custom_field_%{custom_field_lov_entries_definition_id}": {
+        "data_type": "lov_entries",
+        "value": [
+          {}
+        ]
+      }
+    },
+    "vendor": {
+      "id": 161072,
+      "name": "SID Architecture"
+    },
+    "location": {
+      "id": 15504,
+      "name": "North Building>First Floor>Electrical Closet",
+      "node_name": "Electrical Closet",
+      "parent_id": 788866,
+      "created_at": "2016-08-01T23:33:54Z",
+      "updated_at": "2016-08-01T23:33:54Z"
+    },
+    "daily_log_segment_id": 123456,
+    "daily_log_segment": {
+      "id": 123456,
+      "name": "Morning Shift",
+      "description": "Work performed during the morning shift",
+      "deleted_at": "2025-01-15T10:30:00Z",
+      "deleted": false
+    },
+    "attachments": [
+      {
+        "id": 1,
+        "name": "exemple",
+        "url": "exemple",
+        "filename": "exemple"
+      }
+    ],
+    "scheduled_tasks": [
+      {
+        "id": 100884,
+        "work_log_id": 28652,
+        "task_name": "Concrete Pre-Pour",
+        "task_percentage": 50,
+        "task_id": 198325,
+        "task_row_number": 987654,
+        "start_datetime": "2016-05-19T08:00:00Z",
+        "finish_datetime": "2016-05-19T17:00:00Z"
+      }
+    ]
+  }
+}

@@ -1,0 +1,160 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "procore_company_id": 1,
+    "project_id": 1,
+    "number": 10,
+    "status": "draft",
+    "title": "Equipment",
+    "description": "<p>bla bla <em>description</em></p>",
+    "budget_change_type_id": 12,
+    "prime_contract_id": 4501
+  },
+  "request": {
+    "method": "POST",
+    "path": "/rest/v1.0/projects/1/budget_changes",
+    "query": {},
+    "body_json": {
+      "number": 10,
+      "status": "draft",
+      "title": "Equipment",
+      "description": "<p>bla bla <em>description</em></p>",
+      "budget_change_type_id": 12,
+      "prime_contract_id": 4501
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "procore-company-id": "1",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "id": 75414,
+        "number": 10,
+        "status": "draft",
+        "title": "My title",
+        "description": "<p>Bla bla <em>description</em></p>",
+        "erp_status": "ready_to_export",
+        "attachments": [
+          {
+            "prostore_file_id": 1,
+            "name": "snapshot.png",
+            "url": "https://storage.procore.com/v3/d/default/procore-files/1ZE258W9K804SAJJZX19JVAB3R?sig=signature-exemple"
+          }
+        ],
+        "adjustment_line_items": [
+          {
+            "id": 56,
+            "ref": "item56",
+            "adjustment_number": 5,
+            "budget_change_id": 235,
+            "wbs_code": {},
+            "description": "Foobar",
+            "comment": "Baz",
+            "created_at": "2018-04-19T09:36:42Z",
+            "calculation_strategy": "manual",
+            "quantity": 1,
+            "type": "change_event",
+            "uom": "Ea",
+            "unit_cost": 30.5,
+            "amount": 76.25,
+            "change_event_line_item_id": 78,
+            "change_event_line_item": {},
+            "currency_configuration": {}
+          }
+        ],
+        "created_change_event": {
+          "id": 123,
+          "number": "456"
+        },
+        "production_quantities": [
+          {
+            "id": 56,
+            "budget_change_id": 78,
+            "comment": "Baz",
+            "created_at": "2018-04-19T09:36:42Z",
+            "description": "Foobar",
+            "quantity": 1,
+            "ref": "item56",
+            "uom": "Ea",
+            "wbs_code": {},
+            "cost_code": {},
+            "sub_job": {},
+            "change_event_production_quantity_id": 1
+          }
+        ],
+        "currency_configuration": {
+          "currency_iso_code": "USD"
+        }
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "id": 75414,
+      "number": 10,
+      "status": "draft",
+      "title": "My title",
+      "description": "<p>Bla bla <em>description</em></p>",
+      "erp_status": "ready_to_export",
+      "attachments": [
+        {
+          "prostore_file_id": 1,
+          "name": "snapshot.png",
+          "url": "https://storage.procore.com/v3/d/default/procore-files/1ZE258W9K804SAJJZX19JVAB3R?sig=signature-exemple"
+        }
+      ],
+      "adjustment_line_items": [
+        {
+          "id": 56,
+          "ref": "item56",
+          "adjustment_number": 5,
+          "budget_change_id": 235,
+          "wbs_code": {},
+          "description": "Foobar",
+          "comment": "Baz",
+          "created_at": "2018-04-19T09:36:42Z",
+          "calculation_strategy": "manual",
+          "quantity": 1,
+          "type": "change_event",
+          "uom": "Ea",
+          "unit_cost": 30.5,
+          "amount": 76.25,
+          "change_event_line_item_id": 78,
+          "change_event_line_item": {},
+          "currency_configuration": {}
+        }
+      ],
+      "created_change_event": {
+        "id": 123,
+        "number": "456"
+      },
+      "production_quantities": [
+        {
+          "id": 56,
+          "budget_change_id": 78,
+          "comment": "Baz",
+          "created_at": "2018-04-19T09:36:42Z",
+          "description": "Foobar",
+          "quantity": 1,
+          "ref": "item56",
+          "uom": "Ea",
+          "wbs_code": {},
+          "cost_code": {},
+          "sub_job": {},
+          "change_event_production_quantity_id": 1
+        }
+      ],
+      "currency_configuration": {
+        "currency_iso_code": "USD"
+      }
+    }
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "procore_company_id": 1,
+    "company_id": "exemple",
+    "project_id": "exemple",
+    "budget_view_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/rest/v2.0/companies/exemple/projects/exemple/budget_views/exemple/detail_rows",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "procore-company-id": "1"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "link": "<https://api.procore.com/rest/page-2>; rel=\"next\""
+    },
+    "body": {
+      "data": {
+        "currency_configuration": {
+          "currency_iso_code": "USD"
+        },
+        "detail_rows": [
+          {
+            "budget_forecast": {},
+            "budget_line_item": {},
+            "wbs_code": {},
+            "__attribute_key_from_columns_api__": {},
+            "advanced_forecasting": {}
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "currency_configuration": {
+        "currency_iso_code": "USD"
+      },
+      "detail_rows": [
+        {
+          "budget_forecast": {},
+          "budget_line_item": {},
+          "wbs_code": {},
+          "__attribute_key_from_columns_api__": {},
+          "advanced_forecasting": {}
+        }
+      ]
+    }
+  },
+  "next": {
+    "url": "https://api.procore.com/rest/page-2"
+  }
+}

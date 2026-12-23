@@ -1,0 +1,65 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "procore_company_id": 1,
+    "project_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/rest/v1.0/projects/1/assignable_users",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "procore-company-id": "1"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "link": "<https://api.procore.com/rest/page-2>; rel=\"next\""
+    },
+    "body": [
+      {
+        "id": 381006,
+        "first_name": "Jane",
+        "last_name": "Doe",
+        "name": "Jane Doe",
+        "job_title": "QA Manager",
+        "vendor": {
+          "id": 161072,
+          "name": "SID Architecture",
+          "doing_business_as": "SID Architecture"
+        },
+        "project_permission_template_id": 356,
+        "project_role_ids": [
+          1
+        ],
+        "assigned_to_project": false
+      }
+    ]
+  },
+  "output": [
+    {
+      "id": 381006,
+      "first_name": "Jane",
+      "last_name": "Doe",
+      "name": "Jane Doe",
+      "job_title": "QA Manager",
+      "vendor": {
+        "id": 161072,
+        "name": "SID Architecture",
+        "doing_business_as": "SID Architecture"
+      },
+      "project_permission_template_id": 356,
+      "project_role_ids": [
+        1
+      ],
+      "assigned_to_project": false
+    }
+  ],
+  "next": {
+    "url": "https://api.procore.com/rest/page-2"
+  }
+}

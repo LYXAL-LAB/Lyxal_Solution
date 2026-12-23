@@ -1,0 +1,49 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "procore_company_id": 1,
+    "company_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/rest/v1.0/project_templates",
+    "query": {
+      "company_id": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "procore-company-id": "1"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "link": "<https://api.procore.com/rest/page-2>; rel=\"next\""
+    },
+    "body": [
+      {
+        "id": 101,
+        "name": "Procore Project"
+      },
+      {
+        "id": 102,
+        "name": "Another Project"
+      }
+    ]
+  },
+  "output": [
+    {
+      "id": 101,
+      "name": "Procore Project"
+    },
+    {
+      "id": 102,
+      "name": "Another Project"
+    }
+  ],
+  "next": {
+    "url": "https://api.procore.com/rest/page-2"
+  }
+}

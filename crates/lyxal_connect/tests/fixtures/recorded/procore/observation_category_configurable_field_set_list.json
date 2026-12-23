@@ -1,0 +1,81 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "procore_company_id": 1,
+    "project_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/rest/v1.0/observations/category_configurable_field_sets",
+    "query": {
+      "project_id": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "procore-company-id": "1"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "link": "<https://api.procore.com/rest/page-2>; rel=\"next\""
+    },
+    "body": [
+      {
+        "id": 4,
+        "category": "Commissioning",
+        "category_key": "work_to_complete",
+        "observations_category_id": 1,
+        "configurable_field_set": {
+          "id": 999,
+          "name": "Observation Fields",
+          "category": "commissioning",
+          "class_name": "Observations::Item",
+          "fields": {
+            "field_1": {},
+            "custom_field_1": {}
+          },
+          "sections": [
+            {}
+          ],
+          "inspection_type_id": 1,
+          "generic_tool_id": 1,
+          "action_plan_type_id": 1,
+          "observations_category_id": 1,
+          "type": "ConfigurabkeFieldSet::Observations::Item"
+        }
+      }
+    ]
+  },
+  "output": [
+    {
+      "id": 4,
+      "category": "Commissioning",
+      "category_key": "work_to_complete",
+      "observations_category_id": 1,
+      "configurable_field_set": {
+        "id": 999,
+        "name": "Observation Fields",
+        "category": "commissioning",
+        "class_name": "Observations::Item",
+        "fields": {
+          "field_1": {},
+          "custom_field_1": {}
+        },
+        "sections": [
+          {}
+        ],
+        "inspection_type_id": 1,
+        "generic_tool_id": 1,
+        "action_plan_type_id": 1,
+        "observations_category_id": 1,
+        "type": "ConfigurabkeFieldSet::Observations::Item"
+      }
+    }
+  ],
+  "next": {
+    "url": "https://api.procore.com/rest/page-2"
+  }
+}

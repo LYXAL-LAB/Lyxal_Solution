@@ -1,0 +1,69 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "procore_company_id": 1,
+    "company_id": "exemple",
+    "project_id": "exemple",
+    "party_ids": [
+      12345
+    ]
+  },
+  "request": {
+    "method": "DELETE",
+    "path": "/rest/v2.0/companies/exemple/projects/exemple/project_memberships/bulk_remove",
+    "query": {},
+    "body_json": {
+      "party_ids": [
+        12345
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "procore-company-id": "1",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "processed_ids": [
+          123
+        ],
+        "skipped_ids": [
+          456
+        ],
+        "skipped_managed": {
+          "code": "MEMBERSHIP_GROUP_MANAGED",
+          "reason_code": "group_managed",
+          "message": "This project membership is managed by Groups and cannot be modified directly.",
+          "party_ids": [
+            789
+          ]
+        }
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "processed_ids": [
+        123
+      ],
+      "skipped_ids": [
+        456
+      ],
+      "skipped_managed": {
+        "code": "MEMBERSHIP_GROUP_MANAGED",
+        "reason_code": "group_managed",
+        "message": "This project membership is managed by Groups and cannot be modified directly.",
+        "party_ids": [
+          789
+        ]
+      }
+    }
+  }
+}

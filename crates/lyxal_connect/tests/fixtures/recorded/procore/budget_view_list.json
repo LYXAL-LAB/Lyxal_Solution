@@ -1,0 +1,64 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "procore_company_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/rest/v1.0/budget_views",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "procore-company-id": "1"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "link": "<https://api.procore.com/rest/page-2>; rel=\"next\""
+    },
+    "body": [
+      {
+        "id": 75414,
+        "name": "Procore Standard View",
+        "description": "This is the procore standard view",
+        "created_at": "2018-01-17T18:09:03Z",
+        "created_by": {
+          "id": 1234,
+          "name": "John Doe",
+          "login": "john.doe@exemple.test"
+        },
+        "updated_at": "2018-01-17T18:09:03Z",
+        "role": "forecasting",
+        "links": {
+          "detail_rows": "https://app.procore.com/rest/v1.0/budget_views/1/detail_rows?project_id=2",
+          "summary_rows": "https://app.procore.com/rest/v1.0/budget_views/1/summary_rows?project_id=2"
+        }
+      }
+    ]
+  },
+  "output": [
+    {
+      "id": 75414,
+      "name": "Procore Standard View",
+      "description": "This is the procore standard view",
+      "created_at": "2018-01-17T18:09:03Z",
+      "created_by": {
+        "id": 1234,
+        "name": "John Doe",
+        "login": "john.doe@exemple.test"
+      },
+      "updated_at": "2018-01-17T18:09:03Z",
+      "role": "forecasting",
+      "links": {
+        "detail_rows": "https://app.procore.com/rest/v1.0/budget_views/1/detail_rows?project_id=2",
+        "summary_rows": "https://app.procore.com/rest/v1.0/budget_views/1/summary_rows?project_id=2"
+      }
+    }
+  ],
+  "next": {
+    "url": "https://api.procore.com/rest/page-2"
+  }
+}

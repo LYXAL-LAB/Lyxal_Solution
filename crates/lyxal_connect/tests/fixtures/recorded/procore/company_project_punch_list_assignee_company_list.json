@@ -1,0 +1,48 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "procore_company_id": 1,
+    "company_id": "exemple",
+    "project_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/rest/v2.0/companies/exemple/projects/exemple/punch_list/assignee_companies",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "procore-company-id": "1"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "link": "<https://api.procore.com/rest/page-2>; rel=\"next\""
+    },
+    "body": {
+      "data": [
+        {
+          "logo": "jeton-exemple",
+          "is_active": true,
+          "id": "161072",
+          "name": "SID Architecture"
+        }
+      ]
+    }
+  },
+  "output": {
+    "assignee_companies": [
+      {
+        "logo": "jeton-exemple",
+        "is_active": true,
+        "id": "161072",
+        "name": "SID Architecture"
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api.procore.com/rest/page-2"
+  }
+}

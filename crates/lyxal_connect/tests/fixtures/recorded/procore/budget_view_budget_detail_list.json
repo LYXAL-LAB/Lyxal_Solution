@@ -1,0 +1,110 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "procore_company_id": 1,
+    "budget_view_id": 1,
+    "project_id": 1
+  },
+  "request": {
+    "method": "POST",
+    "path": "/rest/v1.0/budget_views/1/budget_details",
+    "query": {
+      "project_id": "1"
+    },
+    "body_json": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "procore-company-id": "1",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "biller": {
+          "id": 5,
+          "name": "Renovations for Tower B"
+        },
+        "contract": {
+          "id": 123,
+          "name": "Framing Subcontract"
+        },
+        "cost_code": {
+          "id": 123,
+          "name": "01-000 - Purpose"
+        },
+        "cost_type": {
+          "id": 123,
+          "name": "Labor"
+        },
+        "description": "Lumber materials",
+        "detail_type": {
+          "id": "commitment_contract",
+          "name": "Commitment Contract"
+        },
+        "id": "budget_line_items-12345",
+        "item": "Invoice #0098: Lumber for northern wall",
+        "link": "https://app.procore.com/221781/project/commitments/work_order_contracts/4137556",
+        "root_cost_code": {
+          "id": 5,
+          "name": "01 - General Requirements"
+        },
+        "vendor": {
+          "id": 123,
+          "name": "Fantastic Framers, LLC"
+        },
+        "wbs_code": {
+          "id": 999,
+          "flat_code": "01-011.CT1",
+          "description": "Project Engineer.Cost Type 1"
+        }
+      }
+    ]
+  },
+  "output": [
+    {
+      "biller": {
+        "id": 5,
+        "name": "Renovations for Tower B"
+      },
+      "contract": {
+        "id": 123,
+        "name": "Framing Subcontract"
+      },
+      "cost_code": {
+        "id": 123,
+        "name": "01-000 - Purpose"
+      },
+      "cost_type": {
+        "id": 123,
+        "name": "Labor"
+      },
+      "description": "Lumber materials",
+      "detail_type": {
+        "id": "commitment_contract",
+        "name": "Commitment Contract"
+      },
+      "id": "budget_line_items-12345",
+      "item": "Invoice #0098: Lumber for northern wall",
+      "link": "https://app.procore.com/221781/project/commitments/work_order_contracts/4137556",
+      "root_cost_code": {
+        "id": 5,
+        "name": "01 - General Requirements"
+      },
+      "vendor": {
+        "id": 123,
+        "name": "Fantastic Framers, LLC"
+      },
+      "wbs_code": {
+        "id": 999,
+        "flat_code": "01-011.CT1",
+        "description": "Project Engineer.Cost Type 1"
+      }
+    }
+  ]
+}

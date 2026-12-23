@@ -1,0 +1,91 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "procore_company_id": 1,
+    "project_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/rest/v1.1/projects/1/drawing_areas",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "procore-company-id": "1"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "link": "<https://api.procore.com/rest/page-2>; rel=\"next\""
+    },
+    "body": [
+      {
+        "id": 1,
+        "name": "Building A",
+        "drawings_count": 3,
+        "description": "East Hall",
+        "created_at": "2026-01-15T10:00:00Z",
+        "updated_at": "2026-01-15T10:00:00Z",
+        "deletable": false,
+        "latest_revision_update": "2026-01-15T10:00:00Z",
+        "drawing_sets": [
+          {
+            "id": 268062,
+            "project_id": 225096,
+            "name": "another new drawing set",
+            "created_at": "2016-09-01T20:02:27Z",
+            "updated_at": "2016-09-01T20:02:27Z",
+            "date": "2016-08-31",
+            "position": 1,
+            "drawing_revisions_count": 3,
+            "published_drawing_revisions_count": 2
+          }
+        ],
+        "drawing_disciplines": [
+          {
+            "id": 6739,
+            "name": "Architectural",
+            "position": 1
+          }
+        ]
+      }
+    ]
+  },
+  "output": [
+    {
+      "id": 1,
+      "name": "Building A",
+      "drawings_count": 3,
+      "description": "East Hall",
+      "created_at": "2026-01-15T10:00:00Z",
+      "updated_at": "2026-01-15T10:00:00Z",
+      "deletable": false,
+      "latest_revision_update": "2026-01-15T10:00:00Z",
+      "drawing_sets": [
+        {
+          "id": 268062,
+          "project_id": 225096,
+          "name": "another new drawing set",
+          "created_at": "2016-09-01T20:02:27Z",
+          "updated_at": "2016-09-01T20:02:27Z",
+          "date": "2016-08-31",
+          "position": 1,
+          "drawing_revisions_count": 3,
+          "published_drawing_revisions_count": 2
+        }
+      ],
+      "drawing_disciplines": [
+        {
+          "id": 6739,
+          "name": "Architectural",
+          "position": 1
+        }
+      ]
+    }
+  ],
+  "next": {
+    "url": "https://api.procore.com/rest/page-2"
+  }
+}

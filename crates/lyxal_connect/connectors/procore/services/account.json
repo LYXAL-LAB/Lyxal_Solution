@@ -1,0 +1,53 @@
+{
+  "operations": [
+    {
+      "id": "me_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'utilisateur connecté",
+        "en": "Show User Info"
+      },
+      "input": {
+        "fields": {
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "owners_company_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1.0",
+          "me"
+        ],
+        "query": {
+          "company_id": "input.company_id",
+          "project_id": "input.project_id",
+          "owners_company_id": "input.owners_company_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

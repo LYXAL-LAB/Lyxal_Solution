@@ -1,0 +1,2778 @@
+{
+  "operations": [
+    {
+      "id": "folder_by_external_id_list",
+      "effect": "read",
+      "scopes": [
+        "apidata"
+      ],
+      "labels": {
+        "fr": "Lister les dossiers comptables d'un identifiant externe",
+        "en": "List the accounting folders matching an external identifier"
+      },
+      "input": {
+        "fields": {
+          "external_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "provisioning",
+          "accounting-folders",
+          "by-external-id"
+        ],
+        "query": {
+          "externalId": "input.external_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "folder_delete",
+      "effect": "write",
+      "scopes": [
+        "apidata"
+      ],
+      "labels": {
+        "fr": "Supprimer un dossier comptable",
+        "en": "Delete an accounting folder"
+      },
+      "input": {
+        "fields": {
+          "accounting_folder_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "provisioning",
+          "accounting-folders",
+          "input.accounting_folder_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "folder_accounting_period_create",
+      "effect": "write",
+      "scopes": [
+        "apidata"
+      ],
+      "labels": {
+        "fr": "Créer un exercice comptable d'un dossier comptable",
+        "en": "Create an accounting period of an accounting folder"
+      },
+      "input": {
+        "fields": {
+          "accounting_folder_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "begin_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "provisioning",
+          "accounting-folders",
+          "input.accounting_folder_id",
+          "accounting-periods"
+        ],
+        "body": {
+          "json": {
+            "BeginDate": "input.begin_date",
+            "EndDate": "input.end_date"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "folder_activate",
+      "effect": "write",
+      "scopes": [
+        "apidata"
+      ],
+      "labels": {
+        "fr": "Activer un dossier comptable",
+        "en": "Activate an accounting folder"
+      },
+      "input": {
+        "fields": {
+          "accounting_folder_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "provisioning",
+          "accounting-folders",
+          "input.accounting_folder_id",
+          "active"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "folder_archive",
+      "effect": "write",
+      "scopes": [
+        "apidata"
+      ],
+      "labels": {
+        "fr": "Archiver un dossier comptable",
+        "en": "Archive an accounting folder"
+      },
+      "input": {
+        "fields": {
+          "accounting_folder_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "provisioning",
+          "accounting-folders",
+          "input.accounting_folder_id",
+          "archive"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "folder_client_invite",
+      "effect": "write",
+      "scopes": [
+        "apidata"
+      ],
+      "labels": {
+        "fr": "Inviter un collaborateur client dans un dossier comptable",
+        "en": "Invite a client collaborator to an accounting folder"
+      },
+      "input": {
+        "fields": {
+          "accounting_folder_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "first_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "last_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true,
+            "nullable": true
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true,
+            "nullable": true
+          },
+          "role_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true,
+            "nullable": true
+          },
+          "active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "should_send_email": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "provisioning",
+          "accounting-folders",
+          "input.accounting_folder_id",
+          "client-invitation"
+        ],
+        "body": {
+          "json": {
+            "FirstName": "input.first_name",
+            "LastName": "input.last_name",
+            "Email": "input.email",
+            "RoleName": "input.role_name",
+            "Active": "input.active",
+            "ShouldSendEmail": "input.should_send_email"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "folder_client_list",
+      "effect": "read",
+      "scopes": [
+        "apidata"
+      ],
+      "labels": {
+        "fr": "Lister les collaborateurs clients d'un dossier comptable",
+        "en": "List the client collaborators of an accounting folder"
+      },
+      "input": {
+        "fields": {
+          "accounting_folder_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "provisioning",
+          "accounting-folders",
+          "input.accounting_folder_id",
+          "client-listing"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "folder_client_remove",
+      "effect": "write",
+      "scopes": [
+        "apidata"
+      ],
+      "labels": {
+        "fr": "Retirer un utilisateur d'un dossier comptable",
+        "en": "Remove a user from an accounting folder"
+      },
+      "input": {
+        "fields": {
+          "accounting_folder_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "provisioning",
+          "accounting-folders",
+          "input.accounting_folder_id",
+          "client-remove"
+        ],
+        "query": {
+          "userId": "input.user_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "folder_archived_delete",
+      "effect": "write",
+      "scopes": [
+        "apidata"
+      ],
+      "labels": {
+        "fr": "Supprimer un dossier comptable archivé",
+        "en": "Delete an archived accounting folder"
+      },
+      "input": {
+        "fields": {
+          "accounting_folder_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "provisioning",
+          "accounting-folders",
+          "input.accounting_folder_id",
+          "delete-archived-folder"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "folder_permanent_file_update",
+      "effect": "write",
+      "scopes": [
+        "apidata"
+      ],
+      "labels": {
+        "fr": "Modifier en partie le dossier permanent d'un dossier comptable",
+        "en": "Partially update the permanent file of an accounting folder"
+      },
+      "input": {
+        "fields": {
+          "accounting_folder_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "trade_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "creation_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "legal_form_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "legal_form_display_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "nic": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "siren": {
+            "pipeline": [
+              {
+                "rule": "siren"
+              }
+            ],
+            "nullable": true
+          },
+          "ape": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "code_naf_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "code_naf2025": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "activity": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "cse_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "None",
+                    "Small",
+                    "Medium",
+                    "Large"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "registration_city": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "registration_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "None",
+                    "A",
+                    "B"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "registration_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "is_listed_on_trade_directory": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "external_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "external_system_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "location": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "Street": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "City": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "ZipCode": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "CountryId": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "AdditionalAddress": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "Hamlet": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "telephone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "web_site": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "accounting_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Engagement",
+                    "Trésorerie"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "is_appel_a_la_generosite_du_public": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "is_medico_social": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "is_non_professional_furnished_rental": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "has_accounting_software": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "accounting_software_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "has_production_legal_annexes_annual_accounts": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "mission_letter_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "has_vat_keeping": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "distribution_contract": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "accounting_folder_typology": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "BookKeeping",
+                    "RevisionClosing"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "specific_treatment_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "None",
+                    "Agricultural"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "tax_system_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "with_deposite_is_tax": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "vat_system_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "is_agricultural_ca12_applicable": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "vat_deadline_day": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "vat_tax_obligation_reference": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "vat_rate_on_taxable_sales": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "number"
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "vat_rate_on_taxable_purchases": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "sales_exigibilite": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Unknown",
+                    "OnReceipts",
+                    "OnDebits",
+                    "VatOptionOnDebits",
+                    "Mixed"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "rof": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "rof_cvae": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "tax_reporter_gender": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "tax_reporter_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "tax_reporter_title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "is_subject_to_cb_cr": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "is_over_head_costs": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "is_transfer_pricing": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "is_cvae_advance_deposit": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "is_balance": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "is_subject_to_cvae": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "is_subject_to1330_cvae": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "is_mono_establishment": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "is_eligible_for_reduced_rate": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "tax_intracommunity_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "enterprise_advisors": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "Id": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "AdvisorType": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "Conseil",
+                                      "Professional",
+                                      "CGA"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "Name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "Title": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "Address": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "AddressComplement": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "ZipCode": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "City": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "Phone": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "Locality": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "LegalFormId": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "LegalFormCode": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "CountryId": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "CountryCode": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "CGAType": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "None",
+                                      "CGA",
+                                      "ViseurConventionne"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "ApprovedCenterNumber": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "AdhesionDate": {
+                              "pipeline": [
+                                {
+                                  "rule": "iso8601",
+                                  "options": {
+                                    "allow_fractional_seconds": true
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "has_payroll_tax_liability": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "has_cfe_liability": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "provisioning",
+          "accounting-folders",
+          "input.accounting_folder_id",
+          "permanent-file"
+        ],
+        "body": {
+          "json": {
+            "Name": "input.name",
+            "TradeName": "input.trade_name",
+            "CreationDate": "input.creation_date",
+            "LegalFormId": "input.legal_form_id",
+            "LegalFormDisplayName": "input.legal_form_display_name",
+            "Nic": "input.nic",
+            "Siren": "input.siren",
+            "Ape": "input.ape",
+            "CodeNafId": "input.code_naf_id",
+            "CodeNaf2025": "input.code_naf2025",
+            "Activity": "input.activity",
+            "CseType": "input.cse_type",
+            "RegistrationCity": "input.registration_city",
+            "RegistrationType": "input.registration_type",
+            "RegistrationDate": "input.registration_date",
+            "IsListedOnTradeDirectory": "input.is_listed_on_trade_directory",
+            "ExternalId": "input.external_id",
+            "ExternalSystemId": "input.external_system_id",
+            "Location": "input.location",
+            "Telephone": "input.telephone",
+            "Email": "input.email",
+            "WebSite": "input.web_site",
+            "AccountingType": "input.accounting_type",
+            "IsAppelALaGenerositeDuPublic": "input.is_appel_a_la_generosite_du_public",
+            "IsMedicoSocial": "input.is_medico_social",
+            "IsNonProfessionalFurnishedRental": "input.is_non_professional_furnished_rental",
+            "HasAccountingSoftware": "input.has_accounting_software",
+            "AccountingSoftwareName": "input.accounting_software_name",
+            "HasProductionLegalAnnexesAnnualAccounts": "input.has_production_legal_annexes_annual_accounts",
+            "MissionLetterDate": "input.mission_letter_date",
+            "HasVatKeeping": "input.has_vat_keeping",
+            "DistributionContract": "input.distribution_contract",
+            "AccountingFolderTypology": "input.accounting_folder_typology",
+            "SpecificTreatmentType": "input.specific_treatment_type",
+            "TaxSystemId": "input.tax_system_id",
+            "WithDepositeISTax": "input.with_deposite_is_tax",
+            "VatSystemId": "input.vat_system_id",
+            "IsAgriculturalCA12Applicable": "input.is_agricultural_ca12_applicable",
+            "VatDeadlineDay": "input.vat_deadline_day",
+            "VatTaxObligationReference": "input.vat_tax_obligation_reference",
+            "VatRateOnTaxableSales": "input.vat_rate_on_taxable_sales",
+            "VatRateOnTaxablePurchases": "input.vat_rate_on_taxable_purchases",
+            "SalesExigibilite": "input.sales_exigibilite",
+            "Rof": "input.rof",
+            "RofCVAE": "input.rof_cvae",
+            "TaxReporterGender": "input.tax_reporter_gender",
+            "TaxReporterName": "input.tax_reporter_name",
+            "TaxReporterTitle": "input.tax_reporter_title",
+            "IsSubjectToCbCR": "input.is_subject_to_cb_cr",
+            "IsOverHeadCosts": "input.is_over_head_costs",
+            "IsTransferPricing": "input.is_transfer_pricing",
+            "IsCvaeAdvanceDeposit": "input.is_cvae_advance_deposit",
+            "IsBalance": "input.is_balance",
+            "IsSubjectToCvae": "input.is_subject_to_cvae",
+            "IsSubjectTo1330Cvae": "input.is_subject_to1330_cvae",
+            "IsMonoEstablishment": "input.is_mono_establishment",
+            "IsEligibleForReducedRate": "input.is_eligible_for_reduced_rate",
+            "TaxIntracommunityNumber": "input.tax_intracommunity_number",
+            "EnterpriseAdvisors": "input.enterprise_advisors",
+            "HasPayrollTaxLiability": "input.has_payroll_tax_liability",
+            "HasCfeLiability": "input.has_cfe_liability"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "folder_permanent_file_fiscal_get",
+      "effect": "read",
+      "scopes": [
+        "apidata"
+      ],
+      "labels": {
+        "fr": "Lire le dossier permanent fiscal d'un dossier comptable",
+        "en": "Get the fiscal permanent file of an accounting folder"
+      },
+      "input": {
+        "fields": {
+          "accounting_folder_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "provisioning",
+          "accounting-folders",
+          "input.accounting_folder_id",
+          "permanent-file",
+          "fiscal"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "folder_permanent_file_general_get",
+      "effect": "read",
+      "scopes": [
+        "apidata"
+      ],
+      "labels": {
+        "fr": "Lire le dossier permanent général d'un dossier comptable",
+        "en": "Get the general permanent file of an accounting folder"
+      },
+      "input": {
+        "fields": {
+          "accounting_folder_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "provisioning",
+          "accounting-folders",
+          "input.accounting_folder_id",
+          "permanent-file",
+          "general"
+        ]
+      },
+      "output": {
+        "pointer": "/Addresses",
+        "key": "general"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "folder_permanent_file_general_update",
+      "effect": "write",
+      "scopes": [
+        "apidata"
+      ],
+      "labels": {
+        "fr": "Modifier le dossier permanent général d'un dossier comptable",
+        "en": "Update the general permanent file of an accounting folder"
+      },
+      "input": {
+        "fields": {
+          "accounting_folder_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "trade_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "creation_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "legal_form_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "legal_form_display_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 150
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "nic": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5
+                }
+              }
+            ],
+            "required": true
+          },
+          "siren": {
+            "pipeline": [
+              {
+                "rule": "siren"
+              }
+            ],
+            "required": true
+          },
+          "ape": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 3,
+                  "max_length": 6
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "code_naf_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "code_naf2025": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "activity": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "cse_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "None",
+                    "Small",
+                    "Medium",
+                    "Large"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "registration_city": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "registration_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "None",
+                    "A",
+                    "B"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "registration_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "is_listed_on_trade_directory": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "external_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "external_system_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "location": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "Street": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "City": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "ZipCode": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "AdditionalAddress": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "Hamlet": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "CountryId": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "telephone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "web_site": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "accounting_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Engagement",
+                    "Trésorerie"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "is_appel_a_la_generosite_du_public": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "is_medico_social": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "is_non_professional_furnished_rental": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "provisioning",
+          "accounting-folders",
+          "input.accounting_folder_id",
+          "permanent-file",
+          "general"
+        ],
+        "body": {
+          "json": {
+            "Name": "input.name",
+            "TradeName": "input.trade_name",
+            "CreationDate": "input.creation_date",
+            "LegalFormId": "input.legal_form_id",
+            "LegalFormDisplayName": "input.legal_form_display_name",
+            "Nic": "input.nic",
+            "Siren": "input.siren",
+            "Ape": "input.ape",
+            "CodeNafId": "input.code_naf_id",
+            "CodeNaf2025": "input.code_naf2025",
+            "Activity": "input.activity",
+            "CseType": "input.cse_type",
+            "RegistrationCity": "input.registration_city",
+            "RegistrationType": "input.registration_type",
+            "RegistrationDate": "input.registration_date",
+            "IsListedOnTradeDirectory": "input.is_listed_on_trade_directory",
+            "ExternalId": "input.external_id",
+            "ExternalSystemId": "input.external_system_id",
+            "Location": "input.location",
+            "Telephone": "input.telephone",
+            "Email": "input.email",
+            "WebSite": "input.web_site",
+            "AccountingType": "input.accounting_type",
+            "IsAppelALaGenerositeDuPublic": "input.is_appel_a_la_generosite_du_public",
+            "IsMedicoSocial": "input.is_medico_social",
+            "IsNonProfessionalFurnishedRental": "input.is_non_professional_furnished_rental"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "folder_permanent_file_legal_get",
+      "effect": "read",
+      "scopes": [
+        "apidata"
+      ],
+      "labels": {
+        "fr": "Lire le dossier permanent juridique d'un dossier comptable",
+        "en": "Get the legal permanent file of an accounting folder"
+      },
+      "input": {
+        "fields": {
+          "accounting_folder_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "provisioning",
+          "accounting-folders",
+          "input.accounting_folder_id",
+          "permanent-file",
+          "legal"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "folder_permanent_file_social_get",
+      "effect": "read",
+      "scopes": [
+        "apidata"
+      ],
+      "labels": {
+        "fr": "Lire le dossier permanent social d'un dossier comptable",
+        "en": "Get the social permanent file of an accounting folder"
+      },
+      "input": {
+        "fields": {
+          "accounting_folder_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "provisioning",
+          "accounting-folders",
+          "input.accounting_folder_id",
+          "permanent-file",
+          "social"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "folder_unarchive",
+      "effect": "write",
+      "scopes": [
+        "apidata"
+      ],
+      "labels": {
+        "fr": "Désarchiver un dossier comptable",
+        "en": "Unarchive an accounting folder"
+      },
+      "input": {
+        "fields": {
+          "accounting_folder_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "provisioning",
+          "accounting-folders",
+          "input.accounting_folder_id",
+          "unarchive"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "folder_permanent_file_fiscal_update",
+      "effect": "write",
+      "scopes": [
+        "apidata"
+      ],
+      "labels": {
+        "fr": "Modifier le dossier permanent fiscal d'un dossier comptable",
+        "en": "Update the fiscal permanent file of an accounting folder"
+      },
+      "input": {
+        "fields": {
+          "accounting_folder_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "tax_system_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "with_deposite_is_tax": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "vat_system_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "is_agricultural_ca12_applicable": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "vat_deadline_day": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "vat_tax_obligation_reference": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "vat_rate_on_taxable_sales": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "number"
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "vat_rate_on_taxable_purchases": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "sales_exigibilite": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Unknown",
+                    "OnReceipts",
+                    "OnDebits",
+                    "VatOptionOnDebits",
+                    "Mixed"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "rof": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "rof_cvae": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "tax_reporter_gender": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "tax_reporter_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "tax_reporter_title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "is_subject_to_cb_cr": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "is_over_head_costs": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "is_transfer_pricing": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "is_cvae_advance_deposit": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "is_balance": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "is_subject_to_cvae": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "is_subject_to1330_cvae": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "is_mono_establishment": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "is_eligible_for_reduced_rate": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "tax_intracommunity_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "enterprise_advisors": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "Id": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "AdvisorType": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "Conseil",
+                                      "Professional",
+                                      "CGA"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "Name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "Title": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "Address": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "AddressComplement": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "ZipCode": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "City": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "Phone": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "Locality": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "LegalFormId": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "LegalFormCode": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "CountryId": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "CountryCode": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "CGAType": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "None",
+                                      "CGA",
+                                      "ViseurConventionne"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "ApprovedCenterNumber": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "AdhesionDate": {
+                              "pipeline": [
+                                {
+                                  "rule": "iso8601",
+                                  "options": {
+                                    "allow_fractional_seconds": true
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "has_payroll_tax_liability": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "has_cfe_liability": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "v1",
+          "accounting-folders",
+          "input.accounting_folder_id",
+          "permanent-file",
+          "fiscal"
+        ],
+        "body": {
+          "json": {
+            "Id": "input.id",
+            "TaxSystemId": "input.tax_system_id",
+            "WithDepositeISTax": "input.with_deposite_is_tax",
+            "VatSystemId": "input.vat_system_id",
+            "IsAgriculturalCA12Applicable": "input.is_agricultural_ca12_applicable",
+            "VatDeadlineDay": "input.vat_deadline_day",
+            "VatTaxObligationReference": "input.vat_tax_obligation_reference",
+            "VatRateOnTaxableSales": "input.vat_rate_on_taxable_sales",
+            "VatRateOnTaxablePurchases": "input.vat_rate_on_taxable_purchases",
+            "SalesExigibilite": "input.sales_exigibilite",
+            "Rof": "input.rof",
+            "RofCVAE": "input.rof_cvae",
+            "TaxReporterGender": "input.tax_reporter_gender",
+            "TaxReporterName": "input.tax_reporter_name",
+            "TaxReporterTitle": "input.tax_reporter_title",
+            "IsSubjectToCbCR": "input.is_subject_to_cb_cr",
+            "IsOverHeadCosts": "input.is_over_head_costs",
+            "IsTransferPricing": "input.is_transfer_pricing",
+            "IsCvaeAdvanceDeposit": "input.is_cvae_advance_deposit",
+            "IsBalance": "input.is_balance",
+            "IsSubjectToCvae": "input.is_subject_to_cvae",
+            "IsSubjectTo1330Cvae": "input.is_subject_to1330_cvae",
+            "IsMonoEstablishment": "input.is_mono_establishment",
+            "IsEligibleForReducedRate": "input.is_eligible_for_reduced_rate",
+            "TaxIntracommunityNumber": "input.tax_intracommunity_number",
+            "EnterpriseAdvisors": "input.enterprise_advisors",
+            "HasPayrollTaxLiability": "input.has_payroll_tax_liability",
+            "HasCfeLiability": "input.has_cfe_liability"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "folder_permanent_file_legal_update",
+      "effect": "write",
+      "scopes": [
+        "apidata"
+      ],
+      "labels": {
+        "fr": "Modifier le dossier permanent juridique d'un dossier comptable",
+        "en": "Update the legal permanent file of an accounting folder"
+      },
+      "input": {
+        "fields": {
+          "accounting_folder_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "share_capital": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "par_value": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "inventory_value": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "share_total_count": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "natural_person_shareholders_total_count": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "natural_person_shareholders_total_share_count": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "legal_person_shareholders_total_count": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "legal_person_shareholders_total_share_count": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "minor_shareholders_count": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "minor_shareholders_share_count": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "v1",
+          "accounting-folders",
+          "input.accounting_folder_id",
+          "permanent-file",
+          "legal"
+        ],
+        "body": {
+          "json": {
+            "ShareCapital": "input.share_capital",
+            "ParValue": "input.par_value",
+            "InventoryValue": "input.inventory_value",
+            "ShareTotalCount": "input.share_total_count",
+            "NaturalPersonShareholdersTotalCount": "input.natural_person_shareholders_total_count",
+            "NaturalPersonShareholdersTotalShareCount": "input.natural_person_shareholders_total_share_count",
+            "LegalPersonShareholdersTotalCount": "input.legal_person_shareholders_total_count",
+            "LegalPersonShareholdersTotalShareCount": "input.legal_person_shareholders_total_share_count",
+            "MinorShareholdersCount": "input.minor_shareholders_count",
+            "MinorShareholdersShareCount": "input.minor_shareholders_share_count"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

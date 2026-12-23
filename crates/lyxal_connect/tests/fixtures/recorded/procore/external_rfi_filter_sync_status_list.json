@@ -1,0 +1,40 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "procore_company_id": 1,
+    "company_id": "exemple",
+    "project_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/rest/v2.0/companies/exemple/projects/exemple/external_rfis/filter_options/sync_status",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "procore-company-id": "1"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "key": "in_sync",
+          "value": "CLOSED"
+        }
+      ]
+    }
+  },
+  "output": {
+    "sync_status": [
+      {
+        "key": "in_sync",
+        "value": "CLOSED"
+      }
+    ]
+  }
+}

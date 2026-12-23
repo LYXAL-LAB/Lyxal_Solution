@@ -1,0 +1,73 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "procore_company_id": 1,
+    "project_id": 1,
+    "company_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/rest/v1.0/observations/types",
+    "query": {
+      "project_id": "1",
+      "company_id": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "procore-company-id": "1"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "link": "<https://api.procore.com/rest/page-2>; rel=\"next\""
+    },
+    "body": [
+      {
+        "id": 9,
+        "category": "Commissioning",
+        "category_key": "work_to_complete",
+        "category_id": 13,
+        "name": "Commissioning",
+        "active": true,
+        "company_active": true,
+        "parent_inactive": false,
+        "in_use": false,
+        "kind": "project",
+        "name_translations": {
+          "en": "Commissioning",
+          "es": "Puesta en marcha",
+          "fr-CA": "Mise en service",
+          "en-AU": "Commissioning"
+        },
+        "localized_name": "Commissioning"
+      }
+    ]
+  },
+  "output": [
+    {
+      "id": 9,
+      "category": "Commissioning",
+      "category_key": "work_to_complete",
+      "category_id": 13,
+      "name": "Commissioning",
+      "active": true,
+      "company_active": true,
+      "parent_inactive": false,
+      "in_use": false,
+      "kind": "project",
+      "name_translations": {
+        "en": "Commissioning",
+        "es": "Puesta en marcha",
+        "fr-CA": "Mise en service",
+        "en-AU": "Commissioning"
+      },
+      "localized_name": "Commissioning"
+    }
+  ],
+  "next": {
+    "url": "https://api.procore.com/rest/page-2"
+  }
+}

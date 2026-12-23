@@ -1,0 +1,69 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "procore_company_id": 1,
+    "company_id": "exemple",
+    "project_id": "exemple",
+    "budget_change_id": "1",
+    "adjustment_id": "5"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/rest/v2.0/companies/exemple/projects/exemple/budget_changes/adjustment_line_items",
+    "query": {
+      "budget_change_id": "1",
+      "adjustment_id": "5"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "procore-company-id": "1"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "link": "<https://api.procore.com/rest/page-2>; rel=\"next\""
+    },
+    "body": {
+      "data": [
+        {
+          "id": "56",
+          "adjustment_number": 5,
+          "wbs_code_id": "76",
+          "amount": 100,
+          "uom": "ea",
+          "quantity": 1,
+          "description": "This is a description",
+          "type": "change_event",
+          "budget_change_number": "1",
+          "budget_change_status": "approved",
+          "budget_change_name": "Budget Change 1",
+          "budget_change_id": "1"
+        }
+      ]
+    }
+  },
+  "output": {
+    "adjustment_line_items": [
+      {
+        "id": "56",
+        "adjustment_number": 5,
+        "wbs_code_id": "76",
+        "amount": 100,
+        "uom": "ea",
+        "quantity": 1,
+        "description": "This is a description",
+        "type": "change_event",
+        "budget_change_number": "1",
+        "budget_change_status": "approved",
+        "budget_change_name": "Budget Change 1",
+        "budget_change_id": "1"
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api.procore.com/rest/page-2"
+  }
+}

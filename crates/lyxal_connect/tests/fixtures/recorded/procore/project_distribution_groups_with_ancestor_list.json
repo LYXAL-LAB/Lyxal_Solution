@@ -1,0 +1,40 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "procore_company_id": 1,
+    "project_id": 1,
+    "domain_id": 9,
+    "min_ual": 2,
+    "ual": 2
+  },
+  "request": {
+    "method": "GET",
+    "path": "/rest/v1.0/projects/1/distribution_groups_with_ancestors",
+    "query": {
+      "domain_id": "9",
+      "min_ual": "2",
+      "ual": "2"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "procore-company-id": "1"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "link": "<https://api.procore.com/rest/page-2>; rel=\"next\""
+    },
+    "body": [
+      {}
+    ]
+  },
+  "output": [
+    {}
+  ],
+  "next": {
+    "url": "https://api.procore.com/rest/page-2"
+  }
+}

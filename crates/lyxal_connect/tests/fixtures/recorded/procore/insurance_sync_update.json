@@ -1,0 +1,177 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "procore_company_id": 1,
+    "updates": [
+      {
+        "id": 348330,
+        "company_id": 243,
+        "effective_date": "2015-03-03",
+        "exempt": false,
+        "expiration_date": "2016-03-02",
+        "info_received": false,
+        "insurance_type": "General Liability",
+        "limit": "1000000.00",
+        "name": "GL Insurance Inc.",
+        "notes": "Meets minimum requirements",
+        "policy_number": "12345GL",
+        "status": "compliant",
+        "vendor_id": 2627684,
+        "additional_insured": "John Doe",
+        "division_template": "Template 1",
+        "insurance_sets": "Set 1",
+        "origin_data": "OD-2398273424",
+        "origin_id": "ABC123"
+      }
+    ]
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/rest/v1.0/insurances/sync",
+    "query": {},
+    "body_json": {
+      "updates": [
+        {
+          "id": 348330,
+          "company_id": 243,
+          "effective_date": "2015-03-03",
+          "exempt": false,
+          "expiration_date": "2016-03-02",
+          "info_received": false,
+          "insurance_type": "General Liability",
+          "limit": "1000000.00",
+          "name": "GL Insurance Inc.",
+          "notes": "Meets minimum requirements",
+          "policy_number": "12345GL",
+          "status": "compliant",
+          "vendor_id": 2627684,
+          "additional_insured": "John Doe",
+          "division_template": "Template 1",
+          "insurance_sets": "Set 1",
+          "origin_data": "OD-2398273424",
+          "origin_id": "ABC123"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "procore-company-id": "1",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "entities": [
+        {
+          "id": 311823,
+          "effective_date": "2015-03-03",
+          "enable_expired_insurance_notifications": false,
+          "exempt": false,
+          "expiration_date": "2016-03-02",
+          "info_received": false,
+          "insurance_provider": "GL Insurance Inc.",
+          "insurance_type": "General Liability",
+          "limit": "1000000.0",
+          "notes": "Meets minimum requirements",
+          "policy_number": "12345GL",
+          "status": "compliant",
+          "vendor_id": 2627684,
+          "additional_insured": "John Doe",
+          "division_template": "Template 1",
+          "insurance_sets": "Set 1",
+          "origin_data": "OD-2398273424",
+          "origin_id": "ABC123",
+          "allow_vendor_submission": true,
+          "required_for_vendor_submission": false,
+          "reviewer_notes": "Certificate is expired",
+          "reviewed_by_id": 160586,
+          "reviewed_at": "2026-10-20T14:30:00Z"
+        }
+      ],
+      "errors": [
+        {
+          "id": 311823,
+          "effective_date": "2015-03-03",
+          "enable_expired_insurance_notifications": false,
+          "exempt": false,
+          "expiration_date": "2016-03-02",
+          "info_received": false,
+          "insurance_provider": "GL Insurance Inc.",
+          "insurance_type": "General Liability",
+          "limit": "1000000.0",
+          "notes": "Meets minimum requirements",
+          "policy_number": "12345GL",
+          "status": "compliant",
+          "vendor_id": 2627684,
+          "additional_insured": "John Doe",
+          "division_template": "Template 1",
+          "insurance_sets": "Set 1",
+          "origin_data": "OD-2398273424",
+          "origin_id": "ABC123",
+          "errors": {
+            "field_name": []
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "entities": [
+      {
+        "id": 311823,
+        "effective_date": "2015-03-03",
+        "enable_expired_insurance_notifications": false,
+        "exempt": false,
+        "expiration_date": "2016-03-02",
+        "info_received": false,
+        "insurance_provider": "GL Insurance Inc.",
+        "insurance_type": "General Liability",
+        "limit": "1000000.0",
+        "notes": "Meets minimum requirements",
+        "policy_number": "12345GL",
+        "status": "compliant",
+        "vendor_id": 2627684,
+        "additional_insured": "John Doe",
+        "division_template": "Template 1",
+        "insurance_sets": "Set 1",
+        "origin_data": "OD-2398273424",
+        "origin_id": "ABC123",
+        "allow_vendor_submission": true,
+        "required_for_vendor_submission": false,
+        "reviewer_notes": "Certificate is expired",
+        "reviewed_by_id": 160586,
+        "reviewed_at": "2026-10-20T14:30:00Z"
+      }
+    ],
+    "errors": [
+      {
+        "id": 311823,
+        "effective_date": "2015-03-03",
+        "enable_expired_insurance_notifications": false,
+        "exempt": false,
+        "expiration_date": "2016-03-02",
+        "info_received": false,
+        "insurance_provider": "GL Insurance Inc.",
+        "insurance_type": "General Liability",
+        "limit": "1000000.0",
+        "notes": "Meets minimum requirements",
+        "policy_number": "12345GL",
+        "status": "compliant",
+        "vendor_id": 2627684,
+        "additional_insured": "John Doe",
+        "division_template": "Template 1",
+        "insurance_sets": "Set 1",
+        "origin_data": "OD-2398273424",
+        "origin_id": "ABC123",
+        "errors": {
+          "field_name": []
+        }
+      }
+    ]
+  }
+}

@@ -28,7 +28,8 @@ du jeton), le **lot CM1** (connecteurs Evoliz, Alma et INPI RNE), le **lot M2** 
 secrets joints à un jeton, encodage Base64 d'un en-tête composé), le **lot CM2** (connecteurs
 Chorus Pro et Bridge), le **lot F1** (formats hors authentification : vérification Svix,
 pagination par total, fin par page vide, refus rendu dans un succès, page suivante en adresse
-relative) et le **lot F2** (membre rendu d'une union GraphQL : rejets typés de Swan) ; la suite
+relative), le **lot F2** (membre rendu d'une union GraphQL : rejets typés de Swan) et le
+**lot C7** (connecteurs Procore et Inqom) ; la suite
 est dans
 [`ROADMAP.md`](ROADMAP.md). Écrire ou publier un connecteur :
 [`CONNECTORS.md`](CONNECTORS.md).
@@ -1683,6 +1684,88 @@ autres connecteurs (`--check` rejoué sur tous les connecteurs générés) :
 | Sorties des ressources uniques | `[output] list_keys = ["value"]` : une lecture sans réponse de collection (lecteur, plan Planner, profil, rapports…) rend tout son corps ; 39 opérations (`me_default_drive_get`, `user_drive_get`, `group_planner_get`, `todo_get`…) ne projettent plus une de leurs propriétés de liste |
 | Suivi | `spec_watch.py --fetch` demande `--max-bytes` (description de 45 Mio, 32 Mio permis par défaut) |
 | Version | `0.1.1` (régénération sur la `0.1.0` de la V1) |
+
+## Connecteurs du lot C7 : BTP, ERP et comptabilité
+
+Deux connecteurs **générés** par `scripts/connect/generate.py` depuis une description publique,
+lue sans compte, relus (points de `coverage.md` cochés), en version `0.1.0`. Aucun compte n'a été
+créé et aucune API appelée avec une clé : les essais réels viennent à l'étape finale. Un cas
+enregistré par opération (plus un `404` et un `429` par service), rejoué par
+`tests/it/execute.rs` (`recorded_cases_lot_c7`, groupe propre) ; données et opérations déclarées
+jouées par `tests/connectors/<id>.test.surql`. Libellés français écrits à la relecture
+(glossaire, section `[chantier]`) ; noms et descriptions dans `seeds/connect_i18n.surql`. Les
+deux descriptions ne portent pas de licence et ne sont pas recopiées (`[source] download` et
+empreinte dans `coverage.md`). Chaque connecteur a une opération d'essai appelable sans entrée ;
+aucun n'a de « qui suis-je ». Aucun moyen d'authentification ni format déclaré nouveau ; deux
+réglages du générateur nouveaux (`tag` d'une règle `[[scope.rules]]`, `[inputs] open_values`).
+
+| Connecteur | Description | Authentification | Opérations | Points propres |
+| :--- | :--- | :--- | :--- | :--- |
+| `procore` | OpenAPI 3.0.0 complète de l'API REST de Procore (`developers.procore.com/api/v1/resource_groups/full_oas?version=1`, 68 Mio, 3 463 opérations, 687 étiquettes) | OAuth 2.0 par code (`login.procore.com/oauth/authorize`, `/oauth/token`, `/oauth/revoke` ; identifiants du client dans le corps, sans PKCE, jeton d'environ 1 h 30 et jeton de renouvellement), ou compte de service en connexion d'application `client_credentials` au même point de jeton | 575 dans 14 services (compte, entreprise et référentiels, projets, annuaire de l'entreprise, annuaire du projet, documents, demandes d'information (RFI), plans, observations, liste de réserves, journal de chantier, photos, tâches, budget) ; 2 888 exclues : 2 775 hors du périmètre, 4 points OAuth, 60 versions antérieures d'une opération retenue, 37 dépréciées, 8 envois `multipart/form-data`, 3 téléchargements rendus par une redirection, 1 corps sur `GET` | Catégorie nouvelle `construction` ; périmètre `[scope]` par étiquettes ; entreprise de l'appel en entrée `procore_company_id`, posée dans l'en-tête `Procore-Company-Id` (exigée par 573 opérations) ; version dans le chemin de chaque opération ; 154 listes par l'en-tête `Link`, 6 par numéro de page ; filtres `filters[created_at]`, `[updated_at]` et `[log_date]` en intervalle « début...fin » (`[inputs] plain`) ; modèle d'import du budget rendu en binaire ; erreurs par code HTTP |
+| `inqom` | OpenAPI 3.0.4 « Fred Api » inscrite dans la page de documentation d'Inqom (`api.inqom.com/api/documentation`, 886 opérations) | OAuth 2.0 par code (`auth.inqom.com/identity/connect/authorize` et `/token`, identifiants du client dans le corps, sans PKCE ; portées `openid email offline_access apidata accountingdocumentsapi` ; jeton de renouvellement) | 69 dans 7 services (comptes, journaux, exercices et balances ; écritures, lignes d'écriture et lettrages ; pièces comptables ; cabinets et entreprises ; dossiers comptables et dossier permanent ; utilisateurs et affectations ; référentiels) ; 817 exclues : 800 de l'API interne de l'application web, 14 dépréciées, 2 envois `multipart/form-data`, 1 fichier binaire déclaré en JSON | Catégorie `accounting` ; périmètre `[scope]` : chemins `/v1` et `/provisioning` ; portée `apidata` exigée par opération ; pages des lignes d'écriture demandées par l'appelant (`page_number`, 1 000 lignes par page ; nombre de pages par `dossier_entry_line_count_get`) ; recherche des dossiers d'un cabinet par numéro de page (`page`, `size`) ; `GET` qui écrivent et `POST` qui lit (`[effects]`) ; dates des filtres en « yyyy-MM-dd » (`[inputs] plain`) ; libellés anglais relus (`[labels_en]`) ; erreurs par code HTTP |
+
+Écritures marquées sensibles en plus des suppressions : Procore — écritures par lot
+(synchronisations, modifications et retraits groupés, désactivations), envois groupés de
+courriels et invitation, mise à la corbeille d'une demande d'information, verrou du budget, état
+d'une période financière (95 écritures sensibles) ; Inqom — écritures comptables par lot,
+archivage et suppression d'un dossier archivé, déplacements de dossiers entre cabinets, retraits
+d'utilisateurs, changement du type de comptabilité (14 écritures sensibles).
+
+Points **à confirmer aux essais réels** : Procore — débit (non lu : la documentation est une
+application JavaScript ; réglé prudemment à 1 appel par seconde), acceptation de PKCE, durée et
+rotation du jeton de renouvellement, corps des erreurs (lus par code HTTP seulement), forme des
+filtres de date en intervalle, en-tête `Link` des 154 listes et fin des 6 listes par numéro de
+page, comportement des opérations sans en-tête `Procore-Company-Id` dans une zone hors des
+États-Unis ; Inqom — acceptation des demandes de jeton en formulaire avec les identifiants dans
+le corps, portées accordées à un client, durée du jeton (la documentation montre `expires_in` de
+360 jours), débit (non publié), forme des dates (`yyyy-MM-dd` selon la description des
+paramètres, `date-time` selon leur schéma), réponses des `GET` qui écrivent, casse des champs.
+
+Services prévus au lot C7 **reportés** (ROADMAP, « Compléments du lot C7 »), avec leur raison :
+
+| Service | Raison du report |
+| :--- | :--- |
+| Procore, reste de l'API | 2 775 opérations hors du périmètre (engagements et marchés, factures, ordres de modification, soumissions, inspections, incidents, plannings, matériel, estimation, appels d'offres, maquettes, flux de validation, webhooks) ; envois de fichiers en `multipart/form-data` ; bac à sable (autres hôtes) |
+| Inqom, autres API | Facturation (161 opérations, corps OData), paiement (82) et analytique (80) : descriptions propres, autres chemins de base et autres portées (`billingapi`, `paymentapi`, `analyticsapi`) ; dépôt d'une pièce comptable (`multipart/form-data`) ; préproduction (autres hôtes) |
+| Fieldwire | Description lisible (634 blocs OpenAPI de la référence) et moyen `session` existant, mais la suite des listes est rendue dans des **en-têtes de réponse** (`X-Has-More`, `X-Last-Synced-At`) qu'aucun style de pagination ne lit (144 listes) : format de paquet à étendre d'abord (lot de format) ; 123 étiquettes à regrouper sous 64 services |
+| Dolibarr | Aucune description statique : chaque instance produit la sienne (`/api/index.php/explorer/swagger.json`, selon ses modules) et l'explorateur de la démonstration publique répondait `500` le 2026-12-23 ; l'adresse de l'instance est libre (destination choisie, aujourd'hui réservée au connecteur `http`) ; logiciel sous GPL : une description extraite ne serait pas recopiée |
+| PlanRadar | Description servie dans l'application seulement (`401` sans compte) |
+| MyUnisoft | Documentation Postman, sans OpenAPI ; clé de partenaire `X-Third-Party-Secret` jointe à un jeton saisi (en-têtes joints offerts aux moyens `oauth2_client_credentials` et `session` seulement) ; inscription de partenaire |
+| Finalcad | Documentation Postman, sans OpenAPI ; offre Entreprise |
+| Archireport | Service joignable (`api.archireport.com`, version 6.40.0), toute documentation derrière un jeton (`401`) |
+| Divalto | Aucun portail de développeur public joignable ; API sur partenariat |
+| noCRM.io | Documentation HTML seulement : connecteur à écrire à la main (clé `X-API-KEY`, sous-domaine du compte en étiquette d'adresse), non fait à ce lot |
+| Cegid, EBP, EBP Bâtiment, Sage | Portails partenaires sur inscription (descriptions non publiques) |
+| Odoo | JSON-RPC et JSON-2 sans OpenAPI, modèles lus par l'API : plan propre |
+
+## Décisions prises au lot C7, absentes du plan (à valider par le CTO)
+
+| Point | Décision |
+| :--- | :--- |
+| Périmètre du lot | Deux connecteurs livrés sur quinze services visés : les autres sont reportés avec leur raison plutôt que décrits de mémoire ou livrés à moitié |
+| Procore, périmètre | 575 opérations du cœur d'un chantier sur 3 463 (limite d'un paquet : 3 000) ; règles `[[scope.rules]]` par étiquettes de la description (`Core/…`, `Project Management/RFI/…`, `Construction Financials/Budget/…`) ; le reste est une suite du connecteur (ROADMAP), dans le même paquet tant qu'il tient sous 3 000 opérations et 64 services |
+| Générateur, valeurs ouvertes | `[inputs] open_values` (noms de propriétés dont la liste de valeurs déclarée n'est pas reprise, type seul contrôlé, noté dans le rapport) : Procore déclare pour une unité de mesure (`uom`, `unit_of_measure`) une « liste » d'une phrase qui renvoie au référentiel de l'entreprise ; sans le réglage, toute unité réelle serait refusée. Aucun changement pour les autres connecteurs |
+| Générateur, règle par étiquette | `tag` d'une règle `[[scope.rules]]` (expression régulière sur toute une étiquette de l'opération ; avec `path`, les deux exigés) : les chemins de Procore ne disent pas le domaine (`/rest/v2.0/companies/{company_id}/projects/{project_id}/…` est commun à une quarantaine de groupes). Aucun changement pour les autres connecteurs (`--check` rejoué) |
+| Procore, versions | Une opération publiée sous plusieurs versions (`v1.0`, `v1.1`…) n'est gardée que dans sa version la plus récente non dépréciée ; les 60 précédentes sont exclues une à une (`[exclude]`) ; la version reste dans le chemin de chaque opération (adresse de base `https://api.procore.com/rest`) |
+| Procore, entreprise de l'appel | L'en-tête `Procore-Company-Id` est une entrée exigée de chaque opération (`procore_company_id`), comme le déclare la description, et non un réglage de la connexion : un compte Procore accède à plusieurs entreprises |
+| Procore, moyens | OAuth 2.0 par code et compte de service (`client_credentials`), écrits à la main d'après les opérations `/oauth/*` de la description (la documentation d'authentification, application JavaScript, n'a pas pu être lue) ; PKCE non déclaré ; points OAuth exclus des opérations |
+| Procore, téléchargements | Trois lectures qui répondent `302` vers une adresse signée sont exclues (aucune redirection n'est suivie) ; le modèle d'import du budget, rendu dans la réponse, est gardé en binaire (`[output] binary`) |
+| Procore, envois de fichiers | Les 8 opérations `multipart/form-data` du périmètre sont exclues : fichiers, versions de fichiers, dépôts de plans, pièces jointes des réserves, import de saisies directes ; les fiches se lisent, se modifient et se suppriment ; le champ `attachments` de la question d'une demande d'information, déclaré binaire, n'est pas utilisable dans un corps JSON |
+| Procore, entrées | Téléphones en saisie libre (`phone`, `business_phone`, `mobile_phone` : la règle `phone` du Core exige E.164, que Procore n'impose pas) : texte (`[inputs] plain`) ; filtres et regroupements en tableaux d'objets des lignes du budget et des prévisions écartés des entrées (`[inputs] query_omitted` : aucune forme de requête déclarée ne les écrit) ; paramètres `deepObject` non repris par le générateur (champs personnalisés des filtres) ; liste des détails du budget demandée par `POST` déclarée en lecture (`[effects]`) |
+| Procore, cas | Exemples de la description contraires à leur schéma (montant en texte pour un nombre ; code postal, numéro, quantité en nombre pour un texte) : entrées de 20 cas fixées au type déclaré (`[cases.input]`), le schéma fait foi |
+| Procore, débit | `per_second = 1`, `burst = 10`, niveau `app` : valeur prudente, la page de documentation du débit n'ayant pas pu être lue |
+| Procore, noms | Table `[names]` relue dès la première génération : créations en `…_create`, `project_rfi_…` et `external_rfi_…` au singulier, noms tronqués réécrits ; stables à partir de `0.1.0` |
+| Procore, exemples | Adresses de courriel des exemples ramenées à `@exemple.test`, adresse postale et numéro de téléphone remplacés, clés et signatures des adresses signées d'exemple remplacées (`[cases.replace]`) ; noms d'exemple de la description gardés (personnages fictifs) |
+| Inqom, périmètre | Chemins `/v1` et `/provisioning` seulement : la description réunit aussi l'API interne de l'application web (`/api/app` et chemins voisins, 800 opérations), sans engagement de stabilité, exclue |
+| Inqom, moyen | OAuth 2.0 par code seul ; le parcours « mot de passe du titulaire » de la documentation n'est pas offert (aucun moyen ne remet un mot de passe d'utilisateur à un point de jeton, et il ne doit pas y en avoir) |
+| Inqom, entrées | Téléphones et pays en saisie libre (`Phone`, `Telephone`, `Country`, sans format déclaré) : texte (`[inputs] plain`), la règle `phone` (E.164) et le code de pays ISO déduits des noms ne sont pas posés ; SIREN contrôlé (`siren`) |
+| Inqom, effets | `GET …/unarchive` et `GET …/delete-archived-folder` écrivent : effet `write` imposé (jamais repris comme des lectures), la suppression est sensible ; `POST …/anouveaux/virtual` ne fait que calculer : effet `read` |
+| Inqom, pages | Aucun style ne s'applique aux lignes d'écriture (pas de taille de page en entrée, fin lue dans une autre opération) : `page_number` reste une entrée, exigée par Inqom ; seule la recherche des dossiers d'un cabinet est paginée par le transport (style `page_number`) |
+| Inqom, fichier du gabarit d'import | Exclu : contenu binaire déclaré en `application/json`, forme à confirmer |
+| Fieldwire | Reporté plutôt que d'ajouter à ce lot un style de pagination lisant un en-tête de réponse (changement du format de paquet : contrôle Rust, SurrealQL, générateur) ; proposé comme lot de format |
+| Catégories | Catégorie nouvelle `construction` (« BTP et gestion de chantier »), libellée dans `seeds/connect_i18n.surql` ; `accounting` pour Inqom |
+| Glossaire | Section `[chantier]` ajoutée à `scripts/connect/glossaire.toml` |
+| Primitives | Aucune ajoutée au Core, à `lyxal_crypto` ni à `lyxal_outbound` ; aucun moyen d'authentification, format déclaré, table, fonction publique ni code d'erreur nouveau |
 
 ## Connecteurs du lot C6 bis : banque (Swan)
 
