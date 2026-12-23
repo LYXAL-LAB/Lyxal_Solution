@@ -3855,9 +3855,9 @@ en texte : `regex`). *SurrealQL* — une fonction interne, un champ, un événem
 d'exécution changé ; essais `tests/it/app_close.rs`, `tests/it/oauth.rs`. *Erreurs* — aucun code
 nouveau. *Événements* — aucun événement `connect.*` nouveau. *Cryptographie* — inchangée.
 *Zéro dette* — aucune migration, aucun alias, documents à l'état actuel. *Validation CTO* —
-décisions ci-dessus **non validées**.
+décisions ci-dessus **validées par le CTO le 2026-12-23 (délégation)**.
 
-### 17.25. Lot C7 quater : hébergeurs français (fait) — décisions hors plan à valider par le CTO
+### 17.25. Lot C7 quater : hébergeurs français (fait) — décisions hors plan validées par le CTO le 2026-12-23 (délégation)
 
 Ce qui existe est décrit par le `README.md` (« Connecteurs du lot C7 quater », « Décisions
 prises au lot C7 quater »), `CONNECTORS.md` (§13) et `ROADMAP.md` (« Compléments du lot
@@ -3871,31 +3871,31 @@ d'exécution ne changent ; aucun compte créé, aucune API appelée avec des ide
    `infomaniak` (OpenAPI 3.1.0, non recopiée ; jeton d'API en `Bearer` ; 225 opérations dans
    8 services, 1 436 exclues dont 1 400 hors périmètre) et `ovhcloud` (descriptions OpenAPI 3.0
    des API `domain`, `vps` et `me` de l'API v1, Europe, sans licence, non recopiées ; compte de
-   service OAuth 2.0 `client_credentials` ; 165 opérations dans 4 services, 426 exclues dont
+   service OAuth 2.0 `client_credentials` ; 164 opérations dans 4 services, 427 exclues dont
    392 de l'API `me` hors périmètre). Un cas enregistré par opération, rejoué
    (`recorded_cases_lot_c7_quater`).
-2. **À valider par le CTO — périmètre du lot** : trois connecteurs sur cinq hébergeurs visés.
+2. **Validé par le CTO le 2026-12-23 (délégation) — périmètre du lot** : trois connecteurs sur cinq hébergeurs visés.
    Gandi et IONOS n'ont aucune description lisible sans compte ; Clever Cloud (OAuth 1.0a) et
    Outscale (signature « OSC4 ») demandent un moyen absent ; o2switch non étudié.
-3. **À valider par le CTO — catégorie** `hosting` nouvelle (libellés dans
+3. **Validé par le CTO le 2026-12-23 (délégation) — catégorie** `hosting` nouvelle (libellés dans
    `seeds/connect_i18n.surql`).
-4. **À valider par le CTO — périmètres par les réglages** : Scaleway, 13 produits sur la
+4. **Validé par le CTO le 2026-12-23 (délégation) — périmètres par les réglages** : Scaleway, 13 produits sur la
    cinquantaine publiée (`[services.files]` ; Instances, Elastic Metal, Serverless, Object
    Storage et les autres en ROADMAP ; Secret Manager et Key Manager écartés par nature) ;
    Infomaniak, 8 services d'hébergement (`[scope]`, 225 opérations sur 1 661) ; OVHcloud, API
    `domain` et `vps` du point d'accès Europe et `GET /me` seul pour l'essai.
-5. **À valider par le CTO — licence d'Infomaniak** : la description déclare « MIT License » mais
+5. **Validé par le CTO le 2026-12-23 (délégation) — licence d'Infomaniak** : la description déclare « MIT License » mais
    l'adresse de licence qu'elle donne répond `404` ; sans texte de licence à recopier avec
    elle, la description n'est **pas recopiée** (`[source] download` et empreinte), comme une
    description sans licence.
-6. **À valider par le CTO — moyen d'OVHcloud** : `oauth2_client_credentials` (moyen existant)
+6. **Validé par le CTO le 2026-12-23 (délégation) — moyen d'OVHcloud** : `oauth2_client_credentials` (moyen existant)
    déclaré depuis la documentation publique d'OVHcloud (comptes de service : point de jeton
    `https://www.ovh.com/auth/oauth2/token`, identifiants dans le corps, portée `all`), alors
    que les descriptions ne déclarent que le parcours par code. **La signature propre de l'API
    v1 n'est pas écrite** (clé d'application, secret et clé de consommateur, empreinte SHA-1 :
    besoin `lyxal_crypto`, décision réservée au CTO). Le jeton d'un compte de service accepté
    par l'API v1 est à confirmer aux essais réels.
-7. **À valider par le CTO — exclusions par prudence** (au-delà des entrées et réponses nommées
+7. **Validé par le CTO le 2026-12-23 (délégation) — exclusions par prudence** (au-delà des entrées et réponses nommées
    comme des secrets) : Scaleway — les six opérations des clés d'API d'IAM (suppression
    comprise), JWT, SCIM et SAML en entier, sauvegardes exportées et journaux des bases (adresse
    de téléchargement signée), données utilisateur des groupes de nœuds en lecture, code de
@@ -3905,13 +3905,13 @@ d'exécution ne changent ; aucun compte créé, aucune API appelée avec des ide
    (mot de passe envoyé au titulaire), adresse de la console. Achats et transferts de noms de
    domaine exclus (Infomaniak, OVHcloud). Gardé : champ d'entrée `user_data` de
    `k8s_pool_create` de Scaleway (configuration écrite par l'appelant, jamais rendue).
-8. **À valider par le CTO — Infomaniak, entrées** : pages `page` / `per_page` par
+8. **Validé par le CTO le 2026-12-23 (délégation) — Infomaniak, entrées** : pages `page` / `per_page` par
    `[pagination] default`, `limit`, `skip`, `order_for` et `return` non repris ; motif du nom
    d'un enregistrement DNS réécrit sans anticipation (`[inputs.body_patterns]`, les règles IDN
    laissées au service) ; variantes par invitation gardées pour un projet et un utilisateur
    OpenStack, variantes à mot de passe exclues ; jeton d'API seul (OAuth 2.0 par code reporté :
    portées dans `x-scopes`).
-9. **À valider par le CTO — générateur** (deux changements, testés par `scripts/connect/tests`,
+9. **Validé par le CTO le 2026-12-23 (délégation) — générateur** (deux changements, testés par `scripts/connect/tests`,
    `LotC7Quater`) : dans `resolve`, le schéma écrit à côté de la référence d'un paramètre
    (`{"$ref": "…/Page", "schema": {"default": 1}}`, permis par OpenAPI 3.1) est fusionné avec
    celui du paramètre référencé au lieu de le remplacer, et un schéma qui n'est pas un objet
@@ -3937,7 +3937,7 @@ texte : `regex`). *SurrealQL* — aucune fonction nouvelle ; seeds rejouables
 (`IF !record::exists`). *Rust* — constantes des paquets embarqués seulement ; aucun code
 d'exécution changé. *Erreurs* — aucun code nouveau. *Événements* — aucun. *Cryptographie* —
 inchangée ; besoins signalés, non écrits. *Zéro dette* — aucune migration, aucun alias,
-documents à l'état actuel. *Validation CTO* — décisions ci-dessus **non validées**.
+documents à l'état actuel. *Validation CTO* — décisions ci-dessus **validées par le CTO le 2026-12-23 (délégation)**.
 
 ## Annexe A — Décisions L1 à L32 en vigueur
 

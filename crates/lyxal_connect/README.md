@@ -1895,7 +1895,7 @@ chez Scaleway par son propre adaptateur : rien n'y est changé.
 | :--- | :--- | :--- | :--- | :--- |
 | `scaleway` | 13 descriptions OpenAPI 3.1 par produit de la référence de Scaleway (`www.scaleway.com/en/developers/api/`), sans licence, réunies sous `api.scaleway.com` | Clé secrète d'une clé d'API dans l'en-tête `X-Auth-Token` (moyen `api_key_header`) | 331 dans 13 services (facturation 9 ; stockage bloc 13 ; bases de données gérées 44 ; DNS 16 ; IAM 45 ; IPAM 9 ; Kubernetes 30 ; répartiteurs de charge 55 ; catalogue d'images 8 ; passerelles publiques 27 ; registre de conteneurs 12 ; courriels transactionnels 28 ; VPC 35) ; 62 exclues | 138 lectures ; zone ou région en entrée de chaque opération (liste fermée) ; 73 listes par pages `page` / `page_size` ; erreurs lues dans le statut HTTP ; débit non publié |
 | `infomaniak` | OpenAPI 3.1.0 « API Reference - Developer tools » 1.0.0 (`developer.infomaniak.com/openapi.json`, 1 661 opérations), « MIT License » déclarée, texte introuvable | Jeton d'API en `Bearer` (moyen `bearer`) | 225 dans 8 services (compte, équipes et profil 36 ; référentiels 14 ; noms de domaine 18 ; zones DNS 12 ; service de courrier 53 ; hébergement web 2 ; Public Cloud 75 ; Swiss Backup 15) ; 1 436 exclues, dont 1 400 hors du périmètre `[scope]` | 121 lectures dont 2 `POST` qui ne font que lire (disponibilité d'un nom, recherche d'attributions) ; 32 listes par pages `page` / `per_page` ; erreurs lues dans `/error/code` ; débit déclaré de 1 appel par seconde (60 par minute) ; motif du nom d'un enregistrement DNS réécrit sans anticipation |
-| `ovhcloud` | Descriptions OpenAPI 3.0 des API `domain`, `vps` et `me` de l'API v1, point d'accès Europe (`eu.api.ovh.com/v1`), sans licence | Compte de service OAuth 2.0 `client_credentials` (point de jeton `www.ovh.com/auth/oauth2/token`, identifiants dans le corps, portée `all`) ; **aucune** signature propre des requêtes | 165 dans 4 services (compte : `GET /me` seul ; noms de domaine 53 ; zones DNS 48 ; VPS 63) ; 426 exclues, dont 392 de l'API `me` hors périmètre et 22 dépréciées | 91 lectures ; listes rendues entières (tableaux d'identifiants, aucune pagination) ; erreurs lues dans le statut HTTP ; débit non publié |
+| `ovhcloud` | Descriptions OpenAPI 3.0 des API `domain`, `vps` et `me` de l'API v1, point d'accès Europe (`eu.api.ovh.com/v1`), sans licence | Compte de service OAuth 2.0 `client_credentials` (point de jeton `www.ovh.com/auth/oauth2/token`, identifiants dans le corps, portée `all`) ; **aucune** signature propre des requêtes | 164 dans 4 services (compte : `GET /me` seul ; noms de domaine 52 ; zones DNS 48 ; VPS 63) ; 427 exclues, dont 392 de l'API `me` hors périmètre et 22 dépréciées | 91 lectures ; listes rendues entières (tableaux d'identifiants, aucune pagination) ; erreurs lues dans le statut HTTP ; débit non publié |
 
 Opérations **exclues parce qu'un secret y passerait** (entrées et réponses décrites cherchées sur
 `password`, `secret`, `token`, `key`, `credential`, `kubeconfig`, `download_url`, `certificate`,
@@ -1915,7 +1915,7 @@ OpenStack, identifiants S3, kubeconfig, mot de passe d'administrateur et réinit
 de passe d'une base, journaux d'une base, jetons de réinitialisation de Swiss Backup,
 configuration rclone, sites d'un hébergement web (mot de passe de la base des applications et
 mot de passe MQTT rendus), jeton de vérification d'un contact ; OVHcloud — code d'autorisation
-de transfert d'un nom de domaine (`authInfo`), identifiants DynHost (création et changement de
+de transfert d'un nom de domaine (`authInfo`, rendu ou reçu en entrée), identifiants DynHost (création et changement de
 mot de passe), fichiers SMD (jeton signé d'une marque déposée), jetons de résiliation
 (`confirmTermination`), adresse de la console d'un VPS, adresse de téléchargement signée d'un
 instantané, mot de passe du FTP de sauvegarde.
@@ -1975,7 +1975,7 @@ leur raison :
 | Scaleway, compléments | Instances, Elastic Metal, Apple silicon, conteneurs et fonctions Serverless, Secret Manager et Key Manager (secrets par nature), Object Storage (API S3, signature SigV4 par région), Cockpit, bases Redis, MongoDB et Serverless SQL, files de messages, hébergement web, domaines (enregistrement, commandes facturées) ; déclencheurs par interrogation proposés (`dns_zone_list`, `iam_log_list`, `transactional_email_email_list`) |
 | Infomaniak, compléments | OAuth 2.0 par code (portées dans l'extension `x-scopes`, que le générateur ne lit pas) ; kDrive, kChat, kMeet, lettres d'information, billetterie, vidéo et radio, IA, URL courtes ; filtres, signatures et accès du courrier ; conversion de médias ; invitations ; sites d'un hébergement web (réponses à mot de passe : chemin Rust qui le retire) ; achat et transfert de noms de domaine |
 
-## Décisions prises au lot C7 quater, absentes du plan (à valider par le CTO)
+## Décisions prises au lot C7 quater, absentes du plan (validées par le CTO le 2026-12-23 (délégation))
 
 | Point | Décision |
 | :--- | :--- |

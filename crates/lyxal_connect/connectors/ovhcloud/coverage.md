@@ -8,7 +8,7 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 * Source : https://eu.api.ovh.com/v1/ (descriptions OpenAPI 3.0 des API domain, vps et me, téléchargées le 2026-12-23, non recopiées)
 * Licence de la spécification : aucune licence déclarée par les descriptions : non recopiées dans le dépôt, lues pour les noms, chemins et schémas
 * Version du connecteur : `0.1.0`
-* Opérations : 165 générées, 426 exclues
+* Opérations : 164 générées, 427 exclues
 
 ## Opérations couvertes
 
@@ -64,7 +64,6 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `dns` | `zone_task_relaunch` | `POST /domain/zone/{zoneName}/task/{id}/relaunch` | write | — | http_status |
 | `dns` | `zone_terminate` | `POST /domain/zone/{zoneName}/terminate` | write | — | http_status |
 | `domains` | `domain_claim_notice_get` | `GET /domain/data/claimNotice` | read | — | http_status |
-| `domains` | `domain_configuration_rule_check` | `POST /domain/configurationRule/check` | write | — | http_status |
 | `domains` | `domain_configuration_rule_get` | `GET /domain/configurationRule` | read | — | http_status |
 | `domains` | `domain_contact_change` | `POST /domain/{serviceName}/changeContact` | write | — | http_status |
 | `domains` | `domain_contact_create` | `POST /domain/contact` | write | — | http_status |
@@ -204,6 +203,7 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `GET /vps/{serviceName}/veeam/restorePoints` | dépréciée par la spécification | automatique |
 | `GET /vps/{serviceName}/veeam/restorePoints/{id}` | dépréciée par la spécification | automatique |
 | `GET /vps/{serviceName}/veeam/restoredBackup` | dépréciée par la spécification | automatique |
+| `POST /domain/configurationRule/check` | reçoit le code d'autorisation de transfert du nom de domaine (authInfo) | réglages |
 | `POST /domain/data/smd` | reçoit le fichier SMD (jeton signé d'une marque déposée) | réglages |
 | `POST /domain/order/create` | achat d'un nom de domaine (commande facturée) | réglages |
 | `POST /domain/zone/{zoneName}/confirmTermination` | reçoit le jeton de résiliation envoyé au titulaire | réglages |

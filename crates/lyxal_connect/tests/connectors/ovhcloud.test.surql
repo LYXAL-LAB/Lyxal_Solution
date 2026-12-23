@@ -19,7 +19,7 @@
         AND $pkg.header.test.operation = "me_get" AND $pkg.header.whoami IS NONE
         AND $pkg.header.triggers IS NONE
         AND array::sort($pkg.header.services.id) == ["account", "dns", "domains", "vps"]
-        AND array::len($pkg.operations) = 165
+        AND array::len($pkg.operations) = 164
         AND array::len(array::filter($pkg.operations, |$o| $o.effect = "read")) = 91
         AND $pkg.operations.id CONTAINSALL ["me_get", "domain_list", "domain_get", "zone_list", "zone_record_list", "zone_record_create", "zone_refresh", "vps_list", "vps_get", "vps_reboot"]
         -- API me : GET /me seul

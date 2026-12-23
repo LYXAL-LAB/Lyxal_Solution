@@ -518,7 +518,7 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 192 | IONOS | Développement, hébergement, supervision | — | descriptions servies à un compte | — | 1 : MK |  | très fort | C7 quater reporté (aucune description lisible sans compte) |
 | 193 | Gandi | Développement, hébergement, supervision | jeton (PAT) | référence en pages HTML | webhooks | 0 : — |  | très fort | C7 quater reporté (aucune description lisible sans compte) |
 | 194 | Infomaniak | Développement, hébergement, supervision | jeton | OpenAPI 3.1.0 (MIT déclarée, texte introuvable) | — | 0 : — |  | très fort | C7 quater (infomaniak : 225 opérations ; reste de l'API reporté) |
-| 195 | OVHcloud | Développement, hébergement, supervision | compte de service OAuth2 | OpenAPI 3.0 par API (v1, sans licence) | — | 0 : — |  | très fort | C7 quater (ovhcloud : 165 opérations ; signature v1 et API v2 reportées) |
+| 195 | OVHcloud | Développement, hébergement, supervision | compte de service OAuth2 | OpenAPI 3.0 par API (v1, sans licence) | — | 0 : — |  | très fort | C7 quater (ovhcloud : 164 opérations ; signature v1 et API v2 reportées) |
 | 196 | Scaleway | Développement, hébergement, supervision | clé (X-Auth-Token) | OpenAPI 3.1 par produit (sans licence) | — | 0 : — |  | très fort | C7 quater (scaleway : 331 opérations ; autres produits reportés) |
 | 197 | Telegram | Messagerie, chat, visio | clé/jeton | [APIs.guru : telegram.org](https://api.apis.guru/v2/specs/telegram.org/5.0.0/openapi.json) | jeton partagé (secret_token) | 6 : AP MK N8 NG PD ZP | 57 | fort | C8 |
 | 198 | Airtable | Bureautique, notes, tableurs, bases | OAuth2 / clé/jeton | par base (métadonnées) | X-Airtable-Content-MAC (hmac-sha256=) | 6 : AP MK N8 NG PD ZP | 28 | fort | C8 |

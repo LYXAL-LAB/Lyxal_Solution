@@ -452,7 +452,7 @@ Compléments du lot C7 quater :
   (commandes facturées) ; liste des adresses d'un service de courrier (curseur sans suite
   décrite) ; paramètres `filter` en `deepObject` ; à confirmer aux essais réels : débit
   (60 appels par minute), enveloppe et fin des listes, code `/error/code`, portées d'un jeton.
-* OVHcloud (livré : 165 opérations des API `domain` et `vps` de l'API v1, Europe, par un compte
+* OVHcloud (livré : 164 opérations des API `domain` et `vps` de l'API v1, Europe, par un compte
   de service OAuth 2.0) : **signature propre de l'API v1** (clé d'application, secret
   d'application et clé de consommateur ; empreinte SHA-1 de la requête dans `X-Ovh-Signature`)
   non écrite — besoin `lyxal_crypto` (SHA-1 n'y est offert qu'en vérification HMAC) à décider
@@ -747,7 +747,7 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
 ## Points soumis au CTO
 
 * Décisions prises au lot C7 quater, absentes du plan (README, « Décisions prises au lot
-  C7 quater », plan §17.25, **à valider**) : trois connecteurs livrés sur cinq hébergeurs
+  C7 quater », plan §17.25, **validées par le CTO le 2026-12-23 (délégation)**) : trois connecteurs livrés sur cinq hébergeurs
   visés ; catégorie `hosting` ; périmètres de Scaleway (13 produits), d'Infomaniak (8 services)
   et d'OVHcloud (`domain`, `vps`, `GET /me`) par les réglages ; description d'Infomaniak non
   recopiée malgré la licence MIT qu'elle déclare (texte introuvable) ; moyen d'OVHcloud pris
