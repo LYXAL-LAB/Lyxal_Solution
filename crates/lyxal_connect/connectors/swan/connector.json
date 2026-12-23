@@ -1,6 +1,6 @@
 {
   "id": "swan",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "labels": {
     "name": "connect.swan.name",
     "description": "connect.swan.description"
@@ -178,6 +178,22 @@
       "labels": {
         "fr": "Projet",
         "en": "Project"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "events",
+      "kind": "webhook_manual",
+      "verification": "shared_token",
+      "signature": {
+        "header": "x-swan-secret"
+      },
+      "secret": "supplied",
+      "event_id": "/eventId",
+      "event_type": "/eventType",
+      "labels": {
+        "name": "connect.swan.events"
       }
     }
   ]

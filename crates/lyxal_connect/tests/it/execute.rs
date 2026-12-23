@@ -2041,6 +2041,13 @@ async fn replay_group(index: usize) {
                         code.as_str().expect("code"),
                         "{name} : erreur"
                     );
+                    // Code du fournisseur attendu (`provider_code` : type d'un rejet GraphQL)
+                    if let Some(provider) = case.get("provider_code") {
+                        assert_eq!(
+                            &error.details["provider_code"], provider,
+                            "{name} : code du fournisseur"
+                        );
+                    }
                 }
                 _ => panic!("{name} : sortie ou erreur attendue"),
             }

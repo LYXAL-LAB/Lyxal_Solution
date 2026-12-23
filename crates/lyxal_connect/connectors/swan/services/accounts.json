@@ -312,7 +312,13 @@
         "key": "external_account"
       },
       "errors": {
-        "style": "graphql_errors"
+        "style": "graphql_errors",
+        "rejection": {
+          "pointer": "/data/addExternalAccount",
+          "success": [
+            "AddExternalAccountSuccessPayload"
+          ]
+        }
       }
     },
     {
@@ -445,7 +451,13 @@
         "key": "external_account_balance"
       },
       "errors": {
-        "style": "graphql_errors"
+        "style": "graphql_errors",
+        "rejection": {
+          "pointer": "/data/addOrUpdateExternalAccountBalance",
+          "success": [
+            "AddOrUpdateExternalAccountBalanceSuccessPayload"
+          ]
+        }
       }
     },
     {
@@ -510,7 +522,13 @@
         "key": "virtual_iban_entry"
       },
       "errors": {
-        "style": "graphql_errors"
+        "style": "graphql_errors",
+        "rejection": {
+          "pointer": "/data/addVirtualIbanEntry",
+          "success": [
+            "AddVirtualIbanEntrySuccessPayload"
+          ]
+        }
       }
     },
     {
@@ -575,7 +593,13 @@
         "key": "account"
       },
       "errors": {
-        "style": "graphql_errors"
+        "style": "graphql_errors",
+        "rejection": {
+          "pointer": "/data/allowSdd",
+          "success": [
+            "AllowSddSuccessPayload"
+          ]
+        }
       }
     },
     {
@@ -640,7 +664,13 @@
         "key": "virtual_iban_entry"
       },
       "errors": {
-        "style": "graphql_errors"
+        "style": "graphql_errors",
+        "rejection": {
+          "pointer": "/data/allowSddVirtualIbanEntry",
+          "success": [
+            "AllowSddVirtualIbanEntrySuccessPayload"
+          ]
+        }
       }
     },
     {
@@ -705,7 +735,13 @@
         "key": "virtual_iban_entry"
       },
       "errors": {
-        "style": "graphql_errors"
+        "style": "graphql_errors",
+        "rejection": {
+          "pointer": "/data/cancelVirtualIbanEntry",
+          "success": [
+            "CancelVirtualIbanEntrySuccessPayload"
+          ]
+        }
       }
     },
     {
@@ -826,7 +862,13 @@
         "key": "consent"
       },
       "errors": {
-        "style": "graphql_errors"
+        "style": "graphql_errors",
+        "rejection": {
+          "pointer": "/data/closeAccount",
+          "success": [
+            "CloseAccountSuccessPayload"
+          ]
+        }
       }
     },
     {
@@ -891,7 +933,13 @@
         "key": "account"
       },
       "errors": {
-        "style": "graphql_errors"
+        "style": "graphql_errors",
+        "rejection": {
+          "pointer": "/data/denySdd",
+          "success": [
+            "DenySddSuccessPayload"
+          ]
+        }
       }
     },
     {
@@ -956,7 +1004,13 @@
         "key": "virtual_iban_entry"
       },
       "errors": {
-        "style": "graphql_errors"
+        "style": "graphql_errors",
+        "rejection": {
+          "pointer": "/data/denySddVirtualIbanEntry",
+          "success": [
+            "DenySddVirtualIbanEntrySuccessPayload"
+          ]
+        }
       }
     },
     {
@@ -1192,7 +1246,13 @@
         "key": "account"
       },
       "errors": {
-        "style": "graphql_errors"
+        "style": "graphql_errors",
+        "rejection": {
+          "pointer": "/data/openAccount",
+          "success": [
+            "OpenAccountSuccessPayload"
+          ]
+        }
       }
     },
     {
@@ -1290,7 +1350,105 @@
         "key": "account"
       },
       "errors": {
-        "style": "graphql_errors"
+        "style": "graphql_errors",
+        "rejection": {
+          "pointer": "/data/updateAccount",
+          "success": [
+            "UpdateAccountSuccessPayload"
+          ]
+        }
+      }
+    },
+    {
+      "id": "update_account_settings",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier les réglages d'un compte",
+        "en": "Update an account settings"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "accountId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "allowBulkCreditTransfersWithoutBeneficiaryVerification": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "consentRedirectUrl": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation UpdateAccountSettings($input: UpdateAccountSettingsInput!) {\n  updateAccountSettings(input: $input) {\n    __typename\n    ... on UpdateAccountSettingsSuccess { account { id number name holder { id } cashAccountType country paymentLevel currency createdAt updatedAt requiredConsentToFetchNewTransactions language legalRepresentativeMembership { id } paymentAccountType upgradedAt bankDetails BIC IBAN blockSDD creditLimitSettings { id } } }\n    ... on UpdateAccountSettingsConsentPending { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "UpdateAccountSettings"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/updateAccountSettings",
+        "key": "update_account_settings"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "rejection": {
+          "pointer": "/data/updateAccountSettings",
+          "success": [
+            "UpdateAccountSettingsSuccess",
+            "UpdateAccountSettingsConsentPending"
+          ]
+        }
       }
     },
     {

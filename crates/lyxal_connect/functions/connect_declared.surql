@@ -141,8 +141,17 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_failure($errors: object, $respons
     -- pointeur autre que la valeur de réussite est un refus ; pointeur sans valeur : succès
     LET $returned = IF $style = "success_code" { fn::connect_declared_pointer($body, $errors.code) } ELSE { NONE };
     LET $code_failed = $returned IS NOT NONE AND $returned != NULL AND $returned != $errors.success;
-    LET $success = $status >= 200 AND $status < 300 AND ($style != "slack_ok" OR $body.ok = true) AND !$graphql_errors AND !$user_failed AND !$code_failed;
+    -- Membre rendu d'une union (rejection : résultat d'une mutation GraphQL, succès ou rejets
+    -- typés de Swan) : un type rendu hors des succès déclarés est un refus ; seul le nom du
+    -- type est lu, jamais le libellé du rejet
+    LET $result = IF $style = "graphql_errors" AND $errors.rejection IS NOT NONE { fn::connect_declared_pointer($body, $errors.rejection.pointer) } ELSE { NONE };
+    LET $member = IF type::is_object($result) { $result["__typename"] } ELSE { NONE };
+    LET $rejected = type::is_string($member) AND $member NOTINSIDE $errors.rejection.success;
+    LET $success = $status >= 200 AND $status < 300 AND ($style != "slack_ok" OR $body.ok = true) AND !$graphql_errors AND !$user_failed AND !$code_failed AND !$rejected;
     IF $success { RETURN NONE; };
+    IF $status >= 200 AND $status < 300 AND !$graphql_errors AND $rejected {
+        RETURN { code: "CONNECT_REMOTE_REJECTED", details: fn::connect_declared_compact({ status: $status, provider_code: IF string::matches($member, "^[A-Za-z_][A-Za-z0-9_]{0,127}$") { $member } ELSE { NONE } }) };
+    };
     IF $status >= 200 AND $status < 300 AND $user_failed {
         LET $user_code = fn::connect_declared_text($user_errors[0].code);
         RETURN { code: "CONNECT_REMOTE_REJECTED", details: fn::connect_declared_compact({ status: $status, provider_code: IF type::is_string($user_code) { $user_code } ELSE { NONE } }) };
@@ -203,7 +212,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_failure($errors: object, $respons
         RETURN { code: "CONNECT_INPUT_INVALID", details: object::extend($details, { param: $body.errors[0].field }) };
     };
     RETURN { code: "CONNECT_REMOTE_REJECTED", details: $details };
-} COMMENT "Interne (opérations déclarées) : échec d'une réponse lu selon le style déclaré ($errors : http_status, stripe, google, graph, slack_ok, graphql_errors avec le pointeur user_errors facultatif, json_pointer avec le pointeur code, github, meta (Graph API de Meta : error.code), hubspot (category), success_code avec le pointeur code et la valeur de réussite success (code rendu dans une réponse 2xx : toute autre valeur est un refus, CONNECT_REMOTE_REJECTED avec ce code de 128 caractères au plus, jamais le libellé)) : NONE pour un succès (2xx ; ok vrai pour slack_ok ; sans errors ni userErrors pour graphql_errors ; code égal à success ou absent pour success_code), sinon { code (liste fermée : refus pour des userErrors non vides avec le code du premier ; débit avec retry_after, lu dans Retry-After, calculé par le coût GraphQL extensions.cost ou par x-ratelimit-reset de GitHub (403 ou 429 avec x-ratelimit-remaining à 0 ou Retry-After), indisponibilité, identifiants refusés (Meta : code 190), portée manquante (Meta : codes 10 et 200 à 299 ; HubSpot : MISSING_SCOPES ; GraphQL : ACCESS_DENIED de Shopify), débit de Meta (codes 4, 17, 32, 613, 80007, 130429, 131048, 131056) et de HubSpot (RATE_LIMITS), paramètre refusé par Stripe ou par la validation de GitHub (422, champ du premier élément de errors), refus), details ({ status, provider_code, retry_after, param }) }";
+} COMMENT "Interne (opérations déclarées) : échec d'une réponse lu selon le style déclaré ($errors : http_status, stripe, google, graph, slack_ok, graphql_errors avec le pointeur user_errors facultatif et la lecture rejection facultative du membre rendu d'une union ({ pointer : résultat de la mutation, success : noms des types de succès } ; __typename hors des succès : refus, CONNECT_REMOTE_REJECTED avec le nom du type, jamais le libellé du rejet), json_pointer avec le pointeur code, github, meta (Graph API de Meta : error.code), hubspot (category), success_code avec le pointeur code et la valeur de réussite success (code rendu dans une réponse 2xx : toute autre valeur est un refus, CONNECT_REMOTE_REJECTED avec ce code de 128 caractères au plus, jamais le libellé)) : NONE pour un succès (2xx ; ok vrai pour slack_ok ; sans errors, userErrors ni type de rejet pour graphql_errors ; code égal à success ou absent pour success_code), sinon { code (liste fermée : refus pour des userErrors non vides avec le code du premier ; débit avec retry_after, lu dans Retry-After, calculé par le coût GraphQL extensions.cost ou par x-ratelimit-reset de GitHub (403 ou 429 avec x-ratelimit-remaining à 0 ou Retry-After), indisponibilité, identifiants refusés (Meta : code 190), portée manquante (Meta : codes 10 et 200 à 299 ; HubSpot : MISSING_SCOPES ; GraphQL : ACCESS_DENIED de Shopify), débit de Meta (codes 4, 17, 32, 613, 80007, 130429, 131048, 131056) et de HubSpot (RATE_LIMITS), paramètre refusé par Stripe ou par la validation de GitHub (422, champ du premier élément de errors), refus), details ({ status, provider_code, retry_after, param }) }";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_declared_next (interne)

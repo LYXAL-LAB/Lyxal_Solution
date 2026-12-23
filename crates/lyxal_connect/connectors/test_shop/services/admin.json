@@ -166,6 +166,62 @@
         "style": "graphql_errors",
         "user_errors": "/data/productCreate/userErrors"
       }
+    },
+    {
+      "id": "product_archive",
+      "effect": "write",
+      "scopes": [
+        "write_products"
+      ],
+      "labels": {
+        "fr": "Archiver un produit",
+        "en": "Archive a product"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ProductArchive($id: ID!) {\n  productArchive(id: $id) {\n    __typename\n    ... on ProductArchiveSuccess { product { id title } }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "ProductArchive"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/productArchive/product",
+        "key": "product"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "rejection": {
+          "pointer": "/data/productArchive",
+          "success": [
+            "ProductArchiveSuccess"
+          ]
+        }
+      }
     }
   ]
 }

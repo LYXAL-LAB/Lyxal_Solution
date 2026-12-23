@@ -62,6 +62,8 @@ pub const MAX_FILES: usize = 512;
 pub const MAX_TEMPLATE_DEPTH: usize = 8;
 /// Taille au plus d'un document GraphQL déclaré.
 pub const MAX_GRAPHQL_BYTES: usize = 64 * 1024;
+/// Nombre maximal de types de succès d'un résultat en union (`errors.rejection.success`).
+pub const MAX_UNION_SUCCESS: usize = 16;
 
 /// Paquet contrôlé.
 #[derive(Debug, Clone, PartialEq)]
@@ -704,14 +706,22 @@ fn graphql_check(graphql: &GraphqlBody, effect: &str, refuse: &mut impl FnMut(St
     {
         refuse("http.body.graphql.variables : gabarit d'objet".into());
     }
-    if graphql.operation_name.as_deref().is_some_and(|name| {
-        name.is_empty()
-            || name.len() > 128
-            || name.starts_with(|c: char| c.is_ascii_digit())
-            || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
-    }) {
+    if graphql
+        .operation_name
+        .as_deref()
+        .is_some_and(|name| !graphql_name(name))
+    {
         refuse("http.body.graphql.operation_name : nom GraphQL".into());
     }
+}
+
+/// Nom GraphQL (opération, type) : lettres ASCII, chiffres et `_`, sans chiffre en tête, 128
+/// caractères au plus.
+fn graphql_name(name: &str) -> bool {
+    !name.is_empty()
+        && name.len() <= 128
+        && !name.starts_with(|c: char| c.is_ascii_digit())
+        && name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
 }
 
 /// Genre de chaque définition de premier niveau d'un document GraphQL (`query`, `mutation`,
@@ -898,6 +908,34 @@ fn operation_check(
             .is_some_and(|p| errors.style != "graphql_errors" || p.is_empty() || !pointer(p))
         {
             refuse("errors.user_errors : pointeur du style graphql_errors seulement".into());
+        }
+        if let Some(rejection) = &errors.rejection {
+            // Membre rendu d'une union : `__typename` sélectionné par le document de la mutation
+            let selected = op
+                .http
+                .as_ref()
+                .and_then(|http| http.body.as_ref())
+                .and_then(|body| body.graphql.as_ref())
+                .is_some_and(|graphql| graphql.query.contains("__typename"));
+            let names = !rejection.success.is_empty()
+                && rejection.success.len() <= MAX_UNION_SUCCESS
+                && rejection.success.iter().all(|name| graphql_name(name))
+                && rejection
+                    .success
+                    .iter()
+                    .enumerate()
+                    .all(|(at, name)| !rejection.success[..at].contains(name));
+            if errors.style != "graphql_errors"
+                || op.effect != "write"
+                || !selected
+                || !rejection.pointer.starts_with("/data/")
+                || !pointer(&rejection.pointer)
+                || !names
+            {
+                refuse(format!(
+                    "errors.rejection : style graphql_errors d'une mutation qui sélectionne __typename, pointeur /data/… du résultat et 1 à {MAX_UNION_SUCCESS} noms de types de succès distincts"
+                ));
+            }
         }
     }
     if let Some(pagination) = &op.pagination {

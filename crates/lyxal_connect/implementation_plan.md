@@ -2373,13 +2373,14 @@ la chaîne stable ; la relecture humaine des points 1, 2 et 4 du §6.3 fixe le d
 
 ## 17. Lot M — moyens d'authentification manquants (validé en partie, voir §17.13)
 
-> **État : validé en partie (§17.13), PR M1, CM1, M2, CM2 et F1 réalisées (CM1 : §17.17, décisions hors plan validées par le CTO le 2026-12-22 (délégation) ; M2 : §17.18, décisions hors plan validées par le CTO le 2026-12-23 (délégation) ; CM2 : §17.19, décisions hors plan validées par le CTO le 2026-12-23 (délégation) ; F1 : §17.20, décisions hors plan validées par le CTO le 2026-12-23 (délégation)).** Le gabarit de l'en-tête du jeton
+> **État : validé en partie (§17.13), PR M1, CM1, M2, CM2, F1 et F2 réalisées (F2 : §17.21, décisions hors plan **à valider par le CTO** ; CM1 : §17.17, décisions hors plan validées par le CTO le 2026-12-22 (délégation) ; M2 : §17.18, décisions hors plan validées par le CTO le 2026-12-23 (délégation) ; CM2 : §17.19, décisions hors plan validées par le CTO le 2026-12-23 (délégation) ; F1 : §17.20, décisions hors plan validées par le CTO le 2026-12-23 (délégation)).** Le gabarit de l'en-tête du jeton
 > (**L47**) et le moyen « session » (**L48**) sont écrits et décrits par le `README.md`
 > (« Jeton de session et gabarit de l'en-tête du jeton (lot M1) ») ; les écarts sont au §17.16,
 > validés par le CTO le 2026-12-22 (délégation) ; les en-têtes secrets joints à un jeton (**L49**) sont écrits et décrits
 > par le `README.md` (« En-têtes secrets joints à un jeton (lot M2) ») ; les connecteurs `chorus_pro` et `bridge` sont écrits et décrits
 > par le `README.md` (« Connecteurs Chorus Pro et Bridge (lot CM2) ») ; les formats hors authentification (**L51**) sont écrits et décrits
-> par le `README.md` (« Formats hors authentification (lot F1) »). Les autres PR (M3, CM3, F2) restent à faire ; M3 (**L50**) et
+> par le `README.md` (« Formats hors authentification (lot F1) ») ; le membre rendu d'une union GraphQL est écrit et décrit
+> par le `README.md` (« Membre rendu d'une union GraphQL (lot F2) »). Les autres PR (M3, CM3) restent à faire ; M3 (**L50**) et
 > les deux besoins du groupe B (§17.8), **besoins cryptographiques signalés**
 > (`lyxal_standards_and_checklist.md` §11.3), attendent la décision du CTO : aucune
 > implémentation avant validation explicite.
@@ -2455,7 +2456,7 @@ C6 et C6 bis, non relus chez le fournisseur pour ce plan.
 | Signature HMAC-SHA1 | **Non, interdit** | `API_CONTRACT.md` : `verify_external_hmac_sha1` « vérification seulement : aucune fonction de signature HMAC-SHA1 n'est offerte » |
 | `x-ha-signature` (HelloAsso) | **Oui** | vérification `hmac` : `algorithm` `sha256`, `encoding` `hex` et `content` `body` sont les valeurs par défaut (`CONNECTORS.md` §14) ; il manque seulement l'origine du secret (§17.9) |
 | Svix | **Non** | `Content::of` (`src/webhook/verify.rs`) n'a pas de contenu `id.timestamp.body` ; le secret est pris tel quel, jamais décodé de Base64 ; la liste d'un en-tête est de la forme `k=v,…` |
-| Secret partagé `x-swan-secret` (Swan) | **Semble couvert, à confirmer** | vérification `shared_token` avec `{ header }` (`src/webhook/verify.rs`) ; le lot C6 bis l'a pourtant noté comme besoin : relu à la PR F1 (§17.20 point 16) : la vérification suffit ; il manque le déclencheur du connecteur, à écrire avec sa régénération (PR F2) |
+| Secret partagé `x-swan-secret` (Swan) | **Semble couvert, à confirmer** | vérification `shared_token` avec `{ header }` (`src/webhook/verify.rs`) ; le lot C6 bis l'a pourtant noté comme besoin : relu à la PR F1 (§17.20 point 16) : la vérification suffit ; déclencheur `events` du connecteur écrit à la PR F2 (§17.21 point 8) |
 
 ### 17.4. Groupe A — conception
 
@@ -2716,7 +2717,7 @@ ou un changement de règle.
 | **`x-ha-signature`** (HelloAsso) | **déjà couvert** par `hmac` | rien au socle. Déclencheur `webhook_manual` à secret `supplied` dans le connecteur ; l'enregistrement de l'adresse par l'API (qui rend la clé) serait un schéma d'abonnement `helloasso_notification`, réservé aux partenaires | **maintenant**, dans la PR des connecteurs ; abonnement par l'API plus tard |
 | **Pagination par total** (Spendesk v1) | non couvert | option `total` (pointeur) du style `page_number` : page suivante tant que `numéro × taille < total` | **maintenant** (PR F1) : 15 listes de Spendesk rendues entières aujourd'hui |
 | **Fin par page vide avec jeton** (HelloAsso) | non couvert | option `stop_on_empty` des styles `cursor_param` et `page_token` (avec `items`) : pas de page suivante après une page vide | **maintenant** (PR F1) |
-| **Membre rendu d'une union GraphQL** (Swan) | non couvert : rejet rendu en `CONNECT_RESPONSE_INVALID` sans motif | style `graphql_errors` : option `rejection` (pointeur du résultat, `__typename` et `message` lus, traduits en `CONNECT_REMOTE_REJECTED` avec `provider_code`) ; le générateur doit sélectionner ces deux champs sur les membres de rejet : 165 opérations régénérées, cas réenregistrés | **plus tard** (PR F2), avant les essais réels de Swan |
+| **Membre rendu d'une union GraphQL** (Swan) | non couvert : rejet rendu en `CONNECT_RESPONSE_INVALID` sans motif | style `graphql_errors` : option `rejection` (pointeur du résultat, `__typename` et `message` lus, traduits en `CONNECT_REMOTE_REJECTED` avec `provider_code`) ; le générateur doit sélectionner ces deux champs sur les membres de rejet : 165 opérations régénérées, cas réenregistrés | **réalisé** (PR F2, §17.21 : `rejection` est un objet `{ pointer, success }`, `message` n'est ni sélectionné ni lu) |
 
 ### 17.10. Possibilités SurrealDB évaluées (`lyxal_standards_and_checklist.md` §13)
 
@@ -2745,7 +2746,7 @@ le banc de chaque PR** : rien n'a été exécuté pour ce plan.
 | `CONNECT_SIGNING_KEY_INVALID` | applications | M3 | Clé de signature de l'application illisible, trop courte ou d'un autre algorithme |
 | `CONNECT_CLIENT_CERTIFICATE_INVALID` | connexions | groupe B, si retenu | Certificat client ou clé refusés (forme, clé qui ne correspond pas, échéance passée) |
 
-M1, M2 et F1 n'ajoutent aucun code : ils réutilisent `CONNECT_REMOTE_AUTH_FAILED`,
+M1, M2, F1 et F2 n'ajoutent aucun code : ils réutilisent `CONNECT_REMOTE_AUTH_FAILED`,
 `CONNECT_RESPONSE_INVALID`, `CONNECT_REMOTE_RATE_LIMITED`, `CONNECT_DESTINATION_FORBIDDEN`,
 `CONNECT_SECRET_UNAVAILABLE`, `CONNECT_INVALID_PARAMETERS`, `CONNECT_PACKAGE_INVALID`,
 `CONNECT_SIGNATURE_INVALID`, `CONNECT_WRITE_FORBIDDEN`.
@@ -2775,7 +2776,7 @@ M1, M2 et F1 n'ajoutent aucun code : ils réutilisent `CONNECT_REMOTE_AUTH_FAILE
 | 5 | **F1 — réalisée** (décisions hors plan : §17.20, validées par le CTO le 2026-12-23 (délégation)) | Formats (L51) : Svix, pagination par total, fin par page vide ; reprise de `payfit` (webhooks), `spendesk` (14 listes), `helloasso` (listes à jeton, déclencheur `x-ha-signature`) ; en plus : refus rendu dans un succès et page suivante en adresse relative, `chorus_pro` et `bridge` sans fonction propre | trois connecteurs livrés complétés, deux allégés | petite |
 | 6 | **M3** | Signature HTTP (L50) : `lyxal_outbound`, clé de l'application, `test_auth` | **Fintecture** | moyenne |
 | 7 | **CM3** | Connecteur `fintecture` (blocs OpenAPI de la référence, à confirmer) | — | petite |
-| 8 | **F2** | Union GraphQL : style d'erreur, générateur, `swan` régénéré | motif des rejets de Swan | moyenne |
+| 8 | **F2 — réalisée** (décisions hors plan : §17.21, **à valider par le CTO**) | Union GraphQL : `errors.rejection` du style `graphql_errors`, générateur, `swan` régénéré (`0.1.1`, 166 opérations, déclencheur `events`) | type des rejets de Swan rendu à l'appelant | moyenne |
 | — | **B1** | Certificat client TLS — **seulement si L52 est acceptée** | Treezor (compte nécessaire) | grande |
 | — | **B2** | OAuth 1.0a — **seulement si L53 est acceptée** | Trello, X, SmugMug, Discogs (autres moyens offerts pour trois d'entre eux) | grande |
 
@@ -3340,6 +3341,109 @@ validées**.
 page vide en fin des listes de l'annuaire de HelloAsso ; total rendu sur chaque page par
 Spendesk ; `codeRetour` et taille réellement admise d'un fichier chez Chorus Pro ; `next_uri`
 de la dernière page de Bridge.
+
+### 17.21. Exécution de la PR F2 (faite) — décisions hors plan de F2 (**à valider par le CTO**)
+
+Réalisé, sans compte créé ni appel réel : la lecture du membre rendu d'une union GraphQL
+(§17.9, dernière ligne), le générateur, le connecteur `swan` régénéré et son déclencheur de
+webhook ; description : `README.md`, « Membre rendu d'une union GraphQL (lot F2) », et
+`CONNECTORS.md` §5, §5.1, §11, §13 et §14. `lyxal_crypto`, `lyxal_outbound` et `lyxal_core` ne
+sont pas touchés ; aucune table, aucun champ, aucun code d'erreur, aucune fonction publique
+SurrealQL nouvelle, aucune dépendance nouvelle.
+
+Changé : `src/package/{format,mod}.rs` (format et contrôle du paquet),
+`functions/connect_declared.surql` (`fn::connect_declared_failure`), `seeds/connect_i18n.surql`
+(libellé du déclencheur de Swan), le générateur (`GraphqlSchema.mutation_result`, notes du
+rapport) et ses essais, le paquet `swan` (`0.1.1`), le connecteur d'essai `test_shop`
+(opération `product_archive`), le paquet refusé `packages_refused/rejet_sans_type`, le rejeu
+des cas (`tests/it/execute.rs`). `fn::connect_declared_request` et
+`fn::connect_definition_check` ne changent pas : une déclaration d'erreurs ne touche pas la
+requête, et le contrôle de la forme d'une opération déclarée est fait par `ConnectorPackage`
+avant toute installation ou publication (`fn::connect_definition_check` ne contrôle que les
+déclencheurs et les moyens). Rien n'est devenu inutile dans le code : aucun réglage, aucune
+fonction propre, aucune branche à supprimer ; l'exclusion de `updateAccountSettings` est levée.
+
+Décisions prises pendant l'exécution, absentes du plan ou qui le précisent, **à valider par le
+CTO** :
+
+1. **`errors.rejection` est un objet `{ pointer, success }`** (le §17.9 dit « pointeur du
+   résultat ») : `success` nomme les types de succès de l'union (1 à 16 noms GraphQL
+   distincts). Un type rendu hors de cette liste est un rejet. Raison : le style ne peut pas
+   reconnaître un rejet par son nom (convention propre à chaque service), et lister les succès
+   (un ou deux) est plus court et plus sûr que lister les rejets (jusqu'à quinze par mutation
+   chez Swan) : un rejet ajouté par le service est lu sans régénération. Un succès ajouté par le
+   service serait lu comme un rejet (son type en `provider_code`) jusqu'à la régénération,
+   jamais comme un succès mal rendu.
+2. **Le libellé d'un rejet (`message`) n'est ni sélectionné ni lu** (le §17.9 prévoyait
+   `__typename` et `message` lus) : consigne de la mission du lot — `provider_code` est le nom
+   du type, jamais un libellé libre qui peut porter des données personnelles ; même règle que
+   `success_code` au lot F1. Conséquence : **les documents des 104 mutations ne changent pas**
+   (`__typename` était déjà sélectionné), seuls leurs `errors` changent ; aucun cas enregistré
+   généré n'est modifié.
+3. **`provider_code` limité à un nom GraphQL** (`^[A-Za-z_][A-Za-z0-9_]{0,127}$`) : un
+   `__typename` d'une autre forme reste un refus, sans code du fournisseur.
+4. **Ordre de lecture** : statut HTTP et `errors` GraphQL d'abord (règles inchangées du style :
+   débit, identifiants, portée), puis `user_errors`, puis le membre rendu. Le rejet n'est lu
+   que dans une réponse `2xx` sans `errors`. Résultat nul, absent, liste ou `__typename` non
+   textuel : aucun rejet lu, la sortie décide (`CONNECT_RESPONSE_INVALID` pour un pointeur sans
+   valeur, comme avant).
+5. **Contrôle du paquet** : `rejection` admis pour le style `graphql_errors` et l'effet `write`
+   seulement (une requête en union rend son union entière, sans rejet), pointeur sous `/data/`,
+   document qui contient `__typename` (contrôle par le texte du document : le paquet n'analyse
+   pas la sélection). Paquet refusé d'essai : `packages_refused/rejet_sans_type`.
+6. **Mutation sans champ de succès unique : membre de succès rendu entier** (sortie
+   `/data/<champ>`, avec `__typename`) au lieu d'« à régler ou à exclure » ; ses membres de
+   rejet ne sont plus sélectionnés par le générateur. `update_account_settings` de Swan (deux
+   succès sans champ commun) est **ajoutée**, écriture sensible (elle lève la vérification du
+   bénéficiaire des virements groupés) : 166 opérations, 49 exclues. Les 14 succès à plusieurs
+   champs gardent leur entrée `[graphql.results]` (sortie inchangée : « un succès sort comme
+   avant ») ; rendre le succès entier serait une rupture de leur sortie (ROADMAP).
+7. **`verifyBeneficiary` reste exclue** : annoncée en développement par le schéma, et son
+   succès rend un jeton de vérification à remettre au virement (une opération ne rend pas de
+   jeton aujourd'hui : précédent `requestTerminalConnectionToken`). À décider quand Swan la
+   sert.
+8. **Déclencheur `events` de Swan** (§17.20 point 16) : `webhook_manual`, vérification
+   `shared_token` sur l'en-tête `x-swan-secret`, secret **saisi** (`supplied`), identifiant
+   `/eventId`, type `/eventType`. Le secret est choisi par la personne dans Swan (36 caractères
+   au plus selon le schéma, UUID conseillé) : un secret tiré par Lyxal (43 caractères) ne
+   tiendrait pas. Aucune opération ne le rend ni ne le reçoit : `addWebhookSubscription`,
+   `updateWebhookSubscription` et `probeWebhookEndpoint` restent exclues,
+   `WebhookSubscription.secret` jamais sélectionné. La création de l'abonnement par l'API
+   (schéma d'abonnement en Rust) reste à faire (ROADMAP). **Point relevé, non traité** : aucun
+   déclencheur à secret saisi n'impose de longueur minimale ; pour un jeton partagé, un secret
+   faible est le seul rempart du point d'arrivée (avec la limite de débit) — règle commune à
+   décider.
+9. **Version de `swan` : `0.1.1`** (calculée par le générateur : ajout et modifications
+   compatibles). Le changement de code d'un rejet (`CONNECT_RESPONSE_INVALID` →
+   `CONNECT_REMOTE_REJECTED`) est une rupture de contrat pour un appelant qui lisait l'ancien
+   code ; aucun appelant dans le dépôt (régime zéro dette, §0).
+10. **`provider_code` facultatif d'un cas enregistré** : un cas d'erreur écrit à la main peut
+    porter `provider_code`, comparé au détail de l'erreur par le rejeu
+    (`tests/it/execute.rs`) ; les cas existants ne changent pas.
+11. **Connecteur d'essai : `test_shop`** (écrit à la main) plutôt que `test_graphql`
+    (généré) : opération `product_archive`, cas de succès et cas de rejet. Le générateur est
+    éprouvé par ses essais (`UnionResults`) et par `swan` ; activer `union_results` dans
+    `test_graphql` aurait changé son document de recherche, qui éprouve les unions non
+    développées.
+12. **Cas de `swan`** : `close_account.rejection` et `initiate_credit_transfers.rejection`
+    (écrits au lot C6 bis) attendent maintenant `CONNECT_REMOTE_REJECTED` et le type du rejet ;
+    `update_account_settings.pending` (second membre de succès) et `.rejection` ajoutés.
+
+**Checklist de F2** (`lyxal_standards_and_checklist.md` §13) : *Architecture* — `lyxal_connect`
+seulement ; lecture de la réponse en SurrealQL (déclaration en données), contrôle du paquet en
+Rust. *Core* — aucune entrée d'appelant nouvelle ; la réponse d'un service n'est pas une
+entrée validée par le Core (forme du nom contrôlée comme les autres codes de fournisseur) ;
+aucun manque. *SurrealQL* — aucune fonction publique nouvelle ; `fn::connect_declared_failure`
+(interne) modifiée ; aucun schéma changé. *Possibilités SurrealDB* — sans objet (aucune table,
+aucun champ, aucun index). *Rust* — aucun `panic!`, aucun appel sortant nouveau. *Erreurs* —
+aucun code nouveau (`CONNECT_REMOTE_REJECTED` réutilisé). *Événements* — aucun.
+*Cryptographie* — rien (vérification `shared_token` existante). *Zéro dette* — rien gardé pour
+compatibilité ; exclusion levée ; documents à l'état actuel. *Validation CTO* — lot validé le
+2026-12-22 (délégation) ; décisions ci-dessus **non validées**.
+
+**À confirmer aux essais réels** : noms des types de rejet réellement rendus par Swan et
+présence de `__typename` dans chaque résultat ; absence d'`errors` à côté d'un rejet ; en-tête
+`x-swan-secret`, champs `eventId` et `eventType` des charges des webhooks de Swan.
 
 ## Annexe A — Décisions L1 à L32 en vigueur
 

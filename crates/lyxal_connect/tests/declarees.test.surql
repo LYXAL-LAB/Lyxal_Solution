@@ -249,6 +249,34 @@ RETURN fn::connect_declared_request({ http: { method: "POST", path: ["spreadshee
         AND fn::connect_declared_response({ errors: $errors, output: { pointer: "/data/productCreate/product" } }, { response: { status: 200, headers: {}, body: { data: { productCreate: { product: NULL, userErrors: [{ code: "TAKEN" }] } } } }, input: {}, language: "en" }).error.code = "CONNECT_REMOTE_REJECTED";
 };
 
+-- test: GraphQL : membre rendu d'une union (rejection) : succès rendu, rejet typé en refus avec le nom du type, jamais son libellé
+-- en tant que: runner
+{
+    LET $errors = { style: "graphql_errors", rejection: { pointer: "/data/closeAccount", success: ["CloseAccountSuccessPayload", "CloseAccountConsentPending"] } };
+    LET $fail = |$status: int, $body: any| fn::connect_declared_failure($errors, { status: $status, headers: {}, body: $body });
+    LET $read = |$body: any| fn::connect_declared_response({ errors: $errors, output: { pointer: "/data/closeAccount/consent", key: "consent" } }, { response: { status: 200, headers: {}, body: $body }, input: {}, language: "fr" });
+    LET $rejected = { data: { closeAccount: { __typename: "AccountNotFoundRejection", message: "Compte de Camille Martin introuvable" } } };
+    RETURN $fail(200, { data: { closeAccount: { __typename: "CloseAccountSuccessPayload", consent: { id: "c1" } } } }) IS NONE
+        AND $fail(200, { data: { closeAccount: { __typename: "CloseAccountConsentPending" } } }) IS NONE
+        AND $fail(200, $rejected) == { code: "CONNECT_REMOTE_REJECTED", details: { status: 200, provider_code: "AccountNotFoundRejection" } }
+        -- Nom qui n'est pas un nom de type GraphQL : refus sans code du fournisseur
+        AND $fail(200, { data: { closeAccount: { __typename: "Compte de Camille Martin" } } }) == { code: "CONNECT_REMOTE_REJECTED", details: { status: 200 } }
+        -- Sans type lisible (résultat nul, absent, liste, type non textuel) : aucun rejet lu, la sortie décide
+        AND $fail(200, { data: { closeAccount: NULL } }) IS NONE
+        AND $fail(200, { data: {} }) IS NONE
+        AND $fail(200, { data: { closeAccount: [{ __typename: "AccountNotFoundRejection" }] } }) IS NONE
+        AND $fail(200, { data: { closeAccount: { __typename: 4 } } }) IS NONE
+        -- Erreurs GraphQL et statuts HTTP : règles ordinaires du style, avant le membre rendu
+        AND $fail(200, { errors: [{ message: "x", extensions: { code: "UNAUTHENTICATED" } }], data: { closeAccount: { __typename: "ForbiddenRejection" } } }) == { code: "CONNECT_REMOTE_AUTH_FAILED", details: { status: 200, provider_code: "UNAUTHENTICATED" } }
+        AND ($fail(503, $rejected)).code = "CONNECT_REMOTE_UNAVAILABLE"
+        -- Sans rejection déclarée : le type rendu n'est pas lu
+        AND fn::connect_declared_failure({ style: "graphql_errors" }, { status: 200, headers: {}, body: $rejected }) IS NONE
+        AND $read({ data: { closeAccount: { __typename: "CloseAccountSuccessPayload", consent: { id: "c1" } } } }) == fn::result_ok({ output: { consent: { id: "c1" } } })
+        AND ($read($rejected)).error.code = "CONNECT_REMOTE_REJECTED"
+        AND ($read($rejected)).error.details == { status: 200, provider_code: "AccountNotFoundRejection" }
+        AND ($read({ data: { closeAccount: NULL } })).error.code = "CONNECT_RESPONSE_INVALID";
+};
+
 -- test: pages suivantes sous un total déclaré : numéro de page (pages lues fois leur taille), décalage (décalage plus éléments), total illisible
 -- en tant que: runner
 {

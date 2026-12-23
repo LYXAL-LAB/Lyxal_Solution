@@ -15,7 +15,7 @@
         AND $pkg.header.base_url = "https://{shop}.shop.lyxal.test/admin/api/2026-10"
         AND $pkg.header.address_labels.shop.source = "config" AND $pkg.header.address_labels.grant.pointer = "/grant"
         AND $pkg.header.auth.kind == ["api_key_header", "oauth2_code"]
-        AND $pkg.operations.id == ["shop_get", "products_list", "product_create"]
+        AND $pkg.operations.id == ["shop_get", "products_list", "product_create", "product_archive"]
         AND array::all($pkg.operations, |$o| $o.http.body.graphql.query != NONE AND $o.errors.style = "graphql_errors");
 };
 
@@ -56,4 +56,20 @@
         AND $created.data == { output: { product: { id: "p9", title: "Devis été" } } }
         AND $refused.error.code = "CONNECT_REMOTE_REJECTED" AND $refused.error.details.provider_code = "TAKEN"
         AND $throttled.error.code = "CONNECT_REMOTE_RATE_LIMITED" AND $throttled.error.details.retry_after = 1;
+};
+
+-- test: product_archive : mutation à résultat en union ; succès pointé ; rejet typé en refus avec le nom de son type
+-- en tant que: runner
+{
+    LET $op = array::find(fn::test_connector_test_shop().operations, |$o| $o.id = "product_archive");
+    LET $request = fn::connect_declared_request($op, { input: { id: "p9" }, config: {}, account: {}, language: "fr" });
+    LET $respond = |$body: any| fn::connect_declared_response($op, { response: { status: 200, headers: {}, body: $body }, input: {}, language: "fr" });
+    LET $archived = $respond({ data: { productArchive: { __typename: "ProductArchiveSuccess", product: { id: "p9", title: "Devis été" } } } });
+    LET $rejected = $respond({ data: { productArchive: { __typename: "ProductNotFoundRejection" } } });
+    LET $refused = $respond({ errors: [{ extensions: { code: "ACCESS_DENIED" } }], data: { productArchive: NULL } });
+    RETURN $op.errors == { style: "graphql_errors", rejection: { pointer: "/data/productArchive", success: ["ProductArchiveSuccess"] } }
+        AND $request.body.json.variables == { id: "p9" } AND $request.body.json.operationName = "ProductArchive"
+        AND $archived.data == { output: { product: { id: "p9", title: "Devis été" } } }
+        AND !$rejected.ok AND $rejected.error.code = "CONNECT_REMOTE_REJECTED" AND $rejected.error.details == { status: 200, provider_code: "ProductNotFoundRejection" }
+        AND $refused.error.code = "CONNECT_SCOPE_MISSING";
 };

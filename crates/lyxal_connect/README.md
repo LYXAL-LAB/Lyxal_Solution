@@ -26,9 +26,10 @@ générée), la **PR V1-3** (connecteur Google généré, 36 services), la **PR 
 Microsoft généré, 29 services de Graph), le **lot M1** (jeton de session, gabarit de l'en-tête
 du jeton), le **lot CM1** (connecteurs Evoliz, Alma et INPI RNE), le **lot M2** (en-têtes
 secrets joints à un jeton, encodage Base64 d'un en-tête composé), le **lot CM2** (connecteurs
-Chorus Pro et Bridge) et le **lot F1** (formats hors authentification : vérification Svix,
+Chorus Pro et Bridge), le **lot F1** (formats hors authentification : vérification Svix,
 pagination par total, fin par page vide, refus rendu dans un succès, page suivante en adresse
-relative) ; la suite est dans
+relative) et le **lot F2** (membre rendu d'une union GraphQL : rejets typés de Swan) ; la suite
+est dans
 [`ROADMAP.md`](ROADMAP.md). Écrire ou publier un connecteur :
 [`CONNECTORS.md`](CONNECTORS.md).
 
@@ -1068,6 +1069,54 @@ pas touché.
   parties d'une connexion existante (aucune fonction ne le fait), en-têtes joints à un jeton
   `oauth2_code`, signature HTTP (M3).
 
+## Membre rendu d'une union GraphQL (lot F2)
+
+Plan §17.9, §17.12 (PR F2) et §17.21. Un format déclaré de plus, contrôlé partout où un paquet
+l'est (`ConnectorPackage`, `fn::connect_declared_response`, générateur, `CONNECTORS.md` §5 et
+§5.1), et le connecteur `swan` repris avec lui. Aucune primitive ajoutée à `lyxal_crypto` ni au
+Core ; `lyxal_outbound` n'est pas touché ; aucune table, aucun champ, aucun code d'erreur, aucune
+fonction publique SurrealQL nouvelle. Aucun compte créé, aucun appel réel.
+
+* **`errors.rejection`** (style `graphql_errors`, mutation seulement) :
+  `{ "pointer": "/data/<champ>", "success": ["<TypeDeSuccès>", …] }`. Dans une réponse `2xx`
+  sans `errors`, un `__typename` rendu au pointeur qui n'est pas un type de succès est un refus
+  du service : `CONNECT_REMOTE_REJECTED`, jamais repris, `details: { status, provider_code }`
+  où `provider_code` est **le nom du type de rejet** (`AccountNotFoundRejection`). Le libellé
+  d'un rejet n'est ni demandé par le document, ni lu, ni rendu : il peut porter des données
+  personnelles. Sans `__typename` lisible au pointeur, la sortie décide comme avant
+  (`CONNECT_RESPONSE_INVALID` pour un pointeur sans valeur). Un succès sort comme avant.
+* **Contrôle du paquet** (`ConnectorPackage`, règle `declaration`) : style `graphql_errors`,
+  effet `write`, document qui sélectionne `__typename`, pointeur sous `/data/`, 1 à 16 noms de
+  types GraphQL distincts ; clé inconnue de `rejection` refusée à la lecture.
+* **Générateur** (chaîne G2, réglages `[graphql] union_results` et `rejections` inchangés) :
+  une mutation dont l'union réunit des succès et des rejets déclare `errors.rejection` ; son
+  document ne change pas (`__typename` et membres de succès). Une mutation sans champ de succès
+  unique rend le membre de succès entier au lieu d'être à exclure ; ses rejets ne sont plus
+  sélectionnés. Aucun réglage nouveau, aucun réglage retiré (`[graphql.results]` choisit
+  toujours le champ rendu d'un succès à plusieurs champs).
+* **`swan` régénéré** (version `0.1.1`, schéma inchangé) : 105 mutations déclarent
+  `errors.rejection` (104 documents inchangés, sortie inchangée) ; `update_account_settings`
+  ajoutée (deux succès sans champ commun : membre rendu entier, écriture sensible) : 166
+  opérations, 49 exclues. `verifyBeneficiary` reste exclue (en développement ; son succès rend
+  un jeton). Déclencheur `events` écrit à la main : webhook saisi, secret partagé choisi dans
+  Swan (36 caractères au plus, UUID conseillé par Swan) et saisi à la création du point
+  d'arrivée, vérifié en `shared_token` sur l'en-tête `x-swan-secret` ; événements dédoublonnés
+  par `/eventId`, type lu dans `/eventType`. Aucune opération ne rend ni ne reçoit ce secret
+  (création et modification d'un abonnement par l'API toujours exclues).
+* **Essais** : `tests/declarees.test.surql` (membre rendu : succès, rejet, nom hors forme,
+  résultat sans type, erreurs GraphQL et statuts HTTP d'abord), `tests/connectors/swan.test.surql`,
+  `src/package/tests.rs` (refus du contrôle), opération `product_archive` du connecteur d'essai
+  `test_shop` avec un cas de succès et un cas de rejet, paquet refusé
+  `tests/fixtures/packages_refused/rejet_sans_type`, essais `UnionResults` de
+  `scripts/connect/tests/test_graphql.py`, cas de `swan` écrits à la main
+  (`close_account.rejection`, `initiate_credit_transfers.rejection`,
+  `update_account_settings.pending` et `.rejection`, `refund.null`) ; un cas d'erreur peut
+  porter `provider_code`, comparé au rejeu (`tests/it/execute.rs`).
+* **À confirmer aux essais réels** : `__typename` des rejets rendus par Swan (noms du schéma) ;
+  en-tête `x-swan-secret` et champs `eventId` et `eventType` des charges des webhooks de Swan.
+
+Décisions prises au lot F2, absentes du plan (**à valider par le CTO**) : plan §17.21.
+
 ## Formats hors authentification (lot F1)
 
 Plan §17.9, §17.12 (PR F1) et §17.20. Cinq formats déclarés de plus, contrôlés partout où un
@@ -1639,10 +1688,10 @@ autres connecteurs (`--check` rejoué sur tous les connecteurs générés) :
 
 Un connecteur **généré** par `scripts/connect/generate.py` (chaîne GraphQL de la PR G2) depuis
 le schéma public de l'API « Partner » de Swan, lu sans compte, relu (points de `coverage.md`
-cochés), en version `0.1.0`. Aucun compte n'a été créé et aucune API appelée avec une clé : les
+cochés), en version `0.1.1` depuis le lot F2. Aucun compte n'a été créé et aucune API appelée avec une clé : les
 essais réels viennent à l'étape finale. Un cas enregistré par opération (plus un `404` et un
-`429` par service, et trois cas écrits à la main : deux rejets typés rendus dans un `200`, un
-champ de succès nul), rejoué par `tests/it/execute.rs` (`recorded_cases_lot_c6_bis`, groupe
+`429` par service, et cinq cas écrits à la main : trois rejets typés rendus dans un `200`, un
+second membre de succès, un champ de succès nul), rejoué par `tests/it/execute.rs` (`recorded_cases_lot_c6_bis`, groupe
 propre) ; données et opérations déclarées jouées par `tests/connectors/swan.test.surql`. Libellés
 français et anglais écrits à la relecture (glossaire, section `[banque]`) ; nom et description
 dans `seeds/connect_i18n.surql`. Le schéma, sous licence MIT, est recopié sans modification avec
@@ -1652,20 +1701,20 @@ déclaré, table, fonction publique ni code d'erreur nouveau ; réglages nouveau
 
 | Connecteur | Description | Authentification | Opérations | Points propres |
 | :--- | :--- | :--- | :--- | :--- |
-| `swan` | Schéma GraphQL SDL de l'API Partner (`swan-io/swan-partner-frontend`, `scripts/graphql/dist/partner-schema.gql`, révision du 2026-12-18, MIT, recopié) | jeton de projet en connexion d'application `client_credentials` (`oauth.swan.io/oauth2/token`, identifiants dans le corps, jeton d'une heure, sans portée), ou jeton d'utilisateur OAuth 2.0 par code (`oauth.swan.io/oauth2/auth`, portées `openid offline`, `idverified` offerte, sans PKCE, jeton de renouvellement remplacé à chaque usage) | 165 dans 16 services (comptes, titulaires, entrée en relation, pièces justificatives, accès aux comptes, utilisateurs, cartes, virements, transactions, mandats, encaissement, dépôt de capital, crédit, exports, webhooks, projet) : 58 lectures, 107 écritures ; 50 exclues avec leur raison | environnement `live-partner` ou `sandbox-partner` en étiquette d'adresse (`https://api.swan.io/{environment}/graphql`) ; résultats de mutation en union ; consentement par redirection ; connexions Relay rendues par arêtes (`{ cursor, node }`) ; essai `project_info_get` ; pas de « qui suis-je » |
+| `swan` | Schéma GraphQL SDL de l'API Partner (`swan-io/swan-partner-frontend`, `scripts/graphql/dist/partner-schema.gql`, révision du 2026-12-18, MIT, recopié) | jeton de projet en connexion d'application `client_credentials` (`oauth.swan.io/oauth2/token`, identifiants dans le corps, jeton d'une heure, sans portée), ou jeton d'utilisateur OAuth 2.0 par code (`oauth.swan.io/oauth2/auth`, portées `openid offline`, `idverified` offerte, sans PKCE, jeton de renouvellement remplacé à chaque usage) | 166 dans 16 services (comptes, titulaires, entrée en relation, pièces justificatives, accès aux comptes, utilisateurs, cartes, virements, transactions, mandats, encaissement, dépôt de capital, crédit, exports, webhooks, projet) : 58 lectures, 108 écritures ; 49 exclues avec leur raison | environnement `live-partner` ou `sandbox-partner` en étiquette d'adresse (`https://api.swan.io/{environment}/graphql`) ; résultats de mutation en union ; consentement par redirection ; connexions Relay rendues par arêtes (`{ cursor, node }`) ; essai `project_info_get` ; pas de « qui suis-je » |
 
 **Mutations à résultat en union.** Swan rend le résultat d'une mutation comme une union : un
-membre de succès, ou un rejet typé (`…Rejection`) rendu dans un `200`, sans `errors`. Le style
-`graphql_errors` ne lit que `errors` et `user_errors` : il ne voit pas ce rejet. Sans format
-nouveau, le document de chacune des 104 mutations en union ne sélectionne que le membre de
-succès (`__typename`, puis `... on <Succès> { <champ> { … } }`) et la sortie pointe **le champ du
-succès**. Un rejet n'a pas ce champ : l'appelant reçoit `CONNECT_RESPONSE_INVALID` (détail
-`status: 200`), jamais un succès. Le motif du rejet (type et message) n'est pas rendu : besoin
-soumis au CTO (ROADMAP). Neuf mutations ont un champ de succès que le schéma admet nul
+membre de succès, ou un rejet typé (`…Rejection`) rendu dans un `200`, sans `errors`. Le
+document de chacune des 105 mutations en union sélectionne `__typename` et les seuls membres de
+succès (`... on <Succès> { <champ> { … } }`) ; le style `graphql_errors` lit le membre rendu
+(`errors.rejection`, lot F2) : un rejet sort en `CONNECT_REMOTE_REJECTED` (détail `status: 200`
+et `provider_code` : le nom du type de rejet), jamais un succès ; son libellé n'est ni demandé
+ni rendu. La sortie pointe **le champ du succès**. Neuf mutations ont un champ de succès que le schéma admet nul
 (consentement d'un remboursement, relevé demandé, par exemple) : la valeur nulle est rendue telle
 quelle, c'est un succès. Quatorze succès portent plusieurs champs : la sortie rend celui que
 nomme `[graphql.results]` (le paiement, la carte, le consentement), les autres ne sont pas
-rendus. `updateAccountSettings`, à deux membres de succès sans champ commun, est exclue. Les deux
+rendus. `updateAccountSettings`, à deux membres de succès sans champ commun, rend le membre de
+succès entier (avec son `__typename`). Les deux
 requêtes en union (`ibanValidation`, `creditStatement`) rendent l'union entière avec
 `__typename`.
 
@@ -1704,19 +1753,19 @@ mutations) ; codes de pays (alpha-3).
 | Environnements | `live` et `sandbox` sont un segment du chemin (`/live-partner/graphql`, `/sandbox-partner/graphql`) : une étiquette d'adresse `environment` de source `config`, liste fermée, suffit ; le bac à sable n'est pas reporté |
 | Moyens | Les deux moyens existants : `oauth2_client_credentials` (jeton de projet) et `oauth2_code` (jeton d'utilisateur) ; identifiants du client dans le corps (`client_secret_post`) ; PKCE non demandé (non documenté par Swan) ; portées `openid offline` par défaut, `idverified` offerte ; aucune portée par opération (Swan n'en déclare pas) |
 | Incarnation | L'en-tête `x-swan-user-id`, qui fait agir un jeton de projet au nom d'un utilisateur, n'est pas repris (ni entrée, ni réglage de connexion) : reporté, soumis au CTO |
-| Unions de mutation | Sortie au champ du membre de succès, seul sélectionné ; rejet typé dans un `200` rendu en `CONNECT_RESPONSE_INVALID`, sans son motif ; aucun format nouveau. Lecture du membre rendu d'une union (type et message du rejet) : besoin soumis au CTO |
+| Unions de mutation | Sortie au champ du membre de succès, seul sélectionné ; rejet typé dans un `200` rendu en `CONNECT_REMOTE_REJECTED` avec le nom de son type (`errors.rejection`, lot F2 ; au lot C6 bis : `CONNECT_RESPONSE_INVALID`, sans motif) ; libellé du rejet jamais lu |
 | Succès à plusieurs champs | Champ rendu choisi par `[graphql.results]` (14 mutations) : l'objet créé ou le consentement ; les autres champs du succès ne sont pas rendus |
-| `updateAccountSettings` | Exclue : deux membres de succès sans champ commun, aucun pointeur unique ne sépare le succès d'un rejet |
+| `updateAccountSettings` | Gardée depuis le lot F2 : deux membres de succès sans champ commun, membre rendu entier ; rejets lus par leur type |
 | Champ de succès nul | Rendu tel quel (succès) pour les neuf mutations dont le schéma l'admet ; cas enregistré `refund.null.json` |
 | Consentement | Mutations gardées quand `consentUrl` est rendu à l'appelant, directement ou par l'état de l'objet (fragments des implémentations `…ConsentPending…`, type `Consent` toujours développé) ; toutes sensibles ; `grantConsentWithServerSignature` exclue (signature par la clé privée du partenaire : décision de produit soumise au CTO) |
-| Exclusions | Parcours sans jeton (`public…`, 15), marquées « Internal Beta - do not use » (4), annoncées « Coming soon » (9), `verifyBeneficiary` (en développement ; succès à trois champs dont un jeton à remettre), téléversements par adresse signée (4, précédents d'Abby et de Spendesk), numéros et code des cartes (4, PCI DSS), webhooks à secret en entrée (3), dépréciées (8, automatiques) |
+| Exclusions | Parcours sans jeton (`public…`, 15), marquées « Internal Beta - do not use » (4), annoncées « Coming soon » (9), `verifyBeneficiary` (en développement ; son succès rend un jeton à remettre au virement), téléversements par adresse signée (4, précédents d'Abby et de Spendesk), numéros et code des cartes (4, PCI DSS), webhooks à secret en entrée (3), dépréciées (8, automatiques) |
 | Champs écartés | Secrets et données de provisionnement d'une carte (`[graphql] omit_fields`) ; identifiant déprécié du bénéficiaire SEPA ; quatre champs de même nom et d'autre forme dans un second fragment d'une même sélection, que GraphQL refuse (écartés par le générateur et notés dans `coverage.md`) |
 | Listes | Connexions Relay sans `nodes` : éléments rendus par arêtes `{ cursor, node }`, le nœud développé (`[graphql] edge_nodes`) ; connexions imbriquées non sélectionnées (25 types). Listes sans requête racine (IBAN virtuels, relevés et factures d'un compte, ordres permanents, bénéficiaires de confiance, sources d'alimentation, mandats, transactions d'un compte) : à écrire à la main, reporté |
 | Entrées | Scalaires propres au schéma typés en texte (`[graphql.scalars]` : IBAN, BIC, montant, devise, pays, téléphone, numéro de compte) ; pays en texte ordinaire (`[inputs] plain` : codes alpha-3, que la règle alpha-2 déduite du nom refuserait) ; montants en texte, comme Swan les déclare |
 | Débit | Non publié : 5 appels par seconde et rafale de 10 par connexion, par prudence |
-| Webhooks | Réception reportée : Swan joint un secret partagé dans l'en-tête `x-swan-secret` ; lecture, suppression et rejeu des abonnements gardés |
+| Webhooks | Déclencheur `events` (lot F2) : webhook saisi, secret partagé de l'en-tête `x-swan-secret` saisi et vérifié en `shared_token` ; création, modification et sonde d'un abonnement par l'API exclues (secret en entrée) ; lecture, suppression et rejeu des abonnements gardés |
 | Générateur | Réglages nouveaux, avec essais pytest : `[graphql] union_results`, `rejections`, `edge_nodes`, `implementations`, `expand`, `omit_fields`, tables `[graphql.results]` et `[graphql.scalars]` ; fusion des champs de même nom entre fragments contrôlée ; chemin d'un cas dont l'adresse de base porte une étiquette d'adresse rendu avec la valeur de `[cases] config`. Sans ces réglages rien ne change : génération des connecteurs dont la description est au dépôt identique |
-| Cas écrits à la main | Trois cas (`close_account.rejection`, `initiate_credit_transfers.rejection`, `refund.null`), à côté des cas générés |
+| Cas écrits à la main | Cinq cas (`close_account.rejection`, `initiate_credit_transfers.rejection`, `update_account_settings.pending` et `.rejection`, `refund.null`), à côté des cas générés |
 | Exemples | Aucune donnée personnelle : valeurs « exemple », IBAN documentaire `FR76 3000 6000 0112 3456 7890 189` |
 | Catégorie, glossaire | Catégorie `banking` existante ; section `[banque]` ajoutée à `scripts/connect/glossaire.toml` |
 | Primitives | Aucune ajoutée au Core, à `lyxal_crypto` ni à `lyxal_outbound` ; aucun moyen d'authentification, format déclaré, table, fonction publique ni code d'erreur nouveau |

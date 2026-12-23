@@ -490,6 +490,19 @@ pub struct Errors {
     /// Pointeur JSON des erreurs d'utilisateur d'une mutation GraphQL (`graphql_errors` :
     /// `userErrors` de Shopify) ; une liste non vide est un refus.
     pub user_errors: Option<String>,
+    /// Résultat en union d'une mutation GraphQL (`graphql_errors` : succès ou rejets typés de
+    /// Swan) ; un membre rendu hors des succès est un refus du fournisseur.
+    pub rejection: Option<Rejection>,
+}
+
+/// Lecture du membre rendu d'une union GraphQL (`__typename` du résultat d'une mutation).
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Rejection {
+    /// Pointeur JSON du résultat de la mutation (`/data/<champ>`), dont `__typename` est lu.
+    pub pointer: String,
+    /// Noms des types de succès de l'union ; tout autre type rendu est un rejet.
+    pub success: Vec<String>,
 }
 
 /// Sortie déclarée.

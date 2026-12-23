@@ -1,0 +1,47 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {
+    "input": {
+      "accountId": "exemple",
+      "allowBulkCreditTransfersWithoutBeneficiaryVerification": false
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation UpdateAccountSettings($input: UpdateAccountSettingsInput!) {\n  updateAccountSettings(input: $input) {\n    __typename\n    ... on UpdateAccountSettingsSuccess { account { id number name holder { id } cashAccountType country paymentLevel currency createdAt updatedAt requiredConsentToFetchNewTransactions language legalRepresentativeMembership { id } paymentAccountType upgradedAt bankDetails BIC IBAN blockSDD creditLimitSettings { id } } }\n    ... on UpdateAccountSettingsConsentPending { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } }\n  }\n}",
+      "variables": {
+        "input": {
+          "accountId": "exemple",
+          "allowBulkCreditTransfersWithoutBeneficiaryVerification": false
+        }
+      },
+      "operationName": "UpdateAccountSettings"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "updateAccountSettings": {
+          "__typename": "AccountTypeNotEligibleRejection"
+        }
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED",
+  "provider_code": "AccountTypeNotEligibleRejection"
+}

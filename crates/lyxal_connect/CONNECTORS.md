@@ -11,7 +11,7 @@ Exemples : le connecteur d'essai [`connectors/test_echo/`](connectors/test_echo/
 formes : opérations déclarées, fonctions propres, pagination par curseur, en-tête `Link` et
 suite par une autre opération, en-tête JSON, formulaire en plusieurs parties, sortie binaire,
 déclencheurs), le connecteur d'essai [`connectors/test_shop/`](connectors/test_shop/) (adresses
-paramétrées et opérations GraphQL), le connecteur d'essai
+paramétrées et opérations GraphQL, dont une mutation à résultat en union), le connecteur d'essai
 [`connectors/test_auth/`](connectors/test_auth/) (installation d'application GitHub, clé
 composée, signature AWS SigV4, jeton fixe à gabarit d'en-tête, jeton de session) et les connecteurs du §13 ; leurs essais dans
 [`tests/connectors/`](tests/connectors/), [`tests/declarees.test.surql`](tests/declarees.test.surql)
@@ -225,7 +225,7 @@ Options de la pagination (lot F1) :
   jamais rendue (un service qui la répète ne fait pas tourner l'appelant en rond).
 
 **Erreurs** (`errors.style`, liste fermée ; `http_status` par défaut). Succès : statut 2xx (et
-`ok` vrai pour `slack_ok`, sans `errors` pour `graphql_errors`, code égal à `success` ou absent
+`ok` vrai pour `slack_ok`, sans `errors`, `userErrors` ni type de rejet pour `graphql_errors`, code égal à `success` ou absent
 pour `success_code`). Sinon un code de la liste fermée
 (§6.2), avec `details: { status, provider_code, retry_after }` :
 
@@ -236,7 +236,7 @@ pour `success_code`). Sinon un code de la liste fermée
 | `google` | `error.errors[0].reason`, `error.details[0].reason`, sinon `error.status` | 403 `rateLimitExceeded`, `userRateLimitExceeded`, `RATE_LIMIT_EXCEEDED` : débit ; 403 `insufficientPermissions`, `ACCESS_TOKEN_SCOPE_INSUFFICIENT` : portée manquante |
 | `graph` | `error.code` | 403 `Authorization_RequestDenied`, `ErrorAccessDenied`, `AccessDenied` : portée manquante |
 | `slack_ok` | `error` | `ratelimited` : débit ; `invalid_auth`, `not_authed`, `token_revoked`, `token_expired`, `account_inactive` : identifiants refusés ; `missing_scope` : portée manquante |
-| `graphql_errors` | `errors[0].extensions.code` ; `userErrors[0].code` | `THROTTLED` : débit (attente : `Retry-After`, sinon coût `extensions.cost` : coût demandé moins disponible, divisé par le débit de reconstitution) ; `UNAUTHENTICATED` : identifiants refusés ; `user_errors` (pointeur des `userErrors` d'une mutation) non vide : refus |
+| `graphql_errors` | `errors[0].extensions.code` ; `userErrors[0].code` ; nom du type de rejet rendu (`rejection`) | `THROTTLED` : débit (attente : `Retry-After`, sinon coût `extensions.cost` : coût demandé moins disponible, divisé par le débit de reconstitution) ; `UNAUTHENTICATED` : identifiants refusés ; `user_errors` (pointeur des `userErrors` d'une mutation) non vide : refus ; `rejection` (lot F2 : `{ pointer, success }`, résultat en union d'une mutation, §5.1) : `__typename` rendu hors des types de succès : refus `CONNECT_REMOTE_REJECTED`, jamais repris, nom du type en `provider_code` (jamais le libellé du rejet) |
 | `github` | `errors[0].code` (erreurs de validation `422`) | 403 avec `x-ratelimit-remaining: 0` ou `retry-after` : débit (attente : `Retry-After`, sinon `x-ratelimit-reset` moins l'heure) ; sinon règles de `http_status` |
 | `meta` | `error.code` (Graph API de Meta) | codes 4, 17, 32, 613, 80007, 130429, 131048, 131056 : débit ; 190 : identifiants refusés ; 10 et 200 à 299 : portée manquante |
 | `hubspot` | `category` | `RATE_LIMITS` : débit ; `MISSING_SCOPES` : portée manquante |
@@ -267,9 +267,9 @@ n'est construit à l'exécution. Méthode `POST`, corps JSON `{ query, variables
 
 Une mutation déclare en plus `"errors": { "style": "graphql_errors", "user_errors": "/data/productCreate/userErrors" }`.
 
-**Résultat en union d'une mutation** (Swan : un succès, ou un rejet typé `… Rejection` rendu dans
-un `200` sans `errors`). Aucun style d'erreur ne lit le membre rendu d'une union. Le document ne
-sélectionne donc que le membre de succès, et la sortie pointe **un champ du succès** :
+**Résultat en union d'une mutation** (lot F2 ; Swan : un succès, ou un rejet typé `… Rejection`
+rendu dans un `200` sans `errors`). Le document sélectionne `__typename` et les seuls membres de
+succès ; le style `graphql_errors` lit le membre rendu par `rejection` :
 
 ```json
 {
@@ -278,14 +278,29 @@ sélectionne donc que le membre de succès, et la sortie pointe **un champ du su
     "query": "mutation CloseAccount($input: CloseAccountInput!) { closeAccount(input: $input) { __typename ... on CloseAccountSuccessPayload { consent { id status consentUrl } } } }",
     "variables": { "input": "input.input" } } } },
   "output": { "pointer": "/data/closeAccount/consent", "key": "consent" },
-  "errors": { "style": "graphql_errors" }
+  "errors": { "style": "graphql_errors",
+              "rejection": { "pointer": "/data/closeAccount", "success": ["CloseAccountSuccessPayload"] } }
 }
 ```
 
-Un rejet rend `{ "data": { "closeAccount": { "__typename": "AccountNotFoundRejection" } } }` : le
-pointeur est sans valeur, l'appelant reçoit `CONNECT_RESPONSE_INVALID` (détail `status: 200`),
-jamais un succès. Le motif du rejet n'est pas rendu (ROADMAP, « Points soumis au CTO »). Un champ
-de succès **nul** (consentement facultatif d'un remboursement) est une valeur : il est rendu.
+* `rejection.pointer` : pointeur du résultat de la mutation (`/data/<champ>`) ; `rejection.success` :
+  noms des types de succès de l'union (1 à 16 noms GraphQL distincts). Contrôle du paquet :
+  style `graphql_errors`, effet `write`, document qui sélectionne `__typename`.
+* Réponse `2xx` sans `errors` dont le `__typename` au pointeur est un texte hors de `success` :
+  refus `CONNECT_REMOTE_REJECTED`, jamais repris, avec `details: { status, provider_code }` où
+  `provider_code` est **le nom du type rendu** (`AccountNotFoundRejection`) s'il a la forme d'un
+  nom GraphQL (128 caractères au plus), omis sinon. Un rejet
+  `{ "data": { "closeAccount": { "__typename": "AccountNotFoundRejection" } } }` sort donc en
+  refus du service avec son type.
+* **Rien d'un rejet n'est sélectionné ni rendu** : son libellé (`message`) et ses champs peuvent
+  porter des données personnelles ; le type suffit à l'appelant pour décider.
+* Type de succès, ou résultat sans `__typename` lisible (nul, absent) : aucun rejet lu, la
+  sortie décide — un pointeur sans valeur donne `CONNECT_RESPONSE_INVALID`, un champ de succès
+  **nul** (consentement facultatif d'un remboursement) est une valeur et est rendu. Les
+  `errors` GraphQL et les statuts HTTP gardent leurs règles et passent avant le membre rendu.
+* Plusieurs succès sans champ commun (`updateAccountSettings` de Swan : compte modifié, ou
+  consentement attendu) : la sortie pointe le résultat entier (`/data/<champ>`), rendu avec son
+  `__typename`.
 
 **Sortie** (`output`) : la valeur au pointeur JSON `pointer` du corps (défaut : le corps entier ;
 pointeur sans valeur : `CONNECT_RESPONSE_INVALID`), rendue sous la clé `key` si elle est donnée.
@@ -584,7 +599,8 @@ le premier point :
 `connection` : `static` (connexion par clé, `auth_mode`, `config`) ou `oauth` (connexion OAuth
 aux portées `scopes`, jeton `jeton-essai`) ; `request` : méthode, chemin reçu par le fournisseur,
 `query`, `headers`, `headers_present`, `body_json`, `body_form` ou `body_contains` ; `output` (et
-`next`) ou `error` ; `requests` (facultatif, 1 par défaut) : nombre de requêtes attendues, la
+`next`) ou `error` (avec `provider_code`, facultatif : code du fournisseur attendu dans le
+détail de l'erreur, type d'un rejet GraphQL) ; `requests` (facultatif, 1 par défaut) : nombre de requêtes attendues, la
 réponse étant servie autant de fois (un `429` est repris trois fois par le transport avant
 `CONNECT_REMOTE_RATE_LIMITED`) ; moyen `session` : `credentials.parts` (parties saisies du
 cas) et `login` (`request` attendue et `response` servie de l'appel de connexion, joué une fois
@@ -628,12 +644,13 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   résultat a `userErrors`). Noms : `<champ>_list`, `<champ>_get`, mutation en `snake_case`.
   **Résultats en union** (lot C6 bis, Swan ; réglages ci-dessous) : avec `[graphql]
   union_results`, une union est développée par fragments (`__typename`, puis `... on Membre`).
-  Une requête rend l'union entière. Une **mutation** dont l'union réunit un succès et des rejets
-  typés (membres reconnus par `rejections`) ne sélectionne que le succès, et sa sortie pointe le
-  champ du succès (son seul champ, sinon celui que nomme `[graphql.results]`) : un rejet rendu
-  dans un `200`, qui ne porte pas ce champ, donne `CONNECT_RESPONSE_INVALID` au lieu de passer
-  pour un succès (§5.1). Une mutation sans champ de succès unique est signalée au rapport (à
-  régler ou à exclure). Deux fragments d'une même sélection ne gardent un champ de même nom que
+  Une requête rend l'union entière. Une **mutation** dont l'union réunit des succès et des rejets
+  typés (membres reconnus par `rejections`) ne sélectionne que `__typename` et les succès, et
+  déclare `errors.rejection` (pointeur du résultat, noms des succès ; lot F2, §5.1) : un rejet
+  rendu dans un `200` sort en `CONNECT_REMOTE_REJECTED` avec le nom de son type, rien d'un rejet
+  n'est sélectionné. Sa sortie pointe le champ du succès (son seul champ, sinon celui que nomme
+  `[graphql.results]`) ; sans champ de succès unique, le membre de succès rendu sort entier
+  (signalé au rapport). Deux fragments d'une même sélection ne gardent un champ de même nom que
   s'il a la même forme (règle de fusion des champs de GraphQL) : le second est écarté et signalé.
 * **Discovery** : une opération par méthode (noms tirés de l'identifiant : `calendars.events.list`
   → `calendar_event_list`, service = première ressource) ; `{+nom}` remplacé par `flatPath` ;
@@ -670,9 +687,10 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
 * **Réglages** (`generate.toml`) : `[graphql]` (`path`, `title`, `version`, `skip_connections` :
   connexions imbriquées jamais sélectionnées dans les documents, `page_size` : valeur par défaut
   de `first` des connexions de premier niveau ; `union_results` : unions développées par
-  fragments, `rejections` : expression régulière des membres de rejet d'une union de mutation,
-  `[graphql.results]` : `"mutation <champ>" = "<champ du succès>"` quand le succès porte plusieurs
-  champs ; `edge_nodes` : nœuds des arêtes d'une connexion sélectionnés comme des objets de
+  fragments, `rejections` : expression régulière des membres de rejet d'une union de mutation
+  (lus par `errors.rejection`, jamais sélectionnés),
+  `[graphql.results]` : `"mutation <champ>" = "<champ du succès>"` pour rendre un seul champ d'un
+  succès qui en porte plusieurs ; `edge_nodes` : nœuds des arêtes d'une connexion sélectionnés comme des objets de
   premier niveau (connexion sans `nodes`) ; `implementations` : expression régulière des
   implémentations d'une interface dont les champs propres sont sélectionnés par fragment ;
   `expand` : types toujours développés au-delà de la profondeur 2 ; `omit_fields` : champs
@@ -1019,7 +1037,7 @@ téléchargement).
 | [`sumup`](connectors/sumup/) | 10 services (généré ; Apache 2.0, recopiée) | Clé d'API en `Bearer` ; OAuth 2.0 par code | 45 : générées ; 3 exclues (données de carte, session Apple Pay, jeton du marchand) | Ventes par `pagination_token` ; historique des transactions sans pagination déclarée ; portées en alternatives offertes, non exigées ; essai `membership_list` ; pas de « qui suis-je » |
 | [`helloasso`](connectors/helloasso/) | 8 services (généré ; non recopiée, aucune licence) | Application `client_credentials` ; OAuth 2.0 PKCE (partenaire, compte extérieur = association liée) | 32 : générées ; 4 exclues (remboursement à authentification forte, réponses portant la clé de signature) | Listes par pages `pageIndex` comptées depuis 1 ; annuaire et associations d'un partenaire suivis par `continuationToken` jusqu'à la page vide (`stop_on_empty`) ; recherches en `POST` en lecture (`[effects]`) ; déclencheur `notifications` (`webhook_manual`, `x-ha-signature`, clé de signature du partenaire saisie) ; essai `organization_category_list` ; pas de « qui suis-je » |
 | [`spendesk`](connectors/spendesk/) | 14 services (généré ; non recopiée, aucune licence) | Application `client_credentials` (clé d'API, Basic) ; OAuth 2.0 PKCE | 107 : générées ; 17 exclues (points de jeton, MCP, webhooks qui rendent leur secret, téléversements par adresse signée, dépréciées) | Listes de la version 2 par curseur avec `has_more` ; listes de la version 1 par pages jusqu'au total rendu (`pagination.total` : `/meta/pagination/total`, 30 par page par défaut ; plan comptable par décalage jusqu'à `/totalResults`) ; en-tête `X-Company-Id` en entrée ; essai `wallet_summary_get` ; pas de « qui suis-je » |
-| [`swan`](connectors/swan/) | 16 services (généré depuis le schéma GraphQL « Partner » de Swan, licence MIT, recopié dans `specs/swan/`) | Jeton de projet (application `client_credentials`, identifiants dans le corps) ; jeton d'utilisateur OAuth 2.0 par code (`openid offline`, sans PKCE) | 165 : générées ; 50 exclues (dépréciées, parcours sans jeton, numéros de carte, secrets des webhooks, téléversements par adresse signée, consentement par signature du serveur, annoncées mais pas servies) | Environnement `live-partner` ou `sandbox-partner` en étiquette d'adresse ; mutations à résultat en union : sortie au champ du succès, rejet typé dans un `200` rendu en `CONNECT_RESPONSE_INVALID` ; adresse de consentement `consentUrl` rendue ; connexions Relay par arêtes ; essai `project_info_get` ; pas de « qui suis-je » |
+| [`swan`](connectors/swan/) | 16 services (généré depuis le schéma GraphQL « Partner » de Swan, licence MIT, recopié dans `specs/swan/`) | Jeton de projet (application `client_credentials`, identifiants dans le corps) ; jeton d'utilisateur OAuth 2.0 par code (`openid offline`, sans PKCE) | 166 : générées ; 49 exclues (dépréciées, parcours sans jeton, numéros de carte, secrets des webhooks, téléversements par adresse signée, consentement par signature du serveur, annoncées mais pas servies) | Environnement `live-partner` ou `sandbox-partner` en étiquette d'adresse ; mutations à résultat en union : sortie au champ du succès, rejet typé dans un `200` rendu en `CONNECT_REMOTE_REJECTED` avec le nom de son type (`errors.rejection`, lot F2) ; webhook saisi `events` (secret partagé `x-swan-secret`) ; adresse de consentement `consentUrl` rendue ; connexions Relay par arêtes ; essai `project_info_get` ; pas de « qui suis-je » |
 | [`evoliz`](connectors/evoliz/) | 28 services (généré ; non recopiée, aucune licence) | `session` : clé publique et clé secrète, jeton de 20 minutes par `POST /api/login`, déconnexion `DELETE /api/v1/token` | 226 : générées ; 10 exclues (connexion et révocation du jeton, création d'une clé d'API qui rend son secret, clé d'un tiers en entrée, envois `multipart/form-data`, dépréciée) | Listes par l'adresse complète `links.next` ; erreurs `{ error, message }` ; débit d'une requête par seconde (rafale 20) ; téléphones en texte libre ; essai `company_list` ; pas de « qui suis-je » |
 | [`alma`](connectors/alma/) | 3 services (généré depuis 17 blocs OpenAPI de la référence ; non recopiés, aucune licence) | Clé d'API, en-tête `Authorization: Alma-Auth <clé>` (`token_template`) | 16 : générées ; 1 exclue (dépréciée) | Description publique mince (réponses non décrites) ; listes `{ data, has_more }` par `starting_after` ; éligibilité en `POST` en lecture (`[effects]`) ; essai `payment_list` ; pas de « qui suis-je » ; débit et bac à sable non déclarés |
 | [`chorus_pro`](connectors/chorus_pro/) | `invoices`, `payment_requests` (généré depuis la description Swagger 2.0 de l'API « Factures », copie publique de betagouv ; non recopiée, aucune licence) | Application PISTE `client_credentials` **et** en-tête joint `cpro-account` (Base64 de `login:mot de passe` du compte technique, parties dans `lyxal_secrets`) | 22 : générées, toutes en `POST` (12 lectures par `[effects]`) | Environnement de PISTE en deux étiquettes d'adresse (`environment`, `oauth_environment`) ; refus rendu dans un `200` par `codeRetour` ≠ 0 lu par le style d'erreur `success_code` (aucune fonction propre) ; contenus de fichier en Base64 (`fichier_facture`, `fichier_flux`) de 4 000 000 de caractères au plus (`[inputs] base64_content`) ; recherches paginées par leurs entrées ; essai `invoice_supplier_search` ; pas de « qui suis-je » ; débit non déclaré |
@@ -1043,7 +1061,8 @@ poignée de main `dropbox_challenge`, `X-Dropbox-Signature`) ; `brevo` → `tran
 `pennylane` → `events` (abonnement `pennylane_webhook_subscription`, `X-Pennylane-Signature`) ;
 `shopify` → `events` (abonnement `shopify_webhook_subscription` par sujet, `X-Shopify-Hmac-Sha256`
 en Base64, secret de l'application saisi, identifiant `X-Shopify-Webhook-Id`, sujet
-`X-Shopify-Topic`). Déclencheurs par interrogation (§15) : `google` → `gmail_messages` (historique Gmail,
+`X-Shopify-Topic`) ; `swan` → `events` (webhook saisi, secret partagé choisi dans Swan et saisi,
+vérifié en `shared_token` sur `x-swan-secret`, identifiant `/eventId`, type `/eventType`). Déclencheurs par interrogation (§15) : `google` → `gmail_messages` (historique Gmail,
 curseur `historyId`), `calendar_changes` (Agenda, curseur `syncToken`) et `drive_changes` (Drive,
 curseur `pageToken` de `changes.getStartPageToken` puis `newStartPageToken`) ; `microsoft` →
 `mail_changes`, `calendar_changes` et `drive_changes` (requêtes delta, curseur `@odata.deltaLink` ;

@@ -424,11 +424,13 @@ Amount = "string"
             operations = workspace.operations()
             close = operations["close_account"]
             document = close["http"]["body"]["graphql"]["query"]
-            # Le succès seul est sélectionné : un rejet rend un objet sans le champ pointé
+            # Le succès seul est sélectionné avec __typename : le membre rendu est lu par
+            # errors.rejection, rien d'un rejet (libellé) n'est demandé
             self.assertIn("__typename\n    ... on CloseSuccess { consent { id consentUrl } }", document)
             self.assertNotIn("Rejection", document)
             self.assertEqual(close["output"]["pointer"], "/data/closeAccount/consent")
-            self.assertEqual(close["errors"], {"style": "graphql_errors"})
+            self.assertEqual(close["errors"], {"style": "graphql_errors",
+                                               "rejection": {"pointer": "/data/closeAccount", "success": ["CloseSuccess"]}})
             case = workspace.case("close_account")
             self.assertEqual(case["response"]["body"]["data"]["closeAccount"]["__typename"], "CloseSuccess")
             self.assertEqual(case["output"], {"consent": {"id": "id-1", "consentUrl": "exemple"}})
@@ -436,25 +438,43 @@ Amount = "string"
             send = operations["send_money"]
             self.assertEqual(send["output"]["pointer"], "/data/sendMoney/payment")
             self.assertIn("... on SendSuccess { payment {", send["http"]["body"]["graphql"]["query"])
-            # Union sans rejet : même règle, sans la note des rejets
+            self.assertEqual(send["errors"]["rejection"], {"pointer": "/data/sendMoney", "success": ["SendSuccess"]})
+            # Union sans rejet : même sortie, aucun membre à lire
             self.assertEqual(operations["rename_account"]["output"]["pointer"], "/data/renameAccount/account")
+            self.assertEqual(operations["rename_account"]["errors"], {"style": "graphql_errors"})
+            # Requête à résultat en union : jamais de rejet déclaré
+            self.assertEqual(operations["iban_check_get"]["errors"], {"style": "graphql_errors"})
             self.assertNotIn("open_account", operations)
             coverage = workspace.coverage()
-            self.assertIn("mutations à résultat en union ([graphql] union_results) : 2 dont la sortie pointe le champ du succès", coverage)
+            self.assertIn("mutations à résultat en union ([graphql] union_results) : 2 dont les rejets typés sont lus par errors.rejection", coverage)
+            self.assertIn("nom du type en provider_code ; rien d'un rejet n'est sélectionné) ; 2 dont la sortie pointe le champ du succès", coverage)
             self.assertNotIn("sans champ de succès unique", coverage)
         finally:
             workspace.close()
 
-    def test_success_without_single_field_is_reported(self):
+    def test_success_without_single_field_is_rendered_whole(self):
         workspace = self.workspace(self.GRAPHQL.split("[graphql.results]")[0])
         try:
             self.assertEqual(workspace.run(), 0)
             operations = workspace.operations()
-            self.assertEqual(operations["send_money"]["output"]["pointer"], "/data/sendMoney")
-            self.assertEqual(operations["open_account"]["output"]["pointer"], "/data/openAccount")
-            self.assertIn("... on OpenPending { consent { id consentUrl } }", operations["open_account"]["http"]["body"]["graphql"]["query"])
-            self.assertIn("sans champ de succès unique (union rendue entière : un rejet passerait pour un succès ; "
-                          "à régler par [graphql.results] ou à exclure) : openAccount, sendMoney", workspace.coverage())
+            # Succès à plusieurs champs, ou plusieurs succès : le membre de succès rendu sort
+            # entier ; les rejets sont lus par leur type, jamais sélectionnés
+            send = operations["send_money"]
+            self.assertEqual(send["output"]["pointer"], "/data/sendMoney")
+            self.assertEqual(send["errors"]["rejection"], {"pointer": "/data/sendMoney", "success": ["SendSuccess"]})
+            opened = operations["open_account"]
+            document = opened["http"]["body"]["graphql"]["query"]
+            self.assertEqual(opened["output"]["pointer"], "/data/openAccount")
+            self.assertEqual(opened["errors"]["rejection"], {"pointer": "/data/openAccount", "success": ["OpenSuccess", "OpenPending"]})
+            self.assertIn("... on OpenPending { consent { id consentUrl } }", document)
+            self.assertNotIn("Rejection", document)
+            self.assertNotIn("message", document)
+            case = workspace.case("open_account")
+            self.assertEqual(case["output"]["open_account"]["__typename"], "OpenSuccess")
+            coverage = workspace.coverage()
+            self.assertIn("mutations à résultat en union ([graphql] union_results) : 3 dont les rejets typés sont lus par errors.rejection", coverage)
+            self.assertIn("sans champ de succès unique (membre de succès rendu entier, avec __typename ; "
+                          "un champ se choisit par [graphql.results]) : openAccount, sendMoney", coverage)
         finally:
             workspace.close()
 

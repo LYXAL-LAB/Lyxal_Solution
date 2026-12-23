@@ -26,12 +26,16 @@
         AND $pkg.header.auth[1].pkce = "none" AND $pkg.header.auth[1].client_auth = "client_secret_post"
         AND $pkg.header.auth[1].default_scopes == ["openid", "offline"]
         AND $pkg.header.test.operation = "project_info_get" AND $pkg.header.whoami IS NONE
-        AND $pkg.header.triggers IS NONE
-        AND array::len($pkg.operations) = 165
+        AND $pkg.header.triggers == [{ id: "events", kind: "webhook_manual", verification: "shared_token", signature: { header: "x-swan-secret" }, secret: "supplied", event_id: "/eventId", event_type: "/eventType", labels: { name: "connect.swan.events" } }]
+        AND fn::connect_trigger_problems($pkg.header.triggers[0]) == []
+        AND array::len($pkg.operations) = 166
         AND array::len(array::distinct($pkg.operations.service)) = 16
         AND $pkg.operations.id CONTAINSALL ["project_info_get", "account_list", "transaction_list", "initiate_credit_transfers", "close_account", "add_card", "iban_validation_get"]
         -- Numéros de carte, secrets des webhooks, consentement par signature du serveur, parcours sans jeton : exclus
-        AND $pkg.operations.id CONTAINSNONE ["view_card_numbers", "view_physical_card_pin", "add_webhook_subscription", "update_webhook_subscription", "probe_webhook_endpoint", "grant_consent_with_server_signature", "request_terminal_connection_token", "verify_beneficiary", "update_account_settings", "generate_supporting_document_upload_url"]
+        AND $pkg.operations.id CONTAINSNONE ["view_card_numbers", "view_physical_card_pin", "add_webhook_subscription", "update_webhook_subscription", "probe_webhook_endpoint", "grant_consent_with_server_signature", "request_terminal_connection_token", "verify_beneficiary", "generate_supporting_document_upload_url"]
+        -- Mutations à résultat en union : rejets typés lus par leur type, jamais sélectionnés
+        AND array::len($pkg.operations[WHERE errors.rejection IS NOT NONE]) = 105
+        AND array::len($pkg.operations[WHERE errors.rejection IS NOT NONE AND (effect != "write" OR !string::starts_with(errors.rejection.pointer, "/data/") OR !string::contains(http.body.graphql.query, "__typename") OR string::contains(http.body.graphql.query, "Rejection"))]) = 0
         AND array::len($pkg.operations[WHERE errors.style != "graphql_errors"]) = 0
         AND array::len($pkg.operations[WHERE http.method != "POST" OR http.path != ["graphql"]]) = 0
         -- Aucun champ de secret dans un document
@@ -58,7 +62,7 @@
         AND $last.data.output.accounts.node.id == ["compte-3"] AND $last.data.next IS NONE;
 };
 
--- test: mutation à résultat en union : succès pointé avec l'adresse de consentement, rejet typé rendu dans un 200 refusé
+-- test: mutation à résultat en union : succès pointé avec l'adresse de consentement, rejet typé rendu dans un 200 en refus du service avec le nom de son type
 -- en tant que: runner
 {
     LET $pkg = fn::test_connector_swan();
@@ -67,8 +71,13 @@
     LET $respond = |$operation: object, $body: any| fn::connect_declared_response($operation, { response: { status: 200, headers: {}, body: $body }, input: {}, language: "fr" });
     LET $consent = { id: "consentement-1", status: "Created", consentUrl: "https://identity.swan.io/consent?consentId=consentement-1" };
     LET $closed = $respond($close, { data: { closeAccount: { __typename: "CloseAccountSuccessPayload", consent: $consent } } });
-    -- Rejet typé de Swan : 200, membre de rejet de l'union ; le document ne sélectionne que le succès
+    -- Rejet typé de Swan : 200, membre de rejet de l'union ; le document ne sélectionne que le
+    -- succès, le type rendu est lu (errors.rejection), jamais un libellé
     LET $rejected = $respond($close, { data: { closeAccount: { __typename: "AccountNotFoundRejection" } } });
+    -- Plusieurs succès sans champ commun : membre de succès rendu entier
+    LET $settings = array::find($pkg.operations, |$o| $o.id = "update_account_settings");
+    LET $pending = $respond($settings, { data: { updateAccountSettings: { __typename: "UpdateAccountSettingsConsentPending", consent: $consent } } });
+    LET $ineligible = $respond($settings, { data: { updateAccountSettings: { __typename: "AccountTypeNotEligibleRejection" } } });
     LET $empty = $respond($close, { data: { closeAccount: {} } });
     LET $sent = $respond($transfer, { data: { initiateCreditTransfers: { __typename: "InitiateCreditTransfersSuccessPayload", payment: { id: "paiement-1", statusInfo: { status: "ConsentPending", __typename: "PaymentConsentPending", consent: $consent } } } } });
     LET $refused = $respond($transfer, { data: { initiateCreditTransfers: { __typename: "ForbiddenRejection" } } });
@@ -81,12 +90,18 @@
         AND string::contains($close.http.body.graphql.query, "consentUrl")
         AND !string::contains($close.http.body.graphql.query, "Rejection")
         AND $closed.ok AND $closed.data.output.consent.consentUrl = "https://identity.swan.io/consent?consentId=consentement-1"
-        AND !$rejected.ok AND $rejected.error.code = "CONNECT_RESPONSE_INVALID" AND $rejected.error.details == { status: 200 }
+        AND $close.errors == { style: "graphql_errors", rejection: { pointer: "/data/closeAccount", success: ["CloseAccountSuccessPayload"] } }
+        AND !$rejected.ok AND $rejected.error.code = "CONNECT_REMOTE_REJECTED" AND $rejected.error.details == { status: 200, provider_code: "AccountNotFoundRejection" }
+        AND $settings.output.pointer = "/data/updateAccountSettings"
+        AND $settings.errors.rejection.success == ["UpdateAccountSettingsSuccess", "UpdateAccountSettingsConsentPending"]
+        AND !string::contains($settings.http.body.graphql.query, "Rejection")
+        AND $pending.ok AND $pending.data.output.update_account_settings.consent.consentUrl = "https://identity.swan.io/consent?consentId=consentement-1"
+        AND !$ineligible.ok AND $ineligible.error.code = "CONNECT_REMOTE_REJECTED" AND $ineligible.error.details.provider_code = "AccountTypeNotEligibleRejection"
         AND !$empty.ok AND $empty.error.code = "CONNECT_RESPONSE_INVALID"
         AND $transfer.output.pointer = "/data/initiateCreditTransfers/payment"
         AND string::contains($transfer.http.body.graphql.query, "... on PaymentConsentPending { consent {")
         AND $sent.ok AND $sent.data.output.payment.statusInfo.consent.consentUrl = "https://identity.swan.io/consent?consentId=consentement-1"
-        AND !$refused.ok AND $refused.error.code = "CONNECT_RESPONSE_INVALID"
+        AND !$refused.ok AND $refused.error.code = "CONNECT_REMOTE_REJECTED" AND $refused.error.details.provider_code = "ForbiddenRejection"
         AND $refunded.ok AND $refunded.data.output == { consent: NULL }
         -- Consentement d'un mandat créé avec une source d'alimentation : état du mandat développé
         AND string::contains($funding.http.body.graphql.query, "... on PaymentMandateConsentPendingStatusInfo { consent {");

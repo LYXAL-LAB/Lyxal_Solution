@@ -1,0 +1,90 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox-partner"
+  },
+  "input": {
+    "input": {
+      "accountId": "exemple",
+      "allowBulkCreditTransfersWithoutBeneficiaryVerification": false
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sandbox-partner/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation UpdateAccountSettings($input: UpdateAccountSettingsInput!) {\n  updateAccountSettings(input: $input) {\n    __typename\n    ... on UpdateAccountSettingsSuccess { account { id number name holder { id } cashAccountType country paymentLevel currency createdAt updatedAt requiredConsentToFetchNewTransactions language legalRepresentativeMembership { id } paymentAccountType upgradedAt bankDetails BIC IBAN blockSDD creditLimitSettings { id } } }\n    ... on UpdateAccountSettingsConsentPending { consent { id requireSCA status createdAt updatedAt startedAt expiredAt purpose consentUrl redirectUrl userId user { id } challenge acceptedAt refusedAt canceledAt } }\n  }\n}",
+      "variables": {
+        "input": {
+          "accountId": "exemple",
+          "allowBulkCreditTransfersWithoutBeneficiaryVerification": false
+        }
+      },
+      "operationName": "UpdateAccountSettings"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "updateAccountSettings": {
+          "__typename": "UpdateAccountSettingsConsentPending",
+          "consent": {
+            "id": "consentement-1",
+            "requireSCA": true,
+            "status": "Created",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "updatedAt": "2026-01-15T10:00:00Z",
+            "startedAt": null,
+            "expiredAt": null,
+            "purpose": "OptOutBulkVerificationOfPayee",
+            "consentUrl": "https://exemple.test/consentement?consentId=consentement-1",
+            "redirectUrl": "https://exemple.test/retour",
+            "userId": "utilisateur-1",
+            "user": {
+              "id": "utilisateur-1"
+            },
+            "challenge": null,
+            "acceptedAt": null,
+            "refusedAt": null,
+            "canceledAt": null
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "update_account_settings": {
+      "__typename": "UpdateAccountSettingsConsentPending",
+      "consent": {
+        "id": "consentement-1",
+        "requireSCA": true,
+        "status": "Created",
+        "createdAt": "2026-01-15T10:00:00Z",
+        "updatedAt": "2026-01-15T10:00:00Z",
+        "startedAt": null,
+        "expiredAt": null,
+        "purpose": "OptOutBulkVerificationOfPayee",
+        "consentUrl": "https://exemple.test/consentement?consentId=consentement-1",
+        "redirectUrl": "https://exemple.test/retour",
+        "userId": "utilisateur-1",
+        "user": {
+          "id": "utilisateur-1"
+        },
+        "challenge": null,
+        "acceptedAt": null,
+        "refusedAt": null,
+        "canceledAt": null
+      }
+    }
+  }
+}

@@ -410,7 +410,7 @@ fn shop_refused(edit: impl FnOnce(&mut BTreeMap<String, String>)) -> Vec<Violati
 #[test]
 fn address_labels_are_declared_used_and_placed() {
     let shop = ConnectorPackage::check(shop_files(), Some("test_shop")).expect("test_shop");
-    assert_eq!(shop.operations.len(), 3);
+    assert_eq!(shop.operations.len(), 4);
     let header = |edit: Box<dyn FnOnce(&mut Value)>| {
         shop_refused(|files| edit_json(files, "connector.json", edit))
     };
@@ -574,6 +574,52 @@ fn graphql_bodies_hold_one_literal_operation_matching_the_effect() {
         "declaration",
         "errors.user_errors"
     ));
+    // Membre rendu d'une union : style graphql_errors d'une mutation, `__typename` sélectionné,
+    // pointeur du résultat sous /data/, noms de types de succès distincts
+    let rejection = |edit: Box<dyn FnOnce(&mut Value)>| {
+        has(
+            &service(Box::new(|s| edit(&mut s["operations"][3]))),
+            "declaration",
+            "errors.rejection",
+        )
+    };
+    assert!(rejection(Box::new(
+        |op| op["errors"]["style"] = json!("http_status")
+    )));
+    assert!(rejection(Box::new(|op| op["errors"]["rejection"]
+        ["pointer"] =
+        json!("/productArchive"))));
+    assert!(rejection(Box::new(
+        |op| op["errors"]["rejection"]["success"] = json!([])
+    )));
+    assert!(rejection(Box::new(|op| op["errors"]["rejection"]
+        ["success"] =
+        json!(["Succès archivé"]))));
+    assert!(rejection(Box::new(|op| op["errors"]["rejection"]
+        ["success"] =
+        json!(["ProductArchiveSuccess", "ProductArchiveSuccess"]))));
+    assert!(rejection(Box::new(|op| op["errors"]["rejection"]
+        ["success"] = json!((0..17)
+        .map(|n| format!("Success{n}"))
+        .collect::<Vec<_>>()))));
+    assert!(rejection(Box::new(|op| {
+        op["http"]["body"]["graphql"]["query"] =
+        json!("mutation ProductArchive($id: ID!) { productArchive(id: $id) { ... on ProductArchiveSuccess { product { id } } } }")
+    })));
+    // Requête (lecture) : aucun résultat en union de succès et de rejets
+    assert!(has(
+        &service(Box::new(|s| s["operations"][0]["errors"] = json!({
+            "style": "graphql_errors",
+            "rejection": { "pointer": "/data/shop", "success": ["Shop"] }
+        }))),
+        "declaration",
+        "errors.rejection"
+    ));
+    // Clé inconnue de la lecture : paquet illisible
+    assert!(!service(Box::new(
+        |s| s["operations"][3]["errors"]["rejection"]["message"] = json!("/message")
+    ))
+    .is_empty());
     // Fragments permis, chaînes et commentaires sans effet sur le compte des opérations
     let mut files = shop_files();
     edit_json(&mut files, "services/admin.json", |s| {
