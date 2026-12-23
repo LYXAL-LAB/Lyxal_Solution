@@ -222,6 +222,115 @@ fn twilio_signs_the_url_and_sorted_form_parameters_with_sha1() {
     );
 }
 
+fn svix() -> Value {
+    json!({ "verification": "hmac", "secret": "supplied", "signature": {
+        "header": "svix-signature", "id_header": "svix-id", "timestamp_header": "svix-timestamp",
+        "content": "id.timestamp.body", "encoding": "base64",
+        "secret_encoding": "base64", "secret_prefix": "whsec_",
+        "list": { "form": "versioned", "signature": "v1" }
+    } })
+}
+
+#[test]
+fn svix_signs_the_id_the_timestamp_and_the_body_with_the_decoded_secret() {
+    // Exemple public de la documentation de Svix (« Verifying webhooks manually »)
+    const STAMP: i64 = 1_614_265_330;
+    let key = "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw";
+    let body = br#"{"test": 2432232314}"#;
+    let good = "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE=";
+    let sent = |signature: &str| {
+        headers(&[
+            ("svix-id", "msg_p5jXN8AQM9LWM0D4loKWxJek"),
+            ("svix-timestamp", &STAMP.to_string()),
+            ("svix-signature", signature),
+        ])
+    };
+    let ok = sent(good);
+    assert_eq!(check(&svix(), &message(&ok, body), key, STAMP), Ok(()));
+    // Préfixe du secret facultatif dans la saisie
+    assert_eq!(
+        check(&svix(), &message(&ok, body), &key["whsec_".len()..], STAMP),
+        Ok(())
+    );
+    // Une des signatures de la liste suffit (rotation chez l'expéditeur) ; autre version ignorée
+    let rotated = sent(&format!("v1,AAAA v2,BBBB {good}"));
+    assert_eq!(check(&svix(), &message(&rotated, body), key, STAMP), Ok(()));
+    for wrong in [
+        "v1,AAAA",
+        "v2,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE=",
+        "g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE=",
+        "",
+    ] {
+        let refused = sent(wrong);
+        assert_eq!(
+            check(&svix(), &message(&refused, body), key, STAMP),
+            Err(Refusal::Signature),
+            "{wrong}"
+        );
+    }
+    // Corps, identifiant ou secret changés : signature fausse ; secret qui ne se décode pas
+    assert_eq!(
+        check(&svix(), &message(&ok, b"{}"), key, STAMP),
+        Err(Refusal::Signature)
+    );
+    let other_id = headers(&[
+        ("svix-id", "msg_autre"),
+        ("svix-timestamp", &STAMP.to_string()),
+        ("svix-signature", good),
+    ]);
+    assert_eq!(
+        check(&svix(), &message(&other_id, body), key, STAMP),
+        Err(Refusal::Signature)
+    );
+    let no_id = headers(&[
+        ("svix-timestamp", &STAMP.to_string()),
+        ("svix-signature", good),
+    ]);
+    assert_eq!(
+        check(&svix(), &message(&no_id, body), key, STAMP),
+        Err(Refusal::Signature)
+    );
+    for bad in [
+        "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSx",
+        "whsec_pas du base64 !",
+    ] {
+        assert_eq!(
+            check(&svix(), &message(&ok, body), bad, STAMP),
+            Err(Refusal::Signature)
+        );
+    }
+    // Horodatage : exigé, dans la tolérance
+    assert_eq!(
+        check(
+            &svix(),
+            &message(&ok, body),
+            key,
+            STAMP + TOLERANCE_SECONDS + 1
+        ),
+        Err(Refusal::Timestamp)
+    );
+    let no_stamp = headers(&[
+        ("svix-id", "msg_p5jXN8AQM9LWM0D4loKWxJek"),
+        ("svix-signature", good),
+    ]);
+    assert_eq!(
+        check(&svix(), &message(&no_stamp, body), key, STAMP),
+        Err(Refusal::Timestamp)
+    );
+    // Forme de liste ou encodage du secret inconnus du binaire : jamais acceptés
+    for (path, value) in [
+        ("/signature/list/form", "spaced"),
+        ("/signature/secret_encoding", "hex"),
+    ] {
+        let mut unknown = svix();
+        *unknown.pointer_mut(path).expect("champ") = json!(value);
+        assert_eq!(
+            check(&unknown, &message(&ok, body), key, STAMP),
+            Err(Refusal::Signature)
+        );
+    }
+}
+
 #[test]
 fn ed25519_and_rsa_signatures_are_verified_with_the_supplied_public_key() {
     let body = br#"{"type":1}"#;

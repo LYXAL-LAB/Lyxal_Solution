@@ -349,6 +349,29 @@
       "event_id": "/MessageSid"
     },
     {
+      "id": "svix",
+      "kind": "webhook_manual",
+      "verification": "hmac",
+      "signature": {
+        "header": "svix-signature",
+        "id_header": "svix-id",
+        "timestamp_header": "svix-timestamp",
+        "content": "id.timestamp.body",
+        "encoding": "base64",
+        "secret_encoding": "base64",
+        "secret_prefix": "whsec_",
+        "list": {
+          "form": "versioned",
+          "signature": "v1"
+        }
+      },
+      "secret": "supplied",
+      "event_id_headers": [
+        "svix-id"
+      ],
+      "event_type": "/type"
+    },
+    {
       "id": "repo",
       "kind": "webhook_subscription",
       "verification": "hmac",

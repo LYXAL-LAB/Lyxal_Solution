@@ -1,0 +1,65 @@
+{
+  "operations": [
+    {
+      "id": "lire",
+      "effect": "read",
+      "scopes": [],
+      "labels": {
+        "fr": "Lire",
+        "en": "Read"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    },
+    {
+      "id": "lister",
+      "effect": "read",
+      "scopes": [],
+      "labels": {
+        "fr": "Lister",
+        "en": "List"
+      },
+      "input": {
+        "fields": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 50
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "items"
+        ],
+        "query": {
+          "pageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size",
+        "total": "/meta/total"
+      },
+      "max_pages": 10,
+      "output": {
+        "pointer": "/data",
+        "key": "items"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

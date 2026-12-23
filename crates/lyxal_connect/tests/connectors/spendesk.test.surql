@@ -1,7 +1,8 @@
 -- lyxal-test: assertions
 -- Connecteur spendesk (lot C6, banque et paiement) : connecteur entièrement déclaré (aucune
 -- fonction propre) ; API publique de Spendesk, clé d'API en connexion d'application ou OAuth 2.0
--- par code avec PKCE, listes de la version 2 par curseur, listes de la version 1 rendues entières.
+-- par code avec PKCE, listes de la version 2 par curseur, listes de la version 1 par pages jusqu'au
+-- total rendu (pagination total, lot F1).
 -- connecteurs: spendesk
 --
 -- identité runner: { "id": "connect_runner:runner" }
@@ -25,12 +26,15 @@
         AND array::all($pkg.operations, |$o| $o.http.base_url IS NONE)
         AND ($op("invoice_list")).pagination == { style: "cursor_param", param: "cursor", next: "/meta/pagination/nextCursor", has_more: "/meta/pagination/hasNextPage" }
         AND ($op("payable_search")).pagination == { style: "body_cursor", field: "cursor", next: "/nextCursor" } AND ($op("payable_search")).effect = "read"
-        AND ($op("supplier_list")).pagination IS NONE AND ($op("supplier_list")).output IS NONE
+        AND ($op("supplier_list")).pagination == { style: "page_number", param: "page", size: "input.page_size", total: "/meta/pagination/total" } AND ($op("supplier_list")).output == { pointer: "/data", key: "suppliers" }
+        AND ($op("supplier_list")).input.fields.page_size.default = 30
+        AND ($op("account_list")).pagination == { style: "offset_limit", param: "offset", size: "input.fetch", total: "/totalResults" }
+        AND array::len(array::filter($pkg.operations, |$o| $o.pagination.total IS NOT NONE)) = 14
         AND ($op("wallet_summary_get")).scopes == ["wallet-summary:read"]
         AND ($op("user_role_update")).scopes == ["experimental:user:role:manage"];
 };
 
--- test: opérations déclarées : factures par curseur, recherche des pièces de dépense, fournisseurs rendus entiers, erreurs
+-- test: opérations déclarées : factures par curseur, recherche des pièces de dépense, fournisseurs par pages jusqu'au total, erreurs
 -- en tant que: runner
 {
     LET $op = |$id: string| array::find(fn::test_connector_spendesk().operations, |$o| $o.id = $id);
@@ -44,7 +48,15 @@
     LET $found = fn::connect_declared_response($search, { response: { status: 200, headers: {}, body: { nextCursor: "suite", referencesToRetry: [], payables: [{ id: "p1" }] } }, input: { limit: 1 }, language: "fr" });
     LET $following = fn::connect_declared_request($search, { input: { limit: 1 }, config: {}, account: {}, page: $found.data.next, language: "fr" });
     LET $suppliers = $op("supplier_list");
-    LET $page = fn::connect_declared_response($suppliers, { response: { status: 200, headers: {}, body: { data: [{ id: "s1" }], meta: { pagination: { page: 1, pageSize: 30, total: 31 } } } }, input: { page: 1 }, language: "fr" });
+    LET $supplier_page = |$body: object, $input: object, $page: any| fn::connect_declared_response($suppliers, { response: { status: 200, headers: {}, body: $body }, input: $input, page: $page, language: "fr" });
+    -- 31 fournisseurs par pages de 30 (taille par défaut) : une deuxième page, puis la fin
+    LET $defaults = fn::connect_input_check({}, $suppliers.input).value;
+    LET $page = $supplier_page({ data: [{ id: "s1" }], meta: { pagination: { page: 1, pageSize: 30, total: 31 } } }, $defaults, NONE);
+    LET $page_two = fn::connect_declared_request($suppliers, { input: $defaults, config: {}, account: {}, page: $page.data.next, language: "fr" });
+    LET $page_end = $supplier_page({ data: [{ id: "s31" }], meta: { pagination: { page: 2, pageSize: 30, total: 31 } } }, $defaults, $page.data.next);
+    LET $page_exact = $supplier_page({ data: [{ id: "s1" }], meta: { pagination: { page: 1, pageSize: 10, total: 10 } } }, { page_size: 10 }, NONE);
+    LET $accounts = $op("account_list");
+    LET $account_page = |$total: int, $page: any| fn::connect_declared_response($accounts, { response: { status: 200, headers: {}, body: { currentFetch: 2, currentOffset: 0, data: [{ id: "a1" }, { id: "a2" }], totalResults: $total } }, input: { fetch: 2 }, page: $page, language: "fr" });
     LET $with_company = fn::connect_declared_request($suppliers, { input: { page: 2, x_company_id: "7j6mvn11rqf7j5" }, config: {}, account: {}, language: "fr" });
     LET $center = { name: "Marketing", owner: "u1", co_owner_ids: [] };
     LET $create = fn::connect_declared_request($op("cost_center_create"), { input: $center, config: {}, account: {}, language: "fr" });
@@ -58,7 +70,14 @@
         AND $last.ok AND $last.data.next IS NONE
         AND $found.ok AND $found.data.output == { payables: [{ id: "p1" }] } AND $found.data.next IS NOT NONE
         AND $following.method = "POST" AND $following.body.json.cursor = "suite" AND $following.body.json.limit = 1
-        AND $page.ok AND $page.data.next IS NONE AND $page.data.output.meta.pagination.total = 31
+        AND $defaults == { page_size: 30 }
+        AND $page.ok AND $page.data.output == { suppliers: [{ id: "s1" }] } AND $page.data.next == { page: 2 }
+        AND $page_two.query.page = "2" AND $page_two.query.pageSize = "30"
+        AND $page_end.ok AND $page_end.data.next IS NONE
+        AND $page_exact.ok AND $page_exact.data.next IS NONE
+        AND ($account_page(5, NONE)).data.output == { accounts: [{ id: "a1" }, { id: "a2" }] } AND ($account_page(5, NONE)).data.next == { offset: 2 }
+        AND ($account_page(5, { offset: 2 })).data.next == { offset: 4 }
+        AND ($account_page(4, { offset: 2 })).data.next IS NONE
         AND $with_company.query.page = "2" AND $with_company.headers["x-company-id"] = "7j6mvn11rqf7j5"
         AND fn::connect_input_check($center, ($op("cost_center_create")).input).valid
         AND !fn::connect_input_check({ name: "Marketing" }, ($op("cost_center_create")).input).valid

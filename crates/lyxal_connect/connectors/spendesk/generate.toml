@@ -148,26 +148,28 @@ burst = 50
 level = "connection"
 
 # Listes de la version 1 paginées par numéro de page (page, pageSize de 30 au plus) : une page
-# demandée après la dernière rend 404 et non une liste vide, et la fin ne se lit que dans
-# meta.pagination.total. Aucun style déclaré ne lit ce total : pas de pagination déclarée, réponse
-# rendue entière (data et meta), numéro de page laissé à l'appelant. Même règle pour le plan
-# comptable (offset, fetch, totalResults) et pour les alimentations du portefeuille (page ou
-# curseur selon la devise du portefeuille). Listes de la version 2 : curseur déclaré
+# demandée après la dernière rend 404 et non une liste vide ; la fin se lit dans
+# meta.pagination.total (option total de la pagination, lot F1 : suite tant que les pages lues,
+# fois leur taille, restent sous le total ; la taille de la page est donc toujours envoyée, 30 par
+# défaut comme chez Spendesk). Plan comptable : décalage (offset, fetch) sous totalResults.
+# Alimentations du portefeuille : page ou curseur selon la devise du portefeuille, et total de la
+# seule page courante en livres sterling : aucune suite déclarée, réponse rendue entière.
+# Listes de la version 2 : curseur déclaré
 [pagination.operations]
-account_list = { style = "none" }
-analytical_field_list = { style = "none" }
-analytical_field_v2_list = { style = "none" }
-analytical_field_value_list = { style = "none" }
-bank_fee_list = { style = "none" }
-card_list = { style = "none" }
-company_list = { style = "none" }
-company_user_list = { style = "none" }
-purchase_order_list = { style = "none" }
-request_list = { style = "none" }
-settlement_list = { style = "none" }
-supplier_list = { style = "none" }
-transaction_successful_list = { style = "none" }
-user_list = { style = "none" }
+account_list = { style = "offset_limit", param = "offset", size = "input.fetch", total = "/totalResults" }
+analytical_field_list = { style = "page_number", param = "page", size = "input.page_size", total = "/meta/pagination/total" }
+analytical_field_v2_list = { style = "page_number", param = "page", size = "input.page_size", total = "/meta/pagination/total" }
+analytical_field_value_list = { style = "page_number", param = "page", size = "input.page_size", total = "/meta/pagination/total" }
+bank_fee_list = { style = "page_number", param = "page", size = "input.page_size", total = "/meta/pagination/total" }
+card_list = { style = "page_number", param = "page", size = "input.page_size", total = "/meta/pagination/total" }
+company_list = { style = "page_number", param = "page", size = "input.page_size", total = "/meta/pagination/total" }
+company_user_list = { style = "page_number", param = "page", size = "input.page_size", total = "/meta/pagination/total" }
+purchase_order_list = { style = "page_number", param = "page", size = "input.page_size", total = "/meta/pagination/total" }
+request_list = { style = "page_number", param = "page", size = "input.page_size", total = "/meta/pagination/total" }
+settlement_list = { style = "page_number", param = "page", size = "input.page_size", total = "/meta/pagination/total" }
+supplier_list = { style = "page_number", param = "page", size = "input.page_size", total = "/meta/pagination/total" }
+transaction_successful_list = { style = "page_number", param = "page", size = "input.page_size", total = "/meta/pagination/total" }
+user_list = { style = "page_number", param = "page", size = "input.page_size", total = "/meta/pagination/total" }
 wallet_load_list = { style = "none" }
 analytical_field_value_v2_list = { style = "cursor_param", param = "cursor", next = "/meta/pagination/nextCursor", has_more = "/meta/pagination/hasNextPage" }
 expense_category_v2_list = { style = "cursor_param", param = "cursor", next = "/meta/pagination/nextCursor", has_more = "/meta/pagination/hasNextPage" }
@@ -177,22 +179,47 @@ contract_list = { style = "cursor_param", param = "cursor", next = "/meta/nextCu
 payable_search = { style = "body_cursor", field = "cursor", next = "/nextCursor" }
 
 [output.operations]
-account_list = {}
-analytical_field_list = {}
-analytical_field_v2_list = {}
-analytical_field_value_list = {}
-bank_fee_list = {}
-card_list = {}
-company_list = {}
-company_user_list = {}
-purchase_order_list = {}
-request_list = {}
-settlement_list = {}
-supplier_list = {}
-transaction_successful_list = {}
-user_list = {}
 wallet_load_list = {}
 payable_search = { pointer = "/payables", key = "payables" }
+
+[inputs.defaults.analytical_field_list]
+page_size = 30
+
+[inputs.defaults.analytical_field_v2_list]
+page_size = 30
+
+[inputs.defaults.analytical_field_value_list]
+page_size = 30
+
+[inputs.defaults.bank_fee_list]
+page_size = 30
+
+[inputs.defaults.card_list]
+page_size = 30
+
+[inputs.defaults.company_list]
+page_size = 30
+
+[inputs.defaults.company_user_list]
+page_size = 30
+
+[inputs.defaults.purchase_order_list]
+page_size = 30
+
+[inputs.defaults.request_list]
+page_size = 30
+
+[inputs.defaults.settlement_list]
+page_size = 30
+
+[inputs.defaults.supplier_list]
+page_size = 30
+
+[inputs.defaults.transaction_successful_list]
+page_size = 30
+
+[inputs.defaults.user_list]
+page_size = 30
 
 # Dates de compensation des règlements : date ou date et heure ISO 8601 selon la description
 # (deux formes) : texte, format écarté

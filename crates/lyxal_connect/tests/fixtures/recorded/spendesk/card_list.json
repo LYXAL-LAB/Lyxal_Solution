@@ -3,11 +3,15 @@
   "scopes": [
     "experimental:card:read"
   ],
-  "input": {},
+  "input": {
+    "page_size": 1
+  },
   "request": {
     "method": "GET",
     "path": "/v1/cards",
-    "query": {},
+    "query": {
+      "pageSize": "1"
+    },
     "headers": {
       "authorization": "Bearer jeton-essai"
     }
@@ -87,13 +91,13 @@
         "pagination": {
           "page": 1,
           "pageSize": 1,
-          "total": 1
+          "total": 1000
         }
       }
     }
   },
   "output": {
-    "data": [
+    "cards": [
       {
         "availableBalance": 2,
         "blockingReason": {
@@ -157,13 +161,9 @@
         },
         "type": "exemple"
       }
-    ],
-    "meta": {
-      "pagination": {
-        "page": 1,
-        "pageSize": 1,
-        "total": 1
-      }
-    }
+    ]
+  },
+  "next": {
+    "page": 2
   }
 }

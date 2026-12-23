@@ -2,8 +2,9 @@
 -- Connecteur chorus_pro (lot CM2, factures adressées au secteur public) : application PISTE
 -- (client_credentials) et en-tête secret cpro-account du compte technique, joint au jeton
 -- (« identifiant:mot de passe » en Base64) ; environnement de PISTE en étiquettes d'adresse ;
--- recherches et consultations en POST lues comme des lectures ; réponses lues par des fonctions
--- propres (refus du service rendu dans une réponse 200 par un codeRetour différent de 0).
+-- recherches et consultations en POST lues comme des lectures ; refus du service rendu dans une
+-- réponse 200 par un codeRetour différent de 0 (style d'erreur déclaré success_code, lot F1) ;
+-- contenus de fichier en Base64 bornés par le corps d'une requête.
 -- connecteurs: chorus_pro
 --
 -- identité runner: { "id": "connect_runner:runner" }
@@ -25,7 +26,7 @@
         AND $means.headers == [{ name: "cpro-account", template: "{login}:{password}", encoding: "base64" }]
         AND $pkg.header.test.operation = "invoice_supplier_search" AND $pkg.header.whoami IS NONE
         AND array::len($pkg.operations) = 22
-        AND array::all($pkg.operations, |$o| $o.http.method = "POST" AND $o.functions.response = true AND $o.errors IS NONE AND $o.output IS NONE AND $o.pagination IS NONE AND $o.http.base_url IS NONE)
+        AND array::all($pkg.operations, |$o| $o.http.method = "POST" AND $o.functions IS NONE AND $o.errors == { style: "success_code", code: "/codeRetour", success: 0 } AND $o.output IS NONE AND $o.pagination IS NONE AND $o.http.base_url IS NONE)
         AND array::all($pkg.operations, |$o| $o.input.fields["cpro_account"] IS NONE AND $o.http.headers IS NONE)
         AND array::sort(array::filter($pkg.operations, |$o| $o.effect = "read").id) == array::sort(["invoice_supplier_search", "invoice_supplier_pending_search", "invoice_supplier_get", "invoice_recipient_search", "invoice_recipient_pending_search", "invoice_recipient_get", "invoice_validator_search", "invoice_validator_pending_search", "invoice_validator_get", "invoice_validator_status_list", "invoice_history_get", "payment_request_search"])
         AND ($op("invoice_submit")).effect = "write" AND ($op("invoice_download")).effect = "write";
@@ -55,28 +56,51 @@
 -- test: lecture d'une réponse : corps entier, refus par codeRetour dans une réponse 200, statuts d'erreur
 -- en tant que: runner
 {
-    LET $read = |$status: int, $headers: object, $body: any| fn::connect_op_chorus_pro_v0_read({ response: { status: $status, headers: $headers, body: $body }, input: {}, language: "fr" });
+    LET $op = array::find(fn::test_connector_chorus_pro().operations, |$o| $o.id = "invoice_supplier_search");
+    LET $read = |$status: int, $headers: object, $body: any| fn::connect_declared_response($op, { response: { status: $status, headers: $headers, body: $body }, input: {}, language: "fr" });
     LET $found = $read(200, {}, { codeRetour: 0, libelle: "TRA_MSG_00.000", listeFactures: [{ idFacture: 1001 }], parametresRetour: { pageCourante: 1, pages: 1, total: 1 } });
     LET $refused = $read(200, {}, { codeRetour: 20000, libelle: "Erreur d'essai" });
     LET $bare = $read(200, {}, { numeroFacture: "F-2026-0001", pieceJointeId: 12 });
     RETURN $found.ok AND $found.data.output == { codeRetour: 0, libelle: "TRA_MSG_00.000", listeFactures: [{ idFacture: 1001 }], parametresRetour: { pageCourante: 1, pages: 1, total: 1 } } AND $found.data.next IS NONE
         AND !$refused.ok AND $refused.error.code = "CONNECT_REMOTE_REJECTED" AND $refused.error.details == { status: 200, provider_code: "20000" }
         AND $bare.ok AND $bare.data.output == { numeroFacture: "F-2026-0001", pieceJointeId: 12 }
-        AND ($read(200, {}, "texte")).error.code = "CONNECT_RESPONSE_INVALID"
-        AND ($read(200, {}, [])).error.code = "CONNECT_RESPONSE_INVALID"
         AND ($read(401, {}, {})).error.code = "CONNECT_REMOTE_AUTH_FAILED"
         AND ($read(429, { "retry-after": "60" }, {})).error.code = "CONNECT_REMOTE_RATE_LIMITED" AND ($read(429, { "retry-after": "60" }, {})).error.details.retry_after = "60"
         AND ($read(429, {}, {})).error.details == { status: 429 }
         AND ($read(503, {}, {})).error.code = "CONNECT_REMOTE_UNAVAILABLE"
         AND ($read(413, {}, {})).error.code = "CONNECT_REMOTE_REJECTED" AND ($read(413, {}, {})).error.details == { status: 413 }
-        AND ($read(400, {}, { codeRetour: 20000 })).error.details == { status: 400 };
+        AND ($read(400, {}, { codeRetour: 20000 })).error.details == { status: 400, provider_code: "20000" };
 };
 
--- test: fonction de réponse de chaque opération (corps rendu entier, refus par codeRetour)
+-- test: chaque opération rend le corps entier et lit le refus par codeRetour
 -- en tant que: runner
 {
     LET $ok = { response: { status: 200, headers: {}, body: { codeRetour: 0, libelle: "TRA_MSG_00.000" } }, input: {}, language: "fr" };
     LET $ko = { response: { status: 200, headers: {}, body: { codeRetour: 20000, libelle: "Erreur d'essai" } }, input: {}, language: "fr" };
-    RETURN fn::connect_op_chorus_pro_v0_invoice_supplier_search_response($ok).data.output == $ok.response.body AND fn::connect_op_chorus_pro_v0_invoice_supplier_pending_search_response($ok).data.output == $ok.response.body AND fn::connect_op_chorus_pro_v0_invoice_supplier_get_response($ok).data.output == $ok.response.body AND fn::connect_op_chorus_pro_v0_invoice_recipient_search_response($ok).data.output == $ok.response.body AND fn::connect_op_chorus_pro_v0_invoice_recipient_pending_search_response($ok).data.output == $ok.response.body AND fn::connect_op_chorus_pro_v0_invoice_recipient_get_response($ok).data.output == $ok.response.body AND fn::connect_op_chorus_pro_v0_invoice_validator_search_response($ok).data.output == $ok.response.body AND fn::connect_op_chorus_pro_v0_invoice_validator_pending_search_response($ok).data.output == $ok.response.body AND fn::connect_op_chorus_pro_v0_invoice_validator_get_response($ok).data.output == $ok.response.body AND fn::connect_op_chorus_pro_v0_invoice_validator_status_list_response($ok).data.output == $ok.response.body AND fn::connect_op_chorus_pro_v0_invoice_history_get_response($ok).data.output == $ok.response.body AND fn::connect_op_chorus_pro_v0_payment_request_search_response($ok).data.output == $ok.response.body AND fn::connect_op_chorus_pro_v0_invoice_download_response($ok).data.output == $ok.response.body AND fn::connect_op_chorus_pro_v0_invoice_submit_response($ok).data.output == $ok.response.body AND fn::connect_op_chorus_pro_v0_invoice_flow_deposit_response($ok).data.output == $ok.response.body AND fn::connect_op_chorus_pro_v0_invoice_pdf_deposit_response($ok).data.output == $ok.response.body AND fn::connect_op_chorus_pro_v0_invoice_complete_response($ok).data.output == $ok.response.body AND fn::connect_op_chorus_pro_v0_invoice_recycle_response($ok).data.output == $ok.response.body AND fn::connect_op_chorus_pro_v0_invoice_validator_correct_response($ok).data.output == $ok.response.body AND fn::connect_op_chorus_pro_v0_invoice_received_process_response($ok).data.output == $ok.response.body AND fn::connect_op_chorus_pro_v0_invoice_validation_process_response($ok).data.output == $ok.response.body AND fn::connect_op_chorus_pro_v0_payment_request_rejection_process_response($ok).data.output == $ok.response.body
-        AND fn::connect_op_chorus_pro_v0_invoice_supplier_search_response($ko).error.code = "CONNECT_REMOTE_REJECTED" AND fn::connect_op_chorus_pro_v0_invoice_supplier_pending_search_response($ko).error.code = "CONNECT_REMOTE_REJECTED" AND fn::connect_op_chorus_pro_v0_invoice_supplier_get_response($ko).error.code = "CONNECT_REMOTE_REJECTED" AND fn::connect_op_chorus_pro_v0_invoice_recipient_search_response($ko).error.code = "CONNECT_REMOTE_REJECTED" AND fn::connect_op_chorus_pro_v0_invoice_recipient_pending_search_response($ko).error.code = "CONNECT_REMOTE_REJECTED" AND fn::connect_op_chorus_pro_v0_invoice_recipient_get_response($ko).error.code = "CONNECT_REMOTE_REJECTED" AND fn::connect_op_chorus_pro_v0_invoice_validator_search_response($ko).error.code = "CONNECT_REMOTE_REJECTED" AND fn::connect_op_chorus_pro_v0_invoice_validator_pending_search_response($ko).error.code = "CONNECT_REMOTE_REJECTED" AND fn::connect_op_chorus_pro_v0_invoice_validator_get_response($ko).error.code = "CONNECT_REMOTE_REJECTED" AND fn::connect_op_chorus_pro_v0_invoice_validator_status_list_response($ko).error.code = "CONNECT_REMOTE_REJECTED" AND fn::connect_op_chorus_pro_v0_invoice_history_get_response($ko).error.code = "CONNECT_REMOTE_REJECTED" AND fn::connect_op_chorus_pro_v0_payment_request_search_response($ko).error.code = "CONNECT_REMOTE_REJECTED" AND fn::connect_op_chorus_pro_v0_invoice_download_response($ko).error.code = "CONNECT_REMOTE_REJECTED" AND fn::connect_op_chorus_pro_v0_invoice_submit_response($ko).error.code = "CONNECT_REMOTE_REJECTED" AND fn::connect_op_chorus_pro_v0_invoice_flow_deposit_response($ko).error.code = "CONNECT_REMOTE_REJECTED" AND fn::connect_op_chorus_pro_v0_invoice_pdf_deposit_response($ko).error.code = "CONNECT_REMOTE_REJECTED" AND fn::connect_op_chorus_pro_v0_invoice_complete_response($ko).error.code = "CONNECT_REMOTE_REJECTED" AND fn::connect_op_chorus_pro_v0_invoice_recycle_response($ko).error.code = "CONNECT_REMOTE_REJECTED" AND fn::connect_op_chorus_pro_v0_invoice_validator_correct_response($ko).error.code = "CONNECT_REMOTE_REJECTED" AND fn::connect_op_chorus_pro_v0_invoice_received_process_response($ko).error.code = "CONNECT_REMOTE_REJECTED" AND fn::connect_op_chorus_pro_v0_invoice_validation_process_response($ko).error.code = "CONNECT_REMOTE_REJECTED" AND fn::connect_op_chorus_pro_v0_payment_request_rejection_process_response($ko).error.code = "CONNECT_REMOTE_REJECTED";
+    RETURN array::all(fn::test_connector_chorus_pro().operations, |$o| fn::connect_declared_response($o, $ok).data.output == $ok.response.body
+        AND fn::connect_declared_response($o, $ko).error.code = "CONNECT_REMOTE_REJECTED" AND fn::connect_declared_response($o, $ko).error.details == { status: 200, provider_code: "20000" });
+};
+
+-- test: contenus de fichier en Base64 (dépôt d'un PDF, dépôt d'un flux) : bornés par le corps d'une requête, jamais par la longueur d'un texte
+-- en tant que: runner
+{
+    LET $op = |$id: string| array::find(fn::test_connector_chorus_pro().operations, |$o| $o.id = $id);
+    LET $pdf = $op("invoice_pdf_deposit");
+    LET $flow = $op("invoice_flow_deposit");
+    LET $big = string::repeat("JVBERi0x", 50000);
+    -- string::repeat rend 1 Mio au plus : la limite est composée de quatre blocs d'un million de caractères
+    LET $million = string::repeat("JVBERi0x", 125000);
+    LET $max = $million + $million + $million + $million;
+    LET $flow_input = |$content: string| { fichier_flux: $content, nom_fichier: "facture-exemple.xml", syntaxe_flux: "IN_DP_E1_UBL_INVOICE" };
+    RETURN $pdf.input.fields.fichier_facture.pipeline == [{ rule: "max_length", options: { max_length: 4000000 } }, { rule: "base64", options: { url_safe: false, require_padding: true } }]
+        AND $flow.input.fields.fichier_flux.pipeline == $pdf.input.fields.fichier_facture.pipeline
+        -- 400 000 caractères (un fichier de 300 000 octets) : acceptés et envoyés tels quels
+        AND fn::connect_input_check({ fichier_facture: $big, nom_fichier: "facture-exemple.pdf" }, $pdf.input).valid
+        AND fn::connect_declared_request($pdf, { input: { fichier_facture: $big, nom_fichier: "facture-exemple.pdf" }, config: {}, account: {}, language: "fr" }).body.json == { fichierFacture: $big, nomFichier: "facture-exemple.pdf" }
+        AND fn::connect_input_check($flow_input($big), $flow.input).valid
+        -- Limite : 4 000 000 de caractères acceptés, un bloc de plus refusé ; texte hors Base64 refusé
+        AND fn::connect_input_check({ fichier_facture: $max }, $pdf.input).valid
+        AND !fn::connect_input_check({ fichier_facture: $max + "JVBE" }, $pdf.input).valid
+        AND !fn::connect_input_check({ fichier_facture: "pas du base64 !" }, $pdf.input).valid
+        AND !fn::connect_input_check($flow_input("pas du base64 !"), $flow.input).valid;
 };

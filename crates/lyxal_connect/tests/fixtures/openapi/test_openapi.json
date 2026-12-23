@@ -355,6 +355,106 @@
         "responses": { "201": { "description": "Déposé" } }
       }
     },
+    "/v1/suppliers": {
+      "get": {
+        "tags": ["Compte"],
+        "operationId": "listSuppliers",
+        "summary": "List suppliers",
+        "parameters": [{"name": "page", "in": "query", "schema": {"type": "integer", "minimum": 1}}, {"name": "page_size", "in": "query", "schema": {"type": "integer", "minimum": 1, "maximum": 30}}],
+        "responses": {
+          "200": {
+            "description": "List suppliers",
+            "content": {
+              "application/json": {
+                "schema": {"type": "object", "properties": {"data": {"type": "array", "items": {"type": "object", "properties": {"id": {"type": "string"}}}}, "meta": {"type": "object", "properties": {"pagination": {"type": "object", "properties": {"page": {"type": "integer"}, "pageSize": {"type": "integer"}, "total": {"type": "integer"}}}}}}},
+                "example": {"data": [{"id": "sup_1"}, {"id": "sup_2"}], "meta": {"pagination": {"page": 1, "pageSize": 20, "total": 41}}}
+              }
+            }
+          },
+          "default": { "description": "Erreur", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Erreur" } } } }
+        }
+      }
+    },
+    "/v1/ledgers": {
+      "get": {
+        "tags": ["Compte"],
+        "operationId": "listLedgers",
+        "summary": "List ledgers",
+        "parameters": [{"name": "offset", "in": "query", "schema": {"type": "integer", "minimum": 0}}, {"name": "fetch", "in": "query", "schema": {"type": "integer", "minimum": 1, "maximum": 100}}],
+        "responses": {
+          "200": {
+            "description": "List ledgers",
+            "content": {
+              "application/json": {
+                "schema": {"type": "object", "properties": {"data": {"type": "array", "items": {"type": "object", "properties": {"id": {"type": "string"}}}}, "totalResults": {"type": "integer"}}},
+                "example": {"data": [{"id": "led_1"}, {"id": "led_2"}], "totalResults": 5}
+              }
+            }
+          },
+          "default": { "description": "Erreur", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Erreur" } } } }
+        }
+      }
+    },
+    "/v1/organizations": {
+      "get": {
+        "tags": ["Compte"],
+        "operationId": "listOrganizations",
+        "summary": "List organizations",
+        "parameters": [{"name": "continuationToken", "in": "query", "schema": {"type": "string", "maxLength": 512}}],
+        "responses": {
+          "200": {
+            "description": "List organizations",
+            "content": {
+              "application/json": {
+                "schema": {"type": "object", "properties": {"data": {"type": "array", "items": {"type": "object", "properties": {"id": {"type": "string"}}}}, "pagination": {"type": "object", "properties": {"continuationToken": {"type": "string"}}}}},
+                "example": {"data": [{"id": "org_1"}], "pagination": {"continuationToken": "t2"}}
+              }
+            }
+          },
+          "default": { "description": "Erreur", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Erreur" } } } }
+        }
+      }
+    },
+    "/v1/statements": {
+      "get": {
+        "tags": ["Compte"],
+        "operationId": "listStatements",
+        "summary": "List statements",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "List statements",
+            "content": {
+              "application/json": {
+                "schema": {"type": "object", "properties": {"codeRetour": {"type": "integer"}, "libelle": {"type": "string"}, "statements": {"type": "array", "items": {"type": "object", "properties": {"id": {"type": "string"}}}}}},
+                "example": {"codeRetour": 0, "libelle": "TRA_MSG_00.000", "statements": [{"id": "sta_1"}]}
+              }
+            }
+          },
+          "default": { "description": "Erreur", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Erreur" } } } }
+        }
+      }
+    },
+    "/v1/transfers": {
+      "get": {
+        "tags": ["Compte"],
+        "operationId": "listTransfers",
+        "summary": "List transfers",
+        "parameters": [{"name": "limit", "in": "query", "schema": {"type": "integer", "minimum": 1, "maximum": 500}}],
+        "responses": {
+          "200": {
+            "description": "List transfers",
+            "content": {
+              "application/json": {
+                "schema": {"type": "object", "properties": {"resources": {"type": "array", "items": {"type": "object", "properties": {"id": {"type": "string"}}}}, "pagination": {"type": "object", "properties": {"next_uri": {"type": "string"}}}}},
+                "example": {"resources": [{"id": "tr_1"}], "pagination": {"next_uri": "/v1/transfers?after=tr_1&limit=1"}}
+              }
+            }
+          },
+          "default": { "description": "Erreur", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Erreur" } } } }
+        }
+      }
+    },
     "/v1/admin/purge": {
       "delete": {
         "tags": ["Compte"],

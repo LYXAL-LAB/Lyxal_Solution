@@ -1,0 +1,53 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "page_size": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/suppliers",
+    "query": {
+      "page_size": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "sup_1"
+        },
+        {
+          "id": "sup_2"
+        }
+      ],
+      "meta": {
+        "pagination": {
+          "page": 1,
+          "pageSize": 20,
+          "total": 1000
+        }
+      }
+    }
+  },
+  "output": {
+    "suppliers": [
+      {
+        "id": "sup_1"
+      },
+      {
+        "id": "sup_2"
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

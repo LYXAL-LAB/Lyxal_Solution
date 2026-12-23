@@ -1,7 +1,9 @@
 -- lyxal-test: assertions
 -- Connecteur helloasso (lot C6, banque et paiement) : connecteur entièrement déclaré (aucune
 -- fonction propre) ; API v5 de HelloAsso, connexion d'application ou OAuth 2.0 par code avec PKCE,
--- listes { data, pagination } par pages comptées depuis 1, recherches de l'annuaire par POST.
+-- listes { data, pagination } par pages comptées depuis 1, recherches de l'annuaire par POST et
+-- associations d'un partenaire suivies par jeton jusqu'à la page vide (stop_on_empty, lot F1),
+-- notifications signées (x-ha-signature, secret saisi).
 -- connecteurs: helloasso
 --
 -- identité runner: { "id": "connect_runner:runner" }
@@ -24,7 +26,11 @@
         AND array::all($pkg.operations, |$o| $o.http.base_url IS NONE)
         AND ($op("payment_list")).pagination == { style: "page_number", param: "pageIndex", size: "input.page_size", start: 1 }
         AND ($op("item_list")).pagination == { style: "page_number", param: "pageIndex", size: "input.page_size", start: 1 }
-        AND ($op("directory_organization_search")).pagination IS NONE AND ($op("directory_organization_search")).effect = "read"
+        AND ($op("directory_organization_search")).pagination == { style: "cursor_param", param: "continuationToken", next: "/pagination/continuationToken", stop_on_empty: true } AND ($op("directory_organization_search")).effect = "read"
+        AND ($op("directory_form_search")).pagination == ($op("directory_organization_search")).pagination AND ($op("partner_organization_list")).pagination == ($op("directory_organization_search")).pagination
+        AND ($op("directory_organization_search")).output == { pointer: "/data", key: "organizations" }
+        AND $pkg.header.triggers == [{ id: "notifications", kind: "webhook_manual", verification: "hmac", signature: { header: "x-ha-signature" }, secret: "supplied", event_type: "/eventType", labels: { name: "connect.helloasso.notifications" } }]
+        AND fn::connect_trigger_problems($pkg.header.triggers[0]) == []
         AND ($op("order_cancel")).effect = "write";
 };
 
@@ -41,6 +47,9 @@
     LET $search = $op("directory_organization_search");
     LET $found = fn::connect_declared_response($search, { response: { status: 200, headers: {}, body: { data: [{ name: "Association exemple" }], pagination: { continuationToken: "suite" } } }, input: { name: "exemple" }, language: "fr" });
     LET $searched = fn::connect_declared_request($search, { input: { name: "exemple", page_size: 5 }, config: {}, account: {}, language: "fr" });
+    LET $followed = fn::connect_declared_request($search, { input: { name: "exemple", page_size: 5 }, config: {}, account: {}, page: $found.data.next, language: "fr" });
+    -- Fin de liste : page vide, le service rend pourtant encore un jeton
+    LET $ended = fn::connect_declared_response($search, { response: { status: 200, headers: {}, body: { data: [], pagination: { continuationToken: "suite" } } }, input: { name: "exemple" }, page: $found.data.next, language: "fr" });
     LET $intent = { organization_slug: "association-exemple", total_amount: 1000, initial_amount: 1000, item_name: "Adhésion", back_url: "https://exemple.test/retour", error_url: "https://exemple.test/erreur", return_url: "https://exemple.test/merci", contains_donation: false };
     LET $create = fn::connect_declared_request($op("checkout_intent_create"), { input: $intent, config: {}, account: {}, language: "fr" });
     LET $refused = fn::connect_declared_response($op("payment_get"), { response: { status: 403, headers: {}, body: {} }, input: {}, language: "fr" });
@@ -51,7 +60,9 @@
         AND $more.ok AND $more.data.output == { payments: [{ id: 1 }, { id: 2 }] } AND $more.data.next IS NOT NONE
         AND $second.query.pageIndex = "2"
         AND $last.ok AND $last.data.next IS NONE
-        AND $found.ok AND $found.data.next IS NONE AND $found.data.output.pagination.continuationToken = "suite"
+        AND $found.ok AND $found.data.next == { continuationToken: "suite" } AND $found.data.output == { organizations: [{ name: "Association exemple" }] }
+        AND $followed.method = "POST" AND $followed.query.continuationToken = "suite" AND $followed.query.pageSize = "5" AND $followed.body.json.name = "exemple"
+        AND $ended.ok AND $ended.data.output == { organizations: [] } AND $ended.data.next IS NONE
         AND $searched.method = "POST" AND $searched.path == ["directory", "organizations"] AND $searched.query.pageSize = "5" AND $searched.body.json.name = "exemple"
         AND fn::connect_input_check($intent, ($op("checkout_intent_create")).input).valid
         AND $create.method = "POST" AND $create.path == ["organizations", "association-exemple", "checkout-intents"] AND $create.body.json.totalAmount = 1000 AND $create.body.json.containsDonation = false

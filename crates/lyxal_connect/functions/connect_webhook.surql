@@ -159,7 +159,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_webhook_create($params: object) {
         created_by: fn::connect_caller().actor
     });
     IF $row == NONE { RETURN fn::error_result("CONNECT_WRITE_FORBIDDEN", $p.language, { table: "connect_webhook" }); };
-    RETURN fn::result_ok(object::extend(fn::connect_webhook_view($row), { secret: $trigger.secret ?? "generated", subscription: $trigger.subscription, handshake: $trigger.handshake }));
+    RETURN fn::result_ok(object::extend(fn::connect_webhook_view($row), { secret: $trigger.secret ?? "generated", secret_encoding: $trigger.signature.secret_encoding, secret_prefix: $trigger.signature.secret_prefix, subscription: $trigger.subscription, handshake: $trigger.handshake }));
 } COMMENT "Crée un point d'arrivée ({ tenant (NONE : application de l'installation), connection (abonnement, manuel), app (webhook d'application) ou connector (connecteur de réception seule, destination none : webhook générique), trigger (déclencheur webhook des données du connecteur), key_hash (SHA-256 hexadécimal de la clé de l'adresse, tirée par l'hôte), config (configuration du déclencheur, validée par son schéma config : CONNECT_INPUT_INVALID), subscriber ({ module, ref }) }) ; connecteur permis, portées du déclencheur accordées (CONNECT_SCOPE_MISSING). Rend le point d'arrivée, le chemin du secret de signature (rangé par l'hôte), l'origine du secret (secret : generated, supplied, provider, handshake), le cycle de vie de l'abonnement chez le fournisseur (subscription) et la poignée de main (handshake). Droit connect.webhook.manage ; installation : connect.installation.manage";
 
 -- ----------------------------------------------------------------------------

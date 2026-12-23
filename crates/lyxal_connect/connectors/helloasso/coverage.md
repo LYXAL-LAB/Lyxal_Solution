@@ -7,7 +7,7 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 * Empreinte de la spécification : `sha256:ff8a39256b013cd459474f3716e74b8f9be498c85846bc7250d009ddfe949e61`
 * Source : https://api.helloasso.com/v5/swagger/public/swagger.json (version « public », téléchargée le 2026-12-22, non recopiée)
 * Licence de la spécification : aucune licence déclarée par la description : non recopiée dans le dépôt, lue pour les noms, chemins et schémas
-* Version du connecteur : `0.1.0`
+* Version du connecteur : `0.1.1`
 * Opérations : 32 générées, 4 exclues
 
 ## Opérations couvertes
@@ -16,8 +16,8 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `checkout` | `checkout_intent_create` | `POST /organizations/{organizationSlug}/checkout-intents` | write | — | http_status |
 | `checkout` | `checkout_intent_get` | `GET /organizations/{organizationSlug}/checkout-intents/{checkoutIntentId}` | read | — | http_status |
-| `directory` | `directory_form_search` | `POST /directory/forms` | read | — | http_status |
-| `directory` | `directory_organization_search` | `POST /directory/organizations` | read | — | http_status |
+| `directory` | `directory_form_search` | `POST /directory/forms` | read | cursor_param | http_status |
+| `directory` | `directory_organization_search` | `POST /directory/organizations` | read | cursor_param | http_status |
 | `forms` | `form_get` | `GET /organizations/{organizationSlug}/forms/{formType}/{formSlug}/public` | read | — | http_status |
 | `forms` | `form_list` | `GET /organizations/{organizationSlug}/forms` | read | page_number | http_status |
 | `forms` | `form_quick_create` | `POST /organizations/{organizationSlug}/forms/{formType}/action/quick-create` | write | — | http_status |
@@ -35,7 +35,7 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `organizations` | `user_organization_list` | `GET /users/me/organizations` | read | — | http_status |
 | `partners` | `partner_api_client_update` | `PUT /partners/me/api-clients` | write | — | http_status |
 | `partners` | `partner_notification_delete` | `DELETE /partners/me/api-notifications` | write | — | http_status |
-| `partners` | `partner_organization_list` | `GET /partners/me/organizations` | read | — | http_status |
+| `partners` | `partner_organization_list` | `GET /partners/me/organizations` | read | cursor_param | http_status |
 | `partners` | `partner_organization_notification_delete` | `DELETE /partners/me/api-notifications/organizations/{organizationSlug}` | write | — | http_status |
 | `payments` | `cash_out_export_get` | `GET /organizations/{organizationSlug}/cash-out/{cashOutId}/export` | read | — | http_status |
 | `payments` | `form_payment_list` | `GET /organizations/{organizationSlug}/forms/{formType}/{formSlug}/payments` | read | page_number | http_status |
@@ -58,7 +58,8 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 
 ## Écarts depuis la génération précédente
 
-Première génération (version `0.1.0`, spécification `public`).
+Version `0.1.1` (spécification `public`) : ajouts ou modifications compatibles.
+* Modifiées : `directory_form_search`, `directory_organization_search`, `partner_organization_list`
 
 ## Points à relire
 

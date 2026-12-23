@@ -2,8 +2,9 @@
 -- Connecteur bridge (lot CM2, agrégation bancaire et paiements) : identifiants de l'application
 -- en en-têtes (Client-Id, Client-Secret), seuls (composite_key) ou joints au jeton d'un
 -- utilisateur rendu par un appel de connexion (session) ; opérations d'un utilisateur réservées
--- au moyen session ; listes { resources, pagination.next_uri } lues par des fonctions propres
--- (adresse relative de la page suivante rendue complète) ; erreurs { errors: [{ code }] }.
+-- au moyen session ; listes { resources, pagination.next_uri } déclarées (style next_url :
+-- adresse relative de la page suivante rendue telle quelle, puis rendue complète par Rust sur
+-- l'adresse de base, lot F1) ; erreurs { errors: [{ code }] }.
 -- connecteurs: bridge
 --
 -- identité runner: { "id": "connect_runner:runner" }
@@ -35,48 +36,51 @@
         AND array::all($pkg.operations, |$o| $o.http.headers["bridge-version"] = "2025-01-15" AND $o.http.base_url IS NONE)
         AND array::sort(array::filter($pkg.operations, |$o| $o.http.auth = "bearer").id) == array::sort($user_ops)
         AND array::all($pkg.operations, |$o| $o.http.auth IS NONE OR $o.http.auth = "bearer")
-        AND array::len(array::filter($pkg.operations, |$o| $o.functions.response = true)) = 12
-        AND array::all($pkg.operations, |$o| ($o.functions.response = true AND $o.errors IS NONE AND $o.output IS NONE AND $o.pagination == { style: "next_url", next: "/pagination/next_uri" }) OR ($o.functions IS NONE AND $o.errors == { style: "json_pointer", code: "/errors/0/code" }))
+        AND array::len(array::filter($pkg.operations, |$o| $o.pagination IS NOT NONE)) = 12
+        AND array::all($pkg.operations, |$o| $o.functions IS NONE AND $o.errors == { style: "json_pointer", code: "/errors/0/code" } AND ($o.pagination IS NONE OR ($o.pagination == { style: "next_url", next: "/pagination/next_uri" } AND $o.output.pointer = "/resources")))
         AND ($op("user_create")).effect = "write" AND ($op("transaction_list")).effect = "read";
 };
 
--- test: liste des transactions : requête déclarée, réponse par la fonction propre, page suivante en adresse complète, fin de liste
+-- test: liste des transactions : requête et réponse déclarées, page suivante en adresse relative, fin de liste
 -- en tant que: runner
 {
     LET $list = array::find(fn::test_connector_bridge().operations, |$o| $o.id = "transaction_list");
     LET $entries = { limit: 50, account_id: 48178050, min_date: "2025-07-13" };
     LET $request = fn::connect_declared_request($list, { input: $entries, config: {}, account: {}, language: "fr" });
     LET $relative = "/v3/aggregation/transactions?after=MTczMjEx&limit=50";
-    LET $following = "https://api.bridgeapi.io" + $relative;
-    LET $more = fn::connect_op_bridge_v0_transaction_list_response({ response: { status: 200, headers: {}, body: { resources: [{ id: 1 }, { id: 2 }], pagination: { next_uri: $relative }, generated_at: "2024-11-25T16:41:18.533Z" } }, input: $entries, language: "fr" });
+    LET $read = |$body: any, $page: any| fn::connect_declared_response($list, { response: { status: 200, headers: {}, body: $body }, input: $entries, page: $page, language: "fr" });
+    LET $more = $read({ resources: [{ id: 1 }, { id: 2 }], pagination: { next_uri: $relative }, generated_at: "2024-11-25T16:41:18.533Z" }, NONE);
     LET $second = fn::connect_declared_request($list, { input: $entries, config: {}, account: {}, page: $more.data.next, language: "fr" });
-    LET $last = fn::connect_op_bridge_v0_transaction_list_response({ response: { status: 200, headers: {}, body: { resources: [{ id: 3 }], pagination: { next_uri: NULL } } }, input: $entries, page: $more.data.next, language: "fr" });
-    LET $stuck = fn::connect_op_bridge_v0_transaction_list_response({ response: { status: 200, headers: {}, body: { resources: [{ id: 2 }], pagination: { next_uri: $relative } } }, input: $entries, page: { url: $following }, language: "fr" });
-    LET $text = fn::connect_op_bridge_v0_list_response({ response: { status: 200, headers: {}, body: { resources: [], pagination: { next_uri: "null" } } }, input: {}, language: "fr" }, "categories");
-    LET $elsewhere = fn::connect_op_bridge_v0_list_response({ response: { status: 200, headers: {}, body: { resources: [], pagination: { next_uri: "https://ailleurs.exemple.test/v3/x" } } }, input: {}, language: "fr" }, "items");
-    LET $shapeless = fn::connect_op_bridge_v0_list_response({ response: { status: 200, headers: {}, body: { message: "x" } }, input: {}, language: "fr" }, "items");
+    LET $last = $read({ resources: [{ id: 3 }], pagination: { next_uri: NULL } }, $more.data.next);
+    LET $stuck = $read({ resources: [{ id: 2 }], pagination: { next_uri: $relative } }, { url: $relative });
+    LET $text = $read({ resources: [], pagination: { next_uri: "null" } }, NONE);
+    -- Adresse d'un autre hôte : rendue telle quelle, refusée par Rust à la requête suivante (hôte non déclaré)
+    LET $elsewhere = $read({ resources: [], pagination: { next_uri: "https://ailleurs.exemple.test/v3/x" } }, NONE);
+    LET $shapeless = $read({ message: "x" }, NONE);
     RETURN $request.method = "GET" AND $request.path == ["v3", "aggregation", "transactions"]
         AND $request.query == { limit: "50", account_id: "48178050", min_date: "2025-07-13" }
         AND $request.headers == { "bridge-version": "2025-01-15" } AND $request.auth = "bearer"
         AND fn::connect_input_check($entries, $list.input).valid
         AND !fn::connect_input_check({ limit: 501 }, $list.input).valid
-        AND $more.ok AND $more.data.output == { transactions: [{ id: 1 }, { id: 2 }] } AND $more.data.next == { url: $following }
-        AND $second.url = $following AND $second.headers == { "bridge-version": "2025-01-15" }
+        AND $more.ok AND $more.data.output == { transactions: [{ id: 1 }, { id: 2 }] } AND $more.data.next == { url: $relative }
+        AND $second.url = $relative AND $second.base_url IS NONE AND $second.path IS NONE AND $second.query IS NONE
+        AND $second.headers == { "bridge-version": "2025-01-15" } AND $second.auth = "bearer"
         AND $last.ok AND $last.data.output == { transactions: [{ id: 3 }] } AND $last.data.next IS NONE
         AND $stuck.ok AND $stuck.data.next IS NONE
-        AND $text.ok AND $text.data.output == { categories: [] } AND $text.data.next IS NONE
-        AND $elsewhere.ok AND $elsewhere.data.next IS NONE
+        AND $text.ok AND $text.data.output == { transactions: [] } AND $text.data.next IS NONE
+        AND $elsewhere.ok AND $elsewhere.data.next == { url: "https://ailleurs.exemple.test/v3/x" }
         AND !$shapeless.ok AND $shapeless.error.code = "CONNECT_RESPONSE_INVALID";
 };
 
--- test: fonctions de réponse de chaque liste (clé de sortie) et erreurs
+-- test: chaque liste rend ses éléments sous sa clé ; erreurs des listes par errors[0].code
 -- en tant que: runner
 {
+    LET $op = |$id: string| array::find(fn::test_connector_bridge().operations, |$o| $o.id = $id);
     LET $page = { response: { status: 200, headers: {}, body: { resources: [{ id: 1 }], pagination: { next_uri: NULL } } }, input: {}, language: "fr" };
-    LET $err = |$status: int, $headers: object, $body: any| fn::connect_op_bridge_v0_error({ response: { status: $status, headers: $headers, body: $body }, language: "fr" }).error;
-    LET $denied = fn::connect_op_bridge_v0_item_list_response({ response: { status: 401, headers: {}, body: { errors: [{ code: "invalid_access_token", message: "x" }] } }, input: {}, language: "fr" });
-    RETURN fn::connect_op_bridge_v0_account_list_response($page).data.output == { accounts: [{ id: 1 }] } AND fn::connect_op_bridge_v0_beneficiary_list_response($page).data.output == { beneficiaries: [{ id: 1 }] } AND fn::connect_op_bridge_v0_category_list_response($page).data.output == { categories: [{ id: 1 }] } AND fn::connect_op_bridge_v0_item_list_response($page).data.output == { items: [{ id: 1 }] } AND fn::connect_op_bridge_v0_payment_link_list_response($page).data.output == { payment_links: [{ id: 1 }] } AND fn::connect_op_bridge_v0_payment_request_list_response($page).data.output == { payment_requests: [{ id: 1 }] } AND fn::connect_op_bridge_v0_payout_list_response($page).data.output == { payouts: [{ id: 1 }] } AND fn::connect_op_bridge_v0_provider_list_response($page).data.output == { providers: [{ id: 1 }] } AND fn::connect_op_bridge_v0_refund_list_response($page).data.output == { refunds: [{ id: 1 }] } AND fn::connect_op_bridge_v0_stock_list_response($page).data.output == { stocks: [{ id: 1 }] } AND fn::connect_op_bridge_v0_transaction_list_response($page).data.output == { transactions: [{ id: 1 }] } AND fn::connect_op_bridge_v0_user_list_response($page).data.output == { users: [{ id: 1 }] }
-        AND !$denied.ok AND $denied.error.code = "CONNECT_REMOTE_AUTH_FAILED" AND $denied.error.details.provider_code = "invalid_access_token"
+    LET $keys = { account_list: "accounts", beneficiary_list: "beneficiaries", category_list: "categories", item_list: "items", payment_link_list: "payment_links", payment_request_list: "payment_requests", payout_list: "payouts", provider_list: "providers", refund_list: "refunds", stock_list: "stocks", transaction_list: "transactions", user_list: "users" };
+    LET $err = |$status: int, $headers: object, $body: any| fn::connect_declared_response($op("item_list"), { response: { status: $status, headers: $headers, body: $body }, input: {}, language: "fr" }).error;
+    RETURN array::all(object::keys($keys), |$id| fn::connect_declared_response($op($id), $page).data == { output: object::from_entries([[$keys[$id], [{ id: 1 }]]]) })
+        AND ($err(401, {}, { errors: [{ code: "invalid_access_token", message: "x" }] })).code = "CONNECT_REMOTE_AUTH_FAILED" AND ($err(401, {}, { errors: [{ code: "invalid_access_token", message: "x" }] })).details.provider_code = "invalid_access_token"
         AND ($err(429, { "retry-after": "30" }, {})).code = "CONNECT_REMOTE_RATE_LIMITED" AND ($err(429, { "retry-after": "30" }, {})).details.retry_after = "30"
         AND ($err(429, {}, {})).details.retry_after IS NONE
         AND ($err(503, {}, "indisponible")).code = "CONNECT_REMOTE_UNAVAILABLE"

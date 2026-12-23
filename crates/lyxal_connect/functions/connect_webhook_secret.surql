@@ -87,6 +87,8 @@ DEFINE FUNCTION OVERWRITE fn::connect_webhook_rotate_begin($params: object) {
         pending_secret_path: $updated.rotation.secret_path,
         overlap_seconds: $p.overlap_seconds,
         secret: $trigger.secret ?? "generated",
+        secret_encoding: $trigger.signature.secret_encoding,
+        secret_prefix: $trigger.signature.secret_prefix,
         subscription: $trigger.subscription,
         handshake: $trigger.handshake
     }));

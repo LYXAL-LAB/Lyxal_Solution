@@ -25,8 +25,10 @@ Business), la **PR B3** (connecteurs générés Qonto, Pennylane et Shopify), la
 générée), la **PR V1-3** (connecteur Google généré, 36 services), la **PR V1-4** (connecteur
 Microsoft généré, 29 services de Graph), le **lot M1** (jeton de session, gabarit de l'en-tête
 du jeton), le **lot CM1** (connecteurs Evoliz, Alma et INPI RNE), le **lot M2** (en-têtes
-secrets joints à un jeton, encodage Base64 d'un en-tête composé) et le **lot CM2** (connecteurs
-Chorus Pro et Bridge) ; la suite est dans
+secrets joints à un jeton, encodage Base64 d'un en-tête composé), le **lot CM2** (connecteurs
+Chorus Pro et Bridge) et le **lot F1** (formats hors authentification : vérification Svix,
+pagination par total, fin par page vide, refus rendu dans un succès, page suivante en adresse
+relative) ; la suite est dans
 [`ROADMAP.md`](ROADMAP.md). Écrire ou publier un connecteur :
 [`CONNECTORS.md`](CONNECTORS.md).
 
@@ -1066,13 +1068,71 @@ pas touché.
   parties d'une connexion existante (aucune fonction ne le fait), en-têtes joints à un jeton
   `oauth2_code`, signature HTTP (M3).
 
+## Formats hors authentification (lot F1)
+
+Plan §17.9, §17.12 (PR F1) et §17.20. Cinq formats déclarés de plus, contrôlés partout où un
+paquet l'est (`ConnectorPackage`, `fn::connect_declared_request` et `_response`,
+`fn::connect_definition_check`, générateur, `CONNECTORS.md`), et cinq connecteurs repris avec
+eux. Aucune primitive ajoutée à `lyxal_crypto` ni au Core ; `lyxal_outbound` n'est pas touché ;
+aucune table, aucun code d'erreur nouveau. Aucun compte créé, aucun appel réel.
+
+| Format | Déclaration | Effet |
+| :--- | :--- | :--- |
+| **Vérification Svix** (`CONNECTORS.md` §14) | vérification `hmac` : `content: "id.timestamp.body"` avec `id_header` et `timestamp_header` ; `secret_encoding: "base64"` et `secret_prefix` (`whsec_`) ; `list: { form: "versioned", signature: "v1" }` | contenu signé `identifiant.horodatage.corps` ; clé = secret saisi sans son préfixe, décodé de Base64, importée par `ExternalHmacKey` (HMAC-SHA256 de `lyxal_crypto`, inchangé) ; en-tête = entrées `v1,<signature>` séparées par des espaces, une seule suffit ; horodatage à 5 minutes ; un secret saisi qui ne se décode pas est refusé à la création et à la rotation (`CONNECT_INVALID_PARAMETERS`) |
+| **Pagination par total** (§5) | `pagination.total` (pointeur) sur `page_number` et `offset_limit` | suite tant que les éléments lus restent sous le total rendu ; avec `page_number`, la taille de la page doit être connue (nombre, ou entrée obligatoire ou à valeur par défaut) ; total absent : fin |
+| **Fin par page vide** (§5) | `pagination.stop_on_empty: true` sur `cursor_param` et `page_token` | un jeton rendu avec une page vide n'annonce aucune suite |
+| **Refus rendu dans un succès** (§5) | `errors: { style: "success_code", code, success }` | dans une réponse 2xx, une valeur au pointeur `code` différente de `success` est un refus `CONNECT_REMOTE_REJECTED` avec ce code en `provider_code` (jamais le libellé) ; valeur absente : succès ; hors 2xx, statuts HTTP |
+| **Page suivante en adresse relative** (§5) | style `next_url` (ou `link_header`) inchangé | un chemin absolu (`/v3/…?after=…`) est rendu tel quel à l'appelant, puis rendu complet par Rust sur l'adresse de base de l'opération (`src/request.rs`, `src/client.rs`) : même origine exigée, hôtes déclarés contrôlés comme pour toute requête ; un mot nu (`null`) ou la même adresse que la page lue n'annonce aucune suite |
+
+* **PayFit** : déclencheur `events` (`webhook_manual`, secret `whsec_…` saisi, événements
+  dédoublonnés par `svix-id`). Forme des charges non documentée publiquement : aucun type
+  d'événement n'est lu.
+* **HelloAsso** : déclencheur `notifications` (`webhook_manual`, `x-ha-signature` = HMAC-SHA256
+  hexadécimal du corps, clé de signature du partenaire saisie, type lu dans `/eventType`) ; les
+  trois listes à jeton seul (formulaires et associations de l'annuaire, associations d'un
+  partenaire) suivent `continuationToken` jusqu'à la page vide et rendent leurs éléments sous
+  une clé.
+* **Spendesk** : treize listes de la version 1 par pages jusqu'à `meta.pagination.total`
+  (30 par page par défaut) et le plan comptable par décalage jusqu'à `totalResults` ; sortie
+  sous une clé. `wallet_load_list` ne rend pas de total : sans pagination. Description relue le
+  2026-12-23 (empreinte nouvelle notée dans `coverage.md`).
+* **Chorus Pro** : les 22 fonctions de réponse et leur aide sont remplacées par
+  `errors: { style: "success_code", code: "/codeRetour", success: 0 }` ; `functions/` supprimé.
+  Contenus de fichier en Base64 (`fichier_facture` du dépôt d'un PDF, `fichier_flux` du dépôt
+  d'un flux) bornés à 4 000 000 de caractères (un fichier de 3 000 000 d'octets, sous la limite
+  de 4 Mio du corps d'une requête, `MAX_BODY_BYTES`) et contrôlés par la règle `base64` du Core,
+  au lieu de la limite par défaut des textes (4 096) : réglage `[inputs] base64_content` du
+  générateur.
+* **Bridge** : les douze fonctions de réponse des listes sont remplacées par le style `next_url`
+  déclaré (`/pagination/next_uri`, sortie `/resources` sous une clé, erreurs sur
+  `/errors/0/code`) ; `functions/` supprimé.
+* **Générateur** : `total` et `stop_on_empty` de `[pagination.operations]`, style
+  `success_code` de `[errors]`, `[inputs] base64_content` ; réglage `[functions] response`
+  **retiré** (plus aucun connecteur ne l'utilise) ; essais `LotF1` de
+  `scripts/connect/tests/test_generate.py`.
+* **Essais** : connecteur d'essai `test_openapi` (cinq listes : total par pages et par
+  décalage, page vide, adresse relative, refus dans un succès ; cas `.fin`, `.suite` et
+  `.refus` écrits à la main), déclencheur `svix` de `test_echo` (vecteur public de la
+  documentation de Svix dans `src/webhook/verify/tests.rs`), paquet refusé
+  `tests/fixtures/packages_refused/total_sans_taille`, `tests/declarees.test.surql`,
+  `tests/webhooks_secret.test.surql`, `tests/connectors/{payfit,helloasso,spendesk,chorus_pro,bridge}.test.surql`,
+  cas `chorus_pro/invoice_pdf_deposit.grand.json` (contenu de 40 820 caractères).
+* **À confirmer aux essais réels** : Svix — en-têtes `svix-*` réellement posés par PayFit (et
+  non `webhook-*` de la convention « Standard Webhooks »), forme des charges ; HelloAsso —
+  page vide en fin de liste de l'annuaire ; Spendesk — total rendu sur chaque page, taille par
+  défaut ; Chorus Pro — `codeRetour` absent des réponses de dépôt, taille réellement admise
+  d'un fichier ; Bridge — forme de `next_uri` sur la dernière page.
+
+Décisions prises au lot F1, absentes du plan (**à valider par le CTO**) : plan §17.20.
+
 ## Connecteurs Chorus Pro et Bridge (lot CM2)
 
 Plan §17.12 (PR CM2) et §17.19. Deux connecteurs que le lot M2 débloque, enregistrés par la
 release (`CHORUS_PRO`, `BRIDGE` de `RELEASE_CONNECTORS`) ; aucun compte créé, aucun appel réel :
-tout ce qui suit vient des documentations publiques et reste à confirmer aux essais réels. Aucun
-format de paquet, aucun code Rust du module, aucune table, aucun code d'erreur, aucune fonction
-publique SurrealQL nouvelle ; `lyxal_crypto` et `lyxal_outbound` ne sont pas touchés.
+tout ce qui suit vient des documentations publiques et reste à confirmer aux essais réels. Aucune
+table, aucun code d'erreur, aucune fonction publique SurrealQL nouvelle ; `lyxal_crypto` et
+`lyxal_outbound` ne sont pas touchés. Les deux connecteurs sont entièrement déclarés depuis le
+lot F1 (aucune fonction propre).
 
 | Connecteur | Source | Opérations | Authentification |
 | :--- | :--- | :--- | :--- |
@@ -1092,11 +1152,12 @@ publique SurrealQL nouvelle ; `lyxal_crypto` et `lyxal_outbound` ne sont pas tou
   reste une écriture (il marque les factures comme téléchargées par le destinataire). L'en-tête
   `cpro-account` n'est jamais une entrée (`[inputs] headers_omitted`) : il est composé par
   Rust depuis les parties rangées dans `lyxal_secrets` et posé en en-tête sensible, jamais sur
-  la demande de jeton. **Réponses lues par des fonctions propres** (`functions/chorus_pro.surql`,
-  une aide `fn::connect_op_chorus_pro_v0_read` et une fonction de réponse par opération) : le
-  service rend ses refus dans une réponse `200` dont `codeRetour` n'est pas 0 — traduits en
-  `CONNECT_REMOTE_REJECTED` avec le code en `provider_code`, jamais le libellé ; le corps d'un
-  succès est rendu entier (liste, `parametresRetour` : page courante, pages, total). Les
+  la demande de jeton. **Refus rendu dans un succès** : le
+  service rend ses refus dans une réponse `200` dont `codeRetour` n'est pas 0 — style d'erreur
+  déclaré `success_code` (lot F1), traduit en `CONNECT_REMOTE_REJECTED` avec le code en
+  `provider_code`, jamais le libellé ; le corps d'un succès est rendu entier (liste,
+  `parametresRetour` : page courante, pages, total). Contenus de fichier en Base64
+  (`fichier_facture`, `fichier_flux`) de 4 000 000 de caractères au plus. Les
   recherches sont paginées par leurs entrées (`pageResultatDemandee`, `nbResultatsParPage` de
   l'objet de recherche) : aucune suite automatique. **Écritures sensibles** nommées
   (`[writes] sensitive`) : soumission, dépôt d'un flux (dépôts qui engagent), complément,
@@ -1116,10 +1177,9 @@ publique SurrealQL nouvelle ; `lyxal_crypto` et `lyxal_outbound` ne sont pas tou
   (sessions, connexions bancaires, comptes, transactions, titres, indicateurs) ; une connexion
   `composite_key` les refuse localement, avant tout appel. Les autres sont ouvertes aux deux
   moyens. **Listes** `{ resources, pagination: { next_uri } }` : `next_uri` est une adresse
-  **relative**, qu'aucun style déclaré ne lit ; douze fonctions de réponse
-  (`functions/bridge.surql`) la rendent complète (`https://api.bridgeapi.io` + chemin `/v3/…`
-  de 2 000 caractères au plus, ignorée si elle n'avance pas), la requête restant déclarée
-  (`next_url` : adresse contrôlée par Rust contre les hôtes déclarés). Erreurs lues sur
+  **relative**, lue par le style déclaré `next_url` (lot F1) : rendue telle quelle à
+  l'appelant, puis rendue complète par Rust sur `https://api.bridgeapi.io` (même origine
+  exigée, hôtes déclarés contrôlés), ignorée si elle n'avance pas. Erreurs lues sur
   `/errors/0/code`. Débit déclaré d'une requête par seconde, rafale de 60 (chez Bridge : 3 000
   requêtes par 5 minutes par application, 60 par minute par utilisateur). **Exclues** : l'appel
   de connexion (tenu par le moyen `session`) et la pièce jointe d'une transaction (la réponse
@@ -1127,20 +1187,18 @@ publique SurrealQL nouvelle ; `lyxal_crypto` et `lyxal_outbound` ne sont pas tou
   paiements, versements, remboursements, suppressions, et, nommées, créations d'utilisateur,
   d'application, de session et de consentement. Courriels, noms, téléphones et IBAN des
   exemples remplacés par des valeurs fictives dans les cas (`[cases.replace]`, 17).
-* **Générateur** (`scripts/connect/generate.py`, plan §17.19) : `[functions] response`
-  (opérations dont la réponse est lue par une fonction propre du connecteur : ni `output` ni
-  `errors` déclarés, pagination gardée, jamais prises pour des opérations écrites à la main),
+* **Générateur** (`scripts/connect/generate.py`, plan §17.19) :
   `[auth.operations]` (opération réservée aux connexions d'un moyen : `http.auth`), en-têtes
   joints attendus dans les cas (`session`, `oauth2_client_credentials` à parties, encodage
   Base64 compris), cas d'une connexion d'application à parties (`connection: "application"`,
   `credentials.parts`, demande de jeton `token` servie) ; essais `LotCM2` de
   `scripts/connect/tests/test_generate.py`.
-* **Essais** : un cas enregistré par opération (27 cas pour `chorus_pro`, dont le refus par
-  `codeRetour` écrit à la main ; 68 pour `bridge`, dont une liste en `composite_key` avec sa
+* **Essais** : un cas enregistré par opération (28 cas pour `chorus_pro`, dont le refus par
+  `codeRetour` et le dépôt d'un grand fichier écrits à la main ; 68 pour `bridge`, dont une liste en `composite_key` avec sa
   page suivante écrite à la main), rejoués par `recorded_cases_lot_cm2` (une connexion
   d'application y reçoit ses parties, la demande de jeton est servie et ne porte aucun en-tête
-  joint) ; `tests/connectors/{chorus_pro,bridge}.test.surql` (données, opérations déclarées,
-  fonctions propres sous l'identité sans droits).
+  joint) ; `tests/connectors/{chorus_pro,bridge}.test.surql` (données, opérations déclarées
+  sous l'identité sans droits).
 * **Non fait dans ce lot** : les autres API de Chorus Pro (Structures, Utilisateurs,
   Transverses, Engagements… : aucune description publique lisible par machine trouvée, portails
   PISTE et communauté Chorus Pro injoignables) ; jeton Bridge demandé par `external_user_id`
@@ -1720,12 +1778,12 @@ livré au lot C6 bis.
 | SumUp, transactions | Aucun style de pagination ne lit `links[rel=next].href` (des paramètres, non une adresse) : historique sans pagination déclarée, références de reprise en entrées |
 | SumUp, entrées écartées | `format=csv` des versements et l'en-tête `If-Modified-Since` ne sont pas repris (`[inputs] query_omitted`, `headers_omitted`) : réponses JSON seulement |
 | HelloAsso, remboursement | `POST /payments/{paymentId}/refund` exclue : HelloAsso la protège par une authentification forte de la personne (jetons `x-mfa-*` en en-têtes), hors d'un connecteur (précédent : sessions d'authentification forte de Qonto) |
-| HelloAsso, secrets | `GET /partners/me` et les deux `PUT` des adresses de notification exclues : leurs réponses portent `signatureKey` ; les suppressions sont gardées (sensibles). Réception des notifications (signature HMAC-SHA256 dans `x-ha-signature`) reportée |
-| HelloAsso, pagination | Par numéro de page (`pageIndex`) : le jeton `continuationToken` est encore rendu sur la dernière page (la fin est une page vide), ce que `cursor_param` suivrait sans fin ; il reste une entrée. Les trois listes à jeton seul (annuaire, associations d'un partenaire) sont rendues entières, suite laissée à l'appelant |
+| HelloAsso, secrets | `GET /partners/me` et les deux `PUT` des adresses de notification exclues : leurs réponses portent `signatureKey` ; les suppressions sont gardées (sensibles). Réception des notifications (signature HMAC-SHA256 dans `x-ha-signature`) : déclencheur `notifications` à clé saisie (lot F1) |
+| HelloAsso, pagination | Par numéro de page (`pageIndex`) : le jeton `continuationToken` est encore rendu sur la dernière page (la fin est une page vide), ce que `cursor_param` suivrait sans fin ; il reste une entrée. Les trois listes à jeton seul (annuaire, associations d'un partenaire) suivent le jeton jusqu'à la page vide (`stop_on_empty`, lot F1) |
 | HelloAsso, articles vendus | Les deux listes d'articles n'ont pas de schéma de réponse : sortie `/data` et pagination écrites d'après la documentation (`[output.operations]`), à confirmer |
 | HelloAsso, bac à sable | Autre domaine (`api.helloasso-sandbox.com`), qu'une étiquette d'adresse n'exprime pas (label entier sous un suffixe fixe) : reporté |
 | Spendesk, moyens | La clé d'API d'un client est une connexion d'application (`client_credentials`, identifiants en Basic) ; OAuth 2.0 par code pour un partenaire. Les points de jeton, d'autorisation et d'enregistrement d'un client sont exclus des opérations |
-| Spendesk, pagination de la version 1 | Une page demandée après la dernière rend `404` et la fin ne se lit que dans `meta.pagination.total`, qu'aucun style ne lit : quinze listes sans pagination déclarée, réponse entière (`[output.operations]`), numéro de page laissé à l'appelant, plutôt qu'une erreur une fois sur trente. Un style nouveau serait un format déclaré : noté à la ROADMAP |
+| Spendesk, pagination de la version 1 | Une page demandée après la dernière rend `404` et la fin ne se lit que dans `meta.pagination.total`, lu par `pagination.total` (lot F1) : treize listes par pages et le plan comptable par décalage s'arrêtent au total rendu ; `wallet_load_list`, qui ne rend pas de total, reste sans pagination déclarée |
 | Spendesk, périmètre | Serveur MCP exclu (autre protocole) ; téléversements par adresse signée exclus avec la création d'une facture reçue, qui en dépend (précédent d'Abby) ; créations de webhook exclues (elles rendent le secret de signature), lectures, modifications et suppressions gardées ; opérations dites expérimentales gardées, leur préfixe écarté des noms ; environnement de démonstration (autre hôte) reporté |
 | Spendesk, adresses courtes | Les lectures qui rendent une adresse de téléchargement à durée courte (justificatifs, document d'un bon de commande, fichier d'un contrat) sont gardées : c'est la réponse normale de l'API, à ne pas conserver |
 | Spendesk, dates des règlements | `clearedFrom` et `clearedTo` admettent une date ou une date et heure : textes sans format (`[inputs] plain`) |
@@ -2019,7 +2077,7 @@ Procore (plus de 3 000 opérations : PR propre).
 | Point | Décision |
 | :--- | :--- |
 | Taille du lot | 5 connecteurs sur 15 : les 8 services sans description publique lisible par machine ou derrière un compte sont reportés avec leur raison ; Sellsy et Procore, décrits mais volumineux, sont reportés au lot suivant pour garder la PR relisible |
-| PayFit | OAuth 2.0 des partenaires non offert (programme partenaire ; compte lisible seulement par l'introspection, jeton dans le corps) : clé d'API seule ; entreprise saisie à la création (`config.company_id`) ; webhooks Svix (sur demande à PayFit) non faits : schéma de signature Svix absent de la vérification `hmac` (corps signé `id.horodatage.corps`, secret `whsec_` en base64) |
+| PayFit | OAuth 2.0 des partenaires non offert (programme partenaire ; compte lisible seulement par l'introspection, jeton dans le corps) : clé d'API seule ; entreprise saisie à la création (`config.company_id`) ; webhooks Svix (sur demande à PayFit) : déclencheur `events` à secret saisi (lot F1) |
 | Lucca | Environnements de test et de démonstration (`ilucca-test.net`, `ilucca-demo.net`) reportés : un hôte fait de deux étiquettes (`{account}.{environment}.net`) est refusé par le contrôle de l'en-tête (`CONNECT_HOST_NOT_DECLARED`, gabarit rempli de `x`), le domaine de production `ilucca.net` est seul déclaré ; comptes `.ch` et bacs à sable (`*.sandbox.<serveur>.luccasoftware.com`) reportés ; aucune portée demandée au jeton (celles du client d'API) ; « qui suis-je » par l'hôte de l'adresse que Lucca rend (aucune route ne nomme le compte) ; création d'un point d'arrivée de webhook exclue (la réponse rend le secret de signature, comme Yousign) ; webhooks (points d'arrivée tenus en Rust et réception) et interrogation des collaborateurs par `lastUpdatedAt` reportés |
 | Yousign | Abonnements de webhook exclus (secret de signature `secret_key` dans la réponse) ; abonnement tenu en Rust reporté, avec la réception (`X-Yousign-Signature-256` : `hmac` à préfixe `sha256=`, déjà offert) ; envoi de document `multipart/form-data` (remplacement, cachet, archive, logo) reporté (encodeur `multipart_form_data` en fonction propre) ; environnement par étiquette d'adresse plutôt que deux connecteurs |
 | Dropcontact | Pas de « qui suis-je » (aucune route ne rend le compte) ; webhook de résultat sans signature documentée : non reçu |
@@ -2031,7 +2089,7 @@ Procore (plus de 3 000 opérations : PR propre).
 | SIRET des entrées | Règle `siret` du Core remplacée par le générateur par la clé de Luhn sur 14 chiffres (`luhn`, même contrôle) : la règle `siret` rend le numéro décomposé en objet, envoyé tel quel au fournisseur (INSEE Sirene, Dropcontact, connecteur d'essai `test_openapi`) ; même défaut latent de `vat_number_fr`, utilisée par aucun connecteur, signalé |
 | Motifs à anticipation | Motif « sans espace en tête ni en fin » `^(?!\s)[…]+(?<!\s)$` (Yousign), refusé par les expressions de SurrealDB, réécrit par le générateur sans anticipation, à l'identique ; toute autre anticipation reste un point à relire |
 | Catégories | Nouvelles catégories `hr` (ressources humaines et paie), `public_data` (données publiques) et `signature` (signature électronique), libellées dans `seeds/connect_i18n.surql` |
-| Primitives | Aucune ajoutée au Core ni à `lyxal_crypto` ; besoin signalé : vérification des webhooks Svix (PayFit) |
+| Primitives | Aucune ajoutée au Core ni à `lyxal_crypto` |
 | Bornes des entiers lus en texte (correction de relecture, validée par le CTO le 2026-12-21, délégation) | `[inputs] integers` garde les bornes `minimum` et `maximum` du schéma texte de la description ; sans borne déclarée, `[inputs.integer_bounds]` (nouveau réglage général) les donne, sinon entier positif comme avant. INSEE Sirene : `debut` compté depuis 0 (`debut: 0` n'est plus refusé en `CONNECT_INPUT_INVALID`) et `nombre: 0` admis, maximums de `GET /siret` (10 000 et 200 000) gardés ; `insee_sirene` en `0.1.1`. Qonto (seul autre connecteur à `integers`, sans borne déclarée) reproduit à l'identique |
 | Filtres à plusieurs valeurs de Lucca (correction de relecture, validée par le CTO le 2026-12-21, délégation) | `[inputs] comma_lists` activé : filtres `style: form` sans `explode` (identifiants, adresses, codes de pays, statuts), `sort` et `include` envoyés en un seul paramètre `id=1,2` au lieu de `id=1&id=2` ; entrée texte (`"123,456"`), valeurs contrôlées par Lucca (énumérations et 100 valeurs au plus non contrôlées à l'entrée) ; plages `*.between` déjà en texte, inchangées. Générateur : aucune règle d'identifiant déduite du nom d'une liste à virgules (`countryCode` en code ISO 3166 alpha-3 n'est pas un `country_code_iso2`), exemple de liste écrit `a,b` dans les cas ; Microsoft reproduit à l'identique. `lucca` en `0.1.1` (version calculée par le générateur : changement de type d'entrée compté comme modification compatible) |
 

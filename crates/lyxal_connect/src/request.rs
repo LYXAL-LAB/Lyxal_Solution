@@ -1,7 +1,8 @@
 //! Description de requête rendue par une fonction de requête (déclarée du module ou propre du
 //! connecteur, CONNECTORS.md) et son contrôle champ par champ avant tout envoi : méthode sur
-//! liste fermée, chemin en segments (jamais un hôte) ou adresse complète d'une page suivante
-//! (`url`, HTTPS, son hôte contrôlé comme celui de l'adresse de base), adresse de base propre à
+//! liste fermée, chemin en segments (jamais un hôte) ou adresse d'une page suivante (`url` :
+//! complète en HTTPS, son hôte contrôlé comme celui de l'adresse de base, ou chemin absolu
+//! « /… » rendu complet par le transport sur l'adresse de base), adresse de base propre à
 //! l'opération (`base_url`, HTTPS, autre hôte déclaré du connecteur : API Google servies chacune
 //! par son hôte, PR V1-3), paramètres et en-têtes
 //! bornés, en-têtes réservés refusés, en-têtes JSON sérialisés ici (`json_headers`, décision
@@ -96,12 +97,14 @@ pub struct RequestDescription {
     /// Barre oblique finale après le dernier segment (chemin non vide, jamais avec `url`) :
     /// chemins de Django REST Framework (RNB), qui redirigent sans elle.
     pub trailing_slash: bool,
-    /// Adresse complète d'une page suivante (`next_url`, `link_header`) à la place du chemin et
-    /// des paramètres : HTTPS, hôte contrôlé par le transport comme celui de l'adresse de base.
+    /// Adresse d'une page suivante (`next_url`, `link_header`) à la place du chemin et des
+    /// paramètres : complète (HTTPS, hôte contrôlé par le transport comme celui de l'adresse de
+    /// base), ou chemin absolu « /… » (Bridge) que le transport rend complet sur l'hôte de
+    /// l'adresse de base ([`RequestDescription::relative_url`]).
     pub url: Option<String>,
     /// Adresse de base propre à l'opération (HTTPS, hôte déclaré du connecteur, contrôlé par le
     /// transport comme celui de l'adresse de base) à la place de celle du connecteur : les
-    /// segments et les paramètres s'y ajoutent. Jamais avec `url`.
+    /// segments et les paramètres s'y ajoutent. Jamais avec une adresse `url` complète.
     pub base_url: Option<String>,
     /// Paramètres de requête (un nom peut revenir pour une liste).
     pub query: Vec<(String, String)>,
@@ -163,13 +166,13 @@ impl RequestDescription {
         }
         let url = match object.get("url") {
             None | Some(Value::Null) => None,
-            Some(url) => Some(Self::url(url, "url")?),
+            Some(url) => Some(Self::next_url(url)?),
         };
         let base_url = match object.get("base_url") {
             None | Some(Value::Null) => None,
             Some(base) => Some(Self::url(base, "base_url")?),
         };
-        if url.is_some() && base_url.is_some() {
+        if url.as_deref().is_some_and(|url| !url.starts_with('/')) && base_url.is_some() {
             return Err(invalid("url : pas de base_url avec une adresse complète"));
         }
         let (path, query) = if url.is_some() {
@@ -223,6 +226,30 @@ impl RequestDescription {
             body,
             authenticated,
         })
+    }
+
+    /// Vrai si l'adresse de la page suivante est un chemin absolu, à rendre complet sur
+    /// l'adresse de base.
+    pub fn relative_url(&self) -> bool {
+        self.url.as_deref().is_some_and(|url| url.starts_with('/'))
+    }
+
+    /// Adresse d'une page suivante : complète, ou chemin absolu « /… ». Un chemin absolu ne
+    /// désigne jamais un hôte : ni « // », ni barre oblique inversée (lue comme une barre
+    /// oblique par l'analyse d'une adresse HTTPS).
+    fn next_url(value: &Value) -> ConnectResult<String> {
+        let text = string(value, "url")?;
+        if !text.starts_with('/') {
+            return Self::url(value, "url");
+        }
+        let ok = text.len() <= MAX_URL_BYTES
+            && !text.starts_with("//")
+            && !text.contains('\\')
+            && !text.chars().any(|c| c.is_control() || c.is_whitespace());
+        if !ok {
+            return Err(invalid("url : chemin absolu refusé"));
+        }
+        Ok(text.to_string())
     }
 
     fn url(value: &Value, field: &str) -> ConnectResult<String> {
@@ -514,6 +541,20 @@ mod tests {
             Some("https://api.test/v1/items?page=2")
         );
         assert!(next.path.is_empty() && next.query.is_empty() && !next.trailing_slash);
+        assert!(!next.relative_url());
+        // Chemin absolu d'une page suivante (Bridge), avec ou sans adresse de base propre
+        let relative = RequestDescription::parse(
+            &json!({ "method": "GET", "url": "/v3/items?after=abc&limit=2", "auth": "default" }),
+            &RULES,
+        )
+        .expect("chemin absolu");
+        assert!(relative.relative_url() && relative.base_url.is_none());
+        let relative = RequestDescription::parse(
+            &json!({ "method": "GET", "url": "/v4/items?page=2", "base_url": "https://sheets.api.test/v4", "auth": "default" }),
+            &RULES,
+        )
+        .expect("chemin absolu sur une adresse de base propre");
+        assert!(relative.relative_url() && relative.base_url.is_some());
         let slash = RequestDescription::parse(
             &json!({ "method": "GET", "path": ["api", "alpha", "buildings"], "trailing_slash": true, "auth": "default" }),
             &RULES,
@@ -584,6 +625,17 @@ mod tests {
         refused(json!({ "method": "GET", "path": [], "auth": "bearer" }));
         refused(json!({ "method": "GET", "path": [], "auth": "default", "query": { "a": 1 } }));
         refused(json!({ "method": "GET", "url": "http://api.test/x", "auth": "default" }));
+        // Un chemin absolu ne désigne jamais un hôte, et exclut lui aussi path et query
+        for url in [
+            "//evil.test/x",
+            "/\\evil.test/x",
+            "/a b",
+            "items?page=2",
+            "/a\tb",
+        ] {
+            refused(json!({ "method": "GET", "url": url, "auth": "default" }));
+        }
+        refused(json!({ "method": "GET", "url": "/v3/items", "path": ["a"], "auth": "default" }));
         refused(
             json!({ "method": "GET", "url": "https://api.test/x", "path": ["a"], "auth": "default" }),
         );

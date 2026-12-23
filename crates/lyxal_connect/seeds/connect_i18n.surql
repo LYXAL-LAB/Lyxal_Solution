@@ -868,6 +868,16 @@ IF !record::exists(i18n_translation:["connect.payfit.description", "en", "instal
     CREATE i18n_translation:["connect.payfit.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.payfit.description⟩, locale: i18n_locale:⟨en⟩, text: "PayFit (Partner API): company, collaborators, contracts, absences, payslips, accounting, health insurance and provident fund", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("PayFit (API Partner) : entreprise, collaborateurs, contrats, absences, bulletins de paie, comptabilité, mutuelle et prévoyance"), created_at: time::now(), updated_at: time::now() }
 ) END;
 
+IF !record::exists(i18n_key:⟨connect.payfit.events⟩) THEN (
+    CREATE i18n_key:⟨connect.payfit.events⟩ CONTENT { namespace: i18n_namespace:connect, name: "payfit.events", full_key: "connect.payfit.events", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.payfit.events", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.payfit.events", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.payfit.events⟩, locale: i18n_locale:⟨fr⟩, text: "Événement PayFit", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement PayFit"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.payfit.events", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.payfit.events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.payfit.events⟩, locale: i18n_locale:⟨en⟩, text: "PayFit event", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement PayFit"), created_at: time::now(), updated_at: time::now() }
+) END;
+
 IF !record::exists(i18n_key:⟨connect.lucca.name⟩) THEN (
     CREATE i18n_key:⟨connect.lucca.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "lucca.name", full_key: "connect.lucca.name", description: "Nom du connecteur lucca", params: [], created_at: time::now(), updated_at: time::now() }
 ) END;
@@ -1597,6 +1607,16 @@ IF !record::exists(i18n_translation:["connect.helloasso.description", "fr", "ins
 ) END;
 IF !record::exists(i18n_translation:["connect.helloasso.description", "en", "installation"]) THEN (
     CREATE i18n_translation:["connect.helloasso.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.helloasso.description⟩, locale: i18n_locale:⟨en⟩, text: "Forms, orders, sold items, payments, Checkout and the organization directory of HelloAsso.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Formulaires, commandes, articles vendus, paiements, paiement Checkout et annuaire des associations de HelloAsso."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.helloasso.notifications⟩) THEN (
+    CREATE i18n_key:⟨connect.helloasso.notifications⟩ CONTENT { namespace: i18n_namespace:connect, name: "helloasso.notifications", full_key: "connect.helloasso.notifications", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.helloasso.notifications", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.helloasso.notifications", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.helloasso.notifications⟩, locale: i18n_locale:⟨fr⟩, text: "Notification HelloAsso", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Notification HelloAsso"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.helloasso.notifications", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.helloasso.notifications", "en", "installation"] CONTENT { key: i18n_key:⟨connect.helloasso.notifications⟩, locale: i18n_locale:⟨en⟩, text: "HelloAsso notification", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Notification HelloAsso"), created_at: time::now(), updated_at: time::now() }
 ) END;
 
 IF !record::exists(i18n_key:⟨connect.spendesk.name⟩) THEN (

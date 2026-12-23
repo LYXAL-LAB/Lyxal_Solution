@@ -100,15 +100,12 @@ style = "http_status"
 # Listes { data, pagination } : page pageIndex comptée depuis 1 (20 éléments par défaut), page
 # suivante tant que la page est pleine ou, sans taille demandée, jusqu'à une page vide. Le jeton
 # continuationToken, que HelloAsso rend encore sur la dernière page (la fin est une page vide),
-# reste une entrée. Annuaire et associations d'un partenaire : jeton seul, réponse rendue entière
-# (data et pagination.continuationToken), suite laissée à l'appelant
+# reste une entrée de ces listes. Annuaire et associations d'un partenaire : jeton seul
+# (continuationToken), suivi jusqu'à la page vide (stop_on_empty, lot F1)
 [pagination]
 default = { style = "page_number", param = "pageIndex", size = "input.page_size", start = 1 }
 
 [output.operations]
-directory_form_search = {}
-directory_organization_search = {}
-partner_organization_list = {}
 # Articles vendus : réponse sans schéma dans la description ; forme { data, pagination } donnée
 # par la documentation (page « Pagination »)
 form_item_list = { pointer = "/data", key = "items" }
@@ -117,9 +114,9 @@ item_list = { pointer = "/data", key = "items" }
 [pagination.operations]
 form_item_list = { style = "page_number", param = "pageIndex", size = "input.page_size", start = 1 }
 item_list = { style = "page_number", param = "pageIndex", size = "input.page_size", start = 1 }
-directory_form_search = { style = "none" }
-directory_organization_search = { style = "none" }
-partner_organization_list = { style = "none" }
+directory_form_search = { style = "cursor_param", param = "continuationToken", next = "/pagination/continuationToken", stop_on_empty = true }
+directory_organization_search = { style = "cursor_param", param = "continuationToken", next = "/pagination/continuationToken", stop_on_empty = true }
+partner_organization_list = { style = "cursor_param", param = "continuationToken", next = "/pagination/continuationToken", stop_on_empty = true }
 
 # Recherches de l'annuaire : lectures par POST (filtres dans le corps)
 [effects]

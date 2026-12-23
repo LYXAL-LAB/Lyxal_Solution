@@ -565,6 +565,94 @@ async fn pages_follow_next_up_to_the_ceiling() {
 }
 
 #[tokio::test]
+async fn relative_next_addresses_stay_on_the_base_host() {
+    let world = world(&[TEST_OPENAPI]).await;
+    let user = marie(&world).await;
+    let id = world
+        .static_connection(
+            &user,
+            "test_openapi",
+            "bearer",
+            StaticCredentials::Bearer(secret("j")),
+            json!({}),
+        )
+        .await;
+    let page = |ids: &[&str], next: Option<&str>| {
+        Reply::json(
+            200,
+            json!({ "resources": ids.iter().map(|id| json!({ "id": id })).collect::<Vec<_>>(),
+                    "pagination": { "next_uri": next } }),
+        )
+    };
+    // Chemin absolu rendu par le fournisseur : demandé sur l'hôte de l'adresse de base, avec
+    // ses paramètres, jusqu'à la page sans suite
+    world.provider.reply(
+        "/v1/transfers",
+        page(&["tr_1"], Some("/v1/transfers?after=tr_1&limit=1")),
+    );
+    world.provider.reply(
+        "/v1/transfers",
+        page(&["tr_2"], Some("/v1/transfers?after=tr_2&limit=1")),
+    );
+    world.provider.reply("/v1/transfers", page(&["tr_3"], None));
+    let mut call = request(&id, "test_openapi@0/transfer_list", json!({ "limit": 1 }));
+    call.max_pages = Some(5);
+    let listed = world.client.execute(&user, call).await.expect("pages");
+    assert_eq!(
+        listed.output,
+        json!([
+            { "transfers": [{ "id": "tr_1" }] },
+            { "transfers": [{ "id": "tr_2" }] },
+            { "transfers": [{ "id": "tr_3" }] }
+        ])
+    );
+    assert_eq!(listed.next, None);
+    let seen = world.provider.received("/v1/transfers");
+    assert_eq!(seen.len(), 3);
+    assert_eq!(seen[0].query, vec![("limit".to_string(), "1".to_string())]);
+    assert_eq!(
+        seen[2].query,
+        vec![
+            ("after".to_string(), "tr_2".to_string()),
+            ("limit".to_string(), "1".to_string())
+        ]
+    );
+    assert_eq!(seen[2].header("authorization"), Some("Bearer j"));
+
+    // Une suite égale à l'adresse de la page lue n'est pas suivie
+    world.provider.reply(
+        "/v1/transfers",
+        page(&["tr_1"], Some("/v1/transfers?after=tr_1")),
+    );
+    world.provider.reply(
+        "/v1/transfers",
+        page(&["tr_2"], Some("/v1/transfers?after=tr_1")),
+    );
+    let mut call = request(&id, "test_openapi@0/transfer_list", json!({}));
+    call.max_pages = Some(5);
+    let looped = world.client.execute(&user, call).await.expect("pages");
+    assert_eq!(looped.next, None);
+    assert_eq!(world.provider.received("/v1/transfers").len(), 5);
+
+    // Un « chemin » qui désigne un hôte (« //… », barre oblique inversée) : refusé, rien n'est envoyé
+    for vol in ["//ailleurs.test/vol", "/\\ailleurs.test/vol"] {
+        world
+            .provider
+            .reply("/v1/transfers", page(&["tr_1"], Some(vol)));
+        let before = world.provider.received("/v1/transfers").len();
+        let mut call = request(&id, "test_openapi@0/transfer_list", json!({}));
+        call.max_pages = Some(5);
+        let refused = world
+            .client
+            .execute(&user, call)
+            .await
+            .expect_err("adresse hors de l'hôte");
+        assert_eq!(refused.code(), "CONNECT_REQUEST_INVALID", "{vol}");
+        assert_eq!(world.provider.received("/v1/transfers").len(), before + 1);
+    }
+}
+
+#[tokio::test]
 async fn declared_operations_follow_links_continuations_json_headers_forms_and_binary_bodies() {
     let world = world(&[TEST_ECHO]).await;
     let user = marie(&world).await;

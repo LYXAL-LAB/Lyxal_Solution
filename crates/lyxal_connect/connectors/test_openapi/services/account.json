@@ -110,6 +110,246 @@
         "style": "json_pointer",
         "code": "/error/code"
       }
+    },
+    {
+      "id": "ledger_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les journaux",
+        "en": "List ledgers"
+      },
+      "input": {
+        "fields": {
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "fetch": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ledgers"
+        ],
+        "query": {
+          "offset": "input.offset",
+          "fetch": "input.fetch"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.fetch",
+        "total": "/totalResults"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "ledgers"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "organization_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les organisations",
+        "en": "List organizations"
+      },
+      "input": {
+        "fields": {
+          "continuation_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 512
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "organizations"
+        ],
+        "query": {
+          "continuationToken": "input.continuation_token"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "continuationToken",
+        "next": "/pagination/continuationToken",
+        "stop_on_empty": true
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "organizations"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "statement_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les relevés",
+        "en": "List statements"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "statements"
+        ]
+      },
+      "output": {
+        "pointer": "/statements",
+        "key": "statements"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/codeRetour",
+        "success": 0
+      }
+    },
+    {
+      "id": "supplier_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les fournisseurs",
+        "en": "List suppliers"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 30
+                }
+              }
+            ],
+            "default": 20
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "suppliers"
+        ],
+        "query": {
+          "page": "input.page",
+          "page_size": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size",
+        "total": "/meta/pagination/total"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "suppliers"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "transfer_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les virements",
+        "en": "List transfers"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "transfers"
+        ],
+        "query": {
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/pagination/next_uri"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/resources",
+        "key": "transfers"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
     }
   ]
 }

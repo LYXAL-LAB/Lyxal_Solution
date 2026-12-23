@@ -67,7 +67,7 @@ import re
 import sys
 import tomllib
 from pathlib import Path
-from urllib.parse import quote, urljoin, urlparse
+from urllib.parse import quote, urlparse
 
 METHODS = ("get", "post", "put", "patch", "delete")
 OTHER_METHODS = ("head", "options", "trace")
@@ -85,6 +85,11 @@ UNION_TYPES = {"string": "string", "integer": "int", "number": "number", "boolea
 SURREAL_TYPES = {"string": ["string"], "int": ["int"], "number": ["decimal", "float", "int"], "bool": ["bool"],
                  "object": ["object"], "array": ["array"]}
 MAX_STRING = 4096
+# Contenu de fichier en Base64 dans un corps JSON ([inputs] base64_content) : caractères au plus.
+# Le transport borne le corps sérialisé à 4 Mio (4 194 304 octets, MAX_BODY_BYTES de
+# src/request.rs) : 4 000 000 de caractères (un fichier de 3 000 000 d'octets, 2,86 Mio) laissent
+# 194 304 octets aux autres champs du corps
+BASE64_CONTENT_MAX = 4_000_000
 MAX_ARRAY = 1000
 MAX_SERIALIZED = 65536
 # Texte qui se lit comme un nombre (valeur d'une liste déclarée pour un type numérique)
@@ -2069,6 +2074,11 @@ class Spec:
         # Propriétés lues comme un texte ordinaire, sans règle d'identifiant déduite du nom
         # ([inputs] plain : « siret_address », adresse d'un établissement et non un SIRET)
         self.plain_names: frozenset[str] = frozenset()
+        # Propriétés de texte qui portent le contenu d'un fichier en Base64 ([inputs]
+        # base64_content : « fichierFacture » de Chorus Pro, que la description déclare en texte
+        # sans format) et noms où le réglage a servi
+        self.base64_names: frozenset[str] = frozenset()
+        self.base64_used: set[str] = set()
         # Motifs des champs de corps des réglages ([inputs.body_patterns]) et noms où ils ont servi
         self.body_patterns: dict[str, str] = {}
         self.body_patterns_used: set[str] = set()
@@ -2332,6 +2342,13 @@ class Context:
 
 
 def string_pipeline(ctx: Context, schema: dict, name: str, where: str) -> list[dict]:
+    if ctx.spec and name in ctx.spec.base64_names:
+        # Contenu d'un fichier en Base64 ([inputs] base64_content) : borné par la taille du corps
+        # que le transport admet, jamais par la longueur par défaut d'un texte
+        ctx.spec.base64_used.add(name)
+        ctx.note("inputs", f"{where} : contenu de fichier en Base64, {BASE64_CONTENT_MAX} caractères au plus (réglages [inputs] base64_content)")
+        return [{"rule": "max_length", "options": {"max_length": BASE64_CONTENT_MAX}},
+                {"rule": "base64", "options": {"url_safe": False, "require_padding": True}}]
     fmt = schema.get("format")
     low, high = schema.get("minLength"), schema.get("maxLength")
     steps: list[dict] = []
@@ -2621,7 +2638,7 @@ def synthesize(spec: Spec, schema: dict, name: str = "", depth: int = 0, full: b
         return enum[0]
     kind = schema.get("type") or ("object" if "properties" in schema else None)
     if kind == "string":
-        fmt = schema.get("format")
+        fmt = "byte" if name in spec.base64_names else schema.get("format")
         rule = identifier_rule(name, schema, spec.plain_names)
         by_rule = {"iban": "FR7630006000011234567890189", "bic": "BNPAFRPP", "siret": "73282932000074",
                    "siren": "732829320", "vat_number_fr": "FR44732829320", "phone": "+33612345678",
@@ -2889,6 +2906,10 @@ class Generator:
         if not isinstance(plain, list) or not all(isinstance(n, str) and n for n in plain):
             raise GenerateError("[inputs] plain : liste de noms de propriétés attendue")
         self.spec.plain_names = frozenset(plain)
+        base64_content = inputs_settings.get("base64_content", [])
+        if not isinstance(base64_content, list) or not all(isinstance(n, str) and n for n in base64_content):
+            raise GenerateError("[inputs] base64_content : liste de noms de propriétés attendue")
+        self.spec.base64_names = frozenset(base64_content)
         # Remplacements des textes d'exemple dans les cas enregistrés ([cases.replace] : texte de
         # la spécification → texte fictif ; noms, adresses et numéros de vraies personnes)
         self.case_replace: dict[str, str] = (settings.get("cases") or {}).get("replace", {})
@@ -2965,14 +2986,6 @@ class Generator:
         for key, text in document.get("x-lyxal-notes", []):
             self.ctx.note(key, text)
         self.names_by_key: dict[str, str] = {}
-        # Opérations dont la réponse est lue par une fonction propre du connecteur, écrite à la
-        # main dans functions/*.surql ([functions] response, lot CM2 : code de retour d'un refus
-        # rendu dans un 200, page suivante en adresse relative). La requête reste générée
-        response_functions = (settings.get("functions") or {}).get("response", [])
-        if not isinstance(response_functions, list) or not all(isinstance(n, str) and is_snake(n) for n in response_functions):
-            raise GenerateError("[functions] response : liste de noms d'opérations attendue")
-        self.response_functions = frozenset(response_functions)
-        self.response_functions_used: set[str] = set()
         # Opérations réservées aux connexions d'un moyen ([auth.operations] : { <opération> =
         # "<application du moyen>" }, lot CM2 : opérations de Bridge qui exigent le jeton d'un
         # utilisateur, refusées à une connexion par les seuls identifiants de l'application)
@@ -3422,7 +3435,7 @@ class Generator:
         if name in settings.get("operations", {}):
             return dict(settings["operations"][name])
         if settings.get("style"):
-            return {k: v for k, v in settings.items() if k in ("style", "code", "user_errors")}
+            return {k: v for k, v in settings.items() if k in ("style", "code", "user_errors", "success")}
         if operation.errors_hint:
             return dict(operation.errors_hint)
         if self.spec.document.get("x-lyxal-errors"):
@@ -3914,16 +3927,9 @@ class Generator:
             declaration["pagination"] = pagination
             declaration["max_pages"] = int(self.settings.get("connector", {}).get("max_pages", 50))
         errors = self.errors(name, operation)
-        if name in self.response_functions:
-            # Réponse lue par une fonction propre du connecteur ([functions] response) : ni sortie
-            # ni erreurs déclarées ; la pagination reste déclarée pour la requête de la page
-            # suivante, et le modèle (sortie, page suivante) sert au calcul des cas
-            self.response_functions_used.add(name)
-            declaration["functions"] = {"response": True}
-        else:
-            if output:
-                declaration["output"] = output
-            declaration["errors"] = errors
+        if output:
+            declaration["output"] = output
+        declaration["errors"] = errors
         if idempotency and operation.effect == "write":
             declaration["idempotency_header"] = idempotency
         model.update({"media": operation.media, "base": own_base,
@@ -3991,12 +3997,14 @@ class Generator:
 
     def response_body(self, operation: Operation, model: dict):
         media = operation.response_media
+        synthesized = False
         if "example" in media:
             body = copy.deepcopy(media["example"])
         elif isinstance(media.get("examples"), dict) and media["examples"]:
             body = copy.deepcopy(self.spec.resolve(next(iter(media["examples"].values()))).get("value"))
         elif operation.response_schema:
             body = synthesize(self.spec, operation.response_schema, "", 0, full=True)
+            synthesized = True
         else:
             body = {}
         pagination = model["pagination"] or {}
@@ -4004,6 +4012,7 @@ class Generator:
         if output.get("pointer") and not isinstance(body, dict):
             # Exemple de la spécification d'une autre forme que son schéma : réponse synthétisée
             body = synthesize(self.spec, operation.response_schema, "", 0, full=True)
+            synthesized = True
             self.ctx.note("cases", f"{model['name']} : exemple de réponse d'une autre forme que le schéma : réponse synthétisée")
         if isinstance(body, dict) and output.get("pointer") and pointer_get(body, output["pointer"]) is None:
             # Exemple de la spécification incomplet : la liste de la sortie est ajoutée (vide)
@@ -4013,16 +4022,28 @@ class Generator:
         if isinstance(body, dict) and user_errors:
             # Réponse réussie d'une mutation GraphQL : aucune erreur d'utilisateur
             pointer_set(body, user_errors, [])
+        errors = model["errors"]
+        if isinstance(body, dict) and errors.get("style") == "success_code":
+            # Code rendu dans un succès : la réponse réussie du cas porte la valeur de réussite
+            pointer_set(body, errors["code"], errors["success"])
         if isinstance(body, dict) and pagination:
+            if pagination.get("total"):
+                # Total d'une liste non vide : assez grand pour que le cas annonce une page suivante
+                listed = pointer_get(body, pagination.get("items") or output.get("pointer"))
+                if isinstance(listed, list) and listed:
+                    pointer_set(body, pagination["total"], CASE_TOTAL)
             if pagination.get("has_more"):
                 pointer_set(body, pagination["has_more"], True)
             style = pagination["style"]
             if style in ("cursor_param", "page_token", "body_cursor", "continue_operation", "graphql_cursor") and pointer_get(body, pagination["next"]) in (None, ""):
                 pointer_set(body, pagination["next"], "c2")
-            # Réponse lue par une fonction propre ([functions] response) : la forme de la suite
-            # est la sienne (adresse relative de Bridge), aucune adresse n'est ajoutée à l'exemple
-            if style == "next_url" and model["name"] not in self.response_functions and not isinstance(pointer_get(body, pagination["next"]), str):
-                pointer_set(body, pagination["next"], f"{self.base}/page-2")
+            if style == "next_url":
+                # Adresse de la page suivante : ajoutée quand elle manque, et à la place du mot
+                # d'une réponse synthétisée (un mot nu n'annonce aucune suite) ; le texte d'un
+                # exemple de la spécification est gardé
+                following = pointer_get(body, pagination["next"])
+                if not isinstance(following, str) or (synthesized and not (following.startswith("/") or "://" in following)):
+                    pointer_set(body, pagination["next"], f"{self.base}/page-2")
         return body
 
     def expected_request(self, operation: Operation, model: dict, values: dict, auth: dict) -> dict:
@@ -4112,7 +4133,9 @@ class Generator:
         if output.get("pointer") and data is None:
             raise GenerateError(f"{model['name']} : exemple de réponse sans valeur au pointeur {output['pointer']}")
         result = {output["key"]: data} if output.get("key") else data
-        return result, expected_next(model["pagination"], body, headers, data, values, model["query"]), data
+        # Valeurs par défaut des entrées : liées comme des valeurs données (taille d'une page)
+        defaults = {name: field["default"] for name, field in model["fields"].items() if "default" in field}
+        return result, expected_next(model["pagination"], body, headers, data, {**defaults, **values}, model["query"]), data
 
     def fictional(self, value):
         """Valeur d'exemple dont les textes de `[cases.replace]` sont remplacés (les plus longs
@@ -4299,12 +4322,6 @@ class Generator:
                                      "content_base64": base64.b64encode(served).decode("ascii")}, None
             else:
                 result, following, _ = self.expected_output(model, body, headers, values)
-                if name in self.response_functions and isinstance(following, dict) and isinstance(following.get("url"), str):
-                    # Page suivante lue par la fonction propre : une adresse relative (chemin
-                    # absolu « /… ») est rendue complète, une adresse HTTPS gardée, tout autre
-                    # texte (« null » d'un exemple) n'annonce aucune suite
-                    url = following["url"]
-                    following = {"url": urljoin(self.base, url)} if url.startswith("/") else following if url.startswith("https://") else None
             case["output"] = result
             if following is not None:
                 case["next"] = following
@@ -4367,6 +4384,9 @@ class Generator:
         unknown_patterns = sorted(set(self.input_patterns) - self.patterns_used)
         if unknown_patterns:
             raise GenerateError(f"[inputs.patterns] : paramètres inconnus : {', '.join(unknown_patterns)}")
+        unknown_base64 = sorted(self.spec.base64_names - self.spec.base64_used)
+        if unknown_base64:
+            raise GenerateError(f"[inputs] base64_content : propriétés jamais rencontrées : {', '.join(unknown_base64)}")
         unknown_patterns = sorted(set(self.spec.body_patterns) - self.spec.body_patterns_used)
         if unknown_patterns:
             raise GenerateError(f"[inputs.body_patterns] : champs inconnus : {', '.join(unknown_patterns)}")
@@ -4384,16 +4404,11 @@ class Generator:
             unknown = sorted(set(configured) - used)
             if unknown:
                 raise GenerateError(f"{section} : opérations inconnues ou sans corps d'objet : {', '.join(unknown)}")
-        unknown_functions = sorted(self.response_functions - self.response_functions_used)
-        if unknown_functions:
-            raise GenerateError(f"[functions] response : opérations inconnues : {', '.join(unknown_functions)}")
         unknown_auth = sorted(set(self.auth_operations) - self.auth_operations_used)
         if unknown_auth:
             raise GenerateError(f"[auth.operations] : opérations inconnues ou sans authentification : {', '.join(unknown_auth)}")
-        if self.response_functions:
-            self.ctx.note("functions", f"réponses lues par une fonction propre du connecteur (réglages [functions] response, functions/*.surql) : {len(self.response_functions)} opération(s)")
         keep = set(self.settings.get("keep", []))
-        kept_ops = previous.hand_written(keep, self.response_functions)
+        kept_ops = previous.hand_written(keep)
         for service, ops in kept_ops.items():
             for op in ops:
                 if any(op["id"] == d["id"] for s in services.values() for d in s):
@@ -4643,11 +4658,16 @@ def expected_next(pagination: dict | None, body, headers: dict, data, values: di
         cursor = as_text(cursor)
         if cursor == "":
             return None
+        if pagination.get("stop_on_empty"):
+            listed = pointer_get(body, pagination["items"]) if pagination.get("items") else data
+            if not isinstance(listed, list) or not listed:
+                return None
         key = pagination.get("field") if style in ("body_cursor", "graphql_cursor") else "cursor" if style == "continue_operation" else pagination["param"]
         return {key: cursor}
     if style == "next_url":
+        # Adresse complète ou chemin absolu ; un mot nu (« null » d'un exemple) n'annonce aucune suite
         url = pointer_get(body, pagination["next"])
-        return {"url": url} if isinstance(url, str) and url else None
+        return {"url": url} if isinstance(url, str) and (url.startswith("/") or "://" in url) else None
     if style == "link_header":
         link = headers.get("link", "")
         for part in link.split(","):
@@ -4662,14 +4682,32 @@ def expected_next(pagination: dict | None, body, headers: dict, data, values: di
         size = pagination.get("size")
         if isinstance(size, str) and size.startswith("input."):
             size = values.get(size[len("input."):])
-        if isinstance(size, (int, float)) and not isinstance(size, bool) and len(items) < size:
-            return None
+        sized = isinstance(size, (int, float)) and not isinstance(size, bool)
         first = values.get((query or {}).get(pagination["param"]))
         given = isinstance(first, int) and not isinstance(first, bool)
+        if pagination.get("total"):
+            # Total déclaré : suite tant que les éléments lus restent sous le total
+            total = pointer_get(body, pagination["total"])
+            if not isinstance(total, (int, float)) or isinstance(total, bool):
+                return None
+            if style == "offset_limit":
+                seen = (first if given else pagination.get("start", 0)) + len(items)
+                return {pagination["param"]: seen} if seen < total else None
+            if not sized or size <= 0:
+                return None
+            start = pagination.get("start", 1)
+            number = first if given else start
+            return {pagination["param"]: number + 1} if (number - start + 1) * size < total else None
+        if sized and len(items) < size:
+            return None
         if style == "offset_limit":
             return {pagination["param"]: (first if given else pagination.get("start", 0)) + len(items)}
         return {pagination["param"]: (first if given else pagination.get("start", 1)) + 1}
     return None
+
+
+# Total d'une liste dans la réponse d'un cas enregistré (pagination.total)
+CASE_TOTAL = 1000
 
 
 def error_body(style: dict, status: int) -> dict:
@@ -4784,14 +4822,11 @@ class Previous:
     def operations(self) -> dict[str, dict]:
         return {op["id"]: op for content in self.services.values() for op in content.get("operations", [])}
 
-    def hand_written(self, keep: set[str], generated: frozenset[str]) -> dict[str, list[dict]]:
-        """Opérations écrites à la main (fonctions propres, ou nommées par `keep`) ; `generated` :
-        opérations générées dont seule la réponse est lue par une fonction propre."""
+    def hand_written(self, keep: set[str]) -> dict[str, list[dict]]:
+        """Opérations écrites à la main (fonctions propres, ou nommées par `keep`)."""
         out: dict[str, list[dict]] = {}
         for service, content in self.services.items():
             for op in content.get("operations", []):
-                if op["id"] in generated:
-                    continue
                 if op.get("functions") or op["id"] in keep:
                     out.setdefault(service, []).append(op)
         return out

@@ -1113,6 +1113,81 @@ async fn asymmetric_signatures_and_form_bodies_are_verified() {
             .status,
         401
     );
+
+    // Svix (PayFit) : HMAC-SHA256 de « identifiant.horodatage.corps », clé décodée du secret
+    // saisi en Base64 (préfixe whsec_ facultatif), liste « v1,<signature> » séparée par des espaces
+    let signing_key = "cle-de-signature-svix-d-essai-32";
+    let whsec = format!("whsec_{}", STANDARD.encode(signing_key));
+    let unreadable = hooks
+        .webhooks
+        .create(&user, create("svix", "whsec_pas du base64 !"))
+        .await
+        .expect_err("secret mal encodé");
+    assert_eq!(unreadable.code(), "CONNECT_INVALID_PARAMETERS");
+    let svix = hooks
+        .webhooks
+        .create(&user, create("svix", &whsec))
+        .await
+        .expect("Svix");
+    let body = br#"{"type":"contract.created","id":"evt_1"}"#;
+    let at = now().to_string();
+    let signed = |id: &str, at: &str| {
+        let data = [id.as_bytes(), b".", at.as_bytes(), b".", body.as_slice()].concat();
+        STANDARD.encode(hmac_raw(signing_key, &data))
+    };
+    let good = format!("v1,AAAA v1,{}", signed("msg_1", &at));
+    let send = |id: &str, at: &str, signature: &str| {
+        incoming(
+            &[
+                ("svix-id", id),
+                ("svix-timestamp", at),
+                ("svix-signature", signature),
+            ],
+            &[],
+            body,
+        )
+    };
+    assert_eq!(
+        deliver(
+            &hooks.receiver,
+            &key_of(&svix.url),
+            send("msg_1", &at, &good)
+        )
+        .await
+        .status,
+        200
+    );
+    // Message redélivré (même svix-id) : accepté, rangé une seule fois
+    assert_eq!(
+        deliver(
+            &hooks.receiver,
+            &key_of(&svix.url),
+            send("msg_1", &at, &good)
+        )
+        .await
+        .status,
+        200
+    );
+    let stored: i64 = value(
+        &world.bench.client,
+        "RETURN count(SELECT id FROM connect_inbox WHERE provider_event_id = 'msg_1');",
+    )
+    .await;
+    assert_eq!(stored, 1);
+    // Identifiant changé, horodatage ancien, signature d'une autre version : refusés
+    let old = (now() - 3600).to_string();
+    for refused in [
+        send("msg_2", &at, &good),
+        send("msg_1", &old, &format!("v1,{}", signed("msg_1", &old))),
+        send("msg_1", &at, &format!("v2,{}", signed("msg_1", &at))),
+    ] {
+        assert_eq!(
+            deliver(&hooks.receiver, &key_of(&svix.url), refused)
+                .await
+                .status,
+            401
+        );
+    }
 }
 
 #[tokio::test]

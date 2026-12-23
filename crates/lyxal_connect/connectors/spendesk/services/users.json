@@ -31,7 +31,8 @@
                   "max_value": 30
                 }
               }
-            ]
+            ],
+            "default": 30
           },
           "ids": {
             "pipeline": [
@@ -129,6 +130,17 @@
         "headers": {
           "x-company-id": "input.x_company_id"
         }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size",
+        "total": "/meta/pagination/total"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "users"
       },
       "errors": {
         "style": "http_status"
@@ -256,7 +268,8 @@
                   "max_value": 30
                 }
               }
-            ]
+            ],
+            "default": 30
           }
         },
         "unknown_keys": "reject"
@@ -271,6 +284,17 @@
           "page": "input.page",
           "pageSize": "input.page_size"
         }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size",
+        "total": "/meta/pagination/total"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "companies"
       },
       "errors": {
         "style": "http_status"
@@ -307,7 +331,8 @@
                   "max_value": 30
                 }
               }
-            ]
+            ],
+            "default": 30
           },
           "ids": {
             "pipeline": [
@@ -405,6 +430,17 @@
           "status": "input.status",
           "include": "input.include"
         }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size",
+        "total": "/meta/pagination/total"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "users"
       },
       "errors": {
         "style": "http_status"

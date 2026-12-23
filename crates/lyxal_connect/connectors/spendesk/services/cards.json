@@ -31,7 +31,8 @@
                   "max_value": 30
                 }
               }
-            ]
+            ],
+            "default": 30
           },
           "type": {
             "pipeline": [
@@ -129,6 +130,17 @@
         "headers": {
           "x-company-id": "input.x_company_id"
         }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size",
+        "total": "/meta/pagination/total"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "cards"
       },
       "errors": {
         "style": "http_status"

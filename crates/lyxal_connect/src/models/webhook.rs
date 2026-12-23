@@ -146,6 +146,10 @@ pub struct WebhookCreated {
     pub handshake: Option<String>,
     /// Schéma de vérification.
     pub verification: String,
+    /// Encodage déclaré d'un secret saisi (`base64` : Svix), contrôlé à la saisie.
+    pub secret_encoding: Option<String>,
+    /// Préfixe déclaré d'un secret saisi encodé (`whsec_`).
+    pub secret_prefix: Option<String>,
 }
 
 /// Paramètres de `fn::connect_webhook_get` et `_delete`.
@@ -284,6 +288,10 @@ pub struct WebhookRotateBegun {
     pub overlap_seconds: i64,
     /// Origine du secret : `generated`, `supplied`, `provider`.
     pub secret: String,
+    /// Encodage déclaré d'un secret saisi (`base64` : Svix), contrôlé à la saisie.
+    pub secret_encoding: Option<String>,
+    /// Préfixe déclaré d'un secret saisi encodé (`whsec_`).
+    pub secret_prefix: Option<String>,
     /// Cycle de vie de l'abonnement chez le fournisseur.
     pub subscription: Option<String>,
 }

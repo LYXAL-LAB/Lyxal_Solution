@@ -3,11 +3,15 @@
   "scopes": [
     "experimental:analytical-field-v2:read"
   ],
-  "input": {},
+  "input": {
+    "page_size": 1
+  },
   "request": {
     "method": "GET",
     "path": "/v2/analytical-fields",
-    "query": {},
+    "query": {
+      "pageSize": "1"
+    },
     "headers": {
       "authorization": "Bearer jeton-essai"
     }
@@ -34,13 +38,13 @@
         "pagination": {
           "page": 1,
           "pageSize": 1,
-          "total": 1
+          "total": 1000
         }
       }
     }
   },
   "output": {
-    "data": [
+    "analytical_fields": [
       {
         "archivedAt": "2026-01-15T10:00:00Z",
         "createdAt": "2026-01-15T10:00:00Z",
@@ -51,13 +55,9 @@
         "type": "list",
         "updatedAt": "2026-01-15T10:00:00Z"
       }
-    ],
-    "meta": {
-      "pagination": {
-        "page": 1,
-        "pageSize": 1,
-        "total": 1
-      }
-    }
+    ]
+  },
+  "next": {
+    "page": 2
   }
 }

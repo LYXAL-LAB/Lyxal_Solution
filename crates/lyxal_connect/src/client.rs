@@ -1883,6 +1883,21 @@ impl ConnectClient {
         bytes: &mut u64,
     ) -> Result<OutboundResponse, OutboundError> {
         let mut url = match &description.url {
+            // Page suivante en chemin absolu (« /v3/… » de Bridge) : rendue complète sur l'hôte
+            // de l'adresse de base (celle de l'opération si elle en déclare une) ; elle n'en
+            // change jamais l'hôte, le port ni le schéma
+            Some(next) if description.relative_url() => {
+                let base = description.base_url.as_deref().unwrap_or(target.base_url);
+                let base = Url::parse(base)
+                    .map_err(|_| OutboundError::invalid("adresse de base illisible"))?;
+                let url = base
+                    .join(next)
+                    .map_err(|_| OutboundError::invalid("adresse suivante illisible"))?;
+                if url.origin() != base.origin() {
+                    return Err(OutboundError::invalid("adresse suivante hors de l'hôte"));
+                }
+                url
+            }
             // Adresse complète d'une page suivante : hôte contrôlé ci-dessous comme celui de
             // l'adresse de base (destination déclarée ou choisie)
             Some(next) => Url::parse(next)
@@ -1907,8 +1922,9 @@ impl ConnectClient {
                 url
             }
         };
-        if url.scheme() != "https" && (description.url.is_some() || description.base_url.is_some())
-        {
+        // Chemin absolu : schéma de l'adresse de base, déjà contrôlé avec elle
+        let absolute = description.url.is_some() && !description.relative_url();
+        if url.scheme() != "https" && (absolute || description.base_url.is_some()) {
             return Err(OutboundError::invalid("adresse suivante hors HTTPS"));
         }
         if !description.query.is_empty() {

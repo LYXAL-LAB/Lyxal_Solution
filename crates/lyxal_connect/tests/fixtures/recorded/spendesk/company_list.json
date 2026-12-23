@@ -3,11 +3,15 @@
   "scopes": [
     "experimental:company:read"
   ],
-  "input": {},
+  "input": {
+    "page_size": 1
+  },
   "request": {
     "method": "GET",
     "path": "/v2/companies",
-    "query": {},
+    "query": {
+      "pageSize": "1"
+    },
     "headers": {
       "authorization": "Bearer jeton-essai"
     }
@@ -29,25 +33,21 @@
         "pagination": {
           "page": 1,
           "pageSize": 1,
-          "total": 1
+          "total": 1000
         }
       }
     }
   },
   "output": {
-    "data": [
+    "companies": [
       {
         "appUrl": "https://app.spendesk.com/app/RRbRgeIB7X/home",
         "id": "exemple",
         "name": "exemple"
       }
-    ],
-    "meta": {
-      "pagination": {
-        "page": 1,
-        "pageSize": 1,
-        "total": 1
-      }
-    }
+    ]
+  },
+  "next": {
+    "page": 2
   }
 }

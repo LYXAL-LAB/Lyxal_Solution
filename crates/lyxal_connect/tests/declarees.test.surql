@@ -249,6 +249,87 @@ RETURN fn::connect_declared_request({ http: { method: "POST", path: ["spreadshee
         AND fn::connect_declared_response({ errors: $errors, output: { pointer: "/data/productCreate/product" } }, { response: { status: 200, headers: {}, body: { data: { productCreate: { product: NULL, userErrors: [{ code: "TAKEN" }] } } } }, input: {}, language: "en" }).error.code = "CONNECT_REMOTE_REJECTED";
 };
 
+-- test: pages suivantes sous un total déclaré : numéro de page (pages lues fois leur taille), décalage (décalage plus éléments), total illisible
+-- en tant que: runner
+{
+    LET $read = |$pagination: object, $query: object, $body: any, $page: any, $input: object| fn::connect_declared_response({ http: { method: "GET", query: $query }, pagination: $pagination, output: { pointer: "/data" } }, { response: { status: 200, headers: {}, body: $body }, input: $input, page: $page, language: "fr" }).data.next;
+    LET $pages = { style: "page_number", param: "page", size: "input.page_size", total: "/meta/pagination/total" };
+    LET $query = { page: "input.page", page_size: "input.page_size" };
+    LET $body = |$count: int, $total: any| { data: array::range(0, $count), meta: { pagination: { total: $total } } };
+    LET $offsets = { style: "offset_limit", param: "offset", size: "input.fetch", total: "/totalResults" };
+    RETURN $read($pages, $query, $body(20, 41), NONE, { page_size: 20 }) == { page: 2 }
+        AND $read($pages, $query, $body(20, 41), { page: 2 }, { page_size: 20 }) == { page: 3 }
+        -- Dernière page : total atteint, même par une page pleine (40 éléments en deux pages de 20)
+        AND $read($pages, $query, $body(1, 41), { page: 3 }, { page_size: 20 }) IS NONE
+        AND $read($pages, $query, $body(20, 40), { page: 2 }, { page_size: 20 }) IS NONE
+        -- Page incomplète avant le total (taille plafonnée par le fournisseur) : la suite continue
+        AND $read($pages, $query, $body(10, 41), NONE, { page_size: 20 }) == { page: 2 }
+        -- Départ donné en entrée : les pages se comptent depuis la première page de la liste
+        AND $read($pages, $query, $body(20, 41), NONE, { page: 2, page_size: 20 }) == { page: 3 }
+        AND $read($pages, $query, $body(1, 41), NONE, { page: 3, page_size: 20 }) IS NONE
+        AND $read(object::extend($pages, { start: 0 }), $query, $body(20, 41), { page: 1 }, { page_size: 20 }) == { page: 2 }
+        AND $read(object::extend($pages, { start: 0 }), $query, $body(1, 41), { page: 2 }, { page_size: 20 }) IS NONE
+        -- Total absent ou illisible, taille inconnue, page vide : aucune suite
+        AND $read($pages, $query, $body(20, "41"), NONE, { page_size: 20 }) IS NONE
+        AND $read($pages, $query, { data: [1, 2] }, NONE, { page_size: 2 }) IS NONE
+        AND $read($pages, $query, $body(20, 41), NONE, {}) IS NONE
+        AND $read($pages, $query, $body(0, 41), NONE, { page_size: 20 }) IS NONE
+        -- Décalage : la taille de la page ne compte pas
+        AND $read($offsets, { offset: "input.offset", fetch: "input.fetch" }, { data: [1, 2], totalResults: 5 }, NONE, { fetch: 2 }) == { offset: 2 }
+        AND $read($offsets, { offset: "input.offset", fetch: "input.fetch" }, { data: [1], totalResults: 5 }, { offset: 2 }, { fetch: 2 }) == { offset: 3 }
+        AND $read($offsets, { offset: "input.offset", fetch: "input.fetch" }, { data: [1, 2], totalResults: 5 }, NONE, { offset: 3, fetch: 2 }) IS NONE
+        AND $read($offsets, { offset: "input.offset", fetch: "input.fetch" }, { data: [1, 2] }, NONE, { fetch: 2 }) IS NONE;
+};
+
+-- test: pages suivantes : fin par page vide malgré un jeton (stop_on_empty), adresse relative, adresse de la page lue jamais rendue
+-- en tant que: runner
+{
+    LET $read = |$op: object, $body: any, $page: any| fn::connect_declared_response($op, { response: { status: 200, headers: {}, body: $body }, input: {}, page: $page, language: "fr" }).data.next;
+    LET $jeton = { style: "cursor_param", param: "continuationToken", next: "/pagination/continuationToken", stop_on_empty: true };
+    LET $relative = { http: { method: "GET", path: ["transfers"] }, pagination: { style: "next_url", next: "/pagination/next_uri" }, output: { pointer: "/resources" } };
+    LET $own = object::extend($relative, { http: { method: "GET", base_url: "https://autre.api.test/v9", path: ["transfers"] } });
+    RETURN $read({ pagination: $jeton, output: { pointer: "/data" } }, { data: [1], pagination: { continuationToken: "t2" } }, NONE) == { continuationToken: "t2" }
+        AND $read({ pagination: $jeton, output: { pointer: "/data" } }, { data: [], pagination: { continuationToken: "t2" } }, NONE) IS NONE
+        -- Éléments au pointeur items quand la sortie est le corps entier
+        AND $read({ pagination: object::extend($jeton, { items: "/data" }) }, { data: [], pagination: { continuationToken: "t2" } }, NONE) IS NONE
+        AND $read({ pagination: object::extend($jeton, { items: "/data" }) }, { data: [1], pagination: { continuationToken: "t2" } }, NONE) == { continuationToken: "t2" }
+        -- Sans l'option : le jeton d'une page vide est suivi
+        AND $read({ pagination: object::remove($jeton, "stop_on_empty"), output: { pointer: "/data" } }, { data: [], pagination: { continuationToken: "t2" } }, NONE) == { continuationToken: "t2" }
+        -- Adresse relative : rendue telle quelle, puis demandée telle quelle (Rust la rend complète)
+        AND $read($relative, { resources: [1], pagination: { next_uri: "/v3/transfers?after=a" } }, NONE) == { url: "/v3/transfers?after=a" }
+        AND $read($relative, { resources: [1], pagination: { next_uri: "/v3/transfers?after=a" } }, { url: "/v3/transfers?after=a" }) IS NONE
+        -- Mot nu au pointeur (« null » en texte) : pas une adresse, aucune suite ; autre schéma : rendu, refusé par Rust
+        AND $read($relative, { resources: [1], pagination: { next_uri: "null" } }, NONE) IS NONE
+        AND $read($relative, { resources: [1], pagination: { next_uri: NULL } }, NONE) IS NONE
+        AND $read($relative, { resources: [1], pagination: { next_uri: "http://api.test/p2" } }, NONE) == { url: "http://api.test/p2" }
+        AND fn::connect_declared_request($relative, { input: {}, page: { url: "/v3/transfers?after=a" } }) == { method: "GET", headers: {}, auth: "default", url: "/v3/transfers?after=a" }
+        -- Adresse de base propre à l'opération : jointe à une adresse relative, jamais à une adresse complète
+        AND fn::connect_declared_request($own, { input: {}, page: { url: "/v9/transfers?after=a" } }).base_url = "https://autre.api.test/v9"
+        AND fn::connect_declared_request($own, { input: {}, page: { url: "https://autre.api.test/v9/transfers?after=a" } }).base_url IS NONE;
+};
+
+-- test: erreurs du style success_code : code rendu dans un succès, valeur de réussite, code sans libellé
+-- en tant que: runner
+{
+    LET $errors = { style: "success_code", code: "/codeRetour", success: 0 };
+    LET $fail = |$status: int, $headers: object, $body: any| fn::connect_declared_failure($errors, { status: $status, headers: $headers, body: $body });
+    LET $text = |$body: any| fn::connect_declared_failure({ style: "success_code", code: "/status", success: "OK" }, { status: 200, headers: {}, body: $body });
+    RETURN $fail(200, {}, { codeRetour: 0, libelle: "TRA_MSG_00.000" }) IS NONE
+        AND $fail(200, {}, { liste: [] }) IS NONE AND $fail(204, {}, NONE) IS NONE AND $fail(200, {}, { codeRetour: NULL }) IS NONE
+        AND $fail(200, {}, { codeRetour: 20000, libelle: "GCU_MSG_01_000 : identifiant inconnu" }) == { code: "CONNECT_REMOTE_REJECTED", details: { status: 200, provider_code: "20000" } }
+        AND $fail(200, {}, { codeRetour: "0" }) == { code: "CONNECT_REMOTE_REJECTED", details: { status: 200, provider_code: "0" } }
+        -- Statuts : ceux de http_status, le code du corps en plus quand il est rendu
+        AND $fail(429, { "retry-after": "3" }, {}) == { code: "CONNECT_REMOTE_RATE_LIMITED", details: { status: 429, retry_after: "3" } }
+        AND ($fail(503, {}, "panne")).code = "CONNECT_REMOTE_UNAVAILABLE" AND ($fail(401, {}, {})).code = "CONNECT_REMOTE_AUTH_FAILED"
+        AND $fail(400, {}, { codeRetour: 20001 }) == { code: "CONNECT_REMOTE_REJECTED", details: { status: 400, provider_code: "20001" } }
+        -- Valeur de réussite en texte ; code trop long ou structuré : refus sans code
+        AND $text({ status: "OK" }) IS NONE
+        AND $text({ status: "KO" }) == { code: "CONNECT_REMOTE_REJECTED", details: { status: 200, provider_code: "KO" } }
+        AND $text({ status: string::repeat("x", 129) }) == { code: "CONNECT_REMOTE_REJECTED", details: { status: 200 } }
+        AND $text({ status: { a: 1 } }) == { code: "CONNECT_REMOTE_REJECTED", details: { status: 200 } }
+        AND fn::connect_declared_response({ errors: $errors, output: { pointer: "/liste" } }, { response: { status: 200, headers: {}, body: { codeRetour: 20000 } }, input: {}, language: "fr" }).error.code = "CONNECT_REMOTE_REJECTED";
+};
+
 -- test: aucune table lisible ni modifiable sous l'identité sans droits
 -- en tant que: runner
 RETURN (SELECT * FROM connect_operation) == [] AND (SELECT * FROM connect_package) == [];

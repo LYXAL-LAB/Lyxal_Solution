@@ -21,8 +21,9 @@
 #   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/bridge --spec <répertoire>
 # (empreinte du répertoire notée dans coverage.md : SHA-256 de la liste triée « nom:SHA-256 »).
 #
-# Les réponses des listes sont lues par des fonctions propres (functions/bridge.surql) : la page
-# suivante est rendue en adresse relative (pagination.next_uri), qu'aucun style déclaré ne lit.
+# Listes : la page suivante est rendue en adresse relative (pagination.next_uri), lue par le
+# style déclaré next_url et rendue complète par Rust sur l'adresse de base (lot F1) ; aucune
+# fonction propre.
 
 [connector]
 id = "bridge"
@@ -164,8 +165,8 @@ code = "/errors/0/code"
 headers_omitted = ["Bridge-Version"]
 
 # Listes : { resources, pagination: { next_uri } } ; next_uri est l'adresse relative de la page
-# suivante (« /v3/aggregation/transactions?after=…&limit=50 »), rendue complète par la fonction
-# de réponse de l'opération ([functions] response)
+# suivante (« /v3/aggregation/transactions?after=…&limit=50 »), rendue telle quelle à l'appelant
+# et rendue complète par Rust sur l'adresse de base (hôte déclaré seulement)
 [pagination.operations]
 account_list = { style = "next_url", next = "/pagination/next_uri" }
 beneficiary_list = { style = "next_url", next = "/pagination/next_uri" }
@@ -180,7 +181,6 @@ stock_list = { style = "next_url", next = "/pagination/next_uri" }
 transaction_list = { style = "next_url", next = "/pagination/next_uri" }
 user_list = { style = "next_url", next = "/pagination/next_uri" }
 
-[functions]
 response = [
     "account_list",
     "beneficiary_list",
