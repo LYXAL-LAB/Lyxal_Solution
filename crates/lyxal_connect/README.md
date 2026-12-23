@@ -1153,7 +1153,7 @@ publique SurrealQL nouvelle ; `lyxal_crypto` et `lyxal_outbound` ne sont pas tou
   identifiants), partage du débit entre connexions d'une même application, forme de `next_uri`
   sur la dernière page, durée réelle du jeton (`expires_at`).
 
-Décisions prises au lot CM2, absentes du plan (**à valider par le CTO**) : plan §17.19.
+Décisions prises au lot CM2, absentes du plan (validées par le CTO le 2026-12-23 (délégation)) : plan §17.19.
 
 ## Connecteurs Evoliz, Alma et INPI RNE (lot CM1)
 

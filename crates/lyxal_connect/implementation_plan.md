@@ -2373,7 +2373,7 @@ la chaîne stable ; la relecture humaine des points 1, 2 et 4 du §6.3 fixe le d
 
 ## 17. Lot M — moyens d'authentification manquants (validé en partie, voir §17.13)
 
-> **État : validé en partie (§17.13), PR M1, CM1, M2 et CM2 réalisées (CM1 : §17.17, décisions hors plan validées par le CTO le 2026-12-22 (délégation) ; M2 : §17.18, décisions hors plan validées par le CTO le 2026-12-23 (délégation) ; CM2 : §17.19, décisions hors plan **à valider par le CTO**).** Le gabarit de l'en-tête du jeton
+> **État : validé en partie (§17.13), PR M1, CM1, M2 et CM2 réalisées (CM1 : §17.17, décisions hors plan validées par le CTO le 2026-12-22 (délégation) ; M2 : §17.18, décisions hors plan validées par le CTO le 2026-12-23 (délégation) ; CM2 : §17.19, décisions hors plan validées par le CTO le 2026-12-23 (délégation)).** Le gabarit de l'en-tête du jeton
 > (**L47**) et le moyen « session » (**L48**) sont écrits et décrits par le `README.md`
 > (« Jeton de session et gabarit de l'en-tête du jeton (lot M1) ») ; les écarts sont au §17.16,
 > validés par le CTO le 2026-12-22 (délégation) ; les en-têtes secrets joints à un jeton (**L49**) sont écrits et décrits
@@ -2770,7 +2770,7 @@ M1, M2 et F1 n'ajoutent aucun code : ils réutilisent `CONNECT_REMOTE_AUTH_FAILE
 | 1 | **M1 — réalisée** (écarts : §17.16) | Gabarit du jeton (L47) et moyen « session » (L48) ; `test_auth` | **Evoliz** (236 opérations, facturation électronique), **INPI RNE** (lot C3 bis), **Alma** ; prérequis de Bridge et des plans DSN et DPAE | moyenne |
 | 2 | **CM1 — réalisée** (décisions hors plan : §17.17, validées par le CTO le 2026-12-22 (délégation)) | Connecteurs : `evoliz` (généré, 226 opérations), `inpi_rne` (écrit depuis les PDF, 14 lectures), `alma` (généré depuis 17 blocs de la référence, 16 opérations) | — | moyenne |
 | 3 | **M2 — réalisée** (décisions hors plan : §17.18, validées par le CTO le 2026-12-23 (délégation)) | En-têtes secrets joints à un jeton (L49), encodage Base64 d'un en-tête composé | **Chorus Pro** (factures au secteur public), **Bridge** | petite |
-| 4 | **CM2 — réalisée** (décisions hors plan : §17.19, **à valider par le CTO**) | Connecteurs : `chorus_pro` (généré depuis la copie publique de betagouv de l'API « Factures », 22 opérations ; autres API reportées, portail PISTE injoignable le 2026-12-23), `bridge` (généré depuis 43 blocs de la référence, 41 opérations) | — | moyenne |
+| 4 | **CM2 — réalisée** (décisions hors plan : §17.19, validées par le CTO le 2026-12-23 (délégation)) | Connecteurs : `chorus_pro` (généré depuis la copie publique de betagouv de l'API « Factures », 22 opérations ; autres API reportées, portail PISTE injoignable le 2026-12-23), `bridge` (généré depuis 43 blocs de la référence, 41 opérations) | — | moyenne |
 | 5 | **F1** | Formats (L51) : Svix, pagination par total, fin par page vide ; reprise de `payfit` (webhooks), `spendesk` (15 listes), `helloasso` (listes à jeton, déclencheur `x-ha-signature`) | trois connecteurs livrés complétés | petite |
 | 6 | **M3** | Signature HTTP (L50) : `lyxal_outbound`, clé de l'application, `test_auth` | **Fintecture** | moyenne |
 | 7 | **CM3** | Connecteur `fintecture` (blocs OpenAPI de la référence, à confirmer) | — | petite |
@@ -3106,7 +3106,7 @@ Décisions prises pendant l'exécution, absentes du plan ou qui le précisent, v
 Non vérifié chez un fournisseur : forme exacte de l'en-tête `cpro-account` de Chorus Pro
 (encodage, séparateur) et en-têtes de Bridge, à confirmer à la PR CM2 et aux essais réels.
 
-### 17.19. Exécution de la PR CM2 (faite) — décisions hors plan de CM2 (**à valider par le CTO**)
+### 17.19. Exécution de la PR CM2 (faite) — décisions hors plan de CM2 (validées par le CTO le 2026-12-23 (délégation))
 
 Réalisé, sans compte créé ni appel réel : connecteurs `chorus_pro` (22 opérations, 2 services)
 et `bridge` (41 opérations, 13 services), générés par `scripts/connect/generate.py` puis relus ;
@@ -3121,8 +3121,8 @@ libellés (`seeds/connect_i18n.surql`), la liste attendue du catalogue de la rel
 `tests/connectors/{chorus_pro,bridge}.test.surql`, `LotCM2` de
 `scripts/connect/tests/test_generate.py`.
 
-Décisions prises pendant l'exécution, absentes du plan ou qui le précisent, **à valider par le
-CTO** (aucune n'est validée) :
+Décisions prises pendant l'exécution, absentes du plan ou qui le précisent, validées par le CTO le
+2026-12-23 (délégation) :
 
 1. **Périmètre de Chorus Pro** : seule l'API « Factures » est livrée. C'est la seule dont une
    description lisible par machine est publique (copie de `betagouv/api_gouv_swaggers`,

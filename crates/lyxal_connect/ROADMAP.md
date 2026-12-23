@@ -539,7 +539,7 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
   `bearer` ou `api_key_header` ; contrôle des valeurs saisies ; déconnexion sans en-têtes
   joints ; règles ajoutées à `fn::connect_definition_check` ; route de création ; correction du
   moyen « session » (jeton et identité gardés ensemble, plan §17.16 point 17).
-* Décisions prises au lot CM2, absentes du plan (plan §17.19, **à valider par le CTO**) :
+* Décisions prises au lot CM2, absentes du plan (plan §17.19, validées par le CTO le 2026-12-23 (délégation)) :
   réglages `[functions] response` et `[auth.operations]` du générateur ; cas d'une connexion
   d'application à parties (`connection: "application"`, demande de jeton servie) et branche du
   banc de rejeu ; environnement de PISTE en deux étiquettes d'adresse ; réponses de Chorus Pro
