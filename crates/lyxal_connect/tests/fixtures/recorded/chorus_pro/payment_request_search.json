@@ -1,0 +1,143 @@
+{
+  "connection": "application",
+  "auth_mode": "oauth2_client_credentials",
+  "config": {
+    "environment": "sandbox-api",
+    "oauth_environment": "sandbox-oauth"
+  },
+  "credentials": {
+    "parts": {
+      "login": "login-essai",
+      "password": "password-essai"
+    }
+  },
+  "token": {
+    "request": {
+      "method": "POST",
+      "path": "/api/oauth/token"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-essai",
+        "token_type": "Bearer",
+        "expires_in": 3600
+      }
+    }
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/cpro/factures/v1/rechercher/demandePaiement",
+    "query": {},
+    "body_json": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "cpro-account": "bG9naW4tZXNzYWk6cGFzc3dvcmQtZXNzYWk=",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "codeRetour": 0,
+      "libelle": "TRA_MSG_00.000",
+      "listeDemandePaiement": [
+        {
+          "idDemandePaiement": 1,
+          "numeroDemandePaiement": "exemple",
+          "typeDemandePaiement": "exemple",
+          "typeFacture": "exemple",
+          "typeFactureTravaux": "exemple",
+          "cadreFacturation": "exemple",
+          "etatCourant": "exemple",
+          "dateHeureEtatCourant": "2026-01-15T10:00:00Z",
+          "dateFournisseur": "2026-01-15T10:00:00Z",
+          "dateDepot": "2026-01-15T10:00:00Z",
+          "montantHT": 2,
+          "montantTTC": 2,
+          "montantAPayer": 2,
+          "numeroMarche": "exemple",
+          "numeroBonCommande": "exemple",
+          "numeroFactureOrigine": "exemple",
+          "idStructureFournisseur": 1,
+          "idServiceFournisseur": 1,
+          "idStructureMoe": 1,
+          "idServiceMoe": 1,
+          "idStructureMoa": 1,
+          "idServiceMoa": 1,
+          "idStructureValideur1": 1,
+          "idStructureValideur2": 1,
+          "idStructureDestinataire": 1,
+          "idServiceDestinataire": 1,
+          "dpOuDpArchive": "exemple",
+          "numeroDossierFacturation": "exemple",
+          "idDossierFacturation": 1,
+          "commentaireEtatCourant": "exemple",
+          "numeroDpMandat": "exemple",
+          "siretFournisseurQualif": "exemple",
+          "siretDestinataireQualif": "exemple",
+          "nombreResultatTotal": "exemple",
+          "codeServiceDestinataire": "exemple",
+          "nomServiceDestinataire": "exemple",
+          "identifiantStructureFournisseur": "exemple",
+          "identifiantStructureDestinataire": "exemple"
+        }
+      ],
+      "total": 1
+    }
+  },
+  "output": {
+    "codeRetour": 0,
+    "libelle": "TRA_MSG_00.000",
+    "listeDemandePaiement": [
+      {
+        "idDemandePaiement": 1,
+        "numeroDemandePaiement": "exemple",
+        "typeDemandePaiement": "exemple",
+        "typeFacture": "exemple",
+        "typeFactureTravaux": "exemple",
+        "cadreFacturation": "exemple",
+        "etatCourant": "exemple",
+        "dateHeureEtatCourant": "2026-01-15T10:00:00Z",
+        "dateFournisseur": "2026-01-15T10:00:00Z",
+        "dateDepot": "2026-01-15T10:00:00Z",
+        "montantHT": 2,
+        "montantTTC": 2,
+        "montantAPayer": 2,
+        "numeroMarche": "exemple",
+        "numeroBonCommande": "exemple",
+        "numeroFactureOrigine": "exemple",
+        "idStructureFournisseur": 1,
+        "idServiceFournisseur": 1,
+        "idStructureMoe": 1,
+        "idServiceMoe": 1,
+        "idStructureMoa": 1,
+        "idServiceMoa": 1,
+        "idStructureValideur1": 1,
+        "idStructureValideur2": 1,
+        "idStructureDestinataire": 1,
+        "idServiceDestinataire": 1,
+        "dpOuDpArchive": "exemple",
+        "numeroDossierFacturation": "exemple",
+        "idDossierFacturation": 1,
+        "commentaireEtatCourant": "exemple",
+        "numeroDpMandat": "exemple",
+        "siretFournisseurQualif": "exemple",
+        "siretDestinataireQualif": "exemple",
+        "nombreResultatTotal": "exemple",
+        "codeServiceDestinataire": "exemple",
+        "nomServiceDestinataire": "exemple",
+        "identifiantStructureFournisseur": "exemple",
+        "identifiantStructureDestinataire": "exemple"
+      }
+    ],
+    "total": 1
+  }
+}

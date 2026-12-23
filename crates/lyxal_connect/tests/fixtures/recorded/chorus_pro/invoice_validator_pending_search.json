@@ -1,0 +1,167 @@
+{
+  "connection": "application",
+  "auth_mode": "oauth2_client_credentials",
+  "config": {
+    "environment": "sandbox-api",
+    "oauth_environment": "sandbox-oauth"
+  },
+  "credentials": {
+    "parts": {
+      "login": "login-essai",
+      "password": "password-essai"
+    }
+  },
+  "token": {
+    "request": {
+      "method": "POST",
+      "path": "/api/oauth/token"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-essai",
+        "token_type": "Bearer",
+        "expires_in": 3600
+      }
+    }
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/cpro/factures/v1/rechercher/aTraiter/valideur",
+    "query": {},
+    "body_json": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "cpro-account": "bG9naW4tZXNzYWk6cGFzc3dvcmQtZXNzYWk=",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "codeRetour": 0,
+      "libelle": "TRA_MSG_00.000",
+      "parametresRetour": {
+        "pageCourante": 1,
+        "pages": 1,
+        "nbResultatsParPage": 1,
+        "total": 1
+      },
+      "listeFactures": [
+        {
+          "idFacture": 1,
+          "typeDemandePaiement": "FACTURE",
+          "idFournisseur": 1,
+          "identifiantFournisseur": "exemple",
+          "typeIdentifiantFournisseur": "SIRET",
+          "designationFournisseur": "exemple",
+          "codeServiceFournisseur": "exemple",
+          "nomServiceFournisseur": "exemple",
+          "idMoe": 1,
+          "typeIdentifiantMoe": "SIRET",
+          "identifiantMoe": "exemple",
+          "designationMoe": "exemple",
+          "idServiceMoe": 1,
+          "codeServiceMoe": "exemple",
+          "nomServiceMoe": "exemple",
+          "idMoa": 1,
+          "typeIdentifiantMoa": "SIRET",
+          "identifiantMoa": "exemple",
+          "designationMoa": "exemple",
+          "idServiceMoa": 1,
+          "codeServiceMoa": "exemple",
+          "nomServiceMoa": "exemple",
+          "idDestinataire": 1,
+          "typeIdentifiantDestinataire": "SIRET",
+          "identifiantDestinataire": "exemple",
+          "designationDestinataire": "exemple",
+          "idServiceExecutant": 1,
+          "codeServiceExecutant": "exemple",
+          "nomServiceExecutant": "exemple",
+          "idValideur": 1,
+          "typeIdentifiantValideur": "SIRET",
+          "identifiantValideur": "exemple",
+          "designationValideur": "exemple",
+          "typeFacture": "FACTURE",
+          "typeFactureTravaux": "DP_DE_SOUSTRAITANT_TRAVAUX",
+          "numeroFacture": "exemple",
+          "dateFacture": "2026-01-15T10:00:00Z",
+          "dateDepot": "2026-01-15T10:00:00Z",
+          "montantHT": 1,
+          "montantTTC": 1,
+          "montantAPayer": 1,
+          "devise": "exemple",
+          "statut": "BROUILLON",
+          "numeroMarche": "exemple",
+          "numeroEngagement": "exemple"
+        }
+      ]
+    }
+  },
+  "output": {
+    "codeRetour": 0,
+    "libelle": "TRA_MSG_00.000",
+    "parametresRetour": {
+      "pageCourante": 1,
+      "pages": 1,
+      "nbResultatsParPage": 1,
+      "total": 1
+    },
+    "listeFactures": [
+      {
+        "idFacture": 1,
+        "typeDemandePaiement": "FACTURE",
+        "idFournisseur": 1,
+        "identifiantFournisseur": "exemple",
+        "typeIdentifiantFournisseur": "SIRET",
+        "designationFournisseur": "exemple",
+        "codeServiceFournisseur": "exemple",
+        "nomServiceFournisseur": "exemple",
+        "idMoe": 1,
+        "typeIdentifiantMoe": "SIRET",
+        "identifiantMoe": "exemple",
+        "designationMoe": "exemple",
+        "idServiceMoe": 1,
+        "codeServiceMoe": "exemple",
+        "nomServiceMoe": "exemple",
+        "idMoa": 1,
+        "typeIdentifiantMoa": "SIRET",
+        "identifiantMoa": "exemple",
+        "designationMoa": "exemple",
+        "idServiceMoa": 1,
+        "codeServiceMoa": "exemple",
+        "nomServiceMoa": "exemple",
+        "idDestinataire": 1,
+        "typeIdentifiantDestinataire": "SIRET",
+        "identifiantDestinataire": "exemple",
+        "designationDestinataire": "exemple",
+        "idServiceExecutant": 1,
+        "codeServiceExecutant": "exemple",
+        "nomServiceExecutant": "exemple",
+        "idValideur": 1,
+        "typeIdentifiantValideur": "SIRET",
+        "identifiantValideur": "exemple",
+        "designationValideur": "exemple",
+        "typeFacture": "FACTURE",
+        "typeFactureTravaux": "DP_DE_SOUSTRAITANT_TRAVAUX",
+        "numeroFacture": "exemple",
+        "dateFacture": "2026-01-15T10:00:00Z",
+        "dateDepot": "2026-01-15T10:00:00Z",
+        "montantHT": 1,
+        "montantTTC": 1,
+        "montantAPayer": 1,
+        "devise": "exemple",
+        "statut": "BROUILLON",
+        "numeroMarche": "exemple",
+        "numeroEngagement": "exemple"
+      }
+    ]
+  }
+}

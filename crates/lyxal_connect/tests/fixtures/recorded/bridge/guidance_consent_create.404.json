@@ -1,0 +1,78 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "config": {
+    "user_uuid": "6b2af12a-171f-43fe-841c-34b7771cacfe"
+  },
+  "credentials": {
+    "parts": {
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/v3/aggregation/authorization/token",
+      "headers": {
+        "client-id": "client-id-essai",
+        "client-secret": "client-secret-essai",
+        "bridge-version": "2025-01-15",
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "user_uuid": "6b2af12a-171f-43fe-841c-34b7771cacfe"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_at": "{window_end}"
+      }
+    }
+  },
+  "input": {
+    "company_identification_number": "529196313",
+    "contact_email": "contact@exemple.test",
+    "contact_phone_number": "+33639980000",
+    "country_code": "FR",
+    "user_uuid": "9113349b-3868-4e6f-8d68-8ea260132e1d"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v3/guidance/consents",
+    "query": {},
+    "body_json": {
+      "company_identification_number": "529196313",
+      "contact_email": "contact@exemple.test",
+      "contact_phone_number": "+33639980000",
+      "country_code": "FR",
+      "user_uuid": "9113349b-3868-4e6f-8d68-8ea260132e1d"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "client-id": "client-id-essai",
+      "client-secret": "client-secret-essai",
+      "bridge-version": "2025-01-15",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "errors": {
+        "0": {
+          "code": "not_found"
+        }
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

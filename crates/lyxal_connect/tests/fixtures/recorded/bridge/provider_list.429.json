@@ -1,0 +1,82 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "config": {
+    "user_uuid": "6b2af12a-171f-43fe-841c-34b7771cacfe"
+  },
+  "credentials": {
+    "parts": {
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/v3/aggregation/authorization/token",
+      "headers": {
+        "client-id": "client-id-essai",
+        "client-secret": "client-secret-essai",
+        "bridge-version": "2025-01-15",
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "user_uuid": "6b2af12a-171f-43fe-841c-34b7771cacfe"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_at": "{window_end}"
+      }
+    }
+  },
+  "input": {
+    "country_code": "FR",
+    "capabilities": "aggregation",
+    "aggregation_release_status": "active",
+    "payment_release_status": "active",
+    "segment": "b2c",
+    "aggregation_provider_environments": "prod",
+    "payment_provider_environments": "prod"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3/providers",
+    "query": {
+      "country_code": "FR",
+      "capabilities": "aggregation",
+      "aggregation_release_status": "active",
+      "payment_release_status": "active",
+      "segment": "b2c",
+      "aggregation_provider_environments": "prod",
+      "payment_provider_environments": "prod"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "client-id": "client-id-essai",
+      "client-secret": "client-secret-essai",
+      "bridge-version": "2025-01-15"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "errors": {
+        "0": {
+          "code": "rate_limited"
+        }
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

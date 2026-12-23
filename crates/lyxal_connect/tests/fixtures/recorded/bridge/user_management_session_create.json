@@ -1,0 +1,70 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "config": {
+    "user_uuid": "6b2af12a-171f-43fe-841c-34b7771cacfe"
+  },
+  "credentials": {
+    "parts": {
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/v3/aggregation/authorization/token",
+      "headers": {
+        "client-id": "client-id-essai",
+        "client-secret": "client-secret-essai",
+        "bridge-version": "2025-01-15",
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "user_uuid": "6b2af12a-171f-43fe-841c-34b7771cacfe"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_at": "{window_end}"
+      }
+    }
+  },
+  "input": {
+    "user_email": "camille.martin@exemple.test"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v3/aggregation/user-management-sessions",
+    "query": {},
+    "body_json": {
+      "user_email": "camille.martin@exemple.test"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "client-id": "client-id-essai",
+      "client-secret": "client-secret-essai",
+      "bridge-version": "2025-01-15",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "bf8f3e2a-6b04-412a-b2a3-be7fef470b4a",
+      "url": "https://connect.bridgeapi.io/user/e953f3c4-d7d9-4161-a50a-f92f330d08ea"
+    }
+  },
+  "output": {
+    "id": "bf8f3e2a-6b04-412a-b2a3-be7fef470b4a",
+    "url": "https://connect.bridgeapi.io/user/e953f3c4-d7d9-4161-a50a-f92f330d08ea"
+  }
+}

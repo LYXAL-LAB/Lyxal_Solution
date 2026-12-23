@@ -1,0 +1,226 @@
+{
+  "operations": [
+    {
+      "id": "provider_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les banques prises en charge",
+        "en": "List providers"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ]
+          },
+          "country_code": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "FR",
+                    "ES",
+                    "IT",
+                    "PT",
+                    "DE",
+                    "BE",
+                    "NL",
+                    "LU",
+                    "PL",
+                    "HU",
+                    "IE",
+                    "MT",
+                    "CZ",
+                    "NO",
+                    "BG",
+                    "SE",
+                    "DK",
+                    "AT",
+                    "SK",
+                    "FI",
+                    "GB",
+                    "GR",
+                    "EE",
+                    "IS",
+                    "CY",
+                    "HR",
+                    "LV",
+                    "RO"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "capabilities": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "aggregation",
+                    "account_check",
+                    "aggregation",
+                    "single_payment",
+                    "single_payment_scheduled",
+                    "instant_single_payment",
+                    "bulk_payment",
+                    "bulk_payment_scheduled"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "aggregation_release_status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "beta",
+                    "active",
+                    "deprecated",
+                    "retired"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "payment_release_status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "beta",
+                    "active",
+                    "deprecated",
+                    "retired"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "segment": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "b2c",
+                    "b2b"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "aggregation_provider_environments": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "prod",
+                    "sandbox"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "payment_provider_environments": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "prod",
+                    "sandbox"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "providers"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "country_code": "input.country_code",
+          "capabilities": "input.capabilities",
+          "aggregation_release_status": "input.aggregation_release_status",
+          "payment_release_status": "input.payment_release_status",
+          "segment": "input.segment",
+          "aggregation_provider_environments": "input.aggregation_provider_environments",
+          "payment_provider_environments": "input.payment_provider_environments"
+        },
+        "headers": {
+          "bridge-version": "2025-01-15"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/pagination/next_uri"
+      },
+      "max_pages": 50,
+      "functions": {
+        "response": true
+      }
+    },
+    {
+      "id": "provider_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une banque prise en charge",
+        "en": "Get a single provider"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "providers",
+          "input.id"
+        ],
+        "headers": {
+          "bridge-version": "2025-01-15"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    }
+  ]
+}

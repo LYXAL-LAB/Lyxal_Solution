@@ -1,0 +1,129 @@
+{
+  "operations": [
+    {
+      "id": "account_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les comptes bancaires de l'utilisateur",
+        "en": "List accounts"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ]
+          },
+          "item_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "aggregation",
+          "accounts"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "item_id": "input.item_id"
+        },
+        "headers": {
+          "bridge-version": "2025-01-15"
+        },
+        "auth": "bearer"
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/pagination/next_uri"
+      },
+      "max_pages": 50,
+      "functions": {
+        "response": true
+      }
+    },
+    {
+      "id": "account_information_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'identité du titulaire et les IBAN de ses comptes",
+        "en": "Get accounts information"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "aggregation",
+          "accounts-information"
+        ],
+        "headers": {
+          "bridge-version": "2025-01-15"
+        },
+        "auth": "bearer"
+      },
+      "output": {
+        "pointer": "/resources",
+        "key": "accounts_information"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "account_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un compte bancaire",
+        "en": "Get a single account"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "aggregation",
+          "accounts",
+          "input.id"
+        ],
+        "headers": {
+          "bridge-version": "2025-01-15"
+        },
+        "auth": "bearer"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    }
+  ]
+}

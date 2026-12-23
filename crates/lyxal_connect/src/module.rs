@@ -214,6 +214,14 @@ pub const ALMA: EmbeddedPackage = embedded!("alma");
 /// comptes annuels ; jeton de session rendu par un appel de connexion avec l'identifiant et le
 /// mot de passe du compte).
 pub const INPI_RNE: EmbeddedPackage = embedded!("inpi_rne");
+/// Connecteur Chorus Pro (factures adressées au secteur public, AIFE, par le portail PISTE :
+/// dépôt, recherche, consultation et traitement des factures ; jeton OAuth 2.0 de l'application
+/// PISTE et en-tête secret `cpro-account` du compte technique).
+pub const CHORUS_PRO: EmbeddedPackage = embedded!("chorus_pro");
+/// Connecteur Bridge (agrégation bancaire et paiements : utilisateurs, connexions bancaires,
+/// comptes, transactions, liens et demandes de paiement ; identifiants de l'application en
+/// en-têtes, joints au jeton d'un utilisateur rendu par un appel de connexion).
+pub const BRIDGE: EmbeddedPackage = embedded!("bridge");
 /// Webhook entrant générique (réception seule).
 pub const WEBHOOK: EmbeddedPackage = embedded!("webhook");
 
@@ -278,6 +286,8 @@ pub const RELEASE_CONNECTORS: &[EmbeddedPackage] = &[
     EVOLIZ,
     ALMA,
     INPI_RNE,
+    CHORUS_PRO,
+    BRIDGE,
 ];
 
 /// Module `lyxal_connect`.

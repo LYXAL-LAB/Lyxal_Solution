@@ -1,0 +1,112 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "config": {
+    "user_uuid": "6b2af12a-171f-43fe-841c-34b7771cacfe"
+  },
+  "credentials": {
+    "parts": {
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/v3/aggregation/authorization/token",
+      "headers": {
+        "client-id": "client-id-essai",
+        "client-secret": "client-secret-essai",
+        "bridge-version": "2025-01-15",
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "user_uuid": "6b2af12a-171f-43fe-841c-34b7771cacfe"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_at": "{window_end}"
+      }
+    }
+  },
+  "input": {
+    "id": 109456432
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3/aggregation/accounts/109456432",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "client-id": "client-id-essai",
+      "client-secret": "client-secret-essai",
+      "bridge-version": "2025-01-15"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "accounting_balance": -140200.46,
+      "balance": -140200.46,
+      "currency_code": "EUR",
+      "data_access": "enabled",
+      "iban": "FR76XXXXXXXXXXXXXXXXXXXX005",
+      "id": 2341501,
+      "instant_balance": -140200.46,
+      "item_id": 123456789,
+      "last_refresh_status": "successful",
+      "loan_details": {
+        "borrowed_capital": 140200,
+        "interest_rate": 1.25,
+        "maturity_date": "2035-04-30",
+        "next_payment_amount": 1000,
+        "next_payment_date": "2024-12-01",
+        "opening_date": "2024-11-01",
+        "remaining_capital": 100000,
+        "repaid_capital": 40200,
+        "type": "mortgage"
+      },
+      "name": "Compte Crédit Immobilier",
+      "pro": "false",
+      "provider_id": 574,
+      "type": "loan",
+      "updated_at": "2024-10-16T07:59:11.785Z"
+    }
+  },
+  "output": {
+    "accounting_balance": -140200.46,
+    "balance": -140200.46,
+    "currency_code": "EUR",
+    "data_access": "enabled",
+    "iban": "FR76XXXXXXXXXXXXXXXXXXXX005",
+    "id": 2341501,
+    "instant_balance": -140200.46,
+    "item_id": 123456789,
+    "last_refresh_status": "successful",
+    "loan_details": {
+      "borrowed_capital": 140200,
+      "interest_rate": 1.25,
+      "maturity_date": "2035-04-30",
+      "next_payment_amount": 1000,
+      "next_payment_date": "2024-12-01",
+      "opening_date": "2024-11-01",
+      "remaining_capital": 100000,
+      "repaid_capital": 40200,
+      "type": "mortgage"
+    },
+    "name": "Compte Crédit Immobilier",
+    "pro": "false",
+    "provider_id": 574,
+    "type": "loan",
+    "updated_at": "2024-10-16T07:59:11.785Z"
+  }
+}

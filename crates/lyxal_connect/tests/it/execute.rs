@@ -22,14 +22,14 @@ use lyxal_connect::{
     CallbackRequest, ClientParts, ConnectClient, ConnectStore, Connections, ConnectorRunner,
     DefinitionInstaller, EmbeddedPackage, Endpoints, ExecuteRequest, OAuthFlow, RunnerKey,
     StartRequest, StaticCredentials, TokenSettings, TokenSource, ABBY, ALMA,
-    ANNUAIRE_ADMINISTRATION, API_CARTO, API_GEO, AXONAUT, BDNB, BOAMP, BODACC, BREVO, DATA_ADEME,
-    DATA_ECONOMIE, DATA_LAPOSTE, DROPBOX, DROPCONTACT, EVOLIZ, FACTORIAL, GEOPLATEFORME, GITHUB,
-    GOOGLE, HELLOASSO, HTTP, HUBSPOT, INFO_FINANCIERE, INPI_RNE, INSEE_MELODI, INSEE_METADONNEES,
-    INSEE_SERIES, INSEE_SIRENE, JOURNAL_OFFICIEL, JOURS_FERIES, JUDILIBRE, LA_BONNE_ALTERNANCE,
-    LEGIFRANCE, LUCCA, MICROSOFT, MON_ENTREPRISE, NOTION, OPEN_URSSAF, PAYFIT, PENNYLANE, QONTO,
-    RECHERCHE_ENTREPRISES, RNB, SELLSY, SHOPIFY, SLACK, SPENDESK, STRIPE, SUMUP, SWAN, TALEEZ,
-    TEST_AUTH, TEST_DISCOVERY, TEST_ECHO, TEST_GRAPHQL, TEST_OPENAPI, TEST_SHOP, TEST_STONE,
-    URSSAF_TIERS_PRESTATION, WEBSTAT, WHATSAPP, YOUSIGN,
+    ANNUAIRE_ADMINISTRATION, API_CARTO, API_GEO, AXONAUT, BDNB, BOAMP, BODACC, BREVO, BRIDGE,
+    CHORUS_PRO, DATA_ADEME, DATA_ECONOMIE, DATA_LAPOSTE, DROPBOX, DROPCONTACT, EVOLIZ, FACTORIAL,
+    GEOPLATEFORME, GITHUB, GOOGLE, HELLOASSO, HTTP, HUBSPOT, INFO_FINANCIERE, INPI_RNE,
+    INSEE_MELODI, INSEE_METADONNEES, INSEE_SERIES, INSEE_SIRENE, JOURNAL_OFFICIEL, JOURS_FERIES,
+    JUDILIBRE, LA_BONNE_ALTERNANCE, LEGIFRANCE, LUCCA, MICROSOFT, MON_ENTREPRISE, NOTION,
+    OPEN_URSSAF, PAYFIT, PENNYLANE, QONTO, RECHERCHE_ENTREPRISES, RNB, SELLSY, SHOPIFY, SLACK,
+    SPENDESK, STRIPE, SUMUP, SWAN, TALEEZ, TEST_AUTH, TEST_DISCOVERY, TEST_ECHO, TEST_GRAPHQL,
+    TEST_OPENAPI, TEST_SHOP, TEST_STONE, URSSAF_TIERS_PRESTATION, WEBSTAT, WHATSAPP, YOUSIGN,
 };
 use lyxal_crypto::{EncryptionKey, KeyId, ResolvedKey, SecretBytes, SecretString};
 use lyxal_outbound::{HttpSettings, OutboundClient, RetryPolicy, StaticResolver};
@@ -136,6 +136,8 @@ const HOSTS: &[&str] = &[
     "sandbox-api.piste.gouv.fr",
     "api.piste.gouv.fr",
     "oauth.piste.gouv.fr",
+    "sandbox-oauth.piste.gouv.fr",
+    "api.bridgeapi.io",
     "webstat.banque-france.fr",
     "api.bdnb.io",
     "axonaut.com",
@@ -1455,6 +1457,7 @@ const REPLAY_GROUPS: &[&[&str]] = &[
     &["sumup", "helloasso", "spendesk"],
     &["swan"],
     &["evoliz", "alma", "inpi_rne"],
+    &["chorus_pro", "bridge"],
     &[
         "http",
         "test_shop",
@@ -1524,6 +1527,8 @@ fn package(id: &str) -> EmbeddedPackage {
         "evoliz" => EVOLIZ,
         "alma" => ALMA,
         "inpi_rne" => INPI_RNE,
+        "chorus_pro" => CHORUS_PRO,
+        "bridge" => BRIDGE,
         "test_shop" => TEST_SHOP,
         "test_openapi" => TEST_OPENAPI,
         "test_graphql" => TEST_GRAPHQL,
@@ -1642,8 +1647,13 @@ async fn recorded_cases_lot_cm1() {
 }
 
 #[tokio::test]
-async fn recorded_cases_v1_and_test_connectors() {
+async fn recorded_cases_lot_cm2() {
     replay_group(18).await;
+}
+
+#[tokio::test]
+async fn recorded_cases_v1_and_test_connectors() {
+    replay_group(19).await;
 }
 
 /// Rejoue les cas enregistrés des connecteurs du groupe `index` de `REPLAY_GROUPS`.
@@ -1661,6 +1671,8 @@ async fn replay_group(index: usize) {
     let token_like = regex_free_patterns();
     let mut played = 0;
     let mut reused: std::collections::HashMap<String, String> = std::collections::HashMap::new();
+    // Application OAuth de l'installation, une par connecteur (connexions d'application)
+    let mut apps: std::collections::HashMap<String, String> = std::collections::HashMap::new();
     let connectors: Vec<_> = group.iter().map(|id| root.join(id)).collect();
     for folder in connectors {
         let connector = folder
@@ -1710,10 +1722,78 @@ async fn replay_group(index: usize) {
             // Jeton de session : connexion propre à chaque cas, qui rejoue son appel de connexion
             let session = case["auth_mode"].as_str() == Some("session");
             let fresh = refused || session;
+            // Demande de jeton d'une connexion d'application neuve (`token` : requête attendue,
+            // réponse servie) : faite une fois par connexion, le jeton étant gardé ensuite
+            let mut token = None;
             let connection = if let Some(known) = reused.get(&reuse).filter(|_| !fresh) {
                 known.clone()
             } else {
                 let made = match case["connection"].as_str() {
+                    // Connexion d'application à en-têtes joints (`oauth2_client_credentials`
+                    // avec `credentials.parts`) : créée avec ses parties, jeton demandé au point
+                    // de jeton servi par le cas
+                    Some("application") => {
+                        let app = match apps.get(&connector) {
+                            Some(app) => app.clone(),
+                            None => {
+                                let app = crate::addresses::app(
+                                    &world,
+                                    &connector,
+                                    "client-essai",
+                                    json!({}),
+                                )
+                                .await;
+                                apps.insert(connector.clone(), app.clone());
+                                app
+                            }
+                        };
+                        let created = world
+                            .connections()
+                            .create_with_credentials(
+                                &user,
+                                ConnectionCreateParams {
+                                    tenant: TENANT.into(),
+                                    connector: connector.clone(),
+                                    auth_mode: "oauth2_client_credentials".into(),
+                                    label: format!("{connector} d'essai"),
+                                    app: Some(app),
+                                    config: Some(lyxal_surreal::SurrealValue::into_value(
+                                        case.get("config").cloned().unwrap_or(json!({})),
+                                    )),
+                                    ..Default::default()
+                                },
+                                case_parts(&case),
+                            )
+                            .await
+                            .expect("connexion d'application à parties");
+                        world
+                            .bench
+                            .store
+                            .connection_activate(lyxal_connect::models::ConnectionActivateParams {
+                                connection: created.id.to_sql(),
+                                ..Default::default()
+                            })
+                            .await
+                            .expect("activation");
+                        let path = case["token"]["request"]["path"]
+                            .as_str()
+                            .expect("chemin du point de jeton")
+                            .to_string();
+                        world.provider.reply(
+                            &path,
+                            Reply::json(
+                                u16::try_from(
+                                    case["token"]["response"]["status"]
+                                        .as_u64()
+                                        .expect("statut"),
+                                )
+                                .expect("statut"),
+                                case["token"]["response"]["body"].clone(),
+                            ),
+                        );
+                        token = Some((world.provider.received(&path).len(), path));
+                        created.id.to_sql()
+                    }
                     Some("oauth") => {
                         let scopes: Vec<&str> = case["scopes"]
                             .as_array()
@@ -1749,16 +1829,7 @@ async fn replay_group(index: usize) {
                                 StaticCredentials::ApiKey(secret("cle-essai"))
                             }
                             // Parties saisies du cas (`credentials.parts`)
-                            Some("session") => StaticCredentials::Composite(
-                                case["credentials"]["parts"]
-                                    .as_object()
-                                    .expect("parties du cas")
-                                    .iter()
-                                    .map(|(name, value)| {
-                                        (name.clone(), secret(value.as_str().expect("texte")))
-                                    })
-                                    .collect(),
-                            ),
+                            Some("session" | "composite_key") => case_parts(&case),
                             _ => StaticCredentials::Bearer(secret("jeton-essai")),
                         };
                         world
@@ -1846,6 +1917,24 @@ async fn replay_group(index: usize) {
                     &seen[before],
                 );
             }
+            if let Some((before, path)) = token {
+                let seen = world.provider.received(&path);
+                assert_eq!(seen.len(), before + 1, "{name} : une demande de jeton");
+                check_recorded(&format!("{name} (jeton)"), &case["token"], &seen[before]);
+                // La demande de jeton ne porte aucun en-tête joint
+                for header in case["request"]["headers"]
+                    .as_object()
+                    .into_iter()
+                    .flat_map(|headers| headers.keys())
+                    .filter(|header| !matches!(header.as_str(), "authorization" | "content-type"))
+                {
+                    assert_eq!(
+                        seen[before].header(header),
+                        None,
+                        "{name} (jeton) : en-tête {header}"
+                    );
+                }
+            }
             match (case.get("output"), case.get("error")) {
                 (Some(output), _) => {
                     let got = outcome
@@ -1871,6 +1960,18 @@ async fn replay_group(index: usize) {
         }
     }
     assert!(played >= group.len(), "cas enregistrés : {played}");
+}
+
+/// Parties saisies d'un cas (`credentials.parts`).
+fn case_parts(case: &Value) -> StaticCredentials {
+    StaticCredentials::Composite(
+        case["credentials"]["parts"]
+            .as_object()
+            .expect("parties du cas")
+            .iter()
+            .map(|(name, value)| (name.clone(), secret(value.as_str().expect("texte"))))
+            .collect(),
+    )
 }
 
 /// Motifs de vrais jetons à ne jamais trouver dans un cas enregistré.

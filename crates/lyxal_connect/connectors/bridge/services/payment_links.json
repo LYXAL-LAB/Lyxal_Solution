@@ -1,0 +1,226 @@
+{
+  "operations": [
+    {
+      "id": "payment_link_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les liens de paiement",
+        "en": "List payment links"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ]
+          },
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "since": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "until": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "valid",
+                    "completed",
+                    "expired",
+                    "revoked"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "payment",
+          "payment-links"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "after": "input.after",
+          "since": "input.since",
+          "until": "input.until",
+          "status": "input.status"
+        },
+        "headers": {
+          "bridge-version": "2025-01-15"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/pagination/next_uri"
+      },
+      "max_pages": 50,
+      "functions": {
+        "response": true
+      }
+    },
+    {
+      "id": "payment_link_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un lien de paiement",
+        "en": "Create a payment link"
+      },
+      "input": {
+        "fields": {
+          "body": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v3",
+          "payment",
+          "payment-links"
+        ],
+        "headers": {
+          "bridge-version": "2025-01-15"
+        },
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "payment_link_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un lien de paiement",
+        "en": "Get a single payment link"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "payment",
+          "payment-links",
+          "input.id"
+        ],
+        "headers": {
+          "bridge-version": "2025-01-15"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "payment_link_revoke",
+      "effect": "write",
+      "labels": {
+        "fr": "Révoquer un lien de paiement",
+        "en": "Revoke payment link"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v3",
+          "payment",
+          "payment-links",
+          "input.id",
+          "revoke"
+        ],
+        "headers": {
+          "bridge-version": "2025-01-15"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    }
+  ]
+}

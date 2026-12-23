@@ -1,0 +1,100 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "config": {
+    "user_uuid": "6b2af12a-171f-43fe-841c-34b7771cacfe"
+  },
+  "credentials": {
+    "parts": {
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/v3/aggregation/authorization/token",
+      "headers": {
+        "client-id": "client-id-essai",
+        "client-secret": "client-secret-essai",
+        "bridge-version": "2025-01-15",
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "user_uuid": "6b2af12a-171f-43fe-841c-34b7771cacfe"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_at": "{window_end}"
+      }
+    }
+  },
+  "input": {
+    "body": {
+      "callback_url": "https://yourcompany.com",
+      "provider_id": 574,
+      "transactions": [
+        {
+          "amount": 10.5,
+          "client_reference": "ABCDE-EEEE_9398848",
+          "currency": "EUR",
+          "end_to_end_id": "E2E_TEST-123",
+          "label": "payment label"
+        }
+      ],
+      "user": {
+        "company_name": "ACME",
+        "external_reference": "AEF142536-890"
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v3/payment/payment-requests",
+    "query": {},
+    "body_json": {
+      "callback_url": "https://yourcompany.com",
+      "provider_id": 574,
+      "transactions": [
+        {
+          "amount": 10.5,
+          "client_reference": "ABCDE-EEEE_9398848",
+          "currency": "EUR",
+          "end_to_end_id": "E2E_TEST-123",
+          "label": "payment label"
+        }
+      ],
+      "user": {
+        "company_name": "ACME",
+        "external_reference": "AEF142536-890"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "client-id": "client-id-essai",
+      "client-secret": "client-secret-essai",
+      "bridge-version": "2025-01-15",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "e959dccd632c49d7922a766e946ad9e9",
+      "url": "https://pay.bridgeapi.io/payment/e959dccd632c49d7922a766e946ad9e9/initiate"
+    }
+  },
+  "output": {
+    "id": "e959dccd632c49d7922a766e946ad9e9",
+    "url": "https://pay.bridgeapi.io/payment/e959dccd632c49d7922a766e946ad9e9/initiate"
+  }
+}

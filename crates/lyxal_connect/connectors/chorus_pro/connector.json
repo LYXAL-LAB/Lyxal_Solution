@@ -1,0 +1,93 @@
+{
+  "id": "chorus_pro",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.chorus_pro.name",
+    "description": "connect.chorus_pro.description"
+  },
+  "categories": [
+    "accounting"
+  ],
+  "stability": "beta",
+  "documentation": "https://www.data.gouv.fr/dataservices/api-chorus-pro/",
+  "hosts": {
+    "exact": [],
+    "suffixes": [
+      "piste.gouv.fr"
+    ]
+  },
+  "base_url": "https://{environment}.piste.gouv.fr/cpro/factures",
+  "address_labels": {
+    "environment": {
+      "source": "config",
+      "pipeline": [
+        {
+          "rule": "enum",
+          "options": {
+            "allowed": [
+              "api",
+              "sandbox-api"
+            ],
+            "case_sensitive": true
+          }
+        }
+      ]
+    },
+    "oauth_environment": {
+      "source": "config",
+      "pipeline": [
+        {
+          "rule": "enum",
+          "options": {
+            "allowed": [
+              "oauth",
+              "sandbox-oauth"
+            ],
+            "case_sensitive": true
+          }
+        }
+      ]
+    }
+  },
+  "auth": [
+    {
+      "kind": "oauth2_client_credentials",
+      "apply": "bearer",
+      "token_url": "https://{oauth_environment}.piste.gouv.fr/api/oauth/token",
+      "client_auth": "client_secret_post",
+      "default_scopes": [
+        "openid"
+      ],
+      "parts": [
+        "login",
+        "password"
+      ],
+      "headers": [
+        {
+          "name": "cpro-account",
+          "template": "{login}:{password}",
+          "encoding": "base64"
+        }
+      ]
+    }
+  ],
+  "test": {
+    "operation": "invoice_supplier_search"
+  },
+  "services": [
+    {
+      "id": "invoices",
+      "labels": {
+        "fr": "Factures",
+        "en": "Invoices"
+      }
+    },
+    {
+      "id": "payment_requests",
+      "labels": {
+        "fr": "Demandes de paiement",
+        "en": "Payment requests"
+      }
+    }
+  ]
+}

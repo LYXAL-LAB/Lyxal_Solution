@@ -1,0 +1,846 @@
+{
+  "operations": [
+    {
+      "id": "payment_request_search",
+      "effect": "read",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Rechercher des demandes de paiement",
+        "en": "Search payment requests"
+      },
+      "input": {
+        "fields": {
+          "role_utilisateur": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "FOURNISSEUR",
+                    "MOE",
+                    "MOA",
+                    "VALIDEUR",
+                    "DESTINATAIRE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "numero_facture": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "type_demande_paiement": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "FACTURE",
+                    "FACTURE_TRAVAUX",
+                    "MEMOIRE_JUSTICE",
+                    "DEMANDE_REMBOURSEMENT"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "type_facture": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "FACTURE",
+                    "AVOIR",
+                    "ACOMPTE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "type_facture_travaux": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "DP_DE_SOUSTRAITANT_TRAVAUX",
+                    "PROJET_DECOMPTE_MENSUEL",
+                    "ETAT_ACOMPTE",
+                    "ETAT_ACOMPTE_VALIDE",
+                    "PROJET_DECOMPTE_FINAL",
+                    "PROJET_DECOMPTE_GENERAL",
+                    "PROJET_DECOMPTE_GENERAL_PROCEDURE_TACITE",
+                    "DECOMPTE_GENERAL",
+                    "DECOMPTE_GENERAL_SIGNE",
+                    "DECOMPTE_GENERAL_DEFINITIF_TACITE",
+                    "DECOMPTE_GENERAL_DEFINITIF_PROCEDURE_TACITE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "cadre_facturation": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "A1_FACTURE_FOURNISSEUR",
+                    "A2_FACTURE_FOURNISSEUR_DEJA_PAYEE",
+                    "A3_MEMOIRE_JUSTICE",
+                    "A4_PROJET_DECOMPTE_MENSUEL_FOURNISSEUR",
+                    "A5_ETAT_ACOMPTE_FOURNISSEUR",
+                    "A6_ETAT_ACOMPTE_VALIDE_FOURNISSEUR",
+                    "A7_PROJET_DECOMPTE_FINAL_FOURNISSEUR",
+                    "A8_DECOMPTE_GENERAL_DEFINITIF_FOURNISSEUR",
+                    "A9_FACTURE_SOUSTRAITANT",
+                    "A10_PROJET_DECOMPTE_MENSUEL_SOUSTRAITANT",
+                    "A11_PROJET_DECOMPTE_FINAL_SOUSTRAITANT",
+                    "A12_FACTURE_COTRAITANT",
+                    "A13_PROJET_DECOMPTE_MENSUEL_COTRAITANT",
+                    "A14_PROJET_DECOMPTE_FINAL_COTRAITANT",
+                    "A15_ETAT_ACOMPTE_MOE",
+                    "A16_ETAT_ACOMPTE_VALIDE_MOE",
+                    "A17_PROJET_DECOMPTE_GENERAL_MOE",
+                    "A18_DECOMPTE_GENERAL_MOE",
+                    "A19_ETAT_ACOMPTE_VALIDE_MOA",
+                    "A20_DECOMPTE_GENERAL_MOA",
+                    "A21_DEMANDE_REMBOURSEMENT_TIC",
+                    "A22_PROJET_DECOMPTE_GENERAL_FOURNISSEUR_PROCEDURE_TACITE",
+                    "A23_DECOMPTE_GENERAL_DEFINITIF_TACITE_FOURNISSEUR",
+                    "A24_DECOMPTE_GENERAL_DEFINITIF_TACITE_MOE",
+                    "A25_DECOMPTE_GENERAL_DEFINITIF_MOE_PROCEDURE_TACITE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "statut_courant": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "BROUILLON",
+                          "A_VALIDER_1",
+                          "ERREUR_FOURNISSEUR_SUR_VALIDEUR",
+                          "REFUSEE_1",
+                          "VALIDEE_1",
+                          "ABSENCE_VALIDATION_1_HORS_DELAI",
+                          "A_VALIDER_2",
+                          "ERREUR_COTRAITANT_SUR_VALIDEUR",
+                          "REFUSEE_2",
+                          "VALIDEE_2",
+                          "ABSENCE_VALIDATION_2_HORS_DELAI",
+                          "DEPOSEE",
+                          "ERREUR_FOURNISSEUR_SUR_MOE",
+                          "EN_COURS_ACHEMINEMENT",
+                          "MISE_A_DISPOSITION",
+                          "A_RECYCLER",
+                          "SUSPENDUE",
+                          "REJETEE",
+                          "MANDATEE",
+                          "MISE_EN_PAIEMENT",
+                          "COMPTABILISEE",
+                          "MISE_A_DISPOSITION_COMPTABLE",
+                          "ABANDONNEE",
+                          "SUPPRIMEE",
+                          "ASSOCIEE",
+                          "EN_COURS_TRAITEMENT_PIVOT_S",
+                          "A_VALIDER_MOE",
+                          "REFUSEE_MOE",
+                          "EN_ATTENTE_RECYCLAGE_FOURNISSEUR",
+                          "ERREUR_MOE_SUR_FOURNISSEUR",
+                          "ERREUR_MOA_SUR_FOURNISSEUR",
+                          "INTERPRETEE_OCR",
+                          "COMPLETEE",
+                          "ERREUR_FOURNISSEUR_SUR_MOA",
+                          "ERREUR_MOE_SUR_MOA",
+                          "ERREUR_DESTINATAIRE_PD",
+                          "ERREUR_DESTINATAIRE_EA",
+                          "SERVICE_FAIT",
+                          "NON_CONFORME",
+                          "A_ASSOCIER_MOE",
+                          "ERREUR_DE_MOE",
+                          "MISE_A_DISPOSITION_MOE",
+                          "PRISE_EN_COMPTE_MOE",
+                          "A_ASSOCIER_MOA",
+                          "ERREUR_DE_MOA",
+                          "REFUSEE_MOA",
+                          "A_ASSOCIER_FOURNISSEUR",
+                          "REFUSEE_FOURNISSEUR",
+                          "A_COMPLETER",
+                          "TRANSMISE_MOA",
+                          "PRISE_EN_COMPTE_DESTINATAIRE",
+                          "REMPLACEE_PAR_A22",
+                          "DUPLIQUE_APRES_REFUS",
+                          "MISE_A_DISPOSITION_MOA",
+                          "PRISE_EN_COMPTE_MOA",
+                          "TECHNIQUE_INCONNU"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "periode_date_heure_etat_courant_du": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "periode_date_heure_etat_courant_au": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "periode_date_fournisseur_du": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "periode_date_fournisseur_au": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "periode_date_depot_du": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "periode_date_depot_au": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "montant_ht_min": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "montant_ht_max": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "montant_ttc_min": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "montant_ttc_max": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "montant_a_payer_min": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "montant_a_payer_max": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "numero_marche": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "numero_bon_commande": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "numero_facture_origine": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "structure_fournisseur": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "idStructureFournisseur": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "typeIdentifiantStructureFournisseur": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "SIRET",
+                                "UE_HORS_FRANCE",
+                                "HORS_UE",
+                                "RIDET",
+                                "TAHITI",
+                                "AUTRE",
+                                "PARTICULIER"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "identifiantStructureFournisseur": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "recherche_siren_fournisseur": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "id_service_fournisseur": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "structure_moe": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "idStructureMoe": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "typeIdentifiantStructureMoe": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "SIRET",
+                                "UE_HORS_FRANCE",
+                                "HORS_UE",
+                                "RIDET",
+                                "TAHITI",
+                                "AUTRE",
+                                "PARTICULIER"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "identifiantStructureMoe": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "id_service_moe": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "structure_moa": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "idStructureMoa": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "typeIdentifiantStructureMoa": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "SIRET",
+                                "UE_HORS_FRANCE",
+                                "HORS_UE",
+                                "RIDET",
+                                "TAHITI",
+                                "AUTRE",
+                                "PARTICULIER"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "identifiantStructureMoa": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "id_service_moa": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "structure_valideur": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "idStructureValideur": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "typeIdentifiantStructureValideur": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "SIRET",
+                                "UE_HORS_FRANCE",
+                                "HORS_UE",
+                                "RIDET",
+                                "TAHITI",
+                                "AUTRE",
+                                "PARTICULIER"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "identifiantStructureValideur": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "structure_destinataire": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "idStructureDestinataire": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "typeIdentifiantStructureDestinataire": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "SIRET",
+                                "UE_HORS_FRANCE",
+                                "HORS_UE",
+                                "RIDET",
+                                "TAHITI",
+                                "AUTRE",
+                                "PARTICULIER"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "identifiantStructureDestinataire": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "recherche_siren_destinataire": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "id_service_destinataire": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "dp_ou_dp_archive": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "DEMANDE_PAIEMENT",
+                    "DP_ARCHIVE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "numero_dossier_facturation": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "numero_facture_memoire": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "numero_dp_mandat": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "rechercher",
+          "demandePaiement"
+        ],
+        "body": {
+          "json": {
+            "roleUtilisateur": "input.role_utilisateur",
+            "numeroFacture": "input.numero_facture",
+            "typeDemandePaiement": "input.type_demande_paiement",
+            "typeFacture": "input.type_facture",
+            "typeFactureTravaux": "input.type_facture_travaux",
+            "cadreFacturation": "input.cadre_facturation",
+            "statutCourant": "input.statut_courant",
+            "periodeDateHeureEtatCourantDu": "input.periode_date_heure_etat_courant_du",
+            "periodeDateHeureEtatCourantAu": "input.periode_date_heure_etat_courant_au",
+            "periodeDateFournisseurDu": "input.periode_date_fournisseur_du",
+            "periodeDateFournisseurAu": "input.periode_date_fournisseur_au",
+            "periodeDateDepotDu": "input.periode_date_depot_du",
+            "periodeDateDepotAu": "input.periode_date_depot_au",
+            "montantHTMin": "input.montant_ht_min",
+            "montantHTMax": "input.montant_ht_max",
+            "montantTTCMin": "input.montant_ttc_min",
+            "montantTTCMax": "input.montant_ttc_max",
+            "montantAPayerMin": "input.montant_a_payer_min",
+            "montantAPayerMax": "input.montant_a_payer_max",
+            "numeroMarche": "input.numero_marche",
+            "numeroBonCommande": "input.numero_bon_commande",
+            "numeroFactureOrigine": "input.numero_facture_origine",
+            "structureFournisseur": "input.structure_fournisseur",
+            "rechercheSirenFournisseur": "input.recherche_siren_fournisseur",
+            "idServiceFournisseur": "input.id_service_fournisseur",
+            "structureMoe": "input.structure_moe",
+            "idServiceMoe": "input.id_service_moe",
+            "structureMoa": "input.structure_moa",
+            "idServiceMoa": "input.id_service_moa",
+            "structureValideur": "input.structure_valideur",
+            "structureDestinataire": "input.structure_destinataire",
+            "rechercheSirenDestinataire": "input.recherche_siren_destinataire",
+            "idServiceDestinataire": "input.id_service_destinataire",
+            "dpOuDpArchive": "input.dp_ou_dp_archive",
+            "numeroDossierFacturation": "input.numero_dossier_facturation",
+            "numeroFactureMemoire": "input.numero_facture_memoire",
+            "numeroDpMandat": "input.numero_dp_mandat"
+          }
+        }
+      },
+      "functions": {
+        "response": true
+      }
+    },
+    {
+      "id": "payment_request_rejection_process",
+      "effect": "write",
+      "scopes": [
+        "openid"
+      ],
+      "labels": {
+        "fr": "Traiter des demandes de paiement rejetées",
+        "en": "Process rejected payment requests"
+      },
+      "input": {
+        "fields": {
+          "liste_demande_paiement": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "idDemandePaiement": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "traiterRejet"
+        ],
+        "body": {
+          "json": {
+            "listeDemandePaiement": "input.liste_demande_paiement"
+          }
+        }
+      },
+      "functions": {
+        "response": true
+      }
+    }
+  ]
+}

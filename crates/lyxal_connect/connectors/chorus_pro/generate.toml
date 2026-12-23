@@ -1,0 +1,262 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur chorus_pro (lot CM2 ; plan
+# §17.12). API « Factures » de Chorus Pro (AIFE : factures adressées au secteur public — dépôt,
+# soumission, recherche, consultation, téléchargement et traitement), servie par le portail
+# PISTE, générée depuis la description Swagger 2.0 publiée par api.gouv.fr (dépôt
+# betagouv/api_gouv_swaggers), puis relue (plan §6.3).
+#
+# La description ne porte aucune licence (le dépôt non plus) : elle n'est pas recopiée dans le
+# dépôt. Régénérer : télécharger [source] download puis
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/chorus_pro --spec <fichier>
+# (scripts/connect/spec_watch.py --fetch compare son empreinte à celle notée dans coverage.md).
+#
+# Adresses : la description déclare l'ancien hôte de l'AIFE (api.aife.economie.gouv.fr) et les
+# flux implicite et par code de son bac à sable. Chorus Pro est servi par PISTE : production
+# api.piste.gouv.fr (jeton oauth.piste.gouv.fr), qualification sandbox-api.piste.gouv.fr (jeton
+# sandbox-oauth.piste.gouv.fr), chemin /cpro/factures (hôtes et chemin repris d'un client public
+# de l'API, le module account_fr_chorus de Tryton ; portail PISTE et communauté Chorus Pro
+# injoignables le 2026-12-23). Deux étiquettes d'adresse de la configuration d'une connexion,
+# écrites à la main dans connector.json (address_labels, gardées par le générateur) :
+# environment (api ou sandbox-api) et oauth_environment (oauth ou sandbox-oauth). À confirmer aux
+# essais réels.
+#
+# Les réponses sont lues par des fonctions propres (functions/chorus_pro.surql) : un refus du
+# service est rendu dans une réponse 200 par un codeRetour différent de 0, qu'aucun style
+# d'erreur déclaré ne lit.
+#
+# Seule l'API « Factures » a une description publique : les autres API de Chorus Pro
+# (Structures, Utilisateurs, Transverses, Engagements juridiques…) sont reportées (ROADMAP).
+
+[connector]
+id = "chorus_pro"
+version = "0.1.0"
+stability = "beta"
+categories = ["accounting"]
+documentation = "https://www.data.gouv.fr/dataservices/api-chorus-pro/"
+base_url = "https://{environment}.piste.gouv.fr/cpro/factures"
+host_suffixes = ["piste.gouv.fr"]
+
+[source]
+url = "https://raw.githubusercontent.com/betagouv/api_gouv_swaggers/main/swaggers/api-chorus-pro.json (version 1.0.0, téléchargée le 2026-12-23, non recopiée)"
+download = "https://raw.githubusercontent.com/betagouv/api_gouv_swaggers/main/swaggers/api-chorus-pro.json"
+license = "aucune licence déclarée par la description ni par le dépôt : non recopiée dans le dépôt, lue pour les noms, chemins et schémas"
+
+# Application PISTE (client_credentials, identifiants dans le corps, portée openid) et compte
+# technique de Chorus Pro : l'en-tête cpro-account, exigé à chaque appel avec le jeton, porte
+# « identifiant:mot de passe » du compte technique encodé en Base64. Les deux parties sont
+# saisies à la création de la connexion et rangées dans lyxal_secrets ; l'en-tête est composé
+# par lyxal_connect et joint au jeton (jamais une entrée d'opération)
+[auth]
+entries = [
+    { kind = "oauth2_client_credentials", apply = "bearer", token_url = "https://{oauth_environment}.piste.gouv.fr/api/oauth/token", client_auth = "client_secret_post", default_scopes = ["openid"], parts = ["login", "password"], headers = [{ name = "cpro-account", template = "{login}:{password}", encoding = "base64" }] },
+]
+
+[inputs]
+headers_omitted = ["cpro-account"]
+
+[services]
+default = "invoices"
+
+[[services.prefix]]
+prefix = "/v1/rechercher/demandePaiement"
+service = "payment_requests"
+
+[[services.prefix]]
+prefix = "/v1/traiterRejet"
+service = "payment_requests"
+
+[services.labels.invoices]
+fr = "Factures"
+en = "Invoices"
+
+[services.labels.payment_requests]
+fr = "Demandes de paiement"
+en = "Payment requests"
+
+# Recherches, consultations et listes se font par POST (critères dans le corps JSON) : lectures.
+# Le téléchargement marque les factures comme téléchargées par le destinataire : écriture
+[effects]
+"POST /v1/rechercher/fournisseur" = "read"
+"POST /v1/rechercher/atraiter/fournisseur" = "read"
+"POST /v1/consulter/fournisseur" = "read"
+"POST /v1/rechercher/recipiendaire" = "read"
+"POST /v1/rechercher/atraiter/recipiendaire" = "read"
+"POST /v1/consulter/recipiendaire" = "read"
+"POST /v1/rechercher/valideur" = "read"
+"POST /v1/rechercher/aTraiter/valideur" = "read"
+"POST /v1/consulter/valideur" = "read"
+"POST /v1/recuperer/statutsFactureVisibles/valideur" = "read"
+"POST /v1/consulter/historique" = "read"
+"POST /v1/rechercher/demandePaiement" = "read"
+
+# Réponses lues par la fonction propre de chaque opération (codeRetour) ; corps rendu entier.
+# Recherches : la page est demandée dans le corps (pageResultatDemandee, nbResultatsParPage des
+# paramètres de recherche) et rendue dans parametresRetour ; aucune suite automatique
+[functions]
+response = [
+    "invoice_supplier_search",
+    "invoice_supplier_pending_search",
+    "invoice_supplier_get",
+    "invoice_recipient_search",
+    "invoice_recipient_pending_search",
+    "invoice_recipient_get",
+    "invoice_validator_search",
+    "invoice_validator_pending_search",
+    "invoice_validator_get",
+    "invoice_validator_status_list",
+    "invoice_history_get",
+    "payment_request_search",
+    "invoice_download",
+    "invoice_submit",
+    "invoice_flow_deposit",
+    "invoice_pdf_deposit",
+    "invoice_complete",
+    "invoice_recycle",
+    "invoice_validator_correct",
+    "invoice_received_process",
+    "invoice_validation_process",
+    "payment_request_rejection_process",
+]
+
+# Écritures sensibles : soumission et dépôt d'un flux (factures qui engagent l'émetteur),
+# compléments, recyclage et correction du valideur d'une facture, traitements par le
+# destinataire ou le valideur (changement de statut : rejet, mise en paiement…), traitement des
+# demandes de paiement rejetées
+[writes]
+sensitive = [
+    "invoice_submit",
+    "invoice_flow_deposit",
+    "invoice_complete",
+    "invoice_recycle",
+    "invoice_validator_correct",
+    "invoice_received_process",
+    "invoice_validation_process",
+    "payment_request_rejection_process",
+]
+
+# Recherches : le corps est rendu entier par la fonction de réponse (liste, codeRetour, libelle,
+# parametresRetour avec la page courante, le nombre de pages et le total) ; aucune sortie
+# déclarée ne s'applique à une opération à fonction propre, ceci fixe la sortie attendue des cas
+[output.operations]
+invoice_supplier_search = {}
+invoice_supplier_pending_search = {}
+invoice_recipient_search = {}
+invoice_recipient_pending_search = {}
+invoice_validator_search = {}
+invoice_validator_pending_search = {}
+invoice_validator_status_list = {}
+payment_request_search = {}
+
+# Cas d'erreur générés (404, 429) : réponses d'erreur sans forme propre (passerelle PISTE) ;
+# les opérations lisent leurs réponses par leur fonction, aucune erreur n'est déclarée
+[errors]
+style = "http_status"
+
+[test]
+operation = "invoice_supplier_search"
+
+# Entrées des cas des opérations principales (la description ne porte aucun exemple) : valeurs
+# fictives
+[cases.input.invoice_supplier_search]
+numero_facture = "F-2026-0001"
+type_facture = "FACTURE"
+recherche_facture_par_fournisseur = { pageResultatDemandee = 1, nbResultatsParPage = 10 }
+
+[cases.input.invoice_supplier_get]
+identifiant_facture_cpp = 1001
+
+[cases.input.invoice_history_get]
+id_facture = 1001
+
+[cases.input.invoice_submit]
+mode_depot = "SAISIE_API"
+numero_facture_saisi = "F-2026-0001"
+date_facture = "2026-01-15T00:00:00Z"
+destinataire = { codeDestinataire = "00000000000000", codeServiceExecutant = "SERVICE-EXEMPLE" }
+fournisseur = { idFournisseur = 2001, codeCoordonneesBancairesFournisseur = 3001 }
+cadre_de_facturation = { codeCadreFacturation = "A1_FACTURE_FOURNISSEUR" }
+references = { deviseFacture = "EUR", typeFacture = "FACTURE", typeTva = "TVA_SUR_DEBIT", modePaiement = "VIREMENT" }
+montant_total = { montantHtTotal = 100.0, montantTVA = 20.0, montantTtcTotal = 120.0, montantAPayer = 120.0 }
+
+[cases.input.invoice_flow_deposit]
+fichier_flux = "PEZhY3R1cmUvPg=="
+nom_fichier = "facture-exemple.xml"
+syntaxe_flux = "IN_DP_E1_UBL_INVOICE"
+avec_signature = false
+
+[cases]
+auth = "oauth2_client_credentials"
+config = { environment = "sandbox-api", oauth_environment = "sandbox-oauth" }
+
+[labels_fr]
+invoice_supplier_search = "Rechercher les factures émises (fournisseur)"
+invoice_supplier_pending_search = "Rechercher les factures à traiter par le fournisseur"
+invoice_supplier_get = "Lire une facture émise (fournisseur)"
+invoice_recipient_search = "Rechercher les factures reçues (destinataire)"
+invoice_recipient_pending_search = "Rechercher les factures à traiter par le destinataire"
+invoice_recipient_get = "Lire une facture reçue (destinataire)"
+invoice_validator_search = "Rechercher les factures en tant que valideur"
+invoice_validator_pending_search = "Rechercher les factures à traiter par le valideur"
+invoice_validator_get = "Lire une facture en tant que valideur"
+invoice_validator_status_list = "Lister les statuts des factures visibles par le valideur"
+invoice_history_get = "Lire l'historique et le statut d'une facture"
+payment_request_search = "Rechercher des demandes de paiement"
+invoice_download = "Télécharger une ou plusieurs factures"
+invoice_submit = "Soumettre une facture"
+invoice_flow_deposit = "Déposer un flux de factures"
+invoice_pdf_deposit = "Déposer une facture au format PDF pour reconnaissance"
+invoice_complete = "Compléter une facture suspendue"
+invoice_recycle = "Recycler une facture (changer ses données d'acheminement)"
+invoice_validator_correct = "Corriger le valideur d'une facture rejetée"
+invoice_received_process = "Traiter une facture reçue (changer son statut)"
+invoice_validation_process = "Traiter une facture à valider (valider ou refuser)"
+payment_request_rejection_process = "Traiter des demandes de paiement rejetées"
+
+# Libellés anglais : la description ne porte aucun résumé
+[labels_en]
+invoice_supplier_search = "Search issued invoices (supplier)"
+invoice_supplier_pending_search = "Search invoices to be handled by the supplier"
+invoice_supplier_get = "Read an issued invoice (supplier)"
+invoice_recipient_search = "Search received invoices (recipient)"
+invoice_recipient_pending_search = "Search invoices to be processed by the recipient"
+invoice_recipient_get = "Read a received invoice (recipient)"
+invoice_validator_search = "Search invoices as a validator"
+invoice_validator_pending_search = "Search invoices to be handled by the validator"
+invoice_validator_get = "Read an invoice as a validator"
+invoice_validator_status_list = "List the invoice statuses visible to the validator"
+invoice_history_get = "Read the history and status of an invoice"
+payment_request_search = "Search payment requests"
+invoice_download = "Download one or more invoices"
+invoice_submit = "Submit an invoice"
+invoice_flow_deposit = "Deposit an invoice flow file"
+invoice_pdf_deposit = "Deposit a PDF invoice for recognition"
+invoice_complete = "Complete a suspended invoice"
+invoice_recycle = "Recycle an invoice (change its routing data)"
+invoice_validator_correct = "Correct the validator of a rejected invoice"
+invoice_received_process = "Process a received invoice (change its status)"
+invoice_validation_process = "Process an invoice to validate (validate or refuse)"
+payment_request_rejection_process = "Process rejected payment requests"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"POST /v1/completer" = "invoice_complete"
+"POST /v1/consulter/fournisseur" = "invoice_supplier_get"
+"POST /v1/consulter/historique" = "invoice_history_get"
+"POST /v1/consulter/recipiendaire" = "invoice_recipient_get"
+"POST /v1/consulter/valideur" = "invoice_validator_get"
+"POST /v1/corriger/valideur/facture" = "invoice_validator_correct"
+"POST /v1/deposer/flux" = "invoice_flow_deposit"
+"POST /v1/deposer/pdf" = "invoice_pdf_deposit"
+"POST /v1/rechercher/aTraiter/valideur" = "invoice_validator_pending_search"
+"POST /v1/rechercher/atraiter/fournisseur" = "invoice_supplier_pending_search"
+"POST /v1/rechercher/atraiter/recipiendaire" = "invoice_recipient_pending_search"
+"POST /v1/rechercher/demandePaiement" = "payment_request_search"
+"POST /v1/rechercher/fournisseur" = "invoice_supplier_search"
+"POST /v1/rechercher/recipiendaire" = "invoice_recipient_search"
+"POST /v1/rechercher/valideur" = "invoice_validator_search"
+"POST /v1/recuperer/statutsFactureVisibles/valideur" = "invoice_validator_status_list"
+"POST /v1/recycler" = "invoice_recycle"
+"POST /v1/soumettre" = "invoice_submit"
+"POST /v1/telecharger/groupe" = "invoice_download"
+"POST /v1/traiter/factureAValider" = "invoice_validation_process"
+"POST /v1/traiter/recue" = "invoice_received_process"
+"POST /v1/traiterRejet" = "payment_request_rejection_process"

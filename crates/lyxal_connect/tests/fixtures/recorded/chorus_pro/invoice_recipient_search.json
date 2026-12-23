@@ -1,0 +1,143 @@
+{
+  "connection": "application",
+  "auth_mode": "oauth2_client_credentials",
+  "config": {
+    "environment": "sandbox-api",
+    "oauth_environment": "sandbox-oauth"
+  },
+  "credentials": {
+    "parts": {
+      "login": "login-essai",
+      "password": "password-essai"
+    }
+  },
+  "token": {
+    "request": {
+      "method": "POST",
+      "path": "/api/oauth/token"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-essai",
+        "token_type": "Bearer",
+        "expires_in": 3600
+      }
+    }
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/cpro/factures/v1/rechercher/recipiendaire",
+    "query": {},
+    "body_json": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "cpro-account": "bG9naW4tZXNzYWk6cGFzc3dvcmQtZXNzYWk=",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "codeRetour": 0,
+      "libelle": "TRA_MSG_00.000",
+      "listeFactures": [
+        {
+          "idFacture": 1,
+          "devise": "exemple",
+          "typeDemandePaiement": "FACTURE",
+          "codeFournisseur": "exemple",
+          "typeIdentifiantFournisseur": "SIRET",
+          "designationFournisseur": "exemple",
+          "codeServiceFournisseur": "exemple",
+          "nomServiceFournisseur": "exemple",
+          "idDestinataire": 1,
+          "codeDestinataire": "exemple",
+          "designationDestinataire": "exemple",
+          "idServiceExecutant": 1,
+          "codeServiceExecutant": "exemple",
+          "nomServiceExecutant": "exemple",
+          "typeFacture": "FACTURE",
+          "typeFactureTravaux": "DP_DE_SOUSTRAITANT_TRAVAUX",
+          "numeroFacture": "exemple",
+          "dateFacture": "2026-01-15T10:00:00Z",
+          "dateDepot": "2026-01-15T10:00:00Z",
+          "montantHT": 2,
+          "montantTTC": 2,
+          "montantAPayer": 2,
+          "statut": "BROUILLON",
+          "numeroMarche": "exemple",
+          "numeroBonCommande": "exemple",
+          "taille": 1,
+          "factureTelechargeeParDestinataire": false,
+          "codeMOE": "exemple",
+          "typeIdentifiantMOE": "exemple",
+          "designationMOE": "exemple",
+          "codeMOA": "exemple",
+          "typeIdentifiantMOA": "exemple",
+          "designationMOA": "exemple",
+          "dateHeureEtatCourant": "2026-01-15T10:00:00Z",
+          "commentaireEtatCourant": "exemple"
+        }
+      ],
+      "pageCourante": 1,
+      "pages": 1,
+      "nbResultatsParPage": 1,
+      "total": 1
+    }
+  },
+  "output": {
+    "codeRetour": 0,
+    "libelle": "TRA_MSG_00.000",
+    "listeFactures": [
+      {
+        "idFacture": 1,
+        "devise": "exemple",
+        "typeDemandePaiement": "FACTURE",
+        "codeFournisseur": "exemple",
+        "typeIdentifiantFournisseur": "SIRET",
+        "designationFournisseur": "exemple",
+        "codeServiceFournisseur": "exemple",
+        "nomServiceFournisseur": "exemple",
+        "idDestinataire": 1,
+        "codeDestinataire": "exemple",
+        "designationDestinataire": "exemple",
+        "idServiceExecutant": 1,
+        "codeServiceExecutant": "exemple",
+        "nomServiceExecutant": "exemple",
+        "typeFacture": "FACTURE",
+        "typeFactureTravaux": "DP_DE_SOUSTRAITANT_TRAVAUX",
+        "numeroFacture": "exemple",
+        "dateFacture": "2026-01-15T10:00:00Z",
+        "dateDepot": "2026-01-15T10:00:00Z",
+        "montantHT": 2,
+        "montantTTC": 2,
+        "montantAPayer": 2,
+        "statut": "BROUILLON",
+        "numeroMarche": "exemple",
+        "numeroBonCommande": "exemple",
+        "taille": 1,
+        "factureTelechargeeParDestinataire": false,
+        "codeMOE": "exemple",
+        "typeIdentifiantMOE": "exemple",
+        "designationMOE": "exemple",
+        "codeMOA": "exemple",
+        "typeIdentifiantMOA": "exemple",
+        "designationMOA": "exemple",
+        "dateHeureEtatCourant": "2026-01-15T10:00:00Z",
+        "commentaireEtatCourant": "exemple"
+      }
+    ],
+    "pageCourante": 1,
+    "pages": 1,
+    "nbResultatsParPage": 1,
+    "total": 1
+  }
+}

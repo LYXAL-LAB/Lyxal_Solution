@@ -1,0 +1,156 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "config": {
+    "user_uuid": "6b2af12a-171f-43fe-841c-34b7771cacfe"
+  },
+  "credentials": {
+    "parts": {
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/v3/aggregation/authorization/token",
+      "headers": {
+        "client-id": "client-id-essai",
+        "client-secret": "client-secret-essai",
+        "bridge-version": "2025-01-15",
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "user_uuid": "6b2af12a-171f-43fe-841c-34b7771cacfe"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_at": "{window_end}"
+      }
+    }
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v3/aggregation/insights/category",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "client-id": "client-id-essai",
+      "client-secret": "client-secret-essai",
+      "bridge-version": "2025-01-15"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "fully_analyzed_day": 90,
+      "fully_analyzed_month": 3,
+      "kpis": {
+        "global": {
+          "categories": [
+            {
+              "aggregates": {
+                "monetary_max": 30.5,
+                "monetary_mean": 25.5,
+                "monetary_min": 20.5
+              },
+              "id": 320
+            },
+            {
+              "aggregates": {
+                "monetary_max": 27,
+                "monetary_mean": 25.78,
+                "monetary_min": 24.55
+              },
+              "id": 1
+            }
+          ]
+        },
+        "monthly": [
+          {
+            "categories": [
+              {
+                "aggregates": {
+                  "frequency": 1,
+                  "monetary_sum": 30.5
+                },
+                "id": 320
+              },
+              {
+                "aggregates": {
+                  "frequency": 1,
+                  "monetary_sum": 24.55
+                },
+                "id": 1
+              }
+            ],
+            "from": "2024-11-06",
+            "to": "2024-12-05"
+          }
+        ]
+      },
+      "oldest_existing_transaction": "2024-09-05",
+      "risky_transactions": 0
+    }
+  },
+  "output": {
+    "fully_analyzed_day": 90,
+    "fully_analyzed_month": 3,
+    "kpis": {
+      "global": {
+        "categories": [
+          {
+            "aggregates": {
+              "monetary_max": 30.5,
+              "monetary_mean": 25.5,
+              "monetary_min": 20.5
+            },
+            "id": 320
+          },
+          {
+            "aggregates": {
+              "monetary_max": 27,
+              "monetary_mean": 25.78,
+              "monetary_min": 24.55
+            },
+            "id": 1
+          }
+        ]
+      },
+      "monthly": [
+        {
+          "categories": [
+            {
+              "aggregates": {
+                "frequency": 1,
+                "monetary_sum": 30.5
+              },
+              "id": 320
+            },
+            {
+              "aggregates": {
+                "frequency": 1,
+                "monetary_sum": 24.55
+              },
+              "id": 1
+            }
+          ],
+          "from": "2024-11-06",
+          "to": "2024-12-05"
+        }
+      ]
+    },
+    "oldest_existing_transaction": "2024-09-05",
+    "risky_transactions": 0
+  }
+}

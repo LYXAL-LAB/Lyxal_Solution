@@ -1,0 +1,81 @@
+{
+  "connection": "application",
+  "auth_mode": "oauth2_client_credentials",
+  "config": {
+    "environment": "sandbox-api",
+    "oauth_environment": "sandbox-oauth"
+  },
+  "credentials": {
+    "parts": {
+      "login": "login-essai",
+      "password": "password-essai"
+    }
+  },
+  "token": {
+    "request": {
+      "method": "POST",
+      "path": "/api/oauth/token"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-essai",
+        "token_type": "Bearer",
+        "expires_in": 3600
+      }
+    }
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/cpro/factures/v1/deposer/pdf",
+    "query": {},
+    "body_json": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "cpro-account": "bG9naW4tZXNzYWk6cGFzc3dvcmQtZXNzYWk=",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "numeroFacture": "exemple",
+      "dateFacture": "2026-01-15T10:00:00Z",
+      "codeDestinataire": "exemple",
+      "codeServiceExecutant": "exemple",
+      "codeFournisseur": "exemple",
+      "codeDeviseFacture": "exemple",
+      "typeFacture": "AVOIR",
+      "typeTva": "TVA_SUR_DEBIT",
+      "numeroBonCommande": "exemple",
+      "montantTtcAvantRemiseGlobalTTC": 2,
+      "montantAPayer": 2,
+      "montantHtTotal": 2,
+      "montantTVA": 2,
+      "pieceJointeId": 1
+    }
+  },
+  "output": {
+    "numeroFacture": "exemple",
+    "dateFacture": "2026-01-15T10:00:00Z",
+    "codeDestinataire": "exemple",
+    "codeServiceExecutant": "exemple",
+    "codeFournisseur": "exemple",
+    "codeDeviseFacture": "exemple",
+    "typeFacture": "AVOIR",
+    "typeTva": "TVA_SUR_DEBIT",
+    "numeroBonCommande": "exemple",
+    "montantTtcAvantRemiseGlobalTTC": 2,
+    "montantAPayer": 2,
+    "montantHtTotal": 2,
+    "montantTVA": 2,
+    "pieceJointeId": 1
+  }
+}

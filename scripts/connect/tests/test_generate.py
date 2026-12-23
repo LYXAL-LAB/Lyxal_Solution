@@ -1600,6 +1600,165 @@ class LotCM1(unittest.TestCase):
                 workspace.close()
 
 
+class LotCM2(unittest.TestCase):
+    """Réglages et cas ajoutés au lot CM2 : réponse lue par une fonction propre du connecteur
+    (`[functions] response` : Chorus Pro, listes de Bridge), opération réservée aux connexions
+    d'un moyen (`[auth.operations]`), en-têtes secrets joints au jeton attendus dans les cas
+    (`session`, `oauth2_client_credentials` à parties), cas d'une connexion d'application à
+    parties (`connection: "application"`, demande de jeton servie)."""
+
+    JOINED = ('[auth]\nentries = [\n    { kind = "oauth2_client_credentials", apply = "bearer", '
+              'token_url = "https://{realm}.essai.lyxal.test/oauth/token", parts = ["login", "password"], '
+              'headers = [{ name = "X-Account", template = "{login}:{password}", encoding = "base64" }] },\n]\n\n'
+              '[cases]\nauth = "oauth2_client_credentials"\nconfig = { realm = "atelier" }\n\n[test]')
+    SESSION = ('[auth]\nentries = [\n    { kind = "session", apply = "bearer", parts = ["client_id", "client_secret"], '
+               'login = { url = "https://api.essai.lyxal.test/v1/token", body = { json = { user = "config.user" } }, '
+               'headers = [{ name = "client-id", template = "{client_id}" }, { name = "api-version", template = "2025-01-15" }], '
+               'token = "/access_token", expires_at = "/expires_at", ttl_seconds = 7200 }, '
+               'headers = [{ name = "client-id", template = "{client_id}" }, { name = "client-secret", template = "{client_secret}" }] },\n'
+               '    { kind = "composite_key", apply = "composite_key", parts = ["client_id", "client_secret"], '
+               'headers = [{ name = "client-id", template = "{client_id}" }, { name = "client-secret", template = "{client_secret}" }] },\n]\n\n'
+               '[auth.operations]\nwidget_get = "bearer"\n\n[cases]\nauth = "session"\nconfig = { user = "u-1" }\n\n[test]')
+
+    def relative_pages(self) -> dict:
+        spec = copy.deepcopy(MINIMAL)
+        schema = spec["paths"]["/v1/widgets"]["get"]["responses"]["200"]["content"]["application/json"]
+        schema["schema"]["properties"] = {
+            "data": {"type": "array", "items": {"type": "object", "properties": {"id": {"type": "string"}}}},
+            "pagination": {"type": "object", "properties": {"next_uri": {"type": "string"}}},
+        }
+        schema["example"] = {"data": [{"id": "w1"}], "pagination": {"next_uri": "/v1/widgets?after=w1"}}
+        return spec
+
+    def test_response_function_replaces_output_and_errors(self):
+        settings = SETTINGS.replace(
+            "[test]", '[functions]\nresponse = ["widget_list"]\n\n[pagination.operations]\n'
+                      'widget_list = { style = "next_url", next = "/pagination/next_uri" }\n\n[test]')
+        workspace = Workspace(self.relative_pages(), settings)
+        try:
+            self.assertEqual(workspace.run(), 0)
+            operations = workspace.operations()
+            listed = operations["widget_list"]
+            self.assertEqual(listed["functions"], {"response": True})
+            self.assertNotIn("output", listed)
+            self.assertNotIn("errors", listed)
+            self.assertEqual(listed["pagination"], {"style": "next_url", "next": "/pagination/next_uri"})
+            self.assertNotIn("functions", operations["widget_get"])
+            self.assertIn("errors", operations["widget_get"])
+            # Cas : sortie du modèle déclaré, adresse relative de la page suivante rendue complète
+            case = json.loads((workspace.cases / "widget_list.json").read_text(encoding="utf-8"))
+            self.assertEqual(case["output"], {"widgets": [{"id": "w1"}]})
+            self.assertEqual(case["next"], {"url": "https://api.essai.lyxal.test/v1/widgets?after=w1"})
+            coverage = (workspace.directory / "coverage.md").read_text(encoding="utf-8")
+            self.assertIn("| read | next_url | fonction propre |", coverage)
+            self.assertIn("réponses lues par une fonction propre", coverage)
+            # Régénération : l'opération reste générée (jamais prise pour une opération écrite à la main)
+            self.assertEqual(workspace.run("--check"), 0)
+            self.assertNotIn("gardées", (workspace.directory / "coverage.md").read_text(encoding="utf-8"))
+        finally:
+            workspace.close()
+
+    def test_response_function_next_that_is_not_an_address_ends_the_list(self):
+        spec = self.relative_pages()
+        spec["paths"]["/v1/widgets"]["get"]["responses"]["200"]["content"]["application/json"]["example"]["pagination"]["next_uri"] = "null"
+        settings = SETTINGS.replace(
+            "[test]", '[functions]\nresponse = ["widget_list"]\n\n[pagination.operations]\n'
+                      'widget_list = { style = "next_url", next = "/pagination/next_uri" }\n\n[test]')
+        workspace = Workspace(spec, settings)
+        try:
+            self.assertEqual(workspace.run(), 0)
+            self.assertNotIn("next", json.loads((workspace.cases / "widget_list.json").read_text(encoding="utf-8")))
+        finally:
+            workspace.close()
+
+    def test_response_function_without_example_gets_no_invented_next(self):
+        spec = self.relative_pages()
+        del spec["paths"]["/v1/widgets"]["get"]["responses"]["200"]["content"]["application/json"]["example"]
+        settings = SETTINGS.replace(
+            "[test]", '[functions]\nresponse = ["widget_list"]\n\n[pagination.operations]\n'
+                      'widget_list = { style = "next_url", next = "/pagination/next_uri" }\n\n[test]')
+        workspace = Workspace(spec, settings)
+        try:
+            self.assertEqual(workspace.run(), 0)
+            case = json.loads((workspace.cases / "widget_list.json").read_text(encoding="utf-8"))
+            self.assertNotIn("next", case)
+            self.assertNotIn("page-2", json.dumps(case["response"]["body"]))
+        finally:
+            workspace.close()
+
+    def test_unknown_response_function_is_refused(self):
+        for value in ('["widget_delete"]', '"widget_list"', '["Widget-List"]'):
+            workspace = Workspace(MINIMAL, SETTINGS.replace("[test]", f"[functions]\nresponse = {value}\n\n[test]"))
+            try:
+                self.assertNotEqual(workspace.run(), 0, value)
+            finally:
+                workspace.close()
+
+    def test_application_cases_carry_parts_token_call_and_joined_header(self):
+        workspace = Workspace(MINIMAL, SETTINGS.replace("[test]", self.JOINED))
+        try:
+            self.assertEqual(workspace.run(), 0)
+            for path in sorted(workspace.cases.glob("*.json")):
+                case = json.loads(path.read_text(encoding="utf-8"))
+                self.assertEqual((case["connection"], case["auth_mode"]), ("application", "oauth2_client_credentials"), path.name)
+                self.assertNotIn("scopes", case)
+                self.assertEqual(case["config"], {"realm": "atelier"})
+                self.assertEqual(case["credentials"], {"parts": {"login": "login-essai", "password": "password-essai"}})
+                self.assertEqual(case["token"]["request"], {"method": "POST", "path": "/oauth/token"})
+                self.assertEqual(case["token"]["response"]["body"], {"access_token": "jeton-essai", "token_type": "Bearer", "expires_in": 3600})
+                self.assertEqual(case["request"]["headers"]["authorization"], "Bearer jeton-essai")
+                # Base64 de « login-essai:password-essai »
+                self.assertEqual(case["request"]["headers"]["x-account"], "bG9naW4tZXNzYWk6cGFzc3dvcmQtZXNzYWk=")
+            self.assertEqual(workspace.run("--check"), 0)
+        finally:
+            workspace.close()
+
+    def test_application_without_parts_keeps_the_stored_token_case(self):
+        settings = SETTINGS.replace(
+            "[test]", '[auth]\nentries = [\n    { kind = "oauth2_client_credentials", apply = "bearer", '
+                      'token_url = "https://api.essai.lyxal.test/oauth/token" },\n]\n\n[test]')
+        workspace = Workspace(MINIMAL, settings)
+        try:
+            self.assertEqual(workspace.run(), 0)
+            case = json.loads((workspace.cases / "widget_list.json").read_text(encoding="utf-8"))
+            self.assertEqual(case["connection"], "oauth")
+            self.assertNotIn("token", case)
+            self.assertNotIn("credentials", case)
+        finally:
+            workspace.close()
+
+    def test_session_cases_expect_the_joined_headers(self):
+        workspace = Workspace(MINIMAL, SETTINGS.replace("[test]", self.SESSION))
+        try:
+            self.assertEqual(workspace.run(), 0)
+            case = json.loads((workspace.cases / "widget_get.json").read_text(encoding="utf-8"))
+            self.assertEqual(case["login"]["request"]["headers"],
+                             {"client-id": "client-id-essai", "api-version": "2025-01-15", "content-type": "application/json"})
+            self.assertEqual(case["login"]["request"]["body_json"], {"user": "u-1"})
+            self.assertEqual(case["request"]["headers"], {
+                "authorization": "Bearer jeton-session-essai", "client-id": "client-id-essai", "client-secret": "client-secret-essai"})
+            # Opération réservée au moyen session ; les autres restent ouvertes aux deux moyens
+            operations = workspace.operations()
+            self.assertEqual(operations["widget_get"]["http"]["auth"], "bearer")
+            self.assertNotIn("auth", operations["widget_list"]["http"])
+            self.assertEqual(workspace.run("--check"), 0)
+        finally:
+            workspace.close()
+
+    def test_reserved_operations_are_checked(self):
+        refused = (
+            ('widget_get = "bearer"', 'widget_delete = "bearer"'),          # opération inconnue
+            ('widget_get = "bearer"', 'widget_get = "api_key_header"'),     # moyen absent de [auth] entries
+            ('auth = "session"', 'auth = "composite_key"'),                 # cas d'un moyen qui n'appelle pas l'opération
+        )
+        for old, new in refused:
+            workspace = Workspace(MINIMAL, SETTINGS.replace("[test]", self.SESSION.replace(old, new)))
+            try:
+                self.assertNotEqual(workspace.run(), 0, new)
+            finally:
+                workspace.close()
+
+
 class Repository(unittest.TestCase):
     def test_test_openapi_is_reproduced(self):
         self.assertEqual(generate.main([str(TEST_OPENAPI), "--check"]), 0)

@@ -1,0 +1,71 @@
+{
+  "connection": "application",
+  "auth_mode": "oauth2_client_credentials",
+  "config": {
+    "environment": "sandbox-api",
+    "oauth_environment": "sandbox-oauth"
+  },
+  "credentials": {
+    "parts": {
+      "login": "login-essai",
+      "password": "password-essai"
+    }
+  },
+  "token": {
+    "request": {
+      "method": "POST",
+      "path": "/api/oauth/token"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-essai",
+        "token_type": "Bearer",
+        "expires_in": 3600
+      }
+    }
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/cpro/factures/v1/completer",
+    "query": {},
+    "body_json": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "cpro-account": "bG9naW4tZXNzYWk6cGFzc3dvcmQtZXNzYWk=",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "codeRetour": 0,
+      "libelle": "TRA_MSG_00.000",
+      "pageCourante": 1,
+      "pages": 1,
+      "nbResultatsParPage": 1,
+      "total": 1,
+      "identifiantFactureCPP": 1,
+      "numeroFacture": "exemple",
+      "dateTraitement": "2026-01-15T10:00:00Z"
+    }
+  },
+  "output": {
+    "codeRetour": 0,
+    "libelle": "TRA_MSG_00.000",
+    "pageCourante": 1,
+    "pages": 1,
+    "nbResultatsParPage": 1,
+    "total": 1,
+    "identifiantFactureCPP": 1,
+    "numeroFacture": "exemple",
+    "dateTraitement": "2026-01-15T10:00:00Z"
+  }
+}

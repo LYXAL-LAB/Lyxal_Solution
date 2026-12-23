@@ -1,0 +1,92 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "config": {
+    "user_uuid": "6b2af12a-171f-43fe-841c-34b7771cacfe"
+  },
+  "credentials": {
+    "parts": {
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/v3/aggregation/authorization/token",
+      "headers": {
+        "client-id": "client-id-essai",
+        "client-secret": "client-secret-essai",
+        "bridge-version": "2025-01-15",
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "user_uuid": "6b2af12a-171f-43fe-841c-34b7771cacfe"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_at": "{window_end}"
+      }
+    }
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v3/payment/payment-account/beneficiaries",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "client-id": "client-id-essai",
+      "client-secret": "client-secret-essai",
+      "bridge-version": "2025-01-15"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "resources": [
+        {
+          "bank_name": "DemoBank",
+          "bic": "SMOEFRP3",
+          "company_name": "YourCompany",
+          "iban": "FR66XXXXXXXXXXXXXXXXXXXXC26",
+          "id": "90da9c34-9baf-401d-8191-250841667fe6"
+        },
+        {
+          "bank_name": "DemoBank",
+          "bic": "SMOEFRP3",
+          "company_name": "YourCompany",
+          "iban": "FR86XXXXXXXXXXXXXXXXXXXXG67",
+          "id": "5c1aa75c-d688-43be-8a44-0772cf0a79c7"
+        }
+      ]
+    }
+  },
+  "output": {
+    "beneficiaries": [
+      {
+        "bank_name": "DemoBank",
+        "bic": "SMOEFRP3",
+        "company_name": "YourCompany",
+        "iban": "FR66XXXXXXXXXXXXXXXXXXXXC26",
+        "id": "90da9c34-9baf-401d-8191-250841667fe6"
+      },
+      {
+        "bank_name": "DemoBank",
+        "bic": "SMOEFRP3",
+        "company_name": "YourCompany",
+        "iban": "FR86XXXXXXXXXXXXXXXXXXXXG67",
+        "id": "5c1aa75c-d688-43be-8a44-0772cf0a79c7"
+      }
+    ]
+  }
+}

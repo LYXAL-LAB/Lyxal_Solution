@@ -1,0 +1,127 @@
+{
+  "operations": [
+    {
+      "id": "item_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les connexions bancaires de l'utilisateur",
+        "en": "List items"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "aggregation",
+          "items"
+        ],
+        "query": {
+          "limit": "input.limit"
+        },
+        "headers": {
+          "bridge-version": "2025-01-15"
+        },
+        "auth": "bearer"
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/pagination/next_uri"
+      },
+      "max_pages": 50,
+      "functions": {
+        "response": true
+      }
+    },
+    {
+      "id": "item_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une connexion bancaire",
+        "en": "Get a single item"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "aggregation",
+          "items",
+          "input.id"
+        ],
+        "headers": {
+          "bridge-version": "2025-01-15"
+        },
+        "auth": "bearer"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "item_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une connexion bancaire, ses comptes et ses transactions",
+        "en": "Delete an item"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v3",
+          "aggregation",
+          "items",
+          "input.id"
+        ],
+        "headers": {
+          "bridge-version": "2025-01-15"
+        },
+        "auth": "bearer"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    }
+  ]
+}

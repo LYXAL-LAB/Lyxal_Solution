@@ -1,0 +1,114 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "config": {
+    "user_uuid": "6b2af12a-171f-43fe-841c-34b7771cacfe"
+  },
+  "credentials": {
+    "parts": {
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/v3/aggregation/authorization/token",
+      "headers": {
+        "client-id": "client-id-essai",
+        "client-secret": "client-secret-essai",
+        "bridge-version": "2025-01-15",
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "user_uuid": "6b2af12a-171f-43fe-841c-34b7771cacfe"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_at": "{window_end}"
+      }
+    }
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v3/aggregation/items",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "client-id": "client-id-essai",
+      "client-secret": "client-secret-essai",
+      "bridge-version": "2025-01-15"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "generated_at": "2024-11-20T16:11:36.354Z",
+      "pagination": {
+        "next_uri": null
+      },
+      "resources": [
+        {
+          "account_types": "payment",
+          "authentication_expires_at": "2025-09-04T10:25:35Z",
+          "created_at": "2024-12-06T08:44:10.121Z",
+          "id": 10149611,
+          "last_successful_refresh": "2024-12-06T08:55:58.701Z",
+          "last_try_refresh": "2024-12-06T08:55:47.000Z",
+          "provider_id": 574,
+          "status": 1010,
+          "status_code_description": "Please enter the strong authentication (SMS, notifications, etc.) provided by your bank.",
+          "status_code_info": "otp_required"
+        },
+        {
+          "account_types": "payment",
+          "authentication_expires_at": "2025-12-31T23:59:59Z",
+          "created_at": "2024-12-06T08:44:10.121Z",
+          "id": 10149603,
+          "last_successful_refresh": "2024-12-06T08:55:58.701Z",
+          "last_try_refresh": "2024-12-06T08:55:47.000Z",
+          "provider_id": 574,
+          "status": 0,
+          "status_code_info": "ok"
+        }
+      ]
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "account_types": "payment",
+        "authentication_expires_at": "2025-09-04T10:25:35Z",
+        "created_at": "2024-12-06T08:44:10.121Z",
+        "id": 10149611,
+        "last_successful_refresh": "2024-12-06T08:55:58.701Z",
+        "last_try_refresh": "2024-12-06T08:55:47.000Z",
+        "provider_id": 574,
+        "status": 1010,
+        "status_code_description": "Please enter the strong authentication (SMS, notifications, etc.) provided by your bank.",
+        "status_code_info": "otp_required"
+      },
+      {
+        "account_types": "payment",
+        "authentication_expires_at": "2025-12-31T23:59:59Z",
+        "created_at": "2024-12-06T08:44:10.121Z",
+        "id": 10149603,
+        "last_successful_refresh": "2024-12-06T08:55:58.701Z",
+        "last_try_refresh": "2024-12-06T08:55:47.000Z",
+        "provider_id": 574,
+        "status": 0,
+        "status_code_info": "ok"
+      }
+    ]
+  }
+}

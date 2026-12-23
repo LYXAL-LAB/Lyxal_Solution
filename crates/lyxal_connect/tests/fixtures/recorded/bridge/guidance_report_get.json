@@ -1,0 +1,65 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "config": {
+    "user_uuid": "6b2af12a-171f-43fe-841c-34b7771cacfe"
+  },
+  "credentials": {
+    "parts": {
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/v3/aggregation/authorization/token",
+      "headers": {
+        "client-id": "client-id-essai",
+        "client-secret": "client-secret-essai",
+        "bridge-version": "2025-01-15",
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "user_uuid": "6b2af12a-171f-43fe-841c-34b7771cacfe"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_at": "{window_end}"
+      }
+    }
+  },
+  "input": {
+    "bridge_user_uuid": "9113349b-3868-4e6f-8d68-8ea260132e1d"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3/guidance/reports/latest",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "client-id": "client-id-essai",
+      "client-secret": "client-secret-essai",
+      "bridge-user-uuid": "9113349b-3868-4e6f-8d68-8ea260132e1d",
+      "bridge-version": "2025-01-15"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "message": "## Optimize your cash flow\n\nYour average balance of €39,500 is stable but your net cash flow shows significant variations. We recommend building a safety reserve equivalent to 3 months of fixed costs.\n\n## Renegotiate your banking fees\n\nWith 45 commission and banking fee transactions over the period, renegotiating your terms could generate recurring savings."
+    }
+  },
+  "output": {
+    "message": "## Optimize your cash flow\n\nYour average balance of €39,500 is stable but your net cash flow shows significant variations. We recommend building a safety reserve equivalent to 3 months of fixed costs.\n\n## Renegotiate your banking fees\n\nWith 45 commission and banking fee transactions over the period, renegotiating your terms could generate recurring savings."
+  }
+}

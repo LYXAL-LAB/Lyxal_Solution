@@ -1,0 +1,220 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "config": {
+    "user_uuid": "6b2af12a-171f-43fe-841c-34b7771cacfe"
+  },
+  "credentials": {
+    "parts": {
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/v3/aggregation/authorization/token",
+      "headers": {
+        "client-id": "client-id-essai",
+        "client-secret": "client-secret-essai",
+        "bridge-version": "2025-01-15",
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "user_uuid": "6b2af12a-171f-43fe-841c-34b7771cacfe"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_at": "{window_end}"
+      }
+    }
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v3/payment/payment-links",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "client-id": "client-id-essai",
+      "client-secret": "client-secret-essai",
+      "bridge-version": "2025-01-15"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "generated_at": "2024-12-04T16:26:04.516Z",
+      "pagination": {
+        "next_uri": "null"
+      },
+      "resources": [
+        {
+          "client_reference": "ABCDE_FG-HI_12345",
+          "created_at": "2024-10-31T10:12:06.518Z",
+          "expired_at": "2024-10-31T10:27:06.518Z",
+          "id": "914e258b-5450-4667-aea0-e6292da58217",
+          "link": "https://pay.bridgeapi.io/link/66355affad5654957a950cd2eb707a9df764e2a1870e590fc972ef41df0a7e16",
+          "payment_status": "in_progress",
+          "status": "completed",
+          "transactions": [
+            {
+              "amount": 1345,
+              "beneficiary": {
+                "company_name": "Bakery",
+                "iban": "FR76XXXXXXXXXXXXXXXXXXXX250"
+              },
+              "currency": "EUR",
+              "end_to_end_id": "E2E_ID-1234",
+              "label": "id-rjct-noas"
+            }
+          ],
+          "updated_at": "2024-10-31T10:13:23.711Z",
+          "user": {
+            "email": "essai@exemple.test",
+            "external_reference": "REF-1234_AZ",
+            "first_name": "Firstname",
+            "last_name": "Lastname"
+          }
+        },
+        {
+          "client_reference": "ABCDE_FG-HI_12345",
+          "created_at": "2024-10-31T09:16:48.046Z",
+          "expired_at": "2024-10-31T09:31:48.046Z",
+          "id": "ef6f5491-7a6b-4dae-b356-e880f948cc01",
+          "link": "https://pay.bridgeapi.io/link/36a1e37c8eec54545abda037f84806b82f5e78e8df5f1a333730a013d3746ed9",
+          "payment_status": "not_paid",
+          "status": "expired",
+          "transactions": [
+            {
+              "amount": 200,
+              "beneficiary": {
+                "iban": "FR76XXXXXXXXXXXXXXXXXXXX250",
+                "name": "name"
+              },
+              "currency": "EUR",
+              "end_to_end_id": "E2E_ID-1234",
+              "label": "id-acsc"
+            },
+            {
+              "amount": 1000,
+              "beneficiary": {
+                "first_name": "Prénom",
+                "iban": "FR76XXXXXXXXXXXXXXXXXXXX250",
+                "last_name": "Nom"
+              },
+              "currency": "EUR",
+              "end_to_end_id": "E2E_ID-1234",
+              "label": "id-rjct-noas"
+            },
+            {
+              "amount": 200,
+              "beneficiary": {
+                "company_name": "company",
+                "iban": "FR76XXXXXXXXXXXXXXXXXXXX250"
+              },
+              "currency": "EUR",
+              "end_to_end_id": "E2E_ID-1234",
+              "label": "id-rjct-noas"
+            }
+          ],
+          "updated_at": "2024-10-31T09:16:48.046Z",
+          "user": {
+            "external_reference": "REF-1234_AZ",
+            "first_name": "Firstname",
+            "last_name": "Lastname"
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "payment_links": [
+      {
+        "client_reference": "ABCDE_FG-HI_12345",
+        "created_at": "2024-10-31T10:12:06.518Z",
+        "expired_at": "2024-10-31T10:27:06.518Z",
+        "id": "914e258b-5450-4667-aea0-e6292da58217",
+        "link": "https://pay.bridgeapi.io/link/66355affad5654957a950cd2eb707a9df764e2a1870e590fc972ef41df0a7e16",
+        "payment_status": "in_progress",
+        "status": "completed",
+        "transactions": [
+          {
+            "amount": 1345,
+            "beneficiary": {
+              "company_name": "Bakery",
+              "iban": "FR76XXXXXXXXXXXXXXXXXXXX250"
+            },
+            "currency": "EUR",
+            "end_to_end_id": "E2E_ID-1234",
+            "label": "id-rjct-noas"
+          }
+        ],
+        "updated_at": "2024-10-31T10:13:23.711Z",
+        "user": {
+          "email": "essai@exemple.test",
+          "external_reference": "REF-1234_AZ",
+          "first_name": "Firstname",
+          "last_name": "Lastname"
+        }
+      },
+      {
+        "client_reference": "ABCDE_FG-HI_12345",
+        "created_at": "2024-10-31T09:16:48.046Z",
+        "expired_at": "2024-10-31T09:31:48.046Z",
+        "id": "ef6f5491-7a6b-4dae-b356-e880f948cc01",
+        "link": "https://pay.bridgeapi.io/link/36a1e37c8eec54545abda037f84806b82f5e78e8df5f1a333730a013d3746ed9",
+        "payment_status": "not_paid",
+        "status": "expired",
+        "transactions": [
+          {
+            "amount": 200,
+            "beneficiary": {
+              "iban": "FR76XXXXXXXXXXXXXXXXXXXX250",
+              "name": "name"
+            },
+            "currency": "EUR",
+            "end_to_end_id": "E2E_ID-1234",
+            "label": "id-acsc"
+          },
+          {
+            "amount": 1000,
+            "beneficiary": {
+              "first_name": "Prénom",
+              "iban": "FR76XXXXXXXXXXXXXXXXXXXX250",
+              "last_name": "Nom"
+            },
+            "currency": "EUR",
+            "end_to_end_id": "E2E_ID-1234",
+            "label": "id-rjct-noas"
+          },
+          {
+            "amount": 200,
+            "beneficiary": {
+              "company_name": "company",
+              "iban": "FR76XXXXXXXXXXXXXXXXXXXX250"
+            },
+            "currency": "EUR",
+            "end_to_end_id": "E2E_ID-1234",
+            "label": "id-rjct-noas"
+          }
+        ],
+        "updated_at": "2024-10-31T09:16:48.046Z",
+        "user": {
+          "external_reference": "REF-1234_AZ",
+          "first_name": "Firstname",
+          "last_name": "Lastname"
+        }
+      }
+    ]
+  }
+}

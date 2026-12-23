@@ -1,0 +1,73 @@
+{
+  "connection": "application",
+  "auth_mode": "oauth2_client_credentials",
+  "config": {
+    "environment": "sandbox-api",
+    "oauth_environment": "sandbox-oauth"
+  },
+  "credentials": {
+    "parts": {
+      "login": "login-essai",
+      "password": "password-essai"
+    }
+  },
+  "token": {
+    "request": {
+      "method": "POST",
+      "path": "/api/oauth/token"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-essai",
+        "token_type": "Bearer",
+        "expires_in": 3600
+      }
+    }
+  },
+  "input": {
+    "fichier_flux": "PEZhY3R1cmUvPg==",
+    "nom_fichier": "facture-exemple.xml",
+    "syntaxe_flux": "IN_DP_E1_UBL_INVOICE",
+    "avec_signature": false
+  },
+  "request": {
+    "method": "POST",
+    "path": "/cpro/factures/v1/deposer/flux",
+    "query": {},
+    "body_json": {
+      "fichierFlux": "PEZhY3R1cmUvPg==",
+      "nomFichier": "facture-exemple.xml",
+      "syntaxeFlux": "IN_DP_E1_UBL_INVOICE",
+      "avecSignature": false
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "cpro-account": "bG9naW4tZXNzYWk6cGFzc3dvcmQtZXNzYWk=",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "codeRetour": 0,
+      "libelle": "TRA_MSG_00.000",
+      "numeroFluxDepot": "exemple",
+      "dateDepot": "2026-01-15T10:00:00Z",
+      "syntaxeFlux": "IN_DP_E1_UBL_INVOICE"
+    }
+  },
+  "output": {
+    "codeRetour": 0,
+    "libelle": "TRA_MSG_00.000",
+    "numeroFluxDepot": "exemple",
+    "dateDepot": "2026-01-15T10:00:00Z",
+    "syntaxeFlux": "IN_DP_E1_UBL_INVOICE"
+  }
+}

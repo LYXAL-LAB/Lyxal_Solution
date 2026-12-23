@@ -1,0 +1,407 @@
+{
+  "connection": "application",
+  "auth_mode": "oauth2_client_credentials",
+  "config": {
+    "environment": "sandbox-api",
+    "oauth_environment": "sandbox-oauth"
+  },
+  "credentials": {
+    "parts": {
+      "login": "login-essai",
+      "password": "password-essai"
+    }
+  },
+  "token": {
+    "request": {
+      "method": "POST",
+      "path": "/api/oauth/token"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-essai",
+        "token_type": "Bearer",
+        "expires_in": 3600
+      }
+    }
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/cpro/factures/v1/consulter/valideur",
+    "query": {},
+    "body_json": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "cpro-account": "bG9naW4tZXNzYWk6cGFzc3dvcmQtZXNzYWk=",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "codeRetour": 0,
+      "libelle": "TRA_MSG_00.000",
+      "facture": {
+        "identifiantFactureCPP": 1,
+        "numeroFacture": "exemple",
+        "statutFacture": "BROUILLON",
+        "modeDepot": "SAISIE_WEB",
+        "rejetTraite": false,
+        "destinataire": {
+          "idDestinataire": 1,
+          "codeDestinataire": "exemple",
+          "libelleDestinataire": "exemple",
+          "idServiceExecutant": 1,
+          "codeServiceExecutant": "exemple",
+          "libelleServiceExecutant": "exemple",
+          "miseEnPaiementDestinataire": false,
+          "adresseDestinataireId": 1,
+          "adresseDestinataireDetail": "exemple",
+          "adresseDestinataireComplement1": "exemple",
+          "adresseDestinataireComplement2": "exemple",
+          "adresseDestinataireCodePostal": "exemple",
+          "adresseDestinataireVille": "exemple",
+          "adresseDestinataireCodePays": "exemple",
+          "adresseDestinataireLibellePays": "exemple",
+          "designationDestinataire": "exemple"
+        },
+        "fournisseur": {
+          "idFournisseur": 1,
+          "typeIdentifiantFournisseur": "SIRET",
+          "codeFournisseur": "exemple",
+          "raisonSocialeFournisseur": "exemple",
+          "nomFournisseur": "exemple",
+          "prenomFournisseur": "exemple",
+          "idServiceFournisseur": 1,
+          "codeServiceFournisseur": "exemple",
+          "libelleServiceFournisseur": "exemple",
+          "adresseFournisseurId": 1,
+          "adresseFournisseurDetail": "exemple",
+          "adresseFournisseurComplement1": "exemple",
+          "adresseFournisseurComplement2": "exemple",
+          "adresseFournisseurCodePostal": "exemple",
+          "adresseFournisseurVille": "exemple",
+          "adresseFournisseurCodePays": "exemple",
+          "adresseFournisseurLibellePays": "exemple",
+          "numeroRcsFournisseur": "exemple",
+          "coordBancairesFournisseurCleIban": "exemple",
+          "coordBancairesFournisseurCleRib": "exemple",
+          "coordBancairesFournisseurCodeBanque": "exemple",
+          "coordBancairesCodeGuichet": "exemple",
+          "coordBancairesBicSwift": "exemple",
+          "coordBancairesFournisseurCodePays": "exemple",
+          "coordBancairesFournisseurCompteBancaire": "exemple",
+          "coordBancairesFournisseurId": 1,
+          "coordBancairesFournisseurType": "RIB",
+          "coordBancairesFournisseurLibelle": "exemple",
+          "affactureur": {
+            "affactureurId": 1,
+            "affactureurCode": "exemple",
+            "affactureurTypeIdentifiant": "SIRET",
+            "affactureurRaisonSociale": "exemple",
+            "affactureurCodePays": "exemple"
+          },
+          "designationFournisseur": "exemple"
+        },
+        "cadreDeFacturation": {
+          "codeCadreFacturation": "A1_FACTURE_FOURNISSEUR",
+          "idValideur1": 1,
+          "typeIdentifiantValideur1": "SIRET",
+          "codeValideur1": "exemple",
+          "raisonSocialeValideur1": "exemple",
+          "nomValideur1": "exemple",
+          "prenomValideur1": "exemple",
+          "dateValidation1": "2026-01-15T10:00:00Z",
+          "idValideur2": 1,
+          "typeIdentifiantValideur2": "SIRET",
+          "codeValideur2": "exemple",
+          "raisonSocialeValideur2": "exemple",
+          "nomValideur2": "exemple",
+          "prenomValideur2": "exemple",
+          "dateValidation2": "2026-01-15T10:00:00Z",
+          "idMoe": 1,
+          "typeIdentifiantMoe": "SIRET",
+          "identifiantMoe": "exemple",
+          "raisonSocialeMoe": "exemple",
+          "nomMoe": "exemple",
+          "prenomMoe": "exemple",
+          "idServiceMoe": 1,
+          "codeServiceMoe": "exemple",
+          "nomServiceMoe": "exemple",
+          "idMoa": 1,
+          "typeIdentifiantMoa": "SIRET",
+          "identifiantMoa": "exemple",
+          "raisonSocialeMoa": "exemple",
+          "idServiceMoa": 1,
+          "codeServiceMoa": "exemple",
+          "nomServiceMoa": "exemple",
+          "designationValideur2": "exemple",
+          "designationMoe": "exemple",
+          "designationMoa": "exemple"
+        },
+        "references": {
+          "dateFacture": "2026-01-15T10:00:00Z",
+          "dateDepot": "2026-01-15T10:00:00Z",
+          "codeDeviseFacture": "exemple",
+          "libelleDeviseFacture": "exemple",
+          "typeFacture": "FACTURE",
+          "typeFactureTravaux": "DP_DE_SOUSTRAITANT_TRAVAUX",
+          "typeTva": "TVA_SUR_DEBIT",
+          "motifExonerationTva": "exemple",
+          "libelleMotifExonerationTva": "exemple",
+          "numeroMarche": "exemple",
+          "numeroBonCommande": "exemple",
+          "numeroFactureOrigine": "exemple",
+          "modePaiement": "CHEQUE",
+          "dateCreationFacture": "2026-01-15T10:00:00Z",
+          "dateEcheancePaiement": "2026-01-15T10:00:00Z",
+          "tailleTotalePiecesJointes": 2,
+          "numeroDpMandat": "exemple"
+        },
+        "recapitulatifDeTva": {
+          "ligneTva": [
+            {}
+          ],
+          "pageCouranteLignesRecapitulativesTVA": 1,
+          "pagesLignesRecapitulativesTVA": 1,
+          "nbResultatsParPageLignesRecapitulativesTVA": 1,
+          "totalLignesRecapitulativesTVA": 1
+        },
+        "montantTotal": {
+          "montantHtTotal": 2,
+          "montantTVA": 2,
+          "montantTtcAvantRemiseGlobalTTC": 2,
+          "montantRemiseGlobaleTTC": 2,
+          "motifRemiseGlobaleTTC": "exemple",
+          "montantTtcTotal": 2,
+          "montantAPayer": 2
+        },
+        "pieceJointePrincipale": {
+          "idLiaisonPieceJointePrincipale": 1,
+          "idPieceJointePrincipale": 1
+        },
+        "listeDesPiecesJointes": {
+          "pieceJointe": [
+            {}
+          ],
+          "pageCouranteListePiecesJointe": 1,
+          "pagesListePiecesJointe": 1,
+          "nbResultatsParPageListePiecesJointe": 1,
+          "totalListePiecesJointe": 1
+        },
+        "piecePrecedente": {
+          "cadreFacturationPiecePrecedente": "exemple",
+          "idPiecePrecedente": 1,
+          "numeroPiecePrecedente": "exemple",
+          "idDestinatairePiecePrecedente": 1,
+          "identifiantDestinatairePiecePrecedente": "exemple",
+          "raisonSocialeDestinatairePiecePrecedente": "exemple",
+          "idServiceExecutantPiecePrecedente": 1,
+          "codeServiceExecutantPiecePrecedente": "exemple",
+          "nomServiceExecutantPiecePrecedente": "exemple"
+        },
+        "pieceSuivante": {
+          "cadreFacturationPieceSuivante": "exemple",
+          "idPieceSuivante": 1,
+          "numeroPieceSuiante": "exemple"
+        },
+        "lignesDePoste": {
+          "lignePoste": [
+            {}
+          ],
+          "pageCouranteLignesPoste": 1,
+          "pagesLignesPoste": 1,
+          "nbResultatsParPageLignesPoste": 1,
+          "totalLignesPoste": 1
+        },
+        "commentaire": "exemple"
+      }
+    }
+  },
+  "output": {
+    "codeRetour": 0,
+    "libelle": "TRA_MSG_00.000",
+    "facture": {
+      "identifiantFactureCPP": 1,
+      "numeroFacture": "exemple",
+      "statutFacture": "BROUILLON",
+      "modeDepot": "SAISIE_WEB",
+      "rejetTraite": false,
+      "destinataire": {
+        "idDestinataire": 1,
+        "codeDestinataire": "exemple",
+        "libelleDestinataire": "exemple",
+        "idServiceExecutant": 1,
+        "codeServiceExecutant": "exemple",
+        "libelleServiceExecutant": "exemple",
+        "miseEnPaiementDestinataire": false,
+        "adresseDestinataireId": 1,
+        "adresseDestinataireDetail": "exemple",
+        "adresseDestinataireComplement1": "exemple",
+        "adresseDestinataireComplement2": "exemple",
+        "adresseDestinataireCodePostal": "exemple",
+        "adresseDestinataireVille": "exemple",
+        "adresseDestinataireCodePays": "exemple",
+        "adresseDestinataireLibellePays": "exemple",
+        "designationDestinataire": "exemple"
+      },
+      "fournisseur": {
+        "idFournisseur": 1,
+        "typeIdentifiantFournisseur": "SIRET",
+        "codeFournisseur": "exemple",
+        "raisonSocialeFournisseur": "exemple",
+        "nomFournisseur": "exemple",
+        "prenomFournisseur": "exemple",
+        "idServiceFournisseur": 1,
+        "codeServiceFournisseur": "exemple",
+        "libelleServiceFournisseur": "exemple",
+        "adresseFournisseurId": 1,
+        "adresseFournisseurDetail": "exemple",
+        "adresseFournisseurComplement1": "exemple",
+        "adresseFournisseurComplement2": "exemple",
+        "adresseFournisseurCodePostal": "exemple",
+        "adresseFournisseurVille": "exemple",
+        "adresseFournisseurCodePays": "exemple",
+        "adresseFournisseurLibellePays": "exemple",
+        "numeroRcsFournisseur": "exemple",
+        "coordBancairesFournisseurCleIban": "exemple",
+        "coordBancairesFournisseurCleRib": "exemple",
+        "coordBancairesFournisseurCodeBanque": "exemple",
+        "coordBancairesCodeGuichet": "exemple",
+        "coordBancairesBicSwift": "exemple",
+        "coordBancairesFournisseurCodePays": "exemple",
+        "coordBancairesFournisseurCompteBancaire": "exemple",
+        "coordBancairesFournisseurId": 1,
+        "coordBancairesFournisseurType": "RIB",
+        "coordBancairesFournisseurLibelle": "exemple",
+        "affactureur": {
+          "affactureurId": 1,
+          "affactureurCode": "exemple",
+          "affactureurTypeIdentifiant": "SIRET",
+          "affactureurRaisonSociale": "exemple",
+          "affactureurCodePays": "exemple"
+        },
+        "designationFournisseur": "exemple"
+      },
+      "cadreDeFacturation": {
+        "codeCadreFacturation": "A1_FACTURE_FOURNISSEUR",
+        "idValideur1": 1,
+        "typeIdentifiantValideur1": "SIRET",
+        "codeValideur1": "exemple",
+        "raisonSocialeValideur1": "exemple",
+        "nomValideur1": "exemple",
+        "prenomValideur1": "exemple",
+        "dateValidation1": "2026-01-15T10:00:00Z",
+        "idValideur2": 1,
+        "typeIdentifiantValideur2": "SIRET",
+        "codeValideur2": "exemple",
+        "raisonSocialeValideur2": "exemple",
+        "nomValideur2": "exemple",
+        "prenomValideur2": "exemple",
+        "dateValidation2": "2026-01-15T10:00:00Z",
+        "idMoe": 1,
+        "typeIdentifiantMoe": "SIRET",
+        "identifiantMoe": "exemple",
+        "raisonSocialeMoe": "exemple",
+        "nomMoe": "exemple",
+        "prenomMoe": "exemple",
+        "idServiceMoe": 1,
+        "codeServiceMoe": "exemple",
+        "nomServiceMoe": "exemple",
+        "idMoa": 1,
+        "typeIdentifiantMoa": "SIRET",
+        "identifiantMoa": "exemple",
+        "raisonSocialeMoa": "exemple",
+        "idServiceMoa": 1,
+        "codeServiceMoa": "exemple",
+        "nomServiceMoa": "exemple",
+        "designationValideur2": "exemple",
+        "designationMoe": "exemple",
+        "designationMoa": "exemple"
+      },
+      "references": {
+        "dateFacture": "2026-01-15T10:00:00Z",
+        "dateDepot": "2026-01-15T10:00:00Z",
+        "codeDeviseFacture": "exemple",
+        "libelleDeviseFacture": "exemple",
+        "typeFacture": "FACTURE",
+        "typeFactureTravaux": "DP_DE_SOUSTRAITANT_TRAVAUX",
+        "typeTva": "TVA_SUR_DEBIT",
+        "motifExonerationTva": "exemple",
+        "libelleMotifExonerationTva": "exemple",
+        "numeroMarche": "exemple",
+        "numeroBonCommande": "exemple",
+        "numeroFactureOrigine": "exemple",
+        "modePaiement": "CHEQUE",
+        "dateCreationFacture": "2026-01-15T10:00:00Z",
+        "dateEcheancePaiement": "2026-01-15T10:00:00Z",
+        "tailleTotalePiecesJointes": 2,
+        "numeroDpMandat": "exemple"
+      },
+      "recapitulatifDeTva": {
+        "ligneTva": [
+          {}
+        ],
+        "pageCouranteLignesRecapitulativesTVA": 1,
+        "pagesLignesRecapitulativesTVA": 1,
+        "nbResultatsParPageLignesRecapitulativesTVA": 1,
+        "totalLignesRecapitulativesTVA": 1
+      },
+      "montantTotal": {
+        "montantHtTotal": 2,
+        "montantTVA": 2,
+        "montantTtcAvantRemiseGlobalTTC": 2,
+        "montantRemiseGlobaleTTC": 2,
+        "motifRemiseGlobaleTTC": "exemple",
+        "montantTtcTotal": 2,
+        "montantAPayer": 2
+      },
+      "pieceJointePrincipale": {
+        "idLiaisonPieceJointePrincipale": 1,
+        "idPieceJointePrincipale": 1
+      },
+      "listeDesPiecesJointes": {
+        "pieceJointe": [
+          {}
+        ],
+        "pageCouranteListePiecesJointe": 1,
+        "pagesListePiecesJointe": 1,
+        "nbResultatsParPageListePiecesJointe": 1,
+        "totalListePiecesJointe": 1
+      },
+      "piecePrecedente": {
+        "cadreFacturationPiecePrecedente": "exemple",
+        "idPiecePrecedente": 1,
+        "numeroPiecePrecedente": "exemple",
+        "idDestinatairePiecePrecedente": 1,
+        "identifiantDestinatairePiecePrecedente": "exemple",
+        "raisonSocialeDestinatairePiecePrecedente": "exemple",
+        "idServiceExecutantPiecePrecedente": 1,
+        "codeServiceExecutantPiecePrecedente": "exemple",
+        "nomServiceExecutantPiecePrecedente": "exemple"
+      },
+      "pieceSuivante": {
+        "cadreFacturationPieceSuivante": "exemple",
+        "idPieceSuivante": 1,
+        "numeroPieceSuiante": "exemple"
+      },
+      "lignesDePoste": {
+        "lignePoste": [
+          {}
+        ],
+        "pageCouranteLignesPoste": 1,
+        "pagesLignesPoste": 1,
+        "nbResultatsParPageLignesPoste": 1,
+        "totalLignesPoste": 1
+      },
+      "commentaire": "exemple"
+    }
+  }
+}

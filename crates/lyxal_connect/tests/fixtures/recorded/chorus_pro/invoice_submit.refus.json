@@ -1,0 +1,108 @@
+{
+  "connection": "application",
+  "auth_mode": "oauth2_client_credentials",
+  "config": {
+    "environment": "sandbox-api",
+    "oauth_environment": "sandbox-oauth"
+  },
+  "credentials": {
+    "parts": {
+      "login": "login-essai",
+      "password": "password-essai"
+    }
+  },
+  "token": {
+    "request": {
+      "method": "POST",
+      "path": "/api/oauth/token"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-essai",
+        "token_type": "Bearer",
+        "expires_in": 3600
+      }
+    }
+  },
+  "input": {
+    "mode_depot": "SAISIE_API",
+    "numero_facture_saisi": "F-2026-0001",
+    "date_facture": "2026-01-15T00:00:00Z",
+    "destinataire": {
+      "codeDestinataire": "00000000000000",
+      "codeServiceExecutant": "SERVICE-EXEMPLE"
+    },
+    "fournisseur": {
+      "idFournisseur": 2001,
+      "codeCoordonneesBancairesFournisseur": 3001
+    },
+    "cadre_de_facturation": {
+      "codeCadreFacturation": "A1_FACTURE_FOURNISSEUR"
+    },
+    "references": {
+      "deviseFacture": "EUR",
+      "typeFacture": "FACTURE",
+      "typeTva": "TVA_SUR_DEBIT",
+      "modePaiement": "VIREMENT"
+    },
+    "montant_total": {
+      "montantHtTotal": 100.0,
+      "montantTVA": 20.0,
+      "montantTtcTotal": 120.0,
+      "montantAPayer": 120.0
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/cpro/factures/v1/soumettre",
+    "query": {},
+    "body_json": {
+      "modeDepot": "SAISIE_API",
+      "numeroFactureSaisi": "F-2026-0001",
+      "dateFacture": "2026-01-15T00:00:00Z",
+      "destinataire": {
+        "codeDestinataire": "00000000000000",
+        "codeServiceExecutant": "SERVICE-EXEMPLE"
+      },
+      "fournisseur": {
+        "idFournisseur": 2001,
+        "codeCoordonneesBancairesFournisseur": 3001
+      },
+      "cadreDeFacturation": {
+        "codeCadreFacturation": "A1_FACTURE_FOURNISSEUR"
+      },
+      "references": {
+        "deviseFacture": "EUR",
+        "typeFacture": "FACTURE",
+        "typeTva": "TVA_SUR_DEBIT",
+        "modePaiement": "VIREMENT"
+      },
+      "montantTotal": {
+        "montantHtTotal": 100.0,
+        "montantTVA": 20.0,
+        "montantTtcTotal": 120.0,
+        "montantAPayer": 120.0
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "cpro-account": "bG9naW4tZXNzYWk6cGFzc3dvcmQtZXNzYWk=",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "codeRetour": 20000,
+      "libelle": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

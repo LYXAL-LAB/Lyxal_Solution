@@ -1,0 +1,188 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "config": {
+    "user_uuid": "6b2af12a-171f-43fe-841c-34b7771cacfe"
+  },
+  "credentials": {
+    "parts": {
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/v3/aggregation/authorization/token",
+      "headers": {
+        "client-id": "client-id-essai",
+        "client-secret": "client-secret-essai",
+        "bridge-version": "2025-01-15",
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "user_uuid": "6b2af12a-171f-43fe-841c-34b7771cacfe"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_at": "{window_end}"
+      }
+    }
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v3/payment/payment-requests",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "client-id": "client-id-essai",
+      "client-secret": "client-secret-essai",
+      "bridge-version": "2025-01-15"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "generated_at": "2024-12-17T19:05:04.073Z",
+      "pagination": {
+        "next_uri": null
+      },
+      "resources": [
+        {
+          "created_at": "2024-12-23T15:35:06.558Z",
+          "id": "7b36ddbe3a3b4dbbb1fc2a9cb0764131",
+          "provider_id": "574,",
+          "sender": {},
+          "status": "RJCT",
+          "status_reason": "NOAS",
+          "transactions": [
+            {
+              "amount": 200,
+              "beneficiary": {
+                "company_name": "ACME",
+                "iban": "FR76XXXXXXXXXXXXXXXXXXXX280"
+              },
+              "client_reference": "ABCDE-EEEE_9398848",
+              "currency": "EUR",
+              "end_to_end_id": "E2E_TEST-123",
+              "id": "423076fbc14b4ca58e0c86f7049eb92d",
+              "label": "payment label",
+              "status": "RJCT"
+            }
+          ],
+          "updated_at": "2024-12-23T16:36:03.152Z",
+          "user": {
+            "external_reference": "AEF142536-890",
+            "first_name": "Camille",
+            "last_name": "Martin"
+          }
+        },
+        {
+          "created_at": "2024-12-23T15:35:06.558Z",
+          "id": "5cde82dc416a4e94a08567ed0242f82a",
+          "provider_id": "574,",
+          "sender": {
+            "iban": "FR76XXXXXXXXXXXXXXXXXXXX222",
+            "name": "Camille Martin"
+          },
+          "status": "ACSC",
+          "transactions": [
+            {
+              "amount": 200,
+              "beneficiary": {
+                "company_name": "ACME",
+                "iban": "FR76XXXXXXXXXXXXXXXXXXXX280"
+              },
+              "client_reference": "ABCDE-EEEE_9398848",
+              "currency": "EUR",
+              "end_to_end_id": "E2E_TEST-123",
+              "id": "b746dfd13a3f444bbfeff0000170df2e",
+              "label": "payment label",
+              "status": "ACSC"
+            }
+          ],
+          "updated_at": "2024-12-23T16:36:03.152Z",
+          "user": {
+            "external_reference": "AEF142536-890",
+            "first_name": "Camille",
+            "last_name": "Martin"
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "payment_requests": [
+      {
+        "created_at": "2024-12-23T15:35:06.558Z",
+        "id": "7b36ddbe3a3b4dbbb1fc2a9cb0764131",
+        "provider_id": "574,",
+        "sender": {},
+        "status": "RJCT",
+        "status_reason": "NOAS",
+        "transactions": [
+          {
+            "amount": 200,
+            "beneficiary": {
+              "company_name": "ACME",
+              "iban": "FR76XXXXXXXXXXXXXXXXXXXX280"
+            },
+            "client_reference": "ABCDE-EEEE_9398848",
+            "currency": "EUR",
+            "end_to_end_id": "E2E_TEST-123",
+            "id": "423076fbc14b4ca58e0c86f7049eb92d",
+            "label": "payment label",
+            "status": "RJCT"
+          }
+        ],
+        "updated_at": "2024-12-23T16:36:03.152Z",
+        "user": {
+          "external_reference": "AEF142536-890",
+          "first_name": "Camille",
+          "last_name": "Martin"
+        }
+      },
+      {
+        "created_at": "2024-12-23T15:35:06.558Z",
+        "id": "5cde82dc416a4e94a08567ed0242f82a",
+        "provider_id": "574,",
+        "sender": {
+          "iban": "FR76XXXXXXXXXXXXXXXXXXXX222",
+          "name": "Camille Martin"
+        },
+        "status": "ACSC",
+        "transactions": [
+          {
+            "amount": 200,
+            "beneficiary": {
+              "company_name": "ACME",
+              "iban": "FR76XXXXXXXXXXXXXXXXXXXX280"
+            },
+            "client_reference": "ABCDE-EEEE_9398848",
+            "currency": "EUR",
+            "end_to_end_id": "E2E_TEST-123",
+            "id": "b746dfd13a3f444bbfeff0000170df2e",
+            "label": "payment label",
+            "status": "ACSC"
+          }
+        ],
+        "updated_at": "2024-12-23T16:36:03.152Z",
+        "user": {
+          "external_reference": "AEF142536-890",
+          "first_name": "Camille",
+          "last_name": "Martin"
+        }
+      }
+    ]
+  }
+}

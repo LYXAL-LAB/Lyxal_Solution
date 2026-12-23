@@ -1,0 +1,81 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "config": {
+    "user_uuid": "6b2af12a-171f-43fe-841c-34b7771cacfe"
+  },
+  "credentials": {
+    "parts": {
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/v3/aggregation/authorization/token",
+      "headers": {
+        "client-id": "client-id-essai",
+        "client-secret": "client-secret-essai",
+        "bridge-version": "2025-01-15",
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "user_uuid": "6b2af12a-171f-43fe-841c-34b7771cacfe"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_at": "{window_end}"
+      }
+    }
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v3/aggregation/users",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "client-id": "client-id-essai",
+      "client-secret": "client-secret-essai",
+      "bridge-version": "2025-01-15"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "pagination": {
+        "next_uri": null
+      },
+      "resources": [
+        {
+          "uuid": "6b2af12a-171f-43fe-841c-34b7771cacfe"
+        },
+        {
+          "external_user_id": "user-001",
+          "uuid": "c7c8c492-a653-4785-b973-e37ebe3f6a60"
+        }
+      ]
+    }
+  },
+  "output": {
+    "users": [
+      {
+        "uuid": "6b2af12a-171f-43fe-841c-34b7771cacfe"
+      },
+      {
+        "external_user_id": "user-001",
+        "uuid": "c7c8c492-a653-4785-b973-e37ebe3f6a60"
+      }
+    ]
+  }
+}

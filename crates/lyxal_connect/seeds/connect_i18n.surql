@@ -15,7 +15,7 @@
 -- insee_metadonnees, webstat, bdnb) et du lot C4 (facturation électronique : axonaut, sellsy, abby) et du
 -- lot C5 (social et paie : factorial, taleez, urssaf_tiers_prestation) et du lot C6 (banque et
 -- paiement : sumup, helloasso, spendesk) et du lot C6 bis (banque : swan) et du lot CM1 (evoliz, alma,
--- inpi_rne) : nom, description, déclencheurs. Les libellés d'un connecteur publié à chaud sont
+-- inpi_rne) et du lot CM2 (chorus_pro, bridge) : nom, description, déclencheurs. Les libellés d'un connecteur publié à chaud sont
 -- des clés de cet espace, ajoutées par lyxal_i18n (CONNECTORS.md).
 
 IF !record::exists(i18n_namespace:connect) THEN (
@@ -1697,4 +1697,44 @@ IF !record::exists(i18n_translation:["connect.inpi_rne.description", "fr", "inst
 ) END;
 IF !record::exists(i18n_translation:["connect.inpi_rne.description", "en", "installation"]) THEN (
     CREATE i18n_translation:["connect.inpi_rne.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.inpi_rne.description⟩, locale: i18n_locale:⟨en⟩, text: "French national business register of INPI, read only: companies, changes between two dates, deeds and annual accounts.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Registre national des entreprises de l'INPI, en lecture : entreprises, modifications entre deux dates, actes et comptes annuels."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.chorus_pro.name⟩) THEN (
+    CREATE i18n_key:⟨connect.chorus_pro.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "chorus_pro.name", full_key: "connect.chorus_pro.name", description: "Nom du connecteur chorus_pro", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.chorus_pro.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.chorus_pro.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.chorus_pro.name⟩, locale: i18n_locale:⟨fr⟩, text: "Chorus Pro", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Chorus Pro"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.chorus_pro.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.chorus_pro.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.chorus_pro.name⟩, locale: i18n_locale:⟨en⟩, text: "Chorus Pro", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Chorus Pro"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.chorus_pro.description⟩) THEN (
+    CREATE i18n_key:⟨connect.chorus_pro.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "chorus_pro.description", full_key: "connect.chorus_pro.description", description: "Description du connecteur chorus_pro", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.chorus_pro.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.chorus_pro.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.chorus_pro.description⟩, locale: i18n_locale:⟨fr⟩, text: "Factures adressées au secteur public par Chorus Pro (AIFE) : dépôt, soumission, recherche, consultation, téléchargement et traitement des factures.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Factures adressées au secteur public par Chorus Pro (AIFE) : dépôt, soumission, recherche, consultation, téléchargement et traitement des factures."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.chorus_pro.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.chorus_pro.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.chorus_pro.description⟩, locale: i18n_locale:⟨en⟩, text: "Invoices sent to the French public sector through Chorus Pro (AIFE): deposit, submission, search, consultation, download and processing of invoices.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Factures adressées au secteur public par Chorus Pro (AIFE) : dépôt, soumission, recherche, consultation, téléchargement et traitement des factures."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.bridge.name⟩) THEN (
+    CREATE i18n_key:⟨connect.bridge.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "bridge.name", full_key: "connect.bridge.name", description: "Nom du connecteur bridge", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.bridge.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.bridge.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.bridge.name⟩, locale: i18n_locale:⟨fr⟩, text: "Bridge", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Bridge"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.bridge.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.bridge.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.bridge.name⟩, locale: i18n_locale:⟨en⟩, text: "Bridge", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Bridge"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.bridge.description⟩) THEN (
+    CREATE i18n_key:⟨connect.bridge.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "bridge.description", full_key: "connect.bridge.description", description: "Description du connecteur bridge", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.bridge.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.bridge.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.bridge.description⟩, locale: i18n_locale:⟨fr⟩, text: "Agrégation bancaire et paiements par virement de Bridge : utilisateurs, connexions bancaires, comptes, transactions, liens et demandes de paiement, compte de paiement.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Agrégation bancaire et paiements par virement de Bridge : utilisateurs, connexions bancaires, comptes, transactions, liens et demandes de paiement, compte de paiement."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.bridge.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.bridge.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.bridge.description⟩, locale: i18n_locale:⟨en⟩, text: "Bridge bank aggregation and bank-transfer payments: users, bank connections, accounts, transactions, payment links and requests, payment account.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Agrégation bancaire et paiements par virement de Bridge : utilisateurs, connexions bancaires, comptes, transactions, liens et demandes de paiement, compte de paiement."), created_at: time::now(), updated_at: time::now() }
 ) END;

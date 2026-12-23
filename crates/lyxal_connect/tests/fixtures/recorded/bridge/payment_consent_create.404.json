@@ -1,0 +1,94 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "config": {
+    "user_uuid": "6b2af12a-171f-43fe-841c-34b7771cacfe"
+  },
+  "credentials": {
+    "parts": {
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/v3/aggregation/authorization/token",
+      "headers": {
+        "client-id": "client-id-essai",
+        "client-secret": "client-secret-essai",
+        "bridge-version": "2025-01-15",
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "user_uuid": "6b2af12a-171f-43fe-841c-34b7771cacfe"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_at": "{window_end}"
+      }
+    }
+  },
+  "input": {
+    "external_reference": "payment-test-123",
+    "redirect_url": "https://example.com/callback",
+    "transactions": [
+      {
+        "amount": 150,
+        "currency": "EUR",
+        "label": "Payment for goods"
+      }
+    ],
+    "user": {
+      "company_name": "ACME",
+      "email": "utilisateur@exemple.test"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v3/payment/consents",
+    "query": {},
+    "body_json": {
+      "external_reference": "payment-test-123",
+      "redirect_url": "https://example.com/callback",
+      "transactions": [
+        {
+          "amount": 150,
+          "currency": "EUR",
+          "label": "Payment for goods"
+        }
+      ],
+      "user": {
+        "company_name": "ACME",
+        "email": "utilisateur@exemple.test"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "client-id": "client-id-essai",
+      "client-secret": "client-secret-essai",
+      "bridge-version": "2025-01-15",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "errors": {
+        "0": {
+          "code": "not_found"
+        }
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

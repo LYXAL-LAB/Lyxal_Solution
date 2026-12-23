@@ -1,0 +1,108 @@
+{
+  "operations": [
+    {
+      "id": "stock_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les titres de l'utilisateur",
+        "en": "List stocks"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ]
+          },
+          "since": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "aggregation",
+          "stocks"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "since": "input.since",
+          "account_id": "input.account_id"
+        },
+        "headers": {
+          "bridge-version": "2025-01-15"
+        },
+        "auth": "bearer"
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/pagination/next_uri"
+      },
+      "max_pages": 50,
+      "functions": {
+        "response": true
+      }
+    },
+    {
+      "id": "stock_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un titre",
+        "en": "Get a single stock"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "aggregation",
+          "stocks",
+          "input.id"
+        ],
+        "headers": {
+          "bridge-version": "2025-01-15"
+        },
+        "auth": "bearer"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    }
+  ]
+}
