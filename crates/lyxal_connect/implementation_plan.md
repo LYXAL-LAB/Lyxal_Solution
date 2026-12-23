@@ -2137,7 +2137,7 @@ Possibilités SurrealDB évaluées : sans objet (aucun schéma, fonction, évén
 touché ; paquets déclarés lus par les fonctions existantes). Détail et décisions à valider :
 README, « Connecteurs du lot C7 » et « Décisions prises au lot C7 ».
 
-### 8.1 quaterdecies. Lot C7 bis : commerce et logistique (exécuté en partie ; décisions hors plan à valider par le CTO)
+### 8.1 quaterdecies. Lot C7 bis : commerce et logistique (exécuté en partie ; décisions hors plan validées par le CTO le 2026-12-23 (délégation))
 
 Lot du programme France (§8.2). Il reste dans la chaîne existante : descriptions OpenAPI lues
 sans compte, générateur, moyens d'authentification déjà offerts (`oauth2_client_credentials`,

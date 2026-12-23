@@ -1746,7 +1746,7 @@ raison :
 | Boxtal, webhooks | Souscriptions à tenir en Rust (clé de validation) ; signature `x-bxt-signature` (HMAC-SHA256 du corps, encodage non documenté) : déclencheur à écrire après un essai réel |
 | Weezevent, webhooks | Créés par Weezevent à la demande ; signature PBKDF2-HMAC-SHA256 (`SIGNATURE_256`) qu'aucune vérification existante ne couvre : besoin cryptographique signalé au CTO, rien d'écrit |
 
-## Décisions prises au lot C7 bis, absentes du plan (à valider par le CTO)
+## Décisions prises au lot C7 bis, absentes du plan (validées par le CTO le 2026-12-23 (délégation))
 
 | Point | Décision |
 | :--- | :--- |
