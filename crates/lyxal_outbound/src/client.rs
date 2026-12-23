@@ -31,7 +31,7 @@ use std::time::{Duration, Instant};
 use tokio_util::sync::CancellationToken;
 use zeroize::Zeroizing;
 
-use crate::auth::{now_unix, sigv4, Auth};
+use crate::auth::{now_unix, sigv4, Auth, HttpSignature};
 use crate::destination::{vet, Destination, HostRule};
 use crate::error::{ErrorClass, Failure, OutboundError};
 use crate::limiter::RateLimiter;
@@ -147,6 +147,7 @@ pub struct OutboundRequest<'a> {
     effect: Effect,
     headers: HeaderMap,
     auth: Option<Auth<'a>>,
+    signature: Option<HttpSignature<'a>>,
     body: Option<Body>,
     operation: &'static str,
     read: BodyRead,
@@ -183,6 +184,7 @@ impl<'a> OutboundRequest<'a> {
             effect,
             headers: HeaderMap::new(),
             auth: None,
+            signature: None,
             body: None,
             operation,
             read: BodyRead::Strict,
@@ -214,6 +216,14 @@ impl<'a> OutboundRequest<'a> {
     /// Authentification appliquée au dernier moment.
     pub fn auth(mut self, auth: Auth<'a>) -> Self {
         self.auth = Some(auth);
+        self
+    }
+
+    /// Signature HTTP de la requête, en plus de son authentification : calculée à chaque essai
+    /// sur l'adresse envoyée, le corps et l'heure de l'essai ([`HttpSignature`]). Ses en-têtes
+    /// (`date`, `digest`, identifiant de requête, `signature`) remplacent ceux du même nom.
+    pub fn signature(mut self, signature: HttpSignature<'a>) -> Self {
+        self.signature = Some(signature);
         self
     }
 
@@ -593,6 +603,14 @@ impl OutboundClient {
         }
         if let Effect::IdempotentWrite { key_header, key } = &request.effect {
             builder_headers.insert(key_header.clone(), key.clone());
+        }
+        // Signature HTTP : calculée à chaque essai, une fois l'adresse envoyée connue
+        // (paramètre d'une clé compris), sur les octets du corps et l'heure de l'essai
+        if let Some(signature) = &request.signature {
+            let body = request.body.as_ref().map(|body| body.bytes.as_slice());
+            for (name, value) in signature.sign(&request.method, &url, body, now_unix())? {
+                builder_headers.insert(name, value);
+            }
         }
         let mut builder = client.request(request.method.clone(), url);
         if let Some(body) = &request.body {

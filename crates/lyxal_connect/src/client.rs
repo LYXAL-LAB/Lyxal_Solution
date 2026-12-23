@@ -71,13 +71,16 @@ use tokio::sync::OnceCell;
 use crate::address;
 use crate::catalog::{Catalog, Profile, RateLevel};
 use crate::composite;
-use crate::credentials::{client_secret, GithubAppKey, ServiceAccountKey, StaticCredentials};
+use crate::credentials::{
+    client_secret, AppSigningKey, GithubAppKey, ServiceAccountKey, StaticCredentials,
+};
 use crate::encoder;
 use crate::endpoints::Endpoints;
 use crate::error::{
     ConnectError, ConnectResult, CANCELLED, CONNECTOR_FAILED, DEFINITION_INVALID,
     DESTINATION_FORBIDDEN, OUTCOME_UNKNOWN, REMOTE_AUTH_FAILED, REMOTE_RATE_LIMITED,
     REMOTE_UNAVAILABLE, REQUEST_INVALID, RESPONSE_TOO_LARGE, SCOPE_MISSING, SECRET_UNAVAILABLE,
+    SIGNING_KEY_INVALID,
 };
 use crate::models::{
     AppRefParams, ConnectionActivateParams, ConnectionRefParams, ConnectionState,
@@ -87,6 +90,7 @@ use crate::models::{
 use crate::request::{RequestBody, RequestDescription, RequestRules, RESERVED_HEADERS};
 use crate::runner::{ConnectorRunner, ResponseOutcome, RunnerKey};
 use crate::session::{self, LoginBody};
+use crate::signing::{self, RequestSigner};
 use crate::store::ConnectStore;
 use crate::tokens::{now_unix, TokenSource};
 use crate::usage::{CallBytes, CallLabels, CallOutcome, CallOwner, ConnectMetrics};
@@ -469,8 +473,9 @@ impl SessionGuards {
     }
 }
 
-/// Lectures des parties jointes à un jeton, une à la fois par connexion et par nœud : chaque
-/// appel relit ses parties dans `lyxal_secrets`, et deux lectures simultanées du même secret se
+/// Lectures des parties jointes à un jeton (une à la fois par connexion et par nœud) et de la clé
+/// de signature d'une application (une à la fois par application et par nœud, lot M3) : chaque
+/// appel relit son secret dans `lyxal_secrets`, et deux lectures simultanées du même secret se
 /// gênent (conflit de transaction sur son journal). Aucune valeur n'est gardée ici.
 #[derive(Default)]
 struct PartsReads {
@@ -507,6 +512,9 @@ struct Target<'a> {
     auth: &'a Value,
     /// Région d'une signature AWS (`aws_sigv4`), résolue avant l'envoi.
     region: Option<&'a str>,
+    /// Signature de chaque requête par la clé de l'application (`request_signature` du moyen,
+    /// décision L50), lue avant l'envoi.
+    signature: Option<&'a RequestSigner>,
 }
 
 /// Client d'exécution des opérations, sur la session système de l'hôte.
@@ -755,14 +763,15 @@ impl ConnectClient {
 
     /// Compte extérieur d'une autorisation OAuth par l'opération « qui suis-je » de la version
     /// en service (`whoami` des données), appelée avec le jeton d'accès qui vient d'être obtenu
-    /// (la connexion n'existe pas encore). `None` : le connecteur ne déclare pas d'opération
-    /// « qui suis-je ».
+    /// (la connexion n'existe pas encore) et signée par la clé de l'application `app` quand le
+    /// moyen le déclare. `None` : le connecteur ne déclare pas d'opération « qui suis-je ».
     pub async fn whoami_with_token(
         &self,
         connector: &str,
         major: i64,
         token: &SecretString,
         address: &Map<String, Value>,
+        app: &str,
     ) -> ConnectResult<Option<Account>> {
         let mode = self
             .system
@@ -799,9 +808,14 @@ impl ConnectClient {
         params.insert("config".into(), json!({}));
         params.insert("account".into(), json!({}));
         params.insert("language".into(), json!("fr"));
+        // Requêtes signées par la clé de l'application (décision L50) : en-têtes de la
+        // signature refusés à la fonction de requête
+        let signer = self.signer(&auth, Some(app)).await?;
+        let secret_headers = signing::headers(&auth);
+        let secret_headers: Vec<&str> = secret_headers.iter().map(String::as_str).collect();
         let rules = RequestRules {
             apply: &apply,
-            secret_headers: &[],
+            secret_headers: &secret_headers,
         };
         let declaration = whoami.declaration.into_json_value();
         let declared = |function: &str| {
@@ -826,6 +840,7 @@ impl ConnectClient {
             apply: &apply,
             auth: &auth,
             region: None,
+            signature: signer.as_ref(),
         };
         let response = self
             .send(
@@ -985,7 +1000,8 @@ impl ConnectClient {
             .map(lyxal_surreal::Value::into_json_value)
             .unwrap_or(Value::Null);
         // En-têtes posés par le moyen d'authentification : refusés aux fonctions de requête
-        let secret_headers = composite::secret_headers(&prepared.apply, &auth);
+        let mut secret_headers = composite::secret_headers(&prepared.apply, &auth);
+        secret_headers.extend(signing::headers(&auth));
         let secret_headers: Vec<&str> = secret_headers.iter().map(String::as_str).collect();
         let rules = RequestRules {
             apply: &prepared.apply,
@@ -1007,6 +1023,10 @@ impl ConnectClient {
         let language = options.language.clone().unwrap_or_else(|| "fr".to_string());
         let base_url = base_url_of(&prepared).map_err(|error| remote(error, &definition))?;
         let region = region_of(&prepared, &auth).map_err(|error| remote(error, &definition))?;
+        let signer = self
+            .signer(&auth, prepared.app.as_ref().map(ToSql::to_sql).as_deref())
+            .await
+            .map_err(|error| remote(error, &definition))?;
         let target = Target {
             base_url: &base_url,
             hosts: &prepared.hosts,
@@ -1014,6 +1034,7 @@ impl ConnectClient {
             apply: &prepared.apply,
             auth: &auth,
             region: region.as_deref(),
+            signature: signer.as_ref(),
         };
         let max_pages = options
             .max_pages
@@ -1228,6 +1249,9 @@ impl ConnectClient {
             .unwrap_or(Value::Null);
         let base_url = base_url_of(prepared)?;
         let region = region_of(prepared, &auth)?;
+        let signer = self
+            .signer(&auth, prepared.app.as_ref().map(ToSql::to_sql).as_deref())
+            .await?;
         let target = Target {
             base_url: &base_url,
             hosts: &prepared.hosts,
@@ -1235,6 +1259,7 @@ impl ConnectClient {
             apply: &prepared.apply,
             auth: &auth,
             region: region.as_deref(),
+            signature: signer.as_ref(),
         };
         let limiter = self.limiter(prepared, &profile).await;
         let attempts = self.http.settings().retry.attempts.max(1);
@@ -1501,6 +1526,59 @@ impl ConnectClient {
         Ok((token.access_token, 2))
     }
 
+    /// Signataire des requêtes d'un appel (décision L50), quand le moyen effectif `auth` déclare
+    /// `request_signature` : application lue en session système (identifiant du client, chemin
+    /// et état de sa clé), clé lue dans `lyxal_secrets` pour cet appel — une lecture à la fois
+    /// par application et par nœud — et importée par `lyxal_crypto` ; jamais gardée. `None` : le
+    /// moyen ne signe pas.
+    ///
+    /// Application absente ou clé pas encore rangée : `CONNECT_SIGNING_KEY_INVALID` (rien n'est
+    /// envoyé) ; clé illisible dans le coffre-fort : `CONNECT_SECRET_UNAVAILABLE`.
+    async fn signer(
+        &self,
+        auth: &Value,
+        app: Option<&str>,
+    ) -> ConnectResult<Option<RequestSigner>> {
+        let Some(request_id_header) = signing::declared(auth) else {
+            return Ok(None);
+        };
+        let missing = |detail: &'static str| ConnectError::refused(SIGNING_KEY_INVALID, detail);
+        let app = app.ok_or_else(|| missing("application absente"))?;
+        let view = self
+            .system
+            .app_get(AppRefParams {
+                app: app.to_string(),
+                language: None,
+            })
+            .await?;
+        let path = view
+            .signing_key_path
+            .clone()
+            .filter(|_| view.signing_key_configured)
+            .ok_or_else(|| missing("clé de signature de l'application non rangée"))?;
+        let lock_key = format!("app:{app}");
+        let lock = self.parts_reads.lock_of(&lock_key);
+        let read = {
+            let _guard = lock.lock().await;
+            self.secrets
+                .read(ClientRead {
+                    tenant: view.tenant.as_ref().map(ToSql::to_sql),
+                    path,
+                    label: None,
+                })
+                .await
+        };
+        self.parts_reads.release(&lock_key, lock);
+        let read = read.map_err(|error| {
+            tracing::warn!(code = %error.code(), "clé de signature d'une application illisible");
+            ConnectError::refused(SECRET_UNAVAILABLE, error.code())
+        })?;
+        let key = AppSigningKey::from_secret(&read.value)?.signing_key()?;
+        RequestSigner::new(key, view.client_id, request_id_header)
+            .map(Some)
+            .map_err(|error| ConnectError::refused(DEFINITION_INVALID, error.detail))
+    }
+
     /// Parties saisies d'une connexion (`{ parts }` rangé à son `secret_path`) ; illisibles ou
     /// d'une autre forme : `CONNECT_SECRET_UNAVAILABLE`.
     async fn read_parts(&self, prepared: &OperationPrepared) -> ConnectResult<Parts> {
@@ -1686,6 +1764,7 @@ impl ConnectClient {
                 .unwrap_or("bearer"),
             auth,
             region: None,
+            signature: None,
         };
         let applied = apply(&target, &credentials)
             .map_err(|error| ConnectError::refused(outbound_code(&error), error.detail))?
@@ -1976,6 +2055,10 @@ impl ConnectClient {
         if description.authenticated {
             if let Some(auth) = apply(target, credentials)? {
                 request = request.auth(auth);
+            }
+            // Signature de la requête, calculée par le transport à chaque essai
+            if let Some(signer) = target.signature {
+                request = request.signature(signer.signature()?);
             }
         }
         let mut length = 0;
@@ -2666,6 +2749,7 @@ mod tests {
                 apply: how,
                 auth,
                 region: None,
+                signature: None,
             }
         }
         let headers =
@@ -2785,6 +2869,7 @@ mod tests {
             apply: "bearer",
             auth,
             region: None,
+            signature: None,
         };
         let plain = json!({ "kind": "bearer" });
         assert!(matches!(

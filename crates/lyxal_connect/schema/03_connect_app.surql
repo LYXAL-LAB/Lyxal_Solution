@@ -12,6 +12,10 @@
 -- adresses d'autorisation, de jeton et de révocation saisies dans settings, fixées à la création
 -- (garde ci-dessous) ; une seule connexion s'en sert ; supprimée avec elle, secret client détruit
 -- (fn::connect_app_cleanup).
+-- Clé de signature des requêtes (lot M3, décision L50) : un connecteur dont un moyen déclare
+-- request_signature fait signer chaque requête par la clé privée de l'application. Elle est lue
+-- par Rust et rangée dans lyxal_secrets au chemin signing_key_path, jamais ici ;
+-- signing_key_configured dit seulement qu'elle y est rangée (posé en session système).
 
 DEFINE TABLE OVERWRITE connect_app
     TYPE NORMAL
@@ -59,6 +63,16 @@ DEFINE FIELD OVERWRITE secret_path ON TABLE connect_app
     READONLY
     COMMENT "Chemin du secret client dans lyxal_secrets (connect/apps/<clé>/client_secret)";
 
+DEFINE FIELD OVERWRITE signing_key_path ON TABLE connect_app
+    TYPE option<string>
+    READONLY
+    COMMENT "Chemin de la clé de signature des requêtes dans lyxal_secrets (connect/apps/<clé>/signing_key), quand un moyen du connecteur déclare request_signature ; NONE sinon";
+
+DEFINE FIELD OVERWRITE signing_key_configured ON TABLE connect_app
+    TYPE bool
+    DEFAULT false
+    COMMENT "Vrai quand la clé de signature est rangée dans lyxal_secrets (posé par l'hôte en session système, jamais la clé)";
+
 DEFINE FIELD OVERWRITE state ON TABLE connect_app
     TYPE string
     DEFAULT "active"
@@ -71,9 +85,10 @@ DEFINE FIELD OVERWRITE updated_at ON TABLE connect_app TYPE datetime VALUE time:
 
 -- Garde : une application créée directement garde le chemin de son propre secret client et dit
 -- vrai sur dedicated ; les réglages (adresses saisies) d'une application propre à une connexion
--- sont fixés à la création : un changement enverrait ses jetons vers un autre hôte
+-- sont fixés à la création : un changement enverrait ses jetons vers un autre hôte ; l'état de
+-- la clé de signature n'est posé qu'en session système, après son rangement
 DEFINE EVENT OVERWRITE connect_app_fields_guard ON TABLE connect_app
-WHEN ($event = "CREATE" AND !fn::connect_caller().system) OR ($event = "UPDATE" AND $before.dedicated AND $before.settings != $after.settings)
+WHEN ($event = "CREATE" AND !fn::connect_caller().system) OR ($event = "UPDATE" AND $before.dedicated AND $before.settings != $after.settings) OR ($event = "UPDATE" AND $before.signing_key_configured != $after.signing_key_configured AND !fn::connect_caller().system)
 THEN {
     IF $event = "UPDATE" OR !fn::connect_app_write_allowed($after) {
         THROW "CONNECT_WRITE_FORBIDDEN";

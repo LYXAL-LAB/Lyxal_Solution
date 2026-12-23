@@ -31,7 +31,7 @@
         verification: ["hmac", "ed25519", "rsa_sha256", "shared_token"],
         handshake: ["slack_url_verification", "ms_graph_validation_token", "google_channel_sync", "meta_hub_challenge", "dropbox_challenge", "zoom_url_validation", "asana_hook_secret", "twitter_crc", "notion_verification_token"],
         encoder: ["mime_base64url", "multipart_related", "multipart_form_data", "form_brackets"],
-        subscription: ["google_watch", "ms_graph_subscription", "stripe_webhook_endpoint", "github_hook", "shopify_webhook_subscription", "brevo_webhook", "qonto_webhook_subscription", "pennylane_webhook_subscription"]
+        subscription: ["google_watch", "ms_graph_subscription", "stripe_webhook_endpoint", "github_hook", "shopify_webhook_subscription", "brevo_webhook", "qonto_webhook_subscription", "pennylane_webhook_subscription"], signature: ["http_signature_rsa_sha256"]
     };
     CREATE passe:pkg CONTENT fn::test_connector_test_echo();
 };
@@ -263,7 +263,7 @@ RETURN fn::connect_operations_register({ token: "connect_publication:x", connect
 -- en tant que: plateforme
 RETURN fn::connect_definition_register({
     token: "connect_publication:x", connector: "test_echo", version: "0.1.0", fingerprint: string::repeat("a", 64), bundle: "--",
-    functions: [], data: {}, schemes: { auth: [], apply: [], verification: [], handshake: [], encoder: [], subscription: [] }
+    functions: [], data: {}, schemes: { auth: [], apply: [], verification: [], handshake: [], encoder: [], subscription: [], signature: [] }
 }).error.code == "CONNECT_PERMISSION_DENIED";
 
 -- test: en-tête refusé tant que les opérations ne sont pas enregistrées

@@ -27,6 +27,14 @@
 //!   retour du parcours d'autorisation (`oauth2_code`). Elle est supprimée avec la connexion
 //!   (`fn::connect_connection_secret_destroy`), et retirée si la connexion n'a pas pu être créée
 //!   ([`Connections::discard_dedicated_app`]) ou, jamais servie, par la tâche `connect.purge`.
+//! * **Clé de signature des requêtes d'une application** (lot M3, décision L50) :
+//!   [`Connections::store_app_signing_key`] lit l'application au nom de l'appelant (droit
+//!   `connect.app.manage`), importe la clé privée RSA par `lyxal_crypto` (PKCS#8 ou PKCS#1,
+//!   gardée en PKCS#8 ; illisible : `CONNECT_SIGNING_KEY_INVALID`) et la range dans
+//!   `lyxal_secrets` au chemin `signing_key_path` de l'application (sorte `signing_key`,
+//!   `lyxal_connect` seul consommateur), puis note qu'elle est rangée
+//!   (`fn::connect_app_signing_key_stored`). [`Connections::delete_app`] détruit la clé avant de
+//!   supprimer l'application. La clé n'est jamais en base ni rendue.
 //! * **Révocation** : `fn::connect_connection_revoke` au nom de l'appelant, puis révocation au
 //!   mieux chez le fournisseur (point de révocation de la définition, RFC 7009) ; l'issue est
 //!   notée au journal (`fn::connect_connection_remote_revoke_record`), un échec n'empêche rien.
@@ -56,15 +64,15 @@ use serde_json::Value;
 use std::sync::Arc;
 
 use crate::credentials::{
-    client_secret, client_secret_value, GithubAppKey, OAuthTokens, ServiceAccountKey,
-    StaticCredentials, SECRET_UNAVAILABLE,
+    client_secret, client_secret_value, AppSigningKey, GithubAppKey, OAuthTokens,
+    ServiceAccountKey, StaticCredentials, SECRET_UNAVAILABLE,
 };
 use crate::endpoints::Endpoints;
 use crate::error::{ConnectError, ConnectResult};
 use crate::models::{
-    AppCreateParams, AppInstallationParams, AppRefParams, AppView, ConnectionCreateParams,
-    ConnectionRefParams, ConnectionView, DefinitionAuthParams, RemoteRevokeOutcome,
-    RemoteRevokeParams, ServiceAccountParams, Visibility,
+    AppCreateParams, AppDeleted, AppInstallationParams, AppRefParams, AppView,
+    ConnectionCreateParams, ConnectionRefParams, ConnectionView, DefinitionAuthParams,
+    RemoteRevokeOutcome, RemoteRevokeParams, ServiceAccountParams, Visibility,
 };
 use crate::store::ConnectStore;
 use crate::webhooks::Webhooks;
@@ -449,6 +457,104 @@ impl Connections {
                 tracing::warn!(code = %error.code(), "application propre non retirée");
                 error
             })
+    }
+
+    /// Range la clé de signature des requêtes d'une application (lot M3, décision L50) au nom
+    /// de l'appelant (`caller` : droit `connect.app.manage`, contrôlé par la lecture de
+    /// l'application). La clé saisie (`private_key` : PEM PKCS#8 ou PKCS#1, RSA de 2048 à
+    /// 4096 bits) est importée par `lyxal_crypto` et rangée en PKCS#8 dans `lyxal_secrets` au
+    /// chemin `signing_key_path` de l'application (sorte `signing_key`, `lyxal_connect` seul
+    /// consommateur), jamais en base ; une clé déjà rangée est remplacée (nouvelle version).
+    ///
+    /// Clé illisible : `CONNECT_SIGNING_KEY_INVALID`, rien n'est rangé ; application d'un
+    /// connecteur qui ne signe pas ses requêtes : `CONNECT_INVALID_PARAMETERS` ; fiche du chemin
+    /// qui n'est pas celle de `lyxal_connect`, ou coffre-fort en échec :
+    /// `CONNECT_SECRET_UNAVAILABLE`.
+    pub async fn store_app_signing_key(
+        &self,
+        caller: &ConnectStore,
+        app: &str,
+        private_key: &SecretString,
+    ) -> ConnectResult<AppView> {
+        let reference = || AppRefParams {
+            app: app.to_string(),
+            language: None,
+        };
+        let view = caller.app_get(reference()).await?;
+        let Some(path) = view.signing_key_path.clone() else {
+            return Err(ConnectError::refused(
+                AUTH_MODE_MISMATCH,
+                "connecteur sans signature des requêtes",
+            ));
+        };
+        let value = AppSigningKey::parse(private_key)?.to_secret()?;
+        let tenant = view.tenant.as_ref().map(ToSql::to_sql);
+        let stored = async {
+            let mut fiche = SecretCreateParams::new(tenant.clone(), path.clone(), "signing_key");
+            fiche.consumers = vec![MODULE_ID.to_string()];
+            fiche.visibility = Some("restricted".to_string());
+            fiche.description = Some(format!(
+                "Clé de signature des requêtes d'une application {}",
+                view.connector
+            ));
+            if let Err(error) = self.vault.secret_create(fiche).await {
+                let error = lyxal_secrets::SecretsError::from(error);
+                if error.code() != "SECRETS_SECRET_EXISTS" {
+                    return Err(error.code());
+                }
+                // Clé remplacée : la fiche du chemin doit être celle que ce module a créée,
+                // jamais une fiche lisible par d'autres
+                let existing = self
+                    .vault
+                    .secret_get(lyxal_secrets::models::SecretGetParams {
+                        secret: None,
+                        tenant: tenant.clone(),
+                        path: Some(path.clone()),
+                    })
+                    .await
+                    .map_err(|error| lyxal_secrets::SecretsError::from(error).code())?;
+                if existing.kind != "signing_key"
+                    || existing.visibility != "restricted"
+                    || existing.consumers != [MODULE_ID]
+                {
+                    return Err("fiche étrangère au chemin de la clé".to_string());
+                }
+            }
+            self.secrets
+                .write(ClientWrite {
+                    tenant: tenant.clone(),
+                    path: path.clone(),
+                    value,
+                    stage: lyxal_secrets::models::Stage::Current,
+                })
+                .await
+                .map(|_| ())
+                .map_err(|error| error.code())
+        }
+        .await;
+        if let Err(cause) = stored {
+            tracing::warn!(code = %cause, "clé de signature d'une application non rangée");
+            return Err(ConnectError::refused(SECRET_UNAVAILABLE, cause));
+        }
+        Ok(self.system.app_signing_key_stored(reference()).await?)
+    }
+
+    /// Supprime une application au nom de l'appelant (`caller` : droit `connect.app.manage`).
+    /// Si sa clé de signature des requêtes est rangée, elle est d'abord détruite
+    /// (`fn::connect_app_signing_key_destroy`, session système : `CONNECT_APP_IN_USE` tant
+    /// qu'une connexion non supprimée s'en sert), puis l'application est supprimée
+    /// (`fn::connect_app_delete`) ; rend le chemin de son secret client, que l'hôte détruit.
+    pub async fn delete_app(&self, caller: &ConnectStore, app: &str) -> ConnectResult<AppDeleted> {
+        let reference = || AppRefParams {
+            app: app.to_string(),
+            language: None,
+        };
+        // Droit de l'appelant contrôlé avant toute destruction en session système
+        let view = caller.app_get(reference()).await?;
+        if view.signing_key_configured {
+            self.system.app_signing_key_destroy(reference()).await?;
+        }
+        Ok(caller.app_delete(reference()).await?)
     }
 
     /// Révoque une connexion au nom de l'appelant, puis au mieux chez le fournisseur.

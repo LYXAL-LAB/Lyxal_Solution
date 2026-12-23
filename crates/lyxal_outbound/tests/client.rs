@@ -4,7 +4,8 @@
 //! (`client_credentials`, assertion JWT RS256, code avec PKCE, renouvellement refusé,
 //! révocation ; points de jeton et de révocation saisis par une personne : réseaux internes
 //! refusés, adresse épinglée, aucune redirection), jeton de session (connexion en JSON ou en
-//! formulaire, refus, réponse trop grande, déconnexion).
+//! formulaire, refus, réponse trop grande, déconnexion), signature HTTP `rsa-sha256` de chaque
+//! essai vérifiée par la clé publique.
 
 use base64::engine::general_purpose::{STANDARD, URL_SAFE_NO_PAD};
 use base64::Engine;
@@ -17,8 +18,8 @@ use lyxal_outbound::auth::session::{login, logout, SessionBody, SessionLogin};
 use lyxal_outbound::header::{HeaderName, HeaderValue};
 use lyxal_outbound::{
     AttemptObserver, Auth, Body, BodyRead, CancellationToken, Destination, Effect, ErrorClass,
-    Failure, FixedUrl, HostRule, HttpSettings, HttpVersion, Method, OutboundClient, OutboundError,
-    OutboundRequest, OutboundResponse, RateLimiter, RetryPolicy, StaticResolver,
+    Failure, FixedUrl, HostRule, HttpSettings, HttpSignature, HttpVersion, Method, OutboundClient,
+    OutboundError, OutboundRequest, OutboundResponse, RateLimiter, RetryPolicy, StaticResolver,
 };
 use std::collections::{HashMap, VecDeque};
 use std::sync::atomic::{AtomicU32, Ordering};
@@ -1001,4 +1002,116 @@ async fn session_logins_send_the_composed_body_and_read_the_token() {
     assert_eq!(seen[5].method, "DELETE");
     assert_eq!(seen[5].target, "/logout");
     assert_eq!(seen[5].headers["authorization"], "Bearer jeton-exemple");
+}
+
+/// Vérifie la signature HTTP d'une requête reçue par la clé publique : reconstruit la chaîne
+/// signée depuis les en-têtes nommés par `headers` et la cible reçue.
+fn verify_http_signature(key: &RsaSigningKey, seen: &Seen, expected_headers: &str) {
+    let fields: HashMap<&str, &str> = seen.headers["signature"]
+        .split(',')
+        .map(|field| {
+            let (name, value) = field.split_once('=').expect("champ");
+            (name, value.trim_matches('"'))
+        })
+        .collect();
+    assert_eq!(fields["keyId"], "app-essai");
+    assert_eq!(fields["algorithm"], "rsa-sha256");
+    assert_eq!(fields["headers"], expected_headers);
+    let signed = fields["headers"]
+        .split(' ')
+        .map(|name| match name {
+            "(request-target)" => format!(
+                "(request-target): {} {}",
+                seen.method.to_ascii_lowercase(),
+                seen.target
+            ),
+            name => format!("{name}: {}", seen.headers[name]),
+        })
+        .collect::<Vec<_>>()
+        .join("\n");
+    assert!(key
+        .public_key()
+        .verify_rs256(
+            signed.as_bytes(),
+            &STANDARD.decode(fields["signature"]).expect("Base64")
+        )
+        .expect("vérification"));
+}
+
+#[tokio::test]
+async fn http_signatures_are_computed_at_each_attempt_and_verified_by_the_public_key() {
+    let fake = Fake::start(vec![
+        Reply::status(429).header("retry-after", "0"),
+        Reply::json(201, r#"{"id":"n-1"}"#),
+        Reply::status(200),
+    ])
+    .await;
+    let http = client(fast(3));
+    let key = RsaSigningKey::import_pkcs8(
+        SecretBytes::new(STANDARD.decode(RSA_PKCS8_B64.trim()).expect("clé")).expect("clé"),
+    )
+    .expect("clé");
+    let token = secret("jeton-essai");
+    let url = fake.url("/v1/notes?lang=fr");
+    let body = br#"{"text":"bonjour"}"#;
+    let request_id = || Some(HeaderName::from_static("x-request-id"));
+    // Écriture refusée en 429 puis acceptée : deux essais, chacun signé
+    let response = http
+        .send(
+            OutboundRequest::new("ecriture", Method::POST, Destination::Fixed(&url))
+                .auth(Auth::Bearer(&token))
+                .signature(
+                    HttpSignature::rsa_sha256(&key, "app-essai", request_id()).expect("signature"),
+                )
+                // Un en-tête du même nom posé par l'appelant ne survit pas à la signature
+                .header(
+                    HeaderName::from_static("digest"),
+                    HeaderValue::from_static("SHA-256=faux"),
+                )
+                .body(Body::json_bytes(body.to_vec())),
+        )
+        .await
+        .expect("réponse");
+    assert_eq!((response.status, response.attempts), (201, 2));
+    let seen = fake.seen();
+    assert_eq!(seen.len(), 2);
+    for attempt in &seen {
+        assert_eq!(attempt.target, "/v1/notes?lang=fr");
+        assert_eq!(attempt.headers["authorization"], "Bearer jeton-essai");
+        assert_eq!(
+            attempt.headers["digest"],
+            format!("SHA-256={}", STANDARD.encode(lyxal_crypto::sha256(body)))
+        );
+        assert!(attempt.headers["date"].ends_with(" GMT"));
+        verify_http_signature(&key, attempt, "(request-target) date digest x-request-id");
+    }
+    // Le même identifiant de requête aux deux essais d'un appel
+    assert_eq!(
+        seen[0].headers["x-request-id"],
+        seen[1].headers["x-request-id"]
+    );
+    // Lecture sans corps, clé en paramètre : ni `Digest` ni identifiant, cible réellement envoyée
+    http.send(
+        OutboundRequest::new("lecture", Method::GET, Destination::Fixed(&url))
+            .auth(Auth::ApiKeyQuery {
+                name: "key",
+                key: &token,
+            })
+            .signature(HttpSignature::rsa_sha256(&key, "app-essai", None).expect("signature")),
+    )
+    .await
+    .expect("réponse");
+    let read = &fake.seen()[2];
+    assert_eq!(read.target, "/v1/notes?lang=fr&key=jeton-essai");
+    assert!(!read.headers.contains_key("digest") && !read.headers.contains_key("x-request-id"));
+    verify_http_signature(&key, read, "(request-target) date");
+    // Un autre appel tire un autre identifiant de requête
+    let other = HttpSignature::rsa_sha256(&key, "app-essai", request_id()).expect("signature");
+    let headers = other.sign(&Method::GET, &url, None, 0).expect("signée");
+    let drawn = headers
+        .iter()
+        .find(|(name, _)| name.as_str() == "x-request-id")
+        .map(|(_, value)| value.to_str().expect("texte").to_string())
+        .expect("identifiant");
+    assert_ne!(drawn, seen[0].headers["x-request-id"]);
 }

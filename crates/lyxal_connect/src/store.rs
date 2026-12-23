@@ -228,6 +228,18 @@ impl ConnectStore {
         self.call("connect_app_discard", params).await
     }
 
+    /// `fn::connect_app_signing_key_stored` (session système) : la clé de signature des
+    /// requêtes de l'application vient d'être rangée dans `lyxal_secrets`.
+    pub async fn app_signing_key_stored(&self, params: AppRefParams) -> Call<AppView> {
+        self.call("connect_app_signing_key_stored", params).await
+    }
+
+    /// `fn::connect_app_signing_key_destroy` (session système) : clé de signature des requêtes
+    /// d'une application sans connexion détruite, avant la suppression de l'application.
+    pub async fn app_signing_key_destroy(&self, params: AppRefParams) -> Call<AppView> {
+        self.call("connect_app_signing_key_destroy", params).await
+    }
+
     /// `fn::connect_app_resolve` : application d'une organisation et d'un connecteur.
     pub async fn app_resolve(&self, params: AppResolveParams) -> Call<AppResolved> {
         self.call("connect_app_resolve", params).await

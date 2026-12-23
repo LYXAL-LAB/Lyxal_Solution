@@ -10,12 +10,16 @@
 -- déclarées, jamais leurs valeurs ; déconnexion rendue à l'hôte). Lot M2 : en-têtes secrets joints
 -- à un jeton (parts et headers d'un moyen oauth2_client_credentials ou session, encodage base64
 -- d'un en-tête composé ; noms des parties d'une connexion d'application comparés aux parties
--- déclarées, jamais leurs valeurs).
+-- déclarées, jamais leurs valeurs). Lot M3 : signature des requêtes (request_signature d'un moyen
+-- OAuth d'application à hôtes déclarés ; chemin de la clé de signature de l'application posé à la
+-- création, état de la clé posé en session système seulement, clé détruite avant la suppression
+-- de l'application ; jamais la clé).
 -- connecteurs: test_auth
 --
 -- identité admin: { "id": "auth_session:admin", "pv": 1, "permissions": ["connect.catalog.read", "connect.connection.read", "connect.connection.create", "connect.connection.use", "connect.connection.manage"] }
 -- identité membre: { "id": "auth_session:membre", "pv": 1, "permissions": ["connect.catalog.read", "connect.connection.read", "connect.connection.create", "connect.connection.use"] }
 -- identité lecteur: { "id": "auth_session:lecteur", "pv": 1, "permissions": ["connect.catalog.read", "connect.connection.read"] }
+-- identité gestionnaire: { "id": "auth_session:gestionnaire", "pv": 1, "permissions": ["connect.catalog.read", "connect.app.manage"] }
 
 -- préparation: organisation, identités, sessions ; connecteur test_auth installé (release)
 {
@@ -25,7 +29,7 @@
         RELATE (type::record("auth_identity", $n))->auth_member_of->auth_organization:alpha;
         CREATE type::record("auth_session", $n) CONTENT { identity: type::record("auth_identity", $n), organization: auth_organization:alpha, idle_expires_at: time::now() + 1h, expires_at: time::now() + 1d };
     };
-    LET $schemes = { auth: ["none", "api_key_header", "api_key_query", "basic", "bearer", "oauth2_code", "oauth2_client_credentials", "oauth2_jwt_bearer", "github_app_installation", "composite_key", "aws_sigv4", "session"], apply: ["none", "api_key_header", "api_key_query", "basic", "bearer", "composite_key", "aws_sigv4"], verification: ["hmac", "ed25519", "rsa_sha256", "shared_token"], handshake: ["slack_url_verification", "ms_graph_validation_token", "google_channel_sync", "meta_hub_challenge", "dropbox_challenge", "zoom_url_validation", "asana_hook_secret", "twitter_crc", "notion_verification_token"], encoder: ["mime_base64url", "multipart_related", "multipart_form_data", "form_brackets"], subscription: ["google_watch", "ms_graph_subscription", "stripe_webhook_endpoint", "github_hook", "shopify_webhook_subscription", "brevo_webhook", "qonto_webhook_subscription", "pennylane_webhook_subscription"] };
+    LET $schemes = { auth: ["none", "api_key_header", "api_key_query", "basic", "bearer", "oauth2_code", "oauth2_client_credentials", "oauth2_jwt_bearer", "github_app_installation", "composite_key", "aws_sigv4", "session"], apply: ["none", "api_key_header", "api_key_query", "basic", "bearer", "composite_key", "aws_sigv4"], verification: ["hmac", "ed25519", "rsa_sha256", "shared_token"], handshake: ["slack_url_verification", "ms_graph_validation_token", "google_channel_sync", "meta_hub_challenge", "dropbox_challenge", "zoom_url_validation", "asana_hook_secret", "twitter_crc", "notion_verification_token"], encoder: ["mime_base64url", "multipart_related", "multipart_form_data", "form_brackets"], subscription: ["google_watch", "ms_graph_subscription", "stripe_webhook_endpoint", "github_hook", "shopify_webhook_subscription", "brevo_webhook", "qonto_webhook_subscription", "pennylane_webhook_subscription"], signature: ["http_signature_rsa_sha256"] };
     LET $pkg = fn::test_connector_test_auth();
     LET $package = fn::connect_package_register({ connector: $pkg.connector, version: $pkg.version, fingerprint: $pkg.fingerprint, header: $pkg.header, operations: $pkg.summaries, bundle: "liasse", origin: "release" });
     LET $begin = fn::connect_definition_publish_begin({ connector: $pkg.connector, version: $pkg.version, fingerprint: $pkg.fingerprint, origin: "release" });
@@ -449,4 +453,138 @@ RETURN array::len(CREATE connect_connection:direct_session_lecteur CONTENT { ten
         AND $mode.data.auth.logout == { method: "DELETE", url: "https://api.auth.lyxal.test/v1/token" }
         AND $mode.data.address == {} AND $mode.data.hosts.exact == ["api.auth.lyxal.test"]
         AND $unknown.error.code = "CONNECT_INVALID_PARAMETERS";
+};
+
+-- test: moyen signé déclaré : schéma, identifiant de la clé, empreinte et en-tête de l'identifiant de requête ; moyens et chemin de la clé lus par les fonctions internes
+{
+    LET $data = (fn::connect_definition_current("test_auth", 0)).data;
+    LET $code = array::find($data.auth, |$a| $a.kind = "oauth2_code");
+    RETURN $code.request_signature == { scheme: "http_signature_rsa_sha256", key_id: "app.client_id", digest: "sha-256", request_id_header: "x-request-id" }
+        AND array::len(fn::connect_app_methods("test_auth")) = array::len($data.auth)
+        AND fn::connect_app_methods("inconnu") IS NONE AND fn::connect_app_methods(12) IS NONE
+        AND fn::connect_app_signing_path("test_auth", "abc") = "connect/apps/abc/signing_key"
+        AND fn::connect_app_signing_path("inconnu", "abc") IS NONE;
+};
+
+-- test: publication : signature des requêtes réservée aux moyens OAuth d'une application, à hôtes déclarés ; schéma, identifiant de clé et empreinte de listes fermées, en-tête en minuscules, clé inconnue refusée par le Core
+{
+    LET $pkg = fn::test_connector_test_auth();
+    LET $schemes = (SELECT * OMIT id FROM ONLY passe:schemes);
+    LET $check = |$data: object| fn::connect_definition_check({ data: $data, connector: "test_auth", version: "0.1.0", major: 0, operations: $pkg.profiles, schemes: $schemes });
+    LET $with = |$entry: object| $check(object::extend($pkg.header, { auth: [$entry] }));
+    LET $signed = array::find($pkg.header.auth, |$a| $a.kind = "oauth2_code");
+    LET $change = |$c: object| $with(object::extend($signed, { request_signature: object::extend($signed.request_signature, $c) }));
+    LET $declared = $with($signed);
+    LET $application = $with({ kind: "oauth2_client_credentials", apply: "bearer", token_url: "https://api.auth.lyxal.test/oauth/token", request_signature: $signed.request_signature });
+    LET $bearer = $with({ kind: "bearer", apply: "bearer", request_signature: $signed.request_signature });
+    LET $key = $with({ kind: "api_key_header", apply: "api_key_header", header: "x-api-key", request_signature: $signed.request_signature });
+    LET $chosen = $check(object::extend($pkg.header, { destination: "user_chosen", hosts: { exact: [], suffixes: [] }, base_url: NONE, address_labels: {}, auth: [{ kind: "oauth2_code", apply: "bearer", request_signature: $signed.request_signature }] }));
+    LET $unknown_scheme = fn::connect_definition_check({ data: object::extend($pkg.header, { auth: [$signed] }), connector: "test_auth", version: "0.1.0", major: 0, operations: $pkg.profiles, schemes: object::extend($schemes, { signature: ["autre_schema"] }) });
+    LET $scheme = $change({ scheme: "http_signature_hmac" });
+    LET $key_id = $change({ key_id: "config.key" });
+    LET $digest = $change({ digest: "sha-512" });
+    LET $name = $change({ request_id_header: "X-Request-ID" });
+    LET $extra = $change({ headers: ["host"] });
+    LET $bare = $with(object::extend($signed, { request_signature: { scheme: "http_signature_rsa_sha256", key_id: "app.client_id", digest: "sha-256" } }));
+    LET $missing = $with(object::extend($signed, { request_signature: { scheme: "http_signature_rsa_sha256" } }));
+    RETURN $declared.valid AND $application.valid AND $bare.valid
+        AND $bearer.by_field["auth[0]"] == ["CONNECT_AUTH_MODE_UNSUPPORTED"]
+        AND $key.by_field["auth[0]"] == ["CONNECT_AUTH_MODE_UNSUPPORTED"]
+        AND "CONNECT_AUTH_MODE_UNSUPPORTED" IN $chosen.by_field["auth[0]"]
+        AND !$unknown_scheme.valid AND !$scheme.valid AND !$key_id.valid AND !$digest.valid
+        AND !$name.valid AND !$extra.valid AND !$missing.valid;
+};
+
+-- préparation: session du gestionnaire des applications
+{
+    CREATE auth_identity:gestionnaire CONTENT { schema: auth_identity_schema:default_v1, traits: { email: "gestionnaire@lyxal.test" } };
+    RELATE auth_identity:gestionnaire->auth_member_of->auth_organization:alpha;
+    CREATE auth_session:gestionnaire CONTENT { identity: auth_identity:gestionnaire, organization: auth_organization:alpha, idle_expires_at: time::now() + 1h, expires_at: time::now() + 1d };
+};
+
+-- test: application d'un connecteur qui signe ses requêtes : chemin de sa clé de signature rendu à la création, clé pas encore rangée ; jamais de clé
+-- en tant que: gestionnaire
+{
+    LET $app = fn::connect_app_create({ tenant: "auth_organization:alpha", connector: "test_auth", label: "Signée", client_id: "lyxal-signe" });
+    UPSERT passe:s SET app = <string> $app.data.id;
+    LET $got = fn::connect_app_get({ app: <string> $app.data.id });
+    RETURN $app.ok AND $app.data.signing_key_path = "connect/apps/" + <string> record::id($app.data.id) + "/signing_key"
+        AND $app.data.signing_key_configured = false
+        AND $got.data.signing_key_path = $app.data.signing_key_path AND $got.data.signing_key_configured = false;
+};
+
+-- test: clé de signature notée rangée hors session système : refusée
+-- en tant que: gestionnaire
+RETURN fn::connect_app_signing_key_stored({ app: (SELECT VALUE app FROM ONLY passe:s) }).error.code = "CONNECT_PERMISSION_DENIED"
+    AND fn::connect_app_signing_key_destroy({ app: (SELECT VALUE app FROM ONLY passe:s) }).error.code = "CONNECT_PERMISSION_DENIED";
+
+-- test: état de la clé de signature changé directement hors session système : refusé par la garde
+-- en tant que: gestionnaire
+-- attendu-erreur: CONNECT_WRITE_FORBIDDEN
+UPDATE <record> (SELECT VALUE app FROM ONLY passe:s) SET signing_key_configured = true;
+
+-- test: application créée directement au chemin de la clé de signature d'une autre, refusée
+-- en tant que: gestionnaire
+-- attendu-erreur: CONNECT_WRITE_FORBIDDEN
+CREATE connect_app:voleuse CONTENT {
+    tenant: auth_organization:alpha, connector: "test_auth", label: "Voleuse", client_id: "x",
+    secret_path: "connect/apps/voleuse/client_secret",
+    signing_key_path: (SELECT VALUE signing_key_path FROM ONLY <record> (SELECT VALUE app FROM ONLY passe:s)),
+    state: "active", created_by: "auth_identity:gestionnaire"
+};
+
+-- test: application créée directement avec une clé déjà dite rangée, refusée
+-- en tant que: gestionnaire
+-- attendu-erreur: CONNECT_WRITE_FORBIDDEN
+CREATE connect_app:menteuse CONTENT {
+    tenant: auth_organization:alpha, connector: "test_auth", label: "Menteuse", client_id: "x",
+    secret_path: "connect/apps/menteuse/client_secret", signing_key_path: "connect/apps/menteuse/signing_key",
+    signing_key_configured: true, state: "active", created_by: "auth_identity:gestionnaire"
+};
+
+-- test: session système : clé notée rangée (fiche du coffre-fort créée par l'hôte) ; application sans signature refusée ; application inconnue
+{
+    LET $app = (SELECT VALUE app FROM ONLY passe:s);
+    LET $row = (SELECT * FROM ONLY type::record($app));
+    LET $fiche = fn::secrets_secret_create({ tenant: "auth_organization:alpha", path: $row.signing_key_path, kind: "signing_key", consumers: ["lyxal_connect"], visibility: "restricted" });
+    LET $stored = fn::connect_app_signing_key_stored({ app: $app });
+    CREATE connect_app:sans_signature CONTENT { tenant: auth_organization:alpha, connector: "autre", label: "Sans signature", client_id: "x", secret_path: "connect/apps/sans_signature/client_secret", created_by: "system" };
+    LET $unsigned = fn::connect_app_signing_key_stored({ app: "connect_app:sans_signature" });
+    LET $unsigned_destroy = fn::connect_app_signing_key_destroy({ app: "connect_app:sans_signature" });
+    LET $unknown = fn::connect_app_signing_key_stored({ app: "connect_app:inconnue" });
+    LET $invalid = fn::connect_app_signing_key_destroy({ app: 12 });
+    RETURN $fiche.ok AND $stored.ok AND $stored.data.signing_key_configured = true
+        AND !string::contains(<string> $stored.data, "PRIVATE")
+        AND $unsigned.error.code = "CONNECT_INVALID_PARAMETERS" AND $unsigned_destroy.error.code = "CONNECT_INVALID_PARAMETERS"
+        AND $unknown.error.code = "CONNECT_APP_NOT_FOUND" AND $invalid.error.code = "CONNECT_INVALID_PARAMETERS";
+};
+
+-- test: application dont la clé de signature est rangée : suppression directe refusée (l'hôte détruit d'abord la clé)
+-- en tant que: gestionnaire
+RETURN fn::connect_app_delete({ app: (SELECT VALUE app FROM ONLY passe:s) }).error.code = "CONNECT_INVALID_PARAMETERS"
+    AND fn::connect_app_get({ app: (SELECT VALUE app FROM ONLY passe:s) }).data.signing_key_configured = true;
+
+-- test: session système : clé gardée tant qu'une connexion non supprimée se sert de l'application, puis détruite dans le coffre-fort ; destruction rejouable
+{
+    LET $app = (SELECT VALUE app FROM ONLY passe:s);
+    LET $row = (SELECT * FROM ONLY type::record($app));
+    CREATE connect_connection:signee CONTENT { tenant: auth_organization:alpha, connector: "test_auth", major: 0, auth_mode: "oauth2_code", app: $row.id, owner: auth_identity:membre, label: "Signée", secret_path: "connect/connections/signee/credentials", state: "active", created_by: "system" };
+    LET $served = fn::connect_app_signing_key_destroy({ app: $app });
+    LET $kept = fn::secrets_secret_get({ tenant: "auth_organization:alpha", path: $row.signing_key_path });
+    UPDATE connect_connection:signee SET state = "deleted";
+    LET $destroyed = fn::connect_app_signing_key_destroy({ app: $app });
+    LET $gone = fn::secrets_secret_get({ tenant: "auth_organization:alpha", path: $row.signing_key_path });
+    LET $again = fn::connect_app_signing_key_destroy({ app: $app });
+    RETURN $served.error.code = "CONNECT_APP_IN_USE" AND $kept.ok
+        AND $destroyed.ok AND $destroyed.data.signing_key_configured = false
+        AND $gone.error.code = "SECRETS_SECRET_NOT_FOUND"
+        AND $again.ok;
+};
+
+-- test: clé détruite : l'application se supprime, chemin du secret client rendu
+-- en tant que: gestionnaire
+{
+    LET $app = (SELECT VALUE app FROM ONLY passe:s);
+    LET $deleted = fn::connect_app_delete({ app: $app });
+    RETURN $deleted.ok AND string::ends_with($deleted.data.secret_path, "/client_secret") AND !record::exists(type::record($app));
 };

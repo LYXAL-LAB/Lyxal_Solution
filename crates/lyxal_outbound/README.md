@@ -101,6 +101,7 @@ module traduit en ses codes : `NOTIFICATION_*` (`provider/mod.rs`), `INFRA_*`
 | Clé d'API en en-tête ou en paramètre, Basic, Bearer | `Auth::ApiKeyHeader`, `ApiKeyQuery`, `Basic`, `Bearer` (appliquée au dernier moment, en-tête marqué sensible) |
 | En-têtes composés (clé en plusieurs parties, PR A7 de `lyxal_connect`) | `Auth::Headers` : plusieurs en-têtes sensibles remplis par l'appelant |
 | Signature AWS Signature Version 4 (PR A7) | `Auth::AwsSigV4` (`SigV4Credentials` : clé d'accès, clé secrète, jeton de session facultatif, région, service) ; `auth::sigv4::sign` appelé à **chaque essai** par `OutboundClient` (date et signature neuves) : requête canonique (chemin encodé deux fois, une fois pour `s3` ; paramètres triés), chaîne de clés HMAC-SHA256 par `lyxal_crypto::sign_external_hmac_sha256`, empreintes par `sha256_hex` ; en-têtes `x-amz-date`, `x-amz-security-token`, `x-amz-content-sha256` (`s3`), `authorization` (sensibles) ; adresse réécrite sous sa forme canonique avant l'envoi (envoyée = signée) ; corps entier signé |
+| Signature HTTP de chaque requête (lot M3 de `lyxal_connect`) | `OutboundRequest::signature(HttpSignature)`, **en plus** de `Auth` (un jeton et une signature vont ensemble) ; `HttpSignature::rsa_sha256(clé, identifiant de clé, en-tête de l'identifiant de requête)` ; `auth::http_signature` signe à **chaque essai** dans `OutboundClient` : `Date` de l'essai, `Digest: SHA-256=<Base64>` des octets envoyés quand il y a un corps, identifiant de requête (UUID v4 par `OsRng`, le même pour les essais d'un envoi), `Signature: keyId, algorithm="rsa-sha256", headers, signature` sur `(request-target)` (méthode en minuscules, chemin et paramètres de l'adresse envoyée), `date`, `digest`, identifiant ; brouillon « HTTP Signatures », RSASSA-PKCS1-v1_5 SHA-256 par `lyxal_crypto::RsaSigningKey::sign_rs256` et `sha256` (aucune primitive propre) ; identifiant de clé hors ASCII visible refusé (`Credentials`) |
 | Application GitHub (PR A7) | `auth::github_app::app_jwt` (JWS RS256 signé par `lyxal_crypto::RsaSigningKey::sign_rs256`, `iss` = identifiant de l'application, `iat` une minute dans le passé, `exp` neuf minutes après) puis `installation_token` (`POST` au point de jeton de l'installation, réponse `{ token, expires_at }` lue en `TokenResponse`, refus en `TokenError::Refused`) |
 | Jeton de session (lot M1 de `lyxal_connect`) | `auth::session::login` (`SessionLogin` : corps JSON `SecretBytes` ou formulaire, en-têtes sensibles, pointeurs JSON du jeton et de sa durée `expires_in` en secondes ou de son échéance `expires_at`, date RFC 3339 ou secondes Unix ; `POST` repris sur `429` seulement et jamais rejoué sur une issue inconnue, réponse bornée lue en `TokenResponse`, refus en `TokenError::Refused`, jeton absent en `InvalidResponse`) et `auth::session::logout` (`POST` ou `DELETE` avec le jeton appliqué par `Auth`) ; aucun état gardé |
 | `client_credentials` | `auth::oauth2::client_credentials` (`ClientAuth::Basic` ou `Post`) |
@@ -121,7 +122,7 @@ suivie). `authorization_url` complète une `Url` quelconque : l'adresse d'autori
 jamais appelée par `lyxal_outbound` (le navigateur y est envoyé), son contrôle reste à l'appelant.
 
 Les secrets restent en `SecretString` ; corps et en-têtes construits sont effacés à la
-libération (`Zeroizing`) ; `Debug` de `Auth` (`Headers` et `AwsSigV4` compris), `SigV4Credentials`, `TokenResponse`, `Pkce`, `OAuthClient`,
+libération (`Zeroizing`) ; `Debug` de `Auth` (`Headers` et `AwsSigV4` compris), `HttpSignature`, `SigV4Credentials`, `TokenResponse`, `Pkce`, `OAuthClient`,
 `OutboundResponse` masqué ; un refus du point de jeton ne rend que le code OAuth réduit
 (`invalid_grant`), jamais sa description.
 
@@ -131,11 +132,13 @@ libération (`Zeroizing`) ; `Debug` de `Auth` (`Headers` et `AwsSigV4` compris),
 l'ordre, `FixedUrl`, débit et pause, recul et `Retry-After`, en-têtes sensibles, JWS, PKCE
 (vecteur RFC 7636 annexe B), lecture des jetons, signature SigV4 (vecteurs de la suite d'essais
 d'AWS, `s3` et jeton de session, portée mal formée refusée), JWT et réponse d'une application
-GitHub, jeton de session (pointeurs, durée, échéance, jeton absent), horodatages ; contre un faux serveur de la boucle locale :
+GitHub, jeton de session (pointeurs, durée, échéance, jeton absent), signature HTTP (vecteur `Digest` et chaîne signée du brouillon, cible et paramètres, identifiant de clé refusé, `Debug` masqué), horodatages (date HTTP) ; contre un faux serveur de la boucle locale :
 authentifications, reprises en lecture, écriture et écriture idempotente, `outcome_unknown`,
 délai, port fermé, réponses trop grandes, annulation, destinations choisies et déclarées
 (épinglage, adresses privées, liste de l'installation), clients de production construits avec la
 configuration TLS de `lyxal_crypto`, formulaires des subventions OAuth, demandes de jeton et de
 révocation vers une adresse saisie (réseau interne, adresse de métadonnées, IP littérale et HTTP
 refusés sans envoi, adresse jamais dans l'erreur ; adresse publique épinglée ; redirection du
-point de jeton jamais suivie).
+point de jeton jamais suivie), signature HTTP de chaque essai vérifiée par la clé publique
+(`RsaPublicKey::verify_rs256` : date et signature neuves à chaque essai, même identifiant de
+requête).

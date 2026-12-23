@@ -16,6 +16,8 @@ use tokio::net::{TcpListener, TcpStream};
 #[derive(Debug, Clone)]
 pub struct Received {
     pub method: String,
+    /// Cible reçue telle quelle (chemin et paramètres encodés).
+    pub target: String,
     pub path: String,
     /// Paramètres décodés, dans l'ordre (un nom peut revenir).
     pub query: Vec<(String, String)>,
@@ -181,6 +183,7 @@ impl Provider {
         let query = pairs(&query);
         self.received.lock().expect("verrou").push(Received {
             method,
+            target: target.clone(),
             path: path.clone(),
             query,
             headers,

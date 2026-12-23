@@ -9,13 +9,14 @@
 --
 -- identité runner: { "id": "connect_runner:runner" }
 
--- test: données : étiquettes, six moyens du catalogue, opérations
+-- test: données : étiquettes, sept moyens du catalogue, opérations
 -- en tant que: runner
 {
     LET $pkg = fn::test_connector_test_auth();
     RETURN $pkg.connector = "test_auth" AND $pkg.functions == []
-        AND $pkg.header.auth.kind == ["github_app_installation", "composite_key", "aws_sigv4", "bearer", "session", "oauth2_client_credentials"]
-        AND $pkg.header.auth.apply == ["bearer", "composite_key", "aws_sigv4", "bearer", "bearer", "bearer"]
+        AND $pkg.header.auth.kind == ["github_app_installation", "composite_key", "aws_sigv4", "bearer", "session", "oauth2_client_credentials", "oauth2_code"]
+        AND $pkg.header.auth.apply == ["bearer", "composite_key", "aws_sigv4", "bearer", "bearer", "bearer", "bearer"]
+        AND $pkg.header.auth[6].request_signature.scheme = "http_signature_rsa_sha256"
         AND array::sort(object::keys($pkg.header.address_labels)) == ["installation_id", "region"]
         AND $pkg.operations.id == ["me_get", "note_create"];
 };

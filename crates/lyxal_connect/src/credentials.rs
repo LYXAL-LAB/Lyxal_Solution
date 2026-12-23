@@ -319,23 +319,9 @@ impl GithubAppKey {
     /// `CONNECT_APP_KEY_INVALID`, sans rien en dire. L'identifiant de l'application est remis tel
     /// quel au Core (`fn::connect_connection_create`) avant tout rangement.
     pub fn parse(app_id: String, private_key: &SecretString) -> ConnectResult<Self> {
-        let invalid =
-            |detail: &'static str| ConnectError::refused(crate::error::APP_KEY_INVALID, detail);
-        if private_key.len() > SERVICE_ACCOUNT_MAX_BYTES {
-            return Err(invalid("clé trop grande"));
-        }
-        let input = || {
-            SecretBytes::new(private_key.expose_secret().as_bytes().to_vec())
-                .map_err(|_| invalid("clé trop longue"))
-        };
-        let key = match RsaSigningKey::import_pkcs8(input()?) {
-            Ok(key) => key,
-            Err(_) => RsaSigningKey::import_pkcs1(input()?)
-                .map_err(|_| invalid("clé privée RSA PKCS#8 ou PKCS#1 illisible"))?,
-        };
         Ok(Self {
             app_id,
-            private_key: pkcs8_pem(&key.export_pkcs8()).map_err(|_| invalid("clé trop longue"))?,
+            private_key: import_rsa_pem(private_key, crate::error::APP_KEY_INVALID)?,
         })
     }
 
@@ -359,6 +345,67 @@ impl GithubAppKey {
             "app_id": self.app_id,
             "private_key": self.private_key.expose_secret(),
         }))
+    }
+
+    /// Clé de signature RS256 (`lyxal_crypto`).
+    pub fn signing_key(&self) -> ConnectResult<RsaSigningKey> {
+        rsa_key(&self.private_key)
+    }
+}
+
+/// Clé privée RSA saisie (texte PEM PKCS#8 ou PKCS#1, 2048 à 4096 bits, 16 Kio au plus) importée
+/// par `lyxal_crypto` et rendue en PEM PKCS#8 (forme remise par `RsaSigningKey::export_pkcs8`),
+/// seule forme rangée. Toute autre forme : `code`, sans rien en dire.
+fn import_rsa_pem(private_key: &SecretString, code: &'static str) -> ConnectResult<SecretString> {
+    let invalid = |detail: &'static str| ConnectError::refused(code, detail);
+    if private_key.len() > SERVICE_ACCOUNT_MAX_BYTES {
+        return Err(invalid("clé trop grande"));
+    }
+    let input = || {
+        SecretBytes::new(private_key.expose_secret().as_bytes().to_vec())
+            .map_err(|_| invalid("clé trop longue"))
+    };
+    let key = match RsaSigningKey::import_pkcs8(input()?) {
+        Ok(key) => key,
+        Err(_) => RsaSigningKey::import_pkcs1(input()?)
+            .map_err(|_| invalid("clé privée RSA PKCS#8 ou PKCS#1 illisible"))?,
+    };
+    pkcs8_pem(&key.export_pkcs8()).map_err(|_| invalid("clé trop longue"))
+}
+
+/// Clé privée RSA de signature des requêtes d'une application (lot M3, décision L50) : rangée
+/// dans `lyxal_secrets` `{ private_key }` au chemin `signing_key_path` de l'application, jamais
+/// lue par SurrealQL ni gardée en mémoire ; `Debug` masqué.
+pub(crate) struct AppSigningKey {
+    private_key: SecretString,
+}
+
+impl fmt::Debug for AppSigningKey {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("AppSigningKey([REDACTED])")
+    }
+}
+
+impl AppSigningKey {
+    /// Clé saisie (texte PEM PKCS#8 ou PKCS#1, 2048 à 4096 bits) importée par `lyxal_crypto` et
+    /// gardée en PEM PKCS#8. Toute autre forme : `CONNECT_SIGNING_KEY_INVALID`, sans rien en dire.
+    pub fn parse(private_key: &SecretString) -> ConnectResult<Self> {
+        Ok(Self {
+            private_key: import_rsa_pem(private_key, crate::error::SIGNING_KEY_INVALID)?,
+        })
+    }
+
+    /// Clé relue dans `lyxal_secrets` ; hors format : `CONNECT_SECRET_UNAVAILABLE`.
+    pub fn from_secret(bytes: &SecretBytes) -> ConnectResult<Self> {
+        Ok(Self {
+            private_key: secret(&parse(bytes)?, "private_key")?
+                .ok_or_else(|| unavailable("clé privée absente"))?,
+        })
+    }
+
+    /// Valeur à ranger dans `lyxal_secrets`.
+    pub fn to_secret(&self) -> ConnectResult<SecretBytes> {
+        encode(json!({ "private_key": self.private_key.expose_secret() }))
     }
 
     /// Clé de signature RS256 (`lyxal_crypto`).
@@ -768,6 +815,46 @@ mod tests {
                     .expect_err("refusée");
             assert_eq!(error.code(), "CONNECT_APP_KEY_INVALID");
         }
+    }
+
+    #[test]
+    fn app_signing_keys_are_imported_kept_in_pkcs8_and_hidden() {
+        use base64::Engine;
+        let generated =
+            RsaSigningKey::generate(lyxal_crypto::RsaModulusBits::Rsa2048).expect("clé");
+        let der = generated.export_pkcs8();
+        let pem = format!(
+            "-----BEGIN PRIVATE KEY-----\n{}\n-----END PRIVATE KEY-----\n",
+            base64::engine::general_purpose::STANDARD.encode(der.expose_secret())
+        );
+        let key = AppSigningKey::parse(&SecretString::new(pem).expect("clé")).expect("clé lue");
+        assert_eq!(format!("{key:?}"), "AppSigningKey([REDACTED])");
+        let stored = key.to_secret().expect("valeur");
+        let again = AppSigningKey::from_secret(&stored).expect("relue");
+        // La clé relue signe comme la clé d'origine, et sa clé publique vérifie
+        let signature = again
+            .signing_key()
+            .expect("clé de signature")
+            .sign_rs256(b"lyxal")
+            .expect("signature");
+        assert!(generated
+            .public_key()
+            .verify_rs256(b"lyxal", &signature)
+            .expect("vérification"));
+        for refused in [
+            "pas une clé".to_string(),
+            "-----BEGIN RSA PRIVATE KEY-----\nMIIB\n-----END RSA PRIVATE KEY-----\n".to_string(),
+            "x".repeat(SERVICE_ACCOUNT_MAX_BYTES + 1),
+        ] {
+            let error = AppSigningKey::parse(&SecretString::new(refused).expect("texte"))
+                .expect_err("refusée");
+            assert_eq!(error.code(), "CONNECT_SIGNING_KEY_INVALID");
+        }
+        let error = AppSigningKey::from_secret(
+            &SecretBytes::new(br#"{"autre":1}"#.to_vec()).expect("valeur"),
+        )
+        .expect_err("hors format");
+        assert_eq!(error.code(), "CONNECT_SECRET_UNAVAILABLE");
     }
 
     #[test]

@@ -10,6 +10,11 @@
 -- saisies (autorisation, jeton, révocation : HTTPS, hôtes permis par http_allowed_hosts et non
 -- refusés par http_denied_hosts), les portées et l'authentification du client ; ils sont fixés à
 -- la création ; l'application est supprimée avec la connexion (fn::connect_app_cleanup).
+-- Signature des requêtes (lot M3, décision L50) : quand un moyen du connecteur déclare
+-- request_signature, l'application porte le chemin de sa clé de signature (signing_key_path).
+-- La clé est lue, importée et rangée par Rust (Connections::store_app_signing_key), qui note
+-- ensuite qu'elle est rangée (fn::connect_app_signing_key_stored) ; elle est détruite avant la
+-- suppression de l'application (fn::connect_app_signing_key_destroy). Aucune valeur ne passe ici.
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_app_view (interne)
@@ -25,11 +30,34 @@ DEFINE FUNCTION OVERWRITE fn::connect_app_view($app: object) -> object {
         settings: $app.settings,
         dedicated: $app.dedicated,
         secret_path: $app.secret_path,
+        signing_key_path: $app.signing_key_path,
+        signing_key_configured: $app.signing_key_configured,
         state: $app.state,
         created_at: $app.created_at,
         updated_at: $app.updated_at
     };
-} COMMENT "Interne : vue publique d'une application (sans secret)";
+} COMMENT "Interne : vue publique d'une application (sans secret) ; signing_key_path : chemin de sa clé de signature des requêtes dans lyxal_secrets (NONE : le connecteur ne signe pas), signing_key_configured : la clé y est rangée";
+
+-- ----------------------------------------------------------------------------
+-- fn::connect_app_methods (interne)
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_app_methods($connector: any) -> any {
+    IF !type::is_string($connector) { RETURN NONE; };
+    LET $definition = fn::connect_definition_current($connector, NONE);
+    RETURN IF $definition IS NOT NONE { $definition.data.auth } ELSE {
+        (SELECT VALUE header.auth FROM connect_package WHERE connector = $connector ORDER BY major DESC LIMIT 1)[0]
+    };
+} COMMENT "Interne : moyens d'authentification d'un connecteur : ceux de la version en service, sinon de l'en-tête du paquet enregistré (contrôlé par Rust), qui n'est installé qu'à la première connexion (décision L36) ; NONE : connecteur inconnu";
+
+-- ----------------------------------------------------------------------------
+-- fn::connect_app_signing_path (interne)
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_app_signing_path($connector: any, $key: string) -> option<string> {
+    LET $methods = fn::connect_app_methods($connector) ?? [];
+    RETURN IF array::any($methods, |$a| $a.request_signature IS NOT NONE) { "connect/apps/" + $key + "/signing_key" } ELSE { NONE };
+} COMMENT "Interne : chemin de la clé de signature des requêtes de l'application de clé $key (connect/apps/<clé>/signing_key) quand un moyen du connecteur déclare request_signature ; NONE sinon";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_app_load (interne)
@@ -74,13 +102,9 @@ DEFINE FUNCTION OVERWRITE fn::connect_app_create($params: object) {
     LET $dedicated = fn::connect_user_chosen($p.connector);
     IF $dedicated AND $p.tenant IS NONE { RETURN fn::connect_invalid($params, { tenant: ["CORE_VALIDATION_REQUIRED"] }); };
     IF !fn::connect_can({ action: "app_manage", tenant: $p.tenant }) { RETURN fn::error_result("CONNECT_PERMISSION_DENIED", $p.language, {}); };
-    -- Moyens d'authentification de la version en service ; sinon de l'en-tête du paquet enregistré
-    -- (contrôlé par Rust), qui n'est installé qu'à la première connexion (décision L36) :
-    -- l'application doit exister avant le parcours OAuth qui installe le paquet
-    LET $definition = fn::connect_definition_current($p.connector, NONE);
-    LET $methods = IF $definition IS NOT NONE { $definition.data.auth } ELSE {
-        (SELECT VALUE header.auth FROM connect_package WHERE connector = $p.connector ORDER BY major DESC LIMIT 1)[0]
-    };
+    -- Moyens de la version en service, sinon de l'en-tête du paquet enregistré : l'application
+    -- doit exister avant le parcours OAuth qui installe le paquet
+    LET $methods = fn::connect_app_methods($p.connector);
     IF $methods IS NONE { RETURN fn::connect_definition_missing($p.connector, NONE, $p.language); };
     IF !array::any($methods, |$a| string::starts_with($a.kind, "oauth2_")) {
         RETURN fn::error_result("CONNECT_DEFINITION_INVALID", $p.language, { connector: $p.connector, reason: "no_oauth" });
@@ -102,12 +126,14 @@ DEFINE FUNCTION OVERWRITE fn::connect_app_create($params: object) {
         settings: $checked.value,
         dedicated: $dedicated,
         secret_path: "connect/apps/" + $key + "/client_secret",
+        signing_key_path: fn::connect_app_signing_path($p.connector, $key),
+        signing_key_configured: false,
         state: "active",
         created_by: fn::connect_caller().actor
     });
     IF $app == NONE { RETURN fn::error_result("CONNECT_WRITE_FORBIDDEN", $p.language, { table: "connect_app" }); };
     RETURN fn::result_ok(fn::connect_app_view($app));
-} COMMENT "Crée une application OAuth ({ tenant (NONE : installation), connector (connecteur à moyen OAuth), label, client_id, settings (non secrets) }) ; rend l'application et le chemin de son secret client dans lyxal_secrets (écrit par l'hôte). Connecteur à adresse choisie (HTTP générique) : application propre à une connexion (dedicated), d'une organisation (tenant exigé), réglages { authorize_url, token_url (exigée), revoke_url (HTTPS, hôtes permis par http_allowed_hosts et non refusés : CONNECT_DESTINATION_FORBIDDEN), scopes, scope_separator (space, comma), client_auth (client_secret_basic, client_secret_post), pkce (S256, none), account_id_pointer, account_label_pointer (compte extérieur dans la réponse du point de jeton) } vérifiés par le Core (CONNECT_INVALID_PARAMETERS, champs settings.*) et fixés à la création. Droit connect.app.manage ; installation : connect.installation.manage";
+} COMMENT "Crée une application OAuth ({ tenant (NONE : installation), connector (connecteur à moyen OAuth), label, client_id, settings (non secrets) }) ; rend l'application et le chemin de son secret client dans lyxal_secrets (écrit par l'hôte). Connecteur dont un moyen déclare request_signature (signature des requêtes) : l'application rend aussi le chemin de sa clé de signature (signing_key_path), que l'hôte importe et range (signing_key_configured faux jusque-là : appels refusés en CONNECT_SIGNING_KEY_INVALID). Connecteur à adresse choisie (HTTP générique) : application propre à une connexion (dedicated), d'une organisation (tenant exigé), réglages { authorize_url, token_url (exigée), revoke_url (HTTPS, hôtes permis par http_allowed_hosts et non refusés : CONNECT_DESTINATION_FORBIDDEN), scopes, scope_separator (space, comma), client_auth (client_secret_basic, client_secret_post), pkce (S256, none), account_id_pointer, account_label_pointer (compte extérieur dans la réponse du point de jeton) } vérifiés par le Core (CONNECT_INVALID_PARAMETERS, champs settings.*) et fixés à la création. Droit connect.app.manage ; installation : connect.installation.manage";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_app_update
@@ -195,6 +221,9 @@ DEFINE FUNCTION OVERWRITE fn::connect_app_delete($params: object) {
     -- Application propre à une connexion : supprimée avec elle, secret client compris
     -- (fn::connect_app_cleanup ; jamais servie : fn::connect_app_discard ou la purge)
     IF $loaded.app.dedicated { RETURN fn::connect_invalid($params, { app: ["CORE_VALIDATION_NOT_ALLOWED"] }); };
+    -- Clé de signature encore rangée : l'hôte la détruit d'abord (fn::connect_app_signing_key_destroy,
+    -- session système) ; supprimer la ligne ici la laisserait dans le coffre-fort
+    IF $loaded.app.signing_key_configured { RETURN fn::connect_invalid($params, { app: ["CORE_VALIDATION_NOT_ALLOWED"] }); };
     -- Une application qui sert encore une connexion non supprimée reste en place : connexions
     -- visibles ici ; connexions invisibles de l'appelant refusées par la référence (connect_connection.app)
     IF array::len(SELECT VALUE id FROM connect_connection WHERE app = $loaded.app.id AND state != "deleted" LIMIT 1) > 0 {
@@ -203,7 +232,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_app_delete($params: object) {
     LET $deleted = (DELETE ONLY $loaded.app.id RETURN BEFORE);
     IF $deleted == NONE { RETURN fn::error_result("CONNECT_WRITE_FORBIDDEN", $loaded.language, { table: "connect_app" }); };
     RETURN fn::result_ok({ app: $deleted.id, secret_path: $deleted.secret_path });
-} COMMENT "Supprime une application ({ app }) qui ne sert plus aucune connexion non supprimée (CONNECT_APP_IN_USE sinon, rendu, ou levé par la référence de connect_connection.app pour une connexion que l'appelant ne voit pas) ; rend le chemin de son secret client, que l'hôte détruit. Application propre à une connexion refusée (CONNECT_INVALID_PARAMETERS) : supprimée avec sa connexion. Droit connect.app.manage ; installation : connect.installation.manage";
+} COMMENT "Supprime une application ({ app }) qui ne sert plus aucune connexion non supprimée (CONNECT_APP_IN_USE sinon, rendu, ou levé par la référence de connect_connection.app pour une connexion que l'appelant ne voit pas) ; rend le chemin de son secret client, que l'hôte détruit. Application propre à une connexion refusée (CONNECT_INVALID_PARAMETERS) : supprimée avec sa connexion. Application dont la clé de signature est encore rangée refusée (CONNECT_INVALID_PARAMETERS) : l'hôte détruit d'abord la clé (Connections::delete_app, fn::connect_app_signing_key_destroy). Droit connect.app.manage ; installation : connect.installation.manage";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_app_choose (interne)
@@ -248,9 +277,11 @@ DEFINE FUNCTION OVERWRITE fn::connect_app_write_allowed($new_row: object) -> boo
     LET $dedicated = fn::connect_user_chosen($new_row.connector);
     RETURN $new_row.created_by = fn::connect_caller().actor
         AND $new_row.secret_path = "connect/apps/" + <string> record::id($new_row.id) + "/client_secret"
+        AND $new_row.signing_key_path = fn::connect_app_signing_path($new_row.connector, <string> record::id($new_row.id))
+        AND !$new_row.signing_key_configured
         AND $new_row.dedicated = $dedicated
         AND (!$dedicated OR ($new_row.tenant IS NOT NONE AND fn::connect_app_chosen_check($new_row.settings).valid AND fn::connect_app_chosen_allowed($new_row.settings, $new_row.tenant)));
-} COMMENT "Interne (garde de connect_app, création hors session système) : vrai si l'auteur est l'appelant, si le chemin du secret client est celui de l'application elle-même (jamais celui d'une autre, que l'hôte écraserait) et si dedicated dit vrai (connecteur à adresse choisie : organisation, réglages vérifiés par le Core, hôtes permis)";
+} COMMENT "Interne (garde de connect_app, création hors session système) : vrai si l'auteur est l'appelant, si le chemin du secret client est celui de l'application elle-même (jamais celui d'une autre, que l'hôte écraserait), si le chemin de la clé de signature est celui de l'application quand son connecteur signe ses requêtes et NONE sinon, si la clé n'est pas dite rangée, et si dedicated dit vrai (connecteur à adresse choisie : organisation, réglages vérifiés par le Core, hôtes permis)";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_user_chosen (interne)
@@ -362,3 +393,57 @@ DEFINE FUNCTION OVERWRITE fn::connect_app_discard($params: object) {
     IF !$cleanup.done { RETURN fn::error_result("CONNECT_SECRET_UNAVAILABLE", $p.language, { cause: $cleanup.code }); };
     RETURN fn::result_ok({ app: $p.app });
 } COMMENT "Session système : retire une application propre à une connexion ({ app }) qu'aucune connexion non supprimée ne sert (connexion qui n'a pas pu être créée ou parcours abandonné) : secret client détruit aussitôt, puis la ligne. CONNECT_APP_IN_USE, CONNECT_INVALID_PARAMETERS (application partagée), refus du coffre-fort : CONNECT_SECRET_UNAVAILABLE (details.cause)";
+
+-- ----------------------------------------------------------------------------
+-- fn::connect_app_signing_key_stored
+-- ----------------------------------------------------------------------------
+-- Session système seulement : l'hôte vient de ranger la clé importée par lyxal_crypto ; le droit
+-- de l'appelant (connect.app.manage) a été contrôlé par la lecture de l'application à son nom.
+
+DEFINE FUNCTION OVERWRITE fn::connect_app_signing_key_stored($params: object) {
+    LET $report = fn::validation_fields_execute($params, {
+        app: { checks: [|$v: any| fn::validation_record($v, "connect_app")], required: true },
+        language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
+    }, "reject");
+    IF !$report.valid { RETURN fn::connect_invalid($params, $report.by_field); };
+    LET $p = $report.value;
+    IF !fn::connect_caller().system { RETURN fn::error_result("CONNECT_PERMISSION_DENIED", $p.language, {}); };
+    LET $app = (SELECT * FROM ONLY $p.app);
+    IF $app == NONE { RETURN fn::error_result("CONNECT_APP_NOT_FOUND", $p.language, {}); };
+    -- Connecteur qui ne signe pas ses requêtes : aucune clé à ranger
+    IF $app.signing_key_path IS NONE { RETURN fn::connect_invalid($params, { app: ["CORE_VALIDATION_NOT_ALLOWED"] }); };
+    LET $updated = (UPDATE ONLY $app.id SET signing_key_configured = true RETURN AFTER);
+    IF $updated == NONE { RETURN fn::error_result("CONNECT_WRITE_FORBIDDEN", $p.language, { table: "connect_app" }); };
+    RETURN fn::result_ok(fn::connect_app_view($updated));
+} COMMENT "Session système : note que la clé de signature des requêtes d'une application ({ app }) est rangée dans lyxal_secrets à son chemin signing_key_path (l'hôte vient de l'y écrire, importée par lyxal_crypto ; aucune valeur ne passe ici) ; rend l'application (signing_key_configured vrai). Application d'un connecteur qui ne signe pas ses requêtes : CONNECT_INVALID_PARAMETERS ; CONNECT_APP_NOT_FOUND";
+
+-- ----------------------------------------------------------------------------
+-- fn::connect_app_signing_key_destroy
+-- ----------------------------------------------------------------------------
+-- Session système seulement : sous un autre appelant, la fiche de la clé peut être invisible et
+-- passerait pour absente.
+
+DEFINE FUNCTION OVERWRITE fn::connect_app_signing_key_destroy($params: object) {
+    LET $report = fn::validation_fields_execute($params, {
+        app: { checks: [|$v: any| fn::validation_record($v, "connect_app")], required: true },
+        language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
+    }, "reject");
+    IF !$report.valid { RETURN fn::connect_invalid($params, $report.by_field); };
+    LET $p = $report.value;
+    IF !fn::connect_caller().system { RETURN fn::error_result("CONNECT_PERMISSION_DENIED", $p.language, {}); };
+    LET $app = (SELECT * FROM ONLY $p.app);
+    IF $app == NONE { RETURN fn::error_result("CONNECT_APP_NOT_FOUND", $p.language, {}); };
+    IF $app.signing_key_path IS NONE { RETURN fn::connect_invalid($params, { app: ["CORE_VALIDATION_NOT_ALLOWED"] }); };
+    -- Une application qui sert encore une connexion non supprimée garde sa clé
+    IF array::len(SELECT VALUE id FROM connect_connection WHERE app = $app.id AND state != "deleted" LIMIT 1) > 0 {
+        RETURN fn::error_result("CONNECT_APP_IN_USE", $p.language, {});
+    };
+    LET $scope = IF $app.tenant IS NONE { {} } ELSE { { tenant: <string> $app.tenant } };
+    LET $fiche = fn::secrets_secret_get(object::extend($scope, { path: $app.signing_key_path }));
+    IF !$fiche.ok AND $fiche.error.code != "SECRETS_SECRET_NOT_FOUND" { RETURN fn::error_result("CONNECT_SECRET_UNAVAILABLE", $p.language, { cause: $fiche.error.code }); };
+    LET $destroyed = IF !$fiche.ok { { ok: true } } ELSE { fn::secrets_consumer_secret_destroy({ secret: <string> $fiche.data.id, consumer: "lyxal_connect" }) };
+    IF !$destroyed.ok { RETURN fn::error_result("CONNECT_SECRET_UNAVAILABLE", $p.language, { cause: $destroyed.error.code }); };
+    LET $updated = (UPDATE ONLY $app.id SET signing_key_configured = false RETURN AFTER);
+    IF $updated == NONE { RETURN fn::error_result("CONNECT_WRITE_FORBIDDEN", $p.language, { table: "connect_app" }); };
+    RETURN fn::result_ok(fn::connect_app_view($updated));
+} COMMENT "Session système : détruit aussitôt la clé de signature des requêtes d'une application ({ app }) qu'aucune connexion non supprimée ne sert (CONNECT_APP_IN_USE), par le contrat public de lyxal_secrets (fiche absente : rien à faire), avant la suppression de l'application ; rend l'application (signing_key_configured faux). Application d'un connecteur qui ne signe pas ses requêtes : CONNECT_INVALID_PARAMETERS ; refus du coffre-fort : CONNECT_SECRET_UNAVAILABLE (details.cause) ; CONNECT_APP_NOT_FOUND";

@@ -450,6 +450,7 @@ impl OAuthFlow {
                             consumed.major,
                             &tokens.access_token,
                             &address,
+                            &consumed.app.to_sql(),
                         )
                         .await
                         .map_err(|error| {

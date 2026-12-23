@@ -1,6 +1,7 @@
 //! Mécanismes d'authentification sans état (§5.5 du plan) : clé d'API en en-tête ou en
 //! paramètre, Basic, Bearer, en-têtes à secrets composés (clé composée, PR A7), signature AWS
-//! Signature Version 4 calculée à chaque essai ([`Auth`], [`sigv4`]), jeton compact JWS
+//! Signature Version 4 calculée à chaque essai ([`Auth`], [`sigv4`]), signature HTTP
+//! `rsa-sha256` de chaque essai, en plus du jeton ([`http_signature`], lot M3), jeton compact JWS
 //! ([`jws_compact`]), OAuth 2.0 ([`oauth2`] : `client_credentials`, assertion JWT RS256 d'un
 //! compte de service, code d'autorisation avec PKCE S256, renouvellement, révocation, jetons
 //! gardés en mémoire), jeton d'installation d'une application GitHub ([`github_app`] : JWT RS256
@@ -13,10 +14,12 @@ mod clock;
 
 pub(crate) use clock::now_unix;
 pub mod github_app;
+pub mod http_signature;
 pub mod oauth2;
 pub mod session;
 pub mod sigv4;
 
+pub use http_signature::HttpSignature;
 pub use sigv4::SigV4Credentials;
 
 use base64::engine::general_purpose::{STANDARD, URL_SAFE_NO_PAD};
