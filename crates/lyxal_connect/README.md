@@ -1123,7 +1123,7 @@ aucune table, aucun code d'erreur nouveau. Aucun compte créé, aucun appel rée
   défaut ; Chorus Pro — `codeRetour` absent des réponses de dépôt, taille réellement admise
   d'un fichier ; Bridge — forme de `next_uri` sur la dernière page.
 
-Décisions prises au lot F1, absentes du plan (**à valider par le CTO**) : plan §17.20.
+Décisions prises au lot F1, absentes du plan (validées par le CTO le 2026-12-23 (délégation)) : plan §17.20.
 
 ## Connecteurs Chorus Pro et Bridge (lot CM2)
 

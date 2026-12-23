@@ -537,7 +537,7 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
   `bearer` ou `api_key_header` ; contrôle des valeurs saisies ; déconnexion sans en-têtes
   joints ; règles ajoutées à `fn::connect_definition_check` ; route de création ; correction du
   moyen « session » (jeton et identité gardés ensemble, plan §17.16 point 17).
-* Décisions prises au lot F1, absentes du plan (plan §17.20), **à valider par le CTO** :
+* Décisions prises au lot F1, absentes du plan (plan §17.20), validées par le CTO le 2026-12-23 (délégation) :
   `pagination.total` aussi sur `offset_limit` et règle de la taille connue avec `page_number` ;
   clés `id_header`, `secret_encoding`, `secret_prefix` et forme de liste `versioned` de la
   vérification `hmac`, secret encodé contrôlé à la création et à la rotation (champs

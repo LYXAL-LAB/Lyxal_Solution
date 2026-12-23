@@ -2373,7 +2373,7 @@ la chaîne stable ; la relecture humaine des points 1, 2 et 4 du §6.3 fixe le d
 
 ## 17. Lot M — moyens d'authentification manquants (validé en partie, voir §17.13)
 
-> **État : validé en partie (§17.13), PR M1, CM1, M2, CM2 et F1 réalisées (CM1 : §17.17, décisions hors plan validées par le CTO le 2026-12-22 (délégation) ; M2 : §17.18, décisions hors plan validées par le CTO le 2026-12-23 (délégation) ; CM2 : §17.19, décisions hors plan validées par le CTO le 2026-12-23 (délégation) ; F1 : §17.20, décisions hors plan à valider par le CTO).** Le gabarit de l'en-tête du jeton
+> **État : validé en partie (§17.13), PR M1, CM1, M2, CM2 et F1 réalisées (CM1 : §17.17, décisions hors plan validées par le CTO le 2026-12-22 (délégation) ; M2 : §17.18, décisions hors plan validées par le CTO le 2026-12-23 (délégation) ; CM2 : §17.19, décisions hors plan validées par le CTO le 2026-12-23 (délégation) ; F1 : §17.20, décisions hors plan validées par le CTO le 2026-12-23 (délégation)).** Le gabarit de l'en-tête du jeton
 > (**L47**) et le moyen « session » (**L48**) sont écrits et décrits par le `README.md`
 > (« Jeton de session et gabarit de l'en-tête du jeton (lot M1) ») ; les écarts sont au §17.16,
 > validés par le CTO le 2026-12-22 (délégation) ; les en-têtes secrets joints à un jeton (**L49**) sont écrits et décrits
@@ -2772,7 +2772,7 @@ M1, M2 et F1 n'ajoutent aucun code : ils réutilisent `CONNECT_REMOTE_AUTH_FAILE
 | 2 | **CM1 — réalisée** (décisions hors plan : §17.17, validées par le CTO le 2026-12-22 (délégation)) | Connecteurs : `evoliz` (généré, 226 opérations), `inpi_rne` (écrit depuis les PDF, 14 lectures), `alma` (généré depuis 17 blocs de la référence, 16 opérations) | — | moyenne |
 | 3 | **M2 — réalisée** (décisions hors plan : §17.18, validées par le CTO le 2026-12-23 (délégation)) | En-têtes secrets joints à un jeton (L49), encodage Base64 d'un en-tête composé | **Chorus Pro** (factures au secteur public), **Bridge** | petite |
 | 4 | **CM2 — réalisée** (décisions hors plan : §17.19, validées par le CTO le 2026-12-23 (délégation)) | Connecteurs : `chorus_pro` (généré depuis la copie publique de betagouv de l'API « Factures », 22 opérations ; autres API reportées, portail PISTE injoignable le 2026-12-23), `bridge` (généré depuis 43 blocs de la référence, 41 opérations) | — | moyenne |
-| 5 | **F1 — réalisée** (décisions hors plan : §17.20, **à valider par le CTO**) | Formats (L51) : Svix, pagination par total, fin par page vide ; reprise de `payfit` (webhooks), `spendesk` (14 listes), `helloasso` (listes à jeton, déclencheur `x-ha-signature`) ; en plus : refus rendu dans un succès et page suivante en adresse relative, `chorus_pro` et `bridge` sans fonction propre | trois connecteurs livrés complétés, deux allégés | petite |
+| 5 | **F1 — réalisée** (décisions hors plan : §17.20, validées par le CTO le 2026-12-23 (délégation)) | Formats (L51) : Svix, pagination par total, fin par page vide ; reprise de `payfit` (webhooks), `spendesk` (14 listes), `helloasso` (listes à jeton, déclencheur `x-ha-signature`) ; en plus : refus rendu dans un succès et page suivante en adresse relative, `chorus_pro` et `bridge` sans fonction propre | trois connecteurs livrés complétés, deux allégés | petite |
 | 6 | **M3** | Signature HTTP (L50) : `lyxal_outbound`, clé de l'application, `test_auth` | **Fintecture** | moyenne |
 | 7 | **CM3** | Connecteur `fintecture` (blocs OpenAPI de la référence, à confirmer) | — | petite |
 | 8 | **F2** | Union GraphQL : style d'erreur, générateur, `swan` régénéré | motif des rejets de Swan | moyenne |
@@ -3216,7 +3216,7 @@ et téléchargés (réponses bornées à 4 Mio), quotas de PISTE ; opérations d
 Bridge appelées avec un jeton d'utilisateur, partage du débit entre connexions d'une même
 application, `next_uri` de la dernière page, durée réelle du jeton.
 
-### 17.20. Exécution de la PR F1 (faite) — décisions hors plan de F1 (**à valider par le CTO**)
+### 17.20. Exécution de la PR F1 (faite) — décisions hors plan de F1 (validées par le CTO le 2026-12-23 (délégation))
 
 Réalisé, sans compte créé ni appel réel : les trois formats du §17.9 (vérification Svix,
 pagination par total, fin par page vide), les deux formats facultatifs demandés avec le lot
@@ -3238,8 +3238,8 @@ d'essai `test_openapi` et `test_echo`. Supprimés : `connectors/chorus_pro/funct
 fonctions de réponse et une aide), `connectors/bridge/functions/` (12 fonctions de réponse et
 leurs aides), le réglage `[functions] response` du générateur.
 
-Décisions prises pendant l'exécution, absentes du plan ou qui le précisent, **à valider par le
-CTO** :
+Décisions prises pendant l'exécution, absentes du plan ou qui le précisent, validées par le CTO le 2026-12-23
+(délégation) :
 
 1. **`pagination.total` aussi sur `offset_limit`** (le §17.9 ne nomme que `page_number`) : le
    plan comptable de Spendesk (`account_list`) se lit par décalage (`offset`, `fetch`) et rend
