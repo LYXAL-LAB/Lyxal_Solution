@@ -1,0 +1,59 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "page": 5,
+    "per_page": 1,
+    "order_by": "id",
+    "order": "asc"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/1/languages",
+    "query": {
+      "page": "5",
+      "per_page": "1",
+      "order_by": "id",
+      "order": "asc"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "result": "success",
+      "data": [
+        {
+          "id": 2,
+          "name": "English",
+          "short_name": "E",
+          "locale": "en_GB",
+          "short_locale": "en"
+        }
+      ],
+      "total": 221,
+      "page": 2,
+      "pages": 15,
+      "items_per_page": 15
+    }
+  },
+  "output": {
+    "languages": [
+      {
+        "id": 2,
+        "name": "English",
+        "short_name": "E",
+        "locale": "en_GB",
+        "short_locale": "en"
+      }
+    ]
+  },
+  "next": {
+    "page": 6
+  }
+}

@@ -2033,5 +2033,61 @@ class LotC7Bis(unittest.TestCase):
             workspace.close()
 
 
+class LotC7Quater(unittest.TestCase):
+    """Lot C7 quater (Infomaniak, OpenAPI 3.1) : paramètre référencé dont le schéma est précisé à
+    côté de la référence (`{"$ref": ".../Page", "schema": {"default": 1}}`)."""
+
+    def test_schema_written_beside_a_parameter_reference_completes_it(self):
+        spec = copy.deepcopy(MINIMAL)
+        spec["components"]["parameters"] = {
+            "PerPage": {"name": "per_page", "in": "query", "schema": {"type": "integer", "maximum": 100}},
+            "OrderBy": {"name": "order_by", "in": "query", "schema": {"type": "string"}},
+            "Lang": {"name": "lang", "in": "query", "schema": {"type": "string", "maxLength": 5}},
+            "Sort": {"name": "sort", "in": "query", "schema": {"type": "string", "enum": ["asc", "desc"]}},
+        }
+        spec["paths"]["/v1/widgets"]["get"]["parameters"] += [
+            {"$ref": "#/components/parameters/PerPage", "schema": {"minimum": 1}},
+            {"$ref": "#/components/parameters/OrderBy", "schema": {"enum": ["name", "id"]}},
+            {"$ref": "#/components/parameters/Lang"},
+            # Schéma qui n'est pas un objet : celui du paramètre référencé reste
+            {"$ref": "#/components/parameters/Sort", "schema": []},
+        ]
+        workspace = Workspace(spec, SETTINGS)
+        try:
+            self.assertEqual(workspace.run(), 0)
+            fields = workspace.operations()["widget_list"]["input"]["fields"]
+            # Type et borne du paramètre référencé gardés, borne écrite à côté ajoutée
+            self.assertEqual(fields["per_page"]["pipeline"],
+                             [{"rule": "integer", "options": {"min_value": 1, "max_value": 100}}])
+            self.assertEqual(fields["order_by"]["pipeline"],
+                             [{"rule": "enum", "options": {"allowed": ["name", "id"], "case_sensitive": True}}])
+            self.assertEqual(fields["sort"]["pipeline"],
+                             [{"rule": "enum", "options": {"allowed": ["asc", "desc"], "case_sensitive": True}}])
+            # Référence seule : inchangée
+            self.assertEqual(fields["lang"]["pipeline"][0]["options"]["max_length"], 5)
+            self.assertEqual(workspace.run("--check"), 0)
+        finally:
+            workspace.close()
+
+    def test_values_written_with_their_quotes_lose_them(self):
+        spec = copy.deepcopy(MINIMAL)
+        spec["paths"]["/v1/widgets"]["get"]["parameters"] += [
+            {"name": "kind", "in": "query", "schema": {"type": "string", "enum": ['"dbaas"', '"kaas"']}},
+            # Une valeur nue dans la liste : rien n'est retiré
+            {"name": "mode", "in": "query", "schema": {"type": "string", "enum": ['"a"', "b"]}},
+        ]
+        workspace = Workspace(spec, SETTINGS)
+        try:
+            self.assertEqual(workspace.run(), 0)
+            fields = workspace.operations()["widget_list"]["input"]["fields"]
+            self.assertEqual(fields["kind"]["pipeline"],
+                             [{"rule": "enum", "options": {"allowed": ["dbaas", "kaas"], "case_sensitive": True}}])
+            self.assertEqual(fields["mode"]["pipeline"][0]["options"]["allowed"], ['"a"', "b"])
+            self.assertIn("guillemets retirés", (workspace.directory / "coverage.md").read_text(encoding="utf-8"))
+            self.assertEqual(workspace.run("--check"), 0)
+        finally:
+            workspace.close()
+
+
 if __name__ == "__main__":
     unittest.main()

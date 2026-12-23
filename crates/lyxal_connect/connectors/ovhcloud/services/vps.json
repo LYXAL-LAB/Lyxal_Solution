@@ -1,0 +1,3481 @@
+{
+  "operations": [
+    {
+      "id": "vps_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les VPS",
+        "en": "List your VPS"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "vps"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vps_datacenter_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les centres de données des VPS",
+        "en": "List all VPS datacenters available for the given country"
+      },
+      "input": {
+        "fields": {
+          "country": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "AC",
+                    "AD",
+                    "AE",
+                    "AF",
+                    "AG",
+                    "AI",
+                    "AL",
+                    "AM",
+                    "AO",
+                    "AQ",
+                    "AR",
+                    "AS",
+                    "AT",
+                    "AU",
+                    "AW",
+                    "AX",
+                    "AZ",
+                    "BA",
+                    "BB",
+                    "BD",
+                    "BE",
+                    "BF",
+                    "BG",
+                    "BH",
+                    "BI",
+                    "BJ",
+                    "BL",
+                    "BM",
+                    "BN",
+                    "BO",
+                    "BQ",
+                    "BR",
+                    "BS",
+                    "BT",
+                    "BW",
+                    "BY",
+                    "BZ",
+                    "CA",
+                    "CC",
+                    "CD",
+                    "CF",
+                    "CG",
+                    "CH",
+                    "CI",
+                    "CK",
+                    "CL",
+                    "CM",
+                    "CN",
+                    "CO",
+                    "CR",
+                    "CU",
+                    "CV",
+                    "CW",
+                    "CX",
+                    "CY",
+                    "CZ",
+                    "DE",
+                    "DG",
+                    "DJ",
+                    "DK",
+                    "DM",
+                    "DO",
+                    "DZ",
+                    "EA",
+                    "EC",
+                    "EE",
+                    "EG",
+                    "EH",
+                    "ER",
+                    "ES",
+                    "ET",
+                    "FI",
+                    "FJ",
+                    "FK",
+                    "FM",
+                    "FO",
+                    "FR",
+                    "GA",
+                    "GB",
+                    "GD",
+                    "GE",
+                    "GF",
+                    "GG",
+                    "GH",
+                    "GI",
+                    "GL",
+                    "GM",
+                    "GN",
+                    "GP",
+                    "GQ",
+                    "GR",
+                    "GS",
+                    "GT",
+                    "GU",
+                    "GW",
+                    "GY",
+                    "HK",
+                    "HN",
+                    "HR",
+                    "HT",
+                    "HU",
+                    "IC",
+                    "ID",
+                    "IE",
+                    "IL",
+                    "IM",
+                    "IN",
+                    "IO",
+                    "IQ",
+                    "IR",
+                    "IS",
+                    "IT",
+                    "JE",
+                    "JM",
+                    "JO",
+                    "JP",
+                    "KE",
+                    "KG",
+                    "KH",
+                    "KI",
+                    "KM",
+                    "KN",
+                    "KP",
+                    "KR",
+                    "KW",
+                    "KY",
+                    "KZ",
+                    "LA",
+                    "LB",
+                    "LC",
+                    "LI",
+                    "LK",
+                    "LR",
+                    "LS",
+                    "LT",
+                    "LU",
+                    "LV",
+                    "LY",
+                    "MA",
+                    "MC",
+                    "MD",
+                    "ME",
+                    "MF",
+                    "MG",
+                    "MH",
+                    "MK",
+                    "ML",
+                    "MM",
+                    "MN",
+                    "MO",
+                    "MP",
+                    "MQ",
+                    "MR",
+                    "MS",
+                    "MT",
+                    "MU",
+                    "MV",
+                    "MW",
+                    "MX",
+                    "MY",
+                    "MZ",
+                    "NA",
+                    "NC",
+                    "NE",
+                    "NF",
+                    "NG",
+                    "NI",
+                    "NL",
+                    "NO",
+                    "NP",
+                    "NR",
+                    "NU",
+                    "NZ",
+                    "OM",
+                    "PA",
+                    "PE",
+                    "PF",
+                    "PG",
+                    "PH",
+                    "PK",
+                    "PL",
+                    "PM",
+                    "PN",
+                    "PR",
+                    "PS",
+                    "PT",
+                    "PW",
+                    "PY",
+                    "QA",
+                    "RE",
+                    "RO",
+                    "RS",
+                    "RU",
+                    "RW",
+                    "SA",
+                    "SB",
+                    "SC",
+                    "SD",
+                    "SE",
+                    "SG",
+                    "SH",
+                    "SI",
+                    "SJ",
+                    "SK",
+                    "SL",
+                    "SM",
+                    "SN",
+                    "SO",
+                    "SR",
+                    "SS",
+                    "ST",
+                    "SV",
+                    "SX",
+                    "SY",
+                    "SZ",
+                    "TA",
+                    "TC",
+                    "TD",
+                    "TF",
+                    "TG",
+                    "TH",
+                    "TJ",
+                    "TK",
+                    "TL",
+                    "TM",
+                    "TN",
+                    "TO",
+                    "TR",
+                    "TT",
+                    "TV",
+                    "TW",
+                    "TZ",
+                    "UA",
+                    "UG",
+                    "UM",
+                    "UNKNOWN",
+                    "US",
+                    "UY",
+                    "UZ",
+                    "VA",
+                    "VC",
+                    "VE",
+                    "VG",
+                    "VI",
+                    "VN",
+                    "VU",
+                    "WF",
+                    "WS",
+                    "XK",
+                    "YE",
+                    "YT",
+                    "ZA",
+                    "ZM",
+                    "ZW"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "vps",
+          "datacenter"
+        ],
+        "query": {
+          "country": "input.country"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vps_order_datacenter_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les centres de données d'une commande de VPS",
+        "en": "List datacenters with priority and stock status for a VPS order"
+      },
+      "input": {
+        "fields": {
+          "os": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "ovh_subsidiary": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "CZ",
+                    "DE",
+                    "ES",
+                    "EU",
+                    "FI",
+                    "FR",
+                    "GB",
+                    "IE",
+                    "IT",
+                    "LT",
+                    "MA",
+                    "NL",
+                    "PL",
+                    "PT",
+                    "SN",
+                    "TN"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "plan_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "vps",
+          "order",
+          "rule",
+          "datacenter"
+        ],
+        "query": {
+          "os": "input.os",
+          "ovhSubsidiary": "input.ovh_subsidiary",
+          "planCode": "input.plan_code"
+        }
+      },
+      "output": {
+        "pointer": "/datacenters",
+        "key": "datacenter"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vps_order_datacenter_list_all",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les centres de données de tous les modèles de VPS",
+        "en": "List datacenters with priority and stock status for every VPS model and storage option"
+      },
+      "input": {
+        "fields": {
+          "ovh_subsidiary": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "CZ",
+                    "DE",
+                    "ES",
+                    "EU",
+                    "FI",
+                    "FR",
+                    "GB",
+                    "IE",
+                    "IT",
+                    "LT",
+                    "MA",
+                    "NL",
+                    "PL",
+                    "PT",
+                    "SN",
+                    "TN"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "plan_codes": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "vps",
+          "order",
+          "rule",
+          "datacenter",
+          "aggregated"
+        ],
+        "query": {
+          "ovhSubsidiary": "input.ovh_subsidiary",
+          "planCodes": "input.plan_codes"
+        }
+      },
+      "output": {
+        "pointer": "/models",
+        "key": "aggregated"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vps_order_os_choice_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les systèmes proposés à la commande d'un VPS",
+        "en": "List OS choices and availability status for a VPS order"
+      },
+      "input": {
+        "fields": {
+          "datacenter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "os": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "vps",
+          "order",
+          "rule",
+          "osChoices"
+        ],
+        "query": {
+          "datacenter": "input.datacenter",
+          "os": "input.os"
+        }
+      },
+      "output": {
+        "pointer": "/choices",
+        "key": "os_choices"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vps_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un VPS",
+        "en": "Get information about a specific VPS"
+      },
+      "input": {
+        "fields": {
+          "service_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "vps",
+          "input.service_name"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vps_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un VPS",
+        "en": "Edit properties of the given VPS"
+      },
+      "input": {
+        "fields": {
+          "service_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "display_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "keymap": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr",
+                    "us"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "netboot_mode": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "distant",
+                    "local",
+                    "rescue"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sla_monitoring": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "vps",
+          "input.service_name"
+        ],
+        "body": {
+          "json": {
+            "displayName": "input.display_name",
+            "keymap": "input.keymap",
+            "netbootMode": "input.netboot_mode",
+            "slaMonitoring": "input.sla_monitoring"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vps_snapshot_abort",
+      "effect": "write",
+      "labels": {
+        "fr": "Interrompre un instantané ou une sauvegarde en cours",
+        "en": "Abort an ongoing snapshot or automated backup operation for this VPS"
+      },
+      "input": {
+        "fields": {
+          "service_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "vps",
+          "input.service_name",
+          "abortSnapshot"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vps_automated_backup_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la sauvegarde automatique d'un VPS",
+        "en": "Retrieve automated backup settings for this VPS"
+      },
+      "input": {
+        "fields": {
+          "service_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "vps",
+          "input.service_name",
+          "automatedBackup"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vps_automated_backup_attached_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les sauvegardes attachées à un VPS",
+        "en": "List backups currently attached to this VPS"
+      },
+      "input": {
+        "fields": {
+          "service_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "vps",
+          "input.service_name",
+          "automatedBackup",
+          "attachedBackup"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vps_automated_backup_detach",
+      "effect": "write",
+      "labels": {
+        "fr": "Détacher une sauvegarde restaurée d'un VPS",
+        "en": "Unmount a restored backup from this VPS and return an asynchronous task"
+      },
+      "input": {
+        "fields": {
+          "service_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "restore_point": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "vps",
+          "input.service_name",
+          "automatedBackup",
+          "detachBackup"
+        ],
+        "body": {
+          "json": {
+            "restorePoint": "input.restore_point"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vps_automated_backup_reschedule",
+      "effect": "write",
+      "labels": {
+        "fr": "Changer l'heure de la sauvegarde automatique",
+        "en": "Change the scheduled time of the daily automated backup and return an asynchronous task"
+      },
+      "input": {
+        "fields": {
+          "service_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "schedule": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "vps",
+          "input.service_name",
+          "automatedBackup",
+          "reschedule"
+        ],
+        "body": {
+          "json": {
+            "schedule": "input.schedule"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vps_automated_backup_restore",
+      "effect": "write",
+      "labels": {
+        "fr": "Restaurer un VPS depuis une sauvegarde automatique",
+        "en": "Restore this VPS from a given restore point and return an asynchronous task"
+      },
+      "input": {
+        "fields": {
+          "service_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "change_password": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "restore_point": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "file",
+                    "full"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "vps",
+          "input.service_name",
+          "automatedBackup",
+          "restore"
+        ],
+        "body": {
+          "json": {
+            "changePassword": "input.change_password",
+            "restorePoint": "input.restore_point",
+            "type": "input.type"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vps_automated_backup_restore_point_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les points de restauration d'un VPS",
+        "en": "List available restore points for the automated backup"
+      },
+      "input": {
+        "fields": {
+          "service_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "state": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "available",
+                    "restored",
+                    "restoring"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "vps",
+          "input.service_name",
+          "automatedBackup",
+          "restorePoints"
+        ],
+        "query": {
+          "state": "input.state"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vps_available_upgrade_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les modèles vers lesquels faire évoluer un VPS",
+        "en": "List models this VPS can be upgraded to"
+      },
+      "input": {
+        "fields": {
+          "service_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "vps",
+          "input.service_name",
+          "availableUpgrade"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vps_backup_ftp_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la configuration du FTP de sauvegarde",
+        "en": "Retrieve Backup FTP configuration for this VPS"
+      },
+      "input": {
+        "fields": {
+          "service_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "vps",
+          "input.service_name",
+          "backupftp"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vps_backup_ftp_access_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les accès au FTP de sauvegarde",
+        "en": "List Backup FTP ACL entries for this VPS"
+      },
+      "input": {
+        "fields": {
+          "service_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "vps",
+          "input.service_name",
+          "backupftp",
+          "access"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vps_backup_ftp_access_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un accès au FTP de sauvegarde",
+        "en": "Create a new Backup FTP ACL entry and return an asynchronous task"
+      },
+      "input": {
+        "fields": {
+          "service_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "cifs": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "ftp": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "ip_block": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "nfs": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "vps",
+          "input.service_name",
+          "backupftp",
+          "access"
+        ],
+        "body": {
+          "json": {
+            "cifs": "input.cifs",
+            "ftp": "input.ftp",
+            "ipBlock": "input.ip_block",
+            "nfs": "input.nfs"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vps_backup_ftp_access_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un accès au FTP de sauvegarde",
+        "en": "Retrieve a specific Backup FTP ACL entry"
+      },
+      "input": {
+        "fields": {
+          "ip_block": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "service_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "vps",
+          "input.service_name",
+          "backupftp",
+          "access",
+          "input.ip_block"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vps_backup_ftp_access_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un accès au FTP de sauvegarde",
+        "en": "Update a Backup FTP ACL entry"
+      },
+      "input": {
+        "fields": {
+          "ip_block": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "service_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "cifs": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "ftp": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "nfs": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "vps",
+          "input.service_name",
+          "backupftp",
+          "access",
+          "input.ip_block"
+        ],
+        "body": {
+          "json": {
+            "cifs": "input.cifs",
+            "ftp": "input.ftp",
+            "nfs": "input.nfs"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vps_backup_ftp_access_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Révoquer un accès au FTP de sauvegarde",
+        "en": "Revoke a Backup FTP ACL entry and return an asynchronous task"
+      },
+      "input": {
+        "fields": {
+          "ip_block": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "service_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "vps",
+          "input.service_name",
+          "backupftp",
+          "access",
+          "input.ip_block"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vps_backup_ftp_authorizable_block_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les blocs d'adresses autorisables au FTP de sauvegarde",
+        "en": "List IP blocks that can be used in the Backup FTP ACL"
+      },
+      "input": {
+        "fields": {
+          "service_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "vps",
+          "input.service_name",
+          "backupftp",
+          "authorizableBlocks"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vps_contact_change",
+      "effect": "write",
+      "labels": {
+        "fr": "Changer les contacts d'un VPS",
+        "en": "Initiate a contact change procedure for this VPS service"
+      },
+      "input": {
+        "fields": {
+          "service_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "contact_admin": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "contact_billing": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "contact_tech": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "vps",
+          "input.service_name",
+          "changeContact"
+        ],
+        "body": {
+          "json": {
+            "contactAdmin": "input.contact_admin",
+            "contactBilling": "input.contact_billing",
+            "contactTech": "input.contact_tech"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vps_snapshot_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un instantané d'un VPS",
+        "en": "Create a snapshot of this VPS (requires the snapshot option and no existing snapshot); returns an asynchronous task"
+      },
+      "input": {
+        "fields": {
+          "service_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "vps",
+          "input.service_name",
+          "createSnapshot"
+        ],
+        "body": {
+          "json": {
+            "description": "input.description"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vps_datacenter_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le centre de données d'un VPS",
+        "en": "Retrieve the datacenter information for this VPS"
+      },
+      "input": {
+        "fields": {
+          "service_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "vps",
+          "input.service_name",
+          "datacenter"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vps_disk_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les disques d'un VPS",
+        "en": "List disks attached to this VPS"
+      },
+      "input": {
+        "fields": {
+          "service_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "vps",
+          "input.service_name",
+          "disks"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vps_disk_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un disque d'un VPS",
+        "en": "Retrieve details about a specific disk attached to this VPS"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "service_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "vps",
+          "input.service_name",
+          "disks",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vps_disk_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un disque d'un VPS",
+        "en": "Update disk properties for this VPS"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "service_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "low_free_space_threshold": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "monitoring": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "vps",
+          "input.service_name",
+          "disks",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "lowFreeSpaceThreshold": "input.low_free_space_threshold",
+            "monitoring": "input.monitoring"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vps_disk_monitoring_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les statistiques d'un disque",
+        "en": "Retrieve disk monitoring statistics for this VPS over a given period"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "period": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "lastday",
+                    "lastmonth",
+                    "lastweek",
+                    "lastyear",
+                    "today"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "service_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "max",
+                    "used"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "vps",
+          "input.service_name",
+          "disks",
+          "input.id",
+          "monitoring"
+        ],
+        "query": {
+          "period": "input.period",
+          "type": "input.type"
+        }
+      },
+      "output": {
+        "pointer": "/values",
+        "key": "monitoring"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vps_disk_use_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'occupation d'un disque",
+        "en": "Retrieve current disk usage metrics for this VPS"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "service_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "max",
+                    "used"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "vps",
+          "input.service_name",
+          "disks",
+          "input.id",
+          "use"
+        ],
+        "query": {
+          "type": "input.type"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vps_image_available_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les images disponibles pour un VPS",
+        "en": "List images available for this VPS"
+      },
+      "input": {
+        "fields": {
+          "service_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "vps",
+          "input.service_name",
+          "images",
+          "available"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vps_image_available_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une image disponible pour un VPS",
+        "en": "Retrieve details about a specific image available for this VPS"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "service_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "vps",
+          "input.service_name",
+          "images",
+          "available",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vps_image_current_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'image installée sur un VPS",
+        "en": "Retrieve the currently installed image on this VPS"
+      },
+      "input": {
+        "fields": {
+          "service_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "vps",
+          "input.service_name",
+          "images",
+          "current"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vps_ip_country_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les pays de géolocalisation d'adresse IP",
+        "en": "List the available countries for IP geolocation (GeoIP) on this VPS"
+      },
+      "input": {
+        "fields": {
+          "service_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "vps",
+          "input.service_name",
+          "ipCountryAvailable"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vps_ip_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les adresses IP d'un VPS",
+        "en": "List IPs attached to this VPS"
+      },
+      "input": {
+        "fields": {
+          "service_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "vps",
+          "input.service_name",
+          "ips"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vps_ip_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une adresse IP d'un VPS",
+        "en": "Retrieve details about a specific IP attached to this VPS"
+      },
+      "input": {
+        "fields": {
+          "ip_address": {
+            "pipeline": [
+              {
+                "rule": "ip",
+                "options": {
+                  "version": "ipv4"
+                }
+              }
+            ],
+            "required": true
+          },
+          "service_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "vps",
+          "input.service_name",
+          "ips",
+          "input.ip_address"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vps_ip_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une adresse IP d'un VPS",
+        "en": "Update IP properties for this VPS"
+      },
+      "input": {
+        "fields": {
+          "ip_address": {
+            "pipeline": [
+              {
+                "rule": "ip",
+                "options": {
+                  "version": "ipv4"
+                }
+              }
+            ],
+            "required": true
+          },
+          "service_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "reverse": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "vps",
+          "input.service_name",
+          "ips",
+          "input.ip_address"
+        ],
+        "body": {
+          "json": {
+            "reverse": "input.reverse"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vps_ip_release",
+      "effect": "write",
+      "labels": {
+        "fr": "Libérer une adresse IP supplémentaire d'un VPS",
+        "en": "Release an additional IP attached to this VPS"
+      },
+      "input": {
+        "fields": {
+          "ip_address": {
+            "pipeline": [
+              {
+                "rule": "ip",
+                "options": {
+                  "version": "ipv4"
+                }
+              }
+            ],
+            "required": true
+          },
+          "service_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "vps",
+          "input.service_name",
+          "ips",
+          "input.ip_address"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vps_migration_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la migration d'un VPS 2020 vers 2025",
+        "en": "Retrieve information about the possible/ongoing migration from VPS 2020 to VPS 2025"
+      },
+      "input": {
+        "fields": {
+          "service_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "vps",
+          "input.service_name",
+          "migration2020"
+        ]
+      },
+      "output": {
+        "pointer": "/availablePlans",
+        "key": "migration2020"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vps_migration_request",
+      "effect": "write",
+      "labels": {
+        "fr": "Demander la migration d'un VPS 2020 vers 2025",
+        "en": "Request to be queued for migration from VPS 2020 to VPS 2025"
+      },
+      "input": {
+        "fields": {
+          "service_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "plan": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "vps",
+          "input.service_name",
+          "migration2020"
+        ],
+        "body": {
+          "json": {
+            "plan": "input.plan"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vps_migration_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier la migration d'un VPS 2020 vers 2025",
+        "en": "Update migration parameters for the VPS 2020 to VPS 2025 migration"
+      },
+      "input": {
+        "fields": {
+          "service_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "vps",
+          "input.service_name",
+          "migration2020"
+        ],
+        "body": {
+          "json": {
+            "date": "input.date"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vps_migration_cancel",
+      "effect": "write",
+      "labels": {
+        "fr": "Annuler la migration d'un VPS 2020 vers 2025",
+        "en": "Cancel the migration request from VPS 2020 to VPS 2025"
+      },
+      "input": {
+        "fields": {
+          "service_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "vps",
+          "input.service_name",
+          "migration2020"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vps_option_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les options d'un VPS",
+        "en": "List options attached to this VPS"
+      },
+      "input": {
+        "fields": {
+          "service_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "vps",
+          "input.service_name",
+          "option"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vps_option_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une option d'un VPS",
+        "en": "Retrieve details about a specific option attached to this VPS"
+      },
+      "input": {
+        "fields": {
+          "option": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "additionalDisk",
+                    "automatedBackup",
+                    "cpanel",
+                    "ftpbackup",
+                    "plesk",
+                    "snapshot",
+                    "veeam",
+                    "windows"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "service_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "vps",
+          "input.service_name",
+          "option",
+          "input.option"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vps_reboot",
+      "effect": "write",
+      "labels": {
+        "fr": "Redémarrer un VPS",
+        "en": "Request a reboot of the VPS"
+      },
+      "input": {
+        "fields": {
+          "service_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "vps",
+          "input.service_name",
+          "reboot"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vps_rebuild",
+      "effect": "write",
+      "labels": {
+        "fr": "Réinstaller un VPS",
+        "en": "Rebuild (reinstall) this VPS and return an asynchronous task"
+      },
+      "input": {
+        "fields": {
+          "service_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "do_not_send_password": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "image_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "install_rtm": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "post_install_script": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "public_ssh_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "ssh_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "vps",
+          "input.service_name",
+          "rebuild"
+        ],
+        "body": {
+          "json": {
+            "doNotSendPassword": "input.do_not_send_password",
+            "imageId": "input.image_id",
+            "installRTM": "input.install_rtm",
+            "postInstallScript": "input.post_install_script",
+            "publicSshKey": "input.public_ssh_key",
+            "sshKey": "input.ssh_key"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vps_secondary_dns_domain_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les domaines du DNS secondaire d'un VPS",
+        "en": "List domains configured on secondary DNS for this VPS"
+      },
+      "input": {
+        "fields": {
+          "service_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "vps",
+          "input.service_name",
+          "secondaryDnsDomains"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vps_secondary_dns_domain_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter un domaine au DNS secondaire d'un VPS",
+        "en": "Add a domain to the secondary DNS configuration"
+      },
+      "input": {
+        "fields": {
+          "service_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "domain": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "ip": {
+            "pipeline": [
+              {
+                "rule": "ip",
+                "options": {
+                  "version": "ipv4"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "vps",
+          "input.service_name",
+          "secondaryDnsDomains"
+        ],
+        "body": {
+          "json": {
+            "domain": "input.domain",
+            "ip": "input.ip"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vps_secondary_dns_domain_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un domaine du DNS secondaire d'un VPS",
+        "en": "Retrieve the secondary DNS configuration for a specific domain"
+      },
+      "input": {
+        "fields": {
+          "domain": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "service_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "vps",
+          "input.service_name",
+          "secondaryDnsDomains",
+          "input.domain"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vps_secondary_dns_domain_remove",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer un domaine du DNS secondaire d'un VPS",
+        "en": "Remove this domain from the secondary DNS configuration"
+      },
+      "input": {
+        "fields": {
+          "domain": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "service_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "vps",
+          "input.service_name",
+          "secondaryDnsDomains",
+          "input.domain"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vps_secondary_dns_domain_server_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le serveur de noms d'un domaine du DNS secondaire",
+        "en": "Retrieve the authoritative name server information for this secondary DNS domain"
+      },
+      "input": {
+        "fields": {
+          "domain": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "service_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "vps",
+          "input.service_name",
+          "secondaryDnsDomains",
+          "input.domain",
+          "dnsServer"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vps_secondary_dns_name_server_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le serveur de noms secondaire disponible",
+        "en": "Retrieve the secondary DNS name server available for this VPS"
+      },
+      "input": {
+        "fields": {
+          "service_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "vps",
+          "input.service_name",
+          "secondaryDnsNameServerAvailable"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vps_service_info_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'abonnement d'un VPS",
+        "en": "Retrieve the service information for this VPS"
+      },
+      "input": {
+        "fields": {
+          "service_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "vps",
+          "input.service_name",
+          "serviceInfos"
+        ]
+      },
+      "output": {
+        "pointer": "/possibleRenewPeriod",
+        "key": "service_infos"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vps_service_info_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier le renouvellement d'un VPS",
+        "en": "Update the service information for this VPS"
+      },
+      "input": {
+        "fields": {
+          "service_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "renew": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "automatic": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "deleteAtExpiration": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "forced": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "manualPayment": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "period": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "vps",
+          "input.service_name",
+          "serviceInfos"
+        ],
+        "body": {
+          "json": {
+            "renew": "input.renew"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vps_snapshot_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'instantané d'un VPS",
+        "en": "Retrieve information about the current VPS snapshot"
+      },
+      "input": {
+        "fields": {
+          "service_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "vps",
+          "input.service_name",
+          "snapshot"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vps_snapshot_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier l'instantané d'un VPS",
+        "en": "Update the VPS snapshot properties"
+      },
+      "input": {
+        "fields": {
+          "service_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "vps",
+          "input.service_name",
+          "snapshot"
+        ],
+        "body": {
+          "json": {
+            "description": "input.description"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vps_snapshot_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer l'instantané d'un VPS",
+        "en": "Delete the VPS snapshot and return an asynchronous task"
+      },
+      "input": {
+        "fields": {
+          "service_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "vps",
+          "input.service_name",
+          "snapshot"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vps_snapshot_revert",
+      "effect": "write",
+      "labels": {
+        "fr": "Rétablir un VPS depuis son instantané",
+        "en": "Revert this VPS to the specified snapshot and return an asynchronous task"
+      },
+      "input": {
+        "fields": {
+          "service_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "vps",
+          "input.service_name",
+          "snapshot",
+          "revert"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vps_start",
+      "effect": "write",
+      "labels": {
+        "fr": "Démarrer un VPS",
+        "en": "Start the VPS (power on) and return an asynchronous task"
+      },
+      "input": {
+        "fields": {
+          "service_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "vps",
+          "input.service_name",
+          "start"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vps_stop",
+      "effect": "write",
+      "labels": {
+        "fr": "Arrêter un VPS",
+        "en": "Stop the VPS (power off) and return an asynchronous task"
+      },
+      "input": {
+        "fields": {
+          "service_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "vps",
+          "input.service_name",
+          "stop"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vps_task_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les tâches d'un VPS",
+        "en": "List tasks associated with this VPS"
+      },
+      "input": {
+        "fields": {
+          "service_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "state": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "blocked",
+                    "cancelled",
+                    "doing",
+                    "done",
+                    "error",
+                    "paused",
+                    "todo",
+                    "waitingAck"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "addVeeamBackupJob",
+                    "changeRootPassword",
+                    "createSnapshot",
+                    "deleteSnapshot",
+                    "deliverVm",
+                    "getConsoleUrl",
+                    "internalTask",
+                    "migrate",
+                    "openConsoleAccess",
+                    "provisioningAdditionalIp",
+                    "reOpenVm",
+                    "rebootVm",
+                    "reinstallVm",
+                    "removeVeeamBackup",
+                    "rescheduleAutoBackup",
+                    "restoreFullVeeamBackup",
+                    "restoreVeeamBackup",
+                    "restoreVm",
+                    "revertSnapshot",
+                    "setMonitoring",
+                    "setNetboot",
+                    "startVm",
+                    "stopVm",
+                    "upgradeVm"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "vps",
+          "input.service_name",
+          "tasks"
+        ],
+        "query": {
+          "state": "input.state",
+          "type": "input.type"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vps_task_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une tâche d'un VPS",
+        "en": "Retrieve details about a specific task for this VPS"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "service_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "vps",
+          "input.service_name",
+          "tasks",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vps_terminate",
+      "effect": "write",
+      "labels": {
+        "fr": "Demander la résiliation d'un VPS",
+        "en": "Request termination of this VPS service"
+      },
+      "input": {
+        "fields": {
+          "service_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "vps",
+          "input.service_name",
+          "terminate"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

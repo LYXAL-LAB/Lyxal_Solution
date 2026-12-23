@@ -1,0 +1,536 @@
+{
+  "operations": [
+    {
+      "id": "marketplace_category_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les catégories d'images",
+        "en": "List existing image categories"
+      },
+      "input": {
+        "fields": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "marketplace",
+          "v2",
+          "categories"
+        ],
+        "query": {
+          "page_size": "input.page_size",
+          "page": "input.page"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/categories",
+        "key": "categories"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "marketplace_category_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une catégorie d'images",
+        "en": "Get a specific category"
+      },
+      "input": {
+        "fields": {
+          "category_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "marketplace",
+          "v2",
+          "categories",
+          "input.category_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "marketplace_image_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les images du catalogue",
+        "en": "List marketplace images"
+      },
+      "input": {
+        "fields": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "name_asc",
+                    "name_desc",
+                    "created_at_asc",
+                    "created_at_desc",
+                    "updated_at_asc",
+                    "updated_at_desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "arch": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "category": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_eol": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "marketplace",
+          "v2",
+          "images"
+        ],
+        "query": {
+          "page_size": "input.page_size",
+          "page": "input.page",
+          "order_by": "input.order_by",
+          "arch": "input.arch",
+          "category": "input.category",
+          "include_eol": "input.include_eol"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/images",
+        "key": "images"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "marketplace_image_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une image du catalogue",
+        "en": "Get a specific marketplace image"
+      },
+      "input": {
+        "fields": {
+          "image_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "marketplace",
+          "v2",
+          "images",
+          "input.image_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "marketplace_local_image_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les images locales d'une image ou d'une version",
+        "en": "List local images from a specific image or version"
+      },
+      "input": {
+        "fields": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "type_asc",
+                    "type_desc",
+                    "created_at_asc",
+                    "created_at_desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "arch": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "unknown_type",
+                    "instance_local",
+                    "instance_sbs"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "image_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "version_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "image_label": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "marketplace",
+          "v2",
+          "local-images"
+        ],
+        "query": {
+          "page_size": "input.page_size",
+          "page": "input.page",
+          "order_by": "input.order_by",
+          "zone": "input.zone",
+          "arch": "input.arch",
+          "type": "input.type",
+          "image_id": "input.image_id",
+          "version_id": "input.version_id",
+          "image_label": "input.image_label"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/local_images",
+        "key": "local_images"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "marketplace_local_image_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une image locale",
+        "en": "Get a specific local image by ID"
+      },
+      "input": {
+        "fields": {
+          "local_image_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "marketplace",
+          "v2",
+          "local-images",
+          "input.local_image_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "marketplace_version_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les versions d'une image",
+        "en": "List versions of an Image"
+      },
+      "input": {
+        "fields": {
+          "image_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created_at_asc",
+                    "created_at_desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "marketplace",
+          "v2",
+          "versions"
+        ],
+        "query": {
+          "image_id": "input.image_id",
+          "page_size": "input.page_size",
+          "page": "input.page",
+          "order_by": "input.order_by"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/versions",
+        "key": "versions"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "marketplace_version_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une version d'image",
+        "en": "Get a specific image version"
+      },
+      "input": {
+        "fields": {
+          "version_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "marketplace",
+          "v2",
+          "versions",
+          "input.version_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

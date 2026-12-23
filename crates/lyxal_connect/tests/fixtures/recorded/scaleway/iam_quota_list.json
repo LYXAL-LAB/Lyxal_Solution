@@ -1,0 +1,63 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "organization_id": "exemple",
+    "page_size": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/iam/v1alpha1/quota",
+    "query": {
+      "page_size": "1",
+      "organization_id": "exemple"
+    },
+    "headers": {
+      "x-auth-token": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "quota": [
+        {
+          "name": "exemple",
+          "limit": 1,
+          "unlimited": false,
+          "pretty_name": "exemple",
+          "unit": "exemple",
+          "description": "exemple",
+          "locality_type": "global",
+          "limits": [
+            {}
+          ],
+          "srn": "exemple"
+        }
+      ],
+      "total_count": 1
+    }
+  },
+  "output": {
+    "quota": [
+      {
+        "name": "exemple",
+        "limit": 1,
+        "unlimited": false,
+        "pretty_name": "exemple",
+        "unit": "exemple",
+        "description": "exemple",
+        "locality_type": "global",
+        "limits": [
+          {}
+        ],
+        "srn": "exemple"
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

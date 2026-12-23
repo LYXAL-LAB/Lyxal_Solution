@@ -1,0 +1,125 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "public_cloud_id": 1,
+    "public_cloud_project_id": 1,
+    "page": 5,
+    "per_page": 1,
+    "order": "asc"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/1/public_clouds/1/projects/1/kaas",
+    "query": {
+      "page": "5",
+      "per_page": "1",
+      "order": "asc"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "result": "success",
+      "data": [
+        {
+          "kaas_id": 56321,
+          "public_cloud_id": 12345,
+          "public_cloud_project_id": 25454,
+          "name": "Super Kube",
+          "open_stack_name": "pck-12345",
+          "region": "rc3-a",
+          "kubernetes_version": "1.30",
+          "status": "Active",
+          "pack": {
+            "kaas_pack_id": 1,
+            "name": "shared",
+            "description": "exemple",
+            "price_per_hour": [],
+            "limit_per_project": 1,
+            "is_active": "true"
+          },
+          "project": {
+            "id": 56321,
+            "public_cloud_id": 12345,
+            "name": "Super Project",
+            "open_stack_name": "PCP-SUPER123"
+          },
+          "tags": [
+            {
+              "id": 1234,
+              "name": "My tag name",
+              "color": 4
+            }
+          ],
+          "instances": {
+            "total": 30,
+            "used": 25,
+            "fixed": 10,
+            "minimum_autoscaled": 5,
+            "maximum_autoscaled": 15,
+            "minimum_available_instances": 1,
+            "maximum_available_instances": 5
+          }
+        }
+      ],
+      "total": 221,
+      "page": 2,
+      "pages": 15,
+      "items_per_page": 15
+    }
+  },
+  "output": {
+    "kaas": [
+      {
+        "kaas_id": 56321,
+        "public_cloud_id": 12345,
+        "public_cloud_project_id": 25454,
+        "name": "Super Kube",
+        "open_stack_name": "pck-12345",
+        "region": "rc3-a",
+        "kubernetes_version": "1.30",
+        "status": "Active",
+        "pack": {
+          "kaas_pack_id": 1,
+          "name": "shared",
+          "description": "exemple",
+          "price_per_hour": [],
+          "limit_per_project": 1,
+          "is_active": "true"
+        },
+        "project": {
+          "id": 56321,
+          "public_cloud_id": 12345,
+          "name": "Super Project",
+          "open_stack_name": "PCP-SUPER123"
+        },
+        "tags": [
+          {
+            "id": 1234,
+            "name": "My tag name",
+            "color": 4
+          }
+        ],
+        "instances": {
+          "total": 30,
+          "used": 25,
+          "fixed": 10,
+          "minimum_autoscaled": 5,
+          "maximum_autoscaled": 15,
+          "minimum_available_instances": 1,
+          "maximum_available_instances": 5
+        }
+      }
+    ]
+  },
+  "next": {
+    "page": 6
+  }
+}

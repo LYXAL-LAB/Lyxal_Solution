@@ -1,0 +1,791 @@
+{
+  "operations": [
+    {
+      "id": "billing_consumption_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la consommation du mois",
+        "en": "Get monthly consumption"
+      },
+      "input": {
+        "fields": {
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "updated_at_desc",
+                    "updated_at_asc",
+                    "category_name_desc",
+                    "category_name_asc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "category_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "billing_period": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "billing",
+          "v2beta1",
+          "consumptions"
+        ],
+        "query": {
+          "order_by": "input.order_by",
+          "page": "input.page",
+          "page_size": "input.page_size",
+          "category_name": "input.category_name",
+          "billing_period": "input.billing_period",
+          "organization_id": "input.organization_id",
+          "project_id": "input.project_id"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/consumptions",
+        "key": "consumptions"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "billing_discount_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les remises",
+        "en": "List discounts"
+      },
+      "input": {
+        "fields": {
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "creation_date_desc",
+                    "creation_date_asc",
+                    "start_date_desc",
+                    "start_date_asc",
+                    "stop_date_desc",
+                    "stop_date_asc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "billing",
+          "v2beta1",
+          "discounts"
+        ],
+        "query": {
+          "order_by": "input.order_by",
+          "page": "input.page",
+          "page_size": "input.page_size",
+          "organization_id": "input.organization_id"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/discounts",
+        "key": "discounts"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "billing_invoice_export",
+      "effect": "read",
+      "labels": {
+        "fr": "Exporter les factures (fichier)",
+        "en": "Export invoices"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "billing_period_start_after": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "billing_period_start_before": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "invoice_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "unknown_type",
+                    "periodic",
+                    "purchase",
+                    "credit_note"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "invoice_number_desc",
+                    "invoice_number_asc",
+                    "start_date_desc",
+                    "start_date_asc",
+                    "issued_date_desc",
+                    "issued_date_asc",
+                    "due_date_desc",
+                    "due_date_asc",
+                    "total_untaxed_desc",
+                    "total_untaxed_asc",
+                    "total_taxed_desc",
+                    "total_taxed_asc",
+                    "invoice_type_desc",
+                    "invoice_type_asc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "file_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "csv"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "billing",
+          "v2beta1",
+          "export-invoices"
+        ],
+        "query": {
+          "organization_id": "input.organization_id",
+          "billing_period_start_after": "input.billing_period_start_after",
+          "billing_period_start_before": "input.billing_period_start_before",
+          "invoice_type": "input.invoice_type",
+          "page": "input.page",
+          "page_size": "input.page_size",
+          "order_by": "input.order_by",
+          "file_type": "input.file_type"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "billing_invoice_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les factures",
+        "en": "List invoices"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "billing_period_start_after": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "billing_period_start_before": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "invoice_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "unknown_type",
+                    "periodic",
+                    "purchase",
+                    "credit_note"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "invoice_number_desc",
+                    "invoice_number_asc",
+                    "start_date_desc",
+                    "start_date_asc",
+                    "issued_date_desc",
+                    "issued_date_asc",
+                    "due_date_desc",
+                    "due_date_asc",
+                    "total_untaxed_desc",
+                    "total_untaxed_asc",
+                    "total_taxed_desc",
+                    "total_taxed_asc",
+                    "invoice_type_desc",
+                    "invoice_type_asc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "billing",
+          "v2beta1",
+          "invoices"
+        ],
+        "query": {
+          "organization_id": "input.organization_id",
+          "billing_period_start_after": "input.billing_period_start_after",
+          "billing_period_start_before": "input.billing_period_start_before",
+          "invoice_type": "input.invoice_type",
+          "page": "input.page",
+          "page_size": "input.page_size",
+          "order_by": "input.order_by"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/invoices",
+        "key": "invoices"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "billing_invoice_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une facture",
+        "en": "Get an invoice"
+      },
+      "input": {
+        "fields": {
+          "invoice_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "billing",
+          "v2beta1",
+          "invoices",
+          "input.invoice_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "billing_invoice_discount_line_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les lignes de remise d'une facture",
+        "en": "List discount lines"
+      },
+      "input": {
+        "fields": {
+          "invoice_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "billing",
+          "v2beta1",
+          "invoices",
+          "input.invoice_id",
+          "discount-lines"
+        ],
+        "query": {
+          "page": "input.page",
+          "page_size": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/discount_lines",
+        "key": "discount_lines"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "billing_invoice_download",
+      "effect": "read",
+      "labels": {
+        "fr": "Télécharger une facture (fichier)",
+        "en": "Download an invoice"
+      },
+      "input": {
+        "fields": {
+          "invoice_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "file_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "pdf"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "billing",
+          "v2beta1",
+          "invoices",
+          "input.invoice_id",
+          "download"
+        ],
+        "query": {
+          "file_type": "input.file_type"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "billing_invoice_line_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les lignes d'une facture",
+        "en": "List invoice lines"
+      },
+      "input": {
+        "fields": {
+          "invoice_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "billing",
+          "v2beta1",
+          "invoices",
+          "input.invoice_id",
+          "lines"
+        ],
+        "query": {
+          "page": "input.page",
+          "page_size": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/invoice_lines",
+        "key": "lines"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "billing_tax_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les taxes de la consommation du mois",
+        "en": "Get monthly consumption taxes"
+      },
+      "input": {
+        "fields": {
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "updated_at_desc",
+                    "updated_at_asc",
+                    "category_name_desc",
+                    "category_name_asc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "billing_period": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "billing",
+          "v2beta1",
+          "taxes"
+        ],
+        "query": {
+          "order_by": "input.order_by",
+          "page": "input.page",
+          "page_size": "input.page_size",
+          "organization_id": "input.organization_id",
+          "billing_period": "input.billing_period"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/taxes",
+        "key": "taxes"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

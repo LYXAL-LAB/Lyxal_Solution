@@ -1,0 +1,55 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "region": "fr-par",
+    "instance_id": "exemple",
+    "acl_rule_ips": [
+      "exemple"
+    ]
+  },
+  "request": {
+    "method": "DELETE",
+    "path": "/rdb/v1/regions/fr-par/instances/exemple/acls",
+    "query": {},
+    "body_json": {
+      "acl_rule_ips": [
+        "exemple"
+      ]
+    },
+    "headers": {
+      "x-auth-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "rules": [
+        {
+          "ip": "1.2.3.4/32",
+          "protocol": "tcp",
+          "direction": "inbound",
+          "action": "allow",
+          "description": "exemple",
+          "port": 1
+        }
+      ]
+    }
+  },
+  "output": {
+    "rules": [
+      {
+        "ip": "1.2.3.4/32",
+        "protocol": "tcp",
+        "direction": "inbound",
+        "action": "allow",
+        "description": "exemple",
+        "port": 1
+      }
+    ]
+  }
+}

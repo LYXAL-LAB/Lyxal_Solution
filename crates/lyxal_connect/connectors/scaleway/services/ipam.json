@@ -1,0 +1,1314 @@
+{
+  "operations": [
+    {
+      "id": "ipam_ip_set_release",
+      "effect": "write",
+      "labels": {
+        "fr": "Libérer un ensemble d'adresses IP (IPAM)",
+        "en": "Release a set of IPs"
+      },
+      "input": {
+        "fields": {
+          "region": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par",
+                    "it-mil",
+                    "nl-ams",
+                    "pl-waw"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "ip_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "ipam",
+          "v1",
+          "regions",
+          "input.region",
+          "ip-sets",
+          "release"
+        ],
+        "body": {
+          "json": {
+            "ip_ids": "input.ip_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ipam_ip_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les adresses IP réservées (IPAM)",
+        "en": "List existing IPs"
+      },
+      "input": {
+        "fields": {
+          "region": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par",
+                    "it-mil",
+                    "nl-ams",
+                    "pl-waw"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created_at_desc",
+                    "created_at_asc",
+                    "updated_at_desc",
+                    "updated_at_asc",
+                    "attached_at_desc",
+                    "attached_at_asc",
+                    "ip_address_desc",
+                    "ip_address_asc",
+                    "mac_address_desc",
+                    "mac_address_asc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "vpc_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "attached": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "resource_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "resource_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "resource_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "resource_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "unknown_type",
+                    "custom",
+                    "instance_server",
+                    "instance_ip",
+                    "instance_private_nic",
+                    "lb_server",
+                    "lb_ip",
+                    "fip_ip",
+                    "vpc_gateway",
+                    "vpc_gateway_network",
+                    "k8s_node",
+                    "k8s_cluster",
+                    "rdb_instance",
+                    "redis_cluster",
+                    "baremetal_server",
+                    "baremetal_private_nic",
+                    "llm_deployment",
+                    "mgdb_instance",
+                    "apple_silicon_server",
+                    "apple_silicon_private_nic",
+                    "serverless_container",
+                    "serverless_function",
+                    "serverless_job",
+                    "vpn_gateway",
+                    "ddl_datalab",
+                    "kafka_cluster",
+                    "bgp_endpoint",
+                    "scbl_sedb_cluster",
+                    "dtwh_deployment",
+                    "sedb_cluster",
+                    "msgq_cluster",
+                    "edge_vpc_endpoint",
+                    "dviz_cluster",
+                    "nats_cluster",
+                    "kvdb_instance"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "resource_types": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "unknown_type",
+                          "custom",
+                          "instance_server",
+                          "instance_ip",
+                          "instance_private_nic",
+                          "lb_server",
+                          "lb_ip",
+                          "fip_ip",
+                          "vpc_gateway",
+                          "vpc_gateway_network",
+                          "k8s_node",
+                          "k8s_cluster",
+                          "rdb_instance",
+                          "redis_cluster",
+                          "baremetal_server",
+                          "baremetal_private_nic",
+                          "llm_deployment",
+                          "mgdb_instance",
+                          "apple_silicon_server",
+                          "apple_silicon_private_nic",
+                          "serverless_container",
+                          "serverless_function",
+                          "serverless_job",
+                          "vpn_gateway",
+                          "ddl_datalab",
+                          "kafka_cluster",
+                          "bgp_endpoint",
+                          "scbl_sedb_cluster",
+                          "dtwh_deployment",
+                          "sedb_cluster",
+                          "msgq_cluster",
+                          "edge_vpc_endpoint",
+                          "dviz_cluster",
+                          "nats_cluster",
+                          "kvdb_instance"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "mac_address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tags": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "is_ipv6": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "ip_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "zonal": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "regional": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "private_network_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "subnet_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "source_vpc_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ipam",
+          "v1",
+          "regions",
+          "input.region",
+          "ips"
+        ],
+        "query": {
+          "order_by": "input.order_by",
+          "page": "input.page",
+          "page_size": "input.page_size",
+          "project_id": "input.project_id",
+          "vpc_id": "input.vpc_id",
+          "attached": "input.attached",
+          "resource_name": "input.resource_name",
+          "resource_id": "input.resource_id",
+          "resource_ids": "input.resource_ids",
+          "resource_type": "input.resource_type",
+          "resource_types": "input.resource_types",
+          "mac_address": "input.mac_address",
+          "tags": "input.tags",
+          "organization_id": "input.organization_id",
+          "is_ipv6": "input.is_ipv6",
+          "ip_ids": "input.ip_ids",
+          "zonal": "input.zonal",
+          "regional": "input.regional",
+          "private_network_id": "input.private_network_id",
+          "subnet_id": "input.subnet_id",
+          "source_vpc_id": "input.source_vpc_id"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/ips",
+        "key": "ips"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ipam_ip_book",
+      "effect": "write",
+      "labels": {
+        "fr": "Réserver une adresse IP (IPAM)",
+        "en": "Reserve a new IP"
+      },
+      "input": {
+        "fields": {
+          "region": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par",
+                    "it-mil",
+                    "nl-ams",
+                    "pl-waw"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "source": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "zonal": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "private_network_id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "subnet_id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "vpc_id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "regional": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "is_ipv6": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "tags": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "resource": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "mac_address": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "ipam",
+          "v1",
+          "regions",
+          "input.region",
+          "ips"
+        ],
+        "body": {
+          "json": {
+            "project_id": "input.project_id",
+            "source": "input.source",
+            "is_ipv6": "input.is_ipv6",
+            "address": "input.address",
+            "tags": "input.tags",
+            "resource": "input.resource"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ipam_ip_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une adresse IP réservée (IPAM)",
+        "en": "Get an IP"
+      },
+      "input": {
+        "fields": {
+          "region": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par",
+                    "it-mil",
+                    "nl-ams",
+                    "pl-waw"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "ip_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ipam",
+          "v1",
+          "regions",
+          "input.region",
+          "ips",
+          "input.ip_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ipam_ip_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une adresse IP réservée (IPAM)",
+        "en": "Update an IP"
+      },
+      "input": {
+        "fields": {
+          "region": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par",
+                    "it-mil",
+                    "nl-ams",
+                    "pl-waw"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "ip_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "tags": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reverses": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "hostname": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "address": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "ipam",
+          "v1",
+          "regions",
+          "input.region",
+          "ips",
+          "input.ip_id"
+        ],
+        "body": {
+          "json": {
+            "tags": "input.tags",
+            "reverses": "input.reverses"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ipam_ip_release",
+      "effect": "write",
+      "labels": {
+        "fr": "Libérer une adresse IP (IPAM)",
+        "en": "Release an IP"
+      },
+      "input": {
+        "fields": {
+          "region": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par",
+                    "it-mil",
+                    "nl-ams",
+                    "pl-waw"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "ip_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "ipam",
+          "v1",
+          "regions",
+          "input.region",
+          "ips",
+          "input.ip_id"
+        ],
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ipam_ip_attach",
+      "effect": "write",
+      "labels": {
+        "fr": "Attacher une adresse IP privée à une ressource",
+        "en": "Attach private IP to custom resource"
+      },
+      "input": {
+        "fields": {
+          "region": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par",
+                    "it-mil",
+                    "nl-ams",
+                    "pl-waw"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "ip_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "resource": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "mac_address": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "ipam",
+          "v1",
+          "regions",
+          "input.region",
+          "ips",
+          "input.ip_id",
+          "attach"
+        ],
+        "body": {
+          "json": {
+            "resource": "input.resource"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ipam_ip_detach",
+      "effect": "write",
+      "labels": {
+        "fr": "Détacher une adresse IP privée d'une ressource",
+        "en": "Detach private IP from a custom resource"
+      },
+      "input": {
+        "fields": {
+          "region": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par",
+                    "it-mil",
+                    "nl-ams",
+                    "pl-waw"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "ip_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "resource": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "mac_address": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "ipam",
+          "v1",
+          "regions",
+          "input.region",
+          "ips",
+          "input.ip_id",
+          "detach"
+        ],
+        "body": {
+          "json": {
+            "resource": "input.resource"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ipam_ip_move",
+      "effect": "write",
+      "labels": {
+        "fr": "Déplacer une adresse IP privée vers une ressource",
+        "en": "Move private IP to a custom resource"
+      },
+      "input": {
+        "fields": {
+          "region": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par",
+                    "it-mil",
+                    "nl-ams",
+                    "pl-waw"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "ip_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "from_resource": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "mac_address": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "to_resource": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "mac_address": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "ipam",
+          "v1",
+          "regions",
+          "input.region",
+          "ips",
+          "input.ip_id",
+          "move"
+        ],
+        "body": {
+          "json": {
+            "from_resource": "input.from_resource",
+            "to_resource": "input.to_resource"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

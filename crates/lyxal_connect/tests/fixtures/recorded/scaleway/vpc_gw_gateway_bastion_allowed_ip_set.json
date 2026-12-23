@@ -1,0 +1,34 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "zone": "fr-par-1",
+    "gateway_id": "exemple"
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/vpc-gw/v2/zones/fr-par-1/gateways/exemple/bastion-allowed-ips",
+    "query": {},
+    "body_json": {},
+    "headers": {
+      "x-auth-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ip_ranges": [
+        "1.2.3.4/32"
+      ]
+    }
+  },
+  "output": {
+    "ip_ranges": [
+      "1.2.3.4/32"
+    ]
+  }
+}

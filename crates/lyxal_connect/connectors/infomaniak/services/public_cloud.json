@@ -1,0 +1,6578 @@
+{
+  "operations": [
+    {
+      "id": "cloud_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les Public Clouds",
+        "en": "List all public clouds"
+      },
+      "input": {
+        "fields": {
+          "with": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "customer_name",
+                    "internal_name",
+                    "expired_at",
+                    "price",
+                    "project_count"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "public_clouds"
+        ],
+        "query": {
+          "with": "input.with",
+          "account_id": "input.account_id",
+          "page": "input.page",
+          "per_page": "input.per_page",
+          "order_by": "input.order_by",
+          "order": "input.order"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "public_clouds"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "cloud_access_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les accès aux services du Public Cloud",
+        "en": "Accesses"
+      },
+      "input": {
+        "fields": {
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "public_clouds",
+          "accesses"
+        ],
+        "query": {
+          "account_id": "input.account_id"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "accesses"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "cloud_config_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la configuration du Public Cloud",
+        "en": "Get config"
+      },
+      "input": {
+        "fields": {
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "public_clouds",
+          "config"
+        ],
+        "query": {
+          "account_id": "input.account_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "database_list_all",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister tous les services de base de données",
+        "en": "List All Database Services"
+      },
+      "input": {
+        "fields": {
+          "with": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "public_cloud_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "name",
+                    "status",
+                    "region",
+                    "configuration.name",
+                    "configuration.storage"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "public_clouds",
+          "dbaas"
+        ],
+        "query": {
+          "with": "input.with",
+          "account_id": "input.account_id",
+          "public_cloud_id": "input.public_cloud_id",
+          "page": "input.page",
+          "per_page": "input.per_page",
+          "order_by": "input.order_by",
+          "order": "input.order"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "dbaas"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "database_configuration_reference_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les paramètres de configuration des bases de données",
+        "en": "Get Configuration Information"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "public_clouds",
+          "dbaas",
+          "configurations"
+        ]
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "configurations"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "database_pack_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les offres de base de données",
+        "en": "List Packs"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "mysql"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "public_clouds",
+          "dbaas",
+          "packs"
+        ],
+        "query": {
+          "page": "input.page",
+          "per_page": "input.per_page",
+          "type": "input.type"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "packs"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "database_pack_filter_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les filtres des offres de base de données",
+        "en": "Pack Filters"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "public_clouds",
+          "dbaas",
+          "packs",
+          "filters"
+        ]
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "filters"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "database_region_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les régions des bases de données",
+        "en": "List Regions"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "public_clouds",
+          "dbaas",
+          "regions"
+        ]
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "regions"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "database_type_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les types de base de données",
+        "en": "List Types"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "public_clouds",
+          "dbaas",
+          "types"
+        ]
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "types"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "kubernetes_list_all",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister tous les services Kubernetes",
+        "en": "List All Kubernetes Services"
+      },
+      "input": {
+        "fields": {
+          "with": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "public_cloud_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "name",
+                    "open_stack_name",
+                    "region",
+                    "kubernetes_version"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "public_clouds",
+          "kaas"
+        ],
+        "query": {
+          "with": "input.with",
+          "account_id": "input.account_id",
+          "public_cloud_id": "input.public_cloud_id",
+          "page": "input.page",
+          "per_page": "input.per_page",
+          "order_by": "input.order_by",
+          "order": "input.order"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "kaas"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "kubernetes_availability_zone_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les zones de disponibilité de Kubernetes",
+        "en": "List Availability Zones"
+      },
+      "input": {
+        "fields": {
+          "region": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "public_clouds",
+          "kaas",
+          "availability_zones"
+        ],
+        "query": {
+          "region": "input.region"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "availability_zones"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "kubernetes_pack_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les offres Kubernetes",
+        "en": "List Packs"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "public_clouds",
+          "kaas",
+          "packs"
+        ]
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "packs"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "kubernetes_region_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les régions de Kubernetes",
+        "en": "List Regions"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "public_clouds",
+          "kaas",
+          "regions"
+        ]
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "regions"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "kubernetes_version_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les versions de Kubernetes",
+        "en": "List Kubernetes Versions"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "public_clouds",
+          "kaas",
+          "versions"
+        ]
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "versions"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "cloud_project_list_all",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister tous les projets",
+        "en": "List All Projects"
+      },
+      "input": {
+        "fields": {
+          "with": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "group_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "public_cloud"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "public_cloud_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "name",
+                    "open_stack_name",
+                    "resource_level",
+                    "price",
+                    "status"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "public_clouds",
+          "projects"
+        ],
+        "query": {
+          "with": "input.with",
+          "account_id": "input.account_id",
+          "group_by": "input.group_by",
+          "public_cloud_id": "input.public_cloud_id",
+          "page": "input.page",
+          "per_page": "input.per_page",
+          "order_by": "input.order_by",
+          "order": "input.order"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "projects"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "object_storage_list_all",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister tous les stockages objet",
+        "en": "List All Object Storages"
+      },
+      "input": {
+        "fields": {
+          "with": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "public_cloud_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "bucket",
+                    "region"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "public_clouds",
+          "s3aas"
+        ],
+        "query": {
+          "with": "input.with",
+          "account_id": "input.account_id",
+          "public_cloud_id": "input.public_cloud_id",
+          "page": "input.page",
+          "per_page": "input.per_page",
+          "order_by": "input.order_by",
+          "order": "input.order"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "s3aas"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "object_storage_price_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les prix du stockage objet",
+        "en": "Get Prices"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "public_clouds",
+          "s3aas",
+          "prices"
+        ]
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "prices"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "object_storage_region_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les régions du stockage objet",
+        "en": "Get Regions"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "public_clouds",
+          "s3aas",
+          "regions"
+        ]
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "regions"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "cloud_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un Public Cloud",
+        "en": "Get public cloud info"
+      },
+      "input": {
+        "fields": {
+          "public_cloud_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "with": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "public_clouds",
+          "input.public_cloud_id"
+        ],
+        "query": {
+          "with": "input.with"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "cloud_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un Public Cloud",
+        "en": "Update a public cloud"
+      },
+      "input": {
+        "fields": {
+          "public_cloud_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "bill_reference": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 2,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "customer_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 2,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 2,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "1",
+          "public_clouds",
+          "input.public_cloud_id"
+        ],
+        "body": {
+          "json": {
+            "bill_reference": "input.bill_reference",
+            "customer_name": "input.customer_name",
+            "description": "input.description"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "cloud_project_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les projets d'un Public Cloud",
+        "en": "List projects"
+      },
+      "input": {
+        "fields": {
+          "public_cloud_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "with": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "name",
+                    "open_stack_name",
+                    "resource_level",
+                    "price",
+                    "user_count",
+                    "status"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "public_clouds",
+          "input.public_cloud_id",
+          "projects"
+        ],
+        "query": {
+          "with": "input.with",
+          "page": "input.page",
+          "per_page": "input.per_page",
+          "order_by": "input.order_by",
+          "order": "input.order"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "projects"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "cloud_project_create_with_invitation",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un projet avec invitation de son utilisateur",
+        "en": "Create project with invitation"
+      },
+      "input": {
+        "fields": {
+          "public_cloud_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "project_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 250
+                }
+              }
+            ],
+            "required": true
+          },
+          "user_description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "user_email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "1",
+          "public_clouds",
+          "input.public_cloud_id",
+          "projects",
+          "invite"
+        ],
+        "body": {
+          "json": {
+            "project_name": "input.project_name",
+            "user_description": "input.user_description",
+            "user_email": "input.user_email"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "cloud_project_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un projet",
+        "en": "Get project details"
+      },
+      "input": {
+        "fields": {
+          "public_cloud_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "public_cloud_project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "with": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "public_clouds",
+          "input.public_cloud_id",
+          "projects",
+          "input.public_cloud_project_id"
+        ],
+        "query": {
+          "with": "input.with"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "cloud_project_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un projet",
+        "en": "Update project"
+      },
+      "input": {
+        "fields": {
+          "public_cloud_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "public_cloud_project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 250
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "1",
+          "public_clouds",
+          "input.public_cloud_id",
+          "projects",
+          "input.public_cloud_project_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "cloud_project_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un projet",
+        "en": "Delete project"
+      },
+      "input": {
+        "fields": {
+          "public_cloud_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "public_cloud_project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "1",
+          "public_clouds",
+          "input.public_cloud_id",
+          "projects",
+          "input.public_cloud_project_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "cloud_credential_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer des identifiants S3 d'un projet",
+        "en": "Delete Credential"
+      },
+      "input": {
+        "fields": {
+          "public_cloud_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "public_cloud_project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "access_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "1",
+          "public_clouds",
+          "input.public_cloud_id",
+          "projects",
+          "input.public_cloud_project_id",
+          "credentials",
+          "input.access_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "database_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les services de base de données d'un projet",
+        "en": "List Database Services"
+      },
+      "input": {
+        "fields": {
+          "public_cloud_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "public_cloud_project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "with": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "name",
+                    "status",
+                    "region",
+                    "instance_type",
+                    "storage"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "public_clouds",
+          "input.public_cloud_id",
+          "projects",
+          "input.public_cloud_project_id",
+          "dbaas"
+        ],
+        "query": {
+          "with": "input.with",
+          "page": "input.page",
+          "per_page": "input.per_page",
+          "order_by": "input.order_by",
+          "order": "input.order"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "dbaas"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "database_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un service de base de données",
+        "en": "Get Database Service"
+      },
+      "input": {
+        "fields": {
+          "public_cloud_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "public_cloud_project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "dbaas_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "with": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "public_clouds",
+          "input.public_cloud_id",
+          "projects",
+          "input.public_cloud_project_id",
+          "dbaas",
+          "input.dbaas_id"
+        ],
+        "query": {
+          "with": "input.with"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "database_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un service de base de données",
+        "en": "Update Database Service"
+      },
+      "input": {
+        "fields": {
+          "public_cloud_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "public_cloud_project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "dbaas_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "pack_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "1",
+          "public_clouds",
+          "input.public_cloud_id",
+          "projects",
+          "input.public_cloud_project_id",
+          "dbaas",
+          "input.dbaas_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "pack_id": "input.pack_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "database_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un service de base de données",
+        "en": "Delete Database Service"
+      },
+      "input": {
+        "fields": {
+          "public_cloud_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "public_cloud_project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "dbaas_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "keep_backup_files": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "1",
+          "public_clouds",
+          "input.public_cloud_id",
+          "projects",
+          "input.public_cloud_project_id",
+          "dbaas",
+          "input.dbaas_id"
+        ],
+        "query": {
+          "keep_backup_files": "input.keep_backup_files"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "database_backup_schedule_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les planifications de sauvegarde d'une base",
+        "en": "List Backup Schedules"
+      },
+      "input": {
+        "fields": {
+          "public_cloud_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "public_cloud_project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "dbaas_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "public_clouds",
+          "input.public_cloud_id",
+          "projects",
+          "input.public_cloud_project_id",
+          "dbaas",
+          "input.dbaas_id",
+          "backup_schedules"
+        ]
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "backup_schedules"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "database_backup_schedule_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une planification de sauvegarde",
+        "en": "Create Backup Schedule"
+      },
+      "input": {
+        "fields": {
+          "public_cloud_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "public_cloud_project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "dbaas_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "is_pitr_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "retention": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 60
+                }
+              }
+            ]
+          },
+          "scheduled_at": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "1",
+          "public_clouds",
+          "input.public_cloud_id",
+          "projects",
+          "input.public_cloud_project_id",
+          "dbaas",
+          "input.dbaas_id",
+          "backup_schedules"
+        ],
+        "body": {
+          "json": {
+            "is_pitr_enabled": "input.is_pitr_enabled",
+            "retention": "input.retention",
+            "scheduled_at": "input.scheduled_at"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "database_backup_schedule_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une planification de sauvegarde",
+        "en": "Get Backup Schedule"
+      },
+      "input": {
+        "fields": {
+          "public_cloud_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "public_cloud_project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "dbaas_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "backup_schedule_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "public_clouds",
+          "input.public_cloud_id",
+          "projects",
+          "input.public_cloud_project_id",
+          "dbaas",
+          "input.dbaas_id",
+          "backup_schedules",
+          "input.backup_schedule_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "database_backup_schedule_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une planification de sauvegarde",
+        "en": "Update Backup Schedule"
+      },
+      "input": {
+        "fields": {
+          "public_cloud_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "public_cloud_project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "dbaas_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "backup_schedule_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "is_pitr_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "retention": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 60
+                }
+              }
+            ]
+          },
+          "scheduled_at": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "1",
+          "public_clouds",
+          "input.public_cloud_id",
+          "projects",
+          "input.public_cloud_project_id",
+          "dbaas",
+          "input.dbaas_id",
+          "backup_schedules",
+          "input.backup_schedule_id"
+        ],
+        "body": {
+          "json": {
+            "is_pitr_enabled": "input.is_pitr_enabled",
+            "retention": "input.retention",
+            "scheduled_at": "input.scheduled_at"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "database_backup_schedule_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une planification de sauvegarde",
+        "en": "Delete Backup Schedule"
+      },
+      "input": {
+        "fields": {
+          "public_cloud_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "public_cloud_project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "dbaas_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "backup_schedule_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "1",
+          "public_clouds",
+          "input.public_cloud_id",
+          "projects",
+          "input.public_cloud_project_id",
+          "dbaas",
+          "input.dbaas_id",
+          "backup_schedules",
+          "input.backup_schedule_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "database_backup_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les sauvegardes d'une base de données",
+        "en": "List Backups"
+      },
+      "input": {
+        "fields": {
+          "public_cloud_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "public_cloud_project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "dbaas_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created_at",
+                    "completed_at",
+                    "status",
+                    "location"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "public_clouds",
+          "input.public_cloud_id",
+          "projects",
+          "input.public_cloud_project_id",
+          "dbaas",
+          "input.dbaas_id",
+          "backups"
+        ],
+        "query": {
+          "order_by": "input.order_by",
+          "order": "input.order"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "backups"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "database_backup_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une sauvegarde de base de données",
+        "en": "Get Backup"
+      },
+      "input": {
+        "fields": {
+          "public_cloud_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "public_cloud_project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "dbaas_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "backup_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "public_clouds",
+          "input.public_cloud_id",
+          "projects",
+          "input.public_cloud_project_id",
+          "dbaas",
+          "input.dbaas_id",
+          "backups",
+          "input.backup_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "database_backup_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une sauvegarde de base de données",
+        "en": "Delete Backup"
+      },
+      "input": {
+        "fields": {
+          "public_cloud_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "public_cloud_project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "dbaas_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "backup_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "1",
+          "public_clouds",
+          "input.public_cloud_id",
+          "projects",
+          "input.public_cloud_project_id",
+          "dbaas",
+          "input.dbaas_id",
+          "backups",
+          "input.backup_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "database_configuration_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister la configuration d'une base de données",
+        "en": "List Configuration"
+      },
+      "input": {
+        "fields": {
+          "public_cloud_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "public_cloud_project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "dbaas_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "public_clouds",
+          "input.public_cloud_id",
+          "projects",
+          "input.public_cloud_project_id",
+          "dbaas",
+          "input.dbaas_id",
+          "configurations"
+        ]
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "configurations"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "database_configuration_set",
+      "effect": "write",
+      "labels": {
+        "fr": "Définir la configuration d'une base de données",
+        "en": "Create/Update Configuration"
+      },
+      "input": {
+        "fields": {
+          "public_cloud_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "public_cloud_project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "dbaas_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "auto_increment_increment": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 65535
+                }
+              }
+            ]
+          },
+          "auto_increment_offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 65535
+                }
+              }
+            ]
+          },
+          "character_set_server": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "armscii8",
+                    "ascii",
+                    "big5",
+                    "binary",
+                    "cp1250",
+                    "cp1251",
+                    "cp1256",
+                    "cp1257",
+                    "cp850",
+                    "cp852",
+                    "cp866",
+                    "cp932",
+                    "dec8",
+                    "eucjpms",
+                    "euckr",
+                    "gb18030",
+                    "gb2312",
+                    "gbk",
+                    "geostd8",
+                    "greek",
+                    "hebrew",
+                    "hp8",
+                    "keybcs2",
+                    "koi8r",
+                    "koi8u",
+                    "latin1",
+                    "latin2",
+                    "latin5",
+                    "latin7",
+                    "macce",
+                    "macroman",
+                    "sjis",
+                    "swe7",
+                    "tis620",
+                    "ucs2",
+                    "ujis",
+                    "utf16",
+                    "utf16le",
+                    "utf32",
+                    "utf8mb3",
+                    "utf8mb4"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "connect_timeout": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 2,
+                  "max_value": 31536000
+                }
+              }
+            ]
+          },
+          "group_concat_max_len": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 4,
+                  "max_value": 9000000000000000
+                }
+              }
+            ]
+          },
+          "information_schema_stats_expiry": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 31536000
+                }
+              }
+            ]
+          },
+          "innodb_change_buffer_max_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 50
+                }
+              }
+            ]
+          },
+          "innodb_flush_neighbors": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "0",
+                    "1",
+                    "2"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "innodb_ft_max_token_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 10,
+                  "max_value": 84
+                }
+              }
+            ]
+          },
+          "innodb_ft_min_token_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 16
+                }
+              }
+            ]
+          },
+          "innodb_ft_server_stopword_table": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 3,
+                  "max_length": 256
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_\\/]+$"
+                }
+              }
+            ]
+          },
+          "innodb_lock_wait_timeout": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1073741824
+                }
+              }
+            ]
+          },
+          "innodb_log_buffer_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1048576,
+                  "max_value": 4294967295
+                }
+              }
+            ]
+          },
+          "innodb_online_alter_log_max_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 65536,
+                  "max_value": 9000000000000000
+                }
+              }
+            ]
+          },
+          "innodb_print_all_deadlocks": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "OFF",
+                    "ON"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "innodb_read_io_threads": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 64
+                }
+              }
+            ]
+          },
+          "innodb_rollback_on_timeout": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "OFF",
+                    "ON"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "innodb_stats_persistent_sample_pages": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9000000000000000
+                }
+              }
+            ]
+          },
+          "innodb_strict_mode": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "OFF",
+                    "ON"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "innodb_thread_concurrency": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "innodb_write_io_threads": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 64
+                }
+              }
+            ]
+          },
+          "interactive_timeout": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 31536000
+                }
+              }
+            ]
+          },
+          "lock_wait_timeout": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 31536000
+                }
+              }
+            ]
+          },
+          "log_bin_trust_function_creators": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "OFF",
+                    "ON"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "long_query_time": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "max_allowed_packet": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1024,
+                  "max_value": 1073741824
+                }
+              }
+            ]
+          },
+          "max_connections": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 5000
+                }
+              }
+            ]
+          },
+          "max_digest_length": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 1048576
+                }
+              }
+            ]
+          },
+          "max_heap_table_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 16384,
+                  "max_value": 9000000000000000
+                }
+              }
+            ]
+          },
+          "max_prepared_stmt_count": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 4194304
+                }
+              }
+            ]
+          },
+          "min_examined_row_limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 9000000000000000
+                }
+              }
+            ]
+          },
+          "net_buffer_length": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1024,
+                  "max_value": 1048576
+                }
+              }
+            ]
+          },
+          "net_read_timeout": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 31536000
+                }
+              }
+            ]
+          },
+          "net_write_timeout": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 31536000
+                }
+              }
+            ]
+          },
+          "performance_schema_max_digest_length": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 1048576
+                }
+              }
+            ]
+          },
+          "require_secure_transport": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "OFF",
+                    "ON"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort_buffer_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 32768,
+                  "max_value": 9000000000000000
+                }
+              }
+            ]
+          },
+          "sql_mode": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "ALLOW_INVALID_DATES",
+                          "ANSI_QUOTES",
+                          "ERROR_FOR_DIVISION_BY_ZERO",
+                          "HIGH_NOT_PRECEDENCE",
+                          "IGNORE_SPACE",
+                          "NO_AUTO_VALUE_ON_ZERO",
+                          "NO_BACKSLASH_ESCAPES",
+                          "NO_DIR_IN_CREATE",
+                          "NO_ENGINE_SUBSTITUTION",
+                          "NO_UNSIGNED_SUBTRACTION",
+                          "NO_ZERO_DATE",
+                          "NO_ZERO_IN_DATE",
+                          "ONLY_FULL_GROUP_BY",
+                          "PAD_CHAR_TO_FULL_LENGTH",
+                          "PIPES_AS_CONCAT",
+                          "REAL_AS_FLOAT",
+                          "STRICT_ALL_TABLES",
+                          "STRICT_TRANS_TABLES",
+                          "TIME_TRUNCATE_FRACTIONAL"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "table_definition_cache": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 400,
+                  "max_value": 524288
+                }
+              }
+            ]
+          },
+          "table_open_cache": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 524288
+                }
+              }
+            ]
+          },
+          "table_open_cache_instances": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 64
+                }
+              }
+            ]
+          },
+          "thread_stack": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 131072,
+                  "max_value": 9000000000000000
+                }
+              }
+            ]
+          },
+          "transaction_isolation": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "READ-COMMITTED",
+                    "READ-UNCOMMITTED",
+                    "REPEATABLE-READ",
+                    "SERIALIZABLE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "wait_timeout": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 31536000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "1",
+          "public_clouds",
+          "input.public_cloud_id",
+          "projects",
+          "input.public_cloud_project_id",
+          "dbaas",
+          "input.dbaas_id",
+          "configurations"
+        ],
+        "body": {
+          "json": {
+            "auto_increment_increment": "input.auto_increment_increment",
+            "auto_increment_offset": "input.auto_increment_offset",
+            "character_set_server": "input.character_set_server",
+            "connect_timeout": "input.connect_timeout",
+            "group_concat_max_len": "input.group_concat_max_len",
+            "information_schema_stats_expiry": "input.information_schema_stats_expiry",
+            "innodb_change_buffer_max_size": "input.innodb_change_buffer_max_size",
+            "innodb_flush_neighbors": "input.innodb_flush_neighbors",
+            "innodb_ft_max_token_size": "input.innodb_ft_max_token_size",
+            "innodb_ft_min_token_size": "input.innodb_ft_min_token_size",
+            "innodb_ft_server_stopword_table": "input.innodb_ft_server_stopword_table",
+            "innodb_lock_wait_timeout": "input.innodb_lock_wait_timeout",
+            "innodb_log_buffer_size": "input.innodb_log_buffer_size",
+            "innodb_online_alter_log_max_size": "input.innodb_online_alter_log_max_size",
+            "innodb_print_all_deadlocks": "input.innodb_print_all_deadlocks",
+            "innodb_read_io_threads": "input.innodb_read_io_threads",
+            "innodb_rollback_on_timeout": "input.innodb_rollback_on_timeout",
+            "innodb_stats_persistent_sample_pages": "input.innodb_stats_persistent_sample_pages",
+            "innodb_strict_mode": "input.innodb_strict_mode",
+            "innodb_thread_concurrency": "input.innodb_thread_concurrency",
+            "innodb_write_io_threads": "input.innodb_write_io_threads",
+            "interactive_timeout": "input.interactive_timeout",
+            "lock_wait_timeout": "input.lock_wait_timeout",
+            "log_bin_trust_function_creators": "input.log_bin_trust_function_creators",
+            "long_query_time": "input.long_query_time",
+            "max_allowed_packet": "input.max_allowed_packet",
+            "max_connections": "input.max_connections",
+            "max_digest_length": "input.max_digest_length",
+            "max_heap_table_size": "input.max_heap_table_size",
+            "max_prepared_stmt_count": "input.max_prepared_stmt_count",
+            "min_examined_row_limit": "input.min_examined_row_limit",
+            "net_buffer_length": "input.net_buffer_length",
+            "net_read_timeout": "input.net_read_timeout",
+            "net_write_timeout": "input.net_write_timeout",
+            "performance_schema_max_digest_length": "input.performance_schema_max_digest_length",
+            "require_secure_transport": "input.require_secure_transport",
+            "sort_buffer_size": "input.sort_buffer_size",
+            "sql_mode": "input.sql_mode",
+            "table_definition_cache": "input.table_definition_cache",
+            "table_open_cache": "input.table_open_cache",
+            "table_open_cache_instances": "input.table_open_cache_instances",
+            "thread_stack": "input.thread_stack",
+            "transaction_isolation": "input.transaction_isolation",
+            "wait_timeout": "input.wait_timeout"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "database_configuration_remove",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer des paramètres de configuration d'une base",
+        "en": "Remove Configuration"
+      },
+      "input": {
+        "fields": {
+          "public_cloud_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "public_cloud_project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "dbaas_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "1",
+          "public_clouds",
+          "input.public_cloud_id",
+          "projects",
+          "input.public_cloud_project_id",
+          "dbaas",
+          "input.dbaas_id",
+          "configurations"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "database_ip_filter_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les filtres d'adresses IP d'une base de données",
+        "en": "List IP Filters"
+      },
+      "input": {
+        "fields": {
+          "public_cloud_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "public_cloud_project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "dbaas_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "public_clouds",
+          "input.public_cloud_id",
+          "projects",
+          "input.public_cloud_project_id",
+          "dbaas",
+          "input.dbaas_id",
+          "ip_filters"
+        ]
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "ip_filters"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "database_ip_filter_set",
+      "effect": "write",
+      "labels": {
+        "fr": "Définir les filtres d'adresses IP d'une base de données",
+        "en": "Create/Update IP Filters"
+      },
+      "input": {
+        "fields": {
+          "public_cloud_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "public_cloud_project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "dbaas_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "ip_filters": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "1",
+          "public_clouds",
+          "input.public_cloud_id",
+          "projects",
+          "input.public_cloud_project_id",
+          "dbaas",
+          "input.dbaas_id",
+          "ip_filters"
+        ],
+        "body": {
+          "json": {
+            "ip_filters": "input.ip_filters"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "database_ip_filter_remove",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer les filtres d'adresses IP d'une base de données",
+        "en": "Remove IP Filters"
+      },
+      "input": {
+        "fields": {
+          "public_cloud_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "public_cloud_project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "dbaas_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "1",
+          "public_clouds",
+          "input.public_cloud_id",
+          "projects",
+          "input.public_cloud_project_id",
+          "dbaas",
+          "input.dbaas_id",
+          "ip_filters"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "database_log_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les journaux d'une base de données",
+        "en": "List Logs"
+      },
+      "input": {
+        "fields": {
+          "public_cloud_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "public_cloud_project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "dbaas_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "direction": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "from_date": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1767222000
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ]
+          },
+          "to_date": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "slow-logs",
+                    "stdout"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "public_clouds",
+          "input.public_cloud_id",
+          "projects",
+          "input.public_cloud_project_id",
+          "dbaas",
+          "input.dbaas_id",
+          "logs"
+        ],
+        "query": {
+          "direction": "input.direction",
+          "from_date": "input.from_date",
+          "page": "input.page",
+          "per_page": "input.per_page",
+          "to_date": "input.to_date",
+          "type": "input.type"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "logs"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "database_restore_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Restaurer une base de données",
+        "en": "Create Restore"
+      },
+      "input": {
+        "fields": {
+          "public_cloud_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "public_cloud_project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "dbaas_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "backup_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "new_service": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "backup_schedule": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "add_default_schedule": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  },
+                                  "is_pitr_enabled": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  },
+                                  "retention": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "integer",
+                                        "options": {
+                                          "min_value": 1,
+                                          "max_value": 60
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "scheduled_at": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 40
+                            }
+                          }
+                        ]
+                      },
+                      "pack_id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "region": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "version": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "pitr_restore_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "1",
+          "public_clouds",
+          "input.public_cloud_id",
+          "projects",
+          "input.public_cloud_project_id",
+          "dbaas",
+          "input.dbaas_id",
+          "restores"
+        ],
+        "body": {
+          "json": {
+            "backup_id": "input.backup_id",
+            "new_service": "input.new_service",
+            "pitr_restore_date": "input.pitr_restore_date"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "database_restore_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une restauration de base de données",
+        "en": "Get Restore"
+      },
+      "input": {
+        "fields": {
+          "public_cloud_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "public_cloud_project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "dbaas_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "restore_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "public_clouds",
+          "input.public_cloud_id",
+          "projects",
+          "input.public_cloud_project_id",
+          "dbaas",
+          "input.dbaas_id",
+          "restores",
+          "input.restore_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "database_slow_log_toggle",
+      "effect": "write",
+      "labels": {
+        "fr": "Activer ou désactiver les journaux de requêtes lentes",
+        "en": "Toggle Slow Logs"
+      },
+      "input": {
+        "fields": {
+          "public_cloud_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "public_cloud_project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "dbaas_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "enable": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "long_query_time": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "1",
+          "public_clouds",
+          "input.public_cloud_id",
+          "projects",
+          "input.public_cloud_project_id",
+          "dbaas",
+          "input.dbaas_id",
+          "toggle_slow_logs"
+        ],
+        "body": {
+          "json": {
+            "enable": "input.enable",
+            "long_query_time": "input.long_query_time"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "kubernetes_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les services Kubernetes d'un projet",
+        "en": "List Kubernetes Services"
+      },
+      "input": {
+        "fields": {
+          "public_cloud_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "public_cloud_project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "with": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "name",
+                    "open_stack_name",
+                    "region",
+                    "kubernetes_version"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "public_clouds",
+          "input.public_cloud_id",
+          "projects",
+          "input.public_cloud_project_id",
+          "kaas"
+        ],
+        "query": {
+          "with": "input.with",
+          "page": "input.page",
+          "per_page": "input.per_page",
+          "order_by": "input.order_by",
+          "order": "input.order"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "kaas"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "kubernetes_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un service Kubernetes",
+        "en": "Create Kubernetes Service"
+      },
+      "input": {
+        "fields": {
+          "public_cloud_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "public_cloud_project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "kaas_pack_id": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    1,
+                    2
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "kubernetes_version": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "1.32",
+                    "1.33",
+                    "1.34",
+                    "1.35",
+                    "1.36",
+                    "1.37"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 40
+                }
+              }
+            ],
+            "required": true
+          },
+          "region": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "1",
+          "public_clouds",
+          "input.public_cloud_id",
+          "projects",
+          "input.public_cloud_project_id",
+          "kaas"
+        ],
+        "body": {
+          "json": {
+            "kaas_pack_id": "input.kaas_pack_id",
+            "kubernetes_version": "input.kubernetes_version",
+            "name": "input.name",
+            "region": "input.region"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "kubernetes_flavor_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les gabarits d'instance de Kubernetes",
+        "en": "List Flavors"
+      },
+      "input": {
+        "fields": {
+          "public_cloud_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "public_cloud_project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "region": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "public_clouds",
+          "input.public_cloud_id",
+          "projects",
+          "input.public_cloud_project_id",
+          "kaas",
+          "flavors"
+        ],
+        "query": {
+          "page": "input.page",
+          "per_page": "input.per_page",
+          "region": "input.region"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "flavors"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "kubernetes_flavor_filter_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les filtres des gabarits de Kubernetes",
+        "en": "List Flavor Filters"
+      },
+      "input": {
+        "fields": {
+          "public_cloud_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "public_cloud_project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "region": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "public_clouds",
+          "input.public_cloud_id",
+          "projects",
+          "input.public_cloud_project_id",
+          "kaas",
+          "flavors",
+          "filters"
+        ],
+        "query": {
+          "region": "input.region"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "kubernetes_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un service Kubernetes",
+        "en": "Get Kubernetes Service"
+      },
+      "input": {
+        "fields": {
+          "public_cloud_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "public_cloud_project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "kaas_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "with": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "public_clouds",
+          "input.public_cloud_id",
+          "projects",
+          "input.public_cloud_project_id",
+          "kaas",
+          "input.kaas_id"
+        ],
+        "query": {
+          "with": "input.with"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "kubernetes_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un service Kubernetes",
+        "en": "Update Kubernetes Service"
+      },
+      "input": {
+        "fields": {
+          "public_cloud_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "public_cloud_project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "kaas_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "kubernetes_version": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "1.32",
+                    "1.33",
+                    "1.34",
+                    "1.35",
+                    "1.36",
+                    "1.37"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "rollout_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "1",
+          "public_clouds",
+          "input.public_cloud_id",
+          "projects",
+          "input.public_cloud_project_id",
+          "kaas",
+          "input.kaas_id"
+        ],
+        "body": {
+          "json": {
+            "kubernetes_version": "input.kubernetes_version",
+            "name": "input.name",
+            "rollout_after": "input.rollout_after"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "kubernetes_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un service Kubernetes",
+        "en": "Delete Kubernetes Service"
+      },
+      "input": {
+        "fields": {
+          "public_cloud_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "public_cloud_project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "kaas_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "1",
+          "public_clouds",
+          "input.public_cloud_id",
+          "projects",
+          "input.public_cloud_project_id",
+          "kaas",
+          "input.kaas_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "kubernetes_apiserver_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les paramètres du serveur d'API d'un cluster",
+        "en": "Get the current state of a Kaas apiserver params"
+      },
+      "input": {
+        "fields": {
+          "public_cloud_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "public_cloud_project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "kaas_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "public_clouds",
+          "input.public_cloud_id",
+          "projects",
+          "input.public_cloud_project_id",
+          "kaas",
+          "input.kaas_id",
+          "apiserver"
+        ]
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "apiserver"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "kubernetes_apiserver_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier les paramètres du serveur d'API d'un cluster",
+        "en": "Patch apiserver params of a specific Kaas"
+      },
+      "input": {
+        "fields": {
+          "public_cloud_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "public_cloud_project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "kaas_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "audit_policy": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "audit_webhook_config": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "oidc_ca": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "apiserver_params": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "--oidc-client-id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "--oidc-groups-claim": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^(\\w+,)*\\w+,?$"
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "--oidc-groups-prefix": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[-a-zA-Z0-9:]*$"
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "--oidc-issuer-url": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "--oidc-required-claim": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^(\\w+=\\w+,)*(\\w+=\\w+,?)?$"
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "--oidc-signing-algs": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "ES256",
+                                "ES384",
+                                "ES512",
+                                "PS256",
+                                "PS384",
+                                "PS512",
+                                "RS256",
+                                "RS384",
+                                "RS512"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "--oidc-username-claim": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "email",
+                                "name",
+                                "preferred_username",
+                                "sub",
+                                "upn"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "--oidc-username-prefix": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[-a-zA-Z0-9:]*$"
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "1",
+          "public_clouds",
+          "input.public_cloud_id",
+          "projects",
+          "input.public_cloud_project_id",
+          "kaas",
+          "input.kaas_id",
+          "apiserver"
+        ],
+        "body": {
+          "json": {
+            "audit-policy": "input.audit_policy",
+            "audit-webhook-config": "input.audit_webhook_config",
+            "oidc_ca": "input.oidc_ca",
+            "apiserver_params": "input.apiserver_params"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "kubernetes_pool_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les groupes d'instances d'un cluster",
+        "en": "List Instance Pools"
+      },
+      "input": {
+        "fields": {
+          "public_cloud_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "public_cloud_project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "kaas_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "name",
+                    "open_stack_name",
+                    "availability_zone",
+                    "flavor",
+                    "minimum_instances"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "public_clouds",
+          "input.public_cloud_id",
+          "projects",
+          "input.public_cloud_project_id",
+          "kaas",
+          "input.kaas_id",
+          "instance_pools"
+        ],
+        "query": {
+          "page": "input.page",
+          "per_page": "input.per_page",
+          "order_by": "input.order_by",
+          "order": "input.order"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "instance_pools"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "kubernetes_pool_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un groupe d'instances",
+        "en": "Create Instance Pool"
+      },
+      "input": {
+        "fields": {
+          "public_cloud_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "public_cloud_project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "kaas_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "availability_zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "az-1",
+                    "az-2",
+                    "az-3",
+                    "dc3-a-04",
+                    "dc3-a-09",
+                    "dc3-a-10"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "flavor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "labels": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "maximum_instances": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "minimum_instances": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 40
+                }
+              }
+            ],
+            "required": true
+          },
+          "prefix": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 16
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-z0-9][a-z0-9-]*$"
+                }
+              }
+            ]
+          },
+          "rollout_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "1",
+          "public_clouds",
+          "input.public_cloud_id",
+          "projects",
+          "input.public_cloud_project_id",
+          "kaas",
+          "input.kaas_id",
+          "instance_pools"
+        ],
+        "body": {
+          "json": {
+            "availability_zone": "input.availability_zone",
+            "flavor": "input.flavor",
+            "labels": "input.labels",
+            "maximum_instances": "input.maximum_instances",
+            "minimum_instances": "input.minimum_instances",
+            "name": "input.name",
+            "prefix": "input.prefix",
+            "rollout_after": "input.rollout_after"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "kubernetes_pool_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un groupe d'instances",
+        "en": "Get Instance Pool"
+      },
+      "input": {
+        "fields": {
+          "public_cloud_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "public_cloud_project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "kaas_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "kaas_worker_pool_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "public_clouds",
+          "input.public_cloud_id",
+          "projects",
+          "input.public_cloud_project_id",
+          "kaas",
+          "input.kaas_id",
+          "instance_pools",
+          "input.kaas_worker_pool_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "kubernetes_pool_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un groupe d'instances",
+        "en": "Update Instance Pool"
+      },
+      "input": {
+        "fields": {
+          "public_cloud_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "public_cloud_project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "kaas_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "kaas_worker_pool_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "labels": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "maximum_instances": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "minimum_instances": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "rollout_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "1",
+          "public_clouds",
+          "input.public_cloud_id",
+          "projects",
+          "input.public_cloud_project_id",
+          "kaas",
+          "input.kaas_id",
+          "instance_pools",
+          "input.kaas_worker_pool_id"
+        ],
+        "body": {
+          "json": {
+            "labels": "input.labels",
+            "maximum_instances": "input.maximum_instances",
+            "minimum_instances": "input.minimum_instances",
+            "name": "input.name",
+            "rollout_after": "input.rollout_after"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "kubernetes_pool_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un groupe d'instances",
+        "en": "Delete Instance Pool"
+      },
+      "input": {
+        "fields": {
+          "public_cloud_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "public_cloud_project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "kaas_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "kaas_worker_pool_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "1",
+          "public_clouds",
+          "input.public_cloud_id",
+          "projects",
+          "input.public_cloud_project_id",
+          "kaas",
+          "input.kaas_id",
+          "instance_pools",
+          "input.kaas_worker_pool_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "kubernetes_ip_filter_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les filtres d'adresses IP d'un cluster",
+        "en": "List IP Filters"
+      },
+      "input": {
+        "fields": {
+          "public_cloud_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "public_cloud_project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "kaas_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "public_clouds",
+          "input.public_cloud_id",
+          "projects",
+          "input.public_cloud_project_id",
+          "kaas",
+          "input.kaas_id",
+          "ip_filters"
+        ]
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "ip_filters"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "kubernetes_ip_filter_set",
+      "effect": "write",
+      "labels": {
+        "fr": "Définir les filtres d'adresses IP d'un cluster",
+        "en": "Create/Update IP Filters"
+      },
+      "input": {
+        "fields": {
+          "public_cloud_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "public_cloud_project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "kaas_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "ip_filters": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "1",
+          "public_clouds",
+          "input.public_cloud_id",
+          "projects",
+          "input.public_cloud_project_id",
+          "kaas",
+          "input.kaas_id",
+          "ip_filters"
+        ],
+        "body": {
+          "json": {
+            "ip_filters": "input.ip_filters"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "kubernetes_ip_filter_remove",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer les filtres d'adresses IP d'un cluster",
+        "en": "Remove IP Filters"
+      },
+      "input": {
+        "fields": {
+          "public_cloud_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "public_cloud_project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "kaas_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "1",
+          "public_clouds",
+          "input.public_cloud_id",
+          "projects",
+          "input.public_cloud_project_id",
+          "kaas",
+          "input.kaas_id",
+          "ip_filters"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "object_storage_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les stockages objet d'un projet",
+        "en": "List Object Storage"
+      },
+      "input": {
+        "fields": {
+          "public_cloud_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "public_cloud_project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "with": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "bucket",
+                    "region"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "public_clouds",
+          "input.public_cloud_id",
+          "projects",
+          "input.public_cloud_project_id",
+          "s3aas"
+        ],
+        "query": {
+          "with": "input.with",
+          "page": "input.page",
+          "per_page": "input.per_page",
+          "order_by": "input.order_by",
+          "order": "input.order"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "s3aas"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "object_storage_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un stockage objet",
+        "en": "Create Object Storage"
+      },
+      "input": {
+        "fields": {
+          "public_cloud_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "public_cloud_project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "bucket": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "is_public": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "newer_noncurrent_versions": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "noncurrent_days": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 365
+                }
+              }
+            ]
+          },
+          "object_lock_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "object_lock_mode": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "COMPLIANCE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "object_lock_retention_days": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 36500
+                }
+              }
+            ]
+          },
+          "object_lock_retention_years": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "region": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "replication_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "versioning_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "1",
+          "public_clouds",
+          "input.public_cloud_id",
+          "projects",
+          "input.public_cloud_project_id",
+          "s3aas"
+        ],
+        "body": {
+          "json": {
+            "bucket": "input.bucket",
+            "is_public": "input.is_public",
+            "newer_noncurrent_versions": "input.newer_noncurrent_versions",
+            "noncurrent_days": "input.noncurrent_days",
+            "object_lock_enabled": "input.object_lock_enabled",
+            "object_lock_mode": "input.object_lock_mode",
+            "object_lock_retention_days": "input.object_lock_retention_days",
+            "object_lock_retention_years": "input.object_lock_retention_years",
+            "region": "input.region",
+            "replication_enabled": "input.replication_enabled",
+            "versioning_enabled": "input.versioning_enabled"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "object_storage_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un stockage objet",
+        "en": "Get Object Storage"
+      },
+      "input": {
+        "fields": {
+          "public_cloud_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "public_cloud_project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "s3aas_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "with": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "public_clouds",
+          "input.public_cloud_id",
+          "projects",
+          "input.public_cloud_project_id",
+          "s3aas",
+          "input.s3aas_id"
+        ],
+        "query": {
+          "with": "input.with"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "object_storage_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un stockage objet",
+        "en": "Update Object Storage"
+      },
+      "input": {
+        "fields": {
+          "public_cloud_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "public_cloud_project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "s3aas_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "is_public": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "newer_noncurrent_versions": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "noncurrent_days": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 365
+                }
+              }
+            ]
+          },
+          "object_lock_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "object_lock_mode": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "COMPLIANCE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "object_lock_retention_days": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 36500
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "object_lock_retention_years": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "replication_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "versioning_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "1",
+          "public_clouds",
+          "input.public_cloud_id",
+          "projects",
+          "input.public_cloud_project_id",
+          "s3aas",
+          "input.s3aas_id"
+        ],
+        "body": {
+          "json": {
+            "is_public": "input.is_public",
+            "newer_noncurrent_versions": "input.newer_noncurrent_versions",
+            "noncurrent_days": "input.noncurrent_days",
+            "object_lock_enabled": "input.object_lock_enabled",
+            "object_lock_mode": "input.object_lock_mode",
+            "object_lock_retention_days": "input.object_lock_retention_days",
+            "object_lock_retention_years": "input.object_lock_retention_years",
+            "replication_enabled": "input.replication_enabled",
+            "versioning_enabled": "input.versioning_enabled"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "object_storage_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un stockage objet",
+        "en": "Delete Object Storage"
+      },
+      "input": {
+        "fields": {
+          "public_cloud_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "public_cloud_project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "s3aas_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "1",
+          "public_clouds",
+          "input.public_cloud_id",
+          "projects",
+          "input.public_cloud_project_id",
+          "s3aas",
+          "input.s3aas_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "cloud_user_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les utilisateurs d'un projet",
+        "en": "List users"
+      },
+      "input": {
+        "fields": {
+          "public_cloud_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "public_cloud_project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "description",
+                    "open_stack_name",
+                    "email",
+                    "status"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "public_clouds",
+          "input.public_cloud_id",
+          "projects",
+          "input.public_cloud_project_id",
+          "users"
+        ],
+        "query": {
+          "page": "input.page",
+          "per_page": "input.per_page",
+          "order_by": "input.order_by",
+          "order": "input.order"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "users"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "cloud_user_invite",
+      "effect": "write",
+      "labels": {
+        "fr": "Inviter un utilisateur dans un projet",
+        "en": "Create user invitation"
+      },
+      "input": {
+        "fields": {
+          "public_cloud_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "public_cloud_project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "1",
+          "public_clouds",
+          "input.public_cloud_id",
+          "projects",
+          "input.public_cloud_project_id",
+          "users",
+          "invite"
+        ],
+        "body": {
+          "json": {
+            "description": "input.description",
+            "email": "input.email"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "cloud_user_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un utilisateur d'un projet",
+        "en": "Get user"
+      },
+      "input": {
+        "fields": {
+          "public_cloud_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "public_cloud_project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "public_cloud_user_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "public_clouds",
+          "input.public_cloud_id",
+          "projects",
+          "input.public_cloud_project_id",
+          "users",
+          "input.public_cloud_user_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "cloud_user_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un utilisateur d'un projet",
+        "en": "Delete user"
+      },
+      "input": {
+        "fields": {
+          "public_cloud_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "public_cloud_project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "public_cloud_user_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "1",
+          "public_clouds",
+          "input.public_cloud_id",
+          "projects",
+          "input.public_cloud_project_id",
+          "users",
+          "input.public_cloud_user_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "cloud_user_reinvite",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un utilisateur et lui envoyer une invitation",
+        "en": "Update user with invitation"
+      },
+      "input": {
+        "fields": {
+          "public_cloud_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "public_cloud_project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "public_cloud_user_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "1",
+          "public_clouds",
+          "input.public_cloud_id",
+          "projects",
+          "input.public_cloud_project_id",
+          "users",
+          "input.public_cloud_user_id",
+          "invite"
+        ],
+        "body": {
+          "json": {
+            "description": "input.description",
+            "email": "input.email"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "region": "fr-par",
+    "instance_id": "exemple",
+    "setting_names": [
+      "exemple"
+    ]
+  },
+  "request": {
+    "method": "DELETE",
+    "path": "/rdb/v1/regions/fr-par/instances/exemple/settings",
+    "query": {},
+    "body_json": {
+      "setting_names": [
+        "exemple"
+      ]
+    },
+    "headers": {
+      "x-auth-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "settings": [
+        {
+          "name": "exemple",
+          "value": "exemple"
+        }
+      ]
+    }
+  },
+  "output": {
+    "settings": [
+      {
+        "name": "exemple",
+        "value": "exemple"
+      }
+    ]
+  }
+}

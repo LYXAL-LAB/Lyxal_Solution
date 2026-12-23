@@ -1,0 +1,49 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "region": "fr-par",
+    "instance_id": "exemple",
+    "page_size": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/rdb/v1/regions/fr-par/instances/exemple/databases",
+    "query": {
+      "page_size": "1"
+    },
+    "headers": {
+      "x-auth-token": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "databases": [
+        {
+          "name": "exemple",
+          "owner": "exemple",
+          "managed": false,
+          "size": 1
+        }
+      ],
+      "total_count": 1
+    }
+  },
+  "output": {
+    "databases": [
+      {
+        "name": "exemple",
+        "owner": "exemple",
+        "managed": false,
+        "size": 1
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

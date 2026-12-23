@@ -1,0 +1,108 @@
+{
+  "operations": [
+    {
+      "id": "web_hosting_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un hébergement web",
+        "en": "Show web hosting"
+      },
+      "input": {
+        "fields": {
+          "web_hosting_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "with": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "web_hostings",
+          "input.web_hosting_id"
+        ],
+        "query": {
+          "with": "input.with"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "web_hosting_site_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un site d'un hébergement web",
+        "en": "Show site"
+      },
+      "input": {
+        "fields": {
+          "web_hosting_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "site_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "with": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "1",
+          "web_hostings",
+          "input.web_hosting_id",
+          "sites",
+          "input.site_id"
+        ],
+        "query": {
+          "with": "input.with"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    }
+  ]
+}

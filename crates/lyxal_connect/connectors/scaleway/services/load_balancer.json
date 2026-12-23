@@ -1,0 +1,6899 @@
+{
+  "operations": [
+    {
+      "id": "lb_acl_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une règle d'accès d'un frontal",
+        "en": "Get an ACL"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "acl_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "lb",
+          "v1",
+          "zones",
+          "input.zone",
+          "acls",
+          "input.acl_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "lb_acl_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une règle d'accès d'un frontal",
+        "en": "Update an ACL"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "acl_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "action": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "allow",
+                                "deny",
+                                "redirect"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "redirect": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "type": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "location",
+                                            "scheme"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "target": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "code": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "integer"
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "match": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "ip_subnet": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      },
+                      "ips_edge_services": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "http_filter": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "acl_http_filter_none",
+                                "path_begin",
+                                "path_end",
+                                "regex",
+                                "http_header_match"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "http_filter_value": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      },
+                      "http_filter_option": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "invert": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "index": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "lb",
+          "v1",
+          "zones",
+          "input.zone",
+          "acls",
+          "input.acl_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "action": "input.action",
+            "match": "input.match",
+            "index": "input.index",
+            "description": "input.description"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "lb_acl_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une règle d'accès d'un frontal",
+        "en": "Delete an ACL"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "acl_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "lb",
+          "v1",
+          "zones",
+          "input.zone",
+          "acls",
+          "input.acl_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "lb_backend_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un groupe de serveurs d'arrière-plan",
+        "en": "Get a backend of a given Load Balancer"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "backend_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "lb",
+          "v1",
+          "zones",
+          "input.zone",
+          "backends",
+          "input.backend_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "lb_backend_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un groupe de serveurs d'arrière-plan",
+        "en": "Update a backend of a given Load Balancer"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "backend_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "forward_protocol": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "tcp",
+                    "http"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "forward_port": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "forward_port_algorithm": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "roundrobin",
+                    "leastconn",
+                    "first"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "sticky_sessions": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "none",
+                    "cookie",
+                    "table"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "sticky_sessions_cookie_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "send_proxy_v2": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "timeout_server": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "timeout_connect": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "timeout_tunnel": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "on_marked_down_action": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "on_marked_down_action_none",
+                    "shutdown_sessions"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "proxy_protocol": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "proxy_protocol_unknown",
+                    "proxy_protocol_none",
+                    "proxy_protocol_v1",
+                    "proxy_protocol_v2",
+                    "proxy_protocol_v2_ssl",
+                    "proxy_protocol_v2_ssl_cn"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "failover_host": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "ssl_bridging": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "ignore_ssl_server_verify": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "redispatch_attempt_count": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "max_retries": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "max_connections": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "timeout_queue": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "host": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "lb",
+          "v1",
+          "zones",
+          "input.zone",
+          "backends",
+          "input.backend_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "forward_protocol": "input.forward_protocol",
+            "forward_port": "input.forward_port",
+            "forward_port_algorithm": "input.forward_port_algorithm",
+            "sticky_sessions": "input.sticky_sessions",
+            "sticky_sessions_cookie_name": "input.sticky_sessions_cookie_name",
+            "send_proxy_v2": "input.send_proxy_v2",
+            "timeout_server": "input.timeout_server",
+            "timeout_connect": "input.timeout_connect",
+            "timeout_tunnel": "input.timeout_tunnel",
+            "on_marked_down_action": "input.on_marked_down_action",
+            "proxy_protocol": "input.proxy_protocol",
+            "failover_host": "input.failover_host",
+            "ssl_bridging": "input.ssl_bridging",
+            "ignore_ssl_server_verify": "input.ignore_ssl_server_verify",
+            "redispatch_attempt_count": "input.redispatch_attempt_count",
+            "max_retries": "input.max_retries",
+            "max_connections": "input.max_connections",
+            "timeout_queue": "input.timeout_queue",
+            "host": "input.host"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "lb_backend_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un groupe de serveurs d'arrière-plan",
+        "en": "Delete a backend of a given Load Balancer"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "backend_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "lb",
+          "v1",
+          "zones",
+          "input.zone",
+          "backends",
+          "input.backend_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "lb_backend_healthcheck_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier le contrôle de santé d'un groupe de serveurs d'arrière-plan",
+        "en": "Update a health check for a given backend"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "backend_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "port": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "check_delay": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "check_timeout": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "check_max_retries": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "check_send_proxy": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "tcp_config": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "mysql_config": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "user": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "pgsql_config": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "user": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "ldap_config": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "redis_config": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "http_config": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "uri": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "method": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "code": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "host_header": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[^\\s]+$"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "https_config": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "uri": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "method": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "code": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "host_header": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[^\\s]+$"
+                            }
+                          }
+                        ]
+                      },
+                      "sni": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "transient_check_delay": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "lb",
+          "v1",
+          "zones",
+          "input.zone",
+          "backends",
+          "input.backend_id",
+          "healthcheck"
+        ],
+        "body": {
+          "json": {
+            "port": "input.port",
+            "check_delay": "input.check_delay",
+            "check_timeout": "input.check_timeout",
+            "check_max_retries": "input.check_max_retries",
+            "check_send_proxy": "input.check_send_proxy",
+            "tcp_config": "input.tcp_config",
+            "mysql_config": "input.mysql_config",
+            "pgsql_config": "input.pgsql_config",
+            "ldap_config": "input.ldap_config",
+            "redis_config": "input.redis_config",
+            "http_config": "input.http_config",
+            "https_config": "input.https_config",
+            "transient_check_delay": "input.transient_check_delay"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "lb_backend_server_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter des serveurs à un groupe de serveurs d'arrière-plan",
+        "en": "Add a set of backend servers to a given backend"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "backend_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "server_ip": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "lb",
+          "v1",
+          "zones",
+          "input.zone",
+          "backends",
+          "input.backend_id",
+          "servers"
+        ],
+        "body": {
+          "json": {
+            "server_ip": "input.server_ip"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "lb_backend_server_set",
+      "effect": "write",
+      "labels": {
+        "fr": "Définir tous les serveurs d'un groupe de serveurs d'arrière-plan",
+        "en": "Define all backend servers for a given backend"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "backend_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "server_ip": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "lb",
+          "v1",
+          "zones",
+          "input.zone",
+          "backends",
+          "input.backend_id",
+          "servers"
+        ],
+        "body": {
+          "json": {
+            "server_ip": "input.server_ip"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "lb_backend_server_remove",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer des serveurs d'un groupe de serveurs d'arrière-plan",
+        "en": "Remove a set of servers for a given backend"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "backend_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "server_ip": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "lb",
+          "v1",
+          "zones",
+          "input.zone",
+          "backends",
+          "input.backend_id",
+          "servers"
+        ],
+        "body": {
+          "json": {
+            "server_ip": "input.server_ip"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "lb_certificate_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un certificat TLS d'un répartiteur de charge",
+        "en": "Get an SSL/TLS certificate"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "certificate_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "lb",
+          "v1",
+          "zones",
+          "input.zone",
+          "certificates",
+          "input.certificate_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "lb_certificate_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un certificat TLS d'un répartiteur de charge",
+        "en": "Update an SSL/TLS certificate"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "certificate_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "lb",
+          "v1",
+          "zones",
+          "input.zone",
+          "certificates",
+          "input.certificate_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "lb_certificate_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un certificat TLS d'un répartiteur de charge",
+        "en": "Delete an SSL/TLS certificate"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "certificate_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "lb",
+          "v1",
+          "zones",
+          "input.zone",
+          "certificates",
+          "input.certificate_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "lb_failover_group_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les groupes de bascule des répartiteurs de charge",
+        "en": "List LBs failover groups"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created_at_asc",
+                    "created_at_desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "lb_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "ipam_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "lb",
+          "v1",
+          "zones",
+          "input.zone",
+          "failover-groups"
+        ],
+        "query": {
+          "order_by": "input.order_by",
+          "page": "input.page",
+          "page_size": "input.page_size",
+          "project_id": "input.project_id",
+          "lb_id": "input.lb_id",
+          "ipam_id": "input.ipam_id"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/failover_groups",
+        "key": "failover_groups"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "lb_frontend_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un frontal",
+        "en": "Get a frontend"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "frontend_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "lb",
+          "v1",
+          "zones",
+          "input.zone",
+          "frontends",
+          "input.frontend_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "lb_frontend_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un frontal",
+        "en": "Update a frontend"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "frontend_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "inbound_port": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "backend_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "timeout_client": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "certificate_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "certificate_ids": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "enable_http3": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "connection_rate_limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "enable_access_logs": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "lb",
+          "v1",
+          "zones",
+          "input.zone",
+          "frontends",
+          "input.frontend_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "inbound_port": "input.inbound_port",
+            "backend_id": "input.backend_id",
+            "timeout_client": "input.timeout_client",
+            "certificate_id": "input.certificate_id",
+            "certificate_ids": "input.certificate_ids",
+            "enable_http3": "input.enable_http3",
+            "connection_rate_limit": "input.connection_rate_limit",
+            "enable_access_logs": "input.enable_access_logs"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "lb_frontend_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un frontal",
+        "en": "Delete a frontend"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "frontend_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "lb",
+          "v1",
+          "zones",
+          "input.zone",
+          "frontends",
+          "input.frontend_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "lb_frontend_acl_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les règles d'accès d'un frontal",
+        "en": "List ACLs for a given frontend"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "frontend_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created_at_asc",
+                    "created_at_desc",
+                    "name_asc",
+                    "name_desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "lb",
+          "v1",
+          "zones",
+          "input.zone",
+          "frontends",
+          "input.frontend_id",
+          "acls"
+        ],
+        "query": {
+          "order_by": "input.order_by",
+          "page": "input.page",
+          "page_size": "input.page_size",
+          "name": "input.name"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/acls",
+        "key": "acls"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "lb_frontend_acl_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une règle d'accès pour un frontal",
+        "en": "Create an ACL for a given frontend"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "frontend_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "action": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "allow",
+                                "deny",
+                                "redirect"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "redirect": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "type": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "location",
+                                            "scheme"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "target": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "code": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "integer"
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "match": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "ip_subnet": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      },
+                      "ips_edge_services": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "http_filter": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "acl_http_filter_none",
+                                "path_begin",
+                                "path_end",
+                                "regex",
+                                "http_header_match"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "http_filter_value": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      },
+                      "http_filter_option": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "invert": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "index": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "lb",
+          "v1",
+          "zones",
+          "input.zone",
+          "frontends",
+          "input.frontend_id",
+          "acls"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "action": "input.action",
+            "match": "input.match",
+            "index": "input.index",
+            "description": "input.description"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "lb_frontend_acl_set",
+      "effect": "write",
+      "labels": {
+        "fr": "Définir toutes les règles d'accès d'un frontal",
+        "en": "Define all ACLs for a given frontend"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "frontend_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "acls": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "action": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "type": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "allow",
+                                                  "deny",
+                                                  "redirect"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "redirect": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "is_object"
+                                            },
+                                            {
+                                              "rule": "object",
+                                              "options": {
+                                                "schema": {
+                                                  "fields": {
+                                                    "type": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "enum",
+                                                          "options": {
+                                                            "allowed": [
+                                                              "location",
+                                                              "scheme"
+                                                            ],
+                                                            "case_sensitive": true
+                                                          }
+                                                        }
+                                                      ]
+                                                    },
+                                                    "target": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ]
+                                                    },
+                                                    "code": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "integer"
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    }
+                                                  },
+                                                  "unknown_keys": "reject"
+                                                }
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "match": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "ip_subnet": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "array_of_strings",
+                                              "options": {
+                                                "allow_empty": true
+                                              }
+                                            },
+                                            {
+                                              "rule": "array_length",
+                                              "options": {
+                                                "max_length": 1000
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "ips_edge_services": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "boolean"
+                                            }
+                                          ]
+                                        },
+                                        "http_filter": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "acl_http_filter_none",
+                                                  "path_begin",
+                                                  "path_end",
+                                                  "regex",
+                                                  "http_header_match"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "http_filter_value": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "array_of_strings",
+                                              "options": {
+                                                "allow_empty": true
+                                              }
+                                            },
+                                            {
+                                              "rule": "array_length",
+                                              "options": {
+                                                "max_length": 1000
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "http_filter_option": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "invert": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "boolean"
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            "index": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "description": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "lb",
+          "v1",
+          "zones",
+          "input.zone",
+          "frontends",
+          "input.frontend_id",
+          "acls"
+        ],
+        "body": {
+          "json": {
+            "acls": "input.acls"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "lb_ip_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les adresses IP des répartiteurs de charge",
+        "en": "List IP addresses"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "ip_address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "ip_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "all",
+                    "ipv4",
+                    "ipv6"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "tags": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "lb",
+          "v1",
+          "zones",
+          "input.zone",
+          "ips"
+        ],
+        "query": {
+          "page": "input.page",
+          "page_size": "input.page_size",
+          "ip_address": "input.ip_address",
+          "organization_id": "input.organization_id",
+          "project_id": "input.project_id",
+          "ip_type": "input.ip_type",
+          "tags": "input.tags"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/ips",
+        "key": "ips"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "lb_ip_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une adresse IP de répartiteur de charge",
+        "en": "Create an IP address"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reverse": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "is_ipv6": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "tags": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "lb",
+          "v1",
+          "zones",
+          "input.zone",
+          "ips"
+        ],
+        "body": {
+          "json": {
+            "organization_id": "input.organization_id",
+            "project_id": "input.project_id",
+            "reverse": "input.reverse",
+            "is_ipv6": "input.is_ipv6",
+            "tags": "input.tags"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "lb_ip_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une adresse IP de répartiteur de charge",
+        "en": "Get an IP address"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "ip_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "lb",
+          "v1",
+          "zones",
+          "input.zone",
+          "ips",
+          "input.ip_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "lb_ip_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une adresse IP de répartiteur de charge",
+        "en": "Update an IP address"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "ip_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "reverse": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "lb_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "tags": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "lb",
+          "v1",
+          "zones",
+          "input.zone",
+          "ips",
+          "input.ip_id"
+        ],
+        "body": {
+          "json": {
+            "reverse": "input.reverse",
+            "lb_id": "input.lb_id",
+            "tags": "input.tags"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "lb_ip_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une adresse IP de répartiteur de charge",
+        "en": "Delete an IP address"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "ip_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "lb",
+          "v1",
+          "zones",
+          "input.zone",
+          "ips",
+          "input.ip_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "lb_type_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les types d'offres de répartiteurs de charge",
+        "en": "List all Load Balancer offer types"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "lb",
+          "v1",
+          "zones",
+          "input.zone",
+          "lb-types"
+        ],
+        "query": {
+          "page": "input.page",
+          "page_size": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/lb_types",
+        "key": "lb_types"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "lb_subscriber_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un abonné aux alertes",
+        "en": "Delete a subscriber"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "subscriber_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "lb",
+          "v1",
+          "zones",
+          "input.zone",
+          "lb",
+          "subscription",
+          "input.subscriber_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "lb_subscriber_subscribe",
+      "effect": "write",
+      "labels": {
+        "fr": "Abonner un abonné aux alertes d'un répartiteur de charge",
+        "en": "Subscribe a subscriber to alerts for a given Load Balancer"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "lb_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "subscriber_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "lb",
+          "v1",
+          "zones",
+          "input.zone",
+          "lb",
+          "input.lb_id",
+          "subscribe"
+        ],
+        "body": {
+          "json": {
+            "subscriber_id": "input.subscriber_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "lb_subscriber_unsubscribe",
+      "effect": "write",
+      "labels": {
+        "fr": "Désabonner un abonné des alertes d'un répartiteur de charge",
+        "en": "Unsubscribe a subscriber from alerts for a given Load Balancer"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "lb_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "lb",
+          "v1",
+          "zones",
+          "input.zone",
+          "lb",
+          "input.lb_id",
+          "unsubscribe"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "lb_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les répartiteurs de charge",
+        "en": "List Load Balancers"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created_at_asc",
+                    "created_at_desc",
+                    "name_asc",
+                    "name_desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tags": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "lb_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "lb",
+          "v1",
+          "zones",
+          "input.zone",
+          "lbs"
+        ],
+        "query": {
+          "name": "input.name",
+          "order_by": "input.order_by",
+          "page_size": "input.page_size",
+          "page": "input.page",
+          "organization_id": "input.organization_id",
+          "project_id": "input.project_id",
+          "tags": "input.tags",
+          "lb_ids": "input.lb_ids"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/lbs",
+        "key": "lbs"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "lb_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un répartiteur de charge",
+        "en": "Create a Load Balancer"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "ip_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "assign_flexible_ip": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "assign_flexible_ipv6": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "ip_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "ipam_ip_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "tags": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "ssl_compatibility_level": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ssl_compatibility_level_unknown",
+                    "ssl_compatibility_level_intermediate",
+                    "ssl_compatibility_level_modern",
+                    "ssl_compatibility_level_old"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "lb",
+          "v1",
+          "zones",
+          "input.zone",
+          "lbs"
+        ],
+        "body": {
+          "json": {
+            "organization_id": "input.organization_id",
+            "project_id": "input.project_id",
+            "name": "input.name",
+            "description": "input.description",
+            "ip_id": "input.ip_id",
+            "assign_flexible_ip": "input.assign_flexible_ip",
+            "assign_flexible_ipv6": "input.assign_flexible_ipv6",
+            "ip_ids": "input.ip_ids",
+            "ipam_ip_ids": "input.ipam_ip_ids",
+            "tags": "input.tags",
+            "type": "input.type",
+            "ssl_compatibility_level": "input.ssl_compatibility_level"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "lb_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un répartiteur de charge",
+        "en": "Get a Load Balancer"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "lb_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "lb",
+          "v1",
+          "zones",
+          "input.zone",
+          "lbs",
+          "input.lb_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "lb_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un répartiteur de charge",
+        "en": "Update a Load Balancer"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "lb_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "tags": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "ssl_compatibility_level": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ssl_compatibility_level_unknown",
+                    "ssl_compatibility_level_intermediate",
+                    "ssl_compatibility_level_modern",
+                    "ssl_compatibility_level_old"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "lb",
+          "v1",
+          "zones",
+          "input.zone",
+          "lbs",
+          "input.lb_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "description": "input.description",
+            "tags": "input.tags",
+            "ssl_compatibility_level": "input.ssl_compatibility_level"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "lb_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un répartiteur de charge",
+        "en": "Delete a Load Balancer"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "lb_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "release_ip": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "lb",
+          "v1",
+          "zones",
+          "input.zone",
+          "lbs",
+          "input.lb_id"
+        ],
+        "query": {
+          "release_ip": "input.release_ip"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "lb_ipam_ip_attach",
+      "effect": "write",
+      "labels": {
+        "fr": "Attacher une adresse IP publique IPAM à un répartiteur de charge",
+        "en": "Attach a public IPAM IP address to a Load Balancer"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "lb_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "ipam_ip_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "lb",
+          "v1",
+          "zones",
+          "input.zone",
+          "lbs",
+          "input.lb_id",
+          "attach-ipam-ip"
+        ],
+        "body": {
+          "json": {
+            "ipam_ip_ids": "input.ipam_ip_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "lb_private_network_attach",
+      "effect": "write",
+      "labels": {
+        "fr": "Attacher un répartiteur de charge à un réseau privé",
+        "en": "Attach a Load Balancer to a Private Network"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "lb_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "private_network_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "ipam_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "lb",
+          "v1",
+          "zones",
+          "input.zone",
+          "lbs",
+          "input.lb_id",
+          "attach-private-network"
+        ],
+        "body": {
+          "json": {
+            "private_network_id": "input.private_network_id",
+            "ipam_ids": "input.ipam_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "lb_backend_stat_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les statistiques des serveurs d'arrière-plan d'un répartiteur de charge",
+        "en": "List backend server statistics"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "lb_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "backend_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "lb",
+          "v1",
+          "zones",
+          "input.zone",
+          "lbs",
+          "input.lb_id",
+          "backend-stats"
+        ],
+        "query": {
+          "page": "input.page",
+          "page_size": "input.page_size",
+          "backend_id": "input.backend_id"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/backend_servers_stats",
+        "key": "backend_stats"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "lb_backend_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les groupes de serveurs d'arrière-plan d'un répartiteur de charge",
+        "en": "List the backends of a given Load Balancer"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "lb_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created_at_asc",
+                    "created_at_desc",
+                    "name_asc",
+                    "name_desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "lb",
+          "v1",
+          "zones",
+          "input.zone",
+          "lbs",
+          "input.lb_id",
+          "backends"
+        ],
+        "query": {
+          "name": "input.name",
+          "order_by": "input.order_by",
+          "page": "input.page",
+          "page_size": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/backends",
+        "key": "backends"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "lb_backend_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un groupe de serveurs d'arrière-plan pour un répartiteur de charge",
+        "en": "Create a backend for a given Load Balancer"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "lb_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "forward_protocol": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "tcp",
+                    "http"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "forward_port": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "forward_port_algorithm": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "roundrobin",
+                    "leastconn",
+                    "first"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "sticky_sessions": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "none",
+                    "cookie",
+                    "table"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "sticky_sessions_cookie_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "health_check": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "port": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "check_delay": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ]
+                      },
+                      "check_timeout": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ]
+                      },
+                      "check_max_retries": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "tcp_config": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "mysql_config": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "user": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "pgsql_config": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "user": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "ldap_config": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "redis_config": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "http_config": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "uri": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "method": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "code": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "integer"
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "host_header": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      },
+                                      {
+                                        "rule": "regex",
+                                        "options": {
+                                          "pattern": "^[^\\s]+$"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "https_config": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "uri": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "method": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "code": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "integer"
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "host_header": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      },
+                                      {
+                                        "rule": "regex",
+                                        "options": {
+                                          "pattern": "^[^\\s]+$"
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "sni": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "check_send_proxy": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "transient_check_delay": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "server_ip": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "send_proxy_v2": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "timeout_server": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "timeout_connect": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "timeout_tunnel": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "on_marked_down_action": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "on_marked_down_action_none",
+                    "shutdown_sessions"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "proxy_protocol": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "proxy_protocol_unknown",
+                    "proxy_protocol_none",
+                    "proxy_protocol_v1",
+                    "proxy_protocol_v2",
+                    "proxy_protocol_v2_ssl",
+                    "proxy_protocol_v2_ssl_cn"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "failover_host": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "ssl_bridging": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "ignore_ssl_server_verify": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "redispatch_attempt_count": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "max_retries": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "max_connections": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "timeout_queue": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "host": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "lb",
+          "v1",
+          "zones",
+          "input.zone",
+          "lbs",
+          "input.lb_id",
+          "backends"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "forward_protocol": "input.forward_protocol",
+            "forward_port": "input.forward_port",
+            "forward_port_algorithm": "input.forward_port_algorithm",
+            "sticky_sessions": "input.sticky_sessions",
+            "sticky_sessions_cookie_name": "input.sticky_sessions_cookie_name",
+            "health_check": "input.health_check",
+            "server_ip": "input.server_ip",
+            "send_proxy_v2": "input.send_proxy_v2",
+            "timeout_server": "input.timeout_server",
+            "timeout_connect": "input.timeout_connect",
+            "timeout_tunnel": "input.timeout_tunnel",
+            "on_marked_down_action": "input.on_marked_down_action",
+            "proxy_protocol": "input.proxy_protocol",
+            "failover_host": "input.failover_host",
+            "ssl_bridging": "input.ssl_bridging",
+            "ignore_ssl_server_verify": "input.ignore_ssl_server_verify",
+            "redispatch_attempt_count": "input.redispatch_attempt_count",
+            "max_retries": "input.max_retries",
+            "max_connections": "input.max_connections",
+            "timeout_queue": "input.timeout_queue",
+            "host": "input.host"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "lb_certificate_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les certificats TLS d'un répartiteur de charge",
+        "en": "List all SSL/TLS certificates on a given Load Balancer"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "lb_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created_at_asc",
+                    "created_at_desc",
+                    "name_asc",
+                    "name_desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "lb",
+          "v1",
+          "zones",
+          "input.zone",
+          "lbs",
+          "input.lb_id",
+          "certificates"
+        ],
+        "query": {
+          "order_by": "input.order_by",
+          "page": "input.page",
+          "page_size": "input.page_size",
+          "name": "input.name"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/certificates",
+        "key": "certificates"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "lb_private_network_detach",
+      "effect": "write",
+      "labels": {
+        "fr": "Détacher un répartiteur de charge d'un réseau privé",
+        "en": "Detach Load Balancer from Private Network"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "lb_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "private_network_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "lb",
+          "v1",
+          "zones",
+          "input.zone",
+          "lbs",
+          "input.lb_id",
+          "detach-private-network"
+        ],
+        "body": {
+          "json": {
+            "private_network_id": "input.private_network_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "lb_frontend_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les frontaux d'un répartiteur de charge",
+        "en": "List frontends of a given Load Balancer"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "lb_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created_at_asc",
+                    "created_at_desc",
+                    "name_asc",
+                    "name_desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "lb",
+          "v1",
+          "zones",
+          "input.zone",
+          "lbs",
+          "input.lb_id",
+          "frontends"
+        ],
+        "query": {
+          "name": "input.name",
+          "order_by": "input.order_by",
+          "page": "input.page",
+          "page_size": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/frontends",
+        "key": "frontends"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "lb_frontend_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un frontal dans un répartiteur de charge",
+        "en": "Create a frontend in a given Load Balancer"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "lb_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "inbound_port": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "backend_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "timeout_client": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "certificate_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "certificate_ids": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "enable_http3": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "connection_rate_limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "enable_access_logs": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "lb",
+          "v1",
+          "zones",
+          "input.zone",
+          "lbs",
+          "input.lb_id",
+          "frontends"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "inbound_port": "input.inbound_port",
+            "backend_id": "input.backend_id",
+            "timeout_client": "input.timeout_client",
+            "certificate_id": "input.certificate_id",
+            "certificate_ids": "input.certificate_ids",
+            "enable_http3": "input.enable_http3",
+            "connection_rate_limit": "input.connection_rate_limit",
+            "enable_access_logs": "input.enable_access_logs"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "lb_migrate",
+      "effect": "write",
+      "labels": {
+        "fr": "Migrer un répartiteur de charge vers un autre type d'offre",
+        "en": "Migrate a Load Balancer"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "lb_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "lb",
+          "v1",
+          "zones",
+          "input.zone",
+          "lbs",
+          "input.lb_id",
+          "migrate"
+        ],
+        "body": {
+          "json": {
+            "type": "input.type"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "lb_ipam_ip_move",
+      "effect": "write",
+      "labels": {
+        "fr": "Déplacer l'adresse IP IPAM régionale d'un répartiteur de charge",
+        "en": "Move a Load Balancer's regional IPAM IP"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "lb_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "ipam_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "lb",
+          "v1",
+          "zones",
+          "input.zone",
+          "lbs",
+          "input.lb_id",
+          "move-ipam"
+        ],
+        "body": {
+          "json": {
+            "ipam_id": "input.ipam_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "lb_private_network_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les réseaux privés attachés à un répartiteur de charge",
+        "en": "List Private Networks attached to a Load Balancer"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "lb_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created_at_asc",
+                    "created_at_desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "lb",
+          "v1",
+          "zones",
+          "input.zone",
+          "lbs",
+          "input.lb_id",
+          "private-networks"
+        ],
+        "query": {
+          "order_by": "input.order_by",
+          "page_size": "input.page_size",
+          "page": "input.page"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/private_network",
+        "key": "private_networks"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "lb_route_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les routes des répartiteurs de charge",
+        "en": "List all routes"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created_at_asc",
+                    "created_at_desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "frontend_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "lb",
+          "v1",
+          "zones",
+          "input.zone",
+          "routes"
+        ],
+        "query": {
+          "order_by": "input.order_by",
+          "page_size": "input.page_size",
+          "page": "input.page",
+          "frontend_id": "input.frontend_id"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/routes",
+        "key": "routes"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "lb_route_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une route de répartiteur de charge",
+        "en": "Create a route"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "frontend_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "backend_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "match": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "sni": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "host_header": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "match_subdomains": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "path_begin": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "lb",
+          "v1",
+          "zones",
+          "input.zone",
+          "routes"
+        ],
+        "body": {
+          "json": {
+            "frontend_id": "input.frontend_id",
+            "backend_id": "input.backend_id",
+            "match": "input.match"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "lb_route_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une route de répartiteur de charge",
+        "en": "Get a route"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "route_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "lb",
+          "v1",
+          "zones",
+          "input.zone",
+          "routes",
+          "input.route_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "lb_route_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une route de répartiteur de charge",
+        "en": "Update a route"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "route_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "backend_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "match": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "sni": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "host_header": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "match_subdomains": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "path_begin": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "lb",
+          "v1",
+          "zones",
+          "input.zone",
+          "routes",
+          "input.route_id"
+        ],
+        "body": {
+          "json": {
+            "backend_id": "input.backend_id",
+            "match": "input.match"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "lb_route_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une route de répartiteur de charge",
+        "en": "Delete a route"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "route_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "lb",
+          "v1",
+          "zones",
+          "input.zone",
+          "routes",
+          "input.route_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "lb_subscriber_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les abonnés aux alertes des répartiteurs de charge",
+        "en": "List all subscribers"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created_at_asc",
+                    "created_at_desc",
+                    "name_asc",
+                    "name_desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "lb",
+          "v1",
+          "zones",
+          "input.zone",
+          "subscribers"
+        ],
+        "query": {
+          "order_by": "input.order_by",
+          "page": "input.page",
+          "page_size": "input.page_size",
+          "name": "input.name",
+          "organization_id": "input.organization_id",
+          "project_id": "input.project_id"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/subscribers",
+        "key": "subscribers"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "lb_subscriber_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un abonné aux alertes",
+        "en": "Create a subscriber"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "email_config": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "email": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "webhook_config": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "uri": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "lb",
+          "v1",
+          "zones",
+          "input.zone",
+          "subscribers"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "email_config": "input.email_config",
+            "webhook_config": "input.webhook_config",
+            "organization_id": "input.organization_id",
+            "project_id": "input.project_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "lb_subscriber_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un abonné aux alertes",
+        "en": "Get a subscriber"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "subscriber_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "lb",
+          "v1",
+          "zones",
+          "input.zone",
+          "subscribers",
+          "input.subscriber_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "lb_subscriber_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un abonné aux alertes",
+        "en": "Update a subscriber"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "subscriber_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "email_config": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "email": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "webhook_config": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "uri": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "lb",
+          "v1",
+          "zones",
+          "input.zone",
+          "subscribers",
+          "input.subscriber_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "email_config": "input.email_config",
+            "webhook_config": "input.webhook_config"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

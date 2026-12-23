@@ -1,0 +1,65 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "domain": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/2/domains/domains/exemple/dnssec/check",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "result": "success",
+      "data": {
+        "has_dnssec": "true",
+        "dnssec_type": "keydata",
+        "dnssec_data": [
+          {
+            "key": "12345",
+            "flags": "257",
+            "protocol": "exemple",
+            "algorithm": "exemple",
+            "public_key": "exemple",
+            "digest_type": "exemple",
+            "digest": "exemple"
+          }
+        ],
+        "ksk": {
+          "algorithm": "exemple",
+          "public_key": "exemple"
+        }
+      }
+    }
+  },
+  "output": {
+    "result": "success",
+    "data": {
+      "has_dnssec": "true",
+      "dnssec_type": "keydata",
+      "dnssec_data": [
+        {
+          "key": "12345",
+          "flags": "257",
+          "protocol": "exemple",
+          "algorithm": "exemple",
+          "public_key": "exemple",
+          "digest_type": "exemple",
+          "digest": "exemple"
+        }
+      ],
+      "ksk": {
+        "algorithm": "exemple",
+        "public_key": "exemple"
+      }
+    }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "service_mail": 1,
+    "mailbox": "exemple",
+    "page": 5,
+    "per_page": 1,
+    "order_by": "id",
+    "order": "asc"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/2/mail_hostings/1/mailboxes/exemple/aliases",
+    "query": {
+      "page": "5",
+      "per_page": "1",
+      "order_by": "id",
+      "order": "asc"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "result": "success",
+      "data": [
+        {
+          "address": "exemple",
+          "status": "disabled"
+        }
+      ],
+      "total": 221,
+      "page": 2,
+      "pages": 15,
+      "items_per_page": 15
+    }
+  },
+  "output": {
+    "aliases": [
+      {
+        "address": "exemple",
+        "status": "disabled"
+      }
+    ]
+  },
+  "next": {
+    "page": 6
+  }
+}

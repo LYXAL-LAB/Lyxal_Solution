@@ -1,0 +1,57 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "region": "fr-par",
+    "cluster_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/k8s/v1/regions/fr-par/clusters/exemple/available-types",
+    "query": {},
+    "headers": {
+      "x-auth-token": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "cluster_types": [
+        {
+          "name": "exemple",
+          "srn": "exemple",
+          "availability": "available",
+          "max_nodes": 1,
+          "commitment_delay": "2.5s",
+          "sla": 2,
+          "resiliency": "unknown_resiliency",
+          "memory": 1,
+          "dedicated": false,
+          "audit_logs_supported": false,
+          "region": "exemple"
+        }
+      ],
+      "total_count": 1
+    }
+  },
+  "output": {
+    "available_types": [
+      {
+        "name": "exemple",
+        "srn": "exemple",
+        "availability": "available",
+        "max_nodes": 1,
+        "commitment_delay": "2.5s",
+        "sla": 2,
+        "resiliency": "unknown_resiliency",
+        "memory": 1,
+        "dedicated": false,
+        "audit_logs_supported": false,
+        "region": "exemple"
+      }
+    ]
+  }
+}

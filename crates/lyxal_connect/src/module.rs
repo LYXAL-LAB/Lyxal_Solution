@@ -252,6 +252,16 @@ pub const RINGOVER: EmbeddedPackage = embedded!("ringover");
 /// visiteurs, utilisateurs et compétences, distribution, bases de connaissances, messages
 /// sortants ; moyen `session` par adresse électronique et mot de passe d'un utilisateur).
 pub const IADVIZE: EmbeddedPackage = embedded!("iadvize");
+/// Connecteur Scaleway (hébergeur : stockage bloc, DNS, IAM, IPAM, Kubernetes, répartiteurs de
+/// charge, bases de données, catalogue d'images, passerelles publiques, registre de conteneurs,
+/// courriels transactionnels, VPC et facturation ; clé d'API dans l'en-tête `X-Auth-Token`).
+pub const SCALEWAY: EmbeddedPackage = embedded!("scaleway");
+/// Connecteur Infomaniak (hébergeur : compte et équipes, noms de domaine, zones DNS, service de
+/// courrier, hébergement web, Public Cloud et Swiss Backup ; jeton d'API en `Bearer`).
+pub const INFOMANIAK: EmbeddedPackage = embedded!("infomaniak");
+/// Connecteur OVHcloud (hébergeur, API v1 du point d'accès Europe : noms de domaine, zones DNS
+/// et VPS ; compte de service OAuth 2.0 `client_credentials`, sans la signature propre de l'API).
+pub const OVHCLOUD: EmbeddedPackage = embedded!("ovhcloud");
 /// Webhook entrant générique (réception seule).
 pub const WEBHOOK: EmbeddedPackage = embedded!("webhook");
 
@@ -326,6 +336,9 @@ pub const RELEASE_CONNECTORS: &[EmbeddedPackage] = &[
     RINGOVER,
     IADVIZE,
     FINTECTURE,
+    SCALEWAY,
+    INFOMANIAK,
+    OVHCLOUD,
 ];
 
 /// Module `lyxal_connect`.

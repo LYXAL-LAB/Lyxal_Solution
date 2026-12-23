@@ -1,0 +1,52 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "region": "fr-par",
+    "page_size": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/rdb/v1/regions/fr-par/database-engines",
+    "query": {
+      "page_size": "1"
+    },
+    "headers": {
+      "x-auth-token": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "engines": [
+        {
+          "name": "exemple",
+          "logo_url": "exemple",
+          "versions": [
+            {}
+          ],
+          "region": "exemple"
+        }
+      ],
+      "total_count": 1
+    }
+  },
+  "output": {
+    "database_engines": [
+      {
+        "name": "exemple",
+        "logo_url": "exemple",
+        "versions": [
+          {}
+        ],
+        "region": "exemple"
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

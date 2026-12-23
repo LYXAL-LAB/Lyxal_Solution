@@ -1,0 +1,80 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "region": "fr-par",
+    "include_disabled_types": false,
+    "page_size": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/rdb/v1/regions/fr-par/node-types",
+    "query": {
+      "include_disabled_types": "false",
+      "page_size": "1"
+    },
+    "headers": {
+      "x-auth-token": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "node_types": [
+        {
+          "name": "exemple",
+          "stock_status": "unknown",
+          "description": "exemple",
+          "vcpus": 1,
+          "memory": 1,
+          "volume_constraint": {
+            "min_size": 1,
+            "max_size": 1
+          },
+          "is_bssd_compatible": false,
+          "disabled": false,
+          "beta": false,
+          "available_volume_types": [
+            {}
+          ],
+          "is_ha_required": false,
+          "generation": "unknown_generation",
+          "instance_range": "exemple",
+          "region": "exemple"
+        }
+      ],
+      "total_count": 1
+    }
+  },
+  "output": {
+    "node_types": [
+      {
+        "name": "exemple",
+        "stock_status": "unknown",
+        "description": "exemple",
+        "vcpus": 1,
+        "memory": 1,
+        "volume_constraint": {
+          "min_size": 1,
+          "max_size": 1
+        },
+        "is_bssd_compatible": false,
+        "disabled": false,
+        "beta": false,
+        "available_volume_types": [
+          {}
+        ],
+        "is_ha_required": false,
+        "generation": "unknown_generation",
+        "instance_range": "exemple",
+        "region": "exemple"
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "service_mail": 1,
+    "mailbox_name": "exemple",
+    "target": "current_user"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/1/mail_hostings/1/mailboxes",
+    "query": {},
+    "body_json": {
+      "mailbox_name": "exemple",
+      "target": "current_user"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "result": "success",
+      "data": {
+        "mailbox": {},
+        "quota": 1,
+        "used": 1,
+        "total": 1,
+        "existing_user_email": false
+      }
+    }
+  },
+  "output": {
+    "result": "success",
+    "data": {
+      "mailbox": {},
+      "quota": 1,
+      "used": 1,
+      "total": 1,
+      "existing_user_email": false
+    }
+  }
+}

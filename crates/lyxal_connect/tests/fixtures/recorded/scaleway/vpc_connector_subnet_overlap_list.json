@@ -1,0 +1,49 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "region": "fr-par",
+    "vpc_connector_id": "6170692e-7363-616c-6577-61792e636f6d",
+    "page_size": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/vpc/v2/regions/fr-par/vpc-connectors/6170692e-7363-616c-6577-61792e636f6d/subnet-overlaps",
+    "query": {
+      "page_size": "1"
+    },
+    "headers": {
+      "x-auth-token": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "subnet_overlaps": [
+        {
+          "subnet_id": "6170692e-7363-616c-6577-61792e636f6d",
+          "subnet": "1.2.3.4/32",
+          "target_subnet_id": "6170692e-7363-616c-6577-61792e636f6d",
+          "target_subnet": "1.2.3.4/32"
+        }
+      ],
+      "total_count": 1
+    }
+  },
+  "output": {
+    "subnet_overlaps": [
+      {
+        "subnet_id": "6170692e-7363-616c-6577-61792e636f6d",
+        "subnet": "1.2.3.4/32",
+        "target_subnet_id": "6170692e-7363-616c-6577-61792e636f6d",
+        "target_subnet": "1.2.3.4/32"
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

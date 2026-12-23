@@ -1,0 +1,64 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "account": "exemple",
+    "domain": "example.com"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/2/domains/accounts/exemple/check",
+    "query": {},
+    "body_json": {
+      "domain": "example.com"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "result": "success",
+      "data": {
+        "domain": "mydomain.ch",
+        "is_available": "true",
+        "need_transfer": "false",
+        "status": "available",
+        "is_premium": "false",
+        "action": {
+          "name": "registration",
+          "pricing": {
+            "currency": "CHF",
+            "registration_periods": [],
+            "prices": "exemple",
+            "registration_period_prices": []
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "result": "success",
+    "data": {
+      "domain": "mydomain.ch",
+      "is_available": "true",
+      "need_transfer": "false",
+      "status": "available",
+      "is_premium": "false",
+      "action": {
+        "name": "registration",
+        "pricing": {
+          "currency": "CHF",
+          "registration_periods": [],
+          "prices": "exemple",
+          "registration_period_prices": []
+        }
+      }
+    }
+  }
+}

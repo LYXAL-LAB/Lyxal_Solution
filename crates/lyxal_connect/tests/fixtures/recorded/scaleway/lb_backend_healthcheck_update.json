@@ -1,0 +1,95 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "zone": "fr-par-1",
+    "backend_id": "exemple",
+    "port": 1,
+    "check_delay": 2,
+    "check_timeout": 2,
+    "check_max_retries": 1,
+    "transient_check_delay": "2.5s"
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/lb/v1/zones/fr-par-1/backends/exemple/healthcheck",
+    "query": {},
+    "body_json": {
+      "port": 1,
+      "check_delay": 2,
+      "check_timeout": 2,
+      "check_max_retries": 1,
+      "transient_check_delay": "2.5s"
+    },
+    "headers": {
+      "x-auth-token": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "port": 1,
+      "check_delay": 2,
+      "check_timeout": 2,
+      "check_max_retries": 1,
+      "tcp_config": {},
+      "mysql_config": {
+        "user": "exemple"
+      },
+      "pgsql_config": {
+        "user": "exemple"
+      },
+      "ldap_config": {},
+      "redis_config": {},
+      "http_config": {
+        "uri": "exemple",
+        "method": "exemple",
+        "code": 1,
+        "host_header": "exemple"
+      },
+      "https_config": {
+        "uri": "exemple",
+        "method": "exemple",
+        "code": 1,
+        "host_header": "exemple",
+        "sni": "exemple"
+      },
+      "check_send_proxy": false,
+      "transient_check_delay": "2.5s"
+    }
+  },
+  "output": {
+    "port": 1,
+    "check_delay": 2,
+    "check_timeout": 2,
+    "check_max_retries": 1,
+    "tcp_config": {},
+    "mysql_config": {
+      "user": "exemple"
+    },
+    "pgsql_config": {
+      "user": "exemple"
+    },
+    "ldap_config": {},
+    "redis_config": {},
+    "http_config": {
+      "uri": "exemple",
+      "method": "exemple",
+      "code": 1,
+      "host_header": "exemple"
+    },
+    "https_config": {
+      "uri": "exemple",
+      "method": "exemple",
+      "code": 1,
+      "host_header": "exemple",
+      "sni": "exemple"
+    },
+    "check_send_proxy": false,
+    "transient_check_delay": "2.5s"
+  }
+}

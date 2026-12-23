@@ -1,0 +1,2713 @@
+{
+  "operations": [
+    {
+      "id": "vpc_gw_gateway_network_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les liaisons des passerelles publiques aux réseaux privés",
+        "en": "List Public Gateway connections to Private Networks"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "it-mil-1",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created_at_asc",
+                    "created_at_desc",
+                    "status_asc",
+                    "status_desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "unknown_status",
+                          "created",
+                          "attaching",
+                          "configuring",
+                          "ready",
+                          "detaching"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "gateway_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "private_network_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "masquerade_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "vpc-gw",
+          "v2",
+          "zones",
+          "input.zone",
+          "gateway-networks"
+        ],
+        "query": {
+          "order_by": "input.order_by",
+          "page": "input.page",
+          "page_size": "input.page_size",
+          "status": "input.status",
+          "gateway_ids": "input.gateway_ids",
+          "private_network_ids": "input.private_network_ids",
+          "masquerade_enabled": "input.masquerade_enabled"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/gateway_networks",
+        "key": "gateway_networks"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vpc_gw_gateway_network_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Attacher une passerelle publique à un réseau privé",
+        "en": "Attach a Public Gateway to a Private Network"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "it-mil-1",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "gateway_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "private_network_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "enable_masquerade": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "push_default_route": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "ipam_ip_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "vpc-gw",
+          "v2",
+          "zones",
+          "input.zone",
+          "gateway-networks"
+        ],
+        "body": {
+          "json": {
+            "gateway_id": "input.gateway_id",
+            "private_network_id": "input.private_network_id",
+            "enable_masquerade": "input.enable_masquerade",
+            "push_default_route": "input.push_default_route",
+            "ipam_ip_id": "input.ipam_ip_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vpc_gw_gateway_network_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une liaison d'une passerelle publique à un réseau privé",
+        "en": "Get a Public Gateway connection to a Private Network"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "it-mil-1",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "gateway_network_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "vpc-gw",
+          "v2",
+          "zones",
+          "input.zone",
+          "gateway-networks",
+          "input.gateway_network_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vpc_gw_gateway_network_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une liaison d'une passerelle publique à un réseau privé",
+        "en": "Update a Public Gateway's connection to a Private Network"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "it-mil-1",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "gateway_network_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "enable_masquerade": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "push_default_route": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "ipam_ip_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "vpc-gw",
+          "v2",
+          "zones",
+          "input.zone",
+          "gateway-networks",
+          "input.gateway_network_id"
+        ],
+        "body": {
+          "json": {
+            "enable_masquerade": "input.enable_masquerade",
+            "push_default_route": "input.push_default_route",
+            "ipam_ip_id": "input.ipam_ip_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vpc_gw_gateway_network_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Détacher une passerelle publique d'un réseau privé",
+        "en": "Detach a Public Gateway from a Private Network"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "it-mil-1",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "gateway_network_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "vpc-gw",
+          "v2",
+          "zones",
+          "input.zone",
+          "gateway-networks",
+          "input.gateway_network_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vpc_gw_gateway_type_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les types de passerelles publiques",
+        "en": "List Public Gateway types"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "it-mil-1",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "vpc-gw",
+          "v2",
+          "zones",
+          "input.zone",
+          "gateway-types"
+        ]
+      },
+      "output": {
+        "pointer": "/types",
+        "key": "gateway_types"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vpc_gw_gateway_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les passerelles publiques",
+        "en": "List Public Gateways"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "it-mil-1",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created_at_asc",
+                    "created_at_desc",
+                    "name_asc",
+                    "name_desc",
+                    "type_asc",
+                    "type_desc",
+                    "status_asc",
+                    "status_desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tags": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "types": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "unknown_status",
+                          "stopped",
+                          "allocating",
+                          "configuring",
+                          "running",
+                          "stopping",
+                          "failed",
+                          "deleting",
+                          "locked"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "private_network_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "include_legacy": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "vpc-gw",
+          "v2",
+          "zones",
+          "input.zone",
+          "gateways"
+        ],
+        "query": {
+          "order_by": "input.order_by",
+          "page": "input.page",
+          "page_size": "input.page_size",
+          "organization_id": "input.organization_id",
+          "project_id": "input.project_id",
+          "name": "input.name",
+          "tags": "input.tags",
+          "types": "input.types",
+          "status": "input.status",
+          "private_network_ids": "input.private_network_ids",
+          "include_legacy": "input.include_legacy"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/gateways",
+        "key": "gateways"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vpc_gw_gateway_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une passerelle publique",
+        "en": "Create a Public Gateway"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "it-mil-1",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tags": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "ip_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "enable_smtp": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "enable_bastion": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "bastion_port": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "routing_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "unknown_routing_type",
+                    "local",
+                    "vpc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "vpc-gw",
+          "v2",
+          "zones",
+          "input.zone",
+          "gateways"
+        ],
+        "body": {
+          "json": {
+            "project_id": "input.project_id",
+            "name": "input.name",
+            "tags": "input.tags",
+            "type": "input.type",
+            "ip_id": "input.ip_id",
+            "enable_smtp": "input.enable_smtp",
+            "enable_bastion": "input.enable_bastion",
+            "bastion_port": "input.bastion_port",
+            "routing_type": "input.routing_type"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vpc_gw_gateway_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une passerelle publique",
+        "en": "Get a Public Gateway"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "it-mil-1",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "gateway_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "vpc-gw",
+          "v2",
+          "zones",
+          "input.zone",
+          "gateways",
+          "input.gateway_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vpc_gw_gateway_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une passerelle publique",
+        "en": "Update a Public Gateway"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "it-mil-1",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "gateway_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "tags": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "enable_bastion": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "bastion_port": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "enable_smtp": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "vpc-gw",
+          "v2",
+          "zones",
+          "input.zone",
+          "gateways",
+          "input.gateway_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "tags": "input.tags",
+            "enable_bastion": "input.enable_bastion",
+            "bastion_port": "input.bastion_port",
+            "enable_smtp": "input.enable_smtp"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vpc_gw_gateway_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une passerelle publique",
+        "en": "Delete a Public Gateway"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "it-mil-1",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "gateway_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "delete_ip": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "vpc-gw",
+          "v2",
+          "zones",
+          "input.zone",
+          "gateways",
+          "input.gateway_id"
+        ],
+        "query": {
+          "delete_ip": "input.delete_ip"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vpc_gw_gateway_bastion_allowed_ip_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter une plage d'adresses IP permise au bastion SSH",
+        "en": "Add allowed IP range to SSH bastion"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "it-mil-1",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "gateway_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "ip_range": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "vpc-gw",
+          "v2",
+          "zones",
+          "input.zone",
+          "gateways",
+          "input.gateway_id",
+          "bastion-allowed-ips"
+        ],
+        "body": {
+          "json": {
+            "ip_range": "input.ip_range"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vpc_gw_gateway_bastion_allowed_ip_set",
+      "effect": "write",
+      "labels": {
+        "fr": "Définir toutes les plages d'adresses IP permises au bastion SSH",
+        "en": "Set all IP ranges allowed for SSH bastion"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "it-mil-1",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "gateway_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "ip_ranges": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "vpc-gw",
+          "v2",
+          "zones",
+          "input.zone",
+          "gateways",
+          "input.gateway_id",
+          "bastion-allowed-ips"
+        ],
+        "body": {
+          "json": {
+            "ip_ranges": "input.ip_ranges"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vpc_gw_gateway_bastion_allowed_ip_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une plage d'adresses IP permise au bastion SSH",
+        "en": "Delete allowed IP range from SSH bastion"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "it-mil-1",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "gateway_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "ip_range": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "vpc-gw",
+          "v2",
+          "zones",
+          "input.zone",
+          "gateways",
+          "input.gateway_id",
+          "bastion-allowed-ips",
+          "input.ip_range"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vpc_gw_gateway_ssh_keys_refresh",
+      "effect": "write",
+      "labels": {
+        "fr": "Rafraîchir les clés SSH publiques d'une passerelle publique",
+        "en": "Refresh a Public Gateway's SSH keys"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "it-mil-1",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "gateway_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "vpc-gw",
+          "v2",
+          "zones",
+          "input.zone",
+          "gateways",
+          "input.gateway_id",
+          "refresh-ssh-keys"
+        ],
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vpc_gw_gateway_upgrade",
+      "effect": "write",
+      "labels": {
+        "fr": "Mettre à niveau une passerelle publique (version ou type d'offre)",
+        "en": "Upgrade a Public Gateway (latest version or another offer type)"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "it-mil-1",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "gateway_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "vpc-gw",
+          "v2",
+          "zones",
+          "input.zone",
+          "gateways",
+          "input.gateway_id",
+          "upgrade"
+        ],
+        "body": {
+          "json": {
+            "type": "input.type"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vpc_gw_ip_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les adresses IP des passerelles publiques",
+        "en": "List IPs"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "it-mil-1",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created_at_asc",
+                    "created_at_desc",
+                    "address_asc",
+                    "address_desc",
+                    "reverse_asc",
+                    "reverse_desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tags": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "reverse": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "is_free": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "vpc-gw",
+          "v2",
+          "zones",
+          "input.zone",
+          "ips"
+        ],
+        "query": {
+          "order_by": "input.order_by",
+          "page": "input.page",
+          "page_size": "input.page_size",
+          "organization_id": "input.organization_id",
+          "project_id": "input.project_id",
+          "tags": "input.tags",
+          "reverse": "input.reverse",
+          "is_free": "input.is_free"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/ips",
+        "key": "ips"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vpc_gw_ip_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Réserver une adresse IP de passerelle publique",
+        "en": "Reserve an IP"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "it-mil-1",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tags": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "vpc-gw",
+          "v2",
+          "zones",
+          "input.zone",
+          "ips"
+        ],
+        "body": {
+          "json": {
+            "project_id": "input.project_id",
+            "tags": "input.tags"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vpc_gw_ip_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une adresse IP de passerelle publique",
+        "en": "Get an IP"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "it-mil-1",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "ip_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "vpc-gw",
+          "v2",
+          "zones",
+          "input.zone",
+          "ips",
+          "input.ip_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vpc_gw_ip_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une adresse IP de passerelle publique",
+        "en": "Update an IP"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "it-mil-1",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "ip_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "tags": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reverse": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "gateway_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "vpc-gw",
+          "v2",
+          "zones",
+          "input.zone",
+          "ips",
+          "input.ip_id"
+        ],
+        "body": {
+          "json": {
+            "tags": "input.tags",
+            "reverse": "input.reverse",
+            "gateway_id": "input.gateway_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vpc_gw_ip_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une adresse IP de passerelle publique",
+        "en": "Delete an IP"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "it-mil-1",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "ip_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "vpc-gw",
+          "v2",
+          "zones",
+          "input.zone",
+          "ips",
+          "input.ip_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vpc_gw_pat_rule_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les règles PAT",
+        "en": "List PAT rules"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "it-mil-1",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created_at_asc",
+                    "created_at_desc",
+                    "public_port_asc",
+                    "public_port_desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "gateway_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "private_ips": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "protocol": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "unknown_protocol",
+                    "both",
+                    "tcp",
+                    "udp"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "vpc-gw",
+          "v2",
+          "zones",
+          "input.zone",
+          "pat-rules"
+        ],
+        "query": {
+          "order_by": "input.order_by",
+          "page": "input.page",
+          "page_size": "input.page_size",
+          "gateway_ids": "input.gateway_ids",
+          "private_ips": "input.private_ips",
+          "protocol": "input.protocol"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/pat_rules",
+        "key": "pat_rules"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vpc_gw_pat_rule_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une règle PAT",
+        "en": "Create a PAT rule"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "it-mil-1",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "gateway_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "public_port": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "private_ip": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "private_port": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "protocol": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "unknown_protocol",
+                    "both",
+                    "tcp",
+                    "udp"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "vpc-gw",
+          "v2",
+          "zones",
+          "input.zone",
+          "pat-rules"
+        ],
+        "body": {
+          "json": {
+            "gateway_id": "input.gateway_id",
+            "public_port": "input.public_port",
+            "private_ip": "input.private_ip",
+            "private_port": "input.private_port",
+            "protocol": "input.protocol"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vpc_gw_pat_rule_set",
+      "effect": "write",
+      "labels": {
+        "fr": "Définir toutes les règles PAT",
+        "en": "Set all PAT rules"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "it-mil-1",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "gateway_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "pat_rules": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "public_port": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "private_ip": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "private_port": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "protocol": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "unknown_protocol",
+                                      "both",
+                                      "tcp",
+                                      "udp"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "vpc-gw",
+          "v2",
+          "zones",
+          "input.zone",
+          "pat-rules"
+        ],
+        "body": {
+          "json": {
+            "gateway_id": "input.gateway_id",
+            "pat_rules": "input.pat_rules"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vpc_gw_pat_rule_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une règle PAT",
+        "en": "Get a PAT rule"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "it-mil-1",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "pat_rule_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "vpc-gw",
+          "v2",
+          "zones",
+          "input.zone",
+          "pat-rules",
+          "input.pat_rule_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vpc_gw_pat_rule_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une règle PAT",
+        "en": "Update a PAT rule"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "it-mil-1",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "pat_rule_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "public_port": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "private_ip": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "private_port": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "protocol": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "unknown_protocol",
+                    "both",
+                    "tcp",
+                    "udp"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "vpc-gw",
+          "v2",
+          "zones",
+          "input.zone",
+          "pat-rules",
+          "input.pat_rule_id"
+        ],
+        "body": {
+          "json": {
+            "public_port": "input.public_port",
+            "private_ip": "input.private_ip",
+            "private_port": "input.private_port",
+            "protocol": "input.protocol"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vpc_gw_pat_rule_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une règle PAT",
+        "en": "Delete a PAT rule"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "it-mil-1",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "pat_rule_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "vpc-gw",
+          "v2",
+          "zones",
+          "input.zone",
+          "pat-rules",
+          "input.pat_rule_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

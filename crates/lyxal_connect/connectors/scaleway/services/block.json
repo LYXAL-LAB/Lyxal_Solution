@@ -1,0 +1,1357 @@
+{
+  "operations": [
+    {
+      "id": "block_snapshot_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les instantanés de volumes",
+        "en": "List all snapshots"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "fr-par-3",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3",
+                    "it-mil-1",
+                    "it-mil-2",
+                    "it-mil-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created_at_asc",
+                    "created_at_desc",
+                    "name_asc",
+                    "name_desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "volume_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tags": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "include_deleted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "block",
+          "v1",
+          "zones",
+          "input.zone",
+          "snapshots"
+        ],
+        "query": {
+          "order_by": "input.order_by",
+          "project_id": "input.project_id",
+          "organization_id": "input.organization_id",
+          "page": "input.page",
+          "page_size": "input.page_size",
+          "volume_id": "input.volume_id",
+          "name": "input.name",
+          "tags": "input.tags",
+          "include_deleted": "input.include_deleted"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/snapshots",
+        "key": "snapshots"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "block_snapshot_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un instantané d'un volume",
+        "en": "Create a snapshot of a volume"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "fr-par-3",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3",
+                    "it-mil-1",
+                    "it-mil-2",
+                    "it-mil-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "volume_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tags": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "public": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "block",
+          "v1",
+          "zones",
+          "input.zone",
+          "snapshots"
+        ],
+        "body": {
+          "json": {
+            "volume_id": "input.volume_id",
+            "name": "input.name",
+            "project_id": "input.project_id",
+            "tags": "input.tags",
+            "public": "input.public"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "block_snapshot_import_from_object_storage",
+      "effect": "write",
+      "labels": {
+        "fr": "Importer un instantané depuis un bucket Object Storage",
+        "en": "Import a snapshot from a Scaleway Object Storage bucket"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "fr-par-3",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3",
+                    "it-mil-1",
+                    "it-mil-2",
+                    "it-mil-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "bucket": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tags": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "block",
+          "v1",
+          "zones",
+          "input.zone",
+          "snapshots",
+          "import-from-object-storage"
+        ],
+        "body": {
+          "json": {
+            "bucket": "input.bucket",
+            "key": "input.key",
+            "name": "input.name",
+            "project_id": "input.project_id",
+            "tags": "input.tags",
+            "size": "input.size"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "block_snapshot_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un instantané de volume",
+        "en": "Get a snapshot"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "fr-par-3",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3",
+                    "it-mil-1",
+                    "it-mil-2",
+                    "it-mil-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "snapshot_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "block",
+          "v1",
+          "zones",
+          "input.zone",
+          "snapshots",
+          "input.snapshot_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "block_snapshot_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un instantané de volume",
+        "en": "Update a snapshot"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "fr-par-3",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3",
+                    "it-mil-1",
+                    "it-mil-2",
+                    "it-mil-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "snapshot_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "tags": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "public": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "block",
+          "v1",
+          "zones",
+          "input.zone",
+          "snapshots",
+          "input.snapshot_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "tags": "input.tags",
+            "public": "input.public"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "block_snapshot_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un instantané de volume",
+        "en": "Delete a snapshot"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "fr-par-3",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3",
+                    "it-mil-1",
+                    "it-mil-2",
+                    "it-mil-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "snapshot_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "block",
+          "v1",
+          "zones",
+          "input.zone",
+          "snapshots",
+          "input.snapshot_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "block_snapshot_export_to_object_storage",
+      "effect": "write",
+      "labels": {
+        "fr": "Exporter un instantané vers un bucket Object Storage",
+        "en": "Export a snapshot to a Scaleway Object Storage bucket"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "fr-par-3",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3",
+                    "it-mil-1",
+                    "it-mil-2",
+                    "it-mil-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "snapshot_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "bucket": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "block",
+          "v1",
+          "zones",
+          "input.zone",
+          "snapshots",
+          "input.snapshot_id",
+          "export-to-object-storage"
+        ],
+        "body": {
+          "json": {
+            "bucket": "input.bucket",
+            "key": "input.key"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "block_volume_type_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les types de volumes",
+        "en": "List volume types"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "fr-par-3",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3",
+                    "it-mil-1",
+                    "it-mil-2",
+                    "it-mil-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "block",
+          "v1",
+          "zones",
+          "input.zone",
+          "volume-types"
+        ],
+        "query": {
+          "page": "input.page",
+          "page_size": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/volume_types",
+        "key": "volume_types"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "block_volume_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les volumes",
+        "en": "List volumes"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "fr-par-3",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3",
+                    "it-mil-1",
+                    "it-mil-2",
+                    "it-mil-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created_at_asc",
+                    "created_at_desc",
+                    "name_asc",
+                    "name_desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "product_resource_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tags": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "include_deleted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "volume_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "volume_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "block",
+          "v1",
+          "zones",
+          "input.zone",
+          "volumes"
+        ],
+        "query": {
+          "order_by": "input.order_by",
+          "project_id": "input.project_id",
+          "organization_id": "input.organization_id",
+          "page": "input.page",
+          "page_size": "input.page_size",
+          "name": "input.name",
+          "product_resource_id": "input.product_resource_id",
+          "tags": "input.tags",
+          "include_deleted": "input.include_deleted",
+          "volume_type": "input.volume_type",
+          "volume_ids": "input.volume_ids"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/volumes",
+        "key": "volumes"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "block_volume_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un volume",
+        "en": "Create a volume"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "fr-par-3",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3",
+                    "it-mil-1",
+                    "it-mil-2",
+                    "it-mil-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "block",
+          "v1",
+          "zones",
+          "input.zone",
+          "volumes"
+        ],
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "block_volume_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un volume",
+        "en": "Get a volume"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "fr-par-3",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3",
+                    "it-mil-1",
+                    "it-mil-2",
+                    "it-mil-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "volume_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "block",
+          "v1",
+          "zones",
+          "input.zone",
+          "volumes",
+          "input.volume_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "block_volume_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un volume",
+        "en": "Update a volume"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "fr-par-3",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3",
+                    "it-mil-1",
+                    "it-mil-2",
+                    "it-mil-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "volume_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "tags": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "perf_iops": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "block",
+          "v1",
+          "zones",
+          "input.zone",
+          "volumes",
+          "input.volume_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "size": "input.size",
+            "tags": "input.tags",
+            "perf_iops": "input.perf_iops"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "block_volume_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un volume détaché",
+        "en": "Delete a detached volume"
+      },
+      "input": {
+        "fields": {
+          "zone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-par-1",
+                    "fr-par-2",
+                    "fr-par-3",
+                    "nl-ams-1",
+                    "nl-ams-2",
+                    "nl-ams-3",
+                    "pl-waw-1",
+                    "pl-waw-2",
+                    "pl-waw-3",
+                    "it-mil-1",
+                    "it-mil-2",
+                    "it-mil-3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "volume_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "block",
+          "v1",
+          "zones",
+          "input.zone",
+          "volumes",
+          "input.volume_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

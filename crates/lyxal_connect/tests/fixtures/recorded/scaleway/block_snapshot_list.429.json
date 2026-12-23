@@ -1,0 +1,32 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "zone": "fr-par-1",
+    "include_deleted": false,
+    "page_size": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/block/v1/zones/fr-par-1/snapshots",
+    "query": {
+      "page_size": "1",
+      "include_deleted": "false"
+    },
+    "headers": {
+      "x-auth-token": "cle-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

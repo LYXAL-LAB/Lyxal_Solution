@@ -1,0 +1,55 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "page": 5,
+    "per_page": 1,
+    "order_by": "id",
+    "order": "asc"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/1/timezones",
+    "query": {
+      "page": "5",
+      "per_page": "1",
+      "order_by": "id",
+      "order": "asc"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "result": "success",
+      "data": [
+        {
+          "id": 414,
+          "name": "Europe/Zurich",
+          "gmt": "01:00"
+        }
+      ],
+      "total": 221,
+      "page": 2,
+      "pages": 15,
+      "items_per_page": 15
+    }
+  },
+  "output": {
+    "timezones": [
+      {
+        "id": 414,
+        "name": "Europe/Zurich",
+        "gmt": "01:00"
+      }
+    ]
+  },
+  "next": {
+    "page": 6
+  }
+}
