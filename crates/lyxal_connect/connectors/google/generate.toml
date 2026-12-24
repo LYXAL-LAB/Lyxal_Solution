@@ -300,6 +300,39 @@ commentanalyzer_v1alpha1 = "perspective"
 androidpublisher_v3 = "play"
 workspaceevents_v1 = "workspace_events"
 
+# Listes de YouTube : identifiants de l'appel (eventId) et du visiteur (visitorId, obsolète)
+[output]
+envelope = ["eventId", "visitorId"]
+
+# Objets dont une propriété est une liste (lot F3) : réponse entière
+# (listes d'Android Publisher : jeton de la page suivante dans tokenPagination ; groupes de YouTube
+# Analytics : errors). Catégories de vidéos de YouTube : liste, jamais paginée
+[output.operations]
+books_notification_get = {}
+books_personalizedstream_get = {}
+business_info_location_attribute_get_google_updated = {}
+business_info_location_get_attributes = {}
+business_lodging_location_get_lodging = {}
+business_notification_account_get_notification_setting = {}
+classroom_course_get_grading_period_settings = {}
+drive_app_list = {}
+drive_file_generate_ids = {}
+# Environnement Gemini : configuration libre (customConfig) et identifiants des domaines autorisés
+# (networkAllowlist) jamais rendus : sources seules
+gemini_environment_get = { pointer = "/sources", key = "id_get" }
+merchant_account_developer_registration_get = {}
+merchant_account_program_checkout_setting_get_checkout_settings = {}
+play_inappproduct_list = {}
+play_purchase_voidedpurchase_list = {}
+play_review_list = {}
+sheets_spreadsheet_value_batch_get = {}
+storage_bucket_get_iam_policy = {}
+storage_managed_folder_get_iam_policy = {}
+storage_object_get_iam_policy = {}
+youtube_analytics_group_item_list = {}
+youtube_video_trainability_get = {}
+youtube_video_category_list = { pointer = "/items", key = "video_categories" }
+
 [labels_fr]
 address_validation_feedback_provide = "Signaler l'issue d'une suite de validations d'adresse"
 address_validation_validate = "Valider une adresse postale"

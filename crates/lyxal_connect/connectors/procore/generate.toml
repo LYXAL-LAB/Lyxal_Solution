@@ -261,6 +261,10 @@ level = "app"
 [writes]
 sensitive = ["budget_line_item_sync_create", "company_financial_period_period_update", "company_insurance_sync_update", "company_observation_template_bulk_update_update", "company_people_bulk_deactivate_create", "company_project_link_bulk_update_update", "company_user_bulk_remove_create", "company_user_bulk_remove_project_detail_update", "company_user_bulk_update_project_detail_update", "company_user_invite_send", "company_user_sync_update", "company_vendor_insurance_sync_update", "insurance_sync_update", "observation_item_send_unsent_create", "project_budget_lock_create", "project_daily_log_bulk_update", "project_insurance_sync_update", "project_observation_template_bulk_update_update", "project_rfi_batch_update", "project_rfi_recycle_update", "project_sync_update", "project_vendor_insurance_sync_update", "punch_item_send_all_unsent_create", "punch_item_send_unsent_create", "task_item_send_unsent_create", "vendor_sync_update"]
 
+# Fournisseur : une seule fiche (page et per_page déclarés par la description, sans objet)
+[pagination.operations]
+vendor_get = { style = "none" }
+
 # Libellés français écrits pour Lyxal (scripts/connect/glossaire.toml ; vocabulaire du chantier :
 # réserve pour « punch item », demande d'information (RFI), journal de chantier, plan)
 [labels_fr]

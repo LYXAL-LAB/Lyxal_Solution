@@ -41,4 +41,5 @@ Version `0.1.1` (spécification `1.2.5`) : ajouts ou modifications compatibles.
 - [x] `i18n` : clés lyxal_i18n connect.judilibre.name, connect.judilibre.description et des catégories dans seeds/connect_i18n.surql (connecteur publié)
 - [x] `inputs` : transaction_history_list.date : format date écarté (réglages [inputs] plain)
 - [x] `license` : licence de la spécification : aucune licence déclarée par la description ni par le dépôt (Licence Ouverte 2.0 pour les décisions, conditions générales d'utilisation de PISTE) : non recopiée dans le dépôt, lue pour les noms, chemins et schémas
+- [x] `output` : decision_scan : réponse entière (batch, batch_size, next_batch, previous_batch, query, took à côté de results) ; transaction_history_list : réponse entière (query_date à côté de transactions)
 - [x] `rate_limit` : débit non déclaré (documentation du service) et limites des réponses (4 Mio)

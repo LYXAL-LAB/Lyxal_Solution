@@ -28,10 +28,10 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_brevo_v0_error($p: object) -> object {
     LET $language = $p.language ?? "fr";
     LET $status = $p.response.status;
     LET $code = $p.response.body.code;
-    LET $details = IF type::is_string($code) AND string::len($code) <= 64 { { status: $status, provider_code: $code } } ELSE { { status: $status } };
+    LET $details = IF fn::validation_required_string($code, 1, 64).valid { { status: $status, provider_code: $code } } ELSE { { status: $status } };
     IF $status = 429 {
         LET $wait = $p.response.headers["retry-after"] ?? $p.response.headers["x-sib-ratelimit-reset"];
-        RETURN fn::error_result("CONNECT_REMOTE_RATE_LIMITED", $language, IF type::is_string($wait) AND string::len($wait) <= 12 { object::extend($details, { retry_after: $wait }) } ELSE { $details });
+        RETURN fn::error_result("CONNECT_REMOTE_RATE_LIMITED", $language, IF fn::validation_required_string($wait, 1, 12).valid { object::extend($details, { retry_after: $wait }) } ELSE { $details });
     };
     IF $status = 401 { RETURN fn::error_result("CONNECT_REMOTE_AUTH_FAILED", $language, $details); };
     IF $status >= 500 { RETURN fn::error_result("CONNECT_REMOTE_UNAVAILABLE", $language, $details); };
@@ -51,10 +51,11 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_brevo_v0_account_whoami_request($p: obj
 DEFINE FUNCTION OVERWRITE fn::connect_op_brevo_v0_account_whoami_response($p: object) -> object {
     IF $p.response.status != 200 { RETURN fn::connect_op_brevo_v0_error($p); };
     LET $body = $p.response.body;
-    IF !type::is_string($body.organization_id) OR string::len($body.organization_id) = 0 OR string::len($body.organization_id) > 128 {
+    IF !fn::validation_required_string($body.organization_id, 1, 128).valid {
         RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: 200 });
     };
-    LET $label = IF type::is_string($body.companyName) AND string::len($body.companyName) > 0 { string::slice($body.companyName, 0, 200) } ELSE { $body.organization_id };
+    LET $name = fn::validation_required_string($body.companyName, 1, NONE);
+    LET $label = IF $name.valid { string::slice($name.value, 0, 200) } ELSE { $body.organization_id };
     RETURN fn::result_ok({ output: { account_id: $body.organization_id, account_label: $label, enterprise: $body.enterprise = true } });
 } COMMENT "Brevo GET /account : lit la réponse (identifiant de l'organisation, nom de l'entreprise, compte entreprise ; ni adresse ni nom de personne)" PERMISSIONS FULL;
 

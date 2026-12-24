@@ -29,7 +29,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_github_v0_error($p: object) -> object {
     LET $headers = $p.response.headers;
     LET $details = { status: $status };
     LET $reset = $headers["x-ratelimit-reset"];
-    LET $wait = $headers["retry-after"] ?? (IF type::is_string($reset) AND string::is_numeric($reset) AND string::len($reset) <= 12 {
+    LET $wait = $headers["retry-after"] ?? (IF fn::validation_regex($reset, "^[0-9]{1,12}$").valid {
         <string> math::max([1, <int> $reset - time::unix(time::now())])
     } ELSE { NONE });
     LET $limited = $status = 429 OR ($status = 403 AND ($headers["x-ratelimit-remaining"] = "0" OR $headers["retry-after"] IS NOT NONE));
@@ -49,7 +49,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_github_v0_link_next($link: any) -> any 
 } COMMENT "GitHub : adresse de la page suivante lue dans l'en-tête Link (rel=\"next\"), NONE sur la dernière page" PERMISSIONS FULL;
 
 DEFINE FUNCTION OVERWRITE fn::connect_op_github_v0_owner_response($p: object, $owner: any) -> object {
-    IF !type::is_number($owner.id) OR !type::is_string($owner.login) {
+    IF !type::is_number($owner.id) OR !fn::validation_required_string($owner.login, 1, NONE).valid {
         RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: $p.response.status });
     };
     RETURN fn::result_ok({ output: { account_id: <string> $owner.id, account_label: $owner.login, type: $owner.type } });

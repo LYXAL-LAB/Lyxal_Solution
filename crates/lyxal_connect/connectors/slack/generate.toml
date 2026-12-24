@@ -224,6 +224,22 @@ en = "Views"
 fr = "Flux de travail mis en avant"
 en = "Workflows"
 
+# Recherche de messages et de fichiers à la fois : deux listes (messages, files) paginées ensemble,
+# aucune ne désigne à elle seule la dernière page ; page et count restent des entrées
+[pagination.operations]
+search_all = { style = "none" }
+
+# Objets dont une propriété est une liste (lot F3) : réponse entière
+# (correspondance des identifiants migrés, élément d'une liste, jeu de compétences). Listes que la
+# pagination par numéro de page doit compter : files.matches, et logs, que l'exemple de la
+# documentation ne montre pas
+[output.operations]
+migration_exchange = {}
+slack_lists_items_info = {}
+slackbot_skill_sets_info = {}
+search_files = { pointer = "/files/matches", key = "files" }
+team_integration_logs = { pointer = "/logs", key = "logs" }
+
 [labels_fr]
 admin_analytics_channels_activity = "Lire l'activité de chaque canal d'une organisation ou d'un espace de travail sur une journée"
 admin_analytics_channels_metadata = "Lire les métadonnées de chaque canal d'une organisation ou d'un espace de travail (nom, partage, membres)"

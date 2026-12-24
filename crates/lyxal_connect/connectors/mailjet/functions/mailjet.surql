@@ -29,7 +29,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_mailjet_v0_error($p: object) -> object 
     LET $details = { status: $status };
     IF $status = 429 {
         LET $wait = $p.response.headers["retry-after"];
-        RETURN fn::error_result("CONNECT_REMOTE_RATE_LIMITED", $language, IF type::is_string($wait) AND string::len($wait) <= 12 { object::extend($details, { retry_after: $wait }) } ELSE { $details });
+        RETURN fn::error_result("CONNECT_REMOTE_RATE_LIMITED", $language, IF fn::validation_required_string($wait, 1, 12).valid { object::extend($details, { retry_after: $wait }) } ELSE { $details });
     };
     IF $status = 401 { RETURN fn::error_result("CONNECT_REMOTE_AUTH_FAILED", $language, $details); };
     IF $status >= 500 { RETURN fn::error_result("CONNECT_REMOTE_UNAVAILABLE", $language, $details); };
@@ -58,5 +58,5 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_mailjet_v0_email_send_response($p: obje
     IF $success AND array::len($failed) = 0 { RETURN fn::result_ok({ output: $p.response.body }); };
     LET $code = $failed[0].Errors[0].ErrorCode;
     LET $counts = { status: $status, accepted: array::len($messages) - array::len($failed), refused: array::len($failed) };
-    RETURN fn::error_result("CONNECT_REMOTE_REJECTED", $language, IF type::is_string($code) AND string::matches($code, "^[A-Za-z0-9_-]{1,32}$") { object::extend($counts, { provider_code: $code }) } ELSE { $counts });
+    RETURN fn::error_result("CONNECT_REMOTE_REJECTED", $language, IF fn::validation_regex($code, "^[A-Za-z0-9_-]{1,32}$").valid { object::extend($counts, { provider_code: $code }) } ELSE { $counts });
 } COMMENT "Mailjet POST /v3.1/send : lit la réponse (un statut par message : tous « success » dans un 2xx, corps rendu entier ; au moins un autre statut, dans un 2xx ou un 400 : CONNECT_REMOTE_REJECTED avec { status, accepted, refused, provider_code : premier ErrorCode s'il est un code court }, sans adresse, nom ni libellé d'erreur ; liste Messages absente ou mal formée dans un 2xx : CONNECT_RESPONSE_INVALID ; autre statut : erreurs du statut HTTP)" PERMISSIONS FULL;

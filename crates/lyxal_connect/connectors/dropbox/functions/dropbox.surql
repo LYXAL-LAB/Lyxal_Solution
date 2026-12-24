@@ -31,10 +31,10 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_dropbox_v0_error($p: object) -> object 
     LET $language = $p.language ?? "fr";
     LET $status = $p.response.status;
     LET $tag = $p.response.body.error[".tag"];
-    LET $details = IF type::is_string($tag) AND string::len($tag) <= 64 { { status: $status, provider_code: $tag } } ELSE { { status: $status } };
+    LET $details = IF fn::validation_required_string($tag, 1, 64).valid { { status: $status, provider_code: $tag } } ELSE { { status: $status } };
     LET $wait = $p.response.headers["retry-after"];
     IF $status = 429 {
-        RETURN fn::error_result("CONNECT_REMOTE_RATE_LIMITED", $language, IF type::is_string($wait) { object::extend($details, { retry_after: $wait }) } ELSE { $details });
+        RETURN fn::error_result("CONNECT_REMOTE_RATE_LIMITED", $language, IF fn::validation_required_string($wait, 1, NONE).valid { object::extend($details, { retry_after: $wait }) } ELSE { $details });
     };
     IF $status = 401 AND $tag = "missing_scope" { RETURN fn::error_result("CONNECT_SCOPE_MISSING", $language, $details); };
     IF $status = 401 { RETURN fn::error_result("CONNECT_REMOTE_AUTH_FAILED", $language, $details); };
@@ -45,7 +45,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_dropbox_v0_error($p: object) -> object 
 DEFINE FUNCTION OVERWRITE fn::connect_op_dropbox_v0_content($p: object) -> object {
     IF $p.response.status != 200 { RETURN fn::connect_op_dropbox_v0_error($p); };
     LET $metadata = $p.response.headers["dropbox-api-result"];
-    IF !type::is_string($metadata) { RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: 200 }); };
+    IF !fn::validation_required_string($metadata, 1, NONE).valid { RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: 200 }); };
     RETURN fn::result_ok({ output: { metadata_json: $metadata, content: $p.response.body } });
 } COMMENT "Dropbox : réponse d'une route de téléchargement (métadonnées du fichier en texte JSON lu dans l'en-tête Dropbox-API-Result, contenu tel que remis par Rust : texte, ou { size, content_type, content_base64 })" PERMISSIONS FULL;
 
@@ -60,13 +60,13 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_dropbox_v0_account_whoami_request($p: o
 DEFINE FUNCTION OVERWRITE fn::connect_op_dropbox_v0_account_whoami_response($p: object) -> object {
     IF $p.response.status != 200 { RETURN fn::connect_op_dropbox_v0_error($p); };
     LET $body = $p.response.body;
-    IF !type::is_string($body.account_id) OR string::len($body.account_id) > 64 {
+    IF !fn::validation_required_string($body.account_id, 1, 64).valid {
         RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: 200 });
     };
-    LET $name = $body.name.display_name;
+    LET $name = fn::validation_required_string($body.name.display_name, 1, NONE);
     RETURN fn::result_ok({ output: {
         account_id: $body.account_id,
-        account_label: IF type::is_string($name) AND $name != "" { string::slice($name, 0, 200) } ELSE { $body.account_id },
+        account_label: IF $name.valid { string::slice($name.value, 0, 200) } ELSE { $body.account_id },
         account_type: $body.account_type[".tag"]
     } });
 } COMMENT "Dropbox POST /2/users/get_current_account : lit la réponse (identifiant du compte, nom affiché, genre basic, pro ou business)" PERMISSIONS FULL;
@@ -158,7 +158,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_dropbox_v0_files_changes_response($p: o
     };
     IF $p.response.status != 200 { RETURN fn::connect_op_dropbox_v0_error($p); };
     LET $body = $p.response.body;
-    IF !type::is_string($body.cursor) OR string::len($body.cursor) > 4096 {
+    IF !fn::validation_required_string($body.cursor, 1, 4096).valid {
         RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $language, { status: 200 });
     };
     IF $p.input.cursor IS NONE AND $p.page.cursor IS NONE {

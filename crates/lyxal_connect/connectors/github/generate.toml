@@ -217,6 +217,7 @@ en = "Users"
 "GET /app" = "authentification par le jeton JWT de l'application (signé par Rust, §5.7 du plan), jamais par une connexion"
 "POST /app-manifests/{code}/conversions" = "création d'une application depuis un manifeste : parcours d'installation, sans connexion"
 "GET /app/hook/config" = "authentification par le jeton JWT de l'application, jamais par une connexion"
+"GET /feeds" = "adresses de flux privés rendues avec leur jeton (?token=…) : un secret ne passe jamais par une opération déclarée"
 "PATCH /app/hook/config" = "authentification par le jeton JWT de l'application, jamais par une connexion"
 "GET /app/hook/deliveries" = "authentification par le jeton JWT de l'application, jamais par une connexion"
 "GET /app/hook/deliveries/{delivery_id}" = "authentification par le jeton JWT de l'application, jamais par une connexion"
@@ -328,6 +329,18 @@ metadata = { name = "Consignes", text = "Texte d'exemple" }
 [errors]
 style = "github"
 
+# Agent Copilot : configuration MCP libre écrite par une personne (mcp_configuration, qui peut porter
+# un jeton) jamais rendue : liste d'autorisation seule
+[output.operations]
+repo_copilot_cloud_agent_configuration_get = { pointer = "/custom_allowlist", key = "configuration" }
+
+# Objets dont une liste est paginée (réponse entière à chaque page) : fichiers d'un commit, commits
+# d'une comparaison (fichiers rendus à la première page seulement), versions d'un artefact
+[pagination.operations]
+repo_commit_get = { style = "page_number", param = "page", size = "input.per_page", items = "/files" }
+repo_compare_get = { style = "page_number", param = "page", size = "input.per_page", items = "/commits" }
+repo_issue_artifact_get = { style = "page_number", param = "page", size = "input.per_page", items = "/versions", has_more = "/has_next_page" }
+
 # Libellés français écrits à la main (relecture, plan §6.3)
 [labels_fr]
 advisory_get = "Lire un avis de sécurité global"
@@ -396,7 +409,6 @@ enterprise_dependabot_repository_access_default_level_update = "Fixer le niveau 
 enterprise_dependabot_repository_access_get = "Lister les dépôts accessibles à Dependabot dans une entreprise"
 enterprise_dependabot_repository_access_update = "Modifier la liste des dépôts accessibles à Dependabot dans une entreprise"
 event_list = "Lister les événements publics"
-feed_get = "Lire les flux disponibles"
 gist_comment_create = "Créer un commentaire sur un gist"
 gist_comment_delete = "Supprimer un commentaire d'un gist"
 gist_comment_get = "Lire un commentaire d'un gist"
@@ -1768,7 +1780,6 @@ zen_get = "Lire une maxime du zen de GitHub"
 "GET /enterprises/{enterprise}/dependabot/alerts" = "enterprise_dependabot_alert_list"
 "GET /enterprises/{enterprise}/dependabot/repository-access" = "enterprise_dependabot_repository_access_get"
 "GET /events" = "event_list"
-"GET /feeds" = "feed_get"
 "GET /gists" = "gist_list"
 "GET /gists/public" = "gist_public_list"
 "GET /gists/starred" = "gist_starred_list"

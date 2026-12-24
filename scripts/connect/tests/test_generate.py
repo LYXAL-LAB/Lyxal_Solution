@@ -4,8 +4,10 @@ Lancement : python3 -I scripts/connect/tests/test_generate.py
 (CI : job « test » de .github/workflows/ci.yml et scripts/ci/ci_local.sh).
 """
 
+import contextlib
 import copy
 import importlib.util
+import io
 import json
 import re
 import sys
@@ -1076,7 +1078,7 @@ class LargeApi(unittest.TestCase):
         spec = copy.deepcopy(MINIMAL)
         spec["paths"]["/v1/drive"] = {"get": {"tags": ["Widgets"], "summary": "Get the drive", "responses": {"200": {
             "description": "ok", "content": {"application/json": {"schema": {"type": "object", "properties": {
-                "id": {"type": "string"}, "items": {"type": "array", "items": {"type": "object", "properties": {"id": {"type": "string"}}}}}}}}}}}}
+                "count": {"type": "integer"}, "items": {"type": "array", "items": {"type": "object", "properties": {"id": {"type": "string"}}}}}}}}}}}}
         labels = 'widget_get = "Lire un widget"\ndrive_get = "Lire le lecteur"\n'
         settings = SETTINGS.replace('widget_get = "Lire un widget"\n', labels)
         workspace = Workspace(spec, settings)
@@ -2343,6 +2345,109 @@ class LotC7Sexies(unittest.TestCase):
                 self.assertEqual(case["request"]["headers"]["x-essai-key"], "api-key-essai", path.name)
                 self.assertNotIn("authorization", case["request"]["headers"], path.name)
             self.assertEqual(workspace.run("--check"), 0)
+        finally:
+            workspace.close()
+
+
+class LotF3(unittest.TestCase):
+    """Sortie d'une réponse à une seule liste et pagination sans liste désignée."""
+
+    def generated(self, properties: dict, parameters: list | None = None, extra: str = "", headers: dict | None = None):
+        """Code de retour, déclaration de `widget_list` et rapport pour une réponse donnée."""
+        spec = copy.deepcopy(MINIMAL)
+        operation = spec["paths"]["/v1/widgets"]["get"]
+        operation["parameters"] = [{"name": n, "in": "query", "schema": {"type": "integer"}} for n in parameters or []]
+        operation["responses"]["200"]["content"]["application/json"]["schema"] = {"type": "object", "properties": properties}
+        if headers:
+            operation["responses"]["200"]["headers"] = headers
+        workspace = Workspace(spec, SETTINGS.replace("[test]", extra + "\n[test]"))
+        try:
+            errors = io.StringIO()
+            with contextlib.redirect_stderr(errors), contextlib.redirect_stdout(io.StringIO()):
+                code = workspace.run()
+            if code != 0:
+                return code, None, errors.getvalue()
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(workspace.run("--check"), 0)
+            return code, workspace.operations()["widget_list"], (workspace.directory / "coverage.md").read_text(encoding="utf-8")
+        finally:
+            workspace.close()
+
+    ROWS = {"type": "array", "items": {"type": "object", "properties": {"id": {"type": "string"}}}}
+    TEXT = {"type": "string"}
+    INTEGER = {"type": "integer"}
+    REDUCED = {"pointer": "/data", "key": "widgets"}
+
+    def test_single_resource_with_one_list_is_returned_whole(self):
+        code, declared, report = self.generated({"id": self.TEXT, "name": self.TEXT, "data": self.ROWS})
+        self.assertEqual(code, 0)
+        self.assertNotIn("output", declared)
+        self.assertNotIn("pagination", declared)
+        self.assertIn("widget_list : réponse entière (id, name à côté de data)", report)
+
+    def test_envelope_keeps_its_list(self):
+        for beside in ({}, {"count": self.INTEGER, "total_count": self.INTEGER}, {"meta": {"type": "object", "properties": {"x": self.TEXT}}},
+                       {"object": {"type": "string", "enum": ["list"]}, "url": self.TEXT}, {"success": {"type": "boolean"}},
+                       {"@odata.context": self.TEXT}, {"kind": self.TEXT, "etag": self.TEXT}, {"nextPageToken": self.TEXT}):
+            code, declared, _ = self.generated({**beside, "data": self.ROWS})
+            self.assertEqual((code, declared.get("output")), (0, self.REDUCED), beside)
+        # Même nom, autre contenu : ce n'est plus l'enveloppe
+        for beside in ({"object": {"type": "string", "enum": ["balance"]}}, {"count": {"type": "object", "properties": {"x": self.TEXT}}},
+                       {"status": self.TEXT}, {"success": self.TEXT}, {"type": self.TEXT}):
+            code, declared, _ = self.generated({**beside, "data": self.ROWS})
+            self.assertEqual((code, declared.get("output")), (0, None), beside)
+
+    def test_envelope_setting(self):
+        properties = {"echo": self.TEXT, "data": self.ROWS}
+        self.assertNotIn("output", self.generated(properties)[1])
+        self.assertEqual(self.generated(properties, extra='[output]\nenvelope = ["echo"]\n')[1]["output"], self.REDUCED)
+        self.assertEqual(self.generated(properties, extra='[output.operations]\nwidget_list = { pointer = "/data", key = "rows" }\n')[1]["output"],
+                         {"pointer": "/data", "key": "rows"})
+        for wrong in ('"echo"', "[1]"):
+            self.assertEqual(self.generated(properties, extra=f"[output]\nenvelope = {wrong}\n")[0], 2, wrong)
+
+    def test_described_pagination_keeps_the_list(self):
+        properties = {"team": self.TEXT, "data": self.ROWS}
+        code, declared, _ = self.generated(properties, ["limit", "offset"])
+        self.assertEqual((code, declared["output"], declared["pagination"]["style"]), (0, self.REDUCED, "offset_limit"))
+
+    def test_common_pagination_proves_nothing(self):
+        default = '[pagination]\ndefault = { style = "next_url", next = "/paging/next" }\n'
+        code, declared, _ = self.generated({"team": self.TEXT, "data": self.ROWS}, extra=default)
+        self.assertEqual((code, declared.get("output"), declared.get("pagination")), (0, None, None))
+        paging = {"type": "object", "properties": {"next": self.TEXT}}
+        code, declared, _ = self.generated({"team": self.TEXT, "paging": paging, "data": self.ROWS}, extra=default)
+        self.assertEqual((declared["output"], declared["pagination"]["style"]), (self.REDUCED, "next_url"))
+        link = '[pagination]\ndefault = { style = "link_header" }\n'
+        self.assertNotIn("pagination", self.generated({"team": self.TEXT, "data": self.ROWS}, extra=link)[1])
+        declared = self.generated({"team": self.TEXT, "data": self.ROWS}, extra=link, headers={"Link": {"schema": self.TEXT}})[1]
+        self.assertEqual((declared["output"], declared["pagination"]["style"]), (self.REDUCED, "link_header"))
+
+    def test_pagination_without_designated_list_stops_generation(self):
+        # Deux listes : aucune n'est choisie, la page suivante ne serait jamais demandée
+        properties = {"files": self.ROWS, "commits": self.ROWS}
+        code, _, errors = self.generated(properties, ["limit", "offset"])
+        self.assertEqual(code, 2)
+        self.assertIn("pagination sans liste d'éléments désignée", errors)
+        self.assertIn("widget_list (offset_limit", errors)
+        code, declared, _ = self.generated(properties, ["limit", "offset"], '[output.operations]\nwidget_list = { pointer = "/files", key = "files" }\n')
+        self.assertEqual((code, declared["pagination"]["style"]), (0, "offset_limit"))
+        code, declared, _ = self.generated(
+            properties, ["limit", "offset"],
+            '[pagination.operations]\nwidget_list = { style = "offset_limit", param = "offset", size = "input.limit", items = "/files" }\n')
+        self.assertEqual((code, declared.get("output"), declared["pagination"]["items"]), (0, None, "/files"))
+        code, declared, _ = self.generated(properties, ["limit", "offset"], '[pagination.operations]\nwidget_list = { style = "none" }\n')
+        self.assertEqual((code, declared.get("pagination")), (0, None))
+
+    def test_array_response_needs_no_pointer(self):
+        spec = copy.deepcopy(MINIMAL)
+        operation = spec["paths"]["/v1/widgets"]["get"]
+        operation["parameters"] = [{"name": n, "in": "query", "schema": {"type": "integer"}} for n in ("limit", "offset")]
+        operation["responses"]["200"]["content"]["application/json"]["schema"] = self.ROWS
+        workspace = Workspace(spec)
+        try:
+            self.assertEqual(workspace.run(), 0)
+            self.assertEqual(workspace.operations()["widget_list"]["pagination"]["style"], "offset_limit")
         finally:
             workspace.close()
 

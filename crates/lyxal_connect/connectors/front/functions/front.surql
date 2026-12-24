@@ -25,7 +25,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_front_v0_error($p: object) -> object {
     LET $details = { status: $status };
     IF $status = 429 {
         LET $wait = $p.response.headers["retry-after"];
-        RETURN fn::error_result("CONNECT_REMOTE_RATE_LIMITED", $language, IF type::is_string($wait) AND string::len($wait) <= 12 { object::extend($details, { retry_after: $wait }) } ELSE { $details });
+        RETURN fn::error_result("CONNECT_REMOTE_RATE_LIMITED", $language, IF fn::validation_required_string($wait, 1, 12).valid { object::extend($details, { retry_after: $wait }) } ELSE { $details });
     };
     IF $status = 401 { RETURN fn::error_result("CONNECT_REMOTE_AUTH_FAILED", $language, $details); };
     IF $status >= 500 { RETURN fn::error_result("CONNECT_REMOTE_UNAVAILABLE", $language, $details); };
@@ -45,9 +45,10 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_front_v0_me_whoami_request($p: object) 
 DEFINE FUNCTION OVERWRITE fn::connect_op_front_v0_me_whoami_response($p: object) -> object {
     IF $p.response.status != 200 { RETURN fn::connect_op_front_v0_error($p); };
     LET $company = $p.response.body;
-    IF !type::is_object($company) OR !type::is_string($company.id) OR string::len($company.id) = 0 OR string::len($company.id) > 128 {
+    IF !fn::validation_required_string($company.id, 1, 128).valid {
         RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: 200 });
     };
-    LET $label = IF type::is_string($company.name) AND string::len($company.name) > 0 AND string::len($company.name) <= 200 { $company.name } ELSE { $company.id };
+    LET $name = fn::validation_required_string($company.name, 1, 200);
+    LET $label = IF $name.valid { $name.value } ELSE { $company.id };
     RETURN fn::result_ok({ output: { account_id: $company.id, account_label: $label } });
 } COMMENT "Front GET /me : lit la réponse (identifiant de l'entreprise du jeton, texte de 1 à 128 caractères ; libellé : son nom s'il est un texte de 1 à 200 caractères, sinon l'identifiant ; aucun autre renseignement)" PERMISSIONS FULL;

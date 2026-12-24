@@ -22,7 +22,7 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `search` | `index_document_get` | `GET /recherche/api/indexes/{index}/documents/{documentId}` | read | — | http_status |
 | `search` | `index_list` | `GET /recherche/api/indexes` | read | page_number | http_status |
 | `search` | `index_offering_get` | `GET /recherche/api/indexes/{index}/documents/offerings/{offeringId}` | read | — | http_status |
-| `search` | `index_search` | `POST /recherche/api/indexes/{index}` | read | page_number | http_status |
+| `search` | `index_search` | `POST /recherche/api/indexes/{index}` | read | — | http_status |
 | `search` | `index_suggest` | `GET /recherche/api/indexes/{index}/suggest` | read | — | http_status |
 | `search` | `index_suggest_autocomplete` | `GET /recherche/api/indexes/{index}/suggest_autocomplete` | read | — | http_status |
 

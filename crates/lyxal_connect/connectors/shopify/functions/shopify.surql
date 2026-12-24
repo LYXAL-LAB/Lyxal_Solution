@@ -23,10 +23,10 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_shopify_v0_error($p: object) -> object 
     LET $status = $p.response.status;
     LET $errors = $p.response.body.errors;
     LET $code = IF type::is_array($errors) AND array::len($errors) > 0 AND type::is_object($errors[0]) { $errors[0].extensions.code } ELSE { NONE };
-    LET $details = IF type::is_string($code) AND string::len($code) <= 64 { { status: $status, provider_code: $code } } ELSE { { status: $status } };
+    LET $details = IF fn::validation_required_string($code, 1, 64).valid { { status: $status, provider_code: $code } } ELSE { { status: $status } };
     IF $status = 429 OR $code = "THROTTLED" {
         LET $wait = $p.response.headers["retry-after"];
-        RETURN fn::error_result("CONNECT_REMOTE_RATE_LIMITED", $language, IF type::is_string($wait) AND string::len($wait) <= 12 { object::extend($details, { retry_after: $wait }) } ELSE { $details });
+        RETURN fn::error_result("CONNECT_REMOTE_RATE_LIMITED", $language, IF fn::validation_required_string($wait, 1, 12).valid { object::extend($details, { retry_after: $wait }) } ELSE { $details });
     };
     IF $status = 401 OR $code = "UNAUTHENTICATED" { RETURN fn::error_result("CONNECT_REMOTE_AUTH_FAILED", $language, $details); };
     IF $code = "ACCESS_DENIED" { RETURN fn::error_result("CONNECT_SCOPE_MISSING", $language, $details); };
@@ -53,11 +53,13 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_shopify_v0_shop_whoami_response($p: obj
     LET $errors = $p.response.body.errors;
     IF $p.response.status != 200 OR (type::is_array($errors) AND array::len($errors) > 0) { RETURN fn::connect_op_shopify_v0_error($p); };
     LET $shop = $p.response.body.data.shop;
-    IF !type::is_object($shop) OR !type::is_string($shop.id) OR !string::starts_with($shop.id, "gid://shopify/Shop/") OR string::len($shop.id) > 64 {
+    IF !fn::validation_required_string($shop.id, 1, 64).valid OR !string::starts_with($shop.id, "gid://shopify/Shop/") {
         RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: 200 });
     };
-    LET $label = IF type::is_string($shop.name) AND string::len($shop.name) > 0 { string::slice($shop.name, 0, 200) }
-        ELSE IF type::is_string($shop.myshopifyDomain) AND string::len($shop.myshopifyDomain) > 0 { string::slice($shop.myshopifyDomain, 0, 200) }
+    LET $name = fn::validation_required_string($shop.name, 1, NONE);
+    LET $domain = fn::validation_required_string($shop.myshopifyDomain, 1, NONE);
+    LET $label = IF $name.valid { string::slice($name.value, 0, 200) }
+        ELSE IF $domain.valid { string::slice($domain.value, 0, 200) }
         ELSE { $shop.id };
     RETURN fn::result_ok({ output: { account_id: $shop.id, account_label: $label } });
 } COMMENT "Shopify POST graphql.json (requête shop) : lit la réponse (identifiant global de la boutique, nom sinon domaine myshopify.com ; erreurs GraphQL lues par fn::connect_op_shopify_v0_error)" PERMISSIONS FULL;

@@ -27,10 +27,10 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_pennylane_v0_error($p: object) -> objec
     LET $language = $p.language ?? "fr";
     LET $status = $p.response.status;
     LET $code = $p.response.body.code;
-    LET $details = IF type::is_string($code) AND string::len($code) <= 64 { { status: $status, provider_code: $code } } ELSE { { status: $status } };
+    LET $details = IF fn::validation_required_string($code, 1, 64).valid { { status: $status, provider_code: $code } } ELSE { { status: $status } };
     IF $status = 429 {
         LET $wait = $p.response.headers["retry-after"];
-        RETURN fn::error_result("CONNECT_REMOTE_RATE_LIMITED", $language, IF type::is_string($wait) AND string::len($wait) <= 12 { object::extend($details, { retry_after: $wait }) } ELSE { $details });
+        RETURN fn::error_result("CONNECT_REMOTE_RATE_LIMITED", $language, IF fn::validation_required_string($wait, 1, 12).valid { object::extend($details, { retry_after: $wait }) } ELSE { $details });
     };
     IF $status = 401 { RETURN fn::error_result("CONNECT_REMOTE_AUTH_FAILED", $language, $details); };
     IF $status >= 500 { RETURN fn::error_result("CONNECT_REMOTE_UNAVAILABLE", $language, $details); };
@@ -53,8 +53,10 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_pennylane_v0_me_whoami_response($p: obj
     IF !type::is_object($company) OR !type::is_int($company.id) OR $company.id <= 0 {
         RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: 200 });
     };
-    LET $label = IF type::is_string($company.trade_name) AND string::len($company.trade_name) > 0 { string::slice($company.trade_name, 0, 200) }
-        ELSE IF type::is_string($company.name) AND string::len($company.name) > 0 { string::slice($company.name, 0, 200) }
+    LET $trade_name = fn::validation_required_string($company.trade_name, 1, NONE);
+    LET $name = fn::validation_required_string($company.name, 1, NONE);
+    LET $label = IF $trade_name.valid { string::slice($trade_name.value, 0, 200) }
+        ELSE IF $name.valid { string::slice($name.value, 0, 200) }
         ELSE { <string> $company.id };
     RETURN fn::result_ok({ output: { account_id: <string> $company.id, account_label: $label } });
 } COMMENT "Pennylane GET /me : lit la réponse (identifiant de l'entreprise en texte, nom commercial sinon raison sociale ; aucun renseignement sur l'utilisateur)" PERMISSIONS FULL;
@@ -115,7 +117,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_pennylane_v0_changelog_changes_response
     );
     LET $top = time::format(IF array::len($stamps) = 0 { time::now() } ELSE { array::max($stamps) }, "%Y-%m-%dT%H:%M:%SZ");
     LET $following = $body.next_cursor;
-    LET $more = $body.has_more = true AND type::is_string($following) AND string::len($following) > 0 AND string::len($following) <= 512;
+    LET $more = $body.has_more = true AND fn::validation_required_string($following, 1, 512).valid;
     IF $more { RETURN fn::result_ok({ output: { items: $items }, next: { cursor: $following, top: $top } }); };
     RETURN fn::result_ok({ output: { items: $items, cursor: $top } });
 } COMMENT "Pennylane GET /changelogs/<ressource> : lit la réponse (changements : clé = identifiant, opération et processed_at, type = <ressource>.<opération>, résumé sans donnée de l'enregistrement ; curseur = plus grand processed_at à la seconde, sur la dernière page ; page suivante = { cursor, top } tant que has_more ; premier passage : éléments rendus au moteur qui les note sans les signaler ; date de départ hors rétention : CONNECT_POLL_CURSOR_INVALID)" PERMISSIONS FULL;

@@ -28,10 +28,10 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_qonto_v0_error($p: object) -> object {
     LET $status = $p.response.status;
     LET $errors = $p.response.body.errors;
     LET $code = IF type::is_array($errors) AND array::len($errors) > 0 { $errors[0].code } ELSE { NONE };
-    LET $details = IF type::is_string($code) AND string::len($code) <= 64 { { status: $status, provider_code: $code } } ELSE { { status: $status } };
+    LET $details = IF fn::validation_required_string($code, 1, 64).valid { { status: $status, provider_code: $code } } ELSE { { status: $status } };
     IF $status = 429 {
         LET $wait = $p.response.headers["retry-after"];
-        RETURN fn::error_result("CONNECT_REMOTE_RATE_LIMITED", $language, IF type::is_string($wait) AND string::len($wait) <= 12 { object::extend($details, { retry_after: $wait }) } ELSE { $details });
+        RETURN fn::error_result("CONNECT_REMOTE_RATE_LIMITED", $language, IF fn::validation_required_string($wait, 1, 12).valid { object::extend($details, { retry_after: $wait }) } ELSE { $details });
     };
     IF $status = 401 { RETURN fn::error_result("CONNECT_REMOTE_AUTH_FAILED", $language, $details); };
     IF $status >= 500 { RETURN fn::error_result("CONNECT_REMOTE_UNAVAILABLE", $language, $details); };
@@ -51,11 +51,13 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_qonto_v0_organization_whoami_request($p
 DEFINE FUNCTION OVERWRITE fn::connect_op_qonto_v0_organization_whoami_response($p: object) -> object {
     IF $p.response.status != 200 { RETURN fn::connect_op_qonto_v0_error($p); };
     LET $org = $p.response.body.organization;
-    IF !type::is_object($org) OR !type::is_string($org.id) OR string::len($org.id) = 0 OR string::len($org.id) > 128 {
+    IF !fn::validation_required_string($org.id, 1, 128).valid {
         RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: 200 });
     };
-    LET $label = IF type::is_string($org.legal_name) AND string::len($org.legal_name) > 0 { string::slice($org.legal_name, 0, 200) }
-        ELSE IF type::is_string($org.slug) AND string::len($org.slug) > 0 { string::slice($org.slug, 0, 200) }
+    LET $name = fn::validation_required_string($org.legal_name, 1, NONE);
+    LET $slug = fn::validation_required_string($org.slug, 1, NONE);
+    LET $label = IF $name.valid { string::slice($name.value, 0, 200) }
+        ELSE IF $slug.valid { string::slice($slug.value, 0, 200) }
         ELSE { $org.id };
     RETURN fn::result_ok({ output: { account_id: $org.id, account_label: $label } });
 } COMMENT "Qonto GET /v2/organization : lit la réponse (identifiant de l'organisation, raison sociale sinon identifiant court ; aucun compte bancaire)" PERMISSIONS FULL;

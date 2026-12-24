@@ -194,19 +194,12 @@ deliverability_incident_list = { style = "offset_limit", param = "skip", size = 
 self_recovery_history_list = { style = "offset_limit", param = "skip", size = "input.limit", total = "/total" }
 signal_agent_history_list = { style = "page_number", param = "page", size = "input.limit", items = "/data" }
 
-# Sorties relues. Lectures d'un objet que le générateur réduisait à une liste interne : réponse
-# entière. Listes dont le tableau n'était pas désigné : pointeur écrit.
+# Sorties relues. Historique d'un agent : réponse entière. Listes dont le tableau n'est pas désigné :
+# pointeur écrit. Les recherches de la base de prospection (page demandée dans le corps, suivie à la
+# main) et les statistiques de plusieurs campagnes (erreurs à côté des résultats) sont rendues
+# entières par le générateur.
 [output.operations]
-campaign_check_list = {}
-campaign_stats_get = {}
-step_ab_test_get = {}
-user_sending_settings_get = {}
 signal_agent_history_list = {}
-# Recherches de la base de prospection (page demandée dans le corps, suivie à la main) et
-# statistiques de plusieurs campagnes (erreurs par campagne à côté des résultats) : réponse entière
-database_people_search = {}
-database_company_search = {}
-campaign_stats_batch = {}
 inbox_message_list = { pointer = "/data", key = "messages" }
 deliverability_incident_list = { pointer = "/data/incidents", key = "incidents" }
 

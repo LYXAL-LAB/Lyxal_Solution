@@ -48,7 +48,6 @@ Première génération (version `0.1.0`, spécification `1.0`).
 - [x] `i18n` : clés lyxal_i18n connect.alma.name, connect.alma.description et des catégories dans seeds/connect_i18n.surql (connecteur publié)
 - [x] `inputs` : payment_create.customer.addresses[].country : règle country_code_iso2 déduite du nom ; payment_create.payment.billing_address.country : règle country_code_iso2 déduite du nom ; payment_create.payment.shipping_address.country : règle country_code_iso2 déduite du nom ; payment_eligibility_check.billing_address.country : règle country_code_iso2 déduite du nom ; payment_eligibility_check.shipping_address.country : règle country_code_iso2 déduite du nom ; payment_update.customer.addresses[].country : règle country_code_iso2 déduite du nom
 - [x] `license` : licence de la spécification : aucune licence déclarée par la référence : non recopiée dans le dépôt, lue pour les noms, chemins et schémas
-- [x] `pagination` : payment_eligibility_check_v1 : liste sans pagination reconnue (none)
 - [x] `polling` : déclencheurs polling proposés (opération de liste à réponse propre { items, cursor }, CONNECTORS.md §15) : payment_list (created_after)
 - [x] `rate_limit` : débit non déclaré (documentation du service) et limites des réponses (4 Mio)
 - [x] `sensitive` : écritures sensibles (portées distinctes, désactivables, idempotence) : payment_cancel, payment_capture_create, payment_create, payment_link_email_send, payment_link_sms_send, payment_order_create, payment_order_shipment_send, payment_order_status_send, payment_refund_create, payment_update

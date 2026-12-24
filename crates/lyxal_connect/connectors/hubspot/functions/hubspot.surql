@@ -27,10 +27,10 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_hubspot_v0_error($p: object) -> object 
     LET $language = $p.language ?? "fr";
     LET $status = $p.response.status;
     LET $category = $p.response.body.category;
-    LET $details = IF type::is_string($category) AND string::len($category) <= 64 { { status: $status, provider_code: $category } } ELSE { { status: $status } };
+    LET $details = IF fn::validation_required_string($category, 1, 64).valid { { status: $status, provider_code: $category } } ELSE { { status: $status } };
     IF $status = 429 OR $category = "RATE_LIMITS" {
         LET $wait = $p.response.headers["retry-after"];
-        RETURN fn::error_result("CONNECT_REMOTE_RATE_LIMITED", $language, IF type::is_string($wait) AND string::len($wait) <= 12 { object::extend($details, { retry_after: $wait }) } ELSE { $details });
+        RETURN fn::error_result("CONNECT_REMOTE_RATE_LIMITED", $language, IF fn::validation_required_string($wait, 1, 12).valid { object::extend($details, { retry_after: $wait }) } ELSE { $details });
     };
     IF $status >= 500 { RETURN fn::error_result("CONNECT_REMOTE_UNAVAILABLE", $language, $details); };
     IF $status = 401 { RETURN fn::error_result("CONNECT_REMOTE_AUTH_FAILED", $language, $details); };
@@ -131,7 +131,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_hubspot_v0_crm_object_changes_response(
     LET $top = time::format(IF array::len($stamps) = 0 { time::now() } ELSE { array::max($stamps) }, "%Y-%m-%dT%H:%M:%S%.3fZ");
     IF $p.input.cursor IS NONE { RETURN fn::result_ok({ output: { items: [], cursor: $top } }); };
     LET $next_after = $p.response.body.paging.next.after;
-    LET $has_next = type::is_string($next_after) AND string::len($next_after) > 0 AND string::len($next_after) <= 64;
+    LET $has_next = fn::validation_required_string($next_after, 1, 64).valid;
     -- Plafond de la recherche (10 000 résultats, pages de 100) : la page qui le dépasserait
     -- n'est jamais demandée
     LET $capped = IF $has_next AND string::is_numeric($next_after) {

@@ -85,5 +85,5 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_test_echo_v0_changes_list_response($p: 
         cursor: $body.cursor
     };
     LET $next = $body.next_page;
-    RETURN fn::result_ok(IF type::is_string($next) AND string::len($next) > 0 { { output: $output, next: { page_token: $next } } } ELSE { { output: $output } });
+    RETURN fn::result_ok(IF fn::validation_required_string($next, 1, NONE).valid { { output: $output, next: { page_token: $next } } } ELSE { { output: $output } });
 } COMMENT "test_echo changes_list : lit la réponse (changements : clé, horodatage, type, données ; curseur suivant ; page suivante) ; curseur refusé (410) : CONNECT_POLL_CURSOR_INVALID" PERMISSIONS FULL;

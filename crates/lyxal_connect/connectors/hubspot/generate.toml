@@ -738,6 +738,25 @@ style = "hubspot"
 # des recherches (curseur after du corps remis par l'appelant), status et errors des lectures par
 # lot (échecs partiels, 207) ; aucune liste extraite
 [output.operations]
+# Objets dont une propriété est une liste (lot F3) : réponse entière (échecs partiels compris :
+# errors, numErrors). Lignes de HubDB : réponse décrite par un oneOf que le générateur ne lit pas,
+# liste désignée pour que la pagination par rang compte ses éléments
+account_detail_list = {}
+cms_hubdb_table_draft_get = {}
+communication_preference_definition_list = {}
+communication_preference_status_unsubscribe_all_get = {}
+# État d'un export : adresse de téléchargement du fichier (result) jamais rendue : erreurs seules
+crm_export_async_task_status_list = { pointer = "/errors", key = "status" }
+crm_limit_calculated_property_list = {}
+crm_limit_custom_property_list = {}
+crm_limit_pipeline_list = {}
+crm_limit_record_list = {}
+crm_pipeline_rule_stage_edit_permission_list = {}
+file_import_from_url_async_status_get = {}
+marketing_email_statistic_list_get = {}
+payment_account_status_list = {}
+cms_hubdb_table_row_list = { pointer = "/results", key = "rows" }
+cms_hubdb_table_row_draft_list = { pointer = "/results", key = "rows" }
 call_batch_read = {}
 call_search = {}
 cart_batch_read = {}
@@ -827,6 +846,12 @@ ticket_batch_read = {}
 ticket_search = {}
 user_batch_read = {}
 user_search = {}
+
+# Lignes de HubDB : la suite est rendue en curseur (after) ou en rang (offset) selon la lecture
+# (oneOf STREAMING ou RANDOM_ACCESS de la description) ; le rang vaut dans les deux cas (lot F3)
+[pagination.operations]
+cms_hubdb_table_row_list = { style = "offset_limit", param = "offset", size = "input.limit" }
+cms_hubdb_table_row_draft_list = { style = "offset_limit", param = "offset", size = "input.limit" }
 
 # Pagination des listes : curseur after, suite dans paging.next.after (le générateur ne lit qu'un
 # niveau d'imbrication)

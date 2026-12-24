@@ -282,13 +282,17 @@ code = "/code"
 "POST /smtp/template/preview" = "read"
 "POST /automation/workflows/validate" = "read"
 
-# Aperçu rendu en entier (html, sujet, expéditeur) : aucune liste extraite de la réponse
 [output.operations]
-smtp_template_preview = {}
+# Listes que la description ne décrit que par un exemple (commandes) ou décrit comme un seul objet,
+# contre son exemple (collections de bons) : liste désignée pour la pagination par rang
+coupon_collection_list = { pointer = "/collections", key = "collections" }
+order_list = { pointer = "/orders", key = "orders" }
 
 # Pagination que le générateur ne reconnaît pas : numéro de page page_num (enregistrements d'un
 # objet personnalisé)
 [pagination.operations]
+# État des envois programmés : lots d'un identifiant de lot (batches), ou un seul envoi
+smtp_email_status_get = { style = "offset_limit", param = "offset", size = "input.limit", items = "/batches" }
 object_record_list = { style = "page_number", param = "page_num", size = "input.limit" }
 
 # Libellés français écrits à la main (relecture, plan §6.3)
