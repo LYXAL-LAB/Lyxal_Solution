@@ -1,0 +1,294 @@
+{
+  "operations": [
+    {
+      "id": "scope_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les permissions de la clé d'API",
+        "en": "Retrieve a list of scopes for which this user has access."
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "scopes"
+        ]
+      },
+      "output": {
+        "pointer": "/scopes",
+        "key": "scopes"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "account_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le type et la réputation du compte",
+        "en": "Get a user's account information."
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "user",
+          "account"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "account_credit_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le crédit d'envoi du compte",
+        "en": "Retrieve your credit balance"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "user",
+          "credits"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "account_email_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'adresse du compte",
+        "en": "Retrieve your account email address"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "user",
+          "email"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "account_profile_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le profil du compte",
+        "en": "Get a user's profile"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "user",
+          "profile"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "account_profile_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier le profil du compte",
+        "en": "Update a user's profile"
+      },
+      "input": {
+        "fields": {
+          "address": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "address2": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "city": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "company": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "country": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "first_name": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "last_name": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "phone": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "state": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "website": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "zip": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v3",
+          "user",
+          "profile"
+        ],
+        "body": {
+          "json": {
+            "address": "input.address",
+            "address2": "input.address2",
+            "city": "input.city",
+            "company": "input.company",
+            "country": "input.country",
+            "first_name": "input.first_name",
+            "last_name": "input.last_name",
+            "phone": "input.phone",
+            "state": "input.state",
+            "website": "input.website",
+            "zip": "input.zip"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "account_username_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'identifiant du compte",
+        "en": "Retrieve your username"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "user",
+          "username"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

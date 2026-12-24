@@ -1,0 +1,118 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query Customers($after: String, $filter: CustomerFilter, $first: Int, $includeArchived: Boolean, $orderBy: PaginationOrderBy, $sorts: [CustomerSortInput!]) {\n  customers(after: $after, filter: $filter, first: $first, includeArchived: $includeArchived, orderBy: $orderBy, sorts: $sorts) {\n    nodes { approximateNeedCount archivedAt createdAt domains externalIds id logoUrl mainSourceId name needs { id } owner { id } revenue size slackChannelId slugId status { id } tier { id } updatedAt url }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+      "variables": {
+        "first": 50
+      },
+      "operationName": "Customers"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "customers": {
+          "nodes": [
+            {
+              "approximateNeedCount": 1.5,
+              "archivedAt": "2026-01-15T10:00:00Z",
+              "createdAt": "2026-01-15T10:00:00Z",
+              "domains": [
+                "exemple"
+              ],
+              "externalIds": [
+                "exemple"
+              ],
+              "id": "id-1",
+              "logoUrl": "exemple",
+              "mainSourceId": "exemple",
+              "name": "exemple",
+              "needs": [
+                {
+                  "id": "id-1"
+                }
+              ],
+              "owner": {
+                "id": "id-1"
+              },
+              "revenue": 1,
+              "size": 1.5,
+              "slackChannelId": "exemple",
+              "slugId": "exemple",
+              "status": {
+                "id": "id-1"
+              },
+              "tier": {
+                "id": "id-1"
+              },
+              "updatedAt": "2026-01-15T10:00:00Z",
+              "url": "exemple"
+            }
+          ],
+          "pageInfo": {
+            "endCursor": "exemple",
+            "hasNextPage": true,
+            "hasPreviousPage": false,
+            "startCursor": "exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "customers": [
+      {
+        "approximateNeedCount": 1.5,
+        "archivedAt": "2026-01-15T10:00:00Z",
+        "createdAt": "2026-01-15T10:00:00Z",
+        "domains": [
+          "exemple"
+        ],
+        "externalIds": [
+          "exemple"
+        ],
+        "id": "id-1",
+        "logoUrl": "exemple",
+        "mainSourceId": "exemple",
+        "name": "exemple",
+        "needs": [
+          {
+            "id": "id-1"
+          }
+        ],
+        "owner": {
+          "id": "id-1"
+        },
+        "revenue": 1,
+        "size": 1.5,
+        "slackChannelId": "exemple",
+        "slugId": "exemple",
+        "status": {
+          "id": "id-1"
+        },
+        "tier": {
+          "id": "id-1"
+        },
+        "updatedAt": "2026-01-15T10:00:00Z",
+        "url": "exemple"
+      }
+    ]
+  },
+  "next": {
+    "after": "exemple"
+  }
+}

@@ -1,0 +1,1764 @@
+{
+  "operations": [
+    {
+      "id": "singlesend_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les campagnes",
+        "en": "Get All Single Sends"
+      },
+      "input": {
+        "fields": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "marketing",
+          "singlesends"
+        ],
+        "query": {
+          "page_size": "input.page_size",
+          "page_token": "input.page_token"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/_metadata/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/result",
+        "key": "singlesends"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "singlesend_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une campagne",
+        "en": "Create Single Send"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ],
+            "required": true
+          },
+          "categories": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 10
+                }
+              }
+            ]
+          },
+          "send_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "send_to": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "list_ids": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 50
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "segment_ids": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 10
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "all": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "email_config": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "subject": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "html_content": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 1000000
+                            }
+                          }
+                        ]
+                      },
+                      "plain_content": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 1000000
+                            }
+                          }
+                        ]
+                      },
+                      "generate_plain_content": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "design_id": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "editor": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "code",
+                                "design"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "suppression_group_id": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "custom_unsubscribe_url": {
+                        "pipeline": [
+                          {
+                            "rule": "url",
+                            "options": {
+                              "max_length": 2048
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "sender_id": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "ip_pool": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v3",
+          "marketing",
+          "singlesends"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "categories": "input.categories",
+            "send_at": "input.send_at",
+            "send_to": "input.send_to",
+            "email_config": "input.email_config"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "singlesend_bulk_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer plusieurs campagnes",
+        "en": "Bulk Delete Single Sends"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v3",
+          "marketing",
+          "singlesends"
+        ],
+        "query": {
+          "ids": "input.ids"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "singlesend_category_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les catégories de campagnes",
+        "en": "Get All Categories"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "marketing",
+          "singlesends",
+          "categories"
+        ]
+      },
+      "output": {
+        "pointer": "/categories",
+        "key": "categories"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "singlesend_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Chercher des campagnes",
+        "en": "Get Single Sends Search"
+      },
+      "input": {
+        "fields": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "draft",
+                          "scheduled",
+                          "triggered"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "categories": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v3",
+          "marketing",
+          "singlesends",
+          "search"
+        ],
+        "query": {
+          "page_size": "input.page_size",
+          "page_token": "input.page_token"
+        },
+        "body": {
+          "json": {
+            "name": "input.name",
+            "status": "input.status",
+            "categories": "input.categories"
+          }
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/_metadata/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/result",
+        "key": "singlesends"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "singlesend_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une campagne",
+        "en": "Get Single Send by ID"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "marketing",
+          "singlesends",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "singlesend_duplicate",
+      "effect": "write",
+      "labels": {
+        "fr": "Dupliquer une campagne",
+        "en": "Duplicate Single Send"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v3",
+          "marketing",
+          "singlesends",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "singlesend_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une campagne",
+        "en": "Update Single Send"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ],
+            "required": true
+          },
+          "categories": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 10
+                }
+              }
+            ]
+          },
+          "send_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "send_to": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "list_ids": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 50
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "segment_ids": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 10
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "all": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "email_config": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "subject": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "html_content": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 1000000
+                            }
+                          }
+                        ]
+                      },
+                      "plain_content": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 1000000
+                            }
+                          }
+                        ]
+                      },
+                      "generate_plain_content": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "design_id": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "editor": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "code",
+                                "design"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "suppression_group_id": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "custom_unsubscribe_url": {
+                        "pipeline": [
+                          {
+                            "rule": "url",
+                            "options": {
+                              "max_length": 2048
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "sender_id": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "ip_pool": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v3",
+          "marketing",
+          "singlesends",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "categories": "input.categories",
+            "send_at": "input.send_at",
+            "send_to": "input.send_to",
+            "email_config": "input.email_config"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "singlesend_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une campagne",
+        "en": "Delete Single Send by ID"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v3",
+          "marketing",
+          "singlesends",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "singlesend_schedule",
+      "effect": "write",
+      "labels": {
+        "fr": "Programmer ou envoyer une campagne",
+        "en": "Schedule Single Send"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "send_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "v3",
+          "marketing",
+          "singlesends",
+          "input.id",
+          "schedule"
+        ],
+        "body": {
+          "json": {
+            "send_at": "input.send_at"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "singlesend_unschedule",
+      "effect": "write",
+      "labels": {
+        "fr": "Annuler la programmation d'une campagne",
+        "en": "Delete Single Send Schedule"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v3",
+          "marketing",
+          "singlesends",
+          "input.id",
+          "schedule"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "automation_stat_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les statistiques des automatisations",
+        "en": "Get All Automation Stats"
+      },
+      "input": {
+        "fields": {
+          "automation_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 50
+                }
+              }
+            ]
+          },
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "marketing",
+          "stats",
+          "automations"
+        ],
+        "query": {
+          "automation_ids": "input.automation_ids",
+          "page_size": "input.page_size",
+          "page_token": "input.page_token"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/_metadata/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "stats"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "automation_stat_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les statistiques d'une automatisation",
+        "en": "Get Automation Stats by ID"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "group_by": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "step_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "aggregated_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "day",
+                    "total"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "timezone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 50
+                }
+              }
+            ]
+          },
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "marketing",
+          "stats",
+          "automations",
+          "input.id"
+        ],
+        "query": {
+          "group_by": "input.group_by",
+          "step_ids": "input.step_ids",
+          "aggregated_by": "input.aggregated_by",
+          "start_date": "input.start_date",
+          "end_date": "input.end_date",
+          "timezone": "input.timezone",
+          "page_size": "input.page_size",
+          "page_token": "input.page_token"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/_metadata/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "stats"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "automation_link_stat_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les clics d'une automatisation",
+        "en": "Get Automation Click Tracking Stats by ID"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "group_by": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "step_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 50
+                }
+              }
+            ]
+          },
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "marketing",
+          "stats",
+          "automations",
+          "input.id",
+          "links"
+        ],
+        "query": {
+          "group_by": "input.group_by",
+          "step_ids": "input.step_ids",
+          "page_size": "input.page_size",
+          "page_token": "input.page_token"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/_metadata/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "links"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "singlesend_stat_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les statistiques des campagnes",
+        "en": "Get All Single Sends Stats"
+      },
+      "input": {
+        "fields": {
+          "singlesend_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 50
+                }
+              }
+            ]
+          },
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "marketing",
+          "stats",
+          "singlesends"
+        ],
+        "query": {
+          "singlesend_ids": "input.singlesend_ids",
+          "page_size": "input.page_size",
+          "page_token": "input.page_token"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/_metadata/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "stats"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "singlesend_stat_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les statistiques d'une campagne",
+        "en": "Get Single Send Stats by ID"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "aggregated_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "day",
+                    "total"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "timezone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 50
+                }
+              }
+            ]
+          },
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "group_by": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "marketing",
+          "stats",
+          "singlesends",
+          "input.id"
+        ],
+        "query": {
+          "aggregated_by": "input.aggregated_by",
+          "start_date": "input.start_date",
+          "end_date": "input.end_date",
+          "timezone": "input.timezone",
+          "page_size": "input.page_size",
+          "page_token": "input.page_token",
+          "group_by": "input.group_by"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/_metadata/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "stats"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "singlesend_link_stat_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les clics d'une campagne",
+        "en": "Get Single Send Click Tracking Stats by ID"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 50
+                }
+              }
+            ]
+          },
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "group_by": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "ab_variation_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "ab_phase_id": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "test",
+                    "send"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "marketing",
+          "stats",
+          "singlesends",
+          "input.id",
+          "links"
+        ],
+        "query": {
+          "page_size": "input.page_size",
+          "page_token": "input.page_token",
+          "group_by": "input.group_by",
+          "ab_variation_id": "input.ab_variation_id",
+          "ab_phase_id": "input.ab_phase_id"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/_metadata/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "links"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "marketing_test_send",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer un courriel d'essai",
+        "en": "Send a Test Marketing Email"
+      },
+      "input": {
+        "fields": {
+          "template_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "version_id_override": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "sender_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "custom_unsubscribe_url": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "suppression_group_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "emails": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 10,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "email",
+                      "options": {
+                        "max_length": 254
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "from_address": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v3",
+          "marketing",
+          "test",
+          "send_email"
+        ],
+        "body": {
+          "json": {
+            "template_id": "input.template_id",
+            "version_id_override": "input.version_id_override",
+            "sender_id": "input.sender_id",
+            "custom_unsubscribe_url": "input.custom_unsubscribe_url",
+            "suppression_group_id": "input.suppression_group_id",
+            "emails": "input.emails",
+            "from_address": "input.from_address"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

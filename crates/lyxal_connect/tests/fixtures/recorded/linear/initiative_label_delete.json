@@ -1,0 +1,45 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation InitiativeLabelDelete($id: String!) {\n  initiativeLabelDelete(id: $id) {\n    entityId\n    lastSyncId\n    success\n  }\n}",
+      "variables": {
+        "id": "exemple"
+      },
+      "operationName": "InitiativeLabelDelete"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "initiativeLabelDelete": {
+          "entityId": "exemple",
+          "lastSyncId": 1.5,
+          "success": true
+        }
+      }
+    }
+  },
+  "output": {
+    "initiative_label_delete": {
+      "entityId": "exemple",
+      "lastSyncId": 1.5,
+      "success": true
+    }
+  }
+}

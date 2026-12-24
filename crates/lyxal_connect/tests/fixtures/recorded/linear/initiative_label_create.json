@@ -1,0 +1,85 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "input": {
+      "name": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation InitiativeLabelCreate($input: InitiativeLabelCreateInput!) {\n  initiativeLabelCreate(input: $input) {\n    initiativeLabel { archivedAt color createdAt creator { id } description groupType id isGroup lastAppliedAt name parent { id } retiredBy { id } updatedAt }\n    lastSyncId\n    success\n  }\n}",
+      "variables": {
+        "input": {
+          "name": "exemple"
+        }
+      },
+      "operationName": "InitiativeLabelCreate"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "initiativeLabelCreate": {
+          "initiativeLabel": {
+            "archivedAt": "2026-01-15T10:00:00Z",
+            "color": "exemple",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "creator": {
+              "id": "id-1"
+            },
+            "description": "exemple",
+            "groupType": "multiSelect",
+            "id": "id-1",
+            "isGroup": false,
+            "lastAppliedAt": "2026-01-15T10:00:00Z",
+            "name": "exemple",
+            "parent": {
+              "id": "id-1"
+            },
+            "retiredBy": {
+              "id": "id-1"
+            },
+            "updatedAt": "2026-01-15T10:00:00Z"
+          },
+          "lastSyncId": 1.5,
+          "success": true
+        }
+      }
+    }
+  },
+  "output": {
+    "initiative_label": {
+      "archivedAt": "2026-01-15T10:00:00Z",
+      "color": "exemple",
+      "createdAt": "2026-01-15T10:00:00Z",
+      "creator": {
+        "id": "id-1"
+      },
+      "description": "exemple",
+      "groupType": "multiSelect",
+      "id": "id-1",
+      "isGroup": false,
+      "lastAppliedAt": "2026-01-15T10:00:00Z",
+      "name": "exemple",
+      "parent": {
+        "id": "id-1"
+      },
+      "retiredBy": {
+        "id": "id-1"
+      },
+      "updatedAt": "2026-01-15T10:00:00Z"
+    }
+  }
+}

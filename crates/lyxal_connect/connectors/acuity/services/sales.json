@@ -1,0 +1,200 @@
+{
+  "operations": [
+    {
+      "id": "certificate_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les forfaits et bons vendus",
+        "en": "List package and coupon certificates"
+      },
+      "input": {
+        "fields": {
+          "product_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "order_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "appointment_type_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "certificates"
+        ],
+        "query": {
+          "productID": "input.product_id",
+          "orderID": "input.order_id",
+          "appointmentTypeID": "input.appointment_type_id",
+          "email": "input.email"
+        }
+      },
+      "output": {
+        "redact": [
+          "certificate"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "certificate_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un forfait ou un bon vendu",
+        "en": "Delete a certificate"
+      },
+      "input": {
+        "fields": {
+          "certificate_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "certificates",
+          "input.certificate_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "order_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les commandes de la boutique",
+        "en": "List store orders"
+      },
+      "input": {
+        "fields": {
+          "max": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "orders"
+        ],
+        "query": {
+          "max": "input.max"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "order_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une commande de la boutique",
+        "en": "Get a store order"
+      },
+      "input": {
+        "fields": {
+          "order_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "orders",
+          "input.order_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "product_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les forfaits et produits en vente",
+        "en": "List packages and products"
+      },
+      "input": {
+        "fields": {
+          "deleted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "products"
+        ],
+        "query": {
+          "deleted": "input.deleted"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    }
+  ]
+}

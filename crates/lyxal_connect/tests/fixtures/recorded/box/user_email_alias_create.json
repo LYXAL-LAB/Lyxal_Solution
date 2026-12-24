@@ -1,0 +1,40 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "manage_managed_users"
+  ],
+  "input": {
+    "user_id": "12345",
+    "email": "alias@example.com"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/2.0/users/12345/email_aliases",
+    "query": {},
+    "body_json": {
+      "email": "alias@example.com"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "11446498",
+      "type": "email_alias",
+      "email": "alias@example.com",
+      "is_confirmed": true
+    }
+  },
+  "output": {
+    "id": "11446498",
+    "type": "email_alias",
+    "email": "alias@example.com",
+    "is_confirmed": true
+  }
+}

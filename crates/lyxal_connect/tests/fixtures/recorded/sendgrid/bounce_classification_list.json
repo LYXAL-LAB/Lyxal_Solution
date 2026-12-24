@@ -1,0 +1,79 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v3/suppression/bounces/classifications",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "result": [
+        {
+          "date": "2022-01-01",
+          "stats": [
+            {
+              "classification": "Unclassified",
+              "count": 35
+            },
+            {
+              "classification": "Invalid Address",
+              "count": 14
+            }
+          ]
+        },
+        {
+          "date": "2022-01-02",
+          "stats": [
+            {
+              "classification": "Unclassified",
+              "count": 23
+            },
+            {
+              "classification": "Content",
+              "count": 4
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "classifications": [
+      {
+        "date": "2022-01-01",
+        "stats": [
+          {
+            "classification": "Unclassified",
+            "count": 35
+          },
+          {
+            "classification": "Invalid Address",
+            "count": 14
+          }
+        ]
+      },
+      {
+        "date": "2022-01-02",
+        "stats": [
+          {
+            "classification": "Unclassified",
+            "count": 23
+          },
+          {
+            "classification": "Content",
+            "count": 4
+          }
+        ]
+      }
+    ]
+  }
+}

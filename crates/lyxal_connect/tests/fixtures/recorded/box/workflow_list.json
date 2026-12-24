@@ -1,0 +1,65 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "manage_triggers"
+  ],
+  "input": {
+    "folder_id": "12345",
+    "trigger_type": "WORKFLOW_MANUAL_START",
+    "limit": 1000,
+    "marker": "JV9IRGZmieiBasejOG9yDCRNgd2ymoZIbjsxbJMjIs3kioVii"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/2.0/workflows",
+    "query": {
+      "folder_id": "12345",
+      "trigger_type": "WORKFLOW_MANUAL_START",
+      "limit": "1000",
+      "marker": "JV9IRGZmieiBasejOG9yDCRNgd2ymoZIbjsxbJMjIs3kioVii"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "limit": 1000,
+      "next_marker": "JV9IRGZmieiBasejOG9yDCRNgd2ymoZIbjsxbJMjIs3kioVii",
+      "prev_marker": "JV9IRGZmieiBasejOG9yDCRNgd2ymoZIbjsxbJMjIs3kioVih",
+      "entries": [
+        {
+          "id": "11446498",
+          "type": "workflow",
+          "name": "New Hire Workflow",
+          "description": "This workflow sets off a new hire approval flow",
+          "is_enabled": true,
+          "flows": [
+            {}
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "workflows": [
+      {
+        "id": "11446498",
+        "type": "workflow",
+        "name": "New Hire Workflow",
+        "description": "This workflow sets off a new hire approval flow",
+        "is_enabled": true,
+        "flows": [
+          {}
+        ]
+      }
+    ]
+  },
+  "next": {
+    "marker": "JV9IRGZmieiBasejOG9yDCRNgd2ymoZIbjsxbJMjIs3kioVii"
+  }
+}

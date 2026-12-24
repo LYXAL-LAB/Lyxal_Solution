@@ -1,0 +1,94 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query Attachments($after: String, $filter: AttachmentFilter, $first: Int, $includeArchived: Boolean, $orderBy: PaginationOrderBy) {\n  attachments(after: $after, filter: $filter, first: $first, includeArchived: $includeArchived, orderBy: $orderBy) {\n    nodes { archivedAt createdAt creator { id } externalUserCreator { id } groupBySource id issue { id } originalIssue { id } sourceType subtitle title updatedAt url }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+      "variables": {
+        "first": 50
+      },
+      "operationName": "Attachments"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "attachments": {
+          "nodes": [
+            {
+              "archivedAt": "2026-01-15T10:00:00Z",
+              "createdAt": "2026-01-15T10:00:00Z",
+              "creator": {
+                "id": "id-1"
+              },
+              "externalUserCreator": {
+                "id": "id-1"
+              },
+              "groupBySource": false,
+              "id": "id-1",
+              "issue": {
+                "id": "id-1"
+              },
+              "originalIssue": {
+                "id": "id-1"
+              },
+              "sourceType": "exemple",
+              "subtitle": "exemple",
+              "title": "exemple",
+              "updatedAt": "2026-01-15T10:00:00Z",
+              "url": "exemple"
+            }
+          ],
+          "pageInfo": {
+            "endCursor": "exemple",
+            "hasNextPage": true,
+            "hasPreviousPage": false,
+            "startCursor": "exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "attachments": [
+      {
+        "archivedAt": "2026-01-15T10:00:00Z",
+        "createdAt": "2026-01-15T10:00:00Z",
+        "creator": {
+          "id": "id-1"
+        },
+        "externalUserCreator": {
+          "id": "id-1"
+        },
+        "groupBySource": false,
+        "id": "id-1",
+        "issue": {
+          "id": "id-1"
+        },
+        "originalIssue": {
+          "id": "id-1"
+        },
+        "sourceType": "exemple",
+        "subtitle": "exemple",
+        "title": "exemple",
+        "updatedAt": "2026-01-15T10:00:00Z",
+        "url": "exemple"
+      }
+    ]
+  },
+  "next": {
+    "after": "exemple"
+  }
+}

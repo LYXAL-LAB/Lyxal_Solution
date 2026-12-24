@@ -1,0 +1,1089 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur linear (lot C10 a ; plan
+# §17.35). API GraphQL de Linear (tickets, commentaires, projets, initiatives, documents, équipes,
+# clients), générée depuis le schéma SDL du dépôt public linear/linear (licence MIT, recopié avec
+# son texte), puis relue.
+#
+# Déclencheur « events » : webhook créé dans Linear (réservé aux administrateurs), secret saisi.
+
+# Opération écrite à la main : essai et « qui suis-je » (requête viewer, functions/linear.surql)
+keep = ["user_whoami"]
+
+[connector]
+id = "linear"
+version = "0.1.0"
+stability = "beta"
+categories = ["productivity"]
+documentation = "https://linear.app/developers"
+base_url = "https://api.linear.app"
+
+[source]
+path = "../../specs/linear/schema.graphql"
+url = "https://github.com/linear/linear/blob/aacef3137086c3c57fd854227919e997e58f62dc/packages/sdk/src/schema.graphql (lu le 2026-12-24)"
+license = "MIT (texte recopié : specs/linear/LICENSE)"
+
+[graphql]
+path = "graphql"
+title = "Linear API"
+version = "2026-12-24"
+# Budget de Linear : 10 000 points par requête, une connexion comptant sa taille de page (50 par
+# défaut) ; connexions imbriquées lues par leurs propres opérations
+skip_connections = true
+page_size = 50
+# Refus rendu dans une réponse 200 : résultat { success: false } d'une mutation
+success_field = "success"
+# Jamais demandés :
+# - empreintes d'invitation (lien d'entrée dans l'espace ou l'équipe) et adresses de calendrier,
+#   qui valent un accès à qui les connaît ;
+# - réglages de sécurité, d'authentification et d'intégration de l'espace et des équipes ;
+# - données libres d'une intégration (metadata, source : ce que l'autre service y range).
+omit_fields = [
+    "User.inviteHash", "User.calendarHash", "User.gitHubUserId", "User.disableReason", "User.organization",
+    "ExternalUser.organization", "CustomView.organization", "Template.organization", "Initiative.organization", "Emoji.organization", "ProjectStatus.organization", "ProjectLabel.organization", "IssueLabel.organization", "InitiativeLabel.organization",
+    "Team.inviteHash", "Team.cycleCalenderUrl", "Team.securitySettings", "Team.organization", "Team.integrationsSettings", "Team.scimGroupName",
+    "Project.integrationsSettings", "Initiative.integrationsSettings", "Customer.integration",
+    "Attachment.metadata", "Attachment.source", "Attachment.bodyData", "ProjectAttachment.metadata", "ProjectAttachment.source",
+    "IssueSearchResult.metadata", "ProjectSearchResult.metadata", "DocumentSearchResult.metadata",
+    "Issue.favorite", "Project.favorite", "IssueSearchResult.favorite", "ProjectSearchResult.favorite", "ProjectSearchResult.integrationsSettings",
+    "CustomView.organizationViewPreferences", "CustomView.userViewPreferences", "CustomView.viewPreferencesValues",
+    "Team.pinnedResources", "Team.resourceSections", "Document.teamPinnedResources", "DocumentSearchResult.teamPinnedResources", "Document.sharedWith", "DocumentSearchResult.sharedWith",
+    "Comment.agentSession", "Issue.syncedWith", "IssueSearchResult.syncedWith", "Project.syncedWith", "ProjectSearchResult.syncedWith", "Comment.syncedWith", "Comment.externalThread",
+    # Arêtes : mêmes éléments que les nœuds, comptés deux fois dans le budget
+    "AttachmentConnection.edges", "CommentConnection.edges", "CustomViewConnection.edges", "CustomerConnection.edges", "CustomerNeedConnection.edges", "CustomerStatusConnection.edges", "CustomerTierConnection.edges", "CycleConnection.edges", "DocumentConnection.edges", "DocumentSearchPayload.edges", "EmojiConnection.edges", "ExternalUserConnection.edges", "InitiativeConnection.edges", "InitiativeLabelConnection.edges", "InitiativeRelationConnection.edges", "InitiativeToProjectConnection.edges", "InitiativeUpdateConnection.edges", "IssueConnection.edges", "IssueLabelConnection.edges", "IssueRelationConnection.edges", "IssueSearchPayload.edges", "ProjectConnection.edges", "ProjectLabelConnection.edges", "ProjectMilestoneConnection.edges", "ProjectRelationConnection.edges", "ProjectSearchPayload.edges", "ProjectStatusConnection.edges", "ProjectUpdateConnection.edges", "TeamConnection.edges", "TeamMembershipConnection.edges", "UserConnection.edges", "WorkflowStateConnection.edges",
+]
+
+# Scalaires : dates en texte ; JSON en valeur libre de taille bornée
+[graphql.scalars]
+Duration = "string"
+TimelessDate = "string"
+DateTimeOrDuration = "string"
+TimelessDateOrDuration = "string"
+
+# Moyens : clé d'API d'une personne, posée telle quelle dans Authorization ; OAuth 2.0 par code avec
+# PKCE S256 (jeton de 24 heures, renouvelé). Portées : « read » (toujours accordée) pour les
+# lectures, « write » pour les écritures. Les portées fines (issues:create, comments:create,
+# timeSchedule:write), celles des seules applications (customer:*, initiative:*, customView:read) et
+# « admin » ne sont ni exigées ni offertes : « write » les couvre, ou aucune opération n'en a besoin
+[auth]
+entries = [
+    { kind = "bearer", apply = "bearer", token_template = "{token}" },
+    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://linear.app/oauth/authorize", token_url = "https://api.linear.app/oauth/token", revoke_url = "https://api.linear.app/oauth/revoke", pkce = "S256", client_auth = "client_secret_post", scope_separator = ",", default_scopes = ["read"], offered_scopes = [] },
+]
+
+# Limites documentées : 2 500 requêtes par heure (clé d'API), 5 000 (OAuth) et 3 000 000 de points
+# par heure ; débit prudent choisi ici, dépassement rendu en 429
+[rate_limit]
+per_second = 1
+burst = 20
+level = "connection"
+
+[scopes]
+"query attachment" = ["read"]
+"query attachments" = ["read"]
+"query attachmentsForURL" = ["read"]
+"query comment" = ["read"]
+"query comments" = ["read"]
+"query emoji" = ["read"]
+"query emojis" = ["read"]
+"mutation attachmentCreate" = ["write"]
+"mutation attachmentDelete" = ["write"]
+"mutation attachmentLinkDiscord" = ["write"]
+"mutation attachmentLinkFront" = ["write"]
+"mutation attachmentLinkGitHubIssue" = ["write"]
+"mutation attachmentLinkGitHubPR" = ["write"]
+"mutation attachmentLinkGitLabMR" = ["write"]
+"mutation attachmentLinkIntercom" = ["write"]
+"mutation attachmentLinkJiraIssue" = ["write"]
+"mutation attachmentLinkSalesforce" = ["write"]
+"mutation attachmentLinkSlack" = ["write"]
+"mutation attachmentLinkURL" = ["write"]
+"mutation attachmentLinkZendesk" = ["write"]
+"mutation attachmentUpdate" = ["write"]
+"mutation commentCreate" = ["write"]
+"mutation commentDelete" = ["write"]
+"mutation commentResolve" = ["write"]
+"mutation commentUnresolve" = ["write"]
+"mutation commentUpdate" = ["write"]
+"mutation reactionCreate" = ["write"]
+"mutation reactionDelete" = ["write"]
+"query customView" = ["read"]
+"query customViews" = ["read"]
+"query document" = ["read"]
+"query documents" = ["read"]
+"query searchDocuments" = ["read"]
+"query template" = ["read"]
+"query templateSearch" = ["read"]
+"query templates" = ["read"]
+"mutation customViewCreate" = ["write"]
+"mutation customViewDelete" = ["write"]
+"mutation customViewUpdate" = ["write"]
+"mutation documentCreate" = ["write"]
+"mutation documentDelete" = ["write"]
+"mutation documentUnarchive" = ["write"]
+"mutation documentUpdate" = ["write"]
+"mutation templateCreate" = ["write"]
+"mutation templateDelete" = ["write"]
+"mutation templateUpdate" = ["write"]
+"query customer" = ["read"]
+"query customerNeed" = ["read"]
+"query customerNeeds" = ["read"]
+"query customerStatus" = ["read"]
+"query customerStatuses" = ["read"]
+"query customerTier" = ["read"]
+"query customerTiers" = ["read"]
+"query customers" = ["read"]
+"mutation customerCreate" = ["write"]
+"mutation customerDelete" = ["write"]
+"mutation customerMerge" = ["write"]
+"mutation customerNeedArchive" = ["write"]
+"mutation customerNeedCreate" = ["write"]
+"mutation customerNeedCreateFromAttachment" = ["write"]
+"mutation customerNeedDelete" = ["write"]
+"mutation customerNeedUnarchive" = ["write"]
+"mutation customerNeedUpdate" = ["write"]
+"mutation customerStatusCreate" = ["write"]
+"mutation customerStatusDelete" = ["write"]
+"mutation customerStatusUpdate" = ["write"]
+"mutation customerTierCreate" = ["write"]
+"mutation customerTierDelete" = ["write"]
+"mutation customerTierUpdate" = ["write"]
+"mutation customerUpdate" = ["write"]
+"mutation customerUpsert" = ["write"]
+"query cycle" = ["read"]
+"query cycles" = ["read"]
+"query externalUser" = ["read"]
+"query externalUsers" = ["read"]
+"query team" = ["read"]
+"query teamMembership" = ["read"]
+"query teamMemberships" = ["read"]
+"query teams" = ["read"]
+"query user" = ["read"]
+"query users" = ["read"]
+"query workflowState" = ["read"]
+"query workflowStates" = ["read"]
+"mutation cycleArchive" = ["write"]
+"mutation cycleShiftAll" = ["write"]
+"mutation cycleStartUpcomingCycleToday" = ["write"]
+"mutation cycleUpdate" = ["write"]
+"mutation teamCreate" = ["write"]
+"mutation teamDelete" = ["write"]
+"mutation teamMembershipCreate" = ["write"]
+"mutation teamMembershipDelete" = ["write"]
+"mutation teamMembershipUpdate" = ["write"]
+"mutation teamUnarchive" = ["write"]
+"mutation teamUpdate" = ["write"]
+"mutation workflowStateArchive" = ["write"]
+"mutation workflowStateCreate" = ["write"]
+"mutation workflowStateUpdate" = ["write"]
+"query entityExternalLink" = ["read"]
+"query project" = ["read"]
+"query projectLabel" = ["read"]
+"query projectLabels" = ["read"]
+"query projectMilestone" = ["read"]
+"query projectMilestones" = ["read"]
+"query projectRelation" = ["read"]
+"query projectRelations" = ["read"]
+"query projectStatus" = ["read"]
+"query projectStatuses" = ["read"]
+"query projectUpdate" = ["read"]
+"query projectUpdates" = ["read"]
+"query projects" = ["read"]
+"query searchProjects" = ["read"]
+"mutation entityExternalLinkCreate" = ["write"]
+"mutation entityExternalLinkDelete" = ["write"]
+"mutation entityExternalLinkUpdate" = ["write"]
+"mutation projectAddLabel" = ["write"]
+"mutation projectCreate" = ["write"]
+"mutation projectDelete" = ["write"]
+"mutation projectLabelCreate" = ["write"]
+"mutation projectLabelDelete" = ["write"]
+"mutation projectLabelRestore" = ["write"]
+"mutation projectLabelRetire" = ["write"]
+"mutation projectLabelUpdate" = ["write"]
+"mutation projectMilestoneCreate" = ["write"]
+"mutation projectMilestoneDelete" = ["write"]
+"mutation projectMilestoneUpdate" = ["write"]
+"mutation projectRelationCreate" = ["write"]
+"mutation projectRelationDelete" = ["write"]
+"mutation projectRelationUpdate" = ["write"]
+"mutation projectRemoveLabel" = ["write"]
+"mutation projectStatusArchive" = ["write"]
+"mutation projectStatusCreate" = ["write"]
+"mutation projectStatusUnarchive" = ["write"]
+"mutation projectStatusUpdate" = ["write"]
+"mutation projectUnarchive" = ["write"]
+"mutation projectUpdate" = ["write"]
+"mutation projectUpdateArchive" = ["write"]
+"mutation projectUpdateCreate" = ["write"]
+"mutation projectUpdateUnarchive" = ["write"]
+"mutation projectUpdateUpdate" = ["write"]
+"query initiative" = ["read"]
+"query initiativeLabel" = ["read"]
+"query initiativeLabels" = ["read"]
+"query initiativeRelation" = ["read"]
+"query initiativeRelations" = ["read"]
+"query initiativeToProject" = ["read"]
+"query initiativeToProjects" = ["read"]
+"query initiativeUpdate" = ["read"]
+"query initiativeUpdates" = ["read"]
+"query initiatives" = ["read"]
+"mutation initiativeAddLabel" = ["write"]
+"mutation initiativeArchive" = ["write"]
+"mutation initiativeCreate" = ["write"]
+"mutation initiativeDelete" = ["write"]
+"mutation initiativeLabelCreate" = ["write"]
+"mutation initiativeLabelDelete" = ["write"]
+"mutation initiativeLabelRestore" = ["write"]
+"mutation initiativeLabelRetire" = ["write"]
+"mutation initiativeLabelUpdate" = ["write"]
+"mutation initiativeRelationCreate" = ["write"]
+"mutation initiativeRelationDelete" = ["write"]
+"mutation initiativeRelationUpdate" = ["write"]
+"mutation initiativeRemoveLabel" = ["write"]
+"mutation initiativeToProjectCreate" = ["write"]
+"mutation initiativeToProjectDelete" = ["write"]
+"mutation initiativeToProjectUpdate" = ["write"]
+"mutation initiativeUnarchive" = ["write"]
+"mutation initiativeUpdate" = ["write"]
+"mutation initiativeUpdateArchive" = ["write"]
+"mutation initiativeUpdateCreate" = ["write"]
+"mutation initiativeUpdateUnarchive" = ["write"]
+"mutation initiativeUpdateUpdate" = ["write"]
+"query issue" = ["read"]
+"query issueLabel" = ["read"]
+"query issueLabels" = ["read"]
+"query issuePriorityValues" = ["read"]
+"query issueRelation" = ["read"]
+"query issueRelations" = ["read"]
+"query issueVcsBranchSearch" = ["read"]
+"query issues" = ["read"]
+"query searchIssues" = ["read"]
+"mutation issueAddLabel" = ["write"]
+"mutation issueArchive" = ["write"]
+"mutation issueCreate" = ["write"]
+"mutation issueDelete" = ["write"]
+"mutation issueLabelCreate" = ["write"]
+"mutation issueLabelDelete" = ["write"]
+"mutation issueLabelRestore" = ["write"]
+"mutation issueLabelRetire" = ["write"]
+"mutation issueLabelUpdate" = ["write"]
+"mutation issueRelationCreate" = ["write"]
+"mutation issueRelationDelete" = ["write"]
+"mutation issueRelationUpdate" = ["write"]
+"mutation issueReminder" = ["write"]
+"mutation issueRemoveLabel" = ["write"]
+"mutation issueSubscribe" = ["write"]
+"mutation issueUnarchive" = ["write"]
+"mutation issueUnsubscribe" = ["write"]
+"mutation issueUpdate" = ["write"]
+
+[exclude]
+"mutation organizationCancelDelete" = "administration de l'espace, des personnes ou de leur accès"
+"mutation organizationDelete" = "administration de l'espace, des personnes ou de leur accès"
+"mutation organizationDeleteChallenge" = "administration de l'espace, des personnes ou de leur accès"
+"mutation organizationDomainDelete" = "administration de l'espace, des personnes ou de leur accès"
+"mutation organizationStartTrialForPlan" = "administration de l'espace, des personnes ou de leur accès"
+"mutation organizationUpdate" = "administration de l'espace, des personnes ou de leur accès"
+"mutation userChangeRole" = "administration de l'espace, des personnes ou de leur accès"
+"mutation userSuspend" = "administration de l'espace, des personnes ou de leur accès"
+"mutation userUnsuspend" = "administration de l'espace, des personnes ou de leur accès"
+"mutation userUpdate" = "administration de l'espace, des personnes ou de leur accès"
+"query administrableTeams" = "administration de l'espace, des personnes ou de leur accès"
+"query auditEntries" = "administration de l'espace, des personnes ou de leur accès"
+"query auditEntryTypes" = "administration de l'espace, des personnes ou de leur accès"
+"query organization" = "administration de l'espace, des personnes ou de leur accès"
+"query organizationExists" = "administration de l'espace, des personnes ou de leur accès"
+"query slaConfigurations" = "administration de l'espace, des personnes ou de leur accès"
+"mutation emailIntakeAddressCreate" = "adresses électroniques d'écriture : qui les connaît crée un ticket"
+"mutation emailIntakeAddressDelete" = "adresses électroniques d'écriture : qui les connaît crée un ticket"
+"mutation emailIntakeAddressRefreshSesDomainStatus" = "adresses électroniques d'écriture : qui les connaît crée un ticket"
+"mutation emailIntakeAddressRotate" = "adresses électroniques d'écriture : qui les connaît crée un ticket"
+"mutation emailIntakeAddressUpdate" = "adresses électroniques d'écriture : qui les connaît crée un ticket"
+"query emailIntakeAddress" = "adresses électroniques d'écriture : qui les connaît crée un ticket"
+"query emailIntakeAddresses" = "adresses électroniques d'écriture : qui les connaît crée un ticket"
+"mutation agentActivityCreate" = "agents d'intelligence artificielle, consommation et quotas, hors du périmètre"
+"mutation agentSessionCreateOnComment" = "agents d'intelligence artificielle, consommation et quotas, hors du périmètre"
+"mutation agentSessionCreateOnIssue" = "agents d'intelligence artificielle, consommation et quotas, hors du périmètre"
+"mutation agentSessionUpdate" = "agents d'intelligence artificielle, consommation et quotas, hors du périmètre"
+"mutation agentSessionUpdateExternalUrl" = "agents d'intelligence artificielle, consommation et quotas, hors du périmètre"
+"mutation agentSkillCreate" = "agents d'intelligence artificielle, consommation et quotas, hors du périmètre"
+"mutation agentSkillDelete" = "agents d'intelligence artificielle, consommation et quotas, hors du périmètre"
+"mutation agentSkillUpdate" = "agents d'intelligence artificielle, consommation et quotas, hors du périmètre"
+"query agentActivities" = "agents d'intelligence artificielle, consommation et quotas, hors du périmètre"
+"query agentActivity" = "agents d'intelligence artificielle, consommation et quotas, hors du périmètre"
+"query agentSession" = "agents d'intelligence artificielle, consommation et quotas, hors du périmètre"
+"query agentSessions" = "agents d'intelligence artificielle, consommation et quotas, hors du périmètre"
+"query agentSkill" = "agents d'intelligence artificielle, consommation et quotas, hors du périmètre"
+"query agentSkills" = "agents d'intelligence artificielle, consommation et quotas, hors du périmètre"
+"query quotas" = "agents d'intelligence artificielle, consommation et quotas, hors du périmètre"
+"query usageAlert" = "agents d'intelligence artificielle, consommation et quotas, hors du périmètre"
+"query usageAlerts" = "agents d'intelligence artificielle, consommation et quotas, hors du périmètre"
+"query usageCreditBalance" = "agents d'intelligence artificielle, consommation et quotas, hors du périmètre"
+"query usageSessions" = "agents d'intelligence artificielle, consommation et quotas, hors du périmètre"
+"query usageSpend" = "agents d'intelligence artificielle, consommation et quotas, hors du périmètre"
+"mutation oauthApplicationArchive" = "applications OAuth : secret client et secret de webhook rendus, administration de l'espace"
+"mutation oauthApplicationCreate" = "applications OAuth : secret client et secret de webhook rendus, administration de l'espace"
+"mutation oauthApplicationRotateSecret" = "applications OAuth : secret client et secret de webhook rendus, administration de l'espace"
+"mutation oauthApplicationRotateWebhookSecret" = "applications OAuth : secret client et secret de webhook rendus, administration de l'espace"
+"mutation oauthApplicationUpdate" = "applications OAuth : secret client et secret de webhook rendus, administration de l'espace"
+"query applicationInfo" = "applications OAuth : secret client et secret de webhook rendus, administration de l'espace"
+"query oauthApplication" = "applications OAuth : secret client et secret de webhook rendus, administration de l'espace"
+"query oauthApplicationCodingSessionTrustedSource" = "applications OAuth : secret client et secret de webhook rendus, administration de l'espace"
+"query oauthApplications" = "applications OAuth : secret client et secret de webhook rendus, administration de l'espace"
+"mutation timeScheduleCreate" = "astreintes et tours de tri, hors du périmètre"
+"mutation timeScheduleDelete" = "astreintes et tours de tri, hors du périmètre"
+"mutation timeScheduleRefreshIntegrationSchedule" = "astreintes et tours de tri, hors du périmètre"
+"mutation timeScheduleUpdate" = "astreintes et tours de tri, hors du périmètre"
+"mutation timeScheduleUpsertExternal" = "astreintes et tours de tri, hors du périmètre"
+"mutation triageResponsibilityCreate" = "astreintes et tours de tri, hors du périmètre"
+"mutation triageResponsibilityDelete" = "astreintes et tours de tri, hors du périmètre"
+"mutation triageResponsibilityUpdate" = "astreintes et tours de tri, hors du périmètre"
+"query timeSchedule" = "astreintes et tours de tri, hors du périmètre"
+"query timeSchedules" = "astreintes et tours de tri, hors du périmètre"
+"query triageResponsibilities" = "astreintes et tours de tri, hors du périmètre"
+"query triageResponsibility" = "astreintes et tours de tri, hors du périmètre"
+"mutation projectMilestoneMove" = "déplacement ou suppression d'ensemble propre à l'interface, avec données d'annulation"
+"mutation teamCyclesDelete" = "déplacement ou suppression d'ensemble propre à l'interface, avec données d'annulation"
+"mutation teamKeyDelete" = "déplacement ou suppression d'ensemble propre à l'interface, avec données d'annulation"
+"mutation cycleCreate" = "dépréciée par Linear"
+"mutation integrationIntercomSettingsUpdate" = "dépréciée par Linear"
+"mutation integrationLoom" = "dépréciée par Linear"
+"mutation notificationSubscriptionDelete" = "dépréciée par Linear"
+"mutation organizationStartTrial" = "dépréciée par Linear"
+"mutation projectArchive" = "dépréciée par Linear"
+"mutation projectUpdateDelete" = "dépréciée par Linear"
+"mutation roadmapArchive" = "dépréciée par Linear"
+"mutation roadmapCreate" = "dépréciée par Linear"
+"mutation roadmapDelete" = "dépréciée par Linear"
+"mutation roadmapUnarchive" = "dépréciée par Linear"
+"mutation roadmapUpdate" = "dépréciée par Linear"
+"query attachmentIssue" = "dépréciée par Linear"
+"query roadmap" = "dépréciée par Linear"
+"query roadmapToProject" = "dépréciée par Linear"
+"query roadmapToProjects" = "dépréciée par Linear"
+"query roadmaps" = "dépréciée par Linear"
+"query issueSearch" = "dépréciée par Linear : searchIssues la remplace"
+"mutation roadmapToProjectCreate" = "feuilles de route, remplacées par les initiatives"
+"mutation roadmapToProjectDelete" = "feuilles de route, remplacées par les initiatives"
+"mutation roadmapToProjectUpdate" = "feuilles de route, remplacées par les initiatives"
+"mutation createCsvExportReport" = "import et export de l'espace : jetons d'autres services en entrée ou fichier envoyé par courriel"
+"mutation issueImportCreateAsana" = "import et export de l'espace : jetons d'autres services en entrée ou fichier envoyé par courriel"
+"mutation issueImportCreateCSVJira" = "import et export de l'espace : jetons d'autres services en entrée ou fichier envoyé par courriel"
+"mutation issueImportCreateClubhouse" = "import et export de l'espace : jetons d'autres services en entrée ou fichier envoyé par courriel"
+"mutation issueImportCreateGithub" = "import et export de l'espace : jetons d'autres services en entrée ou fichier envoyé par courriel"
+"mutation issueImportCreateJira" = "import et export de l'espace : jetons d'autres services en entrée ou fichier envoyé par courriel"
+"mutation issueImportDelete" = "import et export de l'espace : jetons d'autres services en entrée ou fichier envoyé par courriel"
+"mutation issueImportProcess" = "import et export de l'espace : jetons d'autres services en entrée ou fichier envoyé par courriel"
+"mutation issueImportUpdate" = "import et export de l'espace : jetons d'autres services en entrée ou fichier envoyé par courriel"
+"query issueImportCheckCSV" = "import et export de l'espace : jetons d'autres services en entrée ou fichier envoyé par courriel"
+"query issueImportCheckSync" = "import et export de l'espace : jetons d'autres services en entrée ou fichier envoyé par courriel"
+"query issueImportJqlCheck" = "import et export de l'espace : jetons d'autres services en entrée ou fichier envoyé par courriel"
+"mutation airbyteIntegrationConnect" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"mutation attachmentSyncToSlack" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"mutation customerUnsync" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"mutation gitAutomationStateCreate" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"mutation gitAutomationStateDelete" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"mutation gitAutomationStateUpdate" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"mutation gitAutomationTargetBranchCreate" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"mutation gitAutomationTargetBranchDelete" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"mutation gitAutomationTargetBranchUpdate" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"mutation integrationArchive" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"mutation integrationAsksConnectChannel" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"mutation integrationDelete" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"mutation integrationDiscord" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"mutation integrationFigma" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"mutation integrationFront" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"mutation integrationGitHubEnterpriseServerConnect" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"mutation integrationGitHubPersonal" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"mutation integrationGithubCommitCreate" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"mutation integrationGithubConnect" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"mutation integrationGithubImportConnect" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"mutation integrationGithubImportRefresh" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"mutation integrationGithubRemoveCodeAccess" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"mutation integrationGitlabConnect" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"mutation integrationGitlabRotate" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"mutation integrationGitlabTestConnection" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"mutation integrationGitlabUpdateRotationSettings" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"mutation integrationGitlabUpdateToken" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"mutation integrationGong" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"mutation integrationGoogleSheets" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"mutation integrationIntercom" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"mutation integrationIntercomDelete" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"mutation integrationJiraPersonal" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"mutation integrationMicrosoftPersonalConnect" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"mutation integrationMicrosoftTeams" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"mutation integrationRequest" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"mutation integrationSalesforce" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"mutation integrationSentryConnect" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"mutation integrationSlack" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"mutation integrationSlackAsks" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"mutation integrationSlackCustomViewNotifications" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"mutation integrationSlackCustomerChannelLink" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"mutation integrationSlackImportEmojis" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"mutation integrationSlackOrAsksUpdateSlackTeamName" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"mutation integrationSlackOrgProjectUpdatesPost" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"mutation integrationSlackPersonal" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"mutation integrationSlackPost" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"mutation integrationSlackProjectPost" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"mutation integrationTemplateCreate" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"mutation integrationTemplateDelete" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"mutation integrationZendesk" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"mutation integrationsSettingsCreate" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"mutation integrationsSettingsUpdate" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"mutation issueExternalSyncDisable" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"mutation jiraProjectBatchMigrate" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"mutation projectExternalSyncDisable" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"mutation refreshGoogleSheetsData" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"mutation userDiscordConnect" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"mutation userExternalUserDisconnect" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"query archivedIntegrations" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"query attachmentSources" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"query integration" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"query integrationHasScopes" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"query integrationTemplate" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"query integrationTemplates" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"query integrations" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"query integrationsSettings" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"query issueFigmaFileKeySearch" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"query jiraProject" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"query jiraProjects" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"query templatesForIntegration" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"query verifyGitHubEnterpriseServerInstallation" = "intégrations de Linear à d'autres services : jetons en entrée ou réglages d'administration"
+"mutation organizationInviteCreate" = "invitations : lien personnel d'entrée dans l'espace"
+"mutation organizationInviteDelete" = "invitations : lien personnel d'entrée dans l'espace"
+"mutation organizationInviteUpdate" = "invitations : lien personnel d'entrée dans l'espace"
+"mutation resendOrganizationInvite" = "invitations : lien personnel d'entrée dans l'espace"
+"mutation resendOrganizationInviteByEmail" = "invitations : lien personnel d'entrée dans l'espace"
+"query organizationInvite" = "invitations : lien personnel d'entrée dans l'espace"
+"query organizationInviteDetails" = "invitations : lien personnel d'entrée dans l'espace"
+"query organizationInvites" = "invitations : lien personnel d'entrée dans l'espace"
+"mutation releaseCompleteByAccessKey" = "lecture ou écriture par une clé d'accès de chaîne de publication, qui remplacerait la connexion"
+"mutation releaseSyncByAccessKey" = "lecture ou écriture par une clé d'accès de chaîne de publication, qui remplacerait la connexion"
+"mutation releaseUpdateByPipelineByAccessKey" = "lecture ou écriture par une clé d'accès de chaîne de publication, qui remplacerait la connexion"
+"query latestReleaseByAccessKey" = "lecture ou écriture par une clé d'accès de chaîne de publication, qui remplacerait la connexion"
+"query recentReleasesByAccessKey" = "lecture ou écriture par une clé d'accès de chaîne de publication, qui remplacerait la connexion"
+"query releasePipelineByAccessKey" = "lecture ou écriture par une clé d'accès de chaîne de publication, qui remplacerait la connexion"
+"mutation createInitiativeUpdateReminder" = "notifications, favoris et réglages d'affichage d'une personne, hors du périmètre"
+"mutation createProjectUpdateReminder" = "notifications, favoris et réglages d'affichage d'une personne, hors du périmètre"
+"mutation favoriteCreate" = "notifications, favoris et réglages d'affichage d'une personne, hors du périmètre"
+"mutation favoriteDelete" = "notifications, favoris et réglages d'affichage d'une personne, hors du périmètre"
+"mutation favoriteUpdate" = "notifications, favoris et réglages d'affichage d'une personne, hors du périmètre"
+"mutation inboxNotificationUpdate" = "notifications, favoris et réglages d'affichage d'une personne, hors du périmètre"
+"mutation notificationArchive" = "notifications, favoris et réglages d'affichage d'une personne, hors du périmètre"
+"mutation notificationArchiveAll" = "notifications, favoris et réglages d'affichage d'une personne, hors du périmètre"
+"mutation notificationCategoryChannelSubscriptionUpdate" = "notifications, favoris et réglages d'affichage d'une personne, hors du périmètre"
+"mutation notificationMarkReadAll" = "notifications, favoris et réglages d'affichage d'une personne, hors du périmètre"
+"mutation notificationMarkUnreadAll" = "notifications, favoris et réglages d'affichage d'une personne, hors du périmètre"
+"mutation notificationSnoozeAll" = "notifications, favoris et réglages d'affichage d'une personne, hors du périmètre"
+"mutation notificationSubscriptionCreate" = "notifications, favoris et réglages d'affichage d'une personne, hors du périmètre"
+"mutation notificationSubscriptionUpdate" = "notifications, favoris et réglages d'affichage d'une personne, hors du périmètre"
+"mutation notificationUnarchive" = "notifications, favoris et réglages d'affichage d'une personne, hors du périmètre"
+"mutation notificationUnsnoozeAll" = "notifications, favoris et réglages d'affichage d'une personne, hors du périmètre"
+"mutation notificationUpdate" = "notifications, favoris et réglages d'affichage d'une personne, hors du périmètre"
+"mutation pushSubscriptionCreate" = "notifications, favoris et réglages d'affichage d'une personne, hors du périmètre"
+"mutation pushSubscriptionDelete" = "notifications, favoris et réglages d'affichage d'une personne, hors du périmètre"
+"mutation userSettingsUpdate" = "notifications, favoris et réglages d'affichage d'une personne, hors du périmètre"
+"mutation viewPreferencesCreate" = "notifications, favoris et réglages d'affichage d'une personne, hors du périmètre"
+"mutation viewPreferencesDelete" = "notifications, favoris et réglages d'affichage d'une personne, hors du périmètre"
+"mutation viewPreferencesUpdate" = "notifications, favoris et réglages d'affichage d'une personne, hors du périmètre"
+"query customViewHasSubscribers" = "notifications, favoris et réglages d'affichage d'une personne, hors du périmètre"
+"query favorite" = "notifications, favoris et réglages d'affichage d'une personne, hors du périmètre"
+"query favorites" = "notifications, favoris et réglages d'affichage d'une personne, hors du périmètre"
+"query inboxNotifications" = "notifications, favoris et réglages d'affichage d'une personne, hors du périmètre"
+"query notification" = "notifications, favoris et réglages d'affichage d'une personne, hors du périmètre"
+"query notificationSubscription" = "notifications, favoris et réglages d'affichage d'une personne, hors du périmètre"
+"query notificationSubscriptions" = "notifications, favoris et réglages d'affichage d'une personne, hors du périmètre"
+"query notifications" = "notifications, favoris et réglages d'affichage d'une personne, hors du périmètre"
+"query pushSubscriptionTest" = "notifications, favoris et réglages d'affichage d'une personne, hors du périmètre"
+"query userSettings" = "notifications, favoris et réglages d'affichage d'une personne, hors du périmètre"
+"query userViewPreferences" = "notifications, favoris et réglages d'affichage d'une personne, hors du périmètre"
+"mutation contactCreate" = "outil interne de l'interface de Linear ou suggestion d'assistant, hors du périmètre"
+"mutation emailUnsubscribe" = "outil interne de l'interface de Linear ou suggestion d'assistant, hors du périmètre"
+"mutation trackAnonymousEvent" = "outil interne de l'interface de Linear ou suggestion d'assistant, hors du périmètre"
+"mutation userFlagUpdate" = "outil interne de l'interface de Linear ou suggestion d'assistant, hors du périmètre"
+"mutation userSettingsFlagsReset" = "outil interne de l'interface de Linear ou suggestion d'assistant, hors du périmètre"
+"query _dummy" = "outil interne de l'interface de Linear ou suggestion d'assistant, hors du périmètre"
+"query dependencyPackageMetadata" = "outil interne de l'interface de Linear ou suggestion d'assistant, hors du périmètre"
+"query initiativeFilterSuggestion" = "outil interne de l'interface de Linear ou suggestion d'assistant, hors du périmètre"
+"query issueFilterSuggestion" = "outil interne de l'interface de Linear ou suggestion d'assistant, hors du périmètre"
+"query issueRepositorySuggestions" = "outil interne de l'interface de Linear ou suggestion d'assistant, hors du périmètre"
+"query issueTitleSuggestionFromCustomerRequest" = "outil interne de l'interface de Linear ou suggestion d'assistant, hors du périmètre"
+"query projectFilterSuggestion" = "outil interne de l'interface de Linear ou suggestion d'assistant, hors du périmètre"
+"query rateLimitStatus" = "outil interne de l'interface de Linear ou suggestion d'assistant, hors du périmètre"
+"query semanticSearch" = "outil interne de l'interface de Linear ou suggestion d'assistant, hors du périmètre"
+"mutation emailTokenUserAccountAuth" = "ouverture ou fermeture de session et identités de connexion (jetons)"
+"mutation emailUserAccountAuthChallenge" = "ouverture ou fermeture de session et identités de connexion (jetons)"
+"mutation googleUserAccountAuth" = "ouverture ou fermeture de session et identités de connexion (jetons)"
+"mutation logout" = "ouverture ou fermeture de session et identités de connexion (jetons)"
+"mutation logoutAllSessions" = "ouverture ou fermeture de session et identités de connexion (jetons)"
+"mutation logoutOtherSessions" = "ouverture ou fermeture de session et identités de connexion (jetons)"
+"mutation logoutSession" = "ouverture ou fermeture de session et identités de connexion (jetons)"
+"mutation samlTokenUserAccountAuth" = "ouverture ou fermeture de session et identités de connexion (jetons)"
+"mutation userRevokeAllSessions" = "ouverture ou fermeture de session et identités de connexion (jetons)"
+"mutation userRevokeSession" = "ouverture ou fermeture de session et identités de connexion (jetons)"
+"mutation userUnlinkFromIdentityProvider" = "ouverture ou fermeture de session et identités de connexion (jetons)"
+"query authenticationSessions" = "ouverture ou fermeture de session et identités de connexion (jetons)"
+"query availableUsers" = "ouverture ou fermeture de session et identités de connexion (jetons)"
+"query ssoUrlFromEmail" = "ouverture ou fermeture de session et identités de connexion (jetons)"
+"query userSessions" = "ouverture ou fermeture de session et identités de connexion (jetons)"
+"mutation documentShare" = "partage et droits d'accès d'un ticket ou d'un document"
+"mutation documentUnshare" = "partage et droits d'accès d'un ticket ou d'un document"
+"mutation documentUpdateGeneralAccess" = "partage et droits d'accès d'un ticket ou d'un document"
+"mutation documentUpdateWorkspaceAccess" = "partage et droits d'accès d'un ticket ou d'un document"
+"mutation issueShare" = "partage et droits d'accès d'un ticket ou d'un document"
+"mutation issueUnshare" = "partage et droits d'accès d'un ticket ou d'un document"
+"mutation emojiCreate" = "présentation de l'interface ou historique interne, hors du périmètre"
+"mutation emojiDelete" = "présentation de l'interface ou historique interne, hors du périmètre"
+"mutation teamPinnedResourceCreate" = "présentation de l'interface ou historique interne, hors du périmètre"
+"mutation teamPinnedResourceDelete" = "présentation de l'interface ou historique interne, hors du périmètre"
+"mutation teamPinnedResourceUpdate" = "présentation de l'interface ou historique interne, hors du périmètre"
+"mutation teamResourceSectionCreate" = "présentation de l'interface ou historique interne, hors du périmètre"
+"mutation teamResourceSectionDelete" = "présentation de l'interface ou historique interne, hors du périmètre"
+"mutation teamResourceSectionUpdate" = "présentation de l'interface ou historique interne, hors du périmètre"
+"mutation workspacePinnedResourceCreate" = "présentation de l'interface ou historique interne, hors du périmètre"
+"mutation workspacePinnedResourceDelete" = "présentation de l'interface ou historique interne, hors du périmètre"
+"mutation workspacePinnedResourceUpdate" = "présentation de l'interface ou historique interne, hors du périmètre"
+"mutation workspaceResourceSectionCreate" = "présentation de l'interface ou historique interne, hors du périmètre"
+"mutation workspaceResourceSectionDelete" = "présentation de l'interface ou historique interne, hors du périmètre"
+"mutation workspaceResourceSectionUpdate" = "présentation de l'interface ou historique interne, hors du périmètre"
+"query documentContentHistory" = "présentation de l'interface ou historique interne, hors du périmètre"
+"query teamPinnedResources" = "présentation de l'interface ou historique interne, hors du périmètre"
+"query teamResourceSections" = "présentation de l'interface ou historique interne, hors du périmètre"
+"query workspacePinnedResources" = "présentation de l'interface ou historique interne, hors du périmètre"
+"query workspaceResourceSections" = "présentation de l'interface ou historique interne, hors du périmètre"
+"mutation issueToReleaseCreate" = "publications et chaînes de publication de logiciels, hors du périmètre"
+"mutation issueToReleaseDelete" = "publications et chaînes de publication de logiciels, hors du périmètre"
+"mutation issueToReleaseDeleteByIssueAndRelease" = "publications et chaînes de publication de logiciels, hors du périmètre"
+"mutation releaseArchive" = "publications et chaînes de publication de logiciels, hors du périmètre"
+"mutation releaseComplete" = "publications et chaînes de publication de logiciels, hors du périmètre"
+"mutation releaseCreate" = "publications et chaînes de publication de logiciels, hors du périmètre"
+"mutation releaseDelete" = "publications et chaînes de publication de logiciels, hors du périmètre"
+"mutation releaseNoteCreate" = "publications et chaînes de publication de logiciels, hors du périmètre"
+"mutation releaseNoteDelete" = "publications et chaînes de publication de logiciels, hors du périmètre"
+"mutation releaseNoteUpdate" = "publications et chaînes de publication de logiciels, hors du périmètre"
+"mutation releasePipelineArchive" = "publications et chaînes de publication de logiciels, hors du périmètre"
+"mutation releasePipelineCreate" = "publications et chaînes de publication de logiciels, hors du périmètre"
+"mutation releasePipelineDelete" = "publications et chaînes de publication de logiciels, hors du périmètre"
+"mutation releasePipelineUnarchive" = "publications et chaînes de publication de logiciels, hors du périmètre"
+"mutation releasePipelineUpdate" = "publications et chaînes de publication de logiciels, hors du périmètre"
+"mutation releaseStageArchive" = "publications et chaînes de publication de logiciels, hors du périmètre"
+"mutation releaseStageCreate" = "publications et chaînes de publication de logiciels, hors du périmètre"
+"mutation releaseStageUnarchive" = "publications et chaînes de publication de logiciels, hors du périmètre"
+"mutation releaseStageUpdate" = "publications et chaînes de publication de logiciels, hors du périmètre"
+"mutation releaseSync" = "publications et chaînes de publication de logiciels, hors du périmètre"
+"mutation releaseUnarchive" = "publications et chaînes de publication de logiciels, hors du périmètre"
+"mutation releaseUpdate" = "publications et chaînes de publication de logiciels, hors du périmètre"
+"mutation releaseUpdateByPipeline" = "publications et chaînes de publication de logiciels, hors du périmètre"
+"query issueToRelease" = "publications et chaînes de publication de logiciels, hors du périmètre"
+"query issueToReleases" = "publications et chaînes de publication de logiciels, hors du périmètre"
+"query release" = "publications et chaînes de publication de logiciels, hors du périmètre"
+"query releaseNote" = "publications et chaînes de publication de logiciels, hors du périmètre"
+"query releaseNotes" = "publications et chaînes de publication de logiciels, hors du périmètre"
+"query releasePipeline" = "publications et chaînes de publication de logiciels, hors du périmètre"
+"query releasePipelines" = "publications et chaînes de publication de logiciels, hors du périmètre"
+"query releaseSearch" = "publications et chaînes de publication de logiciels, hors du périmètre"
+"query releaseStage" = "publications et chaînes de publication de logiciels, hors du périmètre"
+"query releaseStages" = "publications et chaînes de publication de logiciels, hors du périmètre"
+"query releases" = "publications et chaînes de publication de logiciels, hors du périmètre"
+"mutation fileUpload" = "téléversement par une adresse signée"
+"mutation fileUploadDangerouslyDelete" = "téléversement par une adresse signée"
+"mutation imageUploadFromUrl" = "téléversement par une adresse signée"
+"mutation importFileUpload" = "téléversement par une adresse signée"
+"mutation webhookCreate" = "webhooks : adresse de rappel qui porte la clé du point d'arrivée, et secret de signature rendu ; le webhook se crée dans Linear"
+"mutation webhookDelete" = "webhooks : adresse de rappel qui porte la clé du point d'arrivée, et secret de signature rendu ; le webhook se crée dans Linear"
+"mutation webhookRotateSecret" = "webhooks : adresse de rappel qui porte la clé du point d'arrivée, et secret de signature rendu ; le webhook se crée dans Linear"
+"mutation webhookUpdate" = "webhooks : adresse de rappel qui porte la clé du point d'arrivée, et secret de signature rendu ; le webhook se crée dans Linear"
+"query webhook" = "webhooks : adresse de rappel qui porte la clé du point d'arrivée, et secret de signature rendu ; le webhook se crée dans Linear"
+"query webhooks" = "webhooks : adresse de rappel qui porte la clé du point d'arrivée, et secret de signature rendu ; le webhook se crée dans Linear"
+"query viewer" = "écrite à la main (user_whoami) : seuls l'identifiant de la personne et le nom de l'organisation sont rendus"
+"mutation issueBatchCreate" = "écriture groupée de plusieurs tickets en une seule issue : les opérations d'un ticket la remplacent"
+"mutation issueBatchUpdate" = "écriture groupée de plusieurs tickets en une seule issue : les opérations d'un ticket la remplacent"
+
+[[services.pattern]]
+pattern = '^(?:query|mutation) (?:issues?|searchIssues|issueVcsBranchSearch|issuePriorityValues|issueLabels?|issueRelations?|issue(?:Create|Update|Archive|Unarchive|Delete|AddLabel|RemoveLabel|Reminder|Subscribe|Unsubscribe)|issueLabel(?:Create|Update|Delete|Restore|Retire)|issueRelation(?:Create|Update|Delete))$'
+service = "issues"
+
+[[services.pattern]]
+pattern = '^(?:query|mutation) (?:comments?|comment(?:Create|Update|Delete|Resolve|Unresolve)|reaction(?:Create|Delete)|attachments?|attachmentsForURL|attachment(?:Create|Update|Delete|LinkURL|LinkGitHubPR|LinkGitHubIssue|LinkGitLabMR|LinkZendesk|LinkIntercom|LinkFront|LinkSlack|LinkSalesforce|LinkDiscord|LinkJiraIssue)|emojis?)$'
+service = "comments"
+
+[[services.pattern]]
+pattern = '^(?:query|mutation) (?:projects?|searchProjects|project(?:Create|Update|Delete|Unarchive|AddLabel|RemoveLabel)|projectLabels?|projectLabel(?:Create|Update|Delete|Restore|Retire)|projectMilestones?|projectMilestone(?:Create|Update|Delete)|projectRelations?|projectRelation(?:Create|Update|Delete)|projectStatus(?:es)?|projectStatus(?:Create|Update|Archive|Unarchive)|projectUpdates?|projectUpdate(?:Create|Update|Archive|Unarchive)|entityExternalLink|entityExternalLink(?:Create|Update|Delete))$'
+service = "projects"
+
+[[services.pattern]]
+pattern = '^(?:query|mutation) (?:initiatives?|initiative(?:Create|Update|Archive|Unarchive|Delete|AddLabel|RemoveLabel)|initiativeLabels?|initiativeLabel(?:Create|Update|Delete|Restore|Retire)|initiativeRelations?|initiativeRelation(?:Create|Update|Delete)|initiativeToProjects?|initiativeToProject(?:Create|Update|Delete)|initiativeUpdates?|initiativeUpdate(?:Create|Update|Archive|Unarchive))$'
+service = "initiatives"
+
+[[services.pattern]]
+pattern = '^(?:query|mutation) (?:documents?|searchDocuments|document(?:Create|Update|Delete|Unarchive)|template|templates|templateSearch|template(?:Create|Update|Delete)|customViews?|customView(?:Create|Update|Delete))$'
+service = "documents"
+
+[[services.pattern]]
+pattern = '^(?:query|mutation) (?:teams?|team(?:Create|Update|Delete|Unarchive)|teamMemberships?|teamMembership(?:Create|Update|Delete)|cycles?|cycle(?:Update|Archive|ShiftAll|StartUpcomingCycleToday)|workflowStates?|workflowState(?:Create|Update|Archive)|users?|externalUsers?)$'
+service = "teams"
+
+[[services.pattern]]
+pattern = '^(?:query|mutation) (?:customers?|customer(?:Create|Update|Delete|Upsert|Merge)|customerNeeds?|customerNeed(?:Create|Update|Delete|Archive|Unarchive|CreateFromAttachment)|customerStatus(?:es)?|customerStatus(?:Create|Update|Delete)|customerTiers?|customerTier(?:Create|Update|Delete))$'
+service = "customers"
+
+[services.labels.issues]
+fr = "Tickets"
+en = "Issues"
+
+[services.labels.comments]
+fr = "Commentaires, réactions et pièces jointes"
+en = "Comments, reactions and attachments"
+
+[services.labels.projects]
+fr = "Projets, jalons et points d'avancement"
+en = "Projects, milestones and updates"
+
+[services.labels.initiatives]
+fr = "Initiatives"
+en = "Initiatives"
+
+[services.labels.documents]
+fr = "Documents et modèles"
+en = "Documents and templates"
+
+[services.labels.teams]
+fr = "Équipes, cycles, états et personnes"
+en = "Teams, cycles, states and people"
+
+[services.labels.customers]
+fr = "Clients et demandes de clients"
+en = "Customers and customer requests"
+
+# Textes que le schéma ne borne pas : corps en Markdown des tickets, commentaires et documents
+[inputs]
+# Filtres de Linear (IssueFilter…) : objets récursifs de plusieurs centaines de champs, remis tels
+# quels et bornés par leur taille ; Linear les valide
+free_objects = ["filter", "filterData", "projectFilterData", "initiativeFilterData", "feedItemFilterData"]
+
+[inputs.text_lengths]
+body = 200000
+content = 200000
+description = 200000
+
+
+[writes]
+sensitive = ["customer_merge"]
+
+[cases]
+auth = "bearer"
+
+[cases.input.issue_create]
+input = { teamId = "equipe-1", title = "Remplacer la vanne", description = "Vanne du **local technique**", priority = 2, labelIds = ["etiquette-1", "etiquette-2"], dueDate = "2026-12-31" }
+
+[cases.input.issue_list]
+first = 25
+filter = { state = { type = { in = ["started", "unstarted"] } } }
+order_by = "updatedAt"
+
+[test]
+operation = "user_whoami"
+
+[whoami]
+operation = "user_whoami"
+
+# Libellés français (relus ; glossaire : scripts/connect/glossaire.toml)
+[labels_fr]
+attachment_create = "Créer une pièce jointe"
+attachment_delete = "Supprimer une pièce jointe"
+attachment_get = "Lire une pièce jointe"
+attachment_link_discord = "Rattacher un message Discord à un ticket"
+attachment_link_front = "Rattacher une conversation Front à un ticket"
+attachment_link_github_issue = "Rattacher un ticket GitHub à un ticket"
+attachment_link_github_pull = "Rattacher une demande de fusion GitHub à un ticket"
+attachment_link_gitlab_merge = "Rattacher une demande de fusion GitLab à un ticket"
+attachment_link_intercom = "Rattacher une conversation Intercom à un ticket"
+attachment_link_jira_issue = "Rattacher un ticket Jira à un ticket"
+attachment_link_salesforce = "Rattacher un dossier Salesforce à un ticket"
+attachment_link_slack = "Rattacher un message Slack à un ticket"
+attachment_link_url = "Rattacher une adresse web à un ticket"
+attachment_link_zendesk = "Rattacher un ticket Zendesk à un ticket"
+attachment_list = "Lister les pièces jointes"
+attachment_update = "Modifier une pièce jointe"
+attachment_url_list = "Lister les pièces jointes d'une adresse web"
+comment_create = "Créer un commentaire"
+comment_delete = "Supprimer un commentaire"
+comment_get = "Lire un commentaire"
+comment_list = "Lister les commentaires"
+comment_resolve = "Marquer un fil de commentaires comme résolu"
+comment_unresolve = "Rouvrir un fil de commentaires"
+comment_update = "Modifier un commentaire"
+custom_view_create = "Créer une vue personnalisée"
+custom_view_delete = "Supprimer une vue personnalisée"
+custom_view_get = "Lire une vue personnalisée"
+custom_view_list = "Lister les vues personnalisées"
+custom_view_update = "Modifier une vue personnalisée"
+customer_create = "Créer un client"
+customer_delete = "Supprimer un client"
+customer_get = "Lire un client"
+customer_list = "Lister les clients"
+customer_merge = "Fusionner deux clients"
+customer_need_archive = "Archiver une demande de client"
+customer_need_create = "Créer une demande de client"
+customer_need_delete = "Supprimer une demande de client"
+customer_need_from_attachment = "Créer une demande de client depuis une pièce jointe"
+customer_need_get = "Lire une demande de client"
+customer_need_list = "Lister les demandes de clients"
+customer_need_unarchive = "Désarchiver une demande de client"
+customer_need_update = "Modifier une demande de client"
+customer_status_create = "Créer un état de client"
+customer_status_delete = "Supprimer un état de client"
+customer_status_get = "Lire un état de client"
+customer_status_list = "Lister les états de client"
+customer_status_update = "Modifier un état de client"
+customer_tier_create = "Créer un niveau de client"
+customer_tier_delete = "Supprimer un niveau de client"
+customer_tier_get = "Lire un niveau de client"
+customer_tier_list = "Lister les niveaux de client"
+customer_tier_update = "Modifier un niveau de client"
+customer_update = "Modifier un client"
+customer_upsert = "Créer ou modifier un client"
+cycle_archive = "Archiver un cycle"
+cycle_get = "Lire un cycle"
+cycle_list = "Lister les cycles"
+cycle_next_start = "Commencer aujourd'hui le cycle suivant"
+cycle_shift = "Décaler tous les cycles à venir"
+cycle_update = "Modifier un cycle"
+document_create = "Créer un document"
+document_delete = "Supprimer un document"
+document_get = "Lire un document"
+document_list = "Lister les documents"
+document_search = "Chercher des documents"
+document_unarchive = "Désarchiver un document"
+document_update = "Modifier un document"
+emoji_get = "Lire un émoji de l'espace"
+emoji_list = "Lister les émojis de l'espace"
+external_link_create = "Créer un lien externe d'un projet ou d'une initiative"
+external_link_delete = "Supprimer un lien externe d'un projet ou d'une initiative"
+external_link_get = "Lire un lien externe d'un projet ou d'une initiative"
+external_link_update = "Modifier un lien externe d'un projet ou d'une initiative"
+external_user_get = "Lire une personne extérieure"
+external_user_list = "Lister les personnes extérieures"
+initiative_archive = "Archiver une initiative"
+initiative_create = "Créer une initiative"
+initiative_delete = "Supprimer une initiative"
+initiative_get = "Lire une initiative"
+initiative_label_add = "Ajouter une étiquette à une initiative"
+initiative_label_create = "Créer une étiquette d'initiative"
+initiative_label_delete = "Supprimer une étiquette d'initiative"
+initiative_label_get = "Lire une étiquette d'initiative"
+initiative_label_list = "Lister les étiquettes d'initiative"
+initiative_label_remove = "Retirer une étiquette d'une initiative"
+initiative_label_restore = "Rétablir une étiquette d'initiative"
+initiative_label_retire = "Retirer de l'usage une étiquette d'initiative"
+initiative_label_update = "Modifier une étiquette d'initiative"
+initiative_list = "Lister les initiatives"
+initiative_project_create = "Rattacher un projet à une initiative"
+initiative_project_delete = "Détacher un projet d'une initiative"
+initiative_project_get = "Lire un rattachement d'un projet à une initiative"
+initiative_project_list = "Lister les rattachements des projets aux initiatives"
+initiative_project_update = "Modifier un rattachement d'un projet à une initiative"
+initiative_relation_create = "Créer une relation entre initiatives"
+initiative_relation_delete = "Supprimer une relation entre initiatives"
+initiative_relation_get = "Lire une relation entre initiatives"
+initiative_relation_list = "Lister les relations entre initiatives"
+initiative_relation_update = "Modifier une relation entre initiatives"
+initiative_report_archive = "Archiver un point d'avancement d'une initiative"
+initiative_report_create = "Créer un point d'avancement d'une initiative"
+initiative_report_get = "Lire un point d'avancement d'une initiative"
+initiative_report_list = "Lister les points d'avancement des initiatives"
+initiative_report_unarchive = "Désarchiver un point d'avancement d'une initiative"
+initiative_report_update = "Modifier un point d'avancement d'une initiative"
+initiative_unarchive = "Désarchiver une initiative"
+initiative_update = "Modifier une initiative"
+issue_archive = "Archiver un ticket"
+issue_branch_get = "Lire le ticket d'une branche de code"
+issue_create = "Créer un ticket"
+issue_delete = "Supprimer un ticket"
+issue_get = "Lire un ticket"
+issue_label_add = "Ajouter une étiquette à un ticket"
+issue_label_create = "Créer une étiquette de ticket"
+issue_label_delete = "Supprimer une étiquette de ticket"
+issue_label_get = "Lire une étiquette de ticket"
+issue_label_list = "Lister les étiquettes de ticket"
+issue_label_remove = "Retirer une étiquette d'un ticket"
+issue_label_restore = "Rétablir une étiquette de ticket"
+issue_label_retire = "Retirer de l'usage une étiquette de ticket"
+issue_label_update = "Modifier une étiquette de ticket"
+issue_list = "Lister les tickets"
+issue_priority_list = "Lister les priorités de ticket"
+issue_relation_create = "Créer une relation entre tickets"
+issue_relation_delete = "Supprimer une relation entre tickets"
+issue_relation_get = "Lire une relation entre tickets"
+issue_relation_list = "Lister les relations entre tickets"
+issue_relation_update = "Modifier une relation entre tickets"
+issue_reminder = "Programmer un rappel sur un ticket"
+issue_search = "Chercher des tickets"
+issue_subscribe = "Abonner une personne à un ticket"
+issue_unarchive = "Désarchiver un ticket"
+issue_unsubscribe = "Désabonner une personne d'un ticket"
+issue_update = "Modifier un ticket"
+project_create = "Créer un projet"
+project_delete = "Supprimer un projet"
+project_get = "Lire un projet"
+project_label_add = "Ajouter une étiquette à un projet"
+project_label_create = "Créer une étiquette de projet"
+project_label_delete = "Supprimer une étiquette de projet"
+project_label_get = "Lire une étiquette de projet"
+project_label_list = "Lister les étiquettes de projet"
+project_label_remove = "Retirer une étiquette d'un projet"
+project_label_restore = "Rétablir une étiquette de projet"
+project_label_retire = "Retirer de l'usage une étiquette de projet"
+project_label_update = "Modifier une étiquette de projet"
+project_list = "Lister les projets"
+project_milestone_create = "Créer un jalon de projet"
+project_milestone_delete = "Supprimer un jalon de projet"
+project_milestone_get = "Lire un jalon de projet"
+project_milestone_list = "Lister les jalons de projet"
+project_milestone_update = "Modifier un jalon de projet"
+project_relation_create = "Créer une relation entre projets"
+project_relation_delete = "Supprimer une relation entre projets"
+project_relation_get = "Lire une relation entre projets"
+project_relation_list = "Lister les relations entre projets"
+project_relation_update = "Modifier une relation entre projets"
+project_report_archive = "Archiver un point d'avancement d'un projet"
+project_report_create = "Créer un point d'avancement d'un projet"
+project_report_get = "Lire un point d'avancement d'un projet"
+project_report_list = "Lister les points d'avancement des projets"
+project_report_unarchive = "Désarchiver un point d'avancement d'un projet"
+project_report_update = "Modifier un point d'avancement d'un projet"
+project_search = "Chercher des projets"
+project_status_archive = "Archiver un état de projet"
+project_status_create = "Créer un état de projet"
+project_status_get = "Lire un état de projet"
+project_status_list = "Lister les états de projet"
+project_status_unarchive = "Désarchiver un état de projet"
+project_status_update = "Modifier un état de projet"
+project_unarchive = "Désarchiver un projet"
+project_update = "Modifier un projet"
+reaction_create = "Créer une réaction"
+reaction_delete = "Supprimer une réaction"
+team_create = "Créer une équipe"
+team_delete = "Supprimer une équipe"
+team_get = "Lire une équipe"
+team_list = "Lister les équipes"
+team_membership_create = "Ajouter une personne à une équipe"
+team_membership_delete = "Retirer une personne d'une équipe"
+team_membership_get = "Lire une appartenance à une équipe"
+team_membership_list = "Lister les appartenances aux équipes"
+team_membership_update = "Modifier une appartenance à une équipe"
+team_unarchive = "Désarchiver une équipe"
+team_update = "Modifier une équipe"
+template_create = "Créer un modèle"
+template_delete = "Supprimer un modèle"
+template_get = "Lire un modèle"
+template_list = "Lister les modèles"
+template_search = "Chercher des modèles"
+template_update = "Modifier un modèle"
+user_get = "Lire une personne"
+user_list = "Lister les personnes"
+workflow_state_archive = "Archiver un état de ticket"
+workflow_state_create = "Créer un état de ticket"
+workflow_state_get = "Lire un état de ticket"
+workflow_state_list = "Lister les états de ticket"
+workflow_state_update = "Modifier un état de ticket"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"mutation attachmentCreate" = "attachment_create"
+"mutation attachmentDelete" = "attachment_delete"
+"mutation attachmentLinkDiscord" = "attachment_link_discord"
+"mutation attachmentLinkFront" = "attachment_link_front"
+"mutation attachmentLinkGitHubIssue" = "attachment_link_github_issue"
+"mutation attachmentLinkGitHubPR" = "attachment_link_github_pull"
+"mutation attachmentLinkGitLabMR" = "attachment_link_gitlab_merge"
+"mutation attachmentLinkIntercom" = "attachment_link_intercom"
+"mutation attachmentLinkJiraIssue" = "attachment_link_jira_issue"
+"mutation attachmentLinkSalesforce" = "attachment_link_salesforce"
+"mutation attachmentLinkSlack" = "attachment_link_slack"
+"mutation attachmentLinkURL" = "attachment_link_url"
+"mutation attachmentLinkZendesk" = "attachment_link_zendesk"
+"mutation attachmentUpdate" = "attachment_update"
+"mutation commentCreate" = "comment_create"
+"mutation commentDelete" = "comment_delete"
+"mutation commentResolve" = "comment_resolve"
+"mutation commentUnresolve" = "comment_unresolve"
+"mutation commentUpdate" = "comment_update"
+"mutation customViewCreate" = "custom_view_create"
+"mutation customViewDelete" = "custom_view_delete"
+"mutation customViewUpdate" = "custom_view_update"
+"mutation customerCreate" = "customer_create"
+"mutation customerDelete" = "customer_delete"
+"mutation customerMerge" = "customer_merge"
+"mutation customerNeedArchive" = "customer_need_archive"
+"mutation customerNeedCreate" = "customer_need_create"
+"mutation customerNeedCreateFromAttachment" = "customer_need_from_attachment"
+"mutation customerNeedDelete" = "customer_need_delete"
+"mutation customerNeedUnarchive" = "customer_need_unarchive"
+"mutation customerNeedUpdate" = "customer_need_update"
+"mutation customerStatusCreate" = "customer_status_create"
+"mutation customerStatusDelete" = "customer_status_delete"
+"mutation customerStatusUpdate" = "customer_status_update"
+"mutation customerTierCreate" = "customer_tier_create"
+"mutation customerTierDelete" = "customer_tier_delete"
+"mutation customerTierUpdate" = "customer_tier_update"
+"mutation customerUpdate" = "customer_update"
+"mutation customerUpsert" = "customer_upsert"
+"mutation cycleArchive" = "cycle_archive"
+"mutation cycleShiftAll" = "cycle_shift"
+"mutation cycleStartUpcomingCycleToday" = "cycle_next_start"
+"mutation cycleUpdate" = "cycle_update"
+"mutation documentCreate" = "document_create"
+"mutation documentDelete" = "document_delete"
+"mutation documentUnarchive" = "document_unarchive"
+"mutation documentUpdate" = "document_update"
+"mutation entityExternalLinkCreate" = "external_link_create"
+"mutation entityExternalLinkDelete" = "external_link_delete"
+"mutation entityExternalLinkUpdate" = "external_link_update"
+"mutation initiativeAddLabel" = "initiative_label_add"
+"mutation initiativeArchive" = "initiative_archive"
+"mutation initiativeCreate" = "initiative_create"
+"mutation initiativeDelete" = "initiative_delete"
+"mutation initiativeLabelCreate" = "initiative_label_create"
+"mutation initiativeLabelDelete" = "initiative_label_delete"
+"mutation initiativeLabelRestore" = "initiative_label_restore"
+"mutation initiativeLabelRetire" = "initiative_label_retire"
+"mutation initiativeLabelUpdate" = "initiative_label_update"
+"mutation initiativeRelationCreate" = "initiative_relation_create"
+"mutation initiativeRelationDelete" = "initiative_relation_delete"
+"mutation initiativeRelationUpdate" = "initiative_relation_update"
+"mutation initiativeRemoveLabel" = "initiative_label_remove"
+"mutation initiativeToProjectCreate" = "initiative_project_create"
+"mutation initiativeToProjectDelete" = "initiative_project_delete"
+"mutation initiativeToProjectUpdate" = "initiative_project_update"
+"mutation initiativeUnarchive" = "initiative_unarchive"
+"mutation initiativeUpdate" = "initiative_update"
+"mutation initiativeUpdateArchive" = "initiative_report_archive"
+"mutation initiativeUpdateCreate" = "initiative_report_create"
+"mutation initiativeUpdateUnarchive" = "initiative_report_unarchive"
+"mutation initiativeUpdateUpdate" = "initiative_report_update"
+"mutation issueAddLabel" = "issue_label_add"
+"mutation issueArchive" = "issue_archive"
+"mutation issueCreate" = "issue_create"
+"mutation issueDelete" = "issue_delete"
+"mutation issueLabelCreate" = "issue_label_create"
+"mutation issueLabelDelete" = "issue_label_delete"
+"mutation issueLabelRestore" = "issue_label_restore"
+"mutation issueLabelRetire" = "issue_label_retire"
+"mutation issueLabelUpdate" = "issue_label_update"
+"mutation issueRelationCreate" = "issue_relation_create"
+"mutation issueRelationDelete" = "issue_relation_delete"
+"mutation issueRelationUpdate" = "issue_relation_update"
+"mutation issueReminder" = "issue_reminder"
+"mutation issueRemoveLabel" = "issue_label_remove"
+"mutation issueSubscribe" = "issue_subscribe"
+"mutation issueUnarchive" = "issue_unarchive"
+"mutation issueUnsubscribe" = "issue_unsubscribe"
+"mutation issueUpdate" = "issue_update"
+"mutation projectAddLabel" = "project_label_add"
+"mutation projectCreate" = "project_create"
+"mutation projectDelete" = "project_delete"
+"mutation projectLabelCreate" = "project_label_create"
+"mutation projectLabelDelete" = "project_label_delete"
+"mutation projectLabelRestore" = "project_label_restore"
+"mutation projectLabelRetire" = "project_label_retire"
+"mutation projectLabelUpdate" = "project_label_update"
+"mutation projectMilestoneCreate" = "project_milestone_create"
+"mutation projectMilestoneDelete" = "project_milestone_delete"
+"mutation projectMilestoneUpdate" = "project_milestone_update"
+"mutation projectRelationCreate" = "project_relation_create"
+"mutation projectRelationDelete" = "project_relation_delete"
+"mutation projectRelationUpdate" = "project_relation_update"
+"mutation projectRemoveLabel" = "project_label_remove"
+"mutation projectStatusArchive" = "project_status_archive"
+"mutation projectStatusCreate" = "project_status_create"
+"mutation projectStatusUnarchive" = "project_status_unarchive"
+"mutation projectStatusUpdate" = "project_status_update"
+"mutation projectUnarchive" = "project_unarchive"
+"mutation projectUpdate" = "project_update"
+"mutation projectUpdateArchive" = "project_report_archive"
+"mutation projectUpdateCreate" = "project_report_create"
+"mutation projectUpdateUnarchive" = "project_report_unarchive"
+"mutation projectUpdateUpdate" = "project_report_update"
+"mutation reactionCreate" = "reaction_create"
+"mutation reactionDelete" = "reaction_delete"
+"mutation teamCreate" = "team_create"
+"mutation teamDelete" = "team_delete"
+"mutation teamMembershipCreate" = "team_membership_create"
+"mutation teamMembershipDelete" = "team_membership_delete"
+"mutation teamMembershipUpdate" = "team_membership_update"
+"mutation teamUnarchive" = "team_unarchive"
+"mutation teamUpdate" = "team_update"
+"mutation templateCreate" = "template_create"
+"mutation templateDelete" = "template_delete"
+"mutation templateUpdate" = "template_update"
+"mutation workflowStateArchive" = "workflow_state_archive"
+"mutation workflowStateCreate" = "workflow_state_create"
+"mutation workflowStateUpdate" = "workflow_state_update"
+"query attachment" = "attachment_get"
+"query attachments" = "attachment_list"
+"query attachmentsForURL" = "attachment_url_list"
+"query comment" = "comment_get"
+"query comments" = "comment_list"
+"query customView" = "custom_view_get"
+"query customViews" = "custom_view_list"
+"query customer" = "customer_get"
+"query customerNeed" = "customer_need_get"
+"query customerNeeds" = "customer_need_list"
+"query customerStatus" = "customer_status_get"
+"query customerStatuses" = "customer_status_list"
+"query customerTier" = "customer_tier_get"
+"query customerTiers" = "customer_tier_list"
+"query customers" = "customer_list"
+"query cycle" = "cycle_get"
+"query cycles" = "cycle_list"
+"query document" = "document_get"
+"query documents" = "document_list"
+"query emoji" = "emoji_get"
+"query emojis" = "emoji_list"
+"query entityExternalLink" = "external_link_get"
+"query externalUser" = "external_user_get"
+"query externalUsers" = "external_user_list"
+"query initiative" = "initiative_get"
+"query initiativeLabel" = "initiative_label_get"
+"query initiativeLabels" = "initiative_label_list"
+"query initiativeRelation" = "initiative_relation_get"
+"query initiativeRelations" = "initiative_relation_list"
+"query initiativeToProject" = "initiative_project_get"
+"query initiativeToProjects" = "initiative_project_list"
+"query initiativeUpdate" = "initiative_report_get"
+"query initiativeUpdates" = "initiative_report_list"
+"query initiatives" = "initiative_list"
+"query issue" = "issue_get"
+"query issueLabel" = "issue_label_get"
+"query issueLabels" = "issue_label_list"
+"query issuePriorityValues" = "issue_priority_list"
+"query issueRelation" = "issue_relation_get"
+"query issueRelations" = "issue_relation_list"
+"query issueVcsBranchSearch" = "issue_branch_get"
+"query issues" = "issue_list"
+"query project" = "project_get"
+"query projectLabel" = "project_label_get"
+"query projectLabels" = "project_label_list"
+"query projectMilestone" = "project_milestone_get"
+"query projectMilestones" = "project_milestone_list"
+"query projectRelation" = "project_relation_get"
+"query projectRelations" = "project_relation_list"
+"query projectStatus" = "project_status_get"
+"query projectStatuses" = "project_status_list"
+"query projectUpdate" = "project_report_get"
+"query projectUpdates" = "project_report_list"
+"query projects" = "project_list"
+"query searchDocuments" = "document_search"
+"query searchIssues" = "issue_search"
+"query searchProjects" = "project_search"
+"query team" = "team_get"
+"query teamMembership" = "team_membership_get"
+"query teamMemberships" = "team_membership_list"
+"query teams" = "team_list"
+"query template" = "template_get"
+"query templateSearch" = "template_search"
+"query templates" = "template_list"
+"query user" = "user_get"
+"query users" = "user_list"
+"query workflowState" = "workflow_state_get"
+"query workflowStates" = "workflow_state_list"

@@ -1,0 +1,1145 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur box (lot C10 a ; plan
+# §17.35). Box Platform API 2.0 : fichiers et dossiers (fiches, versions, corbeille), liens web,
+# collaborations, commentaires, tâches, métadonnées, recherche, utilisateurs et groupes, demandes
+# de signature, Box Hubs, Box AI. Descriptions OpenAPI du dépôt public box/box-openapi (licence
+# Apache 2.0, recopiées avec son texte) : version stable et versions 2025.0 et 2026.0.
+#
+# Le contenu d'un fichier n'est ni envoyé ni téléchargé : envoi en plusieurs parties sur un autre
+# hôte, téléchargement par une redirection vers une adresse signée (jamais suivie).
+# Aucun déclencheur : un webhook de Box porte deux signatures (clé primaire et secondaire) du
+# corps suivi d'une date ISO 8601, forme que la réception de Lyxal n'exprime pas (besoin signalé).
+#
+# Opérations écrites à la main : user_whoami (essai et « qui suis-je », functions/box.surql) et
+# trois modifications en JSON Patch, déclarées (type de contenu posé par un en-tête)
+keep = ["user_whoami", "file_metadata_update", "folder_metadata_update", "metadata_template_update"]
+
+[connector]
+id = "box"
+version = "0.1.0"
+stability = "beta"
+categories = ["storage"]
+documentation = "https://developer.box.com/reference"
+base_url = "https://api.box.com/2.0"
+
+[source]
+path = "../../specs/box"
+url = "https://github.com/box/box-openapi/tree/048831234d25bc6a096f783db76f394d92d0cdea (openapi.json, openapi/openapi-v2025.0.json, openapi/openapi-v2026.0.json, JSON resserré)"
+license = "Apache 2.0 (texte recopié : specs/box/LICENSE)"
+
+# OAuth 2.0 par code, jeton d'une heure et jeton de renouvellement à usage unique (60 jours).
+# root_readwrite couvre root_readonly chez Box, mais chaque opération demande ici sa propre
+# portée : une connexion qui lit et écrit demande les deux. Aucune portée offerte sans être
+# exigée. Jeton de développeur (une heure) : non offert
+[auth]
+entries = [
+    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://account.box.com/api/oauth2/authorize", token_url = "https://api.box.com/oauth2/token", revoke_url = "https://api.box.com/oauth2/revoke", client_auth = "client_secret_post", pkce = "none", default_scopes = ["root_readonly"], offered_scopes = [] },
+]
+
+# Limite documentée : 1 000 requêtes par minute et par utilisateur
+[rate_limit]
+per_second = 10
+level = "connection"
+
+[errors]
+style = "json_pointer"
+code = "/code"
+
+[exclude]
+"GET /authorize" = "échange de jeton : tenu par lyxal_connect"
+"POST /oauth2/token" = "échange de jeton : tenu par lyxal_connect"
+"POST /oauth2/token#refresh" = "échange de jeton : tenu par lyxal_connect"
+"POST /oauth2/revoke" = "échange de jeton : tenu par lyxal_connect"
+"GET /files/{file_id}/app_item_associations" = "éléments d'applications Box, sans contenu lisible par l'API"
+"GET /files/{file_id}/content" = "contenu d'un fichier : envoi en plusieurs parties sur un autre hôte, ou redirection vers une adresse de téléchargement signée, jamais suivie"
+"POST /files/{file_id}/content" = "contenu d'un fichier : envoi en plusieurs parties sur un autre hôte, ou redirection vers une adresse de téléchargement signée, jamais suivie"
+"OPTIONS /files/content" = "contenu d'un fichier : envoi en plusieurs parties sur un autre hôte, ou redirection vers une adresse de téléchargement signée, jamais suivie"
+"POST /files/content" = "contenu d'un fichier : envoi en plusieurs parties sur un autre hôte, ou redirection vers une adresse de téléchargement signée, jamais suivie"
+"POST /files/upload_sessions" = "contenu d'un fichier : envoi en plusieurs parties sur un autre hôte, ou redirection vers une adresse de téléchargement signée, jamais suivie"
+"POST /files/{file_id}/upload_sessions" = "contenu d'un fichier : envoi en plusieurs parties sur un autre hôte, ou redirection vers une adresse de téléchargement signée, jamais suivie"
+"GET /files/upload_sessions/{upload_session_id}" = "contenu d'un fichier : envoi en plusieurs parties sur un autre hôte, ou redirection vers une adresse de téléchargement signée, jamais suivie"
+"PUT /files/upload_sessions/{upload_session_id}" = "contenu d'un fichier : envoi en plusieurs parties sur un autre hôte, ou redirection vers une adresse de téléchargement signée, jamais suivie"
+"DELETE /files/upload_sessions/{upload_session_id}" = "contenu d'un fichier : envoi en plusieurs parties sur un autre hôte, ou redirection vers une adresse de téléchargement signée, jamais suivie"
+"GET /files/upload_sessions/{upload_session_id}/parts" = "contenu d'un fichier : envoi en plusieurs parties sur un autre hôte, ou redirection vers une adresse de téléchargement signée, jamais suivie"
+"POST /files/upload_sessions/{upload_session_id}/plan" = "contenu d'un fichier : envoi en plusieurs parties sur un autre hôte, ou redirection vers une adresse de téléchargement signée, jamais suivie"
+"POST /files/upload_sessions/{upload_session_id}/commit" = "contenu d'un fichier : envoi en plusieurs parties sur un autre hôte, ou redirection vers une adresse de téléchargement signée, jamais suivie"
+"GET /files/{file_id}/thumbnail.{extension}" = "image rendue par une redirection ou une réponse d'attente 202, sans corps"
+"PUT /files/{file_id}/metadata/enterprise/securityClassification-6VMVochwUWo" = "modification en JSON Patch : le classement se retire puis se repose"
+"PUT /files/{file_id}/metadata/{scope}/{template_key}" = "écrite à la main (file_metadata_update) : type de contenu application/json-patch+json déclaré par un en-tête"
+"GET /files/{file_id}/metadata/global/boxSkillsCards" = "cartes et jetons des Box Skills, extension propre à une application tierce"
+"POST /files/{file_id}/metadata/global/boxSkillsCards" = "cartes et jetons des Box Skills, extension propre à une application tierce"
+"PUT /files/{file_id}/metadata/global/boxSkillsCards" = "cartes et jetons des Box Skills, extension propre à une application tierce"
+"DELETE /files/{file_id}/metadata/global/boxSkillsCards" = "cartes et jetons des Box Skills, extension propre à une application tierce"
+"GET /file_requests/{file_request_id}" = "demande de fichiers : adresse publique de dépôt, tout l'objet de l'opération"
+"PUT /file_requests/{file_request_id}" = "demande de fichiers : adresse publique de dépôt, tout l'objet de l'opération"
+"DELETE /file_requests/{file_request_id}" = "demande de fichiers : adresse publique de dépôt, tout l'objet de l'opération"
+"POST /file_requests/{file_request_id}/copy" = "demande de fichiers : adresse publique de dépôt, tout l'objet de l'opération"
+"GET /folders/{folder_id}/app_item_associations" = "éléments d'applications Box, sans contenu lisible par l'API"
+"PUT /folders/{folder_id}/metadata/enterprise/securityClassification-6VMVochwUWo" = "modification en JSON Patch : le classement se retire puis se repose"
+"PUT /folders/{folder_id}/metadata/{scope}/{template_key}" = "écrite à la main (folder_metadata_update) : type de contenu application/json-patch+json déclaré par un en-tête"
+"GET /metadata_templates/enterprise/securityClassification-6VMVochwUWo/schema" = "variante du modèle de métadonnées des classements, lue et modifiée par les opérations des modèles"
+"PUT /metadata_templates/enterprise/securityClassification-6VMVochwUWo/schema#add" = "variante du modèle de métadonnées des classements, lue et modifiée par les opérations des modèles"
+"PUT /metadata_templates/enterprise/securityClassification-6VMVochwUWo/schema#update" = "variante du modèle de métadonnées des classements, lue et modifiée par les opérations des modèles"
+"PUT /metadata_templates/{scope}/{template_key}/schema" = "écrite à la main (metadata_template_update) : type de contenu application/json-patch+json déclaré par un en-tête"
+"POST /metadata_templates/schema#classifications" = "variante du modèle de métadonnées des classements, lue et modifiée par les opérations des modèles"
+"GET /shared_items" = "liens partagés : adresse et mot de passe d'accès, tout l'objet de l'opération"
+"GET /files/{file_id}#get_shared_link" = "liens partagés : adresse et mot de passe d'accès, tout l'objet de l'opération"
+"PUT /files/{file_id}#add_shared_link" = "liens partagés : adresse et mot de passe d'accès, tout l'objet de l'opération"
+"PUT /files/{file_id}#update_shared_link" = "liens partagés : adresse et mot de passe d'accès, tout l'objet de l'opération"
+"PUT /files/{file_id}#remove_shared_link" = "liens partagés : adresse et mot de passe d'accès, tout l'objet de l'opération"
+"GET /shared_items#folders" = "liens partagés : adresse et mot de passe d'accès, tout l'objet de l'opération"
+"GET /folders/{folder_id}#get_shared_link" = "liens partagés : adresse et mot de passe d'accès, tout l'objet de l'opération"
+"PUT /folders/{folder_id}#add_shared_link" = "liens partagés : adresse et mot de passe d'accès, tout l'objet de l'opération"
+"PUT /folders/{folder_id}#update_shared_link" = "liens partagés : adresse et mot de passe d'accès, tout l'objet de l'opération"
+"PUT /folders/{folder_id}#remove_shared_link" = "liens partagés : adresse et mot de passe d'accès, tout l'objet de l'opération"
+"GET /shared_items#web_links" = "liens partagés : adresse et mot de passe d'accès, tout l'objet de l'opération"
+"GET /web_links/{web_link_id}#get_shared_link" = "liens partagés : adresse et mot de passe d'accès, tout l'objet de l'opération"
+"PUT /web_links/{web_link_id}#add_shared_link" = "liens partagés : adresse et mot de passe d'accès, tout l'objet de l'opération"
+"PUT /web_links/{web_link_id}#update_shared_link" = "liens partagés : adresse et mot de passe d'accès, tout l'objet de l'opération"
+"PUT /web_links/{web_link_id}#remove_shared_link" = "liens partagés : adresse et mot de passe d'accès, tout l'objet de l'opération"
+"GET /shared_items#app_items" = "liens partagés : adresse et mot de passe d'accès, tout l'objet de l'opération"
+"GET /users/me" = "écrite à la main (user_whoami) : identifiant et nom seulement"
+"POST /users/terminate_sessions" = "fermeture de sessions par une tâche de fond dont l'issue ne se lit pas"
+"GET /users/{user_id}/avatar" = "photographie d'une personne sans taille annoncée"
+"POST /users/{user_id}/avatar" = "envoi en multipart/form-data"
+"POST /groups/terminate_sessions" = "fermeture de sessions par une tâche de fond dont l'issue ne se lit pas"
+"GET /webhooks" = "webhook dont la signature à deux clés n'est pas vérifiable par la réception de Lyxal (besoin signalé), adresse de rappel pouvant porter des identifiants"
+"POST /webhooks" = "webhook dont la signature à deux clés n'est pas vérifiable par la réception de Lyxal (besoin signalé), adresse de rappel pouvant porter des identifiants"
+"GET /webhooks/{webhook_id}" = "webhook dont la signature à deux clés n'est pas vérifiable par la réception de Lyxal (besoin signalé), adresse de rappel pouvant porter des identifiants"
+"PUT /webhooks/{webhook_id}" = "webhook dont la signature à deux clés n'est pas vérifiable par la réception de Lyxal (besoin signalé), adresse de rappel pouvant porter des identifiants"
+"DELETE /webhooks/{webhook_id}" = "webhook dont la signature à deux clés n'est pas vérifiable par la réception de Lyxal (besoin signalé), adresse de rappel pouvant porter des identifiants"
+"PUT /skill_invocations/{skill_id}" = "cartes et jetons des Box Skills, extension propre à une application tierce"
+"OPTIONS /events" = "adresse d'un serveur d'attente longue"
+"GET /retention_policies" = "conservation et gel juridique : portées accordées sur demande seulement, liées au droit de lire tout le contenu de l'entreprise (enterprise_content)"
+"POST /retention_policies" = "conservation et gel juridique : portées accordées sur demande seulement, liées au droit de lire tout le contenu de l'entreprise (enterprise_content)"
+"GET /retention_policies/{retention_policy_id}" = "conservation et gel juridique : portées accordées sur demande seulement, liées au droit de lire tout le contenu de l'entreprise (enterprise_content)"
+"PUT /retention_policies/{retention_policy_id}" = "conservation et gel juridique : portées accordées sur demande seulement, liées au droit de lire tout le contenu de l'entreprise (enterprise_content)"
+"DELETE /retention_policies/{retention_policy_id}" = "conservation et gel juridique : portées accordées sur demande seulement, liées au droit de lire tout le contenu de l'entreprise (enterprise_content)"
+"GET /retention_policies/{retention_policy_id}/assignments" = "conservation et gel juridique : portées accordées sur demande seulement, liées au droit de lire tout le contenu de l'entreprise (enterprise_content)"
+"POST /retention_policy_assignments" = "conservation et gel juridique : portées accordées sur demande seulement, liées au droit de lire tout le contenu de l'entreprise (enterprise_content)"
+"GET /retention_policy_assignments/{retention_policy_assignment_id}" = "conservation et gel juridique : portées accordées sur demande seulement, liées au droit de lire tout le contenu de l'entreprise (enterprise_content)"
+"DELETE /retention_policy_assignments/{retention_policy_assignment_id}" = "conservation et gel juridique : portées accordées sur demande seulement, liées au droit de lire tout le contenu de l'entreprise (enterprise_content)"
+"GET /retention_policy_assignments/{retention_policy_assignment_id}/files_under_retention" = "conservation et gel juridique : portées accordées sur demande seulement, liées au droit de lire tout le contenu de l'entreprise (enterprise_content)"
+"GET /retention_policy_assignments/{retention_policy_assignment_id}/file_versions_under_retention" = "conservation et gel juridique : portées accordées sur demande seulement, liées au droit de lire tout le contenu de l'entreprise (enterprise_content)"
+"GET /legal_hold_policies" = "conservation et gel juridique : portées accordées sur demande seulement, liées au droit de lire tout le contenu de l'entreprise (enterprise_content)"
+"POST /legal_hold_policies" = "conservation et gel juridique : portées accordées sur demande seulement, liées au droit de lire tout le contenu de l'entreprise (enterprise_content)"
+"GET /legal_hold_policies/{legal_hold_policy_id}" = "conservation et gel juridique : portées accordées sur demande seulement, liées au droit de lire tout le contenu de l'entreprise (enterprise_content)"
+"PUT /legal_hold_policies/{legal_hold_policy_id}" = "conservation et gel juridique : portées accordées sur demande seulement, liées au droit de lire tout le contenu de l'entreprise (enterprise_content)"
+"DELETE /legal_hold_policies/{legal_hold_policy_id}" = "conservation et gel juridique : portées accordées sur demande seulement, liées au droit de lire tout le contenu de l'entreprise (enterprise_content)"
+"GET /legal_hold_policy_assignments" = "conservation et gel juridique : portées accordées sur demande seulement, liées au droit de lire tout le contenu de l'entreprise (enterprise_content)"
+"POST /legal_hold_policy_assignments" = "conservation et gel juridique : portées accordées sur demande seulement, liées au droit de lire tout le contenu de l'entreprise (enterprise_content)"
+"GET /legal_hold_policy_assignments/{legal_hold_policy_assignment_id}" = "conservation et gel juridique : portées accordées sur demande seulement, liées au droit de lire tout le contenu de l'entreprise (enterprise_content)"
+"DELETE /legal_hold_policy_assignments/{legal_hold_policy_assignment_id}" = "conservation et gel juridique : portées accordées sur demande seulement, liées au droit de lire tout le contenu de l'entreprise (enterprise_content)"
+"GET /legal_hold_policy_assignments/{legal_hold_policy_assignment_id}/files_on_hold" = "conservation et gel juridique : portées accordées sur demande seulement, liées au droit de lire tout le contenu de l'entreprise (enterprise_content)"
+"GET /file_version_retentions" = "conservation et gel juridique : portées accordées sur demande seulement, liées au droit de lire tout le contenu de l'entreprise (enterprise_content)"
+"GET /legal_hold_policy_assignments/{legal_hold_policy_assignment_id}/file_versions_on_hold" = "conservation et gel juridique : portées accordées sur demande seulement, liées au droit de lire tout le contenu de l'entreprise (enterprise_content)"
+"GET /file_version_retentions/{file_version_retention_id}" = "conservation et gel juridique : portées accordées sur demande seulement, liées au droit de lire tout le contenu de l'entreprise (enterprise_content)"
+"GET /file_version_legal_holds/{file_version_legal_hold_id}" = "conservation et gel juridique : portées accordées sur demande seulement, liées au droit de lire tout le contenu de l'entreprise (enterprise_content)"
+"GET /file_version_legal_holds" = "conservation et gel juridique : portées accordées sur demande seulement, liées au droit de lire tout le contenu de l'entreprise (enterprise_content)"
+"GET /shield_information_barriers/{shield_information_barrier_id}" = "barrières d'information Shield : portée non documentée"
+"POST /shield_information_barriers/change_status" = "barrières d'information Shield : portée non documentée"
+"GET /shield_information_barriers" = "barrières d'information Shield : portée non documentée"
+"POST /shield_information_barriers" = "barrières d'information Shield : portée non documentée"
+"GET /shield_information_barrier_reports" = "barrières d'information Shield : portée non documentée"
+"POST /shield_information_barrier_reports" = "barrières d'information Shield : portée non documentée"
+"GET /shield_information_barrier_reports/{shield_information_barrier_report_id}" = "barrières d'information Shield : portée non documentée"
+"GET /shield_information_barrier_segments/{shield_information_barrier_segment_id}" = "barrières d'information Shield : portée non documentée"
+"DELETE /shield_information_barrier_segments/{shield_information_barrier_segment_id}" = "barrières d'information Shield : portée non documentée"
+"PUT /shield_information_barrier_segments/{shield_information_barrier_segment_id}" = "barrières d'information Shield : portée non documentée"
+"GET /shield_information_barrier_segments" = "barrières d'information Shield : portée non documentée"
+"POST /shield_information_barrier_segments" = "barrières d'information Shield : portée non documentée"
+"GET /shield_information_barrier_segment_members/{shield_information_barrier_segment_member_id}" = "barrières d'information Shield : portée non documentée"
+"DELETE /shield_information_barrier_segment_members/{shield_information_barrier_segment_member_id}" = "barrières d'information Shield : portée non documentée"
+"GET /shield_information_barrier_segment_members" = "barrières d'information Shield : portée non documentée"
+"POST /shield_information_barrier_segment_members" = "barrières d'information Shield : portée non documentée"
+"GET /shield_information_barrier_segment_restrictions/{shield_information_barrier_segment_restriction_id}" = "barrières d'information Shield : portée non documentée"
+"DELETE /shield_information_barrier_segment_restrictions/{shield_information_barrier_segment_restriction_id}" = "barrières d'information Shield : portée non documentée"
+"GET /shield_information_barrier_segment_restrictions" = "barrières d'information Shield : portée non documentée"
+"POST /shield_information_barrier_segment_restrictions" = "barrières d'information Shield : portée non documentée"
+"GET /storage_policies" = "régions de stockage des données (Box Zones) : administration de l'infrastructure"
+"GET /storage_policies/{storage_policy_id}" = "régions de stockage des données (Box Zones) : administration de l'infrastructure"
+"GET /storage_policy_assignments" = "régions de stockage des données (Box Zones) : administration de l'infrastructure"
+"POST /storage_policy_assignments" = "régions de stockage des données (Box Zones) : administration de l'infrastructure"
+"GET /storage_policy_assignments/{storage_policy_assignment_id}" = "régions de stockage des données (Box Zones) : administration de l'infrastructure"
+"PUT /storage_policy_assignments/{storage_policy_assignment_id}" = "régions de stockage des données (Box Zones) : administration de l'infrastructure"
+"DELETE /storage_policy_assignments/{storage_policy_assignment_id}" = "régions de stockage des données (Box Zones) : administration de l'infrastructure"
+"POST /zip_downloads" = "adresses signées de téléchargement et de suivi, tout l'objet de l'opération"
+"GET /zip_downloads/{zip_download_id}/content" = "adresses signées de téléchargement et de suivi, tout l'objet de l'opération"
+"GET /zip_downloads/{zip_download_id}/status" = "adresses signées de téléchargement et de suivi, tout l'objet de l'opération"
+"GET /integration_mappings/slack" = "liaisons de Box avec Slack et Teams, réservées à leur application officielle"
+"POST /integration_mappings/slack" = "liaisons de Box avec Slack et Teams, réservées à leur application officielle"
+"PUT /integration_mappings/slack/{integration_mapping_id}" = "liaisons de Box avec Slack et Teams, réservées à leur application officielle"
+"DELETE /integration_mappings/slack/{integration_mapping_id}" = "liaisons de Box avec Slack et Teams, réservées à leur application officielle"
+"GET /integration_mappings/teams" = "liaisons de Box avec Slack et Teams, réservées à leur application officielle"
+"POST /integration_mappings/teams" = "liaisons de Box avec Slack et Teams, réservées à leur application officielle"
+"PUT /integration_mappings/teams/{integration_mapping_id}" = "liaisons de Box avec Slack et Teams, réservées à leur application officielle"
+"DELETE /integration_mappings/teams/{integration_mapping_id}" = "liaisons de Box avec Slack et Teams, réservées à leur application officielle"
+"POST /docgen_templates" = "Box Doc Gen : nom OAuth de la portée exigée (« Manage Doc Gen ») non documenté"
+"GET /docgen_templates" = "Box Doc Gen : nom OAuth de la portée exigée (« Manage Doc Gen ») non documenté"
+"DELETE /docgen_templates/{template_id}" = "Box Doc Gen : nom OAuth de la portée exigée (« Manage Doc Gen ») non documenté"
+"GET /docgen_templates/{template_id}" = "Box Doc Gen : nom OAuth de la portée exigée (« Manage Doc Gen ») non documenté"
+"GET /docgen_templates/{template_id}/tags" = "Box Doc Gen : nom OAuth de la portée exigée (« Manage Doc Gen ») non documenté"
+"GET /docgen_jobs/{job_id}" = "Box Doc Gen : nom OAuth de la portée exigée (« Manage Doc Gen ») non documenté"
+"GET /docgen_jobs" = "Box Doc Gen : nom OAuth de la portée exigée (« Manage Doc Gen ») non documenté"
+"GET /docgen_template_jobs/{template_id}" = "Box Doc Gen : nom OAuth de la portée exigée (« Manage Doc Gen ») non documenté"
+"GET /docgen_batch_jobs/{batch_id}" = "Box Doc Gen : nom OAuth de la portée exigée (« Manage Doc Gen ») non documenté"
+"POST /docgen_batches" = "Box Doc Gen : nom OAuth de la portée exigée (« Manage Doc Gen ») non documenté"
+"GET /enterprise_configurations/{enterprise_id}" = "réglages de sécurité de l'entreprise, adresses d'invitation comprises"
+"GET /enterprise_hubs" = "demande la portée enterprise_content, accordée sur demande et sans contrôle local fin"
+"POST /hubs/{hub_id}/manage_items" = "action groupée dont l'issue se lit élément par élément (207)"
+"GET /archives" = "demande la portée enterprise_content, accordée sur demande et sans contrôle local fin"
+"POST /archives" = "demande la portée enterprise_content, accordée sur demande et sans contrôle local fin"
+"DELETE /archives/{archive_id}" = "demande la portée enterprise_content, accordée sur demande et sans contrôle local fin"
+"PUT /archives/{archive_id}" = "demande la portée enterprise_content, accordée sur demande et sans contrôle local fin"
+"POST /external_users/submit_delete_job" = "tâche de fond dont l'issue se lit élément par élément"
+"GET /automate_workflows" = "Box Automate : portée non documentée"
+"POST /automate_workflows/{workflow_id}/start" = "Box Automate : portée non documentée"
+"GET /shuttle_systems" = "outil de migration de contenus (Box Shuttle), jeton d'enregistrement d'agent compris"
+"POST /shuttle_systems" = "outil de migration de contenus (Box Shuttle), jeton d'enregistrement d'agent compris"
+"GET /shuttle_systems/{shuttle_system_id}" = "outil de migration de contenus (Box Shuttle), jeton d'enregistrement d'agent compris"
+"PUT /shuttle_systems/{shuttle_system_id}" = "outil de migration de contenus (Box Shuttle), jeton d'enregistrement d'agent compris"
+"DELETE /shuttle_systems/{shuttle_system_id}" = "outil de migration de contenus (Box Shuttle), jeton d'enregistrement d'agent compris"
+"POST /shuttle_systems/{shuttle_system_id}/issue_registration_token" = "outil de migration de contenus (Box Shuttle), jeton d'enregistrement d'agent compris"
+"GET /shuttle_jobs" = "outil de migration de contenus (Box Shuttle), jeton d'enregistrement d'agent compris"
+"POST /shuttle_jobs" = "outil de migration de contenus (Box Shuttle), jeton d'enregistrement d'agent compris"
+"GET /shuttle_jobs/{shuttle_job_id}" = "outil de migration de contenus (Box Shuttle), jeton d'enregistrement d'agent compris"
+"PUT /shuttle_jobs/{shuttle_job_id}" = "outil de migration de contenus (Box Shuttle), jeton d'enregistrement d'agent compris"
+"DELETE /shuttle_jobs/{shuttle_job_id}" = "outil de migration de contenus (Box Shuttle), jeton d'enregistrement d'agent compris"
+"POST /shuttle_jobs/{shuttle_job_id}/start" = "outil de migration de contenus (Box Shuttle), jeton d'enregistrement d'agent compris"
+"POST /shuttle_jobs/{shuttle_job_id}/stop" = "outil de migration de contenus (Box Shuttle), jeton d'enregistrement d'agent compris"
+"POST /shuttle_jobs/{shuttle_job_id}/prepare_migration" = "outil de migration de contenus (Box Shuttle), jeton d'enregistrement d'agent compris"
+"GET /shuttle_runs" = "outil de migration de contenus (Box Shuttle), jeton d'enregistrement d'agent compris"
+"GET /shuttle_runs/{shuttle_run_id}" = "outil de migration de contenus (Box Shuttle), jeton d'enregistrement d'agent compris"
+"GET /shuttle_job_schedules" = "outil de migration de contenus (Box Shuttle), jeton d'enregistrement d'agent compris"
+"POST /shuttle_job_schedules" = "outil de migration de contenus (Box Shuttle), jeton d'enregistrement d'agent compris"
+"GET /shuttle_job_schedules/{shuttle_job_schedule_id}" = "outil de migration de contenus (Box Shuttle), jeton d'enregistrement d'agent compris"
+"PUT /shuttle_job_schedules/{shuttle_job_schedule_id}" = "outil de migration de contenus (Box Shuttle), jeton d'enregistrement d'agent compris"
+"DELETE /shuttle_job_schedules/{shuttle_job_schedule_id}" = "outil de migration de contenus (Box Shuttle), jeton d'enregistrement d'agent compris"
+"GET /shuttle_path_mappings" = "outil de migration de contenus (Box Shuttle), jeton d'enregistrement d'agent compris"
+"POST /shuttle_path_mappings" = "outil de migration de contenus (Box Shuttle), jeton d'enregistrement d'agent compris"
+"GET /shuttle_path_mappings/{shuttle_path_mapping_id}" = "outil de migration de contenus (Box Shuttle), jeton d'enregistrement d'agent compris"
+"PUT /shuttle_path_mappings/{shuttle_path_mapping_id}" = "outil de migration de contenus (Box Shuttle), jeton d'enregistrement d'agent compris"
+"DELETE /shuttle_path_mappings/{shuttle_path_mapping_id}" = "outil de migration de contenus (Box Shuttle), jeton d'enregistrement d'agent compris"
+"POST /shuttle_path_mapping_imports" = "outil de migration de contenus (Box Shuttle), jeton d'enregistrement d'agent compris"
+"POST /shuttle_subject_mapping_imports" = "outil de migration de contenus (Box Shuttle), jeton d'enregistrement d'agent compris"
+"GET /shuttle_subject_mappings" = "outil de migration de contenus (Box Shuttle), jeton d'enregistrement d'agent compris"
+"POST /shuttle_subject_mappings" = "outil de migration de contenus (Box Shuttle), jeton d'enregistrement d'agent compris"
+"GET /shuttle_subject_mappings/{shuttle_subject_mapping_id}" = "outil de migration de contenus (Box Shuttle), jeton d'enregistrement d'agent compris"
+"PUT /shuttle_subject_mappings/{shuttle_subject_mapping_id}" = "outil de migration de contenus (Box Shuttle), jeton d'enregistrement d'agent compris"
+"DELETE /shuttle_subject_mappings/{shuttle_subject_mapping_id}" = "outil de migration de contenus (Box Shuttle), jeton d'enregistrement d'agent compris"
+"GET /shuttle_discovered_subjects" = "outil de migration de contenus (Box Shuttle), jeton d'enregistrement d'agent compris"
+"GET /shuttle_path_entries" = "outil de migration de contenus (Box Shuttle), jeton d'enregistrement d'agent compris"
+"GET /shuttle_mapping_errors" = "outil de migration de contenus (Box Shuttle), jeton d'enregistrement d'agent compris"
+"GET /shuttle_reports" = "outil de migration de contenus (Box Shuttle), jeton d'enregistrement d'agent compris"
+"POST /shuttle_reports" = "outil de migration de contenus (Box Shuttle), jeton d'enregistrement d'agent compris"
+"GET /shuttle_reports/{shuttle_report_id}" = "outil de migration de contenus (Box Shuttle), jeton d'enregistrement d'agent compris"
+"GET /ai_sessions" = "historique des échanges d'une personne avec Box AI"
+"DELETE /ai_sessions/{ai_session_id}" = "historique des échanges d'une personne avec Box AI"
+
+[[services.pattern]]
+pattern = '^(?:GET|POST|PUT|PATCH|DELETE) /files(?:/.*)?$'
+service = "files"
+
+[[services.pattern]]
+pattern = '^(?:GET|POST|PUT|PATCH|DELETE) /(folders|folder_locks|web_links|collections|recent_items)(?:/.*)?$'
+service = "folders"
+
+[[services.pattern]]
+pattern = '^(?:GET|POST|PUT|PATCH|DELETE) /(collaborations|comments|tasks|task_assignments)(?:/.*)?$'
+service = "collaborations"
+
+[[services.pattern]]
+pattern = '^(?:GET|POST|PUT|PATCH|DELETE) /(metadata_templates|metadata_cascade_policies|metadata_taxonomies)(?:/.*)?$'
+service = "metadata"
+
+[[services.pattern]]
+pattern = '^(?:GET|POST|PUT|PATCH|DELETE) /(search|metadata_queries|events|query|query_insights)(?:/.*)?$'
+service = "search"
+
+[[services.pattern]]
+pattern = '^(?:GET|POST|PUT|PATCH|DELETE) /(users|groups|group_memberships|invites)(?:/.*)?$'
+service = "users"
+
+[[services.pattern]]
+pattern = '^(?:GET|POST|PUT|PATCH|DELETE) /(sign_requests|sign_templates)(?:/.*)?$'
+service = "sign"
+
+[[services.pattern]]
+pattern = '^(?:GET|POST|PUT|PATCH|DELETE) /(hubs|hub_collaborations|hub_items|hub_document_pages|hub_document_blocks)(?:/.*)?$'
+service = "hubs"
+
+[[services.pattern]]
+pattern = '^(?:GET|POST|PUT|PATCH|DELETE) /(ai|ai_agent_default|ai_agents)(?:/.*)?$'
+service = "ai"
+
+[[services.pattern]]
+pattern = '^(?:GET|POST|PUT|PATCH|DELETE) /(workflows|document_splits|notes)(?:/.*)?$'
+service = "workflows"
+
+[[services.pattern]]
+pattern = '^(?:GET|POST|PUT|PATCH|DELETE) /(terms_of_services|terms_of_service_user_statuses|collaboration_whitelist_entries|collaboration_whitelist_exempt_targets|device_pinners|enterprises|shield_lists)(?:/.*)?$'
+service = "enterprise"
+
+[services.labels.files]
+fr = "Fichiers et versions"
+en = "Files and versions"
+
+[services.labels.folders]
+fr = "Dossiers, liens web, corbeille et favoris"
+en = "Folders, web links, trash and collections"
+
+[services.labels.collaborations]
+fr = "Collaborations, commentaires et tâches"
+en = "Collaborations, comments and tasks"
+
+[services.labels.metadata]
+fr = "Métadonnées, modèles et taxonomies"
+en = "Metadata, templates and taxonomies"
+
+[services.labels.search]
+fr = "Recherche et événements"
+en = "Search and events"
+
+[services.labels.users]
+fr = "Utilisateurs, groupes et invitations"
+en = "Users, groups and invites"
+
+[services.labels.sign]
+fr = "Demandes de signature et modèles"
+en = "Signature requests and templates"
+
+[services.labels.hubs]
+fr = "Box Hubs"
+en = "Box Hubs"
+
+[services.labels.ai]
+fr = "Box AI et agents"
+en = "Box AI and agents"
+
+[services.labels.workflows]
+fr = "Processus Box Relay et découpage de documents"
+en = "Box Relay workflows and document splits"
+
+[services.labels.enterprise]
+fr = "Conditions d'utilisation, domaines autorisés et appareils"
+en = "Terms of service, allowed domains and devices"
+
+# Portée exigée par opération : la description n'en déclare aucune ; table de la documentation
+# publique (« Box API scopes ») : lecture ou écriture du contenu, puis chaque domaine
+[scopes]
+"GET /files/{file_id}" = ["root_readonly"]
+"POST /files/{file_id}" = ["root_readwrite"]
+"PUT /files/{file_id}" = ["root_readwrite"]
+"DELETE /files/{file_id}" = ["root_readwrite"]
+"POST /files/{file_id}/copy" = ["root_readwrite"]
+"GET /files/{file_id}/collaborations" = ["root_readonly"]
+"GET /files/{file_id}/comments" = ["root_readonly"]
+"GET /files/{file_id}/tasks" = ["root_readonly"]
+"GET /files/{file_id}/trash" = ["root_readonly"]
+"DELETE /files/{file_id}/trash" = ["root_readwrite"]
+"GET /files/{file_id}/versions" = ["root_readonly"]
+"GET /files/{file_id}/versions/{file_version_id}" = ["root_readonly"]
+"DELETE /files/{file_id}/versions/{file_version_id}" = ["root_readwrite"]
+"PUT /files/{file_id}/versions/{file_version_id}" = ["root_readwrite"]
+"POST /files/{file_id}/versions/current" = ["root_readwrite"]
+"GET /files/{file_id}/metadata" = ["root_readonly"]
+"GET /files/{file_id}/metadata/enterprise/securityClassification-6VMVochwUWo" = ["root_readonly"]
+"POST /files/{file_id}/metadata/enterprise/securityClassification-6VMVochwUWo" = ["root_readwrite"]
+"DELETE /files/{file_id}/metadata/enterprise/securityClassification-6VMVochwUWo" = ["root_readwrite"]
+"GET /files/{file_id}/metadata/{scope}/{template_key}" = ["root_readonly"]
+"POST /files/{file_id}/metadata/{scope}/{template_key}" = ["root_readwrite"]
+"DELETE /files/{file_id}/metadata/{scope}/{template_key}" = ["root_readwrite"]
+"GET /files/{file_id}/watermark" = ["root_readonly"]
+"PUT /files/{file_id}/watermark" = ["root_readwrite"]
+"DELETE /files/{file_id}/watermark" = ["root_readwrite"]
+"GET /folders/{folder_id}" = ["root_readonly"]
+"POST /folders/{folder_id}" = ["root_readwrite"]
+"PUT /folders/{folder_id}" = ["root_readwrite"]
+"DELETE /folders/{folder_id}" = ["root_readwrite"]
+"GET /folders/{folder_id}/items" = ["root_readonly"]
+"POST /folders" = ["root_readwrite"]
+"POST /folders/{folder_id}/copy" = ["root_readwrite"]
+"GET /folders/{folder_id}/collaborations" = ["root_readonly"]
+"GET /folders/{folder_id}/trash" = ["root_readonly"]
+"DELETE /folders/{folder_id}/trash" = ["root_readwrite"]
+"GET /folders/{folder_id}/metadata" = ["root_readonly"]
+"GET /folders/{folder_id}/metadata/enterprise/securityClassification-6VMVochwUWo" = ["root_readonly"]
+"POST /folders/{folder_id}/metadata/enterprise/securityClassification-6VMVochwUWo" = ["root_readwrite"]
+"DELETE /folders/{folder_id}/metadata/enterprise/securityClassification-6VMVochwUWo" = ["root_readwrite"]
+"GET /folders/{folder_id}/metadata/{scope}/{template_key}" = ["root_readonly"]
+"POST /folders/{folder_id}/metadata/{scope}/{template_key}" = ["root_readwrite"]
+"DELETE /folders/{folder_id}/metadata/{scope}/{template_key}" = ["root_readwrite"]
+"GET /folders/trash/items" = ["root_readonly"]
+"GET /folders/{folder_id}/watermark" = ["root_readonly"]
+"PUT /folders/{folder_id}/watermark" = ["root_readwrite"]
+"DELETE /folders/{folder_id}/watermark" = ["root_readwrite"]
+"GET /folder_locks" = ["root_readonly"]
+"POST /folder_locks" = ["root_readwrite"]
+"DELETE /folder_locks/{folder_lock_id}" = ["root_readwrite"]
+"GET /metadata_templates" = ["root_readonly"]
+"GET /metadata_templates/{scope}/{template_key}/schema" = ["root_readonly"]
+"DELETE /metadata_templates/{scope}/{template_key}/schema" = ["root_readwrite"]
+"GET /metadata_templates/{template_id}" = ["root_readonly"]
+"GET /metadata_templates/global" = ["root_readonly"]
+"GET /metadata_templates/enterprise" = ["root_readonly"]
+"POST /metadata_templates/schema" = ["root_readwrite"]
+"GET /metadata_cascade_policies" = ["root_readonly"]
+"POST /metadata_cascade_policies" = ["root_readwrite"]
+"GET /metadata_cascade_policies/{metadata_cascade_policy_id}" = ["root_readonly"]
+"DELETE /metadata_cascade_policies/{metadata_cascade_policy_id}" = ["root_readwrite"]
+"POST /metadata_cascade_policies/{metadata_cascade_policy_id}/apply" = ["root_readwrite"]
+"POST /metadata_queries/execute_read" = ["root_readonly"]
+"GET /comments/{comment_id}" = ["root_readonly"]
+"PUT /comments/{comment_id}" = ["root_readwrite"]
+"DELETE /comments/{comment_id}" = ["root_readwrite"]
+"POST /comments" = ["root_readwrite"]
+"GET /collaborations/{collaboration_id}" = ["root_readonly"]
+"PUT /collaborations/{collaboration_id}" = ["root_readwrite"]
+"DELETE /collaborations/{collaboration_id}" = ["root_readwrite"]
+"GET /collaborations" = ["root_readonly"]
+"POST /collaborations" = ["root_readwrite"]
+"GET /search" = ["root_readonly"]
+"POST /tasks" = ["root_readwrite"]
+"GET /tasks/{task_id}" = ["root_readonly"]
+"PUT /tasks/{task_id}" = ["root_readwrite"]
+"DELETE /tasks/{task_id}" = ["root_readwrite"]
+"GET /tasks/{task_id}/assignments" = ["root_readonly"]
+"POST /task_assignments" = ["root_readwrite"]
+"GET /task_assignments/{task_assignment_id}" = ["root_readonly"]
+"PUT /task_assignments/{task_assignment_id}" = ["root_readwrite"]
+"DELETE /task_assignments/{task_assignment_id}" = ["root_readwrite"]
+"POST /web_links" = ["root_readwrite"]
+"GET /web_links/{web_link_id}" = ["root_readonly"]
+"POST /web_links/{web_link_id}" = ["root_readwrite"]
+"PUT /web_links/{web_link_id}" = ["root_readwrite"]
+"DELETE /web_links/{web_link_id}" = ["root_readwrite"]
+"GET /web_links/{web_link_id}/trash" = ["root_readonly"]
+"DELETE /web_links/{web_link_id}/trash" = ["root_readwrite"]
+"GET /users" = ["manage_managed_users"]
+"POST /users" = ["manage_managed_users"]
+"GET /users/{user_id}" = ["manage_managed_users"]
+"PUT /users/{user_id}" = ["manage_managed_users"]
+"DELETE /users/{user_id}" = ["manage_managed_users"]
+"DELETE /users/{user_id}/avatar" = ["manage_managed_users"]
+"PUT /users/{user_id}/folders/0" = ["manage_managed_users", "root_readwrite"]
+"GET /users/{user_id}/email_aliases" = ["manage_managed_users"]
+"POST /users/{user_id}/email_aliases" = ["manage_managed_users"]
+"DELETE /users/{user_id}/email_aliases/{email_alias_id}" = ["manage_managed_users"]
+"GET /users/{user_id}/memberships" = ["manage_groups"]
+"POST /invites" = ["manage_managed_users"]
+"GET /invites/{invite_id}" = ["manage_managed_users"]
+"GET /groups" = ["manage_groups"]
+"POST /groups" = ["manage_groups"]
+"GET /groups/{group_id}" = ["manage_groups"]
+"PUT /groups/{group_id}" = ["manage_groups"]
+"DELETE /groups/{group_id}" = ["manage_groups"]
+"GET /groups/{group_id}/memberships" = ["manage_groups"]
+"GET /groups/{group_id}/collaborations" = ["manage_groups"]
+"POST /group_memberships" = ["manage_groups"]
+"GET /group_memberships/{group_membership_id}" = ["manage_groups"]
+"PUT /group_memberships/{group_membership_id}" = ["manage_groups"]
+"DELETE /group_memberships/{group_membership_id}" = ["manage_groups"]
+"GET /events" = ["root_readonly"]
+"GET /collections" = ["root_readonly"]
+"GET /collections/{collection_id}/items" = ["root_readonly"]
+"GET /collections/{collection_id}" = ["root_readonly"]
+"GET /recent_items" = ["root_readonly"]
+"GET /device_pinners/{device_pinner_id}" = ["manage_enterprise_properties"]
+"DELETE /device_pinners/{device_pinner_id}" = ["manage_enterprise_properties"]
+"GET /enterprises/{enterprise_id}/device_pinners" = ["manage_enterprise_properties"]
+"GET /terms_of_services" = ["manage_enterprise_properties"]
+"POST /terms_of_services" = ["manage_enterprise_properties"]
+"GET /terms_of_services/{terms_of_service_id}" = ["manage_enterprise_properties"]
+"PUT /terms_of_services/{terms_of_service_id}" = ["manage_enterprise_properties"]
+"GET /terms_of_service_user_statuses" = ["manage_enterprise_properties"]
+"POST /terms_of_service_user_statuses" = ["manage_enterprise_properties"]
+"PUT /terms_of_service_user_statuses/{terms_of_service_user_status_id}" = ["manage_enterprise_properties"]
+"GET /collaboration_whitelist_entries" = ["manage_enterprise_properties"]
+"POST /collaboration_whitelist_entries" = ["manage_enterprise_properties"]
+"GET /collaboration_whitelist_entries/{collaboration_whitelist_entry_id}" = ["manage_enterprise_properties"]
+"DELETE /collaboration_whitelist_entries/{collaboration_whitelist_entry_id}" = ["manage_enterprise_properties"]
+"GET /collaboration_whitelist_exempt_targets" = ["manage_enterprise_properties"]
+"POST /collaboration_whitelist_exempt_targets" = ["manage_enterprise_properties"]
+"GET /collaboration_whitelist_exempt_targets/{collaboration_whitelist_exempt_target_id}" = ["manage_enterprise_properties"]
+"DELETE /collaboration_whitelist_exempt_targets/{collaboration_whitelist_exempt_target_id}" = ["manage_enterprise_properties"]
+"POST /sign_requests/{sign_request_id}/cancel" = ["sign_requests.readwrite"]
+"POST /sign_requests/{sign_request_id}/resend" = ["sign_requests.readwrite"]
+"GET /sign_requests/{sign_request_id}" = ["sign_requests.readwrite"]
+"GET /sign_requests" = ["sign_requests.readwrite"]
+"POST /sign_requests" = ["sign_requests.readwrite"]
+"GET /workflows" = ["manage_triggers"]
+"POST /workflows/{workflow_id}/start" = ["manage_triggers"]
+"GET /sign_templates" = ["sign_requests.readwrite"]
+"GET /sign_templates/{template_id}" = ["sign_requests.readwrite"]
+"POST /ai/ask" = ["ai.readwrite"]
+"POST /ai/text_gen" = ["ai.readwrite"]
+"GET /ai_agent_default" = ["ai.readwrite"]
+"POST /ai/extract" = ["ai.readwrite"]
+"POST /ai/extract_structured" = ["ai.readwrite"]
+"GET /ai_agents" = ["ai.readwrite"]
+"POST /ai_agents" = ["ai.readwrite"]
+"PUT /ai_agents/{agent_id}" = ["ai.readwrite"]
+"GET /ai_agents/{agent_id}" = ["ai.readwrite"]
+"DELETE /ai_agents/{agent_id}" = ["ai.readwrite"]
+"POST /metadata_taxonomies" = ["root_readwrite"]
+"GET /metadata_taxonomies/{namespace}" = ["root_readonly"]
+"GET /metadata_taxonomies/{namespace}/{taxonomy_key}" = ["root_readonly"]
+"PATCH /metadata_taxonomies/{namespace}/{taxonomy_key}" = ["root_readwrite"]
+"DELETE /metadata_taxonomies/{namespace}/{taxonomy_key}" = ["root_readwrite"]
+"POST /metadata_taxonomies/{namespace}/{taxonomy_key}/levels" = ["root_readwrite"]
+"PATCH /metadata_taxonomies/{namespace}/{taxonomy_key}/levels/{level_index}" = ["root_readwrite"]
+"POST /metadata_taxonomies/{namespace}/{taxonomy_key}/levels:append" = ["root_readwrite"]
+"POST /metadata_taxonomies/{namespace}/{taxonomy_key}/levels:trim" = ["root_readwrite"]
+"GET /metadata_taxonomies/{namespace}/{taxonomy_key}/nodes" = ["root_readonly"]
+"POST /metadata_taxonomies/{namespace}/{taxonomy_key}/nodes" = ["root_readwrite"]
+"GET /metadata_taxonomies/{namespace}/{taxonomy_key}/nodes/{node_id}" = ["root_readonly"]
+"PATCH /metadata_taxonomies/{namespace}/{taxonomy_key}/nodes/{node_id}" = ["root_readwrite"]
+"DELETE /metadata_taxonomies/{namespace}/{taxonomy_key}/nodes/{node_id}" = ["root_readwrite"]
+"GET /metadata_templates/{namespace}/{template_key}/fields/{field_key}/options" = ["root_readonly"]
+"GET /hubs" = ["root_readonly"]
+"POST /hubs" = ["root_readwrite"]
+"GET /hubs/{hub_id}" = ["root_readonly"]
+"PUT /hubs/{hub_id}" = ["root_readwrite"]
+"DELETE /hubs/{hub_id}" = ["root_readwrite"]
+"POST /hubs/{hub_id}/copy" = ["root_readwrite"]
+"GET /hub_collaborations" = ["root_readonly"]
+"POST /hub_collaborations" = ["root_readwrite"]
+"GET /hub_collaborations/{hub_collaboration_id}" = ["root_readonly"]
+"PUT /hub_collaborations/{hub_collaboration_id}" = ["root_readwrite"]
+"DELETE /hub_collaborations/{hub_collaboration_id}" = ["root_readwrite"]
+"GET /hub_items" = ["root_readonly"]
+"GET /hub_document_pages" = ["root_readonly"]
+"GET /hub_document_blocks" = ["root_readonly"]
+"GET /shield_lists" = ["manage_enterprise_properties"]
+"POST /shield_lists" = ["manage_enterprise_properties"]
+"GET /shield_lists/{shield_list_id}" = ["manage_enterprise_properties"]
+"DELETE /shield_lists/{shield_list_id}" = ["manage_enterprise_properties"]
+"PUT /shield_lists/{shield_list_id}" = ["manage_enterprise_properties"]
+"POST /notes/convert" = ["root_readwrite"]
+"POST /document_splits" = ["root_readwrite"]
+"GET /document_splits" = ["root_readonly"]
+"GET /document_splits/{document_split_id}" = ["root_readonly"]
+"POST /query" = ["root_readonly"]
+"POST /query_insights" = ["root_readonly"]
+
+[effects]
+"POST /metadata_queries/execute_read" = "read"
+"POST /query" = "read"
+"POST /query_insights" = "read"
+
+[inputs]
+# Valeur sans type déclaré : texte, nombre, liste ou objet
+untyped_values = true
+# Lien partagé et son mot de passe (boxapi), curseur au choix (usemarker : rang seul), liens
+# partagés des résultats d'une recherche, filtre de métadonnées écrit en JSON dans l'adresse
+# (metadata_search le remplace), et filtres de la corbeille dont la description dit deux choses
+# contraires (listes à virgules, ou répétées) : jamais offerts
+headers_omitted = ["boxapi", "x-rep-hints", "if-none-match"]
+query_omitted = ["usemarker", "include_recent_shared_links", "mdfilters", "deleter_user_ids", "deleted_at_range"]
+# Listes sans explode, lues par Box en texte à virgules
+comma_lists = true
+merge_alternatives = "all"
+
+# Lien partagé et son mot de passe, dépôt par courriel, mot de passe d'un signataire, adresse de
+# signature intégrée à une autre application, préparation du document par une adresse personnelle
+[inputs.body_omitted]
+"PUT /files/{file_id}" = ["shared_link"]
+"PUT /folders/{folder_id}" = ["shared_link", "folder_upload_email"]
+"PUT /web_links/{web_link_id}" = ["shared_link"]
+"POST /folders" = ["folder_upload_email"]
+"POST /sign_requests" = ["is_document_preparation_needed", "signers/password", "signers/embed_url_external_user_id"]
+
+[inputs.defaults.hub_list]
+box_version = "2025.0"
+
+[inputs.defaults.hub_create]
+box_version = "2025.0"
+
+[inputs.defaults.hub_get]
+box_version = "2025.0"
+
+[inputs.defaults.hub_update]
+box_version = "2025.0"
+
+[inputs.defaults.hub_delete]
+box_version = "2025.0"
+
+[inputs.defaults.hub_copy]
+box_version = "2025.0"
+
+[inputs.defaults.hub_collaboration_list]
+box_version = "2025.0"
+
+[inputs.defaults.hub_collaboration_create]
+box_version = "2025.0"
+
+[inputs.defaults.hub_collaboration_get]
+box_version = "2025.0"
+
+[inputs.defaults.hub_collaboration_update]
+box_version = "2025.0"
+
+[inputs.defaults.hub_collaboration_delete]
+box_version = "2025.0"
+
+[inputs.defaults.hub_item_list]
+box_version = "2025.0"
+
+[inputs.defaults.hub_document_page_list]
+box_version = "2025.0"
+
+[inputs.defaults.hub_document_block_list]
+box_version = "2025.0"
+
+[inputs.defaults.shield_list_list]
+box_version = "2025.0"
+
+[inputs.defaults.shield_list_create]
+box_version = "2025.0"
+
+[inputs.defaults.shield_list_get]
+box_version = "2025.0"
+
+[inputs.defaults.shield_list_delete]
+box_version = "2025.0"
+
+[inputs.defaults.shield_list_update]
+box_version = "2025.0"
+
+[inputs.defaults.note_convert]
+box_version = "2026.0"
+
+[inputs.defaults.document_split_create]
+box_version = "2026.0"
+
+[inputs.defaults.document_split_list]
+box_version = "2026.0"
+
+[inputs.defaults.document_split_get]
+box_version = "2026.0"
+
+[inputs.defaults.content_query]
+box_version = "2026.0"
+
+[inputs.defaults.content_query_aggregate]
+box_version = "2026.0"
+
+# Lien partagé entier (adresse, adresse personnalisée, réglages du mot de passe et du code à usage
+# unique), adresses signées de téléchargement et d'aperçu, rendus d'un fichier, adresse électronique
+# de dépôt d'un dossier, adresses personnelles de signature et mot de passe d'un signataire
+[secrets]
+redact = ["shared_link", "download_url", "embed_url", "iframeable_embed_url", "prepare_url", "ready_sign_link", "expiring_embed_link", "folder_upload_email", "representations", "authenticated_download_url", "access_token", "one_time_passcode", "password", "vanity_url", "vanity_name", "accessible_via_shared_link", "interaction_shared_link"]
+
+[secrets.exceptions]
+url = "adresse enregistrée dans un lien web, sa donnée même ; les adresses d'un lien partagé, d'un aperçu signé et des rendus d'un fichier sont retirées avec l'objet qui les porte"
+
+[pagination.operations]
+# Contenu d'un dossier : folder_item_list ; rang d'au plus 9 999 (limite de Box)
+folder_get = { style = "none" }
+file_collaboration_list = { style = "cursor_param", param = "marker", next = "/next_marker" }
+file_comment_list = { style = "offset_limit", param = "offset", size = "input.limit", total = "/total_count" }
+file_version_list = { style = "offset_limit", param = "offset", size = "input.limit", total = "/total_count" }
+folder_item_list = { style = "offset_limit", param = "offset", size = "input.limit", total = "/total_count" }
+folder_collaboration_list = { style = "cursor_param", param = "marker", next = "/next_marker" }
+trash_item_list = { style = "offset_limit", param = "offset", size = "input.limit", total = "/total_count" }
+metadata_template_by_instance_list = { style = "cursor_param", param = "marker", next = "/next_marker" }
+global_metadata_template_list = { style = "cursor_param", param = "marker", next = "/next_marker" }
+enterprise_metadata_template_list = { style = "cursor_param", param = "marker", next = "/next_marker" }
+metadata_cascade_policy_list = { style = "cursor_param", param = "marker", next = "/next_marker" }
+metadata_search = { style = "body_cursor", field = "marker", next = "/next_marker" }
+pending_collaboration_list = { style = "offset_limit", param = "offset", size = "input.limit", total = "/total_count" }
+content_search = { style = "offset_limit", param = "offset", size = "input.limit", total = "/total_count" }
+user_list = { style = "offset_limit", param = "offset", size = "input.limit", total = "/total_count" }
+user_membership_list = { style = "offset_limit", param = "offset", size = "input.limit", total = "/total_count" }
+group_list = { style = "offset_limit", param = "offset", size = "input.limit", total = "/total_count" }
+group_membership_list = { style = "offset_limit", param = "offset", size = "input.limit", total = "/total_count" }
+group_collaboration_list = { style = "offset_limit", param = "offset", size = "input.limit", total = "/total_count" }
+collection_list = { style = "offset_limit", param = "offset", size = "input.limit", total = "/total_count" }
+collection_item_list = { style = "offset_limit", param = "offset", size = "input.limit", total = "/total_count" }
+recent_item_list = { style = "cursor_param", param = "marker", next = "/next_marker" }
+enterprise_device_pinner_list = { style = "cursor_param", param = "marker", next = "/next_marker" }
+allowed_domain_list = { style = "cursor_param", param = "marker", next = "/next_marker" }
+domain_exemption_list = { style = "cursor_param", param = "marker", next = "/next_marker" }
+sign_request_list = { style = "cursor_param", param = "marker", next = "/next_marker" }
+workflow_list = { style = "cursor_param", param = "marker", next = "/next_marker" }
+sign_template_list = { style = "cursor_param", param = "marker", next = "/next_marker" }
+ai_agent_list = { style = "cursor_param", param = "marker", next = "/next_marker" }
+metadata_taxonomy_list = { style = "cursor_param", param = "marker", next = "/next_marker" }
+metadata_taxonomy_node_list = { style = "cursor_param", param = "marker", next = "/next_marker" }
+metadata_template_field_option_list = { style = "cursor_param", param = "marker", next = "/next_marker" }
+hub_list = { style = "cursor_param", param = "marker", next = "/next_marker" }
+hub_collaboration_list = { style = "cursor_param", param = "marker", next = "/next_marker" }
+hub_item_list = { style = "cursor_param", param = "marker", next = "/next_marker" }
+hub_document_page_list = { style = "cursor_param", param = "marker", next = "/next_marker" }
+hub_document_block_list = { style = "cursor_param", param = "marker", next = "/next_marker" }
+document_split_list = { style = "cursor_param", param = "marker", next = "/next_marker" }
+content_query = { style = "body_cursor", field = "marker", next = "/next_marker" }
+
+[output.operations]
+file_collaboration_list = { pointer = "/entries", key = "collaborations" }
+folder_collaboration_list = { pointer = "/entries", key = "collaborations" }
+metadata_template_by_instance_list = { pointer = "/entries", key = "instances" }
+global_metadata_template_list = { pointer = "/entries", key = "templates" }
+enterprise_metadata_template_list = { pointer = "/entries", key = "templates" }
+metadata_cascade_policy_list = { pointer = "/entries", key = "policies" }
+metadata_search = { pointer = "/entries", key = "items" }
+recent_item_list = { pointer = "/entries", key = "items" }
+enterprise_device_pinner_list = { pointer = "/entries", key = "pinners" }
+allowed_domain_list = { pointer = "/entries", key = "domains" }
+domain_exemption_list = { pointer = "/entries", key = "exemptions" }
+sign_request_list = { pointer = "/entries", key = "requests" }
+workflow_list = { pointer = "/entries", key = "workflows" }
+sign_template_list = { pointer = "/entries", key = "templates" }
+ai_agent_list = { pointer = "/entries", key = "agents" }
+metadata_taxonomy_list = { pointer = "/entries", key = "taxonomies" }
+metadata_taxonomy_node_list = { pointer = "/entries", key = "nodes" }
+metadata_template_field_option_list = { pointer = "/entries", key = "options" }
+hub_list = { pointer = "/entries", key = "hubs" }
+hub_collaboration_list = { pointer = "/entries", key = "collaborations" }
+hub_item_list = { pointer = "/entries", key = "items" }
+hub_document_page_list = { pointer = "/entries", key = "pages" }
+hub_document_block_list = { pointer = "/entries", key = "blocks" }
+document_split_list = { pointer = "/entries", key = "splits" }
+content_query = { pointer = "/entries", key = "items" }
+
+[writes]
+# Tous les fichiers d'une personne remis à une autre ; niveau d'une taxonomie et ses nœuds retirés
+sensitive = ["user_content_transfer", "metadata_taxonomy_level_trim"]
+
+[cases]
+auth = "oauth2_code"
+
+[cases.input.user_create]
+phone = "+33123456789"
+
+[cases.input.user_update]
+phone = "+33123456789"
+
+[cases.input.shield_list_get]
+shield_list_id = "90fb0e17-c332-40ed-b4f9-fa8908fbbb24"
+
+[cases.input.shield_list_update]
+shield_list_id = "90fb0e17-c332-40ed-b4f9-fa8908fbbb24"
+
+[cases.input.shield_list_delete]
+shield_list_id = "90fb0e17-c332-40ed-b4f9-fa8908fbbb24"
+
+[cases.input.sign_request_create]
+signers = [{ email = "camille@exemple.test", role = "signer", login_required = false, order = 1, verification_phone_number = "+33612345678" }]
+
+[cases.input.content_search]
+query = "devis toiture"
+file_extensions = "pdf,docx"
+created_at_range = "2026-01-01T00:00:00Z,2026-06-30T23:59:59Z"
+ancestor_folder_ids = "4353455,6235252"
+type = "file"
+limit = 50
+
+[cases.input.metadata_taxonomy_node_list]
+namespace = "enterprise_123456"
+taxonomy_key = "geography"
+level = [1, 2]
+limit = 50
+
+# Personne réelle nommée par les exemples de Box remplacée
+[cases.replace]
+"Aaron Levie" = "Camille Exemple"
+
+[test]
+operation = "user_whoami"
+
+[whoami]
+operation = "user_whoami"
+
+# Libellés français (relus ; glossaire : scripts/connect/glossaire.toml)
+[labels_fr]
+ai_agent_create = "Créer un agent Box AI"
+ai_agent_default_get = "Lire l'agent par défaut de Box AI"
+ai_agent_delete = "Supprimer un agent Box AI"
+ai_agent_get = "Lire un agent Box AI"
+ai_agent_list = "Lister les agents Box AI"
+ai_agent_update = "Modifier un agent Box AI"
+ai_metadata_extract = "Extraire des informations d'un fichier par Box AI"
+ai_question_ask = "Poser une question à Box AI sur des fichiers"
+ai_structured_extract = "Extraire des champs structurés d'un fichier par Box AI"
+ai_text_generate = "Rédiger un texte par Box AI"
+allowed_domain_create = "Autoriser un domaine à collaborer"
+allowed_domain_delete = "Retirer un domaine autorisé à collaborer"
+allowed_domain_get = "Lire un domaine autorisé à collaborer"
+allowed_domain_list = "Lister les domaines autorisés à collaborer"
+collaboration_create = "Partager un fichier ou un dossier avec une personne ou un groupe"
+collaboration_delete = "Retirer une collaboration"
+collaboration_get = "Lire une collaboration"
+collaboration_update = "Modifier une collaboration"
+collection_get = "Lire une collection"
+collection_item_list = "Lister les éléments d'une collection"
+collection_list = "Lister les collections (favoris)"
+comment_create = "Commenter un fichier"
+comment_delete = "Supprimer un commentaire"
+comment_get = "Lire un commentaire"
+comment_update = "Modifier un commentaire"
+content_query = "Interroger le contenu et ses métadonnées"
+content_query_aggregate = "Regrouper et compter le contenu et ses métadonnées"
+content_search = "Rechercher des fichiers, des dossiers et des liens web"
+device_pinner_delete = "Retirer un appareil enregistré"
+device_pinner_get = "Lire un appareil enregistré"
+document_split_create = "Découper un document en plusieurs fichiers"
+document_split_get = "Lire un découpage de document"
+document_split_list = "Lister les découpages de documents"
+domain_exemption_create = "Dispenser une personne de la liste des domaines autorisés"
+domain_exemption_delete = "Retirer la dispense d'une personne à la liste des domaines autorisés"
+domain_exemption_get = "Lire une dispense à la liste des domaines autorisés"
+domain_exemption_list = "Lister les personnes dispensées de la liste des domaines autorisés"
+enterprise_device_pinner_list = "Lister les appareils enregistrés de l'entreprise"
+enterprise_invite_create = "Inviter une personne à rejoindre l'entreprise"
+enterprise_invite_get = "Lire l'état d'une invitation à rejoindre l'entreprise"
+enterprise_metadata_template_list = "Lister les modèles de métadonnées de l'entreprise"
+event_list = "Lister les événements de la personne ou de l'entreprise"
+file_classification_add = "Classer un fichier"
+file_classification_delete = "Retirer le classement d'un fichier"
+file_classification_get = "Lire le classement d'un fichier"
+file_collaboration_list = "Lister les collaborations d'un fichier"
+file_comment_list = "Lister les commentaires d'un fichier"
+file_copy = "Copier un fichier"
+file_delete = "Supprimer un fichier"
+file_get = "Lire la fiche d'un fichier"
+file_metadata_create = "Ajouter des métadonnées à un fichier"
+file_metadata_delete = "Retirer des métadonnées d'un fichier"
+file_metadata_get = "Lire des métadonnées d'un fichier"
+file_metadata_list = "Lister les métadonnées d'un fichier"
+file_restore = "Restaurer un fichier de la corbeille"
+file_task_list = "Lister les tâches d'un fichier"
+file_trash_delete = "Supprimer définitivement un fichier de la corbeille"
+file_trash_get = "Lire un fichier de la corbeille"
+file_update = "Modifier la fiche d'un fichier, le déplacer ou le verrouiller"
+file_version_delete = "Supprimer une version d'un fichier"
+file_version_get = "Lire une version d'un fichier"
+file_version_list = "Lister les anciennes versions d'un fichier"
+file_version_promote = "Rétablir une ancienne version d'un fichier"
+file_version_restore = "Restaurer une version supprimée d'un fichier"
+file_watermark_delete = "Retirer le filigrane d'un fichier"
+file_watermark_get = "Lire le filigrane d'un fichier"
+file_watermark_set = "Poser un filigrane sur un fichier"
+folder_classification_add = "Classer un dossier"
+folder_classification_delete = "Retirer le classement d'un dossier"
+folder_classification_get = "Lire le classement d'un dossier"
+folder_collaboration_list = "Lister les collaborations d'un dossier"
+folder_copy = "Copier un dossier"
+folder_create = "Créer un dossier"
+folder_delete = "Supprimer un dossier"
+folder_get = "Lire la fiche d'un dossier"
+folder_item_list = "Lister le contenu d'un dossier"
+folder_lock_create = "Verrouiller un dossier"
+folder_lock_delete = "Retirer le verrou d'un dossier"
+folder_lock_list = "Lister les verrous d'un dossier"
+folder_metadata_create = "Ajouter des métadonnées à un dossier"
+folder_metadata_delete = "Retirer des métadonnées d'un dossier"
+folder_metadata_get = "Lire des métadonnées d'un dossier"
+folder_metadata_list = "Lister les métadonnées d'un dossier"
+folder_restore = "Restaurer un dossier de la corbeille"
+folder_trash_delete = "Supprimer définitivement un dossier de la corbeille"
+folder_trash_get = "Lire un dossier de la corbeille"
+folder_update = "Modifier un dossier ou le déplacer"
+folder_watermark_delete = "Retirer le filigrane d'un dossier"
+folder_watermark_get = "Lire le filigrane d'un dossier"
+folder_watermark_set = "Poser un filigrane sur un dossier"
+global_metadata_template_list = "Lister les modèles de métadonnées communs à Box"
+group_collaboration_list = "Lister les collaborations d'un groupe"
+group_create = "Créer un groupe"
+group_delete = "Supprimer un groupe"
+group_get = "Lire un groupe"
+group_list = "Lister les groupes de l'entreprise"
+group_membership_create = "Ajouter une personne à un groupe"
+group_membership_delete = "Retirer une personne d'un groupe"
+group_membership_get = "Lire l'appartenance d'une personne à un groupe"
+group_membership_list = "Lister les membres d'un groupe"
+group_membership_update = "Modifier l'appartenance d'une personne à un groupe"
+group_update = "Modifier un groupe"
+hub_collaboration_create = "Partager un Box Hub avec une personne ou un groupe"
+hub_collaboration_delete = "Retirer une collaboration d'un Box Hub"
+hub_collaboration_get = "Lire une collaboration d'un Box Hub"
+hub_collaboration_list = "Lister les collaborations d'un Box Hub"
+hub_collaboration_update = "Modifier une collaboration d'un Box Hub"
+hub_copy = "Copier un Box Hub"
+hub_create = "Créer un Box Hub"
+hub_delete = "Supprimer un Box Hub"
+hub_document_block_list = "Lister les blocs d'une page d'un Box Hub"
+hub_document_page_list = "Lister les pages d'un Box Hub"
+hub_get = "Lire un Box Hub"
+hub_item_list = "Lister les éléments d'un Box Hub"
+hub_list = "Lister les Box Hubs"
+hub_update = "Modifier un Box Hub"
+metadata_cascade_policy_apply = "Appliquer une cascade de métadonnées au contenu d'un dossier"
+metadata_cascade_policy_create = "Créer une cascade de métadonnées sur un dossier"
+metadata_cascade_policy_delete = "Supprimer une cascade de métadonnées"
+metadata_cascade_policy_get = "Lire une cascade de métadonnées"
+metadata_cascade_policy_list = "Lister les cascades de métadonnées d'un dossier"
+metadata_search = "Rechercher des fichiers et des dossiers par leurs métadonnées"
+metadata_taxonomy_create = "Créer une taxonomie de métadonnées"
+metadata_taxonomy_delete = "Supprimer une taxonomie de métadonnées"
+metadata_taxonomy_get = "Lire une taxonomie de métadonnées"
+metadata_taxonomy_level_append = "Ajouter un niveau à une taxonomie"
+metadata_taxonomy_level_create = "Créer les niveaux d'une taxonomie"
+metadata_taxonomy_level_trim = "Retirer le dernier niveau d'une taxonomie"
+metadata_taxonomy_level_update = "Modifier un niveau d'une taxonomie"
+metadata_taxonomy_list = "Lister les taxonomies de métadonnées d'un espace de noms"
+metadata_taxonomy_node_create = "Créer un nœud d'une taxonomie"
+metadata_taxonomy_node_delete = "Supprimer un nœud d'une taxonomie"
+metadata_taxonomy_node_get = "Lire un nœud d'une taxonomie"
+metadata_taxonomy_node_list = "Lister les nœuds d'une taxonomie"
+metadata_taxonomy_node_update = "Modifier un nœud d'une taxonomie"
+metadata_taxonomy_update = "Modifier une taxonomie de métadonnées"
+metadata_template_by_instance_list = "Trouver le modèle de métadonnées d'une fiche de métadonnées"
+metadata_template_create = "Créer un modèle de métadonnées"
+metadata_template_delete = "Supprimer un modèle de métadonnées"
+metadata_template_field_option_list = "Lister les options d'un champ de taxonomie d'un modèle de métadonnées"
+metadata_template_find = "Trouver un modèle de métadonnées par son identifiant"
+metadata_template_get = "Lire un modèle de métadonnées"
+note_convert = "Convertir un document en Box Note"
+pending_collaboration_list = "Lister les invitations de collaboration en attente"
+recent_item_list = "Lister les éléments récemment ouverts"
+shield_list_create = "Créer une liste Box Shield"
+shield_list_delete = "Supprimer une liste Box Shield"
+shield_list_get = "Lire une liste Box Shield"
+shield_list_list = "Lister les listes Box Shield"
+shield_list_update = "Modifier une liste Box Shield"
+sign_request_cancel = "Annuler une demande de signature"
+sign_request_create = "Créer une demande de signature"
+sign_request_get = "Lire une demande de signature"
+sign_request_list = "Lister les demandes de signature"
+sign_request_resend = "Relancer les signataires d'une demande de signature"
+sign_template_get = "Lire un modèle de demande de signature"
+sign_template_list = "Lister les modèles de demande de signature"
+task_assignment_create = "Affecter une tâche à une personne"
+task_assignment_delete = "Retirer l'affectation d'une tâche"
+task_assignment_get = "Lire l'affectation d'une tâche"
+task_assignment_list = "Lister les affectations d'une tâche"
+task_assignment_update = "Modifier l'affectation d'une tâche ou y répondre"
+task_create = "Créer une tâche sur un fichier"
+task_delete = "Supprimer une tâche"
+task_get = "Lire une tâche"
+task_update = "Modifier une tâche"
+terms_of_service_create = "Créer des conditions d'utilisation"
+terms_of_service_get = "Lire des conditions d'utilisation"
+terms_of_service_list = "Lister les conditions d'utilisation"
+terms_of_service_status_create = "Enregistrer la réponse d'une personne aux conditions d'utilisation"
+terms_of_service_status_list = "Lister les réponses aux conditions d'utilisation"
+terms_of_service_status_update = "Modifier la réponse d'une personne aux conditions d'utilisation"
+terms_of_service_update = "Modifier des conditions d'utilisation"
+trash_item_list = "Lister le contenu de la corbeille"
+user_avatar_delete = "Supprimer la photographie d'une personne"
+user_content_transfer = "Transférer tous les fichiers d'un utilisateur à un autre"
+user_create = "Créer un utilisateur"
+user_delete = "Supprimer un utilisateur"
+user_email_alias_create = "Ajouter une adresse électronique secondaire à un utilisateur"
+user_email_alias_delete = "Supprimer une adresse électronique secondaire d'un utilisateur"
+user_email_alias_list = "Lister les adresses électroniques secondaires d'un utilisateur"
+user_get = "Lire un utilisateur"
+user_list = "Lister les utilisateurs de l'entreprise"
+user_membership_list = "Lister les groupes d'un utilisateur"
+user_update = "Modifier un utilisateur"
+web_link_create = "Créer un lien web"
+web_link_delete = "Supprimer un lien web"
+web_link_get = "Lire un lien web"
+web_link_restore = "Restaurer un lien web de la corbeille"
+web_link_trash_delete = "Supprimer définitivement un lien web de la corbeille"
+web_link_trash_get = "Lire un lien web de la corbeille"
+web_link_update = "Modifier un lien web"
+workflow_list = "Lister les processus Box Relay d'un dossier"
+workflow_start = "Démarrer un processus Box Relay"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /ai_agents/{agent_id}" = "ai_agent_delete"
+"DELETE /collaboration_whitelist_entries/{collaboration_whitelist_entry_id}" = "allowed_domain_delete"
+"DELETE /collaboration_whitelist_exempt_targets/{collaboration_whitelist_exempt_target_id}" = "domain_exemption_delete"
+"DELETE /collaborations/{collaboration_id}" = "collaboration_delete"
+"DELETE /comments/{comment_id}" = "comment_delete"
+"DELETE /device_pinners/{device_pinner_id}" = "device_pinner_delete"
+"DELETE /files/{file_id}" = "file_delete"
+"DELETE /files/{file_id}/metadata/enterprise/securityClassification-6VMVochwUWo" = "file_classification_delete"
+"DELETE /files/{file_id}/metadata/{scope}/{template_key}" = "file_metadata_delete"
+"DELETE /files/{file_id}/trash" = "file_trash_delete"
+"DELETE /files/{file_id}/versions/{file_version_id}" = "file_version_delete"
+"DELETE /files/{file_id}/watermark" = "file_watermark_delete"
+"DELETE /folder_locks/{folder_lock_id}" = "folder_lock_delete"
+"DELETE /folders/{folder_id}" = "folder_delete"
+"DELETE /folders/{folder_id}/metadata/enterprise/securityClassification-6VMVochwUWo" = "folder_classification_delete"
+"DELETE /folders/{folder_id}/metadata/{scope}/{template_key}" = "folder_metadata_delete"
+"DELETE /folders/{folder_id}/trash" = "folder_trash_delete"
+"DELETE /folders/{folder_id}/watermark" = "folder_watermark_delete"
+"DELETE /group_memberships/{group_membership_id}" = "group_membership_delete"
+"DELETE /groups/{group_id}" = "group_delete"
+"DELETE /hub_collaborations/{hub_collaboration_id}" = "hub_collaboration_delete"
+"DELETE /hubs/{hub_id}" = "hub_delete"
+"DELETE /metadata_cascade_policies/{metadata_cascade_policy_id}" = "metadata_cascade_policy_delete"
+"DELETE /metadata_taxonomies/{namespace}/{taxonomy_key}" = "metadata_taxonomy_delete"
+"DELETE /metadata_taxonomies/{namespace}/{taxonomy_key}/nodes/{node_id}" = "metadata_taxonomy_node_delete"
+"DELETE /metadata_templates/{scope}/{template_key}/schema" = "metadata_template_delete"
+"DELETE /shield_lists/{shield_list_id}" = "shield_list_delete"
+"DELETE /task_assignments/{task_assignment_id}" = "task_assignment_delete"
+"DELETE /tasks/{task_id}" = "task_delete"
+"DELETE /users/{user_id}" = "user_delete"
+"DELETE /users/{user_id}/avatar" = "user_avatar_delete"
+"DELETE /users/{user_id}/email_aliases/{email_alias_id}" = "user_email_alias_delete"
+"DELETE /web_links/{web_link_id}" = "web_link_delete"
+"DELETE /web_links/{web_link_id}/trash" = "web_link_trash_delete"
+"GET /ai_agent_default" = "ai_agent_default_get"
+"GET /ai_agents" = "ai_agent_list"
+"GET /ai_agents/{agent_id}" = "ai_agent_get"
+"GET /collaboration_whitelist_entries" = "allowed_domain_list"
+"GET /collaboration_whitelist_entries/{collaboration_whitelist_entry_id}" = "allowed_domain_get"
+"GET /collaboration_whitelist_exempt_targets" = "domain_exemption_list"
+"GET /collaboration_whitelist_exempt_targets/{collaboration_whitelist_exempt_target_id}" = "domain_exemption_get"
+"GET /collaborations" = "pending_collaboration_list"
+"GET /collaborations/{collaboration_id}" = "collaboration_get"
+"GET /collections" = "collection_list"
+"GET /collections/{collection_id}" = "collection_get"
+"GET /collections/{collection_id}/items" = "collection_item_list"
+"GET /comments/{comment_id}" = "comment_get"
+"GET /device_pinners/{device_pinner_id}" = "device_pinner_get"
+"GET /document_splits" = "document_split_list"
+"GET /document_splits/{document_split_id}" = "document_split_get"
+"GET /enterprises/{enterprise_id}/device_pinners" = "enterprise_device_pinner_list"
+"GET /events" = "event_list"
+"GET /files/{file_id}" = "file_get"
+"GET /files/{file_id}/collaborations" = "file_collaboration_list"
+"GET /files/{file_id}/comments" = "file_comment_list"
+"GET /files/{file_id}/metadata" = "file_metadata_list"
+"GET /files/{file_id}/metadata/enterprise/securityClassification-6VMVochwUWo" = "file_classification_get"
+"GET /files/{file_id}/metadata/{scope}/{template_key}" = "file_metadata_get"
+"GET /files/{file_id}/tasks" = "file_task_list"
+"GET /files/{file_id}/trash" = "file_trash_get"
+"GET /files/{file_id}/versions" = "file_version_list"
+"GET /files/{file_id}/versions/{file_version_id}" = "file_version_get"
+"GET /files/{file_id}/watermark" = "file_watermark_get"
+"GET /folder_locks" = "folder_lock_list"
+"GET /folders/trash/items" = "trash_item_list"
+"GET /folders/{folder_id}" = "folder_get"
+"GET /folders/{folder_id}/collaborations" = "folder_collaboration_list"
+"GET /folders/{folder_id}/items" = "folder_item_list"
+"GET /folders/{folder_id}/metadata" = "folder_metadata_list"
+"GET /folders/{folder_id}/metadata/enterprise/securityClassification-6VMVochwUWo" = "folder_classification_get"
+"GET /folders/{folder_id}/metadata/{scope}/{template_key}" = "folder_metadata_get"
+"GET /folders/{folder_id}/trash" = "folder_trash_get"
+"GET /folders/{folder_id}/watermark" = "folder_watermark_get"
+"GET /group_memberships/{group_membership_id}" = "group_membership_get"
+"GET /groups" = "group_list"
+"GET /groups/{group_id}" = "group_get"
+"GET /groups/{group_id}/collaborations" = "group_collaboration_list"
+"GET /groups/{group_id}/memberships" = "group_membership_list"
+"GET /hub_collaborations" = "hub_collaboration_list"
+"GET /hub_collaborations/{hub_collaboration_id}" = "hub_collaboration_get"
+"GET /hub_document_blocks" = "hub_document_block_list"
+"GET /hub_document_pages" = "hub_document_page_list"
+"GET /hub_items" = "hub_item_list"
+"GET /hubs" = "hub_list"
+"GET /hubs/{hub_id}" = "hub_get"
+"GET /invites/{invite_id}" = "enterprise_invite_get"
+"GET /metadata_cascade_policies" = "metadata_cascade_policy_list"
+"GET /metadata_cascade_policies/{metadata_cascade_policy_id}" = "metadata_cascade_policy_get"
+"GET /metadata_taxonomies/{namespace}" = "metadata_taxonomy_list"
+"GET /metadata_taxonomies/{namespace}/{taxonomy_key}" = "metadata_taxonomy_get"
+"GET /metadata_taxonomies/{namespace}/{taxonomy_key}/nodes" = "metadata_taxonomy_node_list"
+"GET /metadata_taxonomies/{namespace}/{taxonomy_key}/nodes/{node_id}" = "metadata_taxonomy_node_get"
+"GET /metadata_templates" = "metadata_template_by_instance_list"
+"GET /metadata_templates/enterprise" = "enterprise_metadata_template_list"
+"GET /metadata_templates/global" = "global_metadata_template_list"
+"GET /metadata_templates/{namespace}/{template_key}/fields/{field_key}/options" = "metadata_template_field_option_list"
+"GET /metadata_templates/{scope}/{template_key}/schema" = "metadata_template_get"
+"GET /metadata_templates/{template_id}" = "metadata_template_find"
+"GET /recent_items" = "recent_item_list"
+"GET /search" = "content_search"
+"GET /shield_lists" = "shield_list_list"
+"GET /shield_lists/{shield_list_id}" = "shield_list_get"
+"GET /sign_requests" = "sign_request_list"
+"GET /sign_requests/{sign_request_id}" = "sign_request_get"
+"GET /sign_templates" = "sign_template_list"
+"GET /sign_templates/{template_id}" = "sign_template_get"
+"GET /task_assignments/{task_assignment_id}" = "task_assignment_get"
+"GET /tasks/{task_id}" = "task_get"
+"GET /tasks/{task_id}/assignments" = "task_assignment_list"
+"GET /terms_of_service_user_statuses" = "terms_of_service_status_list"
+"GET /terms_of_services" = "terms_of_service_list"
+"GET /terms_of_services/{terms_of_service_id}" = "terms_of_service_get"
+"GET /users" = "user_list"
+"GET /users/{user_id}" = "user_get"
+"GET /users/{user_id}/email_aliases" = "user_email_alias_list"
+"GET /users/{user_id}/memberships" = "user_membership_list"
+"GET /web_links/{web_link_id}" = "web_link_get"
+"GET /web_links/{web_link_id}/trash" = "web_link_trash_get"
+"GET /workflows" = "workflow_list"
+"PATCH /metadata_taxonomies/{namespace}/{taxonomy_key}" = "metadata_taxonomy_update"
+"PATCH /metadata_taxonomies/{namespace}/{taxonomy_key}/levels/{level_index}" = "metadata_taxonomy_level_update"
+"PATCH /metadata_taxonomies/{namespace}/{taxonomy_key}/nodes/{node_id}" = "metadata_taxonomy_node_update"
+"POST /ai/ask" = "ai_question_ask"
+"POST /ai/extract" = "ai_metadata_extract"
+"POST /ai/extract_structured" = "ai_structured_extract"
+"POST /ai/text_gen" = "ai_text_generate"
+"POST /ai_agents" = "ai_agent_create"
+"POST /collaboration_whitelist_entries" = "allowed_domain_create"
+"POST /collaboration_whitelist_exempt_targets" = "domain_exemption_create"
+"POST /collaborations" = "collaboration_create"
+"POST /comments" = "comment_create"
+"POST /document_splits" = "document_split_create"
+"POST /files/{file_id}" = "file_restore"
+"POST /files/{file_id}/copy" = "file_copy"
+"POST /files/{file_id}/metadata/enterprise/securityClassification-6VMVochwUWo" = "file_classification_add"
+"POST /files/{file_id}/metadata/{scope}/{template_key}" = "file_metadata_create"
+"POST /files/{file_id}/versions/current" = "file_version_promote"
+"POST /folder_locks" = "folder_lock_create"
+"POST /folders" = "folder_create"
+"POST /folders/{folder_id}" = "folder_restore"
+"POST /folders/{folder_id}/copy" = "folder_copy"
+"POST /folders/{folder_id}/metadata/enterprise/securityClassification-6VMVochwUWo" = "folder_classification_add"
+"POST /folders/{folder_id}/metadata/{scope}/{template_key}" = "folder_metadata_create"
+"POST /group_memberships" = "group_membership_create"
+"POST /groups" = "group_create"
+"POST /hub_collaborations" = "hub_collaboration_create"
+"POST /hubs" = "hub_create"
+"POST /hubs/{hub_id}/copy" = "hub_copy"
+"POST /invites" = "enterprise_invite_create"
+"POST /metadata_cascade_policies" = "metadata_cascade_policy_create"
+"POST /metadata_cascade_policies/{metadata_cascade_policy_id}/apply" = "metadata_cascade_policy_apply"
+"POST /metadata_queries/execute_read" = "metadata_search"
+"POST /metadata_taxonomies" = "metadata_taxonomy_create"
+"POST /metadata_taxonomies/{namespace}/{taxonomy_key}/levels" = "metadata_taxonomy_level_create"
+"POST /metadata_taxonomies/{namespace}/{taxonomy_key}/levels:append" = "metadata_taxonomy_level_append"
+"POST /metadata_taxonomies/{namespace}/{taxonomy_key}/levels:trim" = "metadata_taxonomy_level_trim"
+"POST /metadata_taxonomies/{namespace}/{taxonomy_key}/nodes" = "metadata_taxonomy_node_create"
+"POST /metadata_templates/schema" = "metadata_template_create"
+"POST /notes/convert" = "note_convert"
+"POST /query" = "content_query"
+"POST /query_insights" = "content_query_aggregate"
+"POST /shield_lists" = "shield_list_create"
+"POST /sign_requests" = "sign_request_create"
+"POST /sign_requests/{sign_request_id}/cancel" = "sign_request_cancel"
+"POST /sign_requests/{sign_request_id}/resend" = "sign_request_resend"
+"POST /task_assignments" = "task_assignment_create"
+"POST /tasks" = "task_create"
+"POST /terms_of_service_user_statuses" = "terms_of_service_status_create"
+"POST /terms_of_services" = "terms_of_service_create"
+"POST /users" = "user_create"
+"POST /users/{user_id}/email_aliases" = "user_email_alias_create"
+"POST /web_links" = "web_link_create"
+"POST /web_links/{web_link_id}" = "web_link_restore"
+"POST /workflows/{workflow_id}/start" = "workflow_start"
+"PUT /ai_agents/{agent_id}" = "ai_agent_update"
+"PUT /collaborations/{collaboration_id}" = "collaboration_update"
+"PUT /comments/{comment_id}" = "comment_update"
+"PUT /files/{file_id}" = "file_update"
+"PUT /files/{file_id}/versions/{file_version_id}" = "file_version_restore"
+"PUT /files/{file_id}/watermark" = "file_watermark_set"
+"PUT /folders/{folder_id}" = "folder_update"
+"PUT /folders/{folder_id}/watermark" = "folder_watermark_set"
+"PUT /group_memberships/{group_membership_id}" = "group_membership_update"
+"PUT /groups/{group_id}" = "group_update"
+"PUT /hub_collaborations/{hub_collaboration_id}" = "hub_collaboration_update"
+"PUT /hubs/{hub_id}" = "hub_update"
+"PUT /shield_lists/{shield_list_id}" = "shield_list_update"
+"PUT /task_assignments/{task_assignment_id}" = "task_assignment_update"
+"PUT /tasks/{task_id}" = "task_update"
+"PUT /terms_of_service_user_statuses/{terms_of_service_user_status_id}" = "terms_of_service_status_update"
+"PUT /terms_of_services/{terms_of_service_id}" = "terms_of_service_update"
+"PUT /users/{user_id}" = "user_update"
+"PUT /users/{user_id}/folders/0" = "user_content_transfer"
+"PUT /web_links/{web_link_id}" = "web_link_update"

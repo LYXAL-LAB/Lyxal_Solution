@@ -1,0 +1,45 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "enabled": true,
+    "list": [
+      "email1@example.com",
+      "example.com"
+    ]
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/v3/mail_settings/address_whitelist",
+    "query": {},
+    "body_json": {
+      "enabled": true,
+      "list": [
+        "email1@example.com",
+        "example.com"
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "enabled": true,
+      "list": [
+        "email1@example.com"
+      ]
+    }
+  },
+  "output": {
+    "enabled": true,
+    "list": [
+      "email1@example.com"
+    ]
+  }
+}

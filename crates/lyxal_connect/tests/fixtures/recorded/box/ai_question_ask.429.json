@@ -1,0 +1,51 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "ai.readwrite"
+  ],
+  "input": {
+    "mode": "multiple_item_qa",
+    "prompt": "What is the value provided by public APIs based on this document?",
+    "items": [
+      {
+        "id": "123",
+        "type": "file",
+        "content": "This is file content."
+      }
+    ],
+    "include_citations": true
+  },
+  "request": {
+    "method": "POST",
+    "path": "/2.0/ai/ask",
+    "query": {},
+    "body_json": {
+      "mode": "multiple_item_qa",
+      "prompt": "What is the value provided by public APIs based on this document?",
+      "items": [
+        {
+          "id": "123",
+          "type": "file",
+          "content": "This is file content."
+        }
+      ],
+      "include_citations": true
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "code": "rate_limited"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

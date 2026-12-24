@@ -324,6 +324,35 @@ class TemporaryAddress(unittest.TestCase):
         self.assertEqual(Workspace(self.SDL, SETTINGS + '\n[secrets]\nredact = ["url"]\n').run(), 0)
 
 
+class SuccessField(unittest.TestCase):
+    """Champ booléen de réussite d'une mutation (`[graphql] success_field`, Linear, lot C10 a)."""
+
+    SDL = SDL.replace("  ping: Boolean", "  thingDelete(id: ID!): DeletePayload!\n  thingMaybe(id: ID!): MaybePayload!\n  ping: Boolean", 1) + """
+type DeletePayload { success: Boolean! entityId: String! }
+type MaybePayload { success: Boolean entityId: String! }
+"""
+
+    def operations(self, line: str) -> dict:
+        workspace = Workspace(self.SDL, SETTINGS.replace("[services]", f"[graphql]\n{line}\n[services]"))
+        self.assertEqual(workspace.run(), 0)
+        self.cases, self.report = workspace.case, workspace.coverage()
+        return workspace.operations()
+
+    def test_success_field_is_read_as_a_success_code(self):
+        operations = self.operations('success_field = "success"')
+        self.assertEqual(operations["thing_delete"]["errors"], {"style": "success_code", "code": "/data/thingDelete/success", "success": True})
+        self.assertIs(self.cases("thing_delete")["response"]["body"]["data"]["thingDelete"]["success"], True)
+        # Champ facultatif, résultat sans le champ, requête : style GraphQL gardé ; userErrors garde sa lecture
+        self.assertEqual(operations["thing_maybe"]["errors"], {"style": "graphql_errors"})
+        self.assertEqual(operations["ping"]["errors"], {"style": "graphql_errors"})
+        self.assertEqual(operations["shop_get"]["errors"], {"style": "graphql_errors"})
+        self.assertEqual(operations["item_create"]["errors"]["style"], "graphql_errors")
+        self.assertIn("mutations dont la réussite est lue dans success ([graphql] success_field, style success_code) : 1", self.report)
+
+    def test_without_the_setting_nothing_changes(self):
+        self.assertEqual(self.operations("")["thing_delete"]["errors"], {"style": "graphql_errors"})
+
+
 class NestedConnections(unittest.TestCase):
     """Réglages de la PR B3 (Shopify) : connexions imbriquées écartées, taille de page par défaut."""
 

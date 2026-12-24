@@ -1,0 +1,59 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "from": "2006-01-02",
+    "to": "2006-01-02"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3/engagementquality/scores",
+    "query": {
+      "from": "2006-01-02",
+      "to": "2006-01-02"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "result": [
+        {
+          "score": 2,
+          "username": "jdoe123",
+          "date": "2006-01-02",
+          "user_id": "180",
+          "metrics": {
+            "engagement_recency": 4,
+            "open_rate": 1,
+            "bounce_classification": 2,
+            "bounce_rate": 4,
+            "spam_rate": 4
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "scores": [
+      {
+        "score": 2,
+        "username": "jdoe123",
+        "date": "2006-01-02",
+        "user_id": "180",
+        "metrics": {
+          "engagement_recency": 4,
+          "open_rate": 1,
+          "bounce_classification": 2,
+          "bounce_rate": 4,
+          "spam_rate": 4
+        }
+      }
+    ]
+  }
+}

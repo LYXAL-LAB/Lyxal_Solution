@@ -1,0 +1,53 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "page_size": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3/templates",
+    "query": {
+      "page_size": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "result": [
+        {
+          "id": "fae7c985-eb92-4b47-9987-28ec29dbc698",
+          "name": "example_name",
+          "generation": "legacy",
+          "updated_at": "2020-11-12 12:00:09",
+          "versions": []
+        }
+      ],
+      "_metadata": {
+        "self": "https://api.sendgrid.com/v3/templates",
+        "count": 1,
+        "next": "https://api.sendgrid.com/page-2"
+      }
+    }
+  },
+  "output": {
+    "templates": [
+      {
+        "id": "fae7c985-eb92-4b47-9987-28ec29dbc698",
+        "name": "example_name",
+        "generation": "legacy",
+        "updated_at": "2020-11-12 12:00:09",
+        "versions": []
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api.sendgrid.com/page-2"
+  }
+}

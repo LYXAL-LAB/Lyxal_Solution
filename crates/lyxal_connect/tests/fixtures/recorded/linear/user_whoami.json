@@ -1,0 +1,39 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query LyxalUserWhoami { viewer { id name organization { name } } }",
+      "variables": {}
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "viewer": {
+          "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+          "name": "Camille Exemple",
+          "organization": {
+            "name": "Atelier Exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "account_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "account_label": "Atelier Exemple"
+  }
+}

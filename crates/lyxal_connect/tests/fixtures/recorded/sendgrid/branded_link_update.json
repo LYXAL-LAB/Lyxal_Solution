@@ -1,0 +1,74 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "id": 1,
+    "default": true
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/v3/whitelabel/links/1",
+    "query": {},
+    "body_json": {
+      "default": true
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": 1,
+      "domain": "example.com",
+      "subdomain": "mail",
+      "username": "john@example.com",
+      "user_id": 7,
+      "default": true,
+      "valid": true,
+      "legacy": false,
+      "dns": {
+        "domain_cname": {
+          "valid": true,
+          "type": "cname",
+          "host": "mail.example.com",
+          "data": "sendgrid.net"
+        },
+        "owner_cname": {
+          "valid": true,
+          "type": "cname",
+          "host": "7.example.com",
+          "data": "sendgrid.net"
+        }
+      }
+    }
+  },
+  "output": {
+    "id": 1,
+    "domain": "example.com",
+    "subdomain": "mail",
+    "username": "john@example.com",
+    "user_id": 7,
+    "default": true,
+    "valid": true,
+    "legacy": false,
+    "dns": {
+      "domain_cname": {
+        "valid": true,
+        "type": "cname",
+        "host": "mail.example.com",
+        "data": "sendgrid.net"
+      },
+      "owner_cname": {
+        "valid": true,
+        "type": "cname",
+        "host": "7.example.com",
+        "data": "sendgrid.net"
+      }
+    }
+  }
+}

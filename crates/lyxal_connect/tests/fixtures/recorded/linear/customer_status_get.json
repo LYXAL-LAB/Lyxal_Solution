@@ -1,0 +1,57 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query CustomerStatus($id: String!) {\n  customerStatus(id: $id) {\n    archivedAt\n    color\n    createdAt\n    description\n    displayName\n    id\n    name\n    position\n    updatedAt\n  }\n}",
+      "variables": {
+        "id": "exemple"
+      },
+      "operationName": "CustomerStatus"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "customerStatus": {
+          "archivedAt": "2026-01-15T10:00:00Z",
+          "color": "exemple",
+          "createdAt": "2026-01-15T10:00:00Z",
+          "description": "exemple",
+          "displayName": "exemple",
+          "id": "id-1",
+          "name": "exemple",
+          "position": 1.5,
+          "updatedAt": "2026-01-15T10:00:00Z"
+        }
+      }
+    }
+  },
+  "output": {
+    "customer_status": {
+      "archivedAt": "2026-01-15T10:00:00Z",
+      "color": "exemple",
+      "createdAt": "2026-01-15T10:00:00Z",
+      "description": "exemple",
+      "displayName": "exemple",
+      "id": "id-1",
+      "name": "exemple",
+      "position": 1.5,
+      "updatedAt": "2026-01-15T10:00:00Z"
+    }
+  }
+}

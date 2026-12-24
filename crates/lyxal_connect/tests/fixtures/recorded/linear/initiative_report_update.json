@@ -1,0 +1,97 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "id": "exemple",
+    "input": {}
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation InitiativeUpdateUpdate($id: String!, $input: InitiativeUpdateUpdateInput!) {\n  initiativeUpdateUpdate(id: $id, input: $input) {\n    initiativeUpdate { archivedAt body commentCount createdAt diff diffMarkdown editedAt health id initiative { id } isDiffHidden isStale reactionData reactions { id } slugId updatedAt url user { id } }\n    lastSyncId\n    success\n  }\n}",
+      "variables": {
+        "id": "exemple",
+        "input": {}
+      },
+      "operationName": "InitiativeUpdateUpdate"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "initiativeUpdateUpdate": {
+          "initiativeUpdate": {
+            "archivedAt": "2026-01-15T10:00:00Z",
+            "body": "exemple",
+            "commentCount": 1,
+            "createdAt": "2026-01-15T10:00:00Z",
+            "diff": "exemple",
+            "diffMarkdown": "exemple",
+            "editedAt": "2026-01-15T10:00:00Z",
+            "health": "atRisk",
+            "id": "id-1",
+            "initiative": {
+              "id": "id-1"
+            },
+            "isDiffHidden": false,
+            "isStale": false,
+            "reactionData": "exemple",
+            "reactions": [
+              {
+                "id": "id-1"
+              }
+            ],
+            "slugId": "exemple",
+            "updatedAt": "2026-01-15T10:00:00Z",
+            "url": "exemple",
+            "user": {
+              "id": "id-1"
+            }
+          },
+          "lastSyncId": 1.5,
+          "success": true
+        }
+      }
+    }
+  },
+  "output": {
+    "initiative_update": {
+      "archivedAt": "2026-01-15T10:00:00Z",
+      "body": "exemple",
+      "commentCount": 1,
+      "createdAt": "2026-01-15T10:00:00Z",
+      "diff": "exemple",
+      "diffMarkdown": "exemple",
+      "editedAt": "2026-01-15T10:00:00Z",
+      "health": "atRisk",
+      "id": "id-1",
+      "initiative": {
+        "id": "id-1"
+      },
+      "isDiffHidden": false,
+      "isStale": false,
+      "reactionData": "exemple",
+      "reactions": [
+        {
+          "id": "id-1"
+        }
+      ],
+      "slugId": "exemple",
+      "updatedAt": "2026-01-15T10:00:00Z",
+      "url": "exemple",
+      "user": {
+        "id": "id-1"
+      }
+    }
+  }
+}

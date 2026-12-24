@@ -80,6 +80,11 @@ de `lyxal_core`, à l'installation.
 | `services` | liste (64 au plus) | `{ id, labels: { fr, en } }` : un fichier `services/<id>.json` chacun ; libellés dans le paquet (décision L39) |
 | `triggers` | liste (200 au plus) | webhooks (§14) et déclencheurs par interrogation (§15) ; libellés `{ name }` en clés `lyxal_i18n` |
 
+**Portées équivalentes.** Le contrôle compare des noms : une portée large accordée ne remplace pas la
+portée fine qu'une opération exige (`read` ne vaut pas `tickets:read` chez Zendesk, `root_readwrite`
+ne vaut pas `root_readonly` chez Box). N'offrir dans `offered_scopes` qu'une portée qu'au moins une
+opération exige : l'offrir sans cela ouvre des connexions dont chaque appel est refusé.
+
 ### 3.1. Adresses paramétrées (décision L42)
 
 Une adresse par compte (sous-domaine, région, locataire, instance) s'écrit en gabarit : chaque
@@ -812,7 +817,9 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   réduit à son `type` et à l'`id` du chemin s'écrit sans entrée de corps.
 * **Réglages** (`generate.toml`) : `[graphql]` (`path`, `title`, `version`, `skip_connections` :
   connexions imbriquées jamais sélectionnées dans les documents, `page_size` : valeur par défaut
-  de `first` des connexions de premier niveau ; `union_results` : unions développées par
+  de `first` des connexions de premier niveau ; `success_field` (lot C10 a, Linear : `"success"`) :
+  nom du champ booléen non nul du résultat d'une mutation, lu en `success_code` — toute autre valeur
+  que `true` est un refus — ; `union_results` : unions développées par
   fragments, `rejections` : expression régulière des membres de rejet d'une union de mutation
   (lus par `errors.rejection`, jamais sélectionnés),
   `[graphql.results]` : `"mutation <champ>" = "<champ du succès>"` pour rendre un seul champ d'un
@@ -891,7 +898,10 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   `merge_alternatives` (`true`) : partie d'un `allOf` qui n'est qu'un `oneOf` / `anyOf` d'objets
   décrits lue comme les propriétés de toutes ses formes, aucune exigée (Sendcloud : commande
   désignée par son identifiant ou par son numéro) ; `"all"` (lot C9 a, Zendesk) y ajoute le schéma qui
-  n'est qu'un choix d'objets : une propriété n'est exigée que si toutes les formes l'exigent ;
+  n'est qu'un choix d'objets : une propriété n'est exigée que si toutes les formes l'exigent, et une
+  forme sans type qui ne fait que décrire ou exiger des propriétés d'un objet en est une ; une
+  propriété décrite autrement par deux formes (`true` et `"all"`) garde les valeurs admises et les
+  bornes les plus larges des deux (lot C10 a, Intercom : `type` vaut `user` ou `admin`) ;
   `numeric_texts` (lot C8 a, Calendly) :
   propriétés dont la liste de valeurs est faite d'entiers écrits en texte (`enum: ["1"]`) alors
   que le service attend des nombres, lues et envoyées en entiers, un nom sans telle liste étant
@@ -1315,6 +1325,11 @@ Rust, jamais par une opération (§14). Essais : `scripts/connect/tests/test_sec
 | [`mailerlite`](connectors/mailerlite/) | 5 services (généré depuis une description écrite par Lyxal d'après la documentation) : `subscribers`, `groups`, `forms`, `campaigns`, `automations` | Jeton d'API en `Bearer` | 61 ; 9 exclues (webhooks, appels groupés, étapes d'automatisation) | Listes par numéro de page et `/meta/total`, ou par curseur ; secret d'une étape webhook et adresses d'aperçu retirés ; déclencheur `events` |
 | [`woocommerce`](connectors/woocommerce/) | 10 services (généré depuis une description écrite par Lyxal d'après la documentation) : `orders`, `refunds`, `customers`, `coupons`, `products`, `catalog`, `reports`, `taxes`, `shipping`, `data` | Clé client et clé secrète en `Basic` ; adresse de la boutique saisie (`config.base_url`, hôte permis par l'installation) | 106 ; 10 exclues (webhooks, réglages, moyens de paiement, appels groupés) | `destination: "user_chosen"` ; listes par l'en-tête `Link` ; erreurs sur `/code` ; clé d'une commande, lien de paiement et `meta_data` retirés ; déclencheur `events` |
 | [`freshdesk`](connectors/freshdesk/) | 8 services (généré depuis une description écrite par Lyxal d'après la documentation) : `tickets`, `conversations`, `contacts`, `companies`, `agents`, `time`, `solutions`, `settings` | Clé d'API en `Basic` ; étiquette d'adresse `domain` | 94 : 93 générées et `user_whoami` écrit à la main (`GET /agents/me`) ; 6 exclues (clés d'API, boîtes, exports) | Listes par l'en-tête `Link`, recherches de dix pages au plus ; erreurs sur `/errors/0/code` ; adresses de pièces jointes et HTML qui les porte retirés ; aucun déclencheur |
+| [`acuity`](connectors/acuity/) | 5 services (généré depuis une description réécrite par Lyxal d'après la référence) : `appointments`, `availability`, `clients`, `sales`, `settings` | Identifiant et clé d'API en `Basic`, ou OAuth 2.0 par code (`api-v1`) | 30 : 29 générées et `user_whoami` écrit à la main (`GET /me`) ; 7 exclues (webhooks, codes de forfait, lien de visioconférence) | Aucune liste paginée ; erreurs sur `/error` ; page de confirmation, code de forfait et lieu retirés ; déclencheur `events` |
+| [`linear`](connectors/linear/) | 7 services (généré depuis le schéma GraphQL, licence MIT recopiée) : `issues`, `comments`, `projects`, `initiatives`, `documents`, `teams`, `customers` | Clé d'API telle quelle (`token_template: "{token}"`), ou OAuth 2.0 par code avec PKCE (`read`, `write`) | 199 : 198 générées et `user_whoami` écrit à la main ; 395 exclues (administration, secrets, abonnements) | Listes par `graphql_cursor` ; écritures en `success_code` sur `success` ; déclencheur `events` |
+| [`intercom`](connectors/intercom/) | 7 services (généré, licence MIT recopiée) : `conversations`, `tickets`, `contacts`, `companies`, `articles`, `workspace`, `data` | Jeton d'accès en `Bearer`, ou OAuth 2.0 par code (sans portée) | 213 : 212 générées et `user_whoami` écrit à la main (`GET /me`) ; 79 exclues | En-tête `intercom-version` ; listes par numéro de page ou curseur ; erreurs sur `/errors/0/code` ; adresses signées retirées ; aucun déclencheur |
+| [`sendgrid`](connectors/sendgrid/) | 11 services (généré depuis 27 descriptions, licence MIT recopiée) : `mail`, `templates`, `designs`, `contacts`, `senders`, `singlesends`, `suppressions`, `stats`, `domains`, `settings`, `account` | Clé d'API en `Bearer` | 187 ; 26 exclues, et les fichiers à secrets non repris | Listes par adresse suivante ou décalage ; erreurs par statut ; aucun « qui suis-je » (moyen saisi seul) ; aucun déclencheur |
+| [`box`](connectors/box/) | 11 services (généré depuis 3 descriptions, licence Apache 2.0 recopiée) : `files`, `folders`, `collaborations`, `metadata`, `search`, `users`, `sign`, `hubs`, `ai`, `workflows`, `enterprise` | OAuth 2.0 par code | 198 : 194 générées, `user_whoami` et 3 modifications en JSON Patch écrites à la main ; 189 exclues (contenu des fichiers, liens partagés, jetons, webhooks, conformité) | En-tête `box-version` par opération ; curseur `marker` ou rang ; erreurs sur `/code` ; liens partagés et adresses signées retirés ; aucun déclencheur |
 | [`webhook`](connectors/webhook/) | aucun | aucune (réception seule) | aucune | Webhook entrant générique : déclencheurs `received` (HMAC-SHA256 horodaté) et `received_token` (jeton partagé) ; point d'arrivée de l'organisation, sans connexion |
 
 Déclencheurs de webhooks (§14) : `slack` → `events` (webhook d'application, signature `v0`,
@@ -1350,7 +1365,9 @@ d'application saisi, `intuit-signature` en Base64, CloudEvents : identifiant `/0
 paramètres triés, corps de formulaire, secret : jeton d'accès du compte) ; `mailerlite` → `events`
 (webhook saisi, HMAC-SHA256 du corps en hexadécimal dans `Signature`) ; `woocommerce` → `events`
 (webhook saisi, `X-WC-Webhook-Signature` en Base64, identifiant `X-WC-Webhook-Delivery-ID`, type
-`X-WC-Webhook-Topic`). Déclencheurs par interrogation (§15) : `google` → `gmail_messages` (historique Gmail,
+`X-WC-Webhook-Topic`) ; `acuity` → `events` (webhook saisi, `X-Acuity-Signature`, HMAC-SHA256 du corps
+en Base64, corps de formulaire, secret : clé d'API) ; `linear` → `events` (webhook saisi,
+`Linear-Signature` en hexadécimal, identifiant `Linear-Delivery`). Déclencheurs par interrogation (§15) : `google` → `gmail_messages` (historique Gmail,
 curseur `historyId`), `calendar_changes` (Agenda, curseur `syncToken`) et `drive_changes` (Drive,
 curseur `pageToken` de `changes.getStartPageToken` puis `newStartPageToken`) ; `microsoft` →
 `mail_changes`, `calendar_changes` et `drive_changes` (requêtes delta, curseur `@odata.deltaLink` ;

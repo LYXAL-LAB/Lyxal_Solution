@@ -1,0 +1,125 @@
+{
+  "id": "box",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.box.name",
+    "description": "connect.box.description"
+  },
+  "categories": [
+    "storage"
+  ],
+  "stability": "beta",
+  "documentation": "https://developer.box.com/reference",
+  "hosts": {
+    "exact": [
+      "account.box.com",
+      "api.box.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.box.com/2.0",
+  "auth": [
+    {
+      "kind": "oauth2_code",
+      "apply": "bearer",
+      "authorize_url": "https://account.box.com/api/oauth2/authorize",
+      "token_url": "https://api.box.com/oauth2/token",
+      "revoke_url": "https://api.box.com/oauth2/revoke",
+      "client_auth": "client_secret_post",
+      "pkce": "none",
+      "default_scopes": [
+        "root_readonly"
+      ],
+      "offered_scopes": []
+    }
+  ],
+  "rate_limit": {
+    "per_second": 10,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "user_whoami"
+  },
+  "whoami": {
+    "operation": "user_whoami"
+  },
+  "services": [
+    {
+      "id": "files",
+      "labels": {
+        "fr": "Fichiers et versions",
+        "en": "Files and versions"
+      }
+    },
+    {
+      "id": "folders",
+      "labels": {
+        "fr": "Dossiers, liens web, corbeille et favoris",
+        "en": "Folders, web links, trash and collections"
+      }
+    },
+    {
+      "id": "collaborations",
+      "labels": {
+        "fr": "Collaborations, commentaires et tâches",
+        "en": "Collaborations, comments and tasks"
+      }
+    },
+    {
+      "id": "metadata",
+      "labels": {
+        "fr": "Métadonnées, modèles et taxonomies",
+        "en": "Metadata, templates and taxonomies"
+      }
+    },
+    {
+      "id": "search",
+      "labels": {
+        "fr": "Recherche et événements",
+        "en": "Search and events"
+      }
+    },
+    {
+      "id": "users",
+      "labels": {
+        "fr": "Utilisateurs, groupes et invitations",
+        "en": "Users, groups and invites"
+      }
+    },
+    {
+      "id": "sign",
+      "labels": {
+        "fr": "Demandes de signature et modèles",
+        "en": "Signature requests and templates"
+      }
+    },
+    {
+      "id": "hubs",
+      "labels": {
+        "fr": "Box Hubs",
+        "en": "Box Hubs"
+      }
+    },
+    {
+      "id": "ai",
+      "labels": {
+        "fr": "Box AI et agents",
+        "en": "Box AI and agents"
+      }
+    },
+    {
+      "id": "workflows",
+      "labels": {
+        "fr": "Processus Box Relay et découpage de documents",
+        "en": "Box Relay workflows and document splits"
+      }
+    },
+    {
+      "id": "enterprise",
+      "labels": {
+        "fr": "Conditions d'utilisation, domaines autorisés et appareils",
+        "en": "Terms of service, allowed domains and devices"
+      }
+    }
+  ]
+}

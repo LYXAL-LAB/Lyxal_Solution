@@ -1,0 +1,115 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "root_readwrite"
+  ],
+  "input": {
+    "box_version": "2025.0",
+    "hub": {
+      "type": "hubs",
+      "id": "42037322"
+    },
+    "accessible_by": {
+      "type": "user",
+      "id": "23522323",
+      "login": "john@example.com"
+    },
+    "role": "editor"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/2.0/hub_collaborations",
+    "query": {},
+    "body_json": {
+      "hub": {
+        "type": "hubs",
+        "id": "42037322"
+      },
+      "accessible_by": {
+        "type": "user",
+        "id": "23522323",
+        "login": "john@example.com"
+      },
+      "role": "editor"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "box-version": "2025.0",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "12345678",
+      "type": "hub_collaboration",
+      "hub": {
+        "id": "12345",
+        "type": "hubs"
+      },
+      "accessible_by": {
+        "id": "11446498",
+        "type": "user",
+        "name": "Camille Exemple",
+        "login": "ceo@example.com",
+        "group_type": "managed_group"
+      },
+      "role": "editor",
+      "status": "accepted",
+      "acceptance_requirements_status": {
+        "terms_of_service_requirement": {
+          "is_accepted": true,
+          "terms_of_service": {
+            "id": "11446498",
+            "type": "terms_of_service"
+          }
+        },
+        "strong_password_requirement": {
+          "enterprise_has_strong_password_required_for_external_users": true,
+          "user_has_strong_password": true
+        },
+        "two_factor_authentication_requirement": {
+          "enterprise_has_two_factor_auth_enabled": true,
+          "user_has_two_factor_authentication_enabled": true
+        }
+      }
+    }
+  },
+  "output": {
+    "id": "12345678",
+    "type": "hub_collaboration",
+    "hub": {
+      "id": "12345",
+      "type": "hubs"
+    },
+    "accessible_by": {
+      "id": "11446498",
+      "type": "user",
+      "name": "Camille Exemple",
+      "login": "ceo@example.com",
+      "group_type": "managed_group"
+    },
+    "role": "editor",
+    "status": "accepted",
+    "acceptance_requirements_status": {
+      "terms_of_service_requirement": {
+        "is_accepted": true,
+        "terms_of_service": {
+          "id": "11446498",
+          "type": "terms_of_service"
+        }
+      },
+      "strong_password_requirement": {
+        "enterprise_has_strong_password_required_for_external_users": true,
+        "user_has_strong_password": true
+      },
+      "two_factor_authentication_requirement": {
+        "enterprise_has_two_factor_auth_enabled": true,
+        "user_has_two_factor_authentication_enabled": true
+      }
+    }
+  }
+}

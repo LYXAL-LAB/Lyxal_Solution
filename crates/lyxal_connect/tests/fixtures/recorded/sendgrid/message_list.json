@@ -1,0 +1,97 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "query": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3/messages",
+    "query": {
+      "query": "exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "messages": [
+        {
+          "from_email": "from@test.com",
+          "msg_id": "abc123",
+          "subject": "something profound",
+          "to_email": "to@test.com",
+          "status": "processed",
+          "opens_count": 0,
+          "clicks_count": 0,
+          "last_event_time": "2017-10-13T18:56:21Z",
+          "last_timestamp": 1495064728
+        },
+        {
+          "from_email": "yeah@test.com",
+          "msg_id": "321befe",
+          "subject": "something profound",
+          "to_email": "nah@test.com",
+          "status": "delivered",
+          "opens_count": 500,
+          "clicks_count": 200,
+          "last_event_time": "2017-10-13T18:56:21Z",
+          "last_timestamp": 1495064793
+        },
+        {
+          "from_email": "sad@test.com",
+          "msg_id": "434512dfg",
+          "subject": "something sad",
+          "to_email": "reject@test.com",
+          "status": "not_delivered",
+          "opens_count": 0,
+          "clicks_count": 0,
+          "last_event_time": "2017-10-13T18:56:21Z",
+          "last_timestamp": 1495064993
+        }
+      ]
+    }
+  },
+  "output": {
+    "messages": [
+      {
+        "from_email": "from@test.com",
+        "msg_id": "abc123",
+        "subject": "something profound",
+        "to_email": "to@test.com",
+        "status": "processed",
+        "opens_count": 0,
+        "clicks_count": 0,
+        "last_event_time": "2017-10-13T18:56:21Z",
+        "last_timestamp": 1495064728
+      },
+      {
+        "from_email": "yeah@test.com",
+        "msg_id": "321befe",
+        "subject": "something profound",
+        "to_email": "nah@test.com",
+        "status": "delivered",
+        "opens_count": 500,
+        "clicks_count": 200,
+        "last_event_time": "2017-10-13T18:56:21Z",
+        "last_timestamp": 1495064793
+      },
+      {
+        "from_email": "sad@test.com",
+        "msg_id": "434512dfg",
+        "subject": "something sad",
+        "to_email": "reject@test.com",
+        "status": "not_delivered",
+        "opens_count": 0,
+        "clicks_count": 0,
+        "last_event_time": "2017-10-13T18:56:21Z",
+        "last_timestamp": 1495064993
+      }
+    ]
+  }
+}

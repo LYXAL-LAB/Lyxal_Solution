@@ -1,0 +1,82 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query WorkflowStates($after: String, $filter: WorkflowStateFilter, $first: Int, $includeArchived: Boolean, $orderBy: PaginationOrderBy) {\n  workflowStates(after: $after, filter: $filter, first: $first, includeArchived: $includeArchived, orderBy: $orderBy) {\n    nodes { archivedAt color createdAt description id inheritedFrom { id } name position team { id } type updatedAt }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+      "variables": {
+        "first": 50
+      },
+      "operationName": "WorkflowStates"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "workflowStates": {
+          "nodes": [
+            {
+              "archivedAt": "2026-01-15T10:00:00Z",
+              "color": "exemple",
+              "createdAt": "2026-01-15T10:00:00Z",
+              "description": "exemple",
+              "id": "id-1",
+              "inheritedFrom": {
+                "id": "id-1"
+              },
+              "name": "exemple",
+              "position": 1.5,
+              "team": {
+                "id": "id-1"
+              },
+              "type": "exemple",
+              "updatedAt": "2026-01-15T10:00:00Z"
+            }
+          ],
+          "pageInfo": {
+            "endCursor": "exemple",
+            "hasNextPage": true,
+            "hasPreviousPage": false,
+            "startCursor": "exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "workflow_states": [
+      {
+        "archivedAt": "2026-01-15T10:00:00Z",
+        "color": "exemple",
+        "createdAt": "2026-01-15T10:00:00Z",
+        "description": "exemple",
+        "id": "id-1",
+        "inheritedFrom": {
+          "id": "id-1"
+        },
+        "name": "exemple",
+        "position": 1.5,
+        "team": {
+          "id": "id-1"
+        },
+        "type": "exemple",
+        "updatedAt": "2026-01-15T10:00:00Z"
+      }
+    ]
+  },
+  "next": {
+    "after": "exemple"
+  }
+}

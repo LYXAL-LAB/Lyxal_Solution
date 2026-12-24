@@ -1,0 +1,48 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "manage_enterprise_properties"
+  ],
+  "input": {
+    "box_version": "2025.0"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/2.0/shield_lists",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "box-version": "2025.0"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "entries": [
+        {
+          "id": "12345678-1234-1234-1234-123456789012",
+          "type": "shield_list",
+          "name": "My Shield List",
+          "content": {
+            "type": "country_code"
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "shield_lists": [
+      {
+        "id": "12345678-1234-1234-1234-123456789012",
+        "type": "shield_list",
+        "name": "My Shield List",
+        "content": {
+          "type": "country_code"
+        }
+      }
+    ]
+  }
+}

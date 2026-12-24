@@ -346,6 +346,21 @@ pub const WOOCOMMERCE: EmbeddedPackage = embedded!("woocommerce");
 /// Connecteur Freshdesk (tickets, contacts, entreprises, agents, temps passés et base de
 /// connaissances ; clé d'API en Basic, domaine en étiquette d'adresse).
 pub const FRESHDESK: EmbeddedPackage = embedded!("freshdesk");
+/// Connecteur Acuity Scheduling (rendez-vous, disponibilités, clients, calendriers et forfaits ;
+/// identifiant et clé d'API en Basic, ou OAuth 2.0).
+pub const ACUITY: EmbeddedPackage = embedded!("acuity");
+/// Connecteur Linear (tickets, projets, cycles, initiatives, documents et demandes de clients ; API
+/// GraphQL, clé d'API ou OAuth 2.0).
+pub const LINEAR: EmbeddedPackage = embedded!("linear");
+/// Connecteur Intercom (conversations, tickets, contacts, entreprises et centre d'aide ; jeton
+/// d'accès ou OAuth 2.0).
+pub const INTERCOM: EmbeddedPackage = embedded!("intercom");
+/// Connecteur Twilio SendGrid (envoi, modèles, contacts, campagnes, adresses écartées et domaines ;
+/// clé d'API).
+pub const SENDGRID: EmbeddedPackage = embedded!("sendgrid");
+/// Connecteur Box (fichiers et dossiers sans leur contenu, collaborations, métadonnées, recherche,
+/// utilisateurs, signatures et Box AI ; OAuth 2.0).
+pub const BOX: EmbeddedPackage = embedded!("box");
 /// Webhook entrant générique (réception seule).
 pub const WEBHOOK: EmbeddedPackage = embedded!("webhook");
 
@@ -450,6 +465,11 @@ pub const RELEASE_CONNECTORS: &[EmbeddedPackage] = &[
     MAILERLITE,
     WOOCOMMERCE,
     FRESHDESK,
+    ACUITY,
+    LINEAR,
+    INTERCOM,
+    SENDGRID,
+    BOX,
 ];
 
 /// Module `lyxal_connect`.

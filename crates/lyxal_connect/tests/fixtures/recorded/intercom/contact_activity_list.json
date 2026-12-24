@@ -1,0 +1,133 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/contacts/activities",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "intercom-version": "2.19"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "type": "list",
+      "data": [
+        {
+          "type": "contact_activity",
+          "id": "1717000000000.0000a1",
+          "event_type": "contact.created",
+          "contact_id": "6329bd9ffe4e2e91dc5d6a1e",
+          "external_id": "user-42",
+          "role": "lead",
+          "created_at": 1717000000
+        },
+        {
+          "type": "contact_activity",
+          "id": "1717000100000.0000b2",
+          "event_type": "contact.role_updated",
+          "contact_id": "6329bd9ffe4e2e91dc5d6a1e",
+          "external_id": "user-42",
+          "role": "user",
+          "created_at": 1717000100
+        },
+        {
+          "type": "contact_activity",
+          "id": "1717000200000.0000c3",
+          "event_type": "contact.merged",
+          "contact_id": "6329bd9ffe4e2e91dc5d6a1e",
+          "external_id": "user-42",
+          "role": "user",
+          "merge_source_id": "5f7f0d217c3f2e001a4e8b12",
+          "merge_target_id": "6329bd9ffe4e2e91dc5d6a1e",
+          "created_at": 1717000200
+        },
+        {
+          "type": "contact_activity",
+          "id": "1717000300000.0000d4",
+          "event_type": "contact.merge_failed",
+          "contact_id": "5f7f0d217c3f2e001a4e8b12",
+          "merge_source_id": "5f7f0d217c3f2e001a4e8b12",
+          "merge_target_id": "6329bd9ffe4e2e91dc5d6a1e",
+          "failure_reason": "Merge source_user cannot have role='user_role'",
+          "created_at": 1717000300
+        },
+        {
+          "type": "contact_activity",
+          "id": "1717000400000.0000e5",
+          "event_type": "contact.deleted",
+          "contact_id": "6329bd9ffe4e2e91dc5d6a1e",
+          "role": "user",
+          "created_at": 1717000400
+        }
+      ],
+      "pages": {
+        "type": "pages",
+        "per_page": 5,
+        "next": {
+          "starting_after": "1717000400000.0000e5"
+        }
+      }
+    }
+  },
+  "output": {
+    "activities": [
+      {
+        "type": "contact_activity",
+        "id": "1717000000000.0000a1",
+        "event_type": "contact.created",
+        "contact_id": "6329bd9ffe4e2e91dc5d6a1e",
+        "external_id": "user-42",
+        "role": "lead",
+        "created_at": 1717000000
+      },
+      {
+        "type": "contact_activity",
+        "id": "1717000100000.0000b2",
+        "event_type": "contact.role_updated",
+        "contact_id": "6329bd9ffe4e2e91dc5d6a1e",
+        "external_id": "user-42",
+        "role": "user",
+        "created_at": 1717000100
+      },
+      {
+        "type": "contact_activity",
+        "id": "1717000200000.0000c3",
+        "event_type": "contact.merged",
+        "contact_id": "6329bd9ffe4e2e91dc5d6a1e",
+        "external_id": "user-42",
+        "role": "user",
+        "merge_source_id": "5f7f0d217c3f2e001a4e8b12",
+        "merge_target_id": "6329bd9ffe4e2e91dc5d6a1e",
+        "created_at": 1717000200
+      },
+      {
+        "type": "contact_activity",
+        "id": "1717000300000.0000d4",
+        "event_type": "contact.merge_failed",
+        "contact_id": "5f7f0d217c3f2e001a4e8b12",
+        "merge_source_id": "5f7f0d217c3f2e001a4e8b12",
+        "merge_target_id": "6329bd9ffe4e2e91dc5d6a1e",
+        "failure_reason": "Merge source_user cannot have role='user_role'",
+        "created_at": 1717000300
+      },
+      {
+        "type": "contact_activity",
+        "id": "1717000400000.0000e5",
+        "event_type": "contact.deleted",
+        "contact_id": "6329bd9ffe4e2e91dc5d6a1e",
+        "role": "user",
+        "created_at": 1717000400
+      }
+    ]
+  },
+  "next": {
+    "starting_after": "1717000400000.0000e5"
+  }
+}

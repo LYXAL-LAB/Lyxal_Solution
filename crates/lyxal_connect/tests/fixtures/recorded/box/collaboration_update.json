@@ -1,0 +1,174 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "root_readwrite"
+  ],
+  "input": {
+    "collaboration_id": "1234",
+    "role": "editor",
+    "status": "accepted",
+    "expires_at": "2019-08-29T23:59:00-07:00",
+    "can_view_path": true
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/2.0/collaborations/1234",
+    "query": {},
+    "body_json": {
+      "role": "editor",
+      "status": "accepted",
+      "expires_at": "2019-08-29T23:59:00-07:00",
+      "can_view_path": true
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "12345678",
+      "type": "collaboration",
+      "item": {
+        "id": "12345",
+        "etag": "1",
+        "type": "file",
+        "sequence_id": "3",
+        "name": "Contract.pdf",
+        "sha1": "85136C79CBF9FE36BB9D05D0639C70C265C18D37",
+        "file_version": {
+          "id": "12345",
+          "type": "file_version",
+          "sha1": "134b65991ed521fcfe4724b7d814ab8ded5185dc"
+        },
+        "url": "https://www.example.com/example/1234"
+      },
+      "app_item": {
+        "id": "12345678",
+        "type": "app_item",
+        "application_type": "hubs"
+      },
+      "accessible_by": {
+        "id": "11446498",
+        "type": "user",
+        "name": "Camille Exemple",
+        "login": "ceo@example.com",
+        "is_active": true,
+        "group_type": "managed_group"
+      },
+      "invite_email": "john@example.com",
+      "role": "editor",
+      "expires_at": "2012-12-26T10:53:43-08:00",
+      "is_access_only": true,
+      "status": "accepted",
+      "acknowledged_at": "2012-12-12T10:55:20-08:00",
+      "created_by": [
+        {
+          "id": 33224412
+        },
+        {
+          "type": "user"
+        },
+        {
+          "login": "dylan@example.com"
+        },
+        {
+          "name": "Dylan Smith"
+        }
+      ],
+      "created_at": "2012-12-12T10:53:43-08:00",
+      "modified_at": "2012-12-12T10:53:43-08:00",
+      "acceptance_requirements_status": {
+        "terms_of_service_requirement": {
+          "is_accepted": true,
+          "terms_of_service": {
+            "id": "11446498",
+            "type": "terms_of_service"
+          }
+        },
+        "strong_password_requirement": {
+          "enterprise_has_strong_password_required_for_external_users": true,
+          "user_has_strong_password": true
+        },
+        "two_factor_authentication_requirement": {
+          "enterprise_has_two_factor_auth_enabled": true,
+          "user_has_two_factor_authentication_enabled": true
+        }
+      }
+    }
+  },
+  "output": {
+    "id": "12345678",
+    "type": "collaboration",
+    "item": {
+      "id": "12345",
+      "etag": "1",
+      "type": "file",
+      "sequence_id": "3",
+      "name": "Contract.pdf",
+      "sha1": "85136C79CBF9FE36BB9D05D0639C70C265C18D37",
+      "file_version": {
+        "id": "12345",
+        "type": "file_version",
+        "sha1": "134b65991ed521fcfe4724b7d814ab8ded5185dc"
+      },
+      "url": "https://www.example.com/example/1234"
+    },
+    "app_item": {
+      "id": "12345678",
+      "type": "app_item",
+      "application_type": "hubs"
+    },
+    "accessible_by": {
+      "id": "11446498",
+      "type": "user",
+      "name": "Camille Exemple",
+      "login": "ceo@example.com",
+      "is_active": true,
+      "group_type": "managed_group"
+    },
+    "invite_email": "john@example.com",
+    "role": "editor",
+    "expires_at": "2012-12-26T10:53:43-08:00",
+    "is_access_only": true,
+    "status": "accepted",
+    "acknowledged_at": "2012-12-12T10:55:20-08:00",
+    "created_by": [
+      {
+        "id": 33224412
+      },
+      {
+        "type": "user"
+      },
+      {
+        "login": "dylan@example.com"
+      },
+      {
+        "name": "Dylan Smith"
+      }
+    ],
+    "created_at": "2012-12-12T10:53:43-08:00",
+    "modified_at": "2012-12-12T10:53:43-08:00",
+    "acceptance_requirements_status": {
+      "terms_of_service_requirement": {
+        "is_accepted": true,
+        "terms_of_service": {
+          "id": "11446498",
+          "type": "terms_of_service"
+        }
+      },
+      "strong_password_requirement": {
+        "enterprise_has_strong_password_required_for_external_users": true,
+        "user_has_strong_password": true
+      },
+      "two_factor_authentication_requirement": {
+        "enterprise_has_two_factor_auth_enabled": true,
+        "user_has_two_factor_authentication_enabled": true
+      }
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "root_readwrite"
+  ],
+  "input": {
+    "folder_id": "1234567",
+    "scope": "enterprise",
+    "template_key": "productInfo"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/2.0/metadata_cascade_policies",
+    "query": {},
+    "body_json": {
+      "folder_id": "1234567",
+      "scope": "enterprise",
+      "templateKey": "productInfo"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "6fd4ff89-8fc1-42cf-8b29-1890dedd26d7",
+      "type": "metadata_cascade_policy",
+      "owner_enterprise": {
+        "type": "enterprise",
+        "id": "690678"
+      },
+      "parent": {
+        "type": "folder",
+        "id": "1234567"
+      },
+      "scope": "enterprise_123456",
+      "templateKey": "productInfo"
+    }
+  },
+  "output": {
+    "id": "6fd4ff89-8fc1-42cf-8b29-1890dedd26d7",
+    "type": "metadata_cascade_policy",
+    "owner_enterprise": {
+      "type": "enterprise",
+      "id": "690678"
+    },
+    "parent": {
+      "type": "folder",
+      "id": "1234567"
+    },
+    "scope": "enterprise_123456",
+    "templateKey": "productInfo"
+  }
+}

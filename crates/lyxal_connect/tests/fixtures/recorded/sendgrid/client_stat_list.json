@@ -1,0 +1,79 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "start_date": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3/clients/stats",
+    "query": {
+      "start_date": "exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "date": "2014-10-01",
+        "stats": [
+          {
+            "metrics": {
+              "opens": 1,
+              "unique_opens": 1
+            },
+            "name": "Gmail",
+            "type": "client"
+          }
+        ]
+      },
+      {
+        "date": "2014-10-02",
+        "stats": [
+          {
+            "metrics": {
+              "opens": 0,
+              "unique_opens": 0
+            },
+            "name": "Gmail",
+            "type": "client"
+          }
+        ]
+      }
+    ]
+  },
+  "output": [
+    {
+      "date": "2014-10-01",
+      "stats": [
+        {
+          "metrics": {
+            "opens": 1,
+            "unique_opens": 1
+          },
+          "name": "Gmail",
+          "type": "client"
+        }
+      ]
+    },
+    {
+      "date": "2014-10-02",
+      "stats": [
+        {
+          "metrics": {
+            "opens": 0,
+            "unique_opens": 0
+          },
+          "name": "Gmail",
+          "type": "client"
+        }
+      ]
+    }
+  ]
+}

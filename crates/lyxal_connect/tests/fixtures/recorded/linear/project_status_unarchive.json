@@ -1,0 +1,63 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation ProjectStatusUnarchive($id: String!) {\n  projectStatusUnarchive(id: $id) {\n    entity { archivedAt color createdAt description id indefinite name position type updatedAt }\n    lastSyncId\n    success\n  }\n}",
+      "variables": {
+        "id": "exemple"
+      },
+      "operationName": "ProjectStatusUnarchive"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "projectStatusUnarchive": {
+          "entity": {
+            "archivedAt": "2026-01-15T10:00:00Z",
+            "color": "exemple",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "description": "exemple",
+            "id": "id-1",
+            "indefinite": false,
+            "name": "exemple",
+            "position": 1.5,
+            "type": "backlog",
+            "updatedAt": "2026-01-15T10:00:00Z"
+          },
+          "lastSyncId": 1.5,
+          "success": true
+        }
+      }
+    }
+  },
+  "output": {
+    "entity": {
+      "archivedAt": "2026-01-15T10:00:00Z",
+      "color": "exemple",
+      "createdAt": "2026-01-15T10:00:00Z",
+      "description": "exemple",
+      "id": "id-1",
+      "indefinite": false,
+      "name": "exemple",
+      "position": 1.5,
+      "type": "backlog",
+      "updatedAt": "2026-01-15T10:00:00Z"
+    }
+  }
+}

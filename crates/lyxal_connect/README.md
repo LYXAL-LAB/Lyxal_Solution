@@ -44,9 +44,10 @@ générateur ; connecteurs Livestorm et Ankorstore), le **lot C8 a** (gestion du
 de rendez-vous : connecteurs Asana, ClickUp, Calendly, Todoist et Trello), le **lot C8 b**
 (connecteurs Discord, Mailchimp, Webflow, Zoom et monday.com), le **lot C8 c** (connecteurs
 Typeform, Airtable, Jotform, ActiveCampaign et QuickBooks Online ; corrections de listes de valeurs,
-de textes longs et de paginations) et le **lot C9 a** (connecteurs Zendesk, Twilio, MailerLite,
+de textes longs et de paginations), le **lot C9 a** (connecteurs Zendesk, Twilio, MailerLite,
 WooCommerce et Freshdesk ; corrections de paginations, de textes longs et de listes à plusieurs
-valeurs) ; la suite est dans
+valeurs) et le **lot C10 a** (connecteurs Acuity Scheduling, Linear, Intercom, SendGrid et Box ;
+portées OAuth de Zendesk) ; la suite est dans
 [`ROADMAP.md`](ROADMAP.md). Écrire ou publier un connecteur :
 [`CONNECTORS.md`](CONNECTORS.md).
 
@@ -2074,10 +2075,7 @@ commande).
 
 **Évalués, non écrits.**
 
-* **Acuity Scheduling** : prêt à écrire. Blocs OpenAPI 3.1 par page (`acuityscheduling.com/api/v1`,
-  une trentaine d'opérations), identifiant et clé d'API en `Basic`, `GET /me`, webhooks signés
-  (`X-Acuity-Signature`, HMAC-SHA256 en Base64 du corps, clé : clé d'API) : tout est exprimable. À
-  relire : liens personnels d'un rendez-vous, réponses de formulaires, codes de forfaits.
+* **Acuity Scheduling** : écrit au lot C10 a (ci-dessous).
 * **LinkedIn** : l'accès aux API utiles (publication d'une organisation) demande l'agrément du
   programme de LinkedIn. Trois manques : la publication rend son identifiant dans l'en-tête
   `x-restli-id`, qu'une sortie déclarée ne lit pas (une fonction propre le peut) ; la version datée
@@ -2089,8 +2087,7 @@ commande).
   par connexion (une étiquette d'adresse ne porte qu'un label, `com.au` en compte deux).
   L'en-tête `Zoho-oauthtoken` s'écrit déjà par `token_template`.
 
-Points **à confirmer aux essais réels** : Zendesk — portées fines, un jeton à la seule portée `read`
-étant refusé par notre contrôle ; Twilio — corps des réponses de Verify et de Lookup ; MailerLite —
+Points **à confirmer aux essais réels** : Zendesk — portées fines (corrigées au lot C10 a) ; Twilio — corps des réponses de Verify et de Lookup ; MailerLite —
 bornes de page ; WooCommerce — requête de contrôle envoyée à la création d'un webhook (non
 signée, donc refusée), forme des réponses selon les extensions ; Freshdesk — champs selon le forfait,
 débit (50 appels par minute à l'essai).
@@ -2102,7 +2099,7 @@ débit (50 appels par minute à l'essai).
 | Périmètre | Cinq services du lot C9, nommés « C9 a » ; Acuity Scheduling, LinkedIn et Zoho évalués seulement |
 | Descriptions écrites par Lyxal | MailerLite, WooCommerce et Freshdesk, d'après la documentation publique : faits seulement, valeurs fictives, sous la licence du crate |
 | WooCommerce, adresse choisie | `user_chosen`, soumise aux hôtes permis par l'installation ; `https` seulement |
-| Zendesk, portées | `users:read` demandée par défaut ; portées fines par opération, `write` offerte |
+| Zendesk, portées | `users:read` demandée par défaut ; portées fines par opération ; `write` n'est plus offerte (correction du lot C10 a, ci-dessous) |
 | Twilio, moyen `basic` seul | L'identité est le compte de l'étiquette `account_sid` ; ni OAuth 2.0 ni sous-comptes |
 | Adresses de rappel de Twilio | Ni rendues ni saisies : la configuration d'un numéro se fait dans la console |
 | HTML des messages de Zendesk et de Freshdesk | Retiré (il porte l'adresse des pièces jointes), texte gardé |
@@ -2150,6 +2147,157 @@ d'erreur, règle du Core ni code Rust d'exécution ajouté.
 `hubspot`, `pennylane`, `qonto`, `shopify`, `slack` et `iadvize` ne se régénèrent plus à l'identique
 (description changée ou assemblée) : déclarations, réglages, cas et `coverage.md` corrigés à la main,
 et eux seuls ; la prochaine génération reprendra les mêmes réglages.
+
+## Connecteurs du lot C10 a : rendez-vous, projets, support client, courriel et fichiers
+
+Reste du lot C9 (Acuity Scheduling) et début du lot C10 de l'inventaire. Cinq connecteurs **générés**
+puis relus, en version `0.1.0`. Aucun compte créé, aucune API appelée avec une clé : essais réels à
+l'étape finale. Un cas enregistré par opération au moins, rejoué par `tests/it/execute.rs`
+(`recorded_cases_lot_c10_a`) ; données et opérations jouées par `tests/connectors/<id>.test.surql`.
+
+| Connecteur | Description | Authentification | Opérations | Points propres |
+| :--- | :--- | :--- | :--- | :--- |
+| `acuity` | OpenAPI par page de la référence, sans licence : **réécrite par Lyxal** d'après elle (`specs/acuity/`) | Identifiant et clé d'API en `Basic`, ou OAuth 2.0 par code (portée unique `api-v1`) | 30 dans 5 services, dont `user_whoami` écrit à la main (`GET /me`) ; 7 exclues | 20 lectures, 10 écritures ; aucune liste paginée chez Acuity ; erreurs sur `/error` ; déclencheur `events` |
+| `linear` | Schéma GraphQL public du dépôt `linear/linear`, licence MIT recopiée | Clé d'API posée telle quelle dans `Authorization`, ou OAuth 2.0 par code avec PKCE (`read`, `write`) | 199 dans 7 services, dont `user_whoami` écrit à la main ; 395 champs racines exclus | 69 lectures, 130 écritures ; 33 listes par curseur ; `success: false` lu comme un refus ; déclencheur `events` |
+| `intercom` | OpenAPI 2.19 de `intercom/Intercom-OpenAPI`, licence MIT recopiée | Jeton d'accès en `Bearer`, ou OAuth 2.0 par code (droits choisis dans l'application chez Intercom, aucune portée demandée) | 213 dans 7 services, dont `user_whoami` écrit à la main (`GET /me`) ; 79 exclues | 104 lectures, 109 écritures ; 30 listes ; en-tête `Intercom-Version` fixé ; région des États-Unis ; aucun déclencheur |
+| `sendgrid` | 27 descriptions de `twilio/sendgrid-oai`, licence MIT recopiée | Clé d'API en `Bearer` | 187 dans 11 services ; 26 exclues, et les fichiers non repris nommés ci-dessous | 100 lectures, 87 écritures ; 21 listes ; essai `scope_list` (droits de la clé) ; région des États-Unis ; aucun déclencheur |
+| `box` | Trois descriptions de `box/box-openapi` (versions 2.0, 2025.0, 2026.0), licence Apache 2.0 recopiée | OAuth 2.0 par code | 198 dans 11 services, dont `user_whoami` et trois modifications en JSON Patch écrites à la main ; 189 exclues | 89 lectures, 109 écritures ; 38 listes (curseur, rang, corps) ; aucun déclencheur |
+
+**Périmètre.** Acuity : tout sauf les webhooks, la création et le contrôle d'un code de forfait et le
+lien de visioconférence. Linear : tickets, projets, cycles, initiatives, documents, équipes, demandes
+de clients, vues, modèles ; hors du lot : administration de l'espace, intégrations, notifications,
+agents, abonnements en direct. Intercom : conversations, tickets, contacts, entreprises, centre
+d'aide, données ; hors du lot : agent automatique (Fin), exports, journaux d'administration, listes
+blanches, appels groupés. SendGrid : fichiers entiers non repris, car ils servent des secrets ou des
+comptes (`api_keys`, `subusers`, `teammates`, `sso`, `partner`, `account_provisioning`, accès par
+adresse IP, `enforced_tls`, adresses IP, `reverse_dns`, webhooks, intégrations) ou sont l'ancienne
+API marketing. Box : ce qui s'exprime en JSON ; **le contenu des fichiers n'est ni envoyé ni
+téléchargé** (l'envoi passe par un autre hôte en `multipart`, le téléchargement par une redirection
+vers une adresse signée) ; hors du lot aussi : conservation légale, barrières d'information,
+stockage, Doc Gen (nom de la portée OAuth non documenté). Raison de chaque exclusion dans
+`coverage.md`.
+
+**Refus rendus dans une réponse `200`.** Chaque écriture de Linear rend `success` : une valeur autre
+que `true` donne `CONNECT_REMOTE_REJECTED`, jamais un succès ; une réponse à `errors` n'en est pas un
+non plus. Les opérations groupées à résultat par élément sont exclues (éléments d'un hub de Box, qui
+répond en `207` ; actions groupées d'Intercom et de Linear).
+
+**Portées OAuth.** Une opération à portée fine demande **sa** portée, même
+quand la connexion a la portée large qui la couvre chez le fournisseur : notre contrôle compare
+des noms, il ne connaît pas les équivalences. Une portée large qu'aucune opération n'exige n'est
+jamais offerte.
+
+* `linear` : `read` par défaut, `write` pour les écritures ; les portées partielles
+  (`issues:create`, `comments:create`) et `admin` ne sont pas offertes. Une connexion qui lit et
+  écrit demande les deux.
+* `box` : la description ne déclare aucune portée ; celles des opérations viennent de la page
+  publique « Box API scopes » : `root_readonly` (par défaut) pour lire, `root_readwrite` pour écrire,
+  puis `manage_managed_users`, `manage_groups`, `manage_enterprise_properties`,
+  `sign_requests.readwrite`, `ai.readwrite` et `manage_triggers`. `root_readwrite` couvre la lecture
+  chez Box : une connexion qui lit et écrit demande pourtant les deux.
+* `intercom` : aucune portée dans la demande ; un droit absent de l'application est refusé par
+  Intercom à l'appel.
+
+**Secrets.** Retirés des réponses, jamais saisis, ou opérations exclues :
+
+* Acuity : page de confirmation personnelle d'un rendez-vous (`confirmationPage`), code d'un forfait
+  (`certificate`), lieu (`location`, qui porte le lien d'une visioconférence), code d'intégration du
+  compte ;
+* Linear : lien d'invitation d'une équipe (`inviteHash`), calendriers à jeton (`calendarHash`,
+  `cycleCalenderUrl`), réglages de sécurité et d'intégrations de l'espace, partages, jamais demandés ;
+  clés d'API, webhooks, invitations, adresses de téléversement et sessions exclus ;
+* Intercom : enregistrements et transcriptions d'appel, adresses signées des pièces jointes et des
+  fichiers d'un ticket, image signée d'une actualité ; jetons d'identité et jeton d'accès au flux
+  d'une conversation exclus ;
+* SendGrid : adresse signée du fichier d'erreurs d'un import (`errors_url`) ; clés d'API,
+  sous-utilisateurs, coéquipiers, certificats et clés de webhook exclus ; action au nom d'un
+  sous-utilisateur (`on-behalf-of`) jamais offerte ;
+* Box : lien partagé et ses dérivés (`shared_link`, `download_url`, `vanity_url`…), adresses
+  d'aperçu et de signature, représentations, jetons, codes à usage unique, mot de passe d'un
+  signataire, adresse de dépôt par courriel d'un dossier : ni rendus ni saisis ; échange de jetons,
+  liens partagés, archives ZIP et webhooks exclus.
+
+Laissés, avec leur raison : Intercom, `url` d'un article ou d'une page de départ, avatars et adresse
+d'une visite guidée (publics) ; Linear, `url` d'un ticket ou d'un document (page ouverte après
+connexion) ; SendGrid, `api_key_id` (identifiant, pas la clé) et données DNS de DKIM (publiques) ;
+Box, `url` d'un signet (donnée saisie par une personne) et `avatar_url` (page qui demande un jeton).
+Le texte d'un message est rendu tel quel : le HTML d'une conversation Intercom peut porter l'adresse
+signée d'une image insérée, qu'un retrait par nom ne voit pas.
+
+**Effets réels.** Signalés sensibles dans `coverage.md` : suppressions, fusion de clients de Linear,
+programmation d'une campagne SendGrid, effacement d'un destinataire, transfert des fichiers d'une
+personne chez Box, annulation d'un rendez-vous Acuity. `email_send` (SendGrid) et `message_create`
+(Intercom) envoient aussitôt. Aucune clé d'idempotence n'est déclarée pour les écritures reprises :
+une écriture d'issue inconnue n'est jamais rejouée.
+
+**Déclencheurs.** `acuity` → `events` (`X-Acuity-Signature`, HMAC-SHA256 du corps en Base64, clé :
+clé d'API, corps de formulaire) ; `linear` → `events` (`Linear-Signature`, HMAC-SHA256 du corps en
+hexadécimal, identifiant `Linear-Delivery`). Webhooks créés chez le fournisseur, secret saisi. Les
+trois autres n'en ont **aucun** :
+
+* `intercom` : sa signature (HMAC-SHA1 du corps, `X-Hub-Signature`) est vérifiable, mais Intercom
+  éprouve l'adresse par une requête `HEAD`, que notre réception refuse ;
+* `sendgrid` : signature ECDSA P-256, que `lyxal_crypto` ne vérifie pas ;
+* `box` : deux signatures par deux clés (primaire et secondaire), sur le corps suivi d'un
+  horodatage ISO 8601 ; ni l'une ni l'autre forme n'est exprimable.
+
+**Évalués, non écrits** (documentation publique seulement) :
+
+* **Mailgun** : OpenAPI 3.1 téléchargeable (267 opérations), sans licence ; clé d'API en `Basic` ;
+  deux hôtes (États-Unis, Europe). Environ cinquante écritures en `multipart/form-data`, dont l'envoi.
+  Signature des webhooks écrite **dans le corps** (`signature.timestamp`, `token`, `signature`), que la
+  vérification `hmac`, qui lit un en-tête, ne sait pas prendre. Faisable sans déclencheur.
+* **Chargebee** : OpenAPI 3.1, licence MIT (`chargebee/openapi`, 520 opérations) ; clé d'API en
+  `Basic`, site en étiquette d'adresse ; corps de formulaire à crochets, déjà exprimables. Webhooks
+  sans signature (identifiants `Basic` dans l'adresse seulement) : pas de déclencheur. À relire :
+  coordonnées bancaires et cartes, pages hébergées à lien personnel. Prêt à écrire.
+* **BambooHR** : OpenAPI 3.1 publiée par l'éditeur, sans licence (396 opérations) ; OAuth 2.0 par
+  code au point de jeton du sous-domaine de l'entreprise (étiquette d'adresse). Données très
+  personnelles (salaires, numéros d'identité, comptes bancaires) : relecture longue. Webhooks signés
+  en HMAC-SHA256 du corps et d'un horodatage d'en-tête (forme de l'horodatage à vérifier).
+* **SurveyMonkey** : documentation HTML précise, aucune description lisible par machine ; OAuth 2.0
+  ou jeton en `Bearer`. Webhooks signés en HMAC-SHA1 Base64, sous la clé « identifiant client `&`
+  secret client » (saisissable d'un bloc). Description à écrire par Lyxal.
+* **Harvest** : documentation HTML précise, aucune description lisible par machine ; jeton en
+  `Bearer` ou OAuth 2.0, avec l'en-tête `Harvest-Account-Id` obligatoire (compte à choisir par
+  connexion : la configuration doit pouvoir remplir un en-tête) ; aucun webhook documenté.
+
+Points **à confirmer aux essais réels** : Acuity — corps des réponses (la référence en montre des
+exemples, pas toujours le schéma) ; Linear — complexité des documents, débit ; Intercom — `[]` des
+listes à virgules, reprise d'une recherche (`pagination.starting_after` écrit par l'appelant) ;
+SendGrid — `category_stat_list` ne prend qu'une catégorie, `GET /v3/scopes` avec une clé
+restreinte ; Box — portées des hubs et des modèles de métadonnées, listes répétées (`level`,
+`parent`, `ancestor`, `senders`), rang au plus 9 999 des listes par décalage.
+
+## Portées OAuth de Zendesk (correction du lot C10 a)
+
+La portée `write` était offerte sans qu'aucune opération l'exige : une connexion ouverte avec elle
+était refusée par notre contrôle à chaque écriture. Elle n'est plus offerte ; demandée, l'ouverture
+du parcours est refusée (`CONNECT_SCOPE_UNKNOWN`). Les portées fines restent exigées telles quelles
+(`tickets:write`, `users:read`…) : une opération à portée fine demande sa portée **même si `read`
+est accordée**. `read` ne reste que pour cinq opérations auxquelles Zendesk ne donne aucune portée
+fine. Essais : `tests/portees.test.surql`.
+
+## Choix de formes lus en entier (correction du générateur, lot C10 a)
+
+`merge_alternatives` réunit les formes au choix d'un corps, mais ne gardait d'une propriété commune
+que la description de la première : une valeur admise par une autre forme était refusée. Les valeurs
+admises et les bornes sont maintenant réunies. Un connecteur livré était touché : `zendesk`, où
+`separation.scope` d'une personne ne prenait qu'une valeur sur deux (`account`, `brand`) dans cinq
+écritures ; version gardée en `0.1.0`.
+
+## Décisions prises au lot C10 a, absentes du plan (à valider par le CTO)
+
+| Sujet | Décision |
+| :--- | :--- |
+| Périmètre | Acuity Scheduling, Linear, Intercom, SendGrid et Box ; Mailgun, Chargebee, BambooHR, SurveyMonkey et Harvest évalués seulement |
+| Description d'Acuity | Réécrite par Lyxal d'après la référence publique : faits seulement, valeurs fictives |
+| Portées de Zendesk | `write` retirée des portées offertes ; portées fines exigées même avec `read` |
+| Portées de Box | Tirées de la page publique « Box API scopes », la description n'en déclarant aucune |
+| Contenu des fichiers de Box | Ni envoyé ni téléchargé ; liens partagés ni rendus ni posés |
+| Régions | États-Unis seulement pour Intercom et SendGrid |
+| Linear, champs retirés | Liens d'invitation, calendriers à jeton, réglages de sécurité et partages jamais demandés |
+| Générateur | `[graphql] success_field` ; `merge_alternatives` réunit les valeurs admises de toutes les formes et lit celles sans type ; sigle au pluriel (`addonIDs`) en un seul segment |
 
 ## Corrections du lot C8 c aux connecteurs livrés
 

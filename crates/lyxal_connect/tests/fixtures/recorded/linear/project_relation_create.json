@@ -1,0 +1,99 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "input": {
+      "anchorType": "exemple",
+      "projectId": "exemple",
+      "relatedAnchorType": "exemple",
+      "relatedProjectId": "exemple",
+      "type": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation ProjectRelationCreate($input: ProjectRelationCreateInput!) {\n  projectRelationCreate(input: $input) {\n    lastSyncId\n    projectRelation { anchorType archivedAt createdAt id project { id } projectMilestone { id } relatedAnchorType relatedProject { id } relatedProjectMilestone { id } type updatedAt user { id } }\n    success\n  }\n}",
+      "variables": {
+        "input": {
+          "anchorType": "exemple",
+          "projectId": "exemple",
+          "relatedAnchorType": "exemple",
+          "relatedProjectId": "exemple",
+          "type": "exemple"
+        }
+      },
+      "operationName": "ProjectRelationCreate"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "projectRelationCreate": {
+          "lastSyncId": 1.5,
+          "projectRelation": {
+            "anchorType": "exemple",
+            "archivedAt": "2026-01-15T10:00:00Z",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "id": "id-1",
+            "project": {
+              "id": "id-1"
+            },
+            "projectMilestone": {
+              "id": "id-1"
+            },
+            "relatedAnchorType": "exemple",
+            "relatedProject": {
+              "id": "id-1"
+            },
+            "relatedProjectMilestone": {
+              "id": "id-1"
+            },
+            "type": "exemple",
+            "updatedAt": "2026-01-15T10:00:00Z",
+            "user": {
+              "id": "id-1"
+            }
+          },
+          "success": true
+        }
+      }
+    }
+  },
+  "output": {
+    "project_relation": {
+      "anchorType": "exemple",
+      "archivedAt": "2026-01-15T10:00:00Z",
+      "createdAt": "2026-01-15T10:00:00Z",
+      "id": "id-1",
+      "project": {
+        "id": "id-1"
+      },
+      "projectMilestone": {
+        "id": "id-1"
+      },
+      "relatedAnchorType": "exemple",
+      "relatedProject": {
+        "id": "id-1"
+      },
+      "relatedProjectMilestone": {
+        "id": "id-1"
+      },
+      "type": "exemple",
+      "updatedAt": "2026-01-15T10:00:00Z",
+      "user": {
+        "id": "id-1"
+      }
+    }
+  }
+}

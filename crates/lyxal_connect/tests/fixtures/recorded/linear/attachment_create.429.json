@@ -1,0 +1,43 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "input": {
+      "issueId": "exemple",
+      "title": "exemple",
+      "url": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation AttachmentCreate($input: AttachmentCreateInput!) {\n  attachmentCreate(input: $input) {\n    attachment { archivedAt createdAt creator { id } externalUserCreator { id } groupBySource id issue { id } originalIssue { id } sourceType subtitle title updatedAt url }\n    lastSyncId\n    success\n  }\n}",
+      "variables": {
+        "input": {
+          "issueId": "exemple",
+          "title": "exemple",
+          "url": "exemple"
+        }
+      },
+      "operationName": "AttachmentCreate"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

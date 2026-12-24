@@ -1,0 +1,53 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "date": "2026-12-24",
+    "appointment_type_id": 1,
+    "timezone": "Europe/Paris",
+    "addon_ids": [
+      1,
+      2
+    ],
+    "ignore_appointment_ids": [
+      3,
+      4
+    ]
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/availability/times",
+    "query": {
+      "date": "2026-12-24",
+      "appointmentTypeID": "1",
+      "addonIDs[]": [
+        "1",
+        "2"
+      ],
+      "ignoreAppointmentIDs[]": [
+        "3",
+        "4"
+      ],
+      "timezone": "Europe/Paris"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "time": "2026-12-24T10:00:00+0100"
+      }
+    ]
+  },
+  "output": [
+    {
+      "time": "2026-12-24T10:00:00+0100"
+    }
+  ]
+}

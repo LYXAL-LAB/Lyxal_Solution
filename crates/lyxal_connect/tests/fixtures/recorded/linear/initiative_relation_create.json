@@ -1,0 +1,77 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "input": {
+      "initiativeId": "exemple",
+      "relatedInitiativeId": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation InitiativeRelationCreate($input: InitiativeRelationCreateInput!) {\n  initiativeRelationCreate(input: $input) {\n    initiativeRelation { archivedAt createdAt id initiative { id } relatedInitiative { id } sortOrder updatedAt user { id } }\n    lastSyncId\n    success\n  }\n}",
+      "variables": {
+        "input": {
+          "initiativeId": "exemple",
+          "relatedInitiativeId": "exemple"
+        }
+      },
+      "operationName": "InitiativeRelationCreate"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "initiativeRelationCreate": {
+          "initiativeRelation": {
+            "archivedAt": "2026-01-15T10:00:00Z",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "id": "id-1",
+            "initiative": {
+              "id": "id-1"
+            },
+            "relatedInitiative": {
+              "id": "id-1"
+            },
+            "sortOrder": 1.5,
+            "updatedAt": "2026-01-15T10:00:00Z",
+            "user": {
+              "id": "id-1"
+            }
+          },
+          "lastSyncId": 1.5,
+          "success": true
+        }
+      }
+    }
+  },
+  "output": {
+    "initiative_relation": {
+      "archivedAt": "2026-01-15T10:00:00Z",
+      "createdAt": "2026-01-15T10:00:00Z",
+      "id": "id-1",
+      "initiative": {
+        "id": "id-1"
+      },
+      "relatedInitiative": {
+        "id": "id-1"
+      },
+      "sortOrder": 1.5,
+      "updatedAt": "2026-01-15T10:00:00Z",
+      "user": {
+        "id": "id-1"
+      }
+    }
+  }
+}

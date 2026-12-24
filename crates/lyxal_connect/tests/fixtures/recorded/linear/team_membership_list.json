@@ -1,0 +1,76 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query TeamMemberships($after: String, $first: Int, $includeArchived: Boolean, $orderBy: PaginationOrderBy) {\n  teamMemberships(after: $after, first: $first, includeArchived: $includeArchived, orderBy: $orderBy) {\n    nodes { archivedAt createdAt id owner sortOrder team { id } updatedAt user { id } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+      "variables": {
+        "first": 50
+      },
+      "operationName": "TeamMemberships"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "teamMemberships": {
+          "nodes": [
+            {
+              "archivedAt": "2026-01-15T10:00:00Z",
+              "createdAt": "2026-01-15T10:00:00Z",
+              "id": "id-1",
+              "owner": false,
+              "sortOrder": 1.5,
+              "team": {
+                "id": "id-1"
+              },
+              "updatedAt": "2026-01-15T10:00:00Z",
+              "user": {
+                "id": "id-1"
+              }
+            }
+          ],
+          "pageInfo": {
+            "endCursor": "exemple",
+            "hasNextPage": true,
+            "hasPreviousPage": false,
+            "startCursor": "exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "team_memberships": [
+      {
+        "archivedAt": "2026-01-15T10:00:00Z",
+        "createdAt": "2026-01-15T10:00:00Z",
+        "id": "id-1",
+        "owner": false,
+        "sortOrder": 1.5,
+        "team": {
+          "id": "id-1"
+        },
+        "updatedAt": "2026-01-15T10:00:00Z",
+        "user": {
+          "id": "id-1"
+        }
+      }
+    ]
+  },
+  "next": {
+    "after": "exemple"
+  }
+}

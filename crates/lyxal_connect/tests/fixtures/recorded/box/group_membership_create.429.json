@@ -1,0 +1,54 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "manage_groups"
+  ],
+  "input": {
+    "fields": "id,type,name",
+    "user": {
+      "id": "1434325"
+    },
+    "group": {
+      "id": "4545523"
+    },
+    "role": "member",
+    "configurable_permissions": {
+      "can_run_reports": true
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/2.0/group_memberships",
+    "query": {
+      "fields": "id,type,name"
+    },
+    "body_json": {
+      "user": {
+        "id": "1434325"
+      },
+      "group": {
+        "id": "4545523"
+      },
+      "role": "member",
+      "configurable_permissions": {
+        "can_run_reports": true
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "code": "rate_limited"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

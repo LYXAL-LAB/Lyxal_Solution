@@ -1,0 +1,687 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query Project($id: String!) {\n  project(id: $id) {\n    archivedAt\n    autoArchivedAt\n    canceledAt\n    color\n    completedAt\n    completedIssueCountHistory\n    completedScopeHistory\n    content\n    convertedFromIssue { addedToCycleAt addedToProjectAt addedToTeamAt archivedAt asksExternalUserRequester { id } asksRequester { id } assignee { id } autoArchivedAt autoClosedAt botActor { id } branchName canceledAt completedAt createdAt creator { id } customerTicketCount cycle { id } delegate { id } description documentContent { id } dueDate estimate externalUserCreator { id } id identifier inheritsSharedAccess integrationSourceType labelIds lastAppliedTemplate { id } number parent { id } previousIdentifiers priority priorityLabel prioritySortOrder project { id } projectMilestone { id } reactionData reactions { id } recurringIssueTemplate { id } slaBreachesAt slaHighRiskAt slaMediumRiskAt slaStartedAt slaType snoozedBy { id } snoozedUntilAt sortOrder sourceComment { id } startedAt startedTriageAt state { id } subIssueSortOrder team { id } title trashed triagedAt updatedAt url }\n    createdAt\n    creator { active admin app archivedAt avatarBackgroundColor avatarUrl canAccessAnyPublicTeam createdAt createdIssueCount description displayName email guest id initials isAssignable isMe isMentionable lastSeen name owner statusEmoji statusLabel statusUntilAt supportsAgentSessions timezone title updatedAt url }\n    description\n    documentContent { aiPromptRules { id } archivedAt content contentState createdAt document { id } id initiative { id } issue { id } project { id } projectMilestone { id } restoredAt updatedAt welcomeMessage { id } }\n    frequencyResolution\n    health\n    healthUpdatedAt\n    icon\n    id\n    inProgressScopeHistory\n    issueCountHistory\n    labelIds\n    lastAppliedTemplate { archivedAt color content createdAt creator { id } description hasFormFields icon id inheritedFrom { id } lastAppliedAt lastUpdatedBy { id } name pipeline { id } sortOrder team { id } templateData type updatedAt }\n    lastUpdate { archivedAt body commentCount createdAt diff diffMarkdown editedAt health id isDiffHidden isStale project { id } reactionData reactions { id } shortSummary slugId updatedAt url user { id } }\n    lead { active admin app archivedAt avatarBackgroundColor avatarUrl canAccessAnyPublicTeam createdAt createdIssueCount description displayName email guest id initials isAssignable isMe isMentionable lastSeen name owner statusEmoji statusLabel statusUntilAt supportsAgentSessions timezone title updatedAt url }\n    microsoftTeamsChannelId\n    name\n    priority\n    priorityLabel\n    prioritySortOrder\n    progress\n    projectUpdateRemindersPausedUntilAt\n    resourceCount\n    scope\n    scopeHistory\n    slackChannelId\n    slugId\n    sortOrder\n    startDate\n    startDateResolution\n    startedAt\n    status { archivedAt color createdAt description id indefinite name position type updatedAt }\n    targetDate\n    targetDateResolution\n    trashed\n    updateReminderFrequency\n    updateReminderFrequencyInWeeks\n    updateRemindersDay\n    updateRemindersHour\n    updatedAt\n    url\n  }\n}",
+      "variables": {
+        "id": "exemple"
+      },
+      "operationName": "Project"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "project": {
+          "archivedAt": "2026-01-15T10:00:00Z",
+          "autoArchivedAt": "2026-01-15T10:00:00Z",
+          "canceledAt": "2026-01-15T10:00:00Z",
+          "color": "exemple",
+          "completedAt": "2026-01-15T10:00:00Z",
+          "completedIssueCountHistory": [
+            1.5
+          ],
+          "completedScopeHistory": [
+            1.5
+          ],
+          "content": "exemple",
+          "convertedFromIssue": {
+            "addedToCycleAt": "2026-01-15T10:00:00Z",
+            "addedToProjectAt": "2026-01-15T10:00:00Z",
+            "addedToTeamAt": "2026-01-15T10:00:00Z",
+            "archivedAt": "2026-01-15T10:00:00Z",
+            "asksExternalUserRequester": {
+              "id": "id-1"
+            },
+            "asksRequester": {
+              "id": "id-1"
+            },
+            "assignee": {
+              "id": "id-1"
+            },
+            "autoArchivedAt": "2026-01-15T10:00:00Z",
+            "autoClosedAt": "2026-01-15T10:00:00Z",
+            "botActor": {
+              "id": "id-1"
+            },
+            "branchName": "exemple",
+            "canceledAt": "2026-01-15T10:00:00Z",
+            "completedAt": "2026-01-15T10:00:00Z",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "creator": {
+              "id": "id-1"
+            },
+            "customerTicketCount": 1,
+            "cycle": {
+              "id": "id-1"
+            },
+            "delegate": {
+              "id": "id-1"
+            },
+            "description": "exemple",
+            "documentContent": {
+              "id": "id-1"
+            },
+            "dueDate": "exemple",
+            "estimate": 1.5,
+            "externalUserCreator": {
+              "id": "id-1"
+            },
+            "id": "id-1",
+            "identifier": "exemple",
+            "inheritsSharedAccess": false,
+            "integrationSourceType": "airbyte",
+            "labelIds": [
+              "exemple"
+            ],
+            "lastAppliedTemplate": {
+              "id": "id-1"
+            },
+            "number": 1.5,
+            "parent": {
+              "id": "id-1"
+            },
+            "previousIdentifiers": [
+              "exemple"
+            ],
+            "priority": 1.5,
+            "priorityLabel": "exemple",
+            "prioritySortOrder": 1.5,
+            "project": {
+              "id": "id-1"
+            },
+            "projectMilestone": {
+              "id": "id-1"
+            },
+            "reactionData": "exemple",
+            "reactions": [
+              {
+                "id": "id-1"
+              }
+            ],
+            "recurringIssueTemplate": {
+              "id": "id-1"
+            },
+            "slaBreachesAt": "2026-01-15T10:00:00Z",
+            "slaHighRiskAt": "2026-01-15T10:00:00Z",
+            "slaMediumRiskAt": "2026-01-15T10:00:00Z",
+            "slaStartedAt": "2026-01-15T10:00:00Z",
+            "slaType": "exemple",
+            "snoozedBy": {
+              "id": "id-1"
+            },
+            "snoozedUntilAt": "2026-01-15T10:00:00Z",
+            "sortOrder": 1.5,
+            "sourceComment": {
+              "id": "id-1"
+            },
+            "startedAt": "2026-01-15T10:00:00Z",
+            "startedTriageAt": "2026-01-15T10:00:00Z",
+            "state": {
+              "id": "id-1"
+            },
+            "subIssueSortOrder": 1.5,
+            "team": {
+              "id": "id-1"
+            },
+            "title": "exemple",
+            "trashed": false,
+            "triagedAt": "2026-01-15T10:00:00Z",
+            "updatedAt": "2026-01-15T10:00:00Z",
+            "url": "exemple"
+          },
+          "createdAt": "2026-01-15T10:00:00Z",
+          "creator": {
+            "active": false,
+            "admin": false,
+            "app": false,
+            "archivedAt": "2026-01-15T10:00:00Z",
+            "avatarBackgroundColor": "exemple",
+            "avatarUrl": "exemple",
+            "canAccessAnyPublicTeam": false,
+            "createdAt": "2026-01-15T10:00:00Z",
+            "createdIssueCount": 1,
+            "description": "exemple",
+            "displayName": "exemple",
+            "email": "exemple",
+            "guest": false,
+            "id": "id-1",
+            "initials": "exemple",
+            "isAssignable": false,
+            "isMe": false,
+            "isMentionable": false,
+            "lastSeen": "2026-01-15T10:00:00Z",
+            "name": "exemple",
+            "owner": false,
+            "statusEmoji": "exemple",
+            "statusLabel": "exemple",
+            "statusUntilAt": "2026-01-15T10:00:00Z",
+            "supportsAgentSessions": false,
+            "timezone": "exemple",
+            "title": "exemple",
+            "updatedAt": "2026-01-15T10:00:00Z",
+            "url": "exemple"
+          },
+          "description": "exemple",
+          "documentContent": {
+            "aiPromptRules": {
+              "id": "id-1"
+            },
+            "archivedAt": "2026-01-15T10:00:00Z",
+            "content": "exemple",
+            "contentState": "exemple",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "document": {
+              "id": "id-1"
+            },
+            "id": "id-1",
+            "initiative": {
+              "id": "id-1"
+            },
+            "issue": {
+              "id": "id-1"
+            },
+            "project": {
+              "id": "id-1"
+            },
+            "projectMilestone": {
+              "id": "id-1"
+            },
+            "restoredAt": "2026-01-15T10:00:00Z",
+            "updatedAt": "2026-01-15T10:00:00Z",
+            "welcomeMessage": {
+              "id": "id-1"
+            }
+          },
+          "frequencyResolution": "daily",
+          "health": "atRisk",
+          "healthUpdatedAt": "2026-01-15T10:00:00Z",
+          "icon": "exemple",
+          "id": "id-1",
+          "inProgressScopeHistory": [
+            1.5
+          ],
+          "issueCountHistory": [
+            1.5
+          ],
+          "labelIds": [
+            "exemple"
+          ],
+          "lastAppliedTemplate": {
+            "archivedAt": "2026-01-15T10:00:00Z",
+            "color": "exemple",
+            "content": "exemple",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "creator": {
+              "id": "id-1"
+            },
+            "description": "exemple",
+            "hasFormFields": false,
+            "icon": "exemple",
+            "id": "id-1",
+            "inheritedFrom": {
+              "id": "id-1"
+            },
+            "lastAppliedAt": "2026-01-15T10:00:00Z",
+            "lastUpdatedBy": {
+              "id": "id-1"
+            },
+            "name": "exemple",
+            "pipeline": {
+              "id": "id-1"
+            },
+            "sortOrder": 1.5,
+            "team": {
+              "id": "id-1"
+            },
+            "templateData": "exemple",
+            "type": "exemple",
+            "updatedAt": "2026-01-15T10:00:00Z"
+          },
+          "lastUpdate": {
+            "archivedAt": "2026-01-15T10:00:00Z",
+            "body": "exemple",
+            "commentCount": 1,
+            "createdAt": "2026-01-15T10:00:00Z",
+            "diff": "exemple",
+            "diffMarkdown": "exemple",
+            "editedAt": "2026-01-15T10:00:00Z",
+            "health": "atRisk",
+            "id": "id-1",
+            "isDiffHidden": false,
+            "isStale": false,
+            "project": {
+              "id": "id-1"
+            },
+            "reactionData": "exemple",
+            "reactions": [
+              {
+                "id": "id-1"
+              }
+            ],
+            "shortSummary": "exemple",
+            "slugId": "exemple",
+            "updatedAt": "2026-01-15T10:00:00Z",
+            "url": "exemple",
+            "user": {
+              "id": "id-1"
+            }
+          },
+          "lead": {
+            "active": false,
+            "admin": false,
+            "app": false,
+            "archivedAt": "2026-01-15T10:00:00Z",
+            "avatarBackgroundColor": "exemple",
+            "avatarUrl": "exemple",
+            "canAccessAnyPublicTeam": false,
+            "createdAt": "2026-01-15T10:00:00Z",
+            "createdIssueCount": 1,
+            "description": "exemple",
+            "displayName": "exemple",
+            "email": "exemple",
+            "guest": false,
+            "id": "id-1",
+            "initials": "exemple",
+            "isAssignable": false,
+            "isMe": false,
+            "isMentionable": false,
+            "lastSeen": "2026-01-15T10:00:00Z",
+            "name": "exemple",
+            "owner": false,
+            "statusEmoji": "exemple",
+            "statusLabel": "exemple",
+            "statusUntilAt": "2026-01-15T10:00:00Z",
+            "supportsAgentSessions": false,
+            "timezone": "exemple",
+            "title": "exemple",
+            "updatedAt": "2026-01-15T10:00:00Z",
+            "url": "exemple"
+          },
+          "microsoftTeamsChannelId": "exemple",
+          "name": "exemple",
+          "priority": 1,
+          "priorityLabel": "exemple",
+          "prioritySortOrder": 1.5,
+          "progress": 1.5,
+          "projectUpdateRemindersPausedUntilAt": "2026-01-15T10:00:00Z",
+          "resourceCount": 1,
+          "scope": 1.5,
+          "scopeHistory": [
+            1.5
+          ],
+          "slackChannelId": "exemple",
+          "slugId": "exemple",
+          "sortOrder": 1.5,
+          "startDate": "exemple",
+          "startDateResolution": "halfYear",
+          "startedAt": "2026-01-15T10:00:00Z",
+          "status": {
+            "archivedAt": "2026-01-15T10:00:00Z",
+            "color": "exemple",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "description": "exemple",
+            "id": "id-1",
+            "indefinite": false,
+            "name": "exemple",
+            "position": 1.5,
+            "type": "backlog",
+            "updatedAt": "2026-01-15T10:00:00Z"
+          },
+          "targetDate": "exemple",
+          "targetDateResolution": "halfYear",
+          "trashed": false,
+          "updateReminderFrequency": 1.5,
+          "updateReminderFrequencyInWeeks": 1.5,
+          "updateRemindersDay": "Friday",
+          "updateRemindersHour": 1.5,
+          "updatedAt": "2026-01-15T10:00:00Z",
+          "url": "exemple"
+        }
+      }
+    }
+  },
+  "output": {
+    "project": {
+      "archivedAt": "2026-01-15T10:00:00Z",
+      "autoArchivedAt": "2026-01-15T10:00:00Z",
+      "canceledAt": "2026-01-15T10:00:00Z",
+      "color": "exemple",
+      "completedAt": "2026-01-15T10:00:00Z",
+      "completedIssueCountHistory": [
+        1.5
+      ],
+      "completedScopeHistory": [
+        1.5
+      ],
+      "content": "exemple",
+      "convertedFromIssue": {
+        "addedToCycleAt": "2026-01-15T10:00:00Z",
+        "addedToProjectAt": "2026-01-15T10:00:00Z",
+        "addedToTeamAt": "2026-01-15T10:00:00Z",
+        "archivedAt": "2026-01-15T10:00:00Z",
+        "asksExternalUserRequester": {
+          "id": "id-1"
+        },
+        "asksRequester": {
+          "id": "id-1"
+        },
+        "assignee": {
+          "id": "id-1"
+        },
+        "autoArchivedAt": "2026-01-15T10:00:00Z",
+        "autoClosedAt": "2026-01-15T10:00:00Z",
+        "botActor": {
+          "id": "id-1"
+        },
+        "branchName": "exemple",
+        "canceledAt": "2026-01-15T10:00:00Z",
+        "completedAt": "2026-01-15T10:00:00Z",
+        "createdAt": "2026-01-15T10:00:00Z",
+        "creator": {
+          "id": "id-1"
+        },
+        "customerTicketCount": 1,
+        "cycle": {
+          "id": "id-1"
+        },
+        "delegate": {
+          "id": "id-1"
+        },
+        "description": "exemple",
+        "documentContent": {
+          "id": "id-1"
+        },
+        "dueDate": "exemple",
+        "estimate": 1.5,
+        "externalUserCreator": {
+          "id": "id-1"
+        },
+        "id": "id-1",
+        "identifier": "exemple",
+        "inheritsSharedAccess": false,
+        "integrationSourceType": "airbyte",
+        "labelIds": [
+          "exemple"
+        ],
+        "lastAppliedTemplate": {
+          "id": "id-1"
+        },
+        "number": 1.5,
+        "parent": {
+          "id": "id-1"
+        },
+        "previousIdentifiers": [
+          "exemple"
+        ],
+        "priority": 1.5,
+        "priorityLabel": "exemple",
+        "prioritySortOrder": 1.5,
+        "project": {
+          "id": "id-1"
+        },
+        "projectMilestone": {
+          "id": "id-1"
+        },
+        "reactionData": "exemple",
+        "reactions": [
+          {
+            "id": "id-1"
+          }
+        ],
+        "recurringIssueTemplate": {
+          "id": "id-1"
+        },
+        "slaBreachesAt": "2026-01-15T10:00:00Z",
+        "slaHighRiskAt": "2026-01-15T10:00:00Z",
+        "slaMediumRiskAt": "2026-01-15T10:00:00Z",
+        "slaStartedAt": "2026-01-15T10:00:00Z",
+        "slaType": "exemple",
+        "snoozedBy": {
+          "id": "id-1"
+        },
+        "snoozedUntilAt": "2026-01-15T10:00:00Z",
+        "sortOrder": 1.5,
+        "sourceComment": {
+          "id": "id-1"
+        },
+        "startedAt": "2026-01-15T10:00:00Z",
+        "startedTriageAt": "2026-01-15T10:00:00Z",
+        "state": {
+          "id": "id-1"
+        },
+        "subIssueSortOrder": 1.5,
+        "team": {
+          "id": "id-1"
+        },
+        "title": "exemple",
+        "trashed": false,
+        "triagedAt": "2026-01-15T10:00:00Z",
+        "updatedAt": "2026-01-15T10:00:00Z",
+        "url": "exemple"
+      },
+      "createdAt": "2026-01-15T10:00:00Z",
+      "creator": {
+        "active": false,
+        "admin": false,
+        "app": false,
+        "archivedAt": "2026-01-15T10:00:00Z",
+        "avatarBackgroundColor": "exemple",
+        "avatarUrl": "exemple",
+        "canAccessAnyPublicTeam": false,
+        "createdAt": "2026-01-15T10:00:00Z",
+        "createdIssueCount": 1,
+        "description": "exemple",
+        "displayName": "exemple",
+        "email": "exemple",
+        "guest": false,
+        "id": "id-1",
+        "initials": "exemple",
+        "isAssignable": false,
+        "isMe": false,
+        "isMentionable": false,
+        "lastSeen": "2026-01-15T10:00:00Z",
+        "name": "exemple",
+        "owner": false,
+        "statusEmoji": "exemple",
+        "statusLabel": "exemple",
+        "statusUntilAt": "2026-01-15T10:00:00Z",
+        "supportsAgentSessions": false,
+        "timezone": "exemple",
+        "title": "exemple",
+        "updatedAt": "2026-01-15T10:00:00Z",
+        "url": "exemple"
+      },
+      "description": "exemple",
+      "documentContent": {
+        "aiPromptRules": {
+          "id": "id-1"
+        },
+        "archivedAt": "2026-01-15T10:00:00Z",
+        "content": "exemple",
+        "contentState": "exemple",
+        "createdAt": "2026-01-15T10:00:00Z",
+        "document": {
+          "id": "id-1"
+        },
+        "id": "id-1",
+        "initiative": {
+          "id": "id-1"
+        },
+        "issue": {
+          "id": "id-1"
+        },
+        "project": {
+          "id": "id-1"
+        },
+        "projectMilestone": {
+          "id": "id-1"
+        },
+        "restoredAt": "2026-01-15T10:00:00Z",
+        "updatedAt": "2026-01-15T10:00:00Z",
+        "welcomeMessage": {
+          "id": "id-1"
+        }
+      },
+      "frequencyResolution": "daily",
+      "health": "atRisk",
+      "healthUpdatedAt": "2026-01-15T10:00:00Z",
+      "icon": "exemple",
+      "id": "id-1",
+      "inProgressScopeHistory": [
+        1.5
+      ],
+      "issueCountHistory": [
+        1.5
+      ],
+      "labelIds": [
+        "exemple"
+      ],
+      "lastAppliedTemplate": {
+        "archivedAt": "2026-01-15T10:00:00Z",
+        "color": "exemple",
+        "content": "exemple",
+        "createdAt": "2026-01-15T10:00:00Z",
+        "creator": {
+          "id": "id-1"
+        },
+        "description": "exemple",
+        "hasFormFields": false,
+        "icon": "exemple",
+        "id": "id-1",
+        "inheritedFrom": {
+          "id": "id-1"
+        },
+        "lastAppliedAt": "2026-01-15T10:00:00Z",
+        "lastUpdatedBy": {
+          "id": "id-1"
+        },
+        "name": "exemple",
+        "pipeline": {
+          "id": "id-1"
+        },
+        "sortOrder": 1.5,
+        "team": {
+          "id": "id-1"
+        },
+        "templateData": "exemple",
+        "type": "exemple",
+        "updatedAt": "2026-01-15T10:00:00Z"
+      },
+      "lastUpdate": {
+        "archivedAt": "2026-01-15T10:00:00Z",
+        "body": "exemple",
+        "commentCount": 1,
+        "createdAt": "2026-01-15T10:00:00Z",
+        "diff": "exemple",
+        "diffMarkdown": "exemple",
+        "editedAt": "2026-01-15T10:00:00Z",
+        "health": "atRisk",
+        "id": "id-1",
+        "isDiffHidden": false,
+        "isStale": false,
+        "project": {
+          "id": "id-1"
+        },
+        "reactionData": "exemple",
+        "reactions": [
+          {
+            "id": "id-1"
+          }
+        ],
+        "shortSummary": "exemple",
+        "slugId": "exemple",
+        "updatedAt": "2026-01-15T10:00:00Z",
+        "url": "exemple",
+        "user": {
+          "id": "id-1"
+        }
+      },
+      "lead": {
+        "active": false,
+        "admin": false,
+        "app": false,
+        "archivedAt": "2026-01-15T10:00:00Z",
+        "avatarBackgroundColor": "exemple",
+        "avatarUrl": "exemple",
+        "canAccessAnyPublicTeam": false,
+        "createdAt": "2026-01-15T10:00:00Z",
+        "createdIssueCount": 1,
+        "description": "exemple",
+        "displayName": "exemple",
+        "email": "exemple",
+        "guest": false,
+        "id": "id-1",
+        "initials": "exemple",
+        "isAssignable": false,
+        "isMe": false,
+        "isMentionable": false,
+        "lastSeen": "2026-01-15T10:00:00Z",
+        "name": "exemple",
+        "owner": false,
+        "statusEmoji": "exemple",
+        "statusLabel": "exemple",
+        "statusUntilAt": "2026-01-15T10:00:00Z",
+        "supportsAgentSessions": false,
+        "timezone": "exemple",
+        "title": "exemple",
+        "updatedAt": "2026-01-15T10:00:00Z",
+        "url": "exemple"
+      },
+      "microsoftTeamsChannelId": "exemple",
+      "name": "exemple",
+      "priority": 1,
+      "priorityLabel": "exemple",
+      "prioritySortOrder": 1.5,
+      "progress": 1.5,
+      "projectUpdateRemindersPausedUntilAt": "2026-01-15T10:00:00Z",
+      "resourceCount": 1,
+      "scope": 1.5,
+      "scopeHistory": [
+        1.5
+      ],
+      "slackChannelId": "exemple",
+      "slugId": "exemple",
+      "sortOrder": 1.5,
+      "startDate": "exemple",
+      "startDateResolution": "halfYear",
+      "startedAt": "2026-01-15T10:00:00Z",
+      "status": {
+        "archivedAt": "2026-01-15T10:00:00Z",
+        "color": "exemple",
+        "createdAt": "2026-01-15T10:00:00Z",
+        "description": "exemple",
+        "id": "id-1",
+        "indefinite": false,
+        "name": "exemple",
+        "position": 1.5,
+        "type": "backlog",
+        "updatedAt": "2026-01-15T10:00:00Z"
+      },
+      "targetDate": "exemple",
+      "targetDateResolution": "halfYear",
+      "trashed": false,
+      "updateReminderFrequency": 1.5,
+      "updateReminderFrequencyInWeeks": 1.5,
+      "updateRemindersDay": "Friday",
+      "updateRemindersHour": 1.5,
+      "updatedAt": "2026-01-15T10:00:00Z",
+      "url": "exemple"
+    }
+  }
+}

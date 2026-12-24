@@ -1,0 +1,591 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query Initiative($id: String!) {\n  initiative(id: $id) {\n    archivedAt\n    color\n    completedAt\n    content\n    createdAt\n    creator { active admin app archivedAt avatarBackgroundColor avatarUrl canAccessAnyPublicTeam createdAt createdIssueCount description displayName email guest id initials isAssignable isMe isMentionable lastSeen name owner statusEmoji statusLabel statusUntilAt supportsAgentSessions timezone title updatedAt url }\n    description\n    documentContent { aiPromptRules { id } archivedAt content contentState createdAt document { id } id initiative { id } issue { id } project { id } projectMilestone { id } restoredAt updatedAt welcomeMessage { id } }\n    frequencyResolution\n    health\n    healthUpdatedAt\n    icon\n    id\n    labelIds\n    lastUpdate { archivedAt body commentCount createdAt diff diffMarkdown editedAt health id initiative { id } isDiffHidden isStale reactionData reactions { id } slugId updatedAt url user { id } }\n    leadTeam { activeCycle { id } aiDiscussionSummariesEnabled aiThreadSummariesEnabled allMembersCanJoin archivedAt autoArchivePeriod autoCloseChildIssues autoCloseParentIssues autoClosePeriod autoCloseStateId color createdAt cycleCooldownTime cycleDuration cycleIssueAutoAssignCompleted cycleIssueAutoAssignStarted cycleLockToActive cycleStartDay cyclesEnabled defaultIssueEstimate defaultIssueState { id } defaultProjectTemplate { id } defaultTemplateForMembers { id } defaultTemplateForNonMembers { id } description displayName groupIssueHistory icon id inheritIssueEstimation inheritWorkflowStatuses initiativesEnabled issueCount issueEstimationAllowZero issueEstimationExtended issueEstimationType key ledInitiativeCount name parent { id } requirePriorityToLeaveTriage retiredAt scimManaged setIssueSortOrderOnStateChange timezone triageEnabled triageIssueState { id } triageResponsibility { id } upcomingCycleCount updatedAt viewerCanJoin viewerCanLeave viewerMembership { id } visibility }\n    name\n    owner { active admin app archivedAt avatarBackgroundColor avatarUrl canAccessAnyPublicTeam createdAt createdIssueCount description displayName email guest id initials isAssignable isMe isMentionable lastSeen name owner statusEmoji statusLabel statusUntilAt supportsAgentSessions timezone title updatedAt url }\n    parentInitiative { archivedAt color completedAt content createdAt creator { id } description documentContent { id } frequencyResolution health healthUpdatedAt icon id labelIds lastUpdate { id } leadTeam { id } name owner { id } parentInitiative { id } priority prioritySortOrder slugId sortOrder startedAt status targetDate targetDateResolution trashed updateReminderFrequency updateReminderFrequencyInWeeks updateRemindersDay updateRemindersHour updatedAt url visibility }\n    priority\n    prioritySortOrder\n    slugId\n    sortOrder\n    startedAt\n    status\n    targetDate\n    targetDateResolution\n    trashed\n    updateReminderFrequency\n    updateReminderFrequencyInWeeks\n    updateRemindersDay\n    updateRemindersHour\n    updatedAt\n    url\n    visibility\n  }\n}",
+      "variables": {
+        "id": "exemple"
+      },
+      "operationName": "Initiative"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "initiative": {
+          "archivedAt": "2026-01-15T10:00:00Z",
+          "color": "exemple",
+          "completedAt": "2026-01-15T10:00:00Z",
+          "content": "exemple",
+          "createdAt": "2026-01-15T10:00:00Z",
+          "creator": {
+            "active": false,
+            "admin": false,
+            "app": false,
+            "archivedAt": "2026-01-15T10:00:00Z",
+            "avatarBackgroundColor": "exemple",
+            "avatarUrl": "exemple",
+            "canAccessAnyPublicTeam": false,
+            "createdAt": "2026-01-15T10:00:00Z",
+            "createdIssueCount": 1,
+            "description": "exemple",
+            "displayName": "exemple",
+            "email": "exemple",
+            "guest": false,
+            "id": "id-1",
+            "initials": "exemple",
+            "isAssignable": false,
+            "isMe": false,
+            "isMentionable": false,
+            "lastSeen": "2026-01-15T10:00:00Z",
+            "name": "exemple",
+            "owner": false,
+            "statusEmoji": "exemple",
+            "statusLabel": "exemple",
+            "statusUntilAt": "2026-01-15T10:00:00Z",
+            "supportsAgentSessions": false,
+            "timezone": "exemple",
+            "title": "exemple",
+            "updatedAt": "2026-01-15T10:00:00Z",
+            "url": "exemple"
+          },
+          "description": "exemple",
+          "documentContent": {
+            "aiPromptRules": {
+              "id": "id-1"
+            },
+            "archivedAt": "2026-01-15T10:00:00Z",
+            "content": "exemple",
+            "contentState": "exemple",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "document": {
+              "id": "id-1"
+            },
+            "id": "id-1",
+            "initiative": {
+              "id": "id-1"
+            },
+            "issue": {
+              "id": "id-1"
+            },
+            "project": {
+              "id": "id-1"
+            },
+            "projectMilestone": {
+              "id": "id-1"
+            },
+            "restoredAt": "2026-01-15T10:00:00Z",
+            "updatedAt": "2026-01-15T10:00:00Z",
+            "welcomeMessage": {
+              "id": "id-1"
+            }
+          },
+          "frequencyResolution": "daily",
+          "health": "atRisk",
+          "healthUpdatedAt": "2026-01-15T10:00:00Z",
+          "icon": "exemple",
+          "id": "id-1",
+          "labelIds": [
+            "exemple"
+          ],
+          "lastUpdate": {
+            "archivedAt": "2026-01-15T10:00:00Z",
+            "body": "exemple",
+            "commentCount": 1,
+            "createdAt": "2026-01-15T10:00:00Z",
+            "diff": "exemple",
+            "diffMarkdown": "exemple",
+            "editedAt": "2026-01-15T10:00:00Z",
+            "health": "atRisk",
+            "id": "id-1",
+            "initiative": {
+              "id": "id-1"
+            },
+            "isDiffHidden": false,
+            "isStale": false,
+            "reactionData": "exemple",
+            "reactions": [
+              {
+                "id": "id-1"
+              }
+            ],
+            "slugId": "exemple",
+            "updatedAt": "2026-01-15T10:00:00Z",
+            "url": "exemple",
+            "user": {
+              "id": "id-1"
+            }
+          },
+          "leadTeam": {
+            "activeCycle": {
+              "id": "id-1"
+            },
+            "aiDiscussionSummariesEnabled": false,
+            "aiThreadSummariesEnabled": false,
+            "allMembersCanJoin": false,
+            "archivedAt": "2026-01-15T10:00:00Z",
+            "autoArchivePeriod": 1.5,
+            "autoCloseChildIssues": false,
+            "autoCloseParentIssues": false,
+            "autoClosePeriod": 1.5,
+            "autoCloseStateId": "exemple",
+            "color": "exemple",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "cycleCooldownTime": 1.5,
+            "cycleDuration": 1.5,
+            "cycleIssueAutoAssignCompleted": false,
+            "cycleIssueAutoAssignStarted": false,
+            "cycleLockToActive": false,
+            "cycleStartDay": 1.5,
+            "cyclesEnabled": false,
+            "defaultIssueEstimate": 1.5,
+            "defaultIssueState": {
+              "id": "id-1"
+            },
+            "defaultProjectTemplate": {
+              "id": "id-1"
+            },
+            "defaultTemplateForMembers": {
+              "id": "id-1"
+            },
+            "defaultTemplateForNonMembers": {
+              "id": "id-1"
+            },
+            "description": "exemple",
+            "displayName": "exemple",
+            "groupIssueHistory": false,
+            "icon": "exemple",
+            "id": "id-1",
+            "inheritIssueEstimation": false,
+            "inheritWorkflowStatuses": false,
+            "initiativesEnabled": false,
+            "issueCount": 1,
+            "issueEstimationAllowZero": false,
+            "issueEstimationExtended": false,
+            "issueEstimationType": "exemple",
+            "key": "exemple",
+            "ledInitiativeCount": 1,
+            "name": "exemple",
+            "parent": {
+              "id": "id-1"
+            },
+            "requirePriorityToLeaveTriage": false,
+            "retiredAt": "2026-01-15T10:00:00Z",
+            "scimManaged": false,
+            "setIssueSortOrderOnStateChange": "exemple",
+            "timezone": "exemple",
+            "triageEnabled": false,
+            "triageIssueState": {
+              "id": "id-1"
+            },
+            "triageResponsibility": {
+              "id": "id-1"
+            },
+            "upcomingCycleCount": 1.5,
+            "updatedAt": "2026-01-15T10:00:00Z",
+            "viewerCanJoin": false,
+            "viewerCanLeave": false,
+            "viewerMembership": {
+              "id": "id-1"
+            },
+            "visibility": "private"
+          },
+          "name": "exemple",
+          "owner": {
+            "active": false,
+            "admin": false,
+            "app": false,
+            "archivedAt": "2026-01-15T10:00:00Z",
+            "avatarBackgroundColor": "exemple",
+            "avatarUrl": "exemple",
+            "canAccessAnyPublicTeam": false,
+            "createdAt": "2026-01-15T10:00:00Z",
+            "createdIssueCount": 1,
+            "description": "exemple",
+            "displayName": "exemple",
+            "email": "exemple",
+            "guest": false,
+            "id": "id-1",
+            "initials": "exemple",
+            "isAssignable": false,
+            "isMe": false,
+            "isMentionable": false,
+            "lastSeen": "2026-01-15T10:00:00Z",
+            "name": "exemple",
+            "owner": false,
+            "statusEmoji": "exemple",
+            "statusLabel": "exemple",
+            "statusUntilAt": "2026-01-15T10:00:00Z",
+            "supportsAgentSessions": false,
+            "timezone": "exemple",
+            "title": "exemple",
+            "updatedAt": "2026-01-15T10:00:00Z",
+            "url": "exemple"
+          },
+          "parentInitiative": {
+            "archivedAt": "2026-01-15T10:00:00Z",
+            "color": "exemple",
+            "completedAt": "2026-01-15T10:00:00Z",
+            "content": "exemple",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "creator": {
+              "id": "id-1"
+            },
+            "description": "exemple",
+            "documentContent": {
+              "id": "id-1"
+            },
+            "frequencyResolution": "daily",
+            "health": "atRisk",
+            "healthUpdatedAt": "2026-01-15T10:00:00Z",
+            "icon": "exemple",
+            "id": "id-1",
+            "labelIds": [
+              "exemple"
+            ],
+            "lastUpdate": {
+              "id": "id-1"
+            },
+            "leadTeam": {
+              "id": "id-1"
+            },
+            "name": "exemple",
+            "owner": {
+              "id": "id-1"
+            },
+            "parentInitiative": {
+              "id": "id-1"
+            },
+            "priority": 1,
+            "prioritySortOrder": 1.5,
+            "slugId": "exemple",
+            "sortOrder": 1.5,
+            "startedAt": "2026-01-15T10:00:00Z",
+            "status": "Active",
+            "targetDate": "exemple",
+            "targetDateResolution": "halfYear",
+            "trashed": false,
+            "updateReminderFrequency": 1.5,
+            "updateReminderFrequencyInWeeks": 1.5,
+            "updateRemindersDay": "Friday",
+            "updateRemindersHour": 1.5,
+            "updatedAt": "2026-01-15T10:00:00Z",
+            "url": "exemple",
+            "visibility": "private"
+          },
+          "priority": 1,
+          "prioritySortOrder": 1.5,
+          "slugId": "exemple",
+          "sortOrder": 1.5,
+          "startedAt": "2026-01-15T10:00:00Z",
+          "status": "Active",
+          "targetDate": "exemple",
+          "targetDateResolution": "halfYear",
+          "trashed": false,
+          "updateReminderFrequency": 1.5,
+          "updateReminderFrequencyInWeeks": 1.5,
+          "updateRemindersDay": "Friday",
+          "updateRemindersHour": 1.5,
+          "updatedAt": "2026-01-15T10:00:00Z",
+          "url": "exemple",
+          "visibility": "private"
+        }
+      }
+    }
+  },
+  "output": {
+    "initiative": {
+      "archivedAt": "2026-01-15T10:00:00Z",
+      "color": "exemple",
+      "completedAt": "2026-01-15T10:00:00Z",
+      "content": "exemple",
+      "createdAt": "2026-01-15T10:00:00Z",
+      "creator": {
+        "active": false,
+        "admin": false,
+        "app": false,
+        "archivedAt": "2026-01-15T10:00:00Z",
+        "avatarBackgroundColor": "exemple",
+        "avatarUrl": "exemple",
+        "canAccessAnyPublicTeam": false,
+        "createdAt": "2026-01-15T10:00:00Z",
+        "createdIssueCount": 1,
+        "description": "exemple",
+        "displayName": "exemple",
+        "email": "exemple",
+        "guest": false,
+        "id": "id-1",
+        "initials": "exemple",
+        "isAssignable": false,
+        "isMe": false,
+        "isMentionable": false,
+        "lastSeen": "2026-01-15T10:00:00Z",
+        "name": "exemple",
+        "owner": false,
+        "statusEmoji": "exemple",
+        "statusLabel": "exemple",
+        "statusUntilAt": "2026-01-15T10:00:00Z",
+        "supportsAgentSessions": false,
+        "timezone": "exemple",
+        "title": "exemple",
+        "updatedAt": "2026-01-15T10:00:00Z",
+        "url": "exemple"
+      },
+      "description": "exemple",
+      "documentContent": {
+        "aiPromptRules": {
+          "id": "id-1"
+        },
+        "archivedAt": "2026-01-15T10:00:00Z",
+        "content": "exemple",
+        "contentState": "exemple",
+        "createdAt": "2026-01-15T10:00:00Z",
+        "document": {
+          "id": "id-1"
+        },
+        "id": "id-1",
+        "initiative": {
+          "id": "id-1"
+        },
+        "issue": {
+          "id": "id-1"
+        },
+        "project": {
+          "id": "id-1"
+        },
+        "projectMilestone": {
+          "id": "id-1"
+        },
+        "restoredAt": "2026-01-15T10:00:00Z",
+        "updatedAt": "2026-01-15T10:00:00Z",
+        "welcomeMessage": {
+          "id": "id-1"
+        }
+      },
+      "frequencyResolution": "daily",
+      "health": "atRisk",
+      "healthUpdatedAt": "2026-01-15T10:00:00Z",
+      "icon": "exemple",
+      "id": "id-1",
+      "labelIds": [
+        "exemple"
+      ],
+      "lastUpdate": {
+        "archivedAt": "2026-01-15T10:00:00Z",
+        "body": "exemple",
+        "commentCount": 1,
+        "createdAt": "2026-01-15T10:00:00Z",
+        "diff": "exemple",
+        "diffMarkdown": "exemple",
+        "editedAt": "2026-01-15T10:00:00Z",
+        "health": "atRisk",
+        "id": "id-1",
+        "initiative": {
+          "id": "id-1"
+        },
+        "isDiffHidden": false,
+        "isStale": false,
+        "reactionData": "exemple",
+        "reactions": [
+          {
+            "id": "id-1"
+          }
+        ],
+        "slugId": "exemple",
+        "updatedAt": "2026-01-15T10:00:00Z",
+        "url": "exemple",
+        "user": {
+          "id": "id-1"
+        }
+      },
+      "leadTeam": {
+        "activeCycle": {
+          "id": "id-1"
+        },
+        "aiDiscussionSummariesEnabled": false,
+        "aiThreadSummariesEnabled": false,
+        "allMembersCanJoin": false,
+        "archivedAt": "2026-01-15T10:00:00Z",
+        "autoArchivePeriod": 1.5,
+        "autoCloseChildIssues": false,
+        "autoCloseParentIssues": false,
+        "autoClosePeriod": 1.5,
+        "autoCloseStateId": "exemple",
+        "color": "exemple",
+        "createdAt": "2026-01-15T10:00:00Z",
+        "cycleCooldownTime": 1.5,
+        "cycleDuration": 1.5,
+        "cycleIssueAutoAssignCompleted": false,
+        "cycleIssueAutoAssignStarted": false,
+        "cycleLockToActive": false,
+        "cycleStartDay": 1.5,
+        "cyclesEnabled": false,
+        "defaultIssueEstimate": 1.5,
+        "defaultIssueState": {
+          "id": "id-1"
+        },
+        "defaultProjectTemplate": {
+          "id": "id-1"
+        },
+        "defaultTemplateForMembers": {
+          "id": "id-1"
+        },
+        "defaultTemplateForNonMembers": {
+          "id": "id-1"
+        },
+        "description": "exemple",
+        "displayName": "exemple",
+        "groupIssueHistory": false,
+        "icon": "exemple",
+        "id": "id-1",
+        "inheritIssueEstimation": false,
+        "inheritWorkflowStatuses": false,
+        "initiativesEnabled": false,
+        "issueCount": 1,
+        "issueEstimationAllowZero": false,
+        "issueEstimationExtended": false,
+        "issueEstimationType": "exemple",
+        "key": "exemple",
+        "ledInitiativeCount": 1,
+        "name": "exemple",
+        "parent": {
+          "id": "id-1"
+        },
+        "requirePriorityToLeaveTriage": false,
+        "retiredAt": "2026-01-15T10:00:00Z",
+        "scimManaged": false,
+        "setIssueSortOrderOnStateChange": "exemple",
+        "timezone": "exemple",
+        "triageEnabled": false,
+        "triageIssueState": {
+          "id": "id-1"
+        },
+        "triageResponsibility": {
+          "id": "id-1"
+        },
+        "upcomingCycleCount": 1.5,
+        "updatedAt": "2026-01-15T10:00:00Z",
+        "viewerCanJoin": false,
+        "viewerCanLeave": false,
+        "viewerMembership": {
+          "id": "id-1"
+        },
+        "visibility": "private"
+      },
+      "name": "exemple",
+      "owner": {
+        "active": false,
+        "admin": false,
+        "app": false,
+        "archivedAt": "2026-01-15T10:00:00Z",
+        "avatarBackgroundColor": "exemple",
+        "avatarUrl": "exemple",
+        "canAccessAnyPublicTeam": false,
+        "createdAt": "2026-01-15T10:00:00Z",
+        "createdIssueCount": 1,
+        "description": "exemple",
+        "displayName": "exemple",
+        "email": "exemple",
+        "guest": false,
+        "id": "id-1",
+        "initials": "exemple",
+        "isAssignable": false,
+        "isMe": false,
+        "isMentionable": false,
+        "lastSeen": "2026-01-15T10:00:00Z",
+        "name": "exemple",
+        "owner": false,
+        "statusEmoji": "exemple",
+        "statusLabel": "exemple",
+        "statusUntilAt": "2026-01-15T10:00:00Z",
+        "supportsAgentSessions": false,
+        "timezone": "exemple",
+        "title": "exemple",
+        "updatedAt": "2026-01-15T10:00:00Z",
+        "url": "exemple"
+      },
+      "parentInitiative": {
+        "archivedAt": "2026-01-15T10:00:00Z",
+        "color": "exemple",
+        "completedAt": "2026-01-15T10:00:00Z",
+        "content": "exemple",
+        "createdAt": "2026-01-15T10:00:00Z",
+        "creator": {
+          "id": "id-1"
+        },
+        "description": "exemple",
+        "documentContent": {
+          "id": "id-1"
+        },
+        "frequencyResolution": "daily",
+        "health": "atRisk",
+        "healthUpdatedAt": "2026-01-15T10:00:00Z",
+        "icon": "exemple",
+        "id": "id-1",
+        "labelIds": [
+          "exemple"
+        ],
+        "lastUpdate": {
+          "id": "id-1"
+        },
+        "leadTeam": {
+          "id": "id-1"
+        },
+        "name": "exemple",
+        "owner": {
+          "id": "id-1"
+        },
+        "parentInitiative": {
+          "id": "id-1"
+        },
+        "priority": 1,
+        "prioritySortOrder": 1.5,
+        "slugId": "exemple",
+        "sortOrder": 1.5,
+        "startedAt": "2026-01-15T10:00:00Z",
+        "status": "Active",
+        "targetDate": "exemple",
+        "targetDateResolution": "halfYear",
+        "trashed": false,
+        "updateReminderFrequency": 1.5,
+        "updateReminderFrequencyInWeeks": 1.5,
+        "updateRemindersDay": "Friday",
+        "updateRemindersHour": 1.5,
+        "updatedAt": "2026-01-15T10:00:00Z",
+        "url": "exemple",
+        "visibility": "private"
+      },
+      "priority": 1,
+      "prioritySortOrder": 1.5,
+      "slugId": "exemple",
+      "sortOrder": 1.5,
+      "startedAt": "2026-01-15T10:00:00Z",
+      "status": "Active",
+      "targetDate": "exemple",
+      "targetDateResolution": "halfYear",
+      "trashed": false,
+      "updateReminderFrequency": 1.5,
+      "updateReminderFrequencyInWeeks": 1.5,
+      "updateRemindersDay": "Friday",
+      "updateRemindersHour": 1.5,
+      "updatedAt": "2026-01-15T10:00:00Z",
+      "url": "exemple",
+      "visibility": "private"
+    }
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query CustomViews($after: String, $filter: CustomViewFilter, $first: Int, $includeArchived: Boolean, $orderBy: PaginationOrderBy, $sort: [CustomViewSortInput!]) {\n  customViews(after: $after, filter: $filter, first: $first, includeArchived: $includeArchived, orderBy: $orderBy, sort: $sort) {\n    nodes { archivedAt color createdAt creator { id } description feedItemFilterData filterData filterTimezone icon id initiativeFilterData modelName name owner { id } projectFilterData shared slugId team { id } updatedAt updatedBy { id } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+      "variables": {
+        "first": 50
+      },
+      "operationName": "CustomViews"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "customViews": {
+          "nodes": [
+            {
+              "archivedAt": "2026-01-15T10:00:00Z",
+              "color": "exemple",
+              "createdAt": "2026-01-15T10:00:00Z",
+              "creator": {
+                "id": "id-1"
+              },
+              "description": "exemple",
+              "feedItemFilterData": "exemple",
+              "filterData": "exemple",
+              "filterTimezone": "exemple",
+              "icon": "exemple",
+              "id": "id-1",
+              "initiativeFilterData": "exemple",
+              "modelName": "exemple",
+              "name": "exemple",
+              "owner": {
+                "id": "id-1"
+              },
+              "projectFilterData": "exemple",
+              "shared": false,
+              "slugId": "exemple",
+              "team": {
+                "id": "id-1"
+              },
+              "updatedAt": "2026-01-15T10:00:00Z",
+              "updatedBy": {
+                "id": "id-1"
+              }
+            }
+          ],
+          "pageInfo": {
+            "endCursor": "exemple",
+            "hasNextPage": true,
+            "hasPreviousPage": false,
+            "startCursor": "exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "custom_views": [
+      {
+        "archivedAt": "2026-01-15T10:00:00Z",
+        "color": "exemple",
+        "createdAt": "2026-01-15T10:00:00Z",
+        "creator": {
+          "id": "id-1"
+        },
+        "description": "exemple",
+        "feedItemFilterData": "exemple",
+        "filterData": "exemple",
+        "filterTimezone": "exemple",
+        "icon": "exemple",
+        "id": "id-1",
+        "initiativeFilterData": "exemple",
+        "modelName": "exemple",
+        "name": "exemple",
+        "owner": {
+          "id": "id-1"
+        },
+        "projectFilterData": "exemple",
+        "shared": false,
+        "slugId": "exemple",
+        "team": {
+          "id": "id-1"
+        },
+        "updatedAt": "2026-01-15T10:00:00Z",
+        "updatedBy": {
+          "id": "id-1"
+        }
+      }
+    ]
+  },
+  "next": {
+    "after": "exemple"
+  }
+}

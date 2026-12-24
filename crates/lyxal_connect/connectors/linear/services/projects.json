@@ -1,0 +1,4779 @@
+{
+  "operations": [
+    {
+      "id": "external_link_create",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Créer un lien externe d'un projet ou d'une initiative",
+        "en": "Adds an external resource to an initiative, project, or release the caller can access and write to"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "initiativeId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "label": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "projectId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "releaseId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "sortOrder": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "url": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation EntityExternalLinkCreate($input: EntityExternalLinkCreateInput!) {\n  entityExternalLinkCreate(input: $input) {\n    entityExternalLink { archivedAt createdAt creator { id } id initiative { id } label project { id } sortOrder updatedAt url }\n    lastSyncId\n    success\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "EntityExternalLinkCreate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/entityExternalLinkCreate/entityExternalLink",
+        "key": "entity_external_link"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/entityExternalLinkCreate/success",
+        "success": true
+      }
+    },
+    {
+      "id": "external_link_delete",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Supprimer un lien externe d'un projet ou d'une initiative",
+        "en": "Removes a resource link from Linear and clears any team pins that refer to it"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation EntityExternalLinkDelete($id: String!) {\n  entityExternalLinkDelete(id: $id) {\n    entityId\n    lastSyncId\n    success\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "EntityExternalLinkDelete"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/entityExternalLinkDelete",
+        "key": "entity_external_link_delete"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/entityExternalLinkDelete/success",
+        "success": true
+      }
+    },
+    {
+      "id": "external_link_update",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Modifier un lien externe d'un projet ou d'une initiative",
+        "en": "Changes an unarchived resource link’s URL, display label, or position within its parent’s resources"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "label": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "sortOrder": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "url": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation EntityExternalLinkUpdate($id: String!, $input: EntityExternalLinkUpdateInput!) {\n  entityExternalLinkUpdate(id: $id, input: $input) {\n    entityExternalLink { archivedAt createdAt creator { id } id initiative { id } label project { id } sortOrder updatedAt url }\n    lastSyncId\n    success\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "input": "input.input"
+            },
+            "operation_name": "EntityExternalLinkUpdate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/entityExternalLinkUpdate/entityExternalLink",
+        "key": "entity_external_link"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/entityExternalLinkUpdate/success",
+        "success": true
+      }
+    },
+    {
+      "id": "project_label_add",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Ajouter une étiquette à un projet",
+        "en": "Adds a project label while keeping the project’s other labels"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "label_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ProjectAddLabel($id: String!, $labelId: String!) {\n  projectAddLabel(id: $id, labelId: $labelId) {\n    lastSyncId\n    project { archivedAt autoArchivedAt canceledAt color completedAt completedIssueCountHistory completedScopeHistory content convertedFromIssue { id } createdAt creator { id } description documentContent { id } frequencyResolution health healthUpdatedAt icon id inProgressScopeHistory issueCountHistory labelIds lastAppliedTemplate { id } lastUpdate { id } lead { id } microsoftTeamsChannelId name priority priorityLabel prioritySortOrder progress projectUpdateRemindersPausedUntilAt resourceCount scope scopeHistory slackChannelId slugId sortOrder startDate startDateResolution startedAt status { id } targetDate targetDateResolution trashed updateReminderFrequency updateReminderFrequencyInWeeks updateRemindersDay updateRemindersHour updatedAt url }\n    success\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "labelId": "input.label_id"
+            },
+            "operation_name": "ProjectAddLabel"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/projectAddLabel/project",
+        "key": "project"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/projectAddLabel/success",
+        "success": true
+      }
+    },
+    {
+      "id": "project_create",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Créer un projet",
+        "en": "Creates a project in the supplied teams"
+      },
+      "input": {
+        "fields": {
+          "ai_conversation_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "color": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "content": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 200000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "convertedFromIssueId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "description": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 200000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "icon": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "labelIds": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "lastAppliedTemplateId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "leadId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "memberIds": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "priority": {
+                        "pipeline": [
+                          {
+                            "rule": "integer",
+                            "options": {
+                              "min_value": -2147483648,
+                              "max_value": 2147483647
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "prioritySortOrder": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "sortOrder": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "startDate": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "startDateResolution": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "halfYear",
+                                "month",
+                                "quarter",
+                                "year"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "statusId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "targetDate": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "targetDateResolution": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "halfYear",
+                                "month",
+                                "quarter",
+                                "year"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "teamIds": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "templateId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "useDefaultTemplate": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "project_draft_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "slack_channel_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ProjectCreate($aiConversationId: String, $input: ProjectCreateInput!, $projectDraftId: String, $slackChannelName: String) {\n  projectCreate(aiConversationId: $aiConversationId, input: $input, projectDraftId: $projectDraftId, slackChannelName: $slackChannelName) {\n    lastSyncId\n    project { archivedAt autoArchivedAt canceledAt color completedAt completedIssueCountHistory completedScopeHistory content convertedFromIssue { id } createdAt creator { id } description documentContent { id } frequencyResolution health healthUpdatedAt icon id inProgressScopeHistory issueCountHistory labelIds lastAppliedTemplate { id } lastUpdate { id } lead { id } microsoftTeamsChannelId name priority priorityLabel prioritySortOrder progress projectUpdateRemindersPausedUntilAt resourceCount scope scopeHistory slackChannelId slugId sortOrder startDate startDateResolution startedAt status { id } targetDate targetDateResolution trashed updateReminderFrequency updateReminderFrequencyInWeeks updateRemindersDay updateRemindersHour updatedAt url }\n    success\n  }\n}",
+            "variables": {
+              "aiConversationId": "input.ai_conversation_id",
+              "input": "input.input",
+              "projectDraftId": "input.project_draft_id",
+              "slackChannelName": "input.slack_channel_name"
+            },
+            "operation_name": "ProjectCreate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/projectCreate/project",
+        "key": "project"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/projectCreate/success",
+        "success": true
+      }
+    },
+    {
+      "id": "project_delete",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Supprimer un projet",
+        "en": "Moves a project to the trash"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ProjectDelete($id: String!) {\n  projectDelete(id: $id) {\n    entity { archivedAt autoArchivedAt canceledAt color completedAt completedIssueCountHistory completedScopeHistory content convertedFromIssue { id } createdAt creator { id } description documentContent { id } frequencyResolution health healthUpdatedAt icon id inProgressScopeHistory issueCountHistory labelIds lastAppliedTemplate { id } lastUpdate { id } lead { id } microsoftTeamsChannelId name priority priorityLabel prioritySortOrder progress projectUpdateRemindersPausedUntilAt resourceCount scope scopeHistory slackChannelId slugId sortOrder startDate startDateResolution startedAt status { id } targetDate targetDateResolution trashed updateReminderFrequency updateReminderFrequencyInWeeks updateRemindersDay updateRemindersHour updatedAt url }\n    lastSyncId\n    success\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "ProjectDelete"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/projectDelete/entity",
+        "key": "entity"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/projectDelete/success",
+        "success": true
+      }
+    },
+    {
+      "id": "project_label_create",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Créer une étiquette de projet",
+        "en": "Creates a label or label group for projects"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "color": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "description": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 200000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "groupType": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "multiSelect",
+                                "singleSelect"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "isGroup": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "parentId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "retiredAt": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "teamId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "replace_team_labels": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ProjectLabelCreate($input: ProjectLabelCreateInput!, $replaceTeamLabels: Boolean) {\n  projectLabelCreate(input: $input, replaceTeamLabels: $replaceTeamLabels) {\n    lastSyncId\n    projectLabel { archivedAt color createdAt creator { id } description groupType id inheritedFrom { id } isGroup lastAppliedAt name parent { id } retiredBy { id } team { id } updatedAt }\n    success\n  }\n}",
+            "variables": {
+              "input": "input.input",
+              "replaceTeamLabels": "input.replace_team_labels"
+            },
+            "operation_name": "ProjectLabelCreate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/projectLabelCreate/projectLabel",
+        "key": "project_label"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/projectLabelCreate/success",
+        "success": true
+      }
+    },
+    {
+      "id": "project_label_delete",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Supprimer une étiquette de projet",
+        "en": "Deletes a project label, its children, and inherited copies, removing their assignments from projects"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ProjectLabelDelete($id: String!) {\n  projectLabelDelete(id: $id) {\n    entityId\n    lastSyncId\n    success\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "ProjectLabelDelete"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/projectLabelDelete",
+        "key": "project_label_delete"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/projectLabelDelete/success",
+        "success": true
+      }
+    },
+    {
+      "id": "project_label_restore",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Rétablir une étiquette de projet",
+        "en": "Restores a previously retired project label, making it available for use on new projects"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ProjectLabelRestore($id: String!) {\n  projectLabelRestore(id: $id) {\n    lastSyncId\n    projectLabel { archivedAt color createdAt creator { id } description groupType id inheritedFrom { id } isGroup lastAppliedAt name parent { id } retiredBy { id } team { id } updatedAt }\n    success\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "ProjectLabelRestore"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/projectLabelRestore/projectLabel",
+        "key": "project_label"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/projectLabelRestore/success",
+        "success": true
+      }
+    },
+    {
+      "id": "project_label_retire",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Retirer de l'usage une étiquette de projet",
+        "en": "Retires a project label"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ProjectLabelRetire($id: String!) {\n  projectLabelRetire(id: $id) {\n    lastSyncId\n    projectLabel { archivedAt color createdAt creator { id } description groupType id inheritedFrom { id } isGroup lastAppliedAt name parent { id } retiredBy { id } team { id } updatedAt }\n    success\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "ProjectLabelRetire"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/projectLabelRetire/projectLabel",
+        "key": "project_label"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/projectLabelRetire/success",
+        "success": true
+      }
+    },
+    {
+      "id": "project_label_update",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Modifier une étiquette de projet",
+        "en": "Updates the supplied project-label fields and propagates changes to inherited copies"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "color": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "description": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 200000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "groupType": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "multiSelect",
+                                "singleSelect"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "isGroup": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "parentId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "retiredAt": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "replace_team_labels": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ProjectLabelUpdate($id: String!, $input: ProjectLabelUpdateInput!, $replaceTeamLabels: Boolean) {\n  projectLabelUpdate(id: $id, input: $input, replaceTeamLabels: $replaceTeamLabels) {\n    lastSyncId\n    projectLabel { archivedAt color createdAt creator { id } description groupType id inheritedFrom { id } isGroup lastAppliedAt name parent { id } retiredBy { id } team { id } updatedAt }\n    success\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "input": "input.input",
+              "replaceTeamLabels": "input.replace_team_labels"
+            },
+            "operation_name": "ProjectLabelUpdate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/projectLabelUpdate/projectLabel",
+        "key": "project_label"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/projectLabelUpdate/success",
+        "success": true
+      }
+    },
+    {
+      "id": "project_milestone_create",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Créer un jalon de projet",
+        "en": "Creates a milestone in a project you can edit"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "description": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 200000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "projectId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "sortOrder": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "targetDate": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ProjectMilestoneCreate($input: ProjectMilestoneCreateInput!) {\n  projectMilestoneCreate(input: $input) {\n    lastSyncId\n    projectMilestone { archivedAt createdAt description documentContent { id } id name progress project { id } sortOrder status targetDate updatedAt }\n    success\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "ProjectMilestoneCreate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/projectMilestoneCreate/projectMilestone",
+        "key": "project_milestone"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/projectMilestoneCreate/success",
+        "success": true
+      }
+    },
+    {
+      "id": "project_milestone_delete",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Supprimer un jalon de projet",
+        "en": "Permanently deletes a milestone from a project you can edit"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ProjectMilestoneDelete($id: String!) {\n  projectMilestoneDelete(id: $id) {\n    entityId\n    lastSyncId\n    success\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "ProjectMilestoneDelete"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/projectMilestoneDelete",
+        "key": "project_milestone_delete"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/projectMilestoneDelete/success",
+        "success": true
+      }
+    },
+    {
+      "id": "project_milestone_update",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Modifier un jalon de projet",
+        "en": "Updates a milestone in a project you can edit, including an archived milestone"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "description": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 200000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "projectId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "sortOrder": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "targetDate": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ProjectMilestoneUpdate($id: String!, $input: ProjectMilestoneUpdateInput!) {\n  projectMilestoneUpdate(id: $id, input: $input) {\n    lastSyncId\n    projectMilestone { archivedAt createdAt description documentContent { id } id name progress project { id } sortOrder status targetDate updatedAt }\n    success\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "input": "input.input"
+            },
+            "operation_name": "ProjectMilestoneUpdate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/projectMilestoneUpdate/projectMilestone",
+        "key": "project_milestone"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/projectMilestoneUpdate/success",
+        "success": true
+      }
+    },
+    {
+      "id": "project_relation_create",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Créer une relation entre projets",
+        "en": "Creates a dependency between two different projects using date or milestone anchors"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "anchorType": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "projectId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "projectMilestoneId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "relatedAnchorType": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "relatedProjectId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "relatedProjectMilestoneId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ProjectRelationCreate($input: ProjectRelationCreateInput!) {\n  projectRelationCreate(input: $input) {\n    lastSyncId\n    projectRelation { anchorType archivedAt createdAt id project { id } projectMilestone { id } relatedAnchorType relatedProject { id } relatedProjectMilestone { id } type updatedAt user { id } }\n    success\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "ProjectRelationCreate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/projectRelationCreate/projectRelation",
+        "key": "project_relation"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/projectRelationCreate/success",
+        "success": true
+      }
+    },
+    {
+      "id": "project_relation_delete",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Supprimer une relation entre projets",
+        "en": "Deletes the dependency without deleting either project or milestone"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ProjectRelationDelete($id: String!) {\n  projectRelationDelete(id: $id) {\n    entityId\n    lastSyncId\n    success\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "ProjectRelationDelete"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/projectRelationDelete",
+        "key": "project_relation_delete"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/projectRelationDelete/success",
+        "success": true
+      }
+    },
+    {
+      "id": "project_relation_update",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Modifier une relation entre projets",
+        "en": "Updates the supplied dependency fields and validates both project endpoints"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "anchorType": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "projectId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "projectMilestoneId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "relatedAnchorType": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "relatedProjectId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "relatedProjectMilestoneId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ProjectRelationUpdate($id: String!, $input: ProjectRelationUpdateInput!) {\n  projectRelationUpdate(id: $id, input: $input) {\n    lastSyncId\n    projectRelation { anchorType archivedAt createdAt id project { id } projectMilestone { id } relatedAnchorType relatedProject { id } relatedProjectMilestone { id } type updatedAt user { id } }\n    success\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "input": "input.input"
+            },
+            "operation_name": "ProjectRelationUpdate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/projectRelationUpdate/projectRelation",
+        "key": "project_relation"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/projectRelationUpdate/success",
+        "success": true
+      }
+    },
+    {
+      "id": "project_label_remove",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Retirer une étiquette d'un projet",
+        "en": "Removes a project label while keeping the project’s other labels"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "label_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ProjectRemoveLabel($id: String!, $labelId: String!) {\n  projectRemoveLabel(id: $id, labelId: $labelId) {\n    lastSyncId\n    project { archivedAt autoArchivedAt canceledAt color completedAt completedIssueCountHistory completedScopeHistory content convertedFromIssue { id } createdAt creator { id } description documentContent { id } frequencyResolution health healthUpdatedAt icon id inProgressScopeHistory issueCountHistory labelIds lastAppliedTemplate { id } lastUpdate { id } lead { id } microsoftTeamsChannelId name priority priorityLabel prioritySortOrder progress projectUpdateRemindersPausedUntilAt resourceCount scope scopeHistory slackChannelId slugId sortOrder startDate startDateResolution startedAt status { id } targetDate targetDateResolution trashed updateReminderFrequency updateReminderFrequencyInWeeks updateRemindersDay updateRemindersHour updatedAt url }\n    success\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "labelId": "input.label_id"
+            },
+            "operation_name": "ProjectRemoveLabel"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/projectRemoveLabel/project",
+        "key": "project"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/projectRemoveLabel/success",
+        "success": true
+      }
+    },
+    {
+      "id": "project_status_archive",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Archiver un état de projet",
+        "en": "Archives a project status"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ProjectStatusArchive($id: String!) {\n  projectStatusArchive(id: $id) {\n    entity { archivedAt color createdAt description id indefinite name position type updatedAt }\n    lastSyncId\n    success\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "ProjectStatusArchive"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/projectStatusArchive/entity",
+        "key": "entity"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/projectStatusArchive/success",
+        "success": true
+      }
+    },
+    {
+      "id": "project_status_create",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Créer un état de projet",
+        "en": "Creates a new project status"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "color": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "description": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 200000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "indefinite": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "position": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "backlog",
+                                "canceled",
+                                "completed",
+                                "paused",
+                                "planned",
+                                "started"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ProjectStatusCreate($input: ProjectStatusCreateInput!) {\n  projectStatusCreate(input: $input) {\n    lastSyncId\n    status { archivedAt color createdAt description id indefinite name position type updatedAt }\n    success\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "ProjectStatusCreate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/projectStatusCreate/status",
+        "key": "status"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/projectStatusCreate/success",
+        "success": true
+      }
+    },
+    {
+      "id": "project_status_unarchive",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Désarchiver un état de projet",
+        "en": "Unarchives a project status"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ProjectStatusUnarchive($id: String!) {\n  projectStatusUnarchive(id: $id) {\n    entity { archivedAt color createdAt description id indefinite name position type updatedAt }\n    lastSyncId\n    success\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "ProjectStatusUnarchive"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/projectStatusUnarchive/entity",
+        "key": "entity"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/projectStatusUnarchive/success",
+        "success": true
+      }
+    },
+    {
+      "id": "project_status_update",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Modifier un état de projet",
+        "en": "Updates a project status"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "color": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "description": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 200000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "indefinite": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "position": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "backlog",
+                                "canceled",
+                                "completed",
+                                "paused",
+                                "planned",
+                                "started"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ProjectStatusUpdate($id: String!, $input: ProjectStatusUpdateInput!) {\n  projectStatusUpdate(id: $id, input: $input) {\n    lastSyncId\n    status { archivedAt color createdAt description id indefinite name position type updatedAt }\n    success\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "input": "input.input"
+            },
+            "operation_name": "ProjectStatusUpdate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/projectStatusUpdate/status",
+        "key": "status"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/projectStatusUpdate/success",
+        "success": true
+      }
+    },
+    {
+      "id": "project_unarchive",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Désarchiver un projet",
+        "en": "Restores an archived or trashed project"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ProjectUnarchive($id: String!) {\n  projectUnarchive(id: $id) {\n    entity { archivedAt autoArchivedAt canceledAt color completedAt completedIssueCountHistory completedScopeHistory content convertedFromIssue { id } createdAt creator { id } description documentContent { id } frequencyResolution health healthUpdatedAt icon id inProgressScopeHistory issueCountHistory labelIds lastAppliedTemplate { id } lastUpdate { id } lead { id } microsoftTeamsChannelId name priority priorityLabel prioritySortOrder progress projectUpdateRemindersPausedUntilAt resourceCount scope scopeHistory slackChannelId slugId sortOrder startDate startDateResolution startedAt status { id } targetDate targetDateResolution trashed updateReminderFrequency updateReminderFrequencyInWeeks updateRemindersDay updateRemindersHour updatedAt url }\n    lastSyncId\n    success\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "ProjectUnarchive"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/projectUnarchive/entity",
+        "key": "entity"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/projectUnarchive/success",
+        "success": true
+      }
+    },
+    {
+      "id": "project_update",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Modifier un projet",
+        "en": "Updates the supplied fields of a project you can edit"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "canceledAt": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "color": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "completedAt": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "content": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 200000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "convertedFromIssueId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "description": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 200000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "frequencyResolution": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "daily",
+                                "weekly"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "icon": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "labelIds": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "lastAppliedTemplateId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "leadId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "memberIds": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "priority": {
+                        "pipeline": [
+                          {
+                            "rule": "integer",
+                            "options": {
+                              "min_value": -2147483648,
+                              "max_value": 2147483647
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "prioritySortOrder": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "projectUpdateRemindersPausedUntilAt": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "slackIssueComments": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "slackIssueStatuses": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "slackNewIssue": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "sortOrder": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "startDate": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "startDateResolution": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "halfYear",
+                                "month",
+                                "quarter",
+                                "year"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "statusId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "targetDate": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "targetDateResolution": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "halfYear",
+                                "month",
+                                "quarter",
+                                "year"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "teamIds": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "trashed": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "updateReminderFrequency": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "updateReminderFrequencyInWeeks": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "updateRemindersDay": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Friday",
+                                "Monday",
+                                "Saturday",
+                                "Sunday",
+                                "Thursday",
+                                "Tuesday",
+                                "Wednesday"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "updateRemindersHour": {
+                        "pipeline": [
+                          {
+                            "rule": "integer",
+                            "options": {
+                              "min_value": -2147483648,
+                              "max_value": 2147483647
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ProjectUpdate($id: String!, $input: ProjectUpdateInput!) {\n  projectUpdate(id: $id, input: $input) {\n    lastSyncId\n    project { archivedAt autoArchivedAt canceledAt color completedAt completedIssueCountHistory completedScopeHistory content convertedFromIssue { id } createdAt creator { id } description documentContent { id } frequencyResolution health healthUpdatedAt icon id inProgressScopeHistory issueCountHistory labelIds lastAppliedTemplate { id } lastUpdate { id } lead { id } microsoftTeamsChannelId name priority priorityLabel prioritySortOrder progress projectUpdateRemindersPausedUntilAt resourceCount scope scopeHistory slackChannelId slugId sortOrder startDate startDateResolution startedAt status { id } targetDate targetDateResolution trashed updateReminderFrequency updateReminderFrequencyInWeeks updateRemindersDay updateRemindersHour updatedAt url }\n    success\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "input": "input.input"
+            },
+            "operation_name": "ProjectUpdate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/projectUpdate/project",
+        "key": "project"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/projectUpdate/success",
+        "success": true
+      }
+    },
+    {
+      "id": "project_report_archive",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Archiver un point d'avancement d'un projet",
+        "en": "Archives an update and recalculates the project’s health from the remaining updates"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ProjectUpdateArchive($id: String!) {\n  projectUpdateArchive(id: $id) {\n    entity { archivedAt body commentCount createdAt diff diffMarkdown editedAt health id isDiffHidden isStale project { id } reactionData reactions { id } shortSummary slugId updatedAt url user { id } }\n    lastSyncId\n    success\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "ProjectUpdateArchive"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/projectUpdateArchive/entity",
+        "key": "entity"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/projectUpdateArchive/success",
+        "success": true
+      }
+    },
+    {
+      "id": "project_report_create",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Créer un point d'avancement d'un projet",
+        "en": "Publishes a status update for a project you can edit"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "body": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 200000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "health": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "atRisk",
+                                "offTrack",
+                                "onTrack"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "isDiffHidden": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "projectId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ProjectUpdateCreate($input: ProjectUpdateCreateInput!) {\n  projectUpdateCreate(input: $input) {\n    lastSyncId\n    projectUpdate { archivedAt body commentCount createdAt diff diffMarkdown editedAt health id isDiffHidden isStale project { id } reactionData reactions { id } shortSummary slugId updatedAt url user { id } }\n    success\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "ProjectUpdateCreate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/projectUpdateCreate/projectUpdate",
+        "key": "project_update"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/projectUpdateCreate/success",
+        "success": true
+      }
+    },
+    {
+      "id": "project_report_unarchive",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Désarchiver un point d'avancement d'un projet",
+        "en": "Restores an archived update and recalculates the project’s health"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ProjectUpdateUnarchive($id: String!) {\n  projectUpdateUnarchive(id: $id) {\n    entity { archivedAt body commentCount createdAt diff diffMarkdown editedAt health id isDiffHidden isStale project { id } reactionData reactions { id } shortSummary slugId updatedAt url user { id } }\n    lastSyncId\n    success\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "ProjectUpdateUnarchive"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/projectUpdateUnarchive/entity",
+        "key": "entity"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/projectUpdateUnarchive/success",
+        "success": true
+      }
+    },
+    {
+      "id": "project_report_update",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Modifier un point d'avancement d'un projet",
+        "en": "Edits an update’s message or health"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "body": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 200000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "health": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "atRisk",
+                                "offTrack",
+                                "onTrack"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ProjectUpdateUpdate($id: String!, $input: ProjectUpdateUpdateInput!) {\n  projectUpdateUpdate(id: $id, input: $input) {\n    lastSyncId\n    projectUpdate { archivedAt body commentCount createdAt diff diffMarkdown editedAt health id isDiffHidden isStale project { id } reactionData reactions { id } shortSummary slugId updatedAt url user { id } }\n    success\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "input": "input.input"
+            },
+            "operation_name": "ProjectUpdateUpdate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/projectUpdateUpdate/projectUpdate",
+        "key": "project_update"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/projectUpdateUpdate/success",
+        "success": true
+      }
+    },
+    {
+      "id": "external_link_get",
+      "effect": "read",
+      "scopes": [
+        "read"
+      ],
+      "labels": {
+        "fr": "Lire un lien externe d'un projet ou d'une initiative",
+        "en": "Retrieves a single entity external link by its identifier"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query EntityExternalLink($id: String!) {\n  entityExternalLink(id: $id) {\n    archivedAt\n    createdAt\n    creator { active admin app archivedAt avatarBackgroundColor avatarUrl canAccessAnyPublicTeam createdAt createdIssueCount description displayName email guest id initials isAssignable isMe isMentionable lastSeen name owner statusEmoji statusLabel statusUntilAt supportsAgentSessions timezone title updatedAt url }\n    id\n    initiative { archivedAt color completedAt content createdAt creator { id } description documentContent { id } frequencyResolution health healthUpdatedAt icon id labelIds lastUpdate { id } leadTeam { id } name owner { id } parentInitiative { id } priority prioritySortOrder slugId sortOrder startedAt status targetDate targetDateResolution trashed updateReminderFrequency updateReminderFrequencyInWeeks updateRemindersDay updateRemindersHour updatedAt url visibility }\n    label\n    project { archivedAt autoArchivedAt canceledAt color completedAt completedIssueCountHistory completedScopeHistory content convertedFromIssue { id } createdAt creator { id } description documentContent { id } frequencyResolution health healthUpdatedAt icon id inProgressScopeHistory issueCountHistory labelIds lastAppliedTemplate { id } lastUpdate { id } lead { id } microsoftTeamsChannelId name priority priorityLabel prioritySortOrder progress projectUpdateRemindersPausedUntilAt resourceCount scope scopeHistory slackChannelId slugId sortOrder startDate startDateResolution startedAt status { id } targetDate targetDateResolution trashed updateReminderFrequency updateReminderFrequencyInWeeks updateRemindersDay updateRemindersHour updatedAt url }\n    sortOrder\n    updatedAt\n    url\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "EntityExternalLink"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/entityExternalLink",
+        "key": "entity_external_link"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "project_get",
+      "effect": "read",
+      "scopes": [
+        "read"
+      ],
+      "labels": {
+        "fr": "Lire un projet",
+        "en": "Returns a project you can access by UUID, URL slug, or human-readable project identifier"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query Project($id: String!) {\n  project(id: $id) {\n    archivedAt\n    autoArchivedAt\n    canceledAt\n    color\n    completedAt\n    completedIssueCountHistory\n    completedScopeHistory\n    content\n    convertedFromIssue { addedToCycleAt addedToProjectAt addedToTeamAt archivedAt asksExternalUserRequester { id } asksRequester { id } assignee { id } autoArchivedAt autoClosedAt botActor { id } branchName canceledAt completedAt createdAt creator { id } customerTicketCount cycle { id } delegate { id } description documentContent { id } dueDate estimate externalUserCreator { id } id identifier inheritsSharedAccess integrationSourceType labelIds lastAppliedTemplate { id } number parent { id } previousIdentifiers priority priorityLabel prioritySortOrder project { id } projectMilestone { id } reactionData reactions { id } recurringIssueTemplate { id } slaBreachesAt slaHighRiskAt slaMediumRiskAt slaStartedAt slaType snoozedBy { id } snoozedUntilAt sortOrder sourceComment { id } startedAt startedTriageAt state { id } subIssueSortOrder team { id } title trashed triagedAt updatedAt url }\n    createdAt\n    creator { active admin app archivedAt avatarBackgroundColor avatarUrl canAccessAnyPublicTeam createdAt createdIssueCount description displayName email guest id initials isAssignable isMe isMentionable lastSeen name owner statusEmoji statusLabel statusUntilAt supportsAgentSessions timezone title updatedAt url }\n    description\n    documentContent { aiPromptRules { id } archivedAt content contentState createdAt document { id } id initiative { id } issue { id } project { id } projectMilestone { id } restoredAt updatedAt welcomeMessage { id } }\n    frequencyResolution\n    health\n    healthUpdatedAt\n    icon\n    id\n    inProgressScopeHistory\n    issueCountHistory\n    labelIds\n    lastAppliedTemplate { archivedAt color content createdAt creator { id } description hasFormFields icon id inheritedFrom { id } lastAppliedAt lastUpdatedBy { id } name pipeline { id } sortOrder team { id } templateData type updatedAt }\n    lastUpdate { archivedAt body commentCount createdAt diff diffMarkdown editedAt health id isDiffHidden isStale project { id } reactionData reactions { id } shortSummary slugId updatedAt url user { id } }\n    lead { active admin app archivedAt avatarBackgroundColor avatarUrl canAccessAnyPublicTeam createdAt createdIssueCount description displayName email guest id initials isAssignable isMe isMentionable lastSeen name owner statusEmoji statusLabel statusUntilAt supportsAgentSessions timezone title updatedAt url }\n    microsoftTeamsChannelId\n    name\n    priority\n    priorityLabel\n    prioritySortOrder\n    progress\n    projectUpdateRemindersPausedUntilAt\n    resourceCount\n    scope\n    scopeHistory\n    slackChannelId\n    slugId\n    sortOrder\n    startDate\n    startDateResolution\n    startedAt\n    status { archivedAt color createdAt description id indefinite name position type updatedAt }\n    targetDate\n    targetDateResolution\n    trashed\n    updateReminderFrequency\n    updateReminderFrequencyInWeeks\n    updateRemindersDay\n    updateRemindersHour\n    updatedAt\n    url\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "Project"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/project",
+        "key": "project"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "project_label_get",
+      "effect": "read",
+      "scopes": [
+        "read"
+      ],
+      "labels": {
+        "fr": "Lire une étiquette de projet",
+        "en": "Returns a single project label by its identifier"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query ProjectLabel($id: String!) {\n  projectLabel(id: $id) {\n    archivedAt\n    color\n    createdAt\n    creator { active admin app archivedAt avatarBackgroundColor avatarUrl canAccessAnyPublicTeam createdAt createdIssueCount description displayName email guest id initials isAssignable isMe isMentionable lastSeen name owner statusEmoji statusLabel statusUntilAt supportsAgentSessions timezone title updatedAt url }\n    description\n    groupType\n    id\n    inheritedFrom { archivedAt color createdAt creator { id } description groupType id inheritedFrom { id } isGroup lastAppliedAt name parent { id } retiredBy { id } team { id } updatedAt }\n    isGroup\n    lastAppliedAt\n    name\n    parent { archivedAt color createdAt creator { id } description groupType id inheritedFrom { id } isGroup lastAppliedAt name parent { id } retiredBy { id } team { id } updatedAt }\n    retiredBy { active admin app archivedAt avatarBackgroundColor avatarUrl canAccessAnyPublicTeam createdAt createdIssueCount description displayName email guest id initials isAssignable isMe isMentionable lastSeen name owner statusEmoji statusLabel statusUntilAt supportsAgentSessions timezone title updatedAt url }\n    team { activeCycle { id } aiDiscussionSummariesEnabled aiThreadSummariesEnabled allMembersCanJoin archivedAt autoArchivePeriod autoCloseChildIssues autoCloseParentIssues autoClosePeriod autoCloseStateId color createdAt cycleCooldownTime cycleDuration cycleIssueAutoAssignCompleted cycleIssueAutoAssignStarted cycleLockToActive cycleStartDay cyclesEnabled defaultIssueEstimate defaultIssueState { id } defaultProjectTemplate { id } defaultTemplateForMembers { id } defaultTemplateForNonMembers { id } description displayName groupIssueHistory icon id inheritIssueEstimation inheritWorkflowStatuses initiativesEnabled issueCount issueEstimationAllowZero issueEstimationExtended issueEstimationType key ledInitiativeCount name parent { id } requirePriorityToLeaveTriage retiredAt scimManaged setIssueSortOrderOnStateChange timezone triageEnabled triageIssueState { id } triageResponsibility { id } upcomingCycleCount updatedAt viewerCanJoin viewerCanLeave viewerMembership { id } visibility }\n    updatedAt\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "ProjectLabel"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/projectLabel",
+        "key": "project_label"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "project_label_list",
+      "effect": "read",
+      "scopes": [
+        "read"
+      ],
+      "labels": {
+        "fr": "Lister les étiquettes de projet",
+        "en": "All project labels"
+      },
+      "input": {
+        "fields": {
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "include_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "createdAt",
+                    "updatedAt"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query ProjectLabels($after: String, $filter: ProjectLabelFilter, $first: Int, $includeArchived: Boolean, $orderBy: PaginationOrderBy) {\n  projectLabels(after: $after, filter: $filter, first: $first, includeArchived: $includeArchived, orderBy: $orderBy) {\n    nodes { archivedAt color createdAt creator { id } description groupType id inheritedFrom { id } isGroup lastAppliedAt name parent { id } retiredBy { id } team { id } updatedAt }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "filter": "input.filter",
+              "first": "input.first",
+              "includeArchived": "input.include_archived",
+              "orderBy": "input.order_by"
+            },
+            "operation_name": "ProjectLabels"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/projectLabels/pageInfo/endCursor",
+        "has_more": "/data/projectLabels/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/projectLabels/nodes",
+        "key": "project_labels"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "project_milestone_get",
+      "effect": "read",
+      "scopes": [
+        "read"
+      ],
+      "labels": {
+        "fr": "Lire un jalon de projet",
+        "en": "Fetches a milestone by UUID, including archived milestones"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query ProjectMilestone($id: String!) {\n  projectMilestone(id: $id) {\n    archivedAt\n    createdAt\n    description\n    documentContent { aiPromptRules { id } archivedAt content contentState createdAt document { id } id initiative { id } issue { id } project { id } projectMilestone { id } restoredAt updatedAt welcomeMessage { id } }\n    id\n    name\n    progress\n    project { archivedAt autoArchivedAt canceledAt color completedAt completedIssueCountHistory completedScopeHistory content convertedFromIssue { id } createdAt creator { id } description documentContent { id } frequencyResolution health healthUpdatedAt icon id inProgressScopeHistory issueCountHistory labelIds lastAppliedTemplate { id } lastUpdate { id } lead { id } microsoftTeamsChannelId name priority priorityLabel prioritySortOrder progress projectUpdateRemindersPausedUntilAt resourceCount scope scopeHistory slackChannelId slugId sortOrder startDate startDateResolution startedAt status { id } targetDate targetDateResolution trashed updateReminderFrequency updateReminderFrequencyInWeeks updateRemindersDay updateRemindersHour updatedAt url }\n    sortOrder\n    status\n    targetDate\n    updatedAt\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "ProjectMilestone"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/projectMilestone",
+        "key": "project_milestone"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "project_milestone_list",
+      "effect": "read",
+      "scopes": [
+        "read"
+      ],
+      "labels": {
+        "fr": "Lister les jalons de projet",
+        "en": "Returns all project milestones in the workspace, with optional filtering"
+      },
+      "input": {
+        "fields": {
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "include_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "createdAt",
+                    "updatedAt"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query ProjectMilestones($after: String, $filter: ProjectMilestoneFilter, $first: Int, $includeArchived: Boolean, $orderBy: PaginationOrderBy) {\n  projectMilestones(after: $after, filter: $filter, first: $first, includeArchived: $includeArchived, orderBy: $orderBy) {\n    nodes { archivedAt createdAt description documentContent { id } id name progress project { id } sortOrder status targetDate updatedAt }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "filter": "input.filter",
+              "first": "input.first",
+              "includeArchived": "input.include_archived",
+              "orderBy": "input.order_by"
+            },
+            "operation_name": "ProjectMilestones"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/projectMilestones/pageInfo/endCursor",
+        "has_more": "/data/projectMilestones/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/projectMilestones/nodes",
+        "key": "project_milestones"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "project_relation_get",
+      "effect": "read",
+      "scopes": [
+        "read"
+      ],
+      "labels": {
+        "fr": "Lire une relation entre projets",
+        "en": "Returns a single project relation by its identifier"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query ProjectRelation($id: String!) {\n  projectRelation(id: $id) {\n    anchorType\n    archivedAt\n    createdAt\n    id\n    project { archivedAt autoArchivedAt canceledAt color completedAt completedIssueCountHistory completedScopeHistory content convertedFromIssue { id } createdAt creator { id } description documentContent { id } frequencyResolution health healthUpdatedAt icon id inProgressScopeHistory issueCountHistory labelIds lastAppliedTemplate { id } lastUpdate { id } lead { id } microsoftTeamsChannelId name priority priorityLabel prioritySortOrder progress projectUpdateRemindersPausedUntilAt resourceCount scope scopeHistory slackChannelId slugId sortOrder startDate startDateResolution startedAt status { id } targetDate targetDateResolution trashed updateReminderFrequency updateReminderFrequencyInWeeks updateRemindersDay updateRemindersHour updatedAt url }\n    projectMilestone { archivedAt createdAt description documentContent { id } id name progress project { id } sortOrder status targetDate updatedAt }\n    relatedAnchorType\n    relatedProject { archivedAt autoArchivedAt canceledAt color completedAt completedIssueCountHistory completedScopeHistory content convertedFromIssue { id } createdAt creator { id } description documentContent { id } frequencyResolution health healthUpdatedAt icon id inProgressScopeHistory issueCountHistory labelIds lastAppliedTemplate { id } lastUpdate { id } lead { id } microsoftTeamsChannelId name priority priorityLabel prioritySortOrder progress projectUpdateRemindersPausedUntilAt resourceCount scope scopeHistory slackChannelId slugId sortOrder startDate startDateResolution startedAt status { id } targetDate targetDateResolution trashed updateReminderFrequency updateReminderFrequencyInWeeks updateRemindersDay updateRemindersHour updatedAt url }\n    relatedProjectMilestone { archivedAt createdAt description documentContent { id } id name progress project { id } sortOrder status targetDate updatedAt }\n    type\n    updatedAt\n    user { active admin app archivedAt avatarBackgroundColor avatarUrl canAccessAnyPublicTeam createdAt createdIssueCount description displayName email guest id initials isAssignable isMe isMentionable lastSeen name owner statusEmoji statusLabel statusUntilAt supportsAgentSessions timezone title updatedAt url }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "ProjectRelation"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/projectRelation",
+        "key": "project_relation"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "project_relation_list",
+      "effect": "read",
+      "scopes": [
+        "read"
+      ],
+      "labels": {
+        "fr": "Lister les relations entre projets",
+        "en": "Returns all project dependency relations in the workspace"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "include_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "createdAt",
+                    "updatedAt"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query ProjectRelations($after: String, $first: Int, $includeArchived: Boolean, $orderBy: PaginationOrderBy) {\n  projectRelations(after: $after, first: $first, includeArchived: $includeArchived, orderBy: $orderBy) {\n    nodes { anchorType archivedAt createdAt id project { id } projectMilestone { id } relatedAnchorType relatedProject { id } relatedProjectMilestone { id } type updatedAt user { id } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "first": "input.first",
+              "includeArchived": "input.include_archived",
+              "orderBy": "input.order_by"
+            },
+            "operation_name": "ProjectRelations"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/projectRelations/pageInfo/endCursor",
+        "has_more": "/data/projectRelations/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/projectRelations/nodes",
+        "key": "project_relations"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "project_status_get",
+      "effect": "read",
+      "scopes": [
+        "read"
+      ],
+      "labels": {
+        "fr": "Lire un état de projet",
+        "en": "Returns a single project status by its identifier"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query ProjectStatus($id: String!) {\n  projectStatus(id: $id) {\n    archivedAt\n    color\n    createdAt\n    description\n    id\n    indefinite\n    name\n    position\n    type\n    updatedAt\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "ProjectStatus"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/projectStatus",
+        "key": "project_status"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "project_status_list",
+      "effect": "read",
+      "scopes": [
+        "read"
+      ],
+      "labels": {
+        "fr": "Lister les états de projet",
+        "en": "Returns all project statuses in the workspace"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "include_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "createdAt",
+                    "updatedAt"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query ProjectStatuses($after: String, $first: Int, $includeArchived: Boolean, $orderBy: PaginationOrderBy) {\n  projectStatuses(after: $after, first: $first, includeArchived: $includeArchived, orderBy: $orderBy) {\n    nodes { archivedAt color createdAt description id indefinite name position type updatedAt }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "first": "input.first",
+              "includeArchived": "input.include_archived",
+              "orderBy": "input.order_by"
+            },
+            "operation_name": "ProjectStatuses"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/projectStatuses/pageInfo/endCursor",
+        "has_more": "/data/projectStatuses/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/projectStatuses/nodes",
+        "key": "project_statuses"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "project_report_get",
+      "effect": "read",
+      "scopes": [
+        "read"
+      ],
+      "labels": {
+        "fr": "Lire un point d'avancement d'un projet",
+        "en": "Returns a single project update by its identifier"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query ProjectUpdate($id: String!, $projectId: String) {\n  projectUpdate(id: $id, projectId: $projectId) {\n    archivedAt\n    body\n    commentCount\n    createdAt\n    diff\n    diffMarkdown\n    editedAt\n    health\n    id\n    isDiffHidden\n    isStale\n    project { archivedAt autoArchivedAt canceledAt color completedAt completedIssueCountHistory completedScopeHistory content convertedFromIssue { id } createdAt creator { id } description documentContent { id } frequencyResolution health healthUpdatedAt icon id inProgressScopeHistory issueCountHistory labelIds lastAppliedTemplate { id } lastUpdate { id } lead { id } microsoftTeamsChannelId name priority priorityLabel prioritySortOrder progress projectUpdateRemindersPausedUntilAt resourceCount scope scopeHistory slackChannelId slugId sortOrder startDate startDateResolution startedAt status { id } targetDate targetDateResolution trashed updateReminderFrequency updateReminderFrequencyInWeeks updateRemindersDay updateRemindersHour updatedAt url }\n    reactionData\n    reactions { archivedAt comment { id } createdAt emoji externalUser { id } id initiativeUpdate { id } issue { id } projectUpdate { id } updatedAt user { id } }\n    shortSummary\n    slugId\n    updatedAt\n    url\n    user { active admin app archivedAt avatarBackgroundColor avatarUrl canAccessAnyPublicTeam createdAt createdIssueCount description displayName email guest id initials isAssignable isMe isMentionable lastSeen name owner statusEmoji statusLabel statusUntilAt supportsAgentSessions timezone title updatedAt url }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "projectId": "input.project_id"
+            },
+            "operation_name": "ProjectUpdate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/projectUpdate",
+        "key": "project_update"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "project_report_list",
+      "effect": "read",
+      "scopes": [
+        "read"
+      ],
+      "labels": {
+        "fr": "Lister les points d'avancement des projets",
+        "en": "Returns all project status updates in the workspace, with optional filtering"
+      },
+      "input": {
+        "fields": {
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "include_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "createdAt",
+                    "updatedAt"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query ProjectUpdates($after: String, $filter: ProjectUpdateFilter, $first: Int, $includeArchived: Boolean, $orderBy: PaginationOrderBy) {\n  projectUpdates(after: $after, filter: $filter, first: $first, includeArchived: $includeArchived, orderBy: $orderBy) {\n    nodes { archivedAt body commentCount createdAt diff diffMarkdown editedAt health id isDiffHidden isStale project { id } reactionData reactions { id } shortSummary slugId updatedAt url user { id } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "filter": "input.filter",
+              "first": "input.first",
+              "includeArchived": "input.include_archived",
+              "orderBy": "input.order_by"
+            },
+            "operation_name": "ProjectUpdates"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/projectUpdates/pageInfo/endCursor",
+        "has_more": "/data/projectUpdates/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/projectUpdates/nodes",
+        "key": "project_updates"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "project_list",
+      "effect": "read",
+      "scopes": [
+        "read"
+      ],
+      "labels": {
+        "fr": "Lister les projets",
+        "en": "Returns projects visible to you in the workspace"
+      },
+      "input": {
+        "fields": {
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "include_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "createdAt",
+                    "updatedAt"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "createdAt": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "nulls": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "first",
+                                                  "last"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "order": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "Ascending",
+                                                  "Descending"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "health": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "nulls": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "first",
+                                                  "last"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "order": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "Ascending",
+                                                  "Descending"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "lead": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "nulls": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "first",
+                                                  "last"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "order": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "Ascending",
+                                                  "Descending"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "manual": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "nulls": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "first",
+                                                  "last"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "order": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "Ascending",
+                                                  "Descending"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "nulls": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "first",
+                                                  "last"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "order": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "Ascending",
+                                                  "Descending"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "priority": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "noPriorityFirst": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "boolean"
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "nulls": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "first",
+                                                  "last"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "order": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "Ascending",
+                                                  "Descending"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "startDate": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "nulls": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "first",
+                                                  "last"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "order": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "Ascending",
+                                                  "Descending"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "status": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "nulls": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "first",
+                                                  "last"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "order": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "Ascending",
+                                                  "Descending"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "targetDate": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "nulls": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "first",
+                                                  "last"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "order": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "Ascending",
+                                                  "Descending"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "updatedAt": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "nulls": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "first",
+                                                  "last"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "order": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "Ascending",
+                                                  "Descending"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query Projects($after: String, $filter: ProjectFilter, $first: Int, $includeArchived: Boolean, $orderBy: PaginationOrderBy, $sort: [ProjectSortInput!]) {\n  projects(after: $after, filter: $filter, first: $first, includeArchived: $includeArchived, orderBy: $orderBy, sort: $sort) {\n    nodes { archivedAt autoArchivedAt canceledAt color completedAt completedIssueCountHistory completedScopeHistory content convertedFromIssue { id } createdAt creator { id } description documentContent { id } frequencyResolution health healthUpdatedAt icon id inProgressScopeHistory issueCountHistory labelIds lastAppliedTemplate { id } lastUpdate { id } lead { id } microsoftTeamsChannelId name priority priorityLabel prioritySortOrder progress projectUpdateRemindersPausedUntilAt resourceCount scope scopeHistory slackChannelId slugId sortOrder startDate startDateResolution startedAt status { id } targetDate targetDateResolution trashed updateReminderFrequency updateReminderFrequencyInWeeks updateRemindersDay updateRemindersHour updatedAt url }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "filter": "input.filter",
+              "first": "input.first",
+              "includeArchived": "input.include_archived",
+              "orderBy": "input.order_by",
+              "sort": "input.sort"
+            },
+            "operation_name": "Projects"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/projects/pageInfo/endCursor",
+        "has_more": "/data/projects/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/projects/nodes",
+        "key": "projects"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "project_search",
+      "effect": "read",
+      "scopes": [
+        "read"
+      ],
+      "labels": {
+        "fr": "Chercher des projets",
+        "en": "Searches accessible projects using text matching and meaning"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "include_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "include_comments": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "createdAt",
+                    "updatedAt"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "term": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query SearchProjects($after: String, $first: Int, $includeArchived: Boolean, $includeComments: Boolean, $orderBy: PaginationOrderBy, $teamId: String, $term: String!) {\n  searchProjects(after: $after, first: $first, includeArchived: $includeArchived, includeComments: $includeComments, orderBy: $orderBy, teamId: $teamId, term: $term) {\n    archivePayload { archive databaseVersion includesDependencies totalCount }\n    nodes { archivedAt autoArchivedAt canceledAt color completedAt completedIssueCountHistory completedScopeHistory content convertedFromIssue { id } createdAt creator { id } description documentContent { id } frequencyResolution health healthUpdatedAt icon id inProgressScopeHistory issueCountHistory labelIds lastAppliedTemplate { id } lastUpdate { id } lead { id } microsoftTeamsChannelId name priority priorityLabel prioritySortOrder progress projectUpdateRemindersPausedUntilAt resourceCount scope scopeHistory slackChannelId slugId sortOrder startDate startDateResolution startedAt status { id } targetDate targetDateResolution trashed updateReminderFrequency updateReminderFrequencyInWeeks updateRemindersDay updateRemindersHour updatedAt url }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n    totalCount\n  }\n}",
+            "variables": {
+              "first": "input.first",
+              "includeArchived": "input.include_archived",
+              "includeComments": "input.include_comments",
+              "orderBy": "input.order_by",
+              "teamId": "input.team_id",
+              "term": "input.term"
+            },
+            "operation_name": "SearchProjects"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/searchProjects/pageInfo/endCursor",
+        "has_more": "/data/searchProjects/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/searchProjects/nodes",
+        "key": "search_projects"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    }
+  ]
+}

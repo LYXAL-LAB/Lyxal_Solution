@@ -1,0 +1,59 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query ProjectStatus($id: String!) {\n  projectStatus(id: $id) {\n    archivedAt\n    color\n    createdAt\n    description\n    id\n    indefinite\n    name\n    position\n    type\n    updatedAt\n  }\n}",
+      "variables": {
+        "id": "exemple"
+      },
+      "operationName": "ProjectStatus"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "projectStatus": {
+          "archivedAt": "2026-01-15T10:00:00Z",
+          "color": "exemple",
+          "createdAt": "2026-01-15T10:00:00Z",
+          "description": "exemple",
+          "id": "id-1",
+          "indefinite": false,
+          "name": "exemple",
+          "position": 1.5,
+          "type": "backlog",
+          "updatedAt": "2026-01-15T10:00:00Z"
+        }
+      }
+    }
+  },
+  "output": {
+    "project_status": {
+      "archivedAt": "2026-01-15T10:00:00Z",
+      "color": "exemple",
+      "createdAt": "2026-01-15T10:00:00Z",
+      "description": "exemple",
+      "id": "id-1",
+      "indefinite": false,
+      "name": "exemple",
+      "position": 1.5,
+      "type": "backlog",
+      "updatedAt": "2026-01-15T10:00:00Z"
+    }
+  }
+}

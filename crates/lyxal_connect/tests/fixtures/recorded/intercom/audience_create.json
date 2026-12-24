@@ -1,0 +1,120 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "name": "VIP Customers",
+    "predicates": [
+      {
+        "attribute": "company.name",
+        "type": "string",
+        "comparison": "contains",
+        "value": "Acme"
+      }
+    ],
+    "role_predicates": [
+      {
+        "attribute": "role",
+        "type": "role",
+        "comparison": "in",
+        "value": [
+          "user_role",
+          "contact_role",
+          "visitor_role"
+        ]
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/audiences",
+    "query": {},
+    "body_json": {
+      "name": "VIP Customers",
+      "predicates": [
+        {
+          "attribute": "company.name",
+          "type": "string",
+          "comparison": "contains",
+          "value": "Acme"
+        }
+      ],
+      "role_predicates": [
+        {
+          "attribute": "role",
+          "type": "role",
+          "comparison": "in",
+          "value": [
+            "user_role",
+            "contact_role",
+            "visitor_role"
+          ]
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "intercom-version": "2.19",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "type": "audience",
+      "id": "789",
+      "name": "VIP Customers",
+      "predicates": [
+        {
+          "attribute": "company.name",
+          "type": "string",
+          "comparison": "contains",
+          "value": "Acme"
+        }
+      ],
+      "role_predicates": [
+        {
+          "attribute": "role",
+          "type": "role",
+          "comparison": "in",
+          "value": [
+            "user_role",
+            "contact_role",
+            "visitor_role"
+          ]
+        }
+      ],
+      "created_at": 1717200000,
+      "updated_at": 1717200000
+    }
+  },
+  "output": {
+    "type": "audience",
+    "id": "789",
+    "name": "VIP Customers",
+    "predicates": [
+      {
+        "attribute": "company.name",
+        "type": "string",
+        "comparison": "contains",
+        "value": "Acme"
+      }
+    ],
+    "role_predicates": [
+      {
+        "attribute": "role",
+        "type": "role",
+        "comparison": "in",
+        "value": [
+          "user_role",
+          "contact_role",
+          "visitor_role"
+        ]
+      }
+    ],
+    "created_at": 1717200000,
+    "updated_at": 1717200000
+  }
+}

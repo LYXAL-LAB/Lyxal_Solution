@@ -1,0 +1,722 @@
+{
+  "operations": [
+    {
+      "id": "domain_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les domaines authentifiés",
+        "en": "List all authenticated domains"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "exclude_subusers": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "domain": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "whitelabel",
+          "domains"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "offset": "input.offset",
+          "exclude_subusers": "input.exclude_subusers",
+          "username": "input.username",
+          "domain": "input.domain"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "domain_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Demander l'authentification d'un domaine",
+        "en": "Authenticate a domain"
+      },
+      "input": {
+        "fields": {
+          "domain": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "subdomain": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "username": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "ips": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "custom_spf": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "default": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "automatic_security": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "custom_dkim_selector": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "region": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v3",
+          "whitelabel",
+          "domains"
+        ],
+        "body": {
+          "json": {
+            "domain": "input.domain",
+            "subdomain": "input.subdomain",
+            "username": "input.username",
+            "ips": "input.ips",
+            "custom_spf": "input.custom_spf",
+            "default": "input.default",
+            "automatic_security": "input.automatic_security",
+            "custom_dkim_selector": "input.custom_dkim_selector",
+            "region": "input.region"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "domain_default_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le domaine authentifié par défaut",
+        "en": "Get the default authentication"
+      },
+      "input": {
+        "fields": {
+          "domain": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "whitelabel",
+          "domains",
+          "default"
+        ],
+        "query": {
+          "domain": "input.domain"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "domain_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un domaine authentifié",
+        "en": "Retrieve an authenticated domain"
+      },
+      "input": {
+        "fields": {
+          "domain_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "whitelabel",
+          "domains",
+          "input.domain_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "domain_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un domaine authentifié",
+        "en": "Update an authenticated domain"
+      },
+      "input": {
+        "fields": {
+          "domain_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "default": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "custom_spf": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v3",
+          "whitelabel",
+          "domains",
+          "input.domain_id"
+        ],
+        "body": {
+          "json": {
+            "default": "input.default",
+            "custom_spf": "input.custom_spf"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "domain_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un domaine authentifié",
+        "en": "Delete an authenticated domain."
+      },
+      "input": {
+        "fields": {
+          "domain_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v3",
+          "whitelabel",
+          "domains",
+          "input.domain_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "domain_validate",
+      "effect": "write",
+      "labels": {
+        "fr": "Vérifier l'authentification d'un domaine",
+        "en": "Validate a domain authentication."
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v3",
+          "whitelabel",
+          "domains",
+          "input.id",
+          "validate"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "branded_link_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les domaines de liens",
+        "en": "Retrieve all branded links"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "whitelabel",
+          "links"
+        ],
+        "query": {
+          "limit": "input.limit"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "branded_link_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Demander un domaine de liens",
+        "en": "Create a branded link"
+      },
+      "input": {
+        "fields": {
+          "domain": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "subdomain": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "default": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    true,
+                    false
+                  ]
+                }
+              }
+            ]
+          },
+          "region": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "eu",
+                    "us"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v3",
+          "whitelabel",
+          "links"
+        ],
+        "body": {
+          "json": {
+            "domain": "input.domain",
+            "subdomain": "input.subdomain",
+            "default": "input.default",
+            "region": "input.region"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "branded_link_default_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le domaine de liens par défaut",
+        "en": "Retrieve the default branded link"
+      },
+      "input": {
+        "fields": {
+          "domain": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "whitelabel",
+          "links",
+          "default"
+        ],
+        "query": {
+          "domain": "input.domain"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "branded_link_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un domaine de liens",
+        "en": "Retrieve a branded link"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "whitelabel",
+          "links",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "branded_link_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un domaine de liens",
+        "en": "Update a branded link"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "default": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    true,
+                    false
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v3",
+          "whitelabel",
+          "links",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "default": "input.default"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "branded_link_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un domaine de liens",
+        "en": "Delete a branded link"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v3",
+          "whitelabel",
+          "links",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "branded_link_validate",
+      "effect": "write",
+      "labels": {
+        "fr": "Vérifier un domaine de liens",
+        "en": "Validate a branded link"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v3",
+          "whitelabel",
+          "links",
+          "input.id",
+          "validate"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

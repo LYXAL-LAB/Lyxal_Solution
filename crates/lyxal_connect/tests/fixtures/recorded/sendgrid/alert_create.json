@@ -1,0 +1,45 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "type": "stats_notification",
+    "email_to": "example@example.com",
+    "frequency": "daily"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v3/alerts",
+    "query": {},
+    "body_json": {
+      "type": "stats_notification",
+      "email_to": "example@example.com",
+      "frequency": "daily"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "created_at": 1451520930,
+      "email_to": "test@example.com",
+      "frequency": "daily",
+      "id": 48,
+      "type": "stats_notification",
+      "updated_at": 1451520930
+    }
+  },
+  "output": {
+    "created_at": 1451520930,
+    "email_to": "test@example.com",
+    "frequency": "daily",
+    "id": 48,
+    "type": "stats_notification",
+    "updated_at": 1451520930
+  }
+}

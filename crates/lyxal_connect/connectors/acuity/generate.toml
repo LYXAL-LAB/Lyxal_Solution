@@ -1,0 +1,206 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur acuity (lot C10 a ; plan
+# §17.35). API v1 d'Acuity Scheduling : rendez-vous, disponibilités, créneaux bloqués, clients,
+# forfaits et commandes, réglages lus.
+#
+# Acuity publie un bloc OpenAPI par page de sa référence, sans licence et sans réponses décrites :
+# la description specs/acuity/openapi.json a été écrite pour ce connecteur à partir de la
+# documentation publique (chemins, noms, types et valeurs admises ; aucun texte ni exemple recopié).
+#
+# Écrite à la main : user_whoami (GET /me, functions/acuity.surql).
+keep = ["user_whoami"]
+
+[connector]
+id = "acuity"
+version = "0.1.0"
+stability = "beta"
+categories = ["calendar"]
+documentation = "https://developers.acuityscheduling.com/reference"
+base_url = "https://acuityscheduling.com/api/v1"
+
+[source]
+path = "../../specs/acuity/openapi.json"
+url = "https://developers.acuityscheduling.com/reference (documentation publique lue le 2026-12-24 : description écrite d'après elle)"
+license = "description écrite pour Lyxal d'après la documentation publique (faits seulement), sous la licence du crate"
+
+# Moyens : identifiant numérique du compte et clé d'API en Basic ; OAuth 2.0 par code (portée unique
+# api-v1, client dans le corps de la demande, ni PKCE, ni échéance, ni renouvellement documentés).
+# La déconnexion d'Acuity attend le paramètre access_token (hors RFC 7009) : pas d'adresse de révocation
+[auth]
+entries = [
+    { kind = "basic", apply = "basic" },
+    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://acuityscheduling.com/oauth2/authorize", token_url = "https://acuityscheduling.com/oauth2/token", pkce = "none", client_auth = "client_secret_post", default_scopes = ["api-v1"], offered_scopes = [] },
+]
+
+# 10 requêtes par seconde et 20 à la fois, documentés
+[rate_limit]
+per_second = 10
+level = "connection"
+
+# Erreurs : { status_code, message, error }
+[errors]
+style = "json_pointer"
+code = "/error"
+
+[test]
+operation = "user_whoami"
+
+[whoami]
+operation = "user_whoami"
+
+[exclude]
+"GET /me" = "écrite à la main (user_whoami) : seuls l'identifiant et l'adresse du compte sont rendus"
+"GET /meta" = "réglages techniques d'Acuity (réseaux d'où partent les webhooks), sans donnée du compte"
+"POST /certificates" = "rend un code de forfait ou de bon d'achat à valeur d'usage, tout l'objet de l'opération"
+"GET /certificates/check" = "le code de forfait ou de bon d'achat est l'entrée exigée"
+"GET /webhooks" = "adresses de rappel des points d'arrivée, qui portent leur clé"
+"POST /webhooks" = "reçoit l'adresse de rappel d'un point d'arrivée, qui porte sa clé : le webhook se crée dans Acuity"
+"DELETE /webhooks/{webhook_id}" = "webhooks tenus dans Acuity, hors du connecteur"
+
+[[services.pattern]]
+pattern = '^[A-Z]+ /appointments(/|$)'
+service = "appointments"
+
+[[services.pattern]]
+pattern = '^[A-Z]+ /(availability|blocks)(/|$)'
+service = "availability"
+
+[[services.pattern]]
+pattern = '^[A-Z]+ /clients$'
+service = "clients"
+
+[[services.pattern]]
+pattern = '^[A-Z]+ /(certificates|orders|products)(/|$)'
+service = "sales"
+
+[[services.pattern]]
+pattern = '^GET /(appointment-types|appointment-addons|calendars|forms|labels)$'
+service = "settings"
+
+[services.labels.appointments]
+fr = "Rendez-vous"
+en = "Appointments"
+
+[services.labels.availability]
+fr = "Disponibilités et créneaux bloqués"
+en = "Availability and blocked times"
+
+[services.labels.clients]
+fr = "Clients et compte"
+en = "Clients and account"
+
+[services.labels.sales]
+fr = "Forfaits, bons et commandes"
+en = "Packages, certificates and orders"
+
+[services.labels.settings]
+fr = "Prestations, agendas et formulaires"
+en = "Services, calendars and forms"
+
+# Effets réels : contrôle d'un horaire en POST, sans rien écrire
+[effects]
+"POST /availability/check-times" = "read"
+
+# Secrets : page de confirmation d'un rendez-vous (confirmationPage : quiconque a le lien annule ou
+# déplace le rendez-vous) ; code d'un forfait ou d'un bon (certificate, à valeur d'usage) ; lieu
+# (location : pour un rendez-vous à distance, le lien d'entrée de la réunion)
+[secrets]
+redact = ["confirmationPage", "certificate", "location"]
+
+# L'annulation part au client et ne s'annule pas
+[writes]
+sensitive = ["appointment_cancel"]
+
+[inputs]
+# Téléphone gardé tel qu'Acuity l'enregistre (forme nationale ou internationale) : clé de recherche
+# d'un client, sans règle de numéro déduite du nom
+plain = ["phone"]
+
+# Textes sans borne publiée : 200 000 caractères au plus, Acuity refuse lui-même au-delà
+[inputs.text_lengths]
+notes = 200000
+cancelNote = 200000
+value = 200000
+
+[cases]
+auth = "basic"
+
+# Listes rendues entières (max borne les rendez-vous, blocs et commandes : 100 par défaut), sans suite
+
+# Listes à plusieurs valeurs : écrites addonIDs[]=1&addonIDs[]=2
+[cases.input.available_time_list]
+date = "2026-12-24"
+appointment_type_id = 1
+addon_ids = [1, 2]
+ignore_appointment_ids = [3, 4]
+
+[cases.input.appointment_update]
+appointment_id = 1
+admin = true
+no_email = true
+phone = "01 99 00 12 34"
+notes = "Rappeler avant de venir"
+labels = [{ id = 3 }]
+fields = [{ id = 1, value = "Oui" }, { id = 2, value = "Rouge, Bleu" }]
+
+[labels_fr]
+appointment_addon_list = "Lister les options des prestations"
+appointment_cancel = "Annuler un rendez-vous"
+appointment_create = "Prendre un rendez-vous"
+appointment_get = "Lire un rendez-vous"
+appointment_list = "Lister les rendez-vous"
+appointment_payment_list = "Lister les paiements d'un rendez-vous"
+appointment_reschedule = "Déplacer un rendez-vous"
+appointment_type_list = "Lister les prestations"
+appointment_update = "Modifier un rendez-vous"
+available_class_list = "Lister les cours ouverts à la réservation"
+available_date_list = "Lister les jours libres d'une prestation"
+available_time_check = "Contrôler qu'un horaire est libre"
+available_time_list = "Lister les horaires libres d'un jour"
+block_create = "Bloquer un créneau"
+block_delete = "Supprimer un créneau bloqué"
+block_get = "Lire un créneau bloqué"
+block_list = "Lister les créneaux bloqués"
+calendar_list = "Lister les agendas"
+certificate_delete = "Supprimer un forfait ou un bon vendu"
+certificate_list = "Lister les forfaits et bons vendus"
+client_create = "Créer un client"
+client_delete = "Supprimer un client"
+client_list = "Lister les clients"
+client_update = "Modifier un client"
+form_list = "Lister les formulaires de réservation"
+label_list = "Lister les étiquettes de rendez-vous"
+order_get = "Lire une commande de la boutique"
+order_list = "Lister les commandes de la boutique"
+product_list = "Lister les forfaits et produits en vente"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /blocks/{block_id}" = "block_delete"
+"DELETE /certificates/{certificate_id}" = "certificate_delete"
+"DELETE /clients" = "client_delete"
+"GET /appointment-addons" = "appointment_addon_list"
+"GET /appointment-types" = "appointment_type_list"
+"GET /appointments" = "appointment_list"
+"GET /appointments/{appointment_id}" = "appointment_get"
+"GET /appointments/{appointment_id}/payments" = "appointment_payment_list"
+"GET /availability/classes" = "available_class_list"
+"GET /availability/dates" = "available_date_list"
+"GET /availability/times" = "available_time_list"
+"GET /blocks" = "block_list"
+"GET /blocks/{block_id}" = "block_get"
+"GET /calendars" = "calendar_list"
+"GET /certificates" = "certificate_list"
+"GET /clients" = "client_list"
+"GET /forms" = "form_list"
+"GET /labels" = "label_list"
+"GET /orders" = "order_list"
+"GET /orders/{order_id}" = "order_get"
+"GET /products" = "product_list"
+"POST /appointments" = "appointment_create"
+"POST /availability/check-times" = "available_time_check"
+"POST /blocks" = "block_create"
+"POST /clients" = "client_create"
+"PUT /appointments/{appointment_id}" = "appointment_update"
+"PUT /appointments/{appointment_id}/cancel" = "appointment_cancel"
+"PUT /appointments/{appointment_id}/reschedule" = "appointment_reschedule"
+"PUT /clients" = "client_update"

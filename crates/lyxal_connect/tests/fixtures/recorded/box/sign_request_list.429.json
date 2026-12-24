@@ -1,0 +1,43 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "sign_requests.readwrite"
+  ],
+  "input": {
+    "marker": "JV9IRGZmieiBasejOG9yDCRNgd2ymoZIbjsxbJMjIs3kioVii",
+    "limit": 1000,
+    "senders": [
+      "sender1@boxdemo.com",
+      "sender2@boxdemo.com"
+    ],
+    "shared_requests": true
+  },
+  "request": {
+    "method": "GET",
+    "path": "/2.0/sign_requests",
+    "query": {
+      "marker": "JV9IRGZmieiBasejOG9yDCRNgd2ymoZIbjsxbJMjIs3kioVii",
+      "limit": "1000",
+      "senders": [
+        "sender1@boxdemo.com",
+        "sender2@boxdemo.com"
+      ],
+      "shared_requests": "true"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "code": "rate_limited"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

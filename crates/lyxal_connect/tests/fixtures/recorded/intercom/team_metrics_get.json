@@ -1,0 +1,63 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "team_id": "42",
+    "idle_threshold": 1800
+  },
+  "request": {
+    "method": "GET",
+    "path": "/teams/42/metrics",
+    "query": {
+      "idle_threshold": "1800"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "intercom-version": "2.19"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "type": "team_metric.list",
+      "data": [
+        {
+          "type": "team_metric",
+          "admin_id": "123",
+          "open": 5,
+          "idle": 2,
+          "snoozed": 1
+        },
+        {
+          "type": "team_metric",
+          "admin_id": "456",
+          "open": 3,
+          "idle": 0,
+          "snoozed": 2
+        }
+      ]
+    }
+  },
+  "output": {
+    "type": "team_metric.list",
+    "data": [
+      {
+        "type": "team_metric",
+        "admin_id": "123",
+        "open": 5,
+        "idle": 2,
+        "snoozed": 1
+      },
+      {
+        "type": "team_metric",
+        "admin_id": "456",
+        "open": 3,
+        "idle": 0,
+        "snoozed": 2
+      }
+    ]
+  }
+}

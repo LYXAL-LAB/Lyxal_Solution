@@ -1,0 +1,71 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "manage_enterprise_properties"
+  ],
+  "input": {
+    "enterprise_id": "3442311",
+    "marker": "JV9IRGZmieiBasejOG9yDCRNgd2ymoZIbjsxbJMjIs3kioVii",
+    "limit": 1000,
+    "direction": "ASC"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/2.0/enterprises/3442311/device_pinners",
+    "query": {
+      "marker": "JV9IRGZmieiBasejOG9yDCRNgd2ymoZIbjsxbJMjIs3kioVii",
+      "limit": "1000",
+      "direction": "ASC"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "entries": [
+        {
+          "id": "11446498",
+          "type": "device_pinner",
+          "owned_by": {
+            "id": "11446498",
+            "type": "user",
+            "name": "Camille Exemple",
+            "login": "ceo@example.com"
+          },
+          "product_name": "iPad"
+        }
+      ],
+      "limit": 200,
+      "next_marker": 3000,
+      "order": [
+        {
+          "by": "id",
+          "direction": "asc"
+        }
+      ]
+    }
+  },
+  "output": {
+    "pinners": [
+      {
+        "id": "11446498",
+        "type": "device_pinner",
+        "owned_by": {
+          "id": "11446498",
+          "type": "user",
+          "name": "Camille Exemple",
+          "login": "ceo@example.com"
+        },
+        "product_name": "iPad"
+      }
+    ]
+  },
+  "next": {
+    "marker": "3000"
+  }
+}

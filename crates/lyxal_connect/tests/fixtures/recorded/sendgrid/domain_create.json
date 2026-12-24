@@ -1,0 +1,113 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "domain": "example.com",
+    "subdomain": "news",
+    "username": "john@example.com",
+    "ips": [
+      "192.168.1.1",
+      "192.168.1.2"
+    ],
+    "custom_spf": true,
+    "default": true,
+    "automatic_security": false,
+    "custom_dkim_selector": "string",
+    "region": "global"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v3/whitelabel/domains",
+    "query": {},
+    "body_json": {
+      "domain": "example.com",
+      "subdomain": "news",
+      "username": "john@example.com",
+      "ips": [
+        "192.168.1.1",
+        "192.168.1.2"
+      ],
+      "custom_spf": true,
+      "default": true,
+      "automatic_security": false,
+      "custom_dkim_selector": "string",
+      "region": "global"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": 302183,
+      "user_id": 1446226,
+      "subdomain": "example",
+      "domain": "example.com",
+      "username": "mbernier",
+      "ips": [],
+      "custom_spf": false,
+      "default": true,
+      "legacy": false,
+      "automatic_security": true,
+      "valid": false,
+      "dns": {
+        "mail_cname": {
+          "valid": false,
+          "type": "cname",
+          "host": "example.example.com",
+          "data": "u1446226.wl.sendgrid.net"
+        },
+        "dkim1": {
+          "valid": false,
+          "type": "cname",
+          "host": "s1._domainkey.example.com",
+          "data": "s1.domainkey.u1446226.wl.sendgrid.net"
+        },
+        "dkim2": {
+          "valid": false,
+          "type": "cname",
+          "host": "s2._domainkey.example.com",
+          "data": "s2.domainkey.u1446226.wl.sendgrid.net"
+        }
+      }
+    }
+  },
+  "output": {
+    "id": 302183,
+    "user_id": 1446226,
+    "subdomain": "example",
+    "domain": "example.com",
+    "username": "mbernier",
+    "ips": [],
+    "custom_spf": false,
+    "default": true,
+    "legacy": false,
+    "automatic_security": true,
+    "valid": false,
+    "dns": {
+      "mail_cname": {
+        "valid": false,
+        "type": "cname",
+        "host": "example.example.com",
+        "data": "u1446226.wl.sendgrid.net"
+      },
+      "dkim1": {
+        "valid": false,
+        "type": "cname",
+        "host": "s1._domainkey.example.com",
+        "data": "s1.domainkey.u1446226.wl.sendgrid.net"
+      },
+      "dkim2": {
+        "valid": false,
+        "type": "cname",
+        "host": "s2._domainkey.example.com",
+        "data": "s2.domainkey.u1446226.wl.sendgrid.net"
+      }
+    }
+  }
+}

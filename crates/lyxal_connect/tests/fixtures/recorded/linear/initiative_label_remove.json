@@ -1,0 +1,143 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "id": "exemple",
+    "label_id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation InitiativeRemoveLabel($id: String!, $labelId: String!) {\n  initiativeRemoveLabel(id: $id, labelId: $labelId) {\n    initiative { archivedAt color completedAt content createdAt creator { id } description documentContent { id } frequencyResolution health healthUpdatedAt icon id labelIds lastUpdate { id } leadTeam { id } name owner { id } parentInitiative { id } priority prioritySortOrder slugId sortOrder startedAt status targetDate targetDateResolution trashed updateReminderFrequency updateReminderFrequencyInWeeks updateRemindersDay updateRemindersHour updatedAt url visibility }\n    lastSyncId\n    success\n  }\n}",
+      "variables": {
+        "id": "exemple",
+        "labelId": "exemple"
+      },
+      "operationName": "InitiativeRemoveLabel"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "initiativeRemoveLabel": {
+          "initiative": {
+            "archivedAt": "2026-01-15T10:00:00Z",
+            "color": "exemple",
+            "completedAt": "2026-01-15T10:00:00Z",
+            "content": "exemple",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "creator": {
+              "id": "id-1"
+            },
+            "description": "exemple",
+            "documentContent": {
+              "id": "id-1"
+            },
+            "frequencyResolution": "daily",
+            "health": "atRisk",
+            "healthUpdatedAt": "2026-01-15T10:00:00Z",
+            "icon": "exemple",
+            "id": "id-1",
+            "labelIds": [
+              "exemple"
+            ],
+            "lastUpdate": {
+              "id": "id-1"
+            },
+            "leadTeam": {
+              "id": "id-1"
+            },
+            "name": "exemple",
+            "owner": {
+              "id": "id-1"
+            },
+            "parentInitiative": {
+              "id": "id-1"
+            },
+            "priority": 1,
+            "prioritySortOrder": 1.5,
+            "slugId": "exemple",
+            "sortOrder": 1.5,
+            "startedAt": "2026-01-15T10:00:00Z",
+            "status": "Active",
+            "targetDate": "exemple",
+            "targetDateResolution": "halfYear",
+            "trashed": false,
+            "updateReminderFrequency": 1.5,
+            "updateReminderFrequencyInWeeks": 1.5,
+            "updateRemindersDay": "Friday",
+            "updateRemindersHour": 1.5,
+            "updatedAt": "2026-01-15T10:00:00Z",
+            "url": "exemple",
+            "visibility": "private"
+          },
+          "lastSyncId": 1.5,
+          "success": true
+        }
+      }
+    }
+  },
+  "output": {
+    "initiative": {
+      "archivedAt": "2026-01-15T10:00:00Z",
+      "color": "exemple",
+      "completedAt": "2026-01-15T10:00:00Z",
+      "content": "exemple",
+      "createdAt": "2026-01-15T10:00:00Z",
+      "creator": {
+        "id": "id-1"
+      },
+      "description": "exemple",
+      "documentContent": {
+        "id": "id-1"
+      },
+      "frequencyResolution": "daily",
+      "health": "atRisk",
+      "healthUpdatedAt": "2026-01-15T10:00:00Z",
+      "icon": "exemple",
+      "id": "id-1",
+      "labelIds": [
+        "exemple"
+      ],
+      "lastUpdate": {
+        "id": "id-1"
+      },
+      "leadTeam": {
+        "id": "id-1"
+      },
+      "name": "exemple",
+      "owner": {
+        "id": "id-1"
+      },
+      "parentInitiative": {
+        "id": "id-1"
+      },
+      "priority": 1,
+      "prioritySortOrder": 1.5,
+      "slugId": "exemple",
+      "sortOrder": 1.5,
+      "startedAt": "2026-01-15T10:00:00Z",
+      "status": "Active",
+      "targetDate": "exemple",
+      "targetDateResolution": "halfYear",
+      "trashed": false,
+      "updateReminderFrequency": 1.5,
+      "updateReminderFrequencyInWeeks": 1.5,
+      "updateRemindersDay": "Friday",
+      "updateRemindersHour": 1.5,
+      "updatedAt": "2026-01-15T10:00:00Z",
+      "url": "exemple",
+      "visibility": "private"
+    }
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query Users($after: String, $filter: UserFilter, $first: Int, $includeArchived: Boolean, $includeDisabled: Boolean, $orderBy: PaginationOrderBy, $sort: [UserSortInput!]) {\n  users(after: $after, filter: $filter, first: $first, includeArchived: $includeArchived, includeDisabled: $includeDisabled, orderBy: $orderBy, sort: $sort) {\n    nodes { active admin app archivedAt avatarBackgroundColor avatarUrl canAccessAnyPublicTeam createdAt createdIssueCount description displayName email guest id initials isAssignable isMe isMentionable lastSeen name owner statusEmoji statusLabel statusUntilAt supportsAgentSessions timezone title updatedAt url }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+      "variables": {
+        "first": 50
+      },
+      "operationName": "Users"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "users": {
+          "nodes": [
+            {
+              "active": false,
+              "admin": false,
+              "app": false,
+              "archivedAt": "2026-01-15T10:00:00Z",
+              "avatarBackgroundColor": "exemple",
+              "avatarUrl": "exemple",
+              "canAccessAnyPublicTeam": false,
+              "createdAt": "2026-01-15T10:00:00Z",
+              "createdIssueCount": 1,
+              "description": "exemple",
+              "displayName": "exemple",
+              "email": "exemple",
+              "guest": false,
+              "id": "id-1",
+              "initials": "exemple",
+              "isAssignable": false,
+              "isMe": false,
+              "isMentionable": false,
+              "lastSeen": "2026-01-15T10:00:00Z",
+              "name": "exemple",
+              "owner": false,
+              "statusEmoji": "exemple",
+              "statusLabel": "exemple",
+              "statusUntilAt": "2026-01-15T10:00:00Z",
+              "supportsAgentSessions": false,
+              "timezone": "exemple",
+              "title": "exemple",
+              "updatedAt": "2026-01-15T10:00:00Z",
+              "url": "exemple"
+            }
+          ],
+          "pageInfo": {
+            "endCursor": "exemple",
+            "hasNextPage": true,
+            "hasPreviousPage": false,
+            "startCursor": "exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "users": [
+      {
+        "active": false,
+        "admin": false,
+        "app": false,
+        "archivedAt": "2026-01-15T10:00:00Z",
+        "avatarBackgroundColor": "exemple",
+        "avatarUrl": "exemple",
+        "canAccessAnyPublicTeam": false,
+        "createdAt": "2026-01-15T10:00:00Z",
+        "createdIssueCount": 1,
+        "description": "exemple",
+        "displayName": "exemple",
+        "email": "exemple",
+        "guest": false,
+        "id": "id-1",
+        "initials": "exemple",
+        "isAssignable": false,
+        "isMe": false,
+        "isMentionable": false,
+        "lastSeen": "2026-01-15T10:00:00Z",
+        "name": "exemple",
+        "owner": false,
+        "statusEmoji": "exemple",
+        "statusLabel": "exemple",
+        "statusUntilAt": "2026-01-15T10:00:00Z",
+        "supportsAgentSessions": false,
+        "timezone": "exemple",
+        "title": "exemple",
+        "updatedAt": "2026-01-15T10:00:00Z",
+        "url": "exemple"
+      }
+    ]
+  },
+  "next": {
+    "after": "exemple"
+  }
+}

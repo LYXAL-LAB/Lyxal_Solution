@@ -1,0 +1,63 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "id": "exemple",
+    "input": {}
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation CustomerTierUpdate($id: String!, $input: CustomerTierUpdateInput!) {\n  customerTierUpdate(id: $id, input: $input) {\n    lastSyncId\n    success\n    tier { archivedAt color createdAt description displayName id name position updatedAt }\n  }\n}",
+      "variables": {
+        "id": "exemple",
+        "input": {}
+      },
+      "operationName": "CustomerTierUpdate"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "customerTierUpdate": {
+          "lastSyncId": 1.5,
+          "success": true,
+          "tier": {
+            "archivedAt": "2026-01-15T10:00:00Z",
+            "color": "exemple",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "description": "exemple",
+            "displayName": "exemple",
+            "id": "id-1",
+            "name": "exemple",
+            "position": 1.5,
+            "updatedAt": "2026-01-15T10:00:00Z"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "tier": {
+      "archivedAt": "2026-01-15T10:00:00Z",
+      "color": "exemple",
+      "createdAt": "2026-01-15T10:00:00Z",
+      "description": "exemple",
+      "displayName": "exemple",
+      "id": "id-1",
+      "name": "exemple",
+      "position": 1.5,
+      "updatedAt": "2026-01-15T10:00:00Z"
+    }
+  }
+}

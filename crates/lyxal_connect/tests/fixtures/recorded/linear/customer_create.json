@@ -1,0 +1,113 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "input": {
+      "name": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation CustomerCreate($input: CustomerCreateInput!) {\n  customerCreate(input: $input) {\n    customer { approximateNeedCount archivedAt createdAt domains externalIds id logoUrl mainSourceId name needs { id } owner { id } revenue size slackChannelId slugId status { id } tier { id } updatedAt url }\n    lastSyncId\n    success\n  }\n}",
+      "variables": {
+        "input": {
+          "name": "exemple"
+        }
+      },
+      "operationName": "CustomerCreate"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "customerCreate": {
+          "customer": {
+            "approximateNeedCount": 1.5,
+            "archivedAt": "2026-01-15T10:00:00Z",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "domains": [
+              "exemple"
+            ],
+            "externalIds": [
+              "exemple"
+            ],
+            "id": "id-1",
+            "logoUrl": "exemple",
+            "mainSourceId": "exemple",
+            "name": "exemple",
+            "needs": [
+              {
+                "id": "id-1"
+              }
+            ],
+            "owner": {
+              "id": "id-1"
+            },
+            "revenue": 1,
+            "size": 1.5,
+            "slackChannelId": "exemple",
+            "slugId": "exemple",
+            "status": {
+              "id": "id-1"
+            },
+            "tier": {
+              "id": "id-1"
+            },
+            "updatedAt": "2026-01-15T10:00:00Z",
+            "url": "exemple"
+          },
+          "lastSyncId": 1.5,
+          "success": true
+        }
+      }
+    }
+  },
+  "output": {
+    "customer": {
+      "approximateNeedCount": 1.5,
+      "archivedAt": "2026-01-15T10:00:00Z",
+      "createdAt": "2026-01-15T10:00:00Z",
+      "domains": [
+        "exemple"
+      ],
+      "externalIds": [
+        "exemple"
+      ],
+      "id": "id-1",
+      "logoUrl": "exemple",
+      "mainSourceId": "exemple",
+      "name": "exemple",
+      "needs": [
+        {
+          "id": "id-1"
+        }
+      ],
+      "owner": {
+        "id": "id-1"
+      },
+      "revenue": 1,
+      "size": 1.5,
+      "slackChannelId": "exemple",
+      "slugId": "exemple",
+      "status": {
+        "id": "id-1"
+      },
+      "tier": {
+        "id": "id-1"
+      },
+      "updatedAt": "2026-01-15T10:00:00Z",
+      "url": "exemple"
+    }
+  }
+}

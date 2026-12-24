@@ -1,0 +1,67 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "root_readonly"
+  ],
+  "input": {
+    "hub_id": "12345",
+    "marker": "JV9IRGZmieiBasejOG9yDCRNgd2ymoZIbjsxbJMjIs3kioVii",
+    "limit": 1000,
+    "box_version": "2025.0"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/2.0/hub_document_pages",
+    "query": {
+      "hub_id": "12345",
+      "marker": "JV9IRGZmieiBasejOG9yDCRNgd2ymoZIbjsxbJMjIs3kioVii",
+      "limit": "1000"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "box-version": "2025.0"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "entries": [
+        {
+          "id": "d97f7c26-0d9b-42a1-a00d-6e6db9619e0f",
+          "type": "page",
+          "title_fragment": "This is the home page title !!"
+        },
+        {
+          "id": "df6be226-6a40-429e-afd3-0e9ea73f1990",
+          "type": "page",
+          "parent_id": "d97f7c26-0d9b-42a1-a00d-6e6db9619e0f",
+          "title_fragment": "This is the second page title !!"
+        }
+      ],
+      "type": "document_pages",
+      "limit": 1000,
+      "next_marker": "c2"
+    }
+  },
+  "output": {
+    "pages": [
+      {
+        "id": "d97f7c26-0d9b-42a1-a00d-6e6db9619e0f",
+        "type": "page",
+        "title_fragment": "This is the home page title !!"
+      },
+      {
+        "id": "df6be226-6a40-429e-afd3-0e9ea73f1990",
+        "type": "page",
+        "parent_id": "d97f7c26-0d9b-42a1-a00d-6e6db9619e0f",
+        "title_fragment": "This is the second page title !!"
+      }
+    ]
+  },
+  "next": {
+    "marker": "c2"
+  }
+}

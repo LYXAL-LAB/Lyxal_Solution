@@ -1,0 +1,529 @@
+{
+  "operations": [
+    {
+      "id": "available_time_check",
+      "effect": "read",
+      "labels": {
+        "fr": "Contrôler qu'un horaire est libre",
+        "en": "Check whether one time is open"
+      },
+      "input": {
+        "fields": {
+          "datetime": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "appointment_type_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "calendar_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "availability",
+          "check-times"
+        ],
+        "body": {
+          "json": {
+            "datetime": "input.datetime",
+            "appointmentTypeID": "input.appointment_type_id",
+            "calendarID": "input.calendar_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "available_class_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les cours ouverts à la réservation",
+        "en": "List available classes"
+      },
+      "input": {
+        "fields": {
+          "month": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "appointment_type_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "calendar_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "timezone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "min_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "max_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "include_unavailable": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_private": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "availability",
+          "classes"
+        ],
+        "query": {
+          "month": "input.month",
+          "appointmentTypeID": "input.appointment_type_id",
+          "calendarID": "input.calendar_id",
+          "timezone": "input.timezone",
+          "minDate": "input.min_date",
+          "maxDate": "input.max_date",
+          "includeUnavailable": "input.include_unavailable",
+          "includePrivate": "input.include_private"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "available_date_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les jours libres d'une prestation",
+        "en": "List the dates open for an appointment type"
+      },
+      "input": {
+        "fields": {
+          "month": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "appointment_type_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "calendar_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "addon_ids": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "timezone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "availability",
+          "dates"
+        ],
+        "query": {
+          "month": "input.month",
+          "appointmentTypeID": "input.appointment_type_id",
+          "calendarID": "input.calendar_id",
+          "addonIDs[]": "input.addon_ids",
+          "timezone": "input.timezone"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "available_time_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les horaires libres d'un jour",
+        "en": "List the times open on a date"
+      },
+      "input": {
+        "fields": {
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "appointment_type_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "calendar_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "addon_ids": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "ignore_appointment_ids": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "timezone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "availability",
+          "times"
+        ],
+        "query": {
+          "date": "input.date",
+          "appointmentTypeID": "input.appointment_type_id",
+          "calendarID": "input.calendar_id",
+          "addonIDs[]": "input.addon_ids",
+          "ignoreAppointmentIDs[]": "input.ignore_appointment_ids",
+          "timezone": "input.timezone"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "block_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les créneaux bloqués",
+        "en": "List blocked times"
+      },
+      "input": {
+        "fields": {
+          "max": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "min_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "max_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "calendar_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "blocks"
+        ],
+        "query": {
+          "max": "input.max",
+          "minDate": "input.min_date",
+          "maxDate": "input.max_date",
+          "calendarID": "input.calendar_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "block_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Bloquer un créneau",
+        "en": "Block a time"
+      },
+      "input": {
+        "fields": {
+          "start": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "end": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "calendar_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "notes": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 200000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "blocks"
+        ],
+        "body": {
+          "json": {
+            "start": "input.start",
+            "end": "input.end",
+            "calendarID": "input.calendar_id",
+            "notes": "input.notes"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "block_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un créneau bloqué",
+        "en": "Get a blocked time"
+      },
+      "input": {
+        "fields": {
+          "block_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "blocks",
+          "input.block_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "block_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un créneau bloqué",
+        "en": "Delete a blocked time"
+      },
+      "input": {
+        "fields": {
+          "block_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "blocks",
+          "input.block_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "id": "intercom",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.intercom.name",
+    "description": "connect.intercom.description"
+  },
+  "categories": [
+    "support",
+    "crm"
+  ],
+  "stability": "beta",
+  "documentation": "https://developers.intercom.com/docs/references/2.19/rest-api/api.intercom.io",
+  "hosts": {
+    "exact": [
+      "api.intercom.io",
+      "app.intercom.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.intercom.io",
+  "auth": [
+    {
+      "kind": "bearer",
+      "apply": "bearer"
+    },
+    {
+      "kind": "oauth2_code",
+      "apply": "bearer",
+      "authorize_url": "https://app.intercom.com/oauth",
+      "token_url": "https://api.intercom.io/auth/eagle/token",
+      "client_auth": "client_secret_post",
+      "pkce": "none",
+      "default_scopes": [],
+      "offered_scopes": []
+    }
+  ],
+  "rate_limit": {
+    "per_second": 10,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "user_whoami"
+  },
+  "whoami": {
+    "operation": "user_whoami"
+  },
+  "services": [
+    {
+      "id": "conversations",
+      "labels": {
+        "fr": "Conversations",
+        "en": "Conversations"
+      }
+    },
+    {
+      "id": "tickets",
+      "labels": {
+        "fr": "Tickets, types et états",
+        "en": "Tickets, types and states"
+      }
+    },
+    {
+      "id": "contacts",
+      "labels": {
+        "fr": "Contacts, visiteurs, notes et événements",
+        "en": "Contacts, visitors, notes and events"
+      }
+    },
+    {
+      "id": "companies",
+      "labels": {
+        "fr": "Entreprises",
+        "en": "Companies"
+      }
+    },
+    {
+      "id": "articles",
+      "labels": {
+        "fr": "Centre d'aide, articles et contenus",
+        "en": "Help center, articles and content"
+      }
+    },
+    {
+      "id": "workspace",
+      "labels": {
+        "fr": "Espace, équipes, horaires et appels",
+        "en": "Workspace, teams, hours and calls"
+      }
+    },
+    {
+      "id": "data",
+      "labels": {
+        "fr": "Étiquettes, attributs, objets et messages",
+        "en": "Tags, attributes, objects and messages"
+      }
+    }
+  ]
+}

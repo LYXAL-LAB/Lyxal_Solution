@@ -1,0 +1,74 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "id": "123"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/conversations/123/team_handling_segments",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "intercom-version": "2.19"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "team_handling_segments": [
+        {
+          "team": {
+            "type": "team",
+            "id": "111",
+            "name": "Billing"
+          },
+          "started_at": "2026-01-20T13:10:05Z",
+          "ended_at": "2026-01-20T13:20:00Z",
+          "start_reason": null,
+          "end_reason": "assignment"
+        },
+        {
+          "team": {
+            "type": "team",
+            "id": "113",
+            "name": "Refunds"
+          },
+          "started_at": "2026-01-20T13:24:30Z",
+          "ended_at": "2026-01-20T13:31:44Z",
+          "start_reason": null,
+          "end_reason": "close"
+        }
+      ]
+    }
+  },
+  "output": {
+    "team_handling_segments": [
+      {
+        "team": {
+          "type": "team",
+          "id": "111",
+          "name": "Billing"
+        },
+        "started_at": "2026-01-20T13:10:05Z",
+        "ended_at": "2026-01-20T13:20:00Z",
+        "start_reason": null,
+        "end_reason": "assignment"
+      },
+      {
+        "team": {
+          "type": "team",
+          "id": "113",
+          "name": "Refunds"
+        },
+        "started_at": "2026-01-20T13:24:30Z",
+        "ended_at": "2026-01-20T13:31:44Z",
+        "start_reason": null,
+        "end_reason": "close"
+      }
+    ]
+  }
+}

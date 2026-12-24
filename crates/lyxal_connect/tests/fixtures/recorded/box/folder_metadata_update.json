@@ -1,0 +1,64 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "root_readwrite"
+  ],
+  "input": {
+    "folder_id": "12345",
+    "scope": "enterprise",
+    "template_key": "contrat",
+    "operations": [
+      {
+        "op": "test",
+        "path": "/statut",
+        "value": "brouillon"
+      },
+      {
+        "op": "replace",
+        "path": "/statut",
+        "value": "signé"
+      }
+    ]
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/2.0/folders/12345/metadata/enterprise/contrat",
+    "query": {},
+    "body_json": [
+      {
+        "op": "test",
+        "path": "/statut",
+        "value": "brouillon"
+      },
+      {
+        "op": "replace",
+        "path": "/statut",
+        "value": "signé"
+      }
+    ],
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json-patch+json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "$parent": "folder_12345",
+      "$template": "contrat",
+      "$scope": "enterprise_27335",
+      "$version": 2,
+      "statut": "signé"
+    }
+  },
+  "output": {
+    "$parent": "folder_12345",
+    "$template": "contrat",
+    "$scope": "enterprise_27335",
+    "$version": 2,
+    "statut": "signé"
+  }
+}

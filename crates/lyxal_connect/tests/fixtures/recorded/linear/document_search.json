@@ -1,0 +1,172 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "term": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query SearchDocuments($after: String, $filter: DocumentFilter, $first: Int, $includeArchived: Boolean, $includeComments: Boolean, $orderBy: PaginationOrderBy, $teamId: String, $term: String!) {\n  searchDocuments(after: $after, filter: $filter, first: $first, includeArchived: $includeArchived, includeComments: $includeComments, orderBy: $orderBy, teamId: $teamId, term: $term) {\n    archivePayload { archive databaseVersion includesDependencies totalCount }\n    nodes { archivedAt color content createdAt creator { id } cycle { id } documentContentId generalAccess hiddenAt icon id initiative { id } isWorkspaceLevel issue { id } lastAppliedTemplate { id } owner { id } parentDocument { id } personalUser { id } project { id } release { id } slugId sortOrder subDocumentSortOrder team { id } title trashed updatedAt updatedBy { id } url workspaceAccess }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n    totalCount\n  }\n}",
+      "variables": {
+        "first": 50,
+        "term": "exemple"
+      },
+      "operationName": "SearchDocuments"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "searchDocuments": {
+          "archivePayload": {
+            "archive": "exemple",
+            "databaseVersion": 1.5,
+            "includesDependencies": [
+              "exemple"
+            ],
+            "totalCount": 1.5
+          },
+          "nodes": [
+            {
+              "archivedAt": "2026-01-15T10:00:00Z",
+              "color": "exemple",
+              "content": "exemple",
+              "createdAt": "2026-01-15T10:00:00Z",
+              "creator": {
+                "id": "id-1"
+              },
+              "cycle": {
+                "id": "id-1"
+              },
+              "documentContentId": "exemple",
+              "generalAccess": "comment",
+              "hiddenAt": "2026-01-15T10:00:00Z",
+              "icon": "exemple",
+              "id": "id-1",
+              "initiative": {
+                "id": "id-1"
+              },
+              "isWorkspaceLevel": false,
+              "issue": {
+                "id": "id-1"
+              },
+              "lastAppliedTemplate": {
+                "id": "id-1"
+              },
+              "owner": {
+                "id": "id-1"
+              },
+              "parentDocument": {
+                "id": "id-1"
+              },
+              "personalUser": {
+                "id": "id-1"
+              },
+              "project": {
+                "id": "id-1"
+              },
+              "release": {
+                "id": "id-1"
+              },
+              "slugId": "exemple",
+              "sortOrder": 1.5,
+              "subDocumentSortOrder": 1.5,
+              "team": {
+                "id": "id-1"
+              },
+              "title": "exemple",
+              "trashed": false,
+              "updatedAt": "2026-01-15T10:00:00Z",
+              "updatedBy": {
+                "id": "id-1"
+              },
+              "url": "exemple",
+              "workspaceAccess": "comment"
+            }
+          ],
+          "pageInfo": {
+            "endCursor": "exemple",
+            "hasNextPage": true,
+            "hasPreviousPage": false,
+            "startCursor": "exemple"
+          },
+          "totalCount": 1.5
+        }
+      }
+    }
+  },
+  "output": {
+    "search_documents": [
+      {
+        "archivedAt": "2026-01-15T10:00:00Z",
+        "color": "exemple",
+        "content": "exemple",
+        "createdAt": "2026-01-15T10:00:00Z",
+        "creator": {
+          "id": "id-1"
+        },
+        "cycle": {
+          "id": "id-1"
+        },
+        "documentContentId": "exemple",
+        "generalAccess": "comment",
+        "hiddenAt": "2026-01-15T10:00:00Z",
+        "icon": "exemple",
+        "id": "id-1",
+        "initiative": {
+          "id": "id-1"
+        },
+        "isWorkspaceLevel": false,
+        "issue": {
+          "id": "id-1"
+        },
+        "lastAppliedTemplate": {
+          "id": "id-1"
+        },
+        "owner": {
+          "id": "id-1"
+        },
+        "parentDocument": {
+          "id": "id-1"
+        },
+        "personalUser": {
+          "id": "id-1"
+        },
+        "project": {
+          "id": "id-1"
+        },
+        "release": {
+          "id": "id-1"
+        },
+        "slugId": "exemple",
+        "sortOrder": 1.5,
+        "subDocumentSortOrder": 1.5,
+        "team": {
+          "id": "id-1"
+        },
+        "title": "exemple",
+        "trashed": false,
+        "updatedAt": "2026-01-15T10:00:00Z",
+        "updatedBy": {
+          "id": "id-1"
+        },
+        "url": "exemple",
+        "workspaceAccess": "comment"
+      }
+    ]
+  },
+  "next": {
+    "after": "exemple"
+  }
+}

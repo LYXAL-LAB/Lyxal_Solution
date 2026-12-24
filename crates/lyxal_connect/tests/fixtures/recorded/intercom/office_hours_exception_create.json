@@ -1,0 +1,57 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "office_hours_schedule_id": "123",
+    "exception_date": "2026-12-25",
+    "exception_type": "closed",
+    "name": "Christmas Day",
+    "recurring_annually": true
+  },
+  "request": {
+    "method": "POST",
+    "path": "/office_hours_schedules/123/office_hours_exceptions",
+    "query": {},
+    "body_json": {
+      "exception_date": "2026-12-25",
+      "exception_type": "closed",
+      "name": "Christmas Day",
+      "recurring_annually": true
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "intercom-version": "2.19",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "type": "office_hours_exception",
+      "id": "458",
+      "office_hours_schedule_id": "123",
+      "exception_date": "2026-12-25",
+      "exception_type": "closed",
+      "name": "Christmas Day",
+      "time_intervals": null,
+      "recurring_annually": true,
+      "created_at": 1717200000,
+      "updated_at": 1717200000
+    }
+  },
+  "output": {
+    "type": "office_hours_exception",
+    "id": "458",
+    "office_hours_schedule_id": "123",
+    "exception_date": "2026-12-25",
+    "exception_type": "closed",
+    "name": "Christmas Day",
+    "time_intervals": null,
+    "recurring_annually": true,
+    "created_at": 1717200000,
+    "updated_at": 1717200000
+  }
+}

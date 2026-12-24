@@ -2742,3 +2742,123 @@ IF !record::exists(i18n_translation:["connect.freshdesk.description", "fr", "ins
 IF !record::exists(i18n_translation:["connect.freshdesk.description", "en", "installation"]) THEN (
     CREATE i18n_translation:["connect.freshdesk.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.freshdesk.description⟩, locale: i18n_locale:⟨en⟩, text: "Freshdesk customer support: tickets, replies, contacts, companies, agents, time entries and knowledge base.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Support client Freshdesk : tickets, réponses, contacts, entreprises, agents, temps passés et base de connaissances."), created_at: time::now(), updated_at: time::now() }
 ) END;
+
+IF !record::exists(i18n_key:⟨connect.acuity.name⟩) THEN (
+    CREATE i18n_key:⟨connect.acuity.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "acuity.name", full_key: "connect.acuity.name", description: "Nom du connecteur acuity", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.acuity.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.acuity.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.acuity.name⟩, locale: i18n_locale:⟨fr⟩, text: "Acuity Scheduling", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Acuity Scheduling"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.acuity.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.acuity.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.acuity.name⟩, locale: i18n_locale:⟨en⟩, text: "Acuity Scheduling", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Acuity Scheduling"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.acuity.description⟩) THEN (
+    CREATE i18n_key:⟨connect.acuity.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "acuity.description", full_key: "connect.acuity.description", description: "Description du connecteur acuity", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.acuity.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.acuity.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.acuity.description⟩, locale: i18n_locale:⟨fr⟩, text: "Rendez-vous Acuity Scheduling : rendez-vous, disponibilités, clients, calendriers, absences, codes et forfaits.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Rendez-vous Acuity Scheduling : rendez-vous, disponibilités, clients, calendriers, absences, codes et forfaits."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.acuity.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.acuity.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.acuity.description⟩, locale: i18n_locale:⟨en⟩, text: "Acuity Scheduling appointments: appointments, availability, clients, calendars, time off, certificates and packages.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Rendez-vous Acuity Scheduling : rendez-vous, disponibilités, clients, calendriers, absences, codes et forfaits."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.acuity.events⟩) THEN (
+    CREATE i18n_key:⟨connect.acuity.events⟩ CONTENT { namespace: i18n_namespace:connect, name: "acuity.events", full_key: "connect.acuity.events", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.acuity.events", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.acuity.events", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.acuity.events⟩, locale: i18n_locale:⟨fr⟩, text: "Événement Acuity Scheduling", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement Acuity Scheduling"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.acuity.events", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.acuity.events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.acuity.events⟩, locale: i18n_locale:⟨en⟩, text: "Acuity Scheduling event", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement Acuity Scheduling"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.linear.name⟩) THEN (
+    CREATE i18n_key:⟨connect.linear.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "linear.name", full_key: "connect.linear.name", description: "Nom du connecteur linear", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.linear.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.linear.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.linear.name⟩, locale: i18n_locale:⟨fr⟩, text: "Linear", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Linear"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.linear.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.linear.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.linear.name⟩, locale: i18n_locale:⟨en⟩, text: "Linear", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Linear"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.linear.description⟩) THEN (
+    CREATE i18n_key:⟨connect.linear.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "linear.description", full_key: "connect.linear.description", description: "Description du connecteur linear", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.linear.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.linear.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.linear.description⟩, locale: i18n_locale:⟨fr⟩, text: "Suivi de projet Linear : tickets, projets, cycles, initiatives, documents, équipes et demandes de clients.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Suivi de projet Linear : tickets, projets, cycles, initiatives, documents, équipes et demandes de clients."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.linear.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.linear.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.linear.description⟩, locale: i18n_locale:⟨en⟩, text: "Linear project tracking: issues, projects, cycles, initiatives, documents, teams and customer requests.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Suivi de projet Linear : tickets, projets, cycles, initiatives, documents, équipes et demandes de clients."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.linear.events⟩) THEN (
+    CREATE i18n_key:⟨connect.linear.events⟩ CONTENT { namespace: i18n_namespace:connect, name: "linear.events", full_key: "connect.linear.events", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.linear.events", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.linear.events", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.linear.events⟩, locale: i18n_locale:⟨fr⟩, text: "Événement Linear", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement Linear"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.linear.events", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.linear.events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.linear.events⟩, locale: i18n_locale:⟨en⟩, text: "Linear event", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement Linear"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.intercom.name⟩) THEN (
+    CREATE i18n_key:⟨connect.intercom.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "intercom.name", full_key: "connect.intercom.name", description: "Nom du connecteur intercom", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.intercom.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.intercom.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.intercom.name⟩, locale: i18n_locale:⟨fr⟩, text: "Intercom", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Intercom"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.intercom.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.intercom.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.intercom.name⟩, locale: i18n_locale:⟨en⟩, text: "Intercom", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Intercom"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.intercom.description⟩) THEN (
+    CREATE i18n_key:⟨connect.intercom.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "intercom.description", full_key: "connect.intercom.description", description: "Description du connecteur intercom", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.intercom.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.intercom.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.intercom.description⟩, locale: i18n_locale:⟨fr⟩, text: "Support client Intercom : conversations, tickets, contacts, entreprises, articles et centre d'aide.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Support client Intercom : conversations, tickets, contacts, entreprises, articles et centre d'aide."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.intercom.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.intercom.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.intercom.description⟩, locale: i18n_locale:⟨en⟩, text: "Intercom customer support: conversations, tickets, contacts, companies, articles and help center.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Support client Intercom : conversations, tickets, contacts, entreprises, articles et centre d'aide."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.sendgrid.name⟩) THEN (
+    CREATE i18n_key:⟨connect.sendgrid.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "sendgrid.name", full_key: "connect.sendgrid.name", description: "Nom du connecteur sendgrid", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.sendgrid.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.sendgrid.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.sendgrid.name⟩, locale: i18n_locale:⟨fr⟩, text: "SendGrid", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("SendGrid"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.sendgrid.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.sendgrid.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.sendgrid.name⟩, locale: i18n_locale:⟨en⟩, text: "SendGrid", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("SendGrid"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.sendgrid.description⟩) THEN (
+    CREATE i18n_key:⟨connect.sendgrid.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "sendgrid.description", full_key: "connect.sendgrid.description", description: "Description du connecteur sendgrid", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.sendgrid.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.sendgrid.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.sendgrid.description⟩, locale: i18n_locale:⟨fr⟩, text: "Courriel Twilio SendGrid : envois, modèles, contacts, campagnes, adresses écartées, domaines et statistiques.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Courriel Twilio SendGrid : envois, modèles, contacts, campagnes, adresses écartées, domaines et statistiques."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.sendgrid.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.sendgrid.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.sendgrid.description⟩, locale: i18n_locale:⟨en⟩, text: "Twilio SendGrid email: sending, templates, contacts, campaigns, suppressions, domains and statistics.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Courriel Twilio SendGrid : envois, modèles, contacts, campagnes, adresses écartées, domaines et statistiques."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.box.name⟩) THEN (
+    CREATE i18n_key:⟨connect.box.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "box.name", full_key: "connect.box.name", description: "Nom du connecteur box", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.box.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.box.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.box.name⟩, locale: i18n_locale:⟨fr⟩, text: "Box", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Box"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.box.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.box.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.box.name⟩, locale: i18n_locale:⟨en⟩, text: "Box", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Box"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.box.description⟩) THEN (
+    CREATE i18n_key:⟨connect.box.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "box.description", full_key: "connect.box.description", description: "Description du connecteur box", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.box.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.box.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.box.description⟩, locale: i18n_locale:⟨fr⟩, text: "Stockage Box : fichiers et dossiers, collaborations, métadonnées, recherche, utilisateurs, signatures et Box AI.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Stockage Box : fichiers et dossiers, collaborations, métadonnées, recherche, utilisateurs, signatures et Box AI."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.box.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.box.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.box.description⟩, locale: i18n_locale:⟨en⟩, text: "Box storage: files and folders, collaborations, metadata, search, users, signatures and Box AI.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Stockage Box : fichiers et dossiers, collaborations, métadonnées, recherche, utilisateurs, signatures et Box AI."), created_at: time::now(), updated_at: time::now() }
+) END;

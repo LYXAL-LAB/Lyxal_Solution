@@ -1,0 +1,80 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "query": {
+      "operator": "AND",
+      "value": [
+        {
+          "field": "name",
+          "operator": "=",
+          "value": "my-company"
+        }
+      ]
+    },
+    "pagination": {
+      "per_page": 5
+    },
+    "sort": {
+      "field": "name",
+      "order": "ascending"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/companies/search",
+    "query": {},
+    "body_json": {
+      "query": {
+        "operator": "AND",
+        "value": [
+          {
+            "field": "name",
+            "operator": "=",
+            "value": "my-company"
+          }
+        ]
+      },
+      "pagination": {
+        "per_page": 5
+      },
+      "sort": {
+        "field": "name",
+        "order": "ascending"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "intercom-version": "2.19",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "type": "list",
+      "data": [],
+      "total_count": 0,
+      "pages": {
+        "type": "pages",
+        "page": 1,
+        "per_page": 5,
+        "total_pages": 0
+      }
+    }
+  },
+  "output": {
+    "type": "list",
+    "data": [],
+    "total_count": 0,
+    "pages": {
+      "type": "pages",
+      "page": 1,
+      "per_page": 5,
+      "total_pages": 0
+    }
+  }
+}

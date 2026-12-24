@@ -1,0 +1,81 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "input": {
+      "name": "exemple",
+      "projectId": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation ProjectMilestoneCreate($input: ProjectMilestoneCreateInput!) {\n  projectMilestoneCreate(input: $input) {\n    lastSyncId\n    projectMilestone { archivedAt createdAt description documentContent { id } id name progress project { id } sortOrder status targetDate updatedAt }\n    success\n  }\n}",
+      "variables": {
+        "input": {
+          "name": "exemple",
+          "projectId": "exemple"
+        }
+      },
+      "operationName": "ProjectMilestoneCreate"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "projectMilestoneCreate": {
+          "lastSyncId": 1.5,
+          "projectMilestone": {
+            "archivedAt": "2026-01-15T10:00:00Z",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "description": "exemple",
+            "documentContent": {
+              "id": "id-1"
+            },
+            "id": "id-1",
+            "name": "exemple",
+            "progress": 1.5,
+            "project": {
+              "id": "id-1"
+            },
+            "sortOrder": 1.5,
+            "status": "done",
+            "targetDate": "exemple",
+            "updatedAt": "2026-01-15T10:00:00Z"
+          },
+          "success": true
+        }
+      }
+    }
+  },
+  "output": {
+    "project_milestone": {
+      "archivedAt": "2026-01-15T10:00:00Z",
+      "createdAt": "2026-01-15T10:00:00Z",
+      "description": "exemple",
+      "documentContent": {
+        "id": "id-1"
+      },
+      "id": "id-1",
+      "name": "exemple",
+      "progress": 1.5,
+      "project": {
+        "id": "id-1"
+      },
+      "sortOrder": 1.5,
+      "status": "done",
+      "targetDate": "exemple",
+      "updatedAt": "2026-01-15T10:00:00Z"
+    }
+  }
+}

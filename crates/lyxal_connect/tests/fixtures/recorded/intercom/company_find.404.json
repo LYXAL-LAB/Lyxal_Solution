@@ -1,0 +1,44 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "name": "my company",
+    "company_id": "12345",
+    "tag_id": "678910",
+    "segment_id": "98765",
+    "type": "users",
+    "page": 1,
+    "per_page": 15
+  },
+  "request": {
+    "method": "GET",
+    "path": "/companies",
+    "query": {
+      "name": "my company",
+      "company_id": "12345",
+      "tag_id": "678910",
+      "segment_id": "98765",
+      "type": "users",
+      "page": "1",
+      "per_page": "15"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "intercom-version": "2.19"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "errors": {
+        "0": {
+          "code": "not_found"
+        }
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

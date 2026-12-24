@@ -1,0 +1,97 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation ProjectUpdateArchive($id: String!) {\n  projectUpdateArchive(id: $id) {\n    entity { archivedAt body commentCount createdAt diff diffMarkdown editedAt health id isDiffHidden isStale project { id } reactionData reactions { id } shortSummary slugId updatedAt url user { id } }\n    lastSyncId\n    success\n  }\n}",
+      "variables": {
+        "id": "exemple"
+      },
+      "operationName": "ProjectUpdateArchive"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "projectUpdateArchive": {
+          "entity": {
+            "archivedAt": "2026-01-15T10:00:00Z",
+            "body": "exemple",
+            "commentCount": 1,
+            "createdAt": "2026-01-15T10:00:00Z",
+            "diff": "exemple",
+            "diffMarkdown": "exemple",
+            "editedAt": "2026-01-15T10:00:00Z",
+            "health": "atRisk",
+            "id": "id-1",
+            "isDiffHidden": false,
+            "isStale": false,
+            "project": {
+              "id": "id-1"
+            },
+            "reactionData": "exemple",
+            "reactions": [
+              {
+                "id": "id-1"
+              }
+            ],
+            "shortSummary": "exemple",
+            "slugId": "exemple",
+            "updatedAt": "2026-01-15T10:00:00Z",
+            "url": "exemple",
+            "user": {
+              "id": "id-1"
+            }
+          },
+          "lastSyncId": 1.5,
+          "success": true
+        }
+      }
+    }
+  },
+  "output": {
+    "entity": {
+      "archivedAt": "2026-01-15T10:00:00Z",
+      "body": "exemple",
+      "commentCount": 1,
+      "createdAt": "2026-01-15T10:00:00Z",
+      "diff": "exemple",
+      "diffMarkdown": "exemple",
+      "editedAt": "2026-01-15T10:00:00Z",
+      "health": "atRisk",
+      "id": "id-1",
+      "isDiffHidden": false,
+      "isStale": false,
+      "project": {
+        "id": "id-1"
+      },
+      "reactionData": "exemple",
+      "reactions": [
+        {
+          "id": "id-1"
+        }
+      ],
+      "shortSummary": "exemple",
+      "slugId": "exemple",
+      "updatedAt": "2026-01-15T10:00:00Z",
+      "url": "exemple",
+      "user": {
+        "id": "id-1"
+      }
+    }
+  }
+}

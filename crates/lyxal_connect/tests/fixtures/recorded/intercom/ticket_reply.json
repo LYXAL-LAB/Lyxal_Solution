@@ -1,0 +1,77 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "ticket_id": "123",
+    "message_type": "comment",
+    "type": "admin",
+    "body": "<p>Thanks for reaching out, we're looking into it!</p>",
+    "admin_id": "991267940"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/tickets/123/reply",
+    "query": {},
+    "body_json": {
+      "message_type": "comment",
+      "type": "admin",
+      "body": "<p>Thanks for reaching out, we're looking into it!</p>",
+      "admin_id": "991267940"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "intercom-version": "2.19",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "type": "ticket_part",
+      "id": "155",
+      "part_type": "comment",
+      "body": "<p>Thanks for reaching out, we're looking into it!</p>",
+      "created_at": 1734537880,
+      "updated_at": 1734537880,
+      "author": {
+        "id": "991267940",
+        "type": "admin",
+        "name": "Ciaran418 Lee",
+        "email": "admin418@email.com"
+      },
+      "attachments": [],
+      "redacted": false,
+      "app_package_code": "test-integration",
+      "translations": {
+        "original": "en",
+        "en": "<p>Thanks for reaching out, we're looking into it!</p>",
+        "fr": "<p>Merci de nous avoir contactés, nous nous en occupons !</p>"
+      }
+    }
+  },
+  "output": {
+    "type": "ticket_part",
+    "id": "155",
+    "part_type": "comment",
+    "body": "<p>Thanks for reaching out, we're looking into it!</p>",
+    "created_at": 1734537880,
+    "updated_at": 1734537880,
+    "author": {
+      "id": "991267940",
+      "type": "admin",
+      "name": "Ciaran418 Lee",
+      "email": "admin418@email.com"
+    },
+    "attachments": [],
+    "redacted": false,
+    "app_package_code": "test-integration",
+    "translations": {
+      "original": "en",
+      "en": "<p>Thanks for reaching out, we're looking into it!</p>",
+      "fr": "<p>Merci de nous avoir contactés, nous nous en occupons !</p>"
+    }
+  }
+}

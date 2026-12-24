@@ -1,0 +1,40 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "group_id": "exemple",
+    "recipient_emails": [
+      "test1@example.com",
+      "test2@example.com"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v3/asm/groups/exemple/suppressions/search",
+    "query": {},
+    "body_json": {
+      "recipient_emails": [
+        "test1@example.com",
+        "test2@example.com"
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      "exists1@example.com",
+      "exists2@example.com"
+    ]
+  },
+  "output": [
+    "exists1@example.com",
+    "exists2@example.com"
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "id": "123"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/macros/123",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "intercom-version": "2.19"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "type": "macro",
+      "id": "789",
+      "name": "Refund Process Explanation",
+      "body": "<p>Hi <attribute key=\"user.first_name\" default=\"there\"/>,</p><p>I understand you'd like a refund for order #<attribute key=\"conversation.custom_attributes.order_number\"/>. The refund will be processed within 3-5 business days to your <attribute key=\"user.custom_attributes.payment_method\" default=\"original payment method\"/>.</p><p>Is there anything else I can help you with?</p>",
+      "body_text": "Hi {{user.first_name|fallback:\"there\"}},\n\nI understand you'd like a refund for order #{{conversation.custom_attributes.order_number}}. The refund will be processed within 3-5 business days to your {{user.custom_attributes.payment_method|fallback:\"original payment method\"}}.\n\nIs there anything else I can help you with?",
+      "created_at": "2025-07-21T14:44:35.000Z",
+      "updated_at": "2025-07-21T14:44:35.000Z",
+      "visible_to": "specific_teams",
+      "visible_to_team_ids": [
+        "support_team_1",
+        "support_team_2"
+      ],
+      "available_on": [
+        "inbox",
+        "messenger"
+      ]
+    }
+  },
+  "output": {
+    "type": "macro",
+    "id": "789",
+    "name": "Refund Process Explanation",
+    "body": "<p>Hi <attribute key=\"user.first_name\" default=\"there\"/>,</p><p>I understand you'd like a refund for order #<attribute key=\"conversation.custom_attributes.order_number\"/>. The refund will be processed within 3-5 business days to your <attribute key=\"user.custom_attributes.payment_method\" default=\"original payment method\"/>.</p><p>Is there anything else I can help you with?</p>",
+    "body_text": "Hi {{user.first_name|fallback:\"there\"}},\n\nI understand you'd like a refund for order #{{conversation.custom_attributes.order_number}}. The refund will be processed within 3-5 business days to your {{user.custom_attributes.payment_method|fallback:\"original payment method\"}}.\n\nIs there anything else I can help you with?",
+    "created_at": "2025-07-21T14:44:35.000Z",
+    "updated_at": "2025-07-21T14:44:35.000Z",
+    "visible_to": "specific_teams",
+    "visible_to_team_ids": [
+      "support_team_1",
+      "support_team_2"
+    ],
+    "available_on": [
+      "inbox",
+      "messenger"
+    ]
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "root_readwrite"
+  ],
+  "input": {
+    "namespace": "enterprise_123456",
+    "taxonomy_key": "geography",
+    "level_index": 1,
+    "display_name": "France",
+    "description": "French Republic"
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/2.0/metadata_taxonomies/enterprise_123456/geography/levels/1",
+    "query": {},
+    "body_json": {
+      "displayName": "France",
+      "description": "French Republic"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "displayName": "Continent",
+      "description": "Continent",
+      "level": 1
+    }
+  },
+  "output": {
+    "displayName": "Continent",
+    "description": "Continent",
+    "level": 1
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "contact_id": "63a07ddf05a32042dffac965",
+    "page": 1,
+    "per_page": 1,
+    "order": "asc"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/contacts/63a07ddf05a32042dffac965/granted_companies",
+    "query": {
+      "page": "1",
+      "per_page": "1",
+      "order": "asc"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "intercom-version": "2.19"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "type": "list",
+      "company_ids": [
+        "acme-corp",
+        "1234"
+      ],
+      "pages": {
+        "type": "pages",
+        "next": null,
+        "page": 1,
+        "per_page": 50,
+        "total_pages": 1
+      },
+      "total_count": 2
+    }
+  },
+  "output": {
+    "granted_companies": [
+      "acme-corp",
+      "1234"
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}
