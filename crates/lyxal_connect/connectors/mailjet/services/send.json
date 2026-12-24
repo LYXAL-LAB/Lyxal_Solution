@@ -1,6 +1,531 @@
 {
   "operations": [
     {
+      "id": "email_send_v3",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer des courriels (Send API v3)",
+        "en": "Send an email message via Send API v3"
+      },
+      "input": {
+        "fields": {
+          "from_email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "from_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sender": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "recipients": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "Email": {
+                              "pipeline": [
+                                {
+                                  "rule": "email",
+                                  "options": {
+                                    "max_length": 254
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "Name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "Vars": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "to": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "cc": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "bcc": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "subject": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "text_part": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "html_part": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "mj_template_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "mj_template_language": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "mj_template_error_reporting": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "mj_template_error_deliver": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "attachments": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "Filename": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "Content-type": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "Content-Type": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "content": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "Content": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "inline_attachments": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "Filename": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "Content-type": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "Content-Type": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "content": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "Content": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "mj_prio": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "mj_campaign": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "mj_deduplicatecampaign": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "mj_trackopen": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "mj_trackclick": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "mj_custom_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 64
+                }
+              }
+            ]
+          },
+          "mj_event_payload": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "headers": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "vars": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v3",
+          "send"
+        ],
+        "body": {
+          "json": {
+            "FromEmail": "input.from_email",
+            "FromName": "input.from_name",
+            "Sender": "input.sender",
+            "Recipients": "input.recipients",
+            "To": "input.to",
+            "Cc": "input.cc",
+            "Bcc": "input.bcc",
+            "Subject": "input.subject",
+            "Text-part": "input.text_part",
+            "Html-part": "input.html_part",
+            "Mj-TemplateID": "input.mj_template_id",
+            "Mj-TemplateLanguage": "input.mj_template_language",
+            "Mj-TemplateErrorReporting": "input.mj_template_error_reporting",
+            "Mj-TemplateErrorDeliver": "input.mj_template_error_deliver",
+            "Attachments": "input.attachments",
+            "Inline_attachments": "input.inline_attachments",
+            "Mj-prio": "input.mj_prio",
+            "Mj-campaign": "input.mj_campaign",
+            "Mj-deduplicatecampaign": "input.mj_deduplicatecampaign",
+            "Mj-trackopen": "input.mj_trackopen",
+            "Mj-trackclick": "input.mj_trackclick",
+            "Mj-CustomID": "input.mj_custom_id",
+            "Mj-EventPayload": "input.mj_event_payload",
+            "Headers": "input.headers",
+            "Vars": "input.vars"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
       "id": "email_send",
       "effect": "write",
       "labels": {
@@ -788,533 +1313,8 @@
           }
         }
       },
-      "errors": {
-        "style": "http_status"
-      }
-    },
-    {
-      "id": "email_send_v3",
-      "effect": "write",
-      "labels": {
-        "fr": "Envoyer des courriels (Send API v3)",
-        "en": "Send an email message via Send API v3"
-      },
-      "input": {
-        "fields": {
-          "from_email": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "from_name": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "sender": {
-            "pipeline": [
-              {
-                "rule": "boolean"
-              }
-            ]
-          },
-          "recipients": {
-            "pipeline": [
-              {
-                "rule": "array_objects",
-                "options": {
-                  "allow_empty_objects": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 1000
-                }
-              },
-              {
-                "rule": "each",
-                "options": {
-                  "pipeline": [
-                    {
-                      "rule": "is_object"
-                    },
-                    {
-                      "rule": "object",
-                      "options": {
-                        "schema": {
-                          "fields": {
-                            "Email": {
-                              "pipeline": [
-                                {
-                                  "rule": "email",
-                                  "options": {
-                                    "max_length": 254
-                                  }
-                                }
-                              ],
-                              "required": true
-                            },
-                            "Name": {
-                              "pipeline": [
-                                {
-                                  "rule": "required_string",
-                                  "options": {
-                                    "min_length": 1,
-                                    "max_length": 4096
-                                  }
-                                }
-                              ]
-                            },
-                            "Vars": {
-                              "pipeline": [
-                                {
-                                  "rule": "is_object"
-                                },
-                                {
-                                  "rule": "max_serialized_length",
-                                  "options": {
-                                    "max_length": 65536
-                                  }
-                                }
-                              ]
-                            }
-                          },
-                          "unknown_keys": "reject"
-                        }
-                      }
-                    }
-                  ]
-                }
-              }
-            ]
-          },
-          "to": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "cc": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "bcc": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "subject": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "text_part": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "html_part": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "mj_template_id": {
-            "pipeline": [
-              {
-                "rule": "integer"
-              }
-            ]
-          },
-          "mj_template_language": {
-            "pipeline": [
-              {
-                "rule": "boolean"
-              }
-            ]
-          },
-          "mj_template_error_reporting": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "mj_template_error_deliver": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "attachments": {
-            "pipeline": [
-              {
-                "rule": "array_objects",
-                "options": {
-                  "allow_empty_objects": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 1000
-                }
-              },
-              {
-                "rule": "each",
-                "options": {
-                  "pipeline": [
-                    {
-                      "rule": "is_object"
-                    },
-                    {
-                      "rule": "object",
-                      "options": {
-                        "schema": {
-                          "fields": {
-                            "Filename": {
-                              "pipeline": [
-                                {
-                                  "rule": "required_string",
-                                  "options": {
-                                    "min_length": 1,
-                                    "max_length": 4096
-                                  }
-                                }
-                              ],
-                              "required": true
-                            },
-                            "Content-type": {
-                              "pipeline": [
-                                {
-                                  "rule": "required_string",
-                                  "options": {
-                                    "min_length": 1,
-                                    "max_length": 4096
-                                  }
-                                }
-                              ]
-                            },
-                            "Content-Type": {
-                              "pipeline": [
-                                {
-                                  "rule": "required_string",
-                                  "options": {
-                                    "min_length": 1,
-                                    "max_length": 4096
-                                  }
-                                }
-                              ]
-                            },
-                            "content": {
-                              "pipeline": [
-                                {
-                                  "rule": "required_string",
-                                  "options": {
-                                    "min_length": 1,
-                                    "max_length": 4096
-                                  }
-                                }
-                              ]
-                            },
-                            "Content": {
-                              "pipeline": [
-                                {
-                                  "rule": "required_string",
-                                  "options": {
-                                    "min_length": 1,
-                                    "max_length": 4096
-                                  }
-                                }
-                              ]
-                            }
-                          },
-                          "unknown_keys": "reject"
-                        }
-                      }
-                    }
-                  ]
-                }
-              }
-            ]
-          },
-          "inline_attachments": {
-            "pipeline": [
-              {
-                "rule": "array_objects",
-                "options": {
-                  "allow_empty_objects": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 1000
-                }
-              },
-              {
-                "rule": "each",
-                "options": {
-                  "pipeline": [
-                    {
-                      "rule": "is_object"
-                    },
-                    {
-                      "rule": "object",
-                      "options": {
-                        "schema": {
-                          "fields": {
-                            "Filename": {
-                              "pipeline": [
-                                {
-                                  "rule": "required_string",
-                                  "options": {
-                                    "min_length": 1,
-                                    "max_length": 4096
-                                  }
-                                }
-                              ],
-                              "required": true
-                            },
-                            "Content-type": {
-                              "pipeline": [
-                                {
-                                  "rule": "required_string",
-                                  "options": {
-                                    "min_length": 1,
-                                    "max_length": 4096
-                                  }
-                                }
-                              ]
-                            },
-                            "Content-Type": {
-                              "pipeline": [
-                                {
-                                  "rule": "required_string",
-                                  "options": {
-                                    "min_length": 1,
-                                    "max_length": 4096
-                                  }
-                                }
-                              ]
-                            },
-                            "content": {
-                              "pipeline": [
-                                {
-                                  "rule": "required_string",
-                                  "options": {
-                                    "min_length": 1,
-                                    "max_length": 4096
-                                  }
-                                }
-                              ]
-                            },
-                            "Content": {
-                              "pipeline": [
-                                {
-                                  "rule": "required_string",
-                                  "options": {
-                                    "min_length": 1,
-                                    "max_length": 4096
-                                  }
-                                }
-                              ]
-                            }
-                          },
-                          "unknown_keys": "reject"
-                        }
-                      }
-                    }
-                  ]
-                }
-              }
-            ]
-          },
-          "mj_prio": {
-            "pipeline": [
-              {
-                "rule": "integer"
-              }
-            ]
-          },
-          "mj_campaign": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "mj_deduplicatecampaign": {
-            "pipeline": [
-              {
-                "rule": "integer"
-              }
-            ]
-          },
-          "mj_trackopen": {
-            "pipeline": [
-              {
-                "rule": "integer"
-              }
-            ]
-          },
-          "mj_trackclick": {
-            "pipeline": [
-              {
-                "rule": "integer"
-              }
-            ]
-          },
-          "mj_custom_id": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 64
-                }
-              }
-            ]
-          },
-          "mj_event_payload": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "headers": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ]
-          },
-          "vars": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ]
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "POST",
-        "path": [
-          "v3",
-          "send"
-        ],
-        "body": {
-          "json": {
-            "FromEmail": "input.from_email",
-            "FromName": "input.from_name",
-            "Sender": "input.sender",
-            "Recipients": "input.recipients",
-            "To": "input.to",
-            "Cc": "input.cc",
-            "Bcc": "input.bcc",
-            "Subject": "input.subject",
-            "Text-part": "input.text_part",
-            "Html-part": "input.html_part",
-            "Mj-TemplateID": "input.mj_template_id",
-            "Mj-TemplateLanguage": "input.mj_template_language",
-            "Mj-TemplateErrorReporting": "input.mj_template_error_reporting",
-            "Mj-TemplateErrorDeliver": "input.mj_template_error_deliver",
-            "Attachments": "input.attachments",
-            "Inline_attachments": "input.inline_attachments",
-            "Mj-prio": "input.mj_prio",
-            "Mj-campaign": "input.mj_campaign",
-            "Mj-deduplicatecampaign": "input.mj_deduplicatecampaign",
-            "Mj-trackopen": "input.mj_trackopen",
-            "Mj-trackclick": "input.mj_trackclick",
-            "Mj-CustomID": "input.mj_custom_id",
-            "Mj-EventPayload": "input.mj_event_payload",
-            "Headers": "input.headers",
-            "Vars": "input.vars"
-          }
-        }
-      },
-      "errors": {
-        "style": "http_status"
+      "functions": {
+        "response": true
       }
     }
   ]

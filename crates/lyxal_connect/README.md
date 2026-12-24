@@ -1884,8 +1884,15 @@ déclarées jouées par `tests/connectors/<id>.test.surql`. Libellés français 
 relecture ; noms et descriptions dans `seeds/connect_i18n.surql` (catégories existantes
 `marketing`, `communication` et `email`). Aucune des trois descriptions ne porte de licence
 ouverte : elles ne sont **pas recopiées** (`[source] download`, empreinte dans `coverage.md`).
-Chaque connecteur a une opération d'essai appelable sans entrée ; aucun n'a de « qui suis-je »
-ni de déclencheur. **Aucun** moyen d'authentification ni format déclaré nouveau, aucun code Rust
+Chaque connecteur a une opération d'essai appelable sans entrée ; `front` a un « qui suis-je »
+(`me_whoami`, écrite à la main : `GET /me` rend l'entreprise du jeton, compte extérieur d'une
+connexion OAuth 2.0, dont le point de jeton ne rend aucun identifiant de compte) ; `agorapulse`
+et `mailjet`, sans OAuth, n'en ont pas ; aucun déclencheur. L'envoi `email_send` de Mailjet
+(Send API v3.1) lit sa réponse par une fonction propre : Mailjet traite chaque message d'un lot
+à part et rend un statut par message (`Messages[*].Status`), messages acceptés et refusés
+mêlés dans un `2xx` ou un `400` ; un message d'un autre statut que `success` rend
+`CONNECT_REMOTE_REJECTED` (jamais repris) avec `{ status, accepted, refused, provider_code }`,
+sans adresse, nom ni libellé d'erreur. **Aucun** moyen d'authentification ni format déclaré nouveau, aucun code Rust
 d'exécution changé ; quatre changements du générateur, sans effet sur les autres connecteurs
 (un paramètre de chemin sans schéma est lu comme un texte, Agorapulse) :
 `[inputs.list_query]` (paramètres de liste documentés mais non déclarés par la description,
@@ -1895,8 +1902,8 @@ forme du cas d'une liste dont la sortie est déclarée par les réglages (correc
 | Connecteur | Description | Authentification | Opérations | Points propres |
 | :--- | :--- | :--- | :--- | :--- |
 | `agorapulse` | OpenAPI 3.0 « Agorapulse Open API » (`api.agorapulse.com/docs/open-api.yml`), sans licence | Clé d'API dans l'en-tête `x-api-key` (moyen `api_key_header`) | 43 dans 5 services (organisations, espaces et profils 5 ; rapports 7 ; publications et notes de calendrier 5 ; boîte de réception 20 ; veille 6) ; 3 exclues | 24 lectures dont 1 `POST` qui ne fait que lire (calcul d'un jeu de mesures) ; 3 listes par le curseur `offset` (`cursor_param`) ; erreurs lues dans le statut HTTP ; débit non publié |
-| `mailjet` | OpenAPI 3.1 « Mailjet API » 1.0.0 (`dev.mailjet.com/_bundle/openapi/openapi-mailjet.yaml`), sans licence | Clé d'API et clé secrète en `Basic` (moyen `basic`) | 101 dans 8 services (envoi 2 ; messages et événements 10 ; statistiques 12 ; contacts, listes, propriétés et segments 38 ; gabarits 8 ; campagnes 16 ; expéditeurs et domaines 11 ; compte 4) ; 52 exclues, dont 29 dépréciées | 54 lectures ; 26 listes `{ Count, Data, Total }` par le décalage `Offset` (`offset_limit`), paramètres `Limit`, `Offset` et `Sort` ajoutés par `[inputs.list_query]` ; erreurs lues dans le statut HTTP ; débit non déclaré |
-| `front` | OpenAPI 3.0 « Core API » 1.0.0 du dépôt public `frontapp/front-api-specs` (`core-api/core-api.json`), dépôt sans fichier de licence | Jeton d'API en `Bearer` (moyen `bearer`), ou OAuth 2.0 par code (client en `Basic` au point de jeton `app.frontapp.com/oauth/token`, sans PKCE ni portée demandée) | 226 dans 12 services (conversations, commentaires, liens et statuts 33 ; messages et brouillons 12 ; contacts, notes et listes 25 ; comptes 8 ; boîtes et canaux 18 ; base de connaissances 26 ; gabarits, dossiers et signatures 29 ; équipe 23 ; permanences et absences 16 ; étiquettes, champs, règles et vues 31 ; rapports 2 ; événements 3) ; 21 exclues, dont 11 dépréciées | 112 lectures ; 80 listes `{ _pagination, _results }` par l'adresse `_pagination.next` (`next_url`), rendue sous l'hôte de l'entreprise (`<entreprise>.api.frontapp.com`, suffixe d'hôte déclaré) ; erreurs lues dans le statut HTTP ; débit déclaré de 1 appel par seconde (premier palier de Front : 50 par minute, `429` et `Retry-After` au-delà) |
+| `mailjet` | OpenAPI 3.1 « Mailjet API » 1.0.0 (`dev.mailjet.com/_bundle/openapi/openapi-mailjet.yaml`), sans licence | Clé d'API et clé secrète en `Basic` (moyen `basic`) | 101 dans 8 services, dont `email_send` écrite à la main (requête déclarée, réponse propre) (envoi 2 ; messages et événements 10 ; statistiques 12 ; contacts, listes, propriétés et segments 38 ; gabarits 8 ; campagnes 16 ; expéditeurs et domaines 11 ; compte 4) ; 53 exclues de la génération, dont 29 dépréciées et l'envoi v3.1 écrit à la main | 54 lectures ; 26 listes `{ Count, Data, Total }` par le décalage `Offset` (`offset_limit`), paramètres `Limit`, `Offset` et `Sort` ajoutés par `[inputs.list_query]` ; erreurs lues dans le statut HTTP, et dans le statut de chaque message pour `email_send` ; débit non déclaré |
+| `front` | OpenAPI 3.0 « Core API » 1.0.0 du dépôt public `frontapp/front-api-specs` (`core-api/core-api.json`), dépôt sans fichier de licence | Jeton d'API en `Bearer` (moyen `bearer`), ou OAuth 2.0 par code (client en `Basic` au point de jeton `app.frontapp.com/oauth/token`, sans PKCE ni portée demandée) | 227 dans 12 services, dont le « qui suis-je » `me_whoami` écrit à la main (conversations, commentaires, liens et statuts 33 ; messages et brouillons 12 ; contacts, notes et listes 25 ; comptes 8 ; boîtes et canaux 18 ; base de connaissances 26 ; gabarits, dossiers et signatures 29 ; équipe 24 ; permanences et absences 16 ; étiquettes, champs, règles et vues 31 ; rapports 2 ; événements 3) ; 21 exclues, dont 11 dépréciées | 113 lectures ; 80 listes `{ _pagination, _results }` par l'adresse `_pagination.next` (`next_url`), rendue sous l'hôte de l'entreprise (`<entreprise>.api.frontapp.com`, suffixe d'hôte déclaré) ; erreurs lues dans le statut HTTP ; débit déclaré de 1 appel par seconde (premier palier de Front : 50 par minute, `429` et `Retry-After` au-delà) |
 
 Opérations **exclues parce qu'un secret y passerait** (entrées, objets imbriqués compris, et
 réponses décrites cherchées champ par champ sur `key`, `token`, `secret`, `password`, `code`,
@@ -1929,7 +1936,8 @@ opération des groupes de contacts que la description ne marque pas.
 
 Écritures marquées sensibles : toutes les suppressions, et en plus — Agorapulse (5 nommées) :
 réponse publiée au nom d'un profil, masquage d'un élément, activation et désactivation d'une
-règle de modération ; Mailjet (15) : envoi de courriels (Send API v3.1 et v3), envoi, essai et
+règle de modération ; Mailjet (15, dont `email_send` écrite à la main, nommée par les réglages
+et non par le rapport) : envoi de courriels (Send API v3.1 et v3), envoi, essai et
 programmation d'une campagne, changements en masse des contacts (compte ou liste), import d'une
 liste dans une autre, abonnements d'un contact, suppression définitive d'un contact (RGPD),
 création et validation d'un expéditeur, modification de l'utilisateur ; Front (11) : message
@@ -1964,7 +1972,7 @@ Services étudiés au lot C7 quinquies **reportés** (ROADMAP, « Compléments d
 | Algolia | Descriptions OpenAPI sous licence MIT (dépôt `algolia/api-clients-automation`, recopiables), API Search de 78 opérations ; hôte `{appId}.algolia.net` (étiquette d'adresse) et deux en-têtes (`x-algolia-application-id`, `x-algolia-api-key` : `composite_key`) : faisable avec les moyens existants, non fait à ce lot (clés d'API gérées par l'API elle-même, à exclure à la relecture) |
 | Agorapulse, compléments | Médias d'une publication (adresse de téléversement signée : chemin Rust à écrire) ; webhooks `PUBLISHING_POST` et `INBOX_ITEM` (signature HMAC-SHA256 dans `X-Hook-Signature`, vérifiable par la vérification `hmac` existante) : la description ne décrit aucun point d'abonnement, déclencheur à écrire quand la forme est connue |
 | Mailjet, compléments | Webhooks d'événements (`eventcallbackurl`) : abonnement à tenir en Rust comme `brevo_webhook` (adresse de rappel portant le secret) ; Parse API ; Content API (`openapi-passport.yaml` : gabarits et images, jetons d'accès à exclure, envois multipart) ; API SMS (autre hôte, jeton Bearer) ; import CSV (API DATA) ; vérification de liste ; région des États-Unis en étiquette d'adresse ; déclencheurs par interrogation (`message_list`, `contact_list`) |
-| Front, compléments | Pièces jointes (multipart) et téléchargements binaires ; exports d'activité ; création et modification d'un canal ; API des canaux d'application (`channel-api`) et des modules d'extension ; webhooks d'application et de règle (signature `X-Front-Signature`) ; « qui suis-je » (`GET /me` rend l'entreprise du jeton, opération à écrire à la main) ; déclencheur par interrogation des événements (`event_list`) |
+| Front, compléments | Pièces jointes (multipart) et téléchargements binaires ; exports d'activité ; création et modification d'un canal ; API des canaux d'application (`channel-api`) et des modules d'extension ; webhooks d'application et de règle (signature `X-Front-Signature`) ; déclencheur par interrogation des événements (`event_list`) |
 
 ## Corrections du lot C7 quinquies aux connecteurs du lot C7 quater
 

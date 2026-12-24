@@ -447,12 +447,13 @@ Compléments du lot C7 quinquies :
   confirmation) : chemin Rust qui retire le champ ; région des États-Unis (`api.us.mailjet.com`,
   étiquette d'adresse) ; déclencheurs par interrogation (`message_list`, `contact_list`) ; à
   confirmer aux essais réels : `Limit`, `Offset` et `Sort` sur les 25 listes où ils sont
-  ajoutés, fin des listes, corps d'erreur, débit.
-* Front (livré : 226 opérations de l'API « Core ») : pièces jointes et avatar (multipart) et
+  ajoutés, fin des listes, corps d'erreur, débit, statut HTTP d'un lot de la Send API v3.1
+  dont des messages sont refusés (`2xx` ou `400` : les deux sont lus par `email_send`).
+* Front (livré : 227 opérations de l'API « Core ») : pièces jointes et avatar (multipart) et
   téléchargements binaires (25 Mo) ; exports d'activité (adresse de téléchargement) ; création
   et modification d'un canal (identifiants, adresse de rappel) ; API des canaux d'application
   et des modules d'extension ; webhooks d'application et de règle (signature
-  `X-Front-Signature`) ; « qui suis-je » (`GET /me`, à écrire à la main) ; déclencheur par
+  `X-Front-Signature`) ; déclencheur par
   interrogation des événements ; à confirmer aux essais réels : adresses des pages suivantes
   sous `<entreprise>.api.frontapp.com`, réponse du point de jeton (`expires_at`), débit par
   palier (le format ne déclare qu'un débit par seconde : 1 déclaré pour 50 par minute).

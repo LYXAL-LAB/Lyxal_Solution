@@ -1,6 +1,7 @@
 -- lyxal-test: assertions
--- Connecteur front (lot C7 quinquies, relation client et communication) : connecteur entièrement déclaré
--- (aucune fonction propre) ; API « Core » de Front, jeton d'API en Bearer ou OAuth 2.0 par code,
+-- Connecteur front (lot C7 quinquies, relation client et communication) : fonctions propres jouées
+-- sous l'identité sans droits des fonctions de connecteurs (« qui suis-je » de l'entreprise du
+-- jeton, erreurs) ; API « Core » de Front, jeton d'API en Bearer ou OAuth 2.0 par code,
 -- listes { _pagination, _links, _results } par l'adresse _pagination.next (hôte de
 -- l'entreprise sous api.frontapp.com), erreurs lues dans le statut HTTP.
 -- connecteurs: front
@@ -20,19 +21,21 @@
             { kind: "oauth2_code", apply: "bearer", authorize_url: "https://app.frontapp.com/oauth/authorize", token_url: "https://app.frontapp.com/oauth/token", pkce: "none", client_auth: "client_secret_basic", scope_separator: " ", default_scopes: [] }
         ]
         AND $pkg.header.rate_limit == { per_second: 1, level: "connection" }
-        AND $pkg.header.test.operation = "me_get" AND $pkg.header.whoami IS NONE
+        AND $pkg.header.test.operation = "me_whoami" AND $pkg.header.whoami.operation = "me_whoami"
         AND $pkg.header.triggers IS NONE
         AND array::sort($pkg.header.services.id) == ["accounts", "analytics", "contacts", "conversations", "events", "inboxes", "knowledge", "messages", "planning", "settings", "team", "templates"]
-        AND array::len($pkg.operations) = 226
-        AND array::len(array::filter($pkg.operations, |$o| $o.effect = "read")) = 112
-        AND $pkg.operations.id CONTAINSALL ["me_get", "conversation_list", "conversation_search", "conversation_message_create", "channel_message_create", "contact_create", "inbox_list", "tag_create", "teammate_list", "knowledge_base_list"]
+        AND array::len($pkg.operations) = 227
+        AND array::len(array::filter($pkg.operations, |$o| $o.effect = "read")) = 113
+        AND $pkg.operations.id CONTAINSALL ["me_get", "me_whoami", "conversation_list", "conversation_search", "conversation_message_create", "channel_message_create", "contact_create", "inbox_list", "tag_create", "teammate_list", "knowledge_base_list"]
         -- Téléchargements binaires, exports d'activité, création et modification d'un canal
         -- (identifiants, adresse de rappel), groupes de contacts dépréciés : absents
         AND array::len(array::filter($pkg.operations, |$o| $o.http.path CONTAINSANY ["download", "exports", "contact_groups"])) = 0
         AND !($pkg.operations.id CONTAINSANY ["inbox_channel_create", "channel_update"])
         -- Pièces jointes et avatar binaires (multipart seulement) : aucune entrée
         AND array::len(array::filter($pkg.operations, |$o| object::keys($o.input.fields) CONTAINSANY ["attachments", "avatar", "page_token"])) = 0
-        AND array::all($pkg.operations, |$o| $o.errors == { style: "http_status" })
+        AND array::all($pkg.operations, |$o| $o.id = "me_whoami" OR $o.errors == { style: "http_status" })
+        AND ($op("me_whoami")).functions == { request: true, response: true } AND ($op("me_whoami")).http IS NONE
+        AND ($op("me_whoami")).input == { fields: {}, unknown_keys: "reject" }
         AND ($op("conversation_list")).pagination == { style: "next_url", next: "/_pagination/next" }
         AND ($op("conversation_list")).output == { pointer: "/_results", key: "conversations" }
         AND ($op("conversation_search")).pagination == { style: "next_url", next: "/_pagination/next" }
@@ -72,4 +75,44 @@
         AND !$limited.ok AND $limited.error.code = "CONNECT_REMOTE_RATE_LIMITED"
         AND !$expired.ok AND $expired.error.code = "CONNECT_REMOTE_AUTH_FAILED"
         AND !$missing.ok AND $missing.error.code = "CONNECT_REMOTE_REJECTED";
+};
+
+-- test: me_whoami : requête, compte (entreprise du jeton), libellé de repli, réponse sans identifiant, erreurs
+-- en tant que: runner
+{
+    LET $call = |$status: int, $headers: object, $body: any| fn::connect_op_front_v0_me_whoami_response({ response: { status: $status, headers: $headers, body: $body }, input: {}, config: {}, language: "fr" });
+    LET $long = string::repeat("x", 201);
+    RETURN fn::connect_op_front_v0_me_whoami_request({ input: {}, config: {}, account: {}, language: "fr" })
+            == { method: "GET", path: ["me"], auth: "default" }
+        AND ($call(200, {}, { _links: { self: "https://atelier.api.frontapp.com/me" }, id: "cmp_k30", name: "Entreprise Exemple" })).data
+            == { output: { account_id: "cmp_k30", account_label: "Entreprise Exemple" } }
+        AND ($call(200, {}, { id: "cmp_k30" })).data == { output: { account_id: "cmp_k30", account_label: "cmp_k30" } }
+        AND ($call(200, {}, { id: "cmp_k30", name: "" })).data.output.account_label = "cmp_k30"
+        AND ($call(200, {}, { id: "cmp_k30", name: $long })).data.output.account_label = "cmp_k30"
+        AND ($call(200, {}, { id: "cmp_k30", name: 12 })).data.output.account_label = "cmp_k30"
+        AND ($call(200, {}, { name: "Entreprise Exemple" })).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($call(200, {}, { id: 30, name: "Entreprise Exemple" })).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($call(200, {}, { id: "" })).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($call(200, {}, { id: string::repeat("c", 129) })).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($call(200, {}, "")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($call(204, {}, "")).error.code = "CONNECT_REMOTE_REJECTED"
+        AND ($call(401, {}, { _error: { status: 401, title: "Unauthenticated" } })).error.code = "CONNECT_REMOTE_AUTH_FAILED"
+        AND ($call(401, {}, { _error: { status: 401, title: "Unauthenticated" } })).error.details == { status: 401 }
+        AND ($call(429, { "retry-after": "5" }, {})).error.code = "CONNECT_REMOTE_RATE_LIMITED"
+        AND ($call(429, { "retry-after": "5" }, {})).error.details == { status: 429, retry_after: "5" }
+        AND ($call(429, {}, {})).error.details == { status: 429 }
+        AND ($call(502, {}, "")).error.code = "CONNECT_REMOTE_UNAVAILABLE"
+        AND ($call(403, {}, { _error: { status: 403, title: "Forbidden" } })).error.code = "CONNECT_REMOTE_REJECTED";
+};
+
+-- test: erreurs : débit avec attente, identifiants refusés, indisponibilité, autre refus, corps jamais lu
+-- en tant que: runner
+{
+    LET $err = |$status: int, $headers: object, $body: any| fn::connect_op_front_v0_error({ response: { status: $status, headers: $headers, body: $body }, language: "fr" }).error;
+    RETURN ($err(429, { "retry-after": "12" }, {})).code = "CONNECT_REMOTE_RATE_LIMITED" AND ($err(429, { "retry-after": "12" }, {})).details == { status: 429, retry_after: "12" }
+        AND ($err(429, { "retry-after": "une attente trop longue" }, {})).details == { status: 429 }
+        AND ($err(401, {}, {})).code = "CONNECT_REMOTE_AUTH_FAILED" AND ($err(401, {}, {})).details == { status: 401 }
+        AND ($err(500, {}, "")).code = "CONNECT_REMOTE_UNAVAILABLE"
+        AND ($err(404, {}, { message: "personne@exemple.test" })).code = "CONNECT_REMOTE_REJECTED"
+        AND ($err(404, {}, { message: "personne@exemple.test" })).details == { status: 404 };
 };

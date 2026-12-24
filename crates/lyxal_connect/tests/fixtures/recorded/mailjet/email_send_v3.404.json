@@ -1,0 +1,39 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "from_email": "no-reply@example.com",
+    "from_name": "Example Sender",
+    "to": "Example Contact <contact@example.com>",
+    "subject": "Hello from Mailjet",
+    "text_part": "Greetings from Mailjet!",
+    "html_part": "<h3>Hello from Mailjet</h3>"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v3/send",
+    "query": {},
+    "body_json": {
+      "FromEmail": "no-reply@example.com",
+      "FromName": "Example Sender",
+      "To": "Example Contact <contact@example.com>",
+      "Subject": "Hello from Mailjet",
+      "Text-part": "Greetings from Mailjet!",
+      "Html-part": "<h3>Hello from Mailjet</h3>"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

@@ -241,6 +241,8 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `templates` | `teammate_signature_create` | `POST /teammates/{teammate_id}/signatures` | write | — | http_status |
 | `templates` | `teammate_signature_list` | `GET /teammates/{teammate_id}/signatures` | read | next_url | http_status |
 
+Écrites à la main et gardées : `me_whoami`.
+
 ## Opérations exclues
 
 | Méthode et chemin | Raison | Origine |
@@ -273,7 +275,7 @@ Première génération (version `0.1.0`, spécification `1.0.0`).
 
 ## Points à relire
 
-- [x] `auth` : moyens bearer, oauth2_code : adresses, portées par opération, PKCE, authentification du client, durée et rotation des jetons ; essai me_get ; « qui suis-je » absent
+- [x] `auth` : moyens bearer, oauth2_code : adresses, portées par opération, PKCE, authentification du client, durée et rotation des jetons ; essai me_whoami ; « qui suis-je » me_whoami
 - [x] `cases` : textes d'exemple remplacés par des textes fictifs ([cases.replace]) : 27
 - [x] `excluded` : exclusions automatiques à confirmer (ou opérations à écrire à la main) : DELETE /contact_groups/{contact_group_id}, GET /contact_groups, GET /contact_groups/{contact_group_id}/contacts, GET /custom_fields, GET /teammates/{teammate_id}/contact_groups, GET /teammates/{teammate_id}/inboxes, GET /teams/{team_id}/contact_groups, POST /contact_groups, POST /contact_groups/{contact_group_id}/contacts, POST /teammates/{teammate_id}/contact_groups, POST /teams/{team_id}/contact_groups
 - [x] `i18n` : clés lyxal_i18n connect.front.name, connect.front.description et des catégories dans seeds/connect_i18n.surql (connecteur publié)

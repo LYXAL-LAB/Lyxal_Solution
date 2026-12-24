@@ -15,6 +15,11 @@
 # Hors du périmètre (ROADMAP) : API des canaux d'application (channel-api), API des modules
 # d'extension, webhooks d'application et de règle (signature X-Front-Signature).
 
+# Opération écrite à la main (functions/front.surql), gardée par la régénération : essai et
+# « qui suis-je » (me_whoami : GET /me, entreprise du jeton en compte extérieur ; la réponse du
+# point de jeton OAuth ne porte aucun identifiant de compte)
+keep = ["me_whoami"]
+
 [connector]
 id = "front"
 version = "0.1.0"
@@ -162,7 +167,10 @@ skip_binary = true
 
 # Essai et « qui suis-je » : identité du jeton (entreprise)
 [test]
-operation = "me_get"
+operation = "me_whoami"
+
+[whoami]
+operation = "me_whoami"
 
 [cases]
 auth = "bearer"

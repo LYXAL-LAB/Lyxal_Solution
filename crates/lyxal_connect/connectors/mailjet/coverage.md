@@ -8,7 +8,7 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 * Source : https://dev.mailjet.com/_bundle/openapi/openapi-mailjet.yaml (« Mailjet API », version 1.0.0, téléchargée le 2026-12-23, non recopiée)
 * Licence de la spécification : aucune licence déclarée par la description : non recopiée dans le dépôt, lue pour les noms, chemins et schémas
 * Version du connecteur : `0.1.0`
-* Opérations : 101 générées, 52 exclues
+* Opérations : 100 générées, 53 exclues
 
 ## Opérations couvertes
 
@@ -82,7 +82,6 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `messages` | `message_list` | `GET /v3/REST/message` | read | offset_limit | http_status |
 | `messages` | `open_information_get` | `GET /v3/REST/openinformation/{message_ID}` | read | — | http_status |
 | `messages` | `open_information_list` | `GET /v3/REST/openinformation` | read | offset_limit | http_status |
-| `send` | `email_send` | `POST /v3.1/send` | write | — | http_status |
 | `send` | `email_send_v3` | `POST /v3/send` | write | — | http_status |
 | `senders` | `dns_check` | `POST /v3/REST/dns/{dns_ID}/check` | write | — | http_status |
 | `senders` | `meta_sender_create` | `POST /v3/REST/metasender` | write | — | http_status |
@@ -115,6 +114,8 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `templates` | `template_get` | `GET /v3/REST/template/{template_ID}` | read | — | http_status |
 | `templates` | `template_list` | `GET /v3/REST/template` | read | offset_limit | http_status |
 | `templates` | `template_update` | `PUT /v3/REST/template/{template_ID}` | write | — | http_status |
+
+Écrites à la main et gardées : `email_send`.
 
 ## Opérations exclues
 
@@ -155,6 +156,7 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `GET /v3/REST/parseroute/{parseroute_ID}` | adresse de rappel de la Parse API, qui peut porter des identifiants : jamais par la sortie d'une opération | réglages |
 | `GET /v3/REST/senderstatistics` | dépréciée par la spécification | automatique |
 | `GET /v3/REST/senderstatistics/{sender_ID}` | dépréciée par la spécification | automatique |
+| `POST /v3.1/send` | écrite à la main (email_send) : réponse propre, un statut par message du lot (Messages[*].Status), acceptés et refusés mêlés dans un 2xx ou un 400 | réglages |
 | `POST /v3/REST/apikey` | crée une clé d'API et rend sa clé secrète (SecretKey) | réglages |
 | `POST /v3/REST/contactslist/{list_ID}/verify` | vérification facturée d'une liste, dont le résultat se lit par une adresse de téléchargement (ResponseURL) | réglages |
 | `POST /v3/REST/csvimport` | importe un fichier CSV téléversé par l'API DATA (text/plain, hors d'un connecteur) | réglages |
@@ -186,4 +188,4 @@ Première génération (version `0.1.0`, spécification `1.0.0`).
 - [x] `inputs` : campaign_draft_content_create.mjml_content : oneOf : formes mêlées, types admis contrôlés (forme non contrôlée) ; contact_get.contact_id : oneOf : formes mêlées, types admis contrôlés (forme non contrôlée) ; contact_update.contact_id : oneOf : formes mêlées, types admis contrôlés (forme non contrôlée) ; paramètre de requête Limit ajouté à 25 lectures de liste (réglages [inputs.list_query] : non déclaré par la description) ; paramètre de requête Offset ajouté à 25 lectures de liste (réglages [inputs.list_query] : non déclaré par la description) ; paramètre de requête Sort ajouté à 25 lectures de liste (réglages [inputs.list_query] : non déclaré par la description) ; profile_update.industry : oneOf : formes mêlées, types admis contrôlés (forme non contrôlée) ; template_content_create.headers.X-MJ-TemplateLanguage : plusieurs types : forme la plus large ; template_content_create.headers.X-MJ-TemplateLanguage : plusieurs types déclarés, types admis contrôlés (forme non contrôlée) ; template_content_create.mjml_content : oneOf : formes mêlées, types admis contrôlés (forme non contrôlée) ; template_content_update.headers.X-MJ-TemplateLanguage : plusieurs types : forme la plus large ; template_content_update.headers.X-MJ-TemplateLanguage : plusieurs types déclarés, types admis contrôlés (forme non contrôlée) ; template_content_update.mjml_content : oneOf : formes mêlées, types admis contrôlés (forme non contrôlée)
 - [x] `license` : licence de la spécification : aucune licence déclarée par la description : non recopiée dans le dépôt, lue pour les noms, chemins et schémas
 - [x] `rate_limit` : débit non déclaré (documentation du service) et limites des réponses (4 Mio)
-- [x] `sensitive` : écritures sensibles (portées distinctes, désactivables, idempotence) : campaign_draft_schedule_create, campaign_draft_schedule_delete, campaign_draft_schedule_update, campaign_draft_send, campaign_draft_test, contact_bulk_manage, contact_data_delete, contact_gdpr_delete, contact_list_bulk_manage, contact_list_contact_manage, contact_list_delete, contact_list_import, contact_membership_manage, contact_property_delete, email_send, email_send_v3, list_recipient_delete, segment_delete, sender_create, sender_delete, sender_validate, template_delete, user_update
+- [x] `sensitive` : écritures sensibles (portées distinctes, désactivables, idempotence) : campaign_draft_schedule_create, campaign_draft_schedule_delete, campaign_draft_schedule_update, campaign_draft_send, campaign_draft_test, contact_bulk_manage, contact_data_delete, contact_gdpr_delete, contact_list_bulk_manage, contact_list_contact_manage, contact_list_delete, contact_list_import, contact_membership_manage, contact_property_delete, email_send_v3, list_recipient_delete, segment_delete, sender_create, sender_delete, sender_validate, template_delete, user_update

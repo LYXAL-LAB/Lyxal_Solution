@@ -3952,9 +3952,11 @@ des identifiants.
 1. **Livrés** : `agorapulse` (OpenAPI 3.0 sans licence, non recopiée ; clé d'API dans
    `x-api-key` ; 43 opérations dans 5 services, 3 exclues), `mailjet` (OpenAPI 3.1 sans
    licence, non recopiée ; clé d'API et clé secrète en `Basic` ; 101 opérations dans
-   8 services, 52 exclues dont 29 dépréciées) et `front` (OpenAPI 3.0 d'un dépôt public sans
-   licence, non recopiée ; jeton d'API en `Bearer` ou OAuth 2.0 par code ; 226 opérations dans
-   12 services, 21 exclues dont 11 dépréciées). Un cas enregistré par opération, rejoué
+   8 services dont l'envoi `email_send` écrit à la main, 53 exclues de la génération dont
+   29 dépréciées) et `front` (OpenAPI 3.0 d'un dépôt public sans
+   licence, non recopiée ; jeton d'API en `Bearer` ou OAuth 2.0 par code ; 227 opérations dans
+   12 services dont le « qui suis-je » `me_whoami` écrit à la main, 21 exclues dont
+   11 dépréciées). Un cas enregistré par opération, rejoué
    (`recorded_cases_lot_c7_quinquies`).
 2. **Validé par le CTO le 2026-12-24 (délégation) — périmètre du lot** : trois connecteurs sur dix services étudiés.
    Aircall, Crisp, Mention et Batch n'ont aucune description lisible par machine ; Livestorm
@@ -3999,10 +4001,22 @@ des identifiants.
    (adresses OAuth 2.0 `app.frontapp.com/oauth/authorize` et `/oauth/token`, client en `Basic`,
    sans PKCE) ; suffixe d'hôte `api.frontapp.com` pour les adresses des pages suivantes ;
    débit déclaré de 1 par seconde (le format n'a pas de débit par minute ; premier palier de
-   Front : 50 par minute) ; `conversation_search` déclarée liste paginée.
+   Front : 50 par minute) ; `conversation_search` déclarée liste paginée. « Qui suis-je »
+   `me_whoami` écrit à la main (`functions/front.surql`, essai et `[whoami]`) : la réponse du
+   point de jeton de Front ne porte aucun identifiant de compte, une connexion OAuth 2.0 ne
+   peut donc aboutir qu'en lisant l'entreprise du jeton par `GET /me` (`id` en compte
+   extérieur, `name` en libellé) ; `agorapulse` et `mailjet`, sans OAuth, n'en ont pas besoin.
 8. **Validé par le CTO le 2026-12-24 (délégation) — Mailjet** : API de courriel seule ; lectures d'une ressource
    unique au chemin littéral rendues entières (`profile_get`, `user_get`, contenus,
-   programmation et état d'un brouillon) ; noms stables écrits à la relecture.
+   programmation et état d'un brouillon) ; noms stables écrits à la relecture. Envoi
+   `email_send` (Send API v3.1) : requête déclarée, réponse propre (`functions/mailjet.surql`,
+   opération gardée par `keep`, `POST /v3.1/send` exclu de la génération). Mailjet traite
+   chaque message d'un lot à part et rend un statut par message ; sa description déclare
+   qu'une réponse `400` peut mêler messages acceptés et refusés, et sa documentation n'exclut
+   pas un `2xx` qui en porte : un `Messages[*].Status` autre que `success`, dans un `2xx` ou
+   un `400`, rend `CONNECT_REMOTE_REJECTED` (jamais repris : un message accepté n'est pas
+   renvoyé) avec `{ status, accepted, refused, provider_code }`, sans adresse, nom ni libellé
+   d'erreur ; aucun code nouveau.
 9. **Signalé, rien d'écrit** : corps JSON:API ; téléversement par adresse signée ; abonnement
    de webhook à adresse de rappel portant le secret ; débit par minute dans `rate_limit` ;
    textes sans longueur déclarée bornés à 4 096 caractères. Les écritures marquées sensibles
@@ -4010,7 +4024,9 @@ des identifiants.
 
 **Checklist** (`lyxal_standards_and_checklist.md` §13) : *Architecture* — tout reste dans
 `lyxal_connect` ; aucune dépendance nouvelle. *Core* — entrées des connecteurs en règles du
-Core ; aucun manque nouveau. *SurrealQL* — aucune fonction nouvelle ; seeds rejouables
+Core ; aucun manque nouveau. *SurrealQL* — fonctions propres pures des connecteurs `front`
+(`me_whoami`) et `mailjet` (réponse de `email_send`), sous la liste blanche de
+`ConnectorChecker`, aucune fonction du module nouvelle ; seeds rejouables
 (`IF !record::exists`). *Rust* — constantes des paquets embarqués seulement ; aucun code
 d'exécution changé. *Erreurs* — aucun code nouveau. *Événements* — aucun. *Cryptographie* —
 inchangée. *Zéro dette* — aucune migration, aucun alias, documents à l'état actuel.

@@ -13,6 +13,12 @@
 # Hors du périmètre (ROADMAP) : Content API (openapi-passport.yaml : gabarits et images, jetons),
 # API SMS (autre hôte, jeton Bearer), téléversement CSV de l'API DATA.
 
+# Opération écrite à la main, gardée par la régénération : envoi par la Send API v3.1
+# (email_send : requête déclarée, entrées reprises de la génération ; réponse propre dans
+# functions/mailjet.surql, qui lit le statut de chaque message du lot — un 2xx ou un 400 peut
+# mêler messages acceptés et refusés). Écriture sensible, comme email_send_v3.
+keep = ["email_send"]
+
 [connector]
 id = "mailjet"
 version = "0.1.0"
@@ -122,7 +128,6 @@ operation = "user_get"
 # l'utilisateur du compte, validation d'un expéditeur (courriel envoyé à l'adresse)
 [writes]
 sensitive = [
-    "email_send",
     "email_send_v3",
     "campaign_draft_send",
     "campaign_draft_test",
@@ -140,6 +145,7 @@ sensitive = [
 ]
 
 [exclude]
+"POST /v3.1/send" = "écrite à la main (email_send) : réponse propre, un statut par message du lot (Messages[*].Status), acceptés et refusés mêlés dans un 2xx ou un 400"
 "GET /v3/REST/apikey" = "rend les clés d'API et leurs clés secrètes (SecretKey) : jamais par la sortie d'une opération"
 "POST /v3/REST/apikey" = "crée une clé d'API et rend sa clé secrète (SecretKey)"
 "GET /v3/REST/apikey/{apikey_ID}" = "rend une clé d'API et sa clé secrète (SecretKey)"
@@ -335,7 +341,6 @@ contact_statistic_get = "Lire les statistiques d'un contact"
 contact_statistic_list = "Lister les statistiques des contacts"
 contact_update = "Modifier un contact"
 dns_check = "Vérifier les enregistrements DNS d'un domaine expéditeur"
-email_send = "Envoyer des courriels (Send API v3.1)"
 email_send_v3 = "Envoyer des courriels (Send API v3)"
 geo_statistic_list = "Lister les statistiques par pays"
 link_click_statistic_list = "Lister les statistiques de clics par lien"
@@ -450,7 +455,6 @@ user_update = "Modifier l'utilisateur du compte"
 "GET /v3/REST/toplinkclicked" = "top_link_clicked_list"
 "GET /v3/REST/user" = "user_get"
 "GET /v3/REST/useragentstatistics" = "user_agent_statistic_list"
-"POST /v3.1/send" = "email_send"
 "POST /v3/REST/campaigndraft" = "campaign_draft_create"
 "POST /v3/REST/campaigndraft/{draft_ID}/detailcontent" = "campaign_draft_content_create"
 "POST /v3/REST/campaigndraft/{draft_ID}/schedule" = "campaign_draft_schedule_create"

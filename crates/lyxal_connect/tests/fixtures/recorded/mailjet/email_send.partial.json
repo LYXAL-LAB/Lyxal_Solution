@@ -1,0 +1,120 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "messages": [
+      {
+        "From": {
+          "Email": "no-reply@example.com",
+          "Name": "Example Sender"
+        },
+        "To": [
+          {
+            "Email": "contact@example.com",
+            "Name": "Example Contact"
+          }
+        ],
+        "Subject": "Hello from Mailjet",
+        "TextPart": "Greetings from Mailjet!",
+        "HTMLPart": "<h3>Hello from Mailjet</h3>"
+      },
+      {
+        "From": {
+          "Email": "no-reply@example.com",
+          "Name": "Example Sender"
+        },
+        "To": [
+          {
+            "Email": "second@example.com",
+            "Name": "Second Contact"
+          }
+        ],
+        "Subject": "Hello again",
+        "TemplateID": 123456789,
+        "TemplateLanguage": true
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v3.1/send",
+    "query": {},
+    "body_json": {
+      "Messages": [
+        {
+          "From": {
+            "Email": "no-reply@example.com",
+            "Name": "Example Sender"
+          },
+          "To": [
+            {
+              "Email": "contact@example.com",
+              "Name": "Example Contact"
+            }
+          ],
+          "Subject": "Hello from Mailjet",
+          "TextPart": "Greetings from Mailjet!",
+          "HTMLPart": "<h3>Hello from Mailjet</h3>"
+        },
+        {
+          "From": {
+            "Email": "no-reply@example.com",
+            "Name": "Example Sender"
+          },
+          "To": [
+            {
+              "Email": "second@example.com",
+              "Name": "Second Contact"
+            }
+          ],
+          "Subject": "Hello again",
+          "TemplateID": 123456789,
+          "TemplateLanguage": true
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Messages": [
+        {
+          "Status": "success",
+          "CustomID": "",
+          "To": [
+            {
+              "Email": "contact@example.com",
+              "MessageUUID": "1ab23cd4-e567-4901-a345-6789f0ab1c01",
+              "MessageID": 1152921500000000001,
+              "MessageHref": "https://api.mailjet.com/v3/REST/message/1152921500000000001"
+            }
+          ],
+          "Cc": [],
+          "Bcc": []
+        },
+        {
+          "Status": "error",
+          "Errors": [
+            {
+              "ErrorIdentifier": "1ab23cd4-e567-4901-a345-6789f0ab1c2d",
+              "ErrorCode": "send-0010",
+              "StatusCode": 400,
+              "ErrorMessage": "Template ID \"123456789\" doesn't exist for your account.",
+              "ErrorRelatedTo": [
+                "TemplateID"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}
