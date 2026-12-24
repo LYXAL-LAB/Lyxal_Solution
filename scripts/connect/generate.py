@@ -84,6 +84,8 @@ RESERVED_HEADERS = {
     "transfer-encoding", "connection", "te", "upgrade", "content-type", "accept",
 }
 MAX_DEPTH = 4
+# Type de contenu des documents JSON:API (https://jsonapi.org), exigé en requête par ces services
+JSON_API = "application/vnd.api+json"
 # Moyens OAuth qui demandent des portées (portées offertes à l'autorisation : offered_scopes)
 OAUTH_SCOPED = ("oauth2_code", "oauth2_client_credentials", "oauth2_jwt_bearer")
 # Types de SurrealDB (type::of) admis par une union oneOf / anyOf de formes mêlées
@@ -2951,6 +2953,26 @@ def media_body(content: dict) -> tuple[str | None, dict]:
     return None, {}
 
 
+def is_json_api(content: dict) -> bool:
+    """Vrai si un contenu est décrit en JSON:API (`application/vnd.api+json`)."""
+    return any(key.split(";")[0].strip().lower() == JSON_API for key in content or {})
+
+
+def json_api_envelope(shape: dict, flat: dict) -> dict:
+    """Document JSON:API d'une ressource à partir de ses membres à plat : `data.type` fixe,
+    attributs et relations à leur place. Sert au gabarit du corps (liaisons) et au corps attendu
+    des cas (valeurs)."""
+    data: dict = {"type": shape["type"]} if shape["type"] else {}
+    if shape["id"]:
+        data["id"] = shape["id"]
+    for container in shape["containers"]:
+        data[container] = {}
+    for key, value in flat.items():
+        container = shape["members"][key]
+        (data[container] if container else data)[key] = value
+    return {"data": data}
+
+
 def binary_media(operation: dict) -> str | None:
     """« content » pour une opération dont la réponse de succès n'est décrite qu'en contenu binaire
     (PDF, application/octet-stream, image, archive : bulletin de paie, export) : rendue
@@ -3039,12 +3061,15 @@ class Operation:
                 and self.body_schema.get("properties") == {} and self.body_schema.get("additionalProperties") is False:
             # Corps facultatif déclaré vide et fermé (GET et DELETE de Stripe) : aucun corps
             self.body_media, self.body_schema = None, {}
+        self.json_api_body = bool(self.body_media) and is_json_api(body.get("content", {}))
+        self.json_api: dict | None = None
         found, self.body_example = (True, media["example"]) if "example" in media else (False, None)
         if not found and isinstance(media.get("examples"), dict) and media["examples"]:
             first = spec.resolve(next(iter(media["examples"].values())))
             self.body_example = first.get("value")
         self.response, self.response_media = success_response(spec, operation)
         self.response_schema = spec.flatten(self.response_media.get("schema", {}))[0] if self.response_media else {}
+        self.json_api_response = is_json_api(self.response.get("content", {}))
         self.error_schema = error_schema(spec, operation)
         self.security = operation.get("security")
         self.callbacks = sorted((operation.get("callbacks") or {}).keys())
@@ -3432,7 +3457,7 @@ class Generator:
         if added is None:
             added = self.list_query_added = {}
         for name, schema in declared.items():
-            if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,63}", name) \
+            if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,63}(\[[A-Za-z0-9_]{1,63}\])?", name) \
                     or not isinstance(schema, dict) or set(schema) - {"type", "minimum", "maximum"} \
                     or schema.get("type") not in ("integer", "string", "boolean"):
                 raise GenerateError(f"[inputs.list_query] {name} : {{ type = \"integer\" | \"string\" | \"boolean\", minimum, maximum }} attendu")
@@ -3500,6 +3525,7 @@ class Generator:
                     continue
                 self.add_list_query(operation)
                 self.type_bare_path_parameters(operation)
+                self.flatten_json_api(operation)
                 self.omit_body_properties(operation)
                 if operation.body_media and operation.body_media not in ("application/json", "application/x-www-form-urlencoded"):
                     excluded.append((key, f"corps {operation.body_media} : fonction propre ou encodeur à écrire à la main", "automatique"))
@@ -3606,6 +3632,66 @@ class Generator:
         if len(set(out.values())) != len(out):
             raise GenerateError("[names] : nom d'opération répété")
         return out
+
+    def flatten_json_api(self, operation: Operation) -> None:
+        """Corps JSON:API d'une seule ressource (`{ data: { type, id, attributes, relationships } }`,
+        lot C7 septies) ramené à ses attributs et relations : une entrée par attribut et par
+        relation, l'enveloppe étant écrite par le gabarit du corps. `type` est fixé quand la
+        description lui donne une seule valeur (const, énumération d'une valeur, défaut), sinon il
+        est une entrée ; `id` est lié au dernier segment du chemin d'un PATCH (JSON:API exige
+        l'égalité), sinon il est une entrée. Tout autre document (liste de ressources, union,
+        opérations atomiques, nom partagé par un attribut et une relation) garde son enveloppe."""
+        if not operation.json_api_body or operation.body_media != "application/json":
+            return
+        kept = f"{operation.key} : corps JSON:API gardé avec son enveloppe"
+        if set(operation.body_schema.get("properties") or {}) != {"data"}:
+            self.ctx.note("inputs", f"{kept} (autre forme que {{ data }})")
+            return
+        data = self.spec.flatten(operation.body_schema["properties"]["data"])[0]
+        members = data.get("properties") or {}
+        if data.get("type", "object") != "object" or "type" not in members or not set(members) <= {"type", "id", "attributes", "relationships"}:
+            self.ctx.note("inputs", f"{kept} (liste, union ou membres hors de type, id, attributes, relationships)")
+            return
+        required = set(data.get("required") or [])
+        properties: dict = {}
+        wanted: list[str] = []
+        shape: dict = {"type": None, "id": None, "containers": [], "members": {}}
+        kind = self.spec.flatten(members["type"])[0]
+        values = kind.get("enum") or ([kind["const"]] if "const" in kind else [])
+        if len(values) == 1 or not values and isinstance(kind.get("default"), str):
+            shape["type"] = values[0] if values else kind["default"]
+        else:
+            properties["type"], shape["members"]["type"] = members["type"], None
+            wanted.append("type")
+        last = operation.segments[-1] if operation.segments else ("lit", "")
+        if "id" in members:
+            if operation.method == "patch" and last[0] == "param":
+                shape["id"] = last[1]
+            else:
+                properties["id"], shape["members"]["id"] = members["id"], None
+                wanted += ["id"] if "id" in required else []
+        for container in ("attributes", "relationships"):
+            if container not in members:
+                continue
+            inner = self.spec.flatten(members[container])[0]
+            if inner.get("type", "object") != "object" or not isinstance(inner.get("properties"), dict) or set(inner["properties"]) & set(properties):
+                self.ctx.note("inputs", f"{kept} ({container} sans propriétés décrites, ou nom déjà pris)")
+                return
+            shape["containers"].append(container)
+            for key, sub in inner["properties"].items():
+                properties[key], shape["members"][key] = sub, container
+            wanted += inner.get("required") or []
+        example = operation.body_example
+        if isinstance(example, dict) and isinstance(example.get("data"), dict):
+            source = example["data"]
+            flat = {k: source[k] for k in ("type", "id") if k in source and k in properties}
+            for container in shape["containers"]:
+                flat.update({k: v for k, v in (source.get(container) or {}).items() if k in properties})
+            operation.body_example = flat
+        else:
+            operation.body_example = None
+        operation.body_schema = {"type": "object", "properties": properties, "required": wanted}
+        operation.json_api = shape
 
     def omit_body_properties(self, operation: Operation) -> None:
         """Propriétés de premier niveau du corps jamais reprises pour une opération
@@ -3740,6 +3826,14 @@ class Generator:
         found = self.listed_properties.get(name)
         if output is None or found is None or self.settings.get("output", {}).get("list_keys") is not None:
             return output, self.pagination(name, operation, inputs, output)
+        if operation.json_api_response and ("included" in found[1] or any(p.get("name") == "include" for p in operation.params("query"))):
+            # Ressources liées d'un document JSON:API (membre `included` décrit, ou demandé par le
+            # paramètre `include` ; lot C7 septies) : la réponse est rendue entière, la liste
+            # restant comptée dans /data par la pagination
+            pagination = self.pagination(name, operation, inputs, output)
+            if pagination and (pagination["style"] in ("offset_limit", "page_number") or pagination.get("stop_on_empty")):
+                pagination.setdefault("items", output["pointer"])
+            return None, pagination
         whole, lost = self.enveloped(*found)
         if whole:
             return output, self.pagination(name, operation, inputs, output)
@@ -4242,6 +4336,9 @@ class Generator:
         if query:
             http["query"] = query
         headers.update(fixed)
+        if operation.json_api_body:
+            # Type de contenu exigé par JSON:API (415 sinon) : déclaré, gardé par le client Rust
+            headers["content-type"] = JSON_API
         if headers:
             http["headers"] = dict(sorted(headers.items()))
         if operation.media == "upload":
@@ -4343,6 +4440,11 @@ class Generator:
                 model["graphql"] = graphql
                 http["body"] = {"graphql": graphql}
             else:
+                if operation.json_api:
+                    shape = operation.json_api
+                    if shape["id"]:
+                        shape = {**shape, "id": f"input.{inputs[('path', shape['id'])]}"}
+                    template = json_api_envelope(shape, template)
                 http["body"] = {"encoder": "form_brackets", "value": template} if brackets else {"form": template} if form else {"json": template}
         if self.unauthenticated(operation):
             http["auth"] = "none"
@@ -4620,11 +4722,14 @@ class Generator:
                 headers[name] = as_text(values[field_name])
         headers.update(model.get("fixed_headers") or {})
         if model["body_kind"] == "json":
-            headers["content-type"] = "application/json"
+            headers["content-type"] = JSON_API if operation.json_api_body else "application/json"
             if model["body"] == "body":
                 request["body_json"] = values.get("body")
             else:
                 request["body_json"] = {k: values[f] for k, f in model["body"].items() if values.get(f) is not None}
+                if operation.json_api:
+                    shape = operation.json_api
+                    request["body_json"] = json_api_envelope({**shape, "id": shape["id"] and values[model["path"][shape["id"]]]}, request["body_json"])
         elif model["body_kind"] == "graphql":
             # Corps GraphQL envoyé : { query, variables (absentes omises), operationName }
             headers["content-type"] = "application/json"
@@ -4850,7 +4955,7 @@ class Generator:
                 self.ctx.note("cases", f"{name} : entrées du cas fixées par les réglages ({', '.join(sorted(given))})")
             body = self.fictional(without_tokens(self.response_body(operation, model)))
             status = next((int(c) for c in ("200", "201", "202", "203") if c in (operation.raw.get("responses") or {})), 200)
-            headers = {"content-type": "application/json"}
+            headers = {"content-type": JSON_API if operation.json_api_response else "application/json"}
             if model.get("media") in ("download", "content"):
                 # Contenu binaire : rendu { size, content_type, content_base64 } (le faux
                 # fournisseur sert le texte JSON du corps du cas)
@@ -4904,11 +5009,15 @@ class Generator:
             style = models[name]["errors"]
             for status, code in ((404, "CONNECT_REMOTE_REJECTED"), (429, "CONNECT_REMOTE_RATE_LIMITED")):
                 case = {k: copy.deepcopy(v) for k, v in base.items() if k not in ("output", "next", "response")}
-                headers = {"content-type": "application/json"}
+                headers = {"content-type": JSON_API if base["response"]["headers"]["content-type"] == JSON_API else "application/json"}
                 if status == 429:
                     headers["retry-after"] = "0"
                     case["requests"] = 3
-                case["response"] = {"status": status, "headers": headers, "body": error_body(style, status)}
+                body = error_body(style, status)
+                if headers["content-type"] == JSON_API:
+                    # Erreurs JSON:API : liste d'objets { status, code }
+                    body = {"errors": [{"status": str(status), "code": "not_found" if status == 404 else "rate_limited"}]}
+                case["response"] = {"status": status, "headers": headers, "body": body}
                 case["error"] = code
                 out[f"{name}.{status}.json"] = case
         return out

@@ -1,0 +1,63 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/jobs/exemple/tasks",
+    "query": {},
+    "headers": {
+      "authorization": "jeton-essai",
+      "accept": "application/vnd.api+json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/vnd.api+json"
+    },
+    "body": {
+      "data": [
+        {
+          "attributes": {
+            "data": {
+              "some_data": "foo"
+            },
+            "errors": [],
+            "status": "succeeded"
+          },
+          "id": "task-1",
+          "type": "tasks"
+        }
+      ],
+      "meta": {
+        "current_page": 1,
+        "items_per_page": 20,
+        "next_page": "c2",
+        "page_count": 1,
+        "previous_page": null,
+        "record_count": 1
+      }
+    }
+  },
+  "output": {
+    "tasks": [
+      {
+        "attributes": {
+          "data": {
+            "some_data": "foo"
+          },
+          "errors": [],
+          "status": "succeeded"
+        },
+        "id": "task-1",
+        "type": "tasks"
+      }
+    ]
+  },
+  "next": {
+    "page[number]": "c2"
+  }
+}

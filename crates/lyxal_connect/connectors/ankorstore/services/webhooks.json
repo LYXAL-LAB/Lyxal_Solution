@@ -1,0 +1,126 @@
+{
+  "operations": [
+    {
+      "id": "application_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'application connectée et ses webhooks",
+        "en": "List Applications"
+      },
+      "input": {
+        "fields": {
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "applications"
+        ],
+        "query": {
+          "include": "input.include"
+        },
+        "headers": {
+          "accept": "application/vnd.api+json"
+        }
+      },
+      "output": {
+        "redact": [
+          "clientSecret",
+          "signingSecret",
+          "webhookUrl"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "webhook_event_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les événements proposés aux webhooks",
+        "en": "List Webhook Subscription Events"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "webhook-subscriptions",
+          "events"
+        ],
+        "headers": {
+          "accept": "application/vnd.api+json"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "events"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "webhook_subscription_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un abonnement de webhook",
+        "en": "Delete Application Webhook Subscription"
+      },
+      "input": {
+        "fields": {
+          "webhook_subscription_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "api",
+          "v1",
+          "webhook-subscriptions",
+          "input.webhook_subscription_id"
+        ],
+        "headers": {
+          "accept": "application/vnd.api+json"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    }
+  ]
+}

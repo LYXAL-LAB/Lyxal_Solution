@@ -1,0 +1,1651 @@
+{
+  "operations": [
+    {
+      "id": "session_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les sessions",
+        "en": "List Sessions"
+      },
+      "input": {
+        "fields": {
+          "page_number": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 50
+                }
+              }
+            ]
+          },
+          "filter_status": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_date_from": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_date_to": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_created_since": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_created_until": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_updated_since": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_updated_until": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_include_breakout_rooms": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sessions"
+        ],
+        "query": {
+          "page[number]": "input.page_number",
+          "page[size]": "input.page_size",
+          "filter[status]": "input.filter_status",
+          "filter[date_from]": "input.filter_date_from",
+          "filter[date_to]": "input.filter_date_to",
+          "filter[created_since]": "input.filter_created_since",
+          "filter[created_until]": "input.filter_created_until",
+          "filter[updated_since]": "input.filter_updated_since",
+          "filter[updated_until]": "input.filter_updated_until",
+          "filter[include_breakout_rooms]": "input.filter_include_breakout_rooms"
+        },
+        "headers": {
+          "accept": "application/vnd.api+json"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "page[number]",
+        "next": "/meta/next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "sessions",
+        "redact": [
+          "connection_link",
+          "password_key"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "session_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une session",
+        "en": "Get a Session"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sessions",
+          "input.id"
+        ],
+        "query": {
+          "include": "input.include"
+        },
+        "headers": {
+          "accept": "application/vnd.api+json"
+        }
+      },
+      "output": {
+        "redact": [
+          "/included/*/attributes/url",
+          "connection_link",
+          "password_key"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "session_replace",
+      "effect": "write",
+      "labels": {
+        "fr": "Remplacer tous les attributs d'une session",
+        "en": "Fully update a session"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "estimated_started_at": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "timezone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "sessions",
+          "input.id"
+        ],
+        "headers": {
+          "accept": "application/vnd.api+json",
+          "content-type": "application/vnd.api+json"
+        },
+        "body": {
+          "json": {
+            "data": {
+              "type": "sessions",
+              "attributes": {
+                "estimated_started_at": "input.estimated_started_at",
+                "name": "input.name",
+                "timezone": "input.timezone"
+              }
+            }
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "connection_link",
+          "password_key"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "session_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une session",
+        "en": "Partially update a session"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "estimated_started_at": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "timezone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "sessions",
+          "input.id"
+        ],
+        "headers": {
+          "accept": "application/vnd.api+json",
+          "content-type": "application/vnd.api+json"
+        },
+        "body": {
+          "json": {
+            "data": {
+              "type": "sessions",
+              "attributes": {
+                "estimated_started_at": "input.estimated_started_at",
+                "name": "input.name",
+                "timezone": "input.timezone"
+              }
+            }
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "connection_link",
+          "password_key"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "session_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une session",
+        "en": "Delete a session"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "sessions",
+          "input.id"
+        ],
+        "headers": {
+          "accept": "application/vnd.api+json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "session_chat_message_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les messages de la discussion d'une session",
+        "en": "List the chat messages from a session"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "page_number": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 50
+                }
+              }
+            ]
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sessions",
+          "input.id",
+          "chat_messages"
+        ],
+        "query": {
+          "page[number]": "input.page_number",
+          "page[size]": "input.page_size",
+          "include": "input.include"
+        },
+        "headers": {
+          "accept": "application/vnd.api+json"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "page[number]",
+        "next": "/meta/next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "redact": [
+          "connection_link",
+          "password_key"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "session_person_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Inscrire une personne à une session",
+        "en": "Register someone for a session"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "value": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "referrer": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "utm_campaign": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "utm_content": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "utm_medium": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "utm_source": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "utm_term": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sessions",
+          "input.id",
+          "people"
+        ],
+        "headers": {
+          "accept": "application/vnd.api+json",
+          "content-type": "application/vnd.api+json"
+        },
+        "body": {
+          "json": {
+            "data": {
+              "type": "people",
+              "attributes": {
+                "fields": "input.fields",
+                "referrer": "input.referrer",
+                "utm_campaign": "input.utm_campaign",
+                "utm_content": "input.utm_content",
+                "utm_medium": "input.utm_medium",
+                "utm_source": "input.utm_source",
+                "utm_term": "input.utm_term"
+              }
+            }
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "connection_link",
+          "password_key"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "session_person_remove_by_email",
+      "effect": "write",
+      "labels": {
+        "fr": "Désinscrire une personne d'une session par son adresse électronique",
+        "en": "Remove someone from a session using an email"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "filter_email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "sessions",
+          "input.id",
+          "people"
+        ],
+        "query": {
+          "filter[email]": "input.filter_email"
+        },
+        "headers": {
+          "accept": "application/vnd.api+json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "session_person_bulk_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Inscrire plusieurs personnes à une session (traitement en lot)",
+        "en": "Creates a job for registering multiple registrants to a session"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "tasks": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "fields": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_objects",
+                                  "options": {
+                                    "allow_empty_objects": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "id": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "value": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "referrer": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "utm_campaign": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "utm_content": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "utm_medium": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "utm_source": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "utm_term": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sessions",
+          "input.id",
+          "people",
+          "bulk"
+        ],
+        "headers": {
+          "accept": "application/vnd.api+json",
+          "content-type": "application/vnd.api+json"
+        },
+        "body": {
+          "json": {
+            "data": {
+              "type": "jobs",
+              "attributes": {
+                "tasks": "input.tasks"
+              }
+            }
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "connection_link",
+          "password_key"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "session_person_remove",
+      "effect": "write",
+      "labels": {
+        "fr": "Désinscrire une personne d'une session",
+        "en": "Remove someone from a session"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "people_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "sessions",
+          "input.id",
+          "people",
+          "input.people_id"
+        ],
+        "headers": {
+          "accept": "application/vnd.api+json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "session_question_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les questions d'une session",
+        "en": "List the questions from a session"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "page_number": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 50
+                }
+              }
+            ]
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sessions",
+          "input.id",
+          "questions"
+        ],
+        "query": {
+          "page[number]": "input.page_number",
+          "page[size]": "input.page_size",
+          "include": "input.include"
+        },
+        "headers": {
+          "accept": "application/vnd.api+json"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "page[number]",
+        "next": "/meta/next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "redact": [
+          "connection_link",
+          "password_key"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "session_recording_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les enregistrements d'une session",
+        "en": "List the recordings from a session"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "page_number": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 50
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sessions",
+          "input.id",
+          "recordings"
+        ],
+        "query": {
+          "page[number]": "input.page_number",
+          "page[size]": "input.page_size"
+        },
+        "headers": {
+          "accept": "application/vnd.api+json"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "page[number]",
+        "next": "/meta/next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "recordings",
+        "redact": [
+          "connection_link",
+          "password_key",
+          "url"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "session_person_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les personnes d'une session",
+        "en": "List the people from a session"
+      },
+      "input": {
+        "fields": {
+          "period_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "page_number": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 50
+                }
+              }
+            ]
+          },
+          "filter_role": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_attended": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "filter_email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_created_since": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_created_until": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_updated_since": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_updated_until": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sessions",
+          "input.period_id",
+          "people"
+        ],
+        "query": {
+          "page[number]": "input.page_number",
+          "page[size]": "input.page_size",
+          "filter[role]": "input.filter_role",
+          "filter[attended]": "input.filter_attended",
+          "filter[email]": "input.filter_email",
+          "filter[created_since]": "input.filter_created_since",
+          "filter[created_until]": "input.filter_created_until",
+          "filter[updated_since]": "input.filter_updated_since",
+          "filter[updated_until]": "input.filter_updated_until",
+          "include": "input.include"
+        },
+        "headers": {
+          "accept": "application/vnd.api+json"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "page[number]",
+        "next": "/meta/next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "redact": [
+          "connection_link",
+          "password_key"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "session_person_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une personne d'une session",
+        "en": "Get someone's details for a session"
+      },
+      "input": {
+        "fields": {
+          "period_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sessions",
+          "input.period_id",
+          "people",
+          "input.id"
+        ],
+        "headers": {
+          "accept": "application/vnd.api+json"
+        }
+      },
+      "output": {
+        "redact": [
+          "connection_link",
+          "password_key"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "session_person_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier l'inscription d'une personne à une session",
+        "en": "Update a contact in a session"
+      },
+      "input": {
+        "fields": {
+          "period_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "value": {
+                              "pipeline": [
+                                {
+                                  "rule": "allowed_types",
+                                  "options": {
+                                    "allowed_types": [
+                                      "array",
+                                      "string"
+                                    ]
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "referrer": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "session_role": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "organizer",
+                    "moderator",
+                    "speaker",
+                    "viewer"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "utm_campaign": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "utm_content": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "utm_medium": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "utm_source": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "utm_term": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "sessions",
+          "input.period_id",
+          "people",
+          "input.id"
+        ],
+        "headers": {
+          "accept": "application/vnd.api+json",
+          "content-type": "application/vnd.api+json"
+        },
+        "body": {
+          "json": {
+            "data": {
+              "type": "people",
+              "attributes": {
+                "fields": "input.fields",
+                "referrer": "input.referrer",
+                "session_role": "input.session_role",
+                "utm_campaign": "input.utm_campaign",
+                "utm_content": "input.utm_content",
+                "utm_medium": "input.utm_medium",
+                "utm_source": "input.utm_source",
+                "utm_term": "input.utm_term"
+              }
+            }
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "connection_link",
+          "password_key"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

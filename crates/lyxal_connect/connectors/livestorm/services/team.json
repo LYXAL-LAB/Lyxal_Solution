@@ -1,0 +1,210 @@
+{
+  "operations": [
+    {
+      "id": "user_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les membres de l'équipe",
+        "en": "Get Team Members"
+      },
+      "input": {
+        "fields": {
+          "page_number": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 50
+                }
+              }
+            ]
+          },
+          "filter_pending_invite": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_role": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "users"
+        ],
+        "query": {
+          "page[number]": "input.page_number",
+          "page[size]": "input.page_size",
+          "filter[pending_invite]": "input.filter_pending_invite",
+          "filter[role]": "input.filter_role",
+          "filter[email]": "input.filter_email"
+        },
+        "headers": {
+          "accept": "application/vnd.api+json"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "page[number]",
+        "next": "/meta/next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "users",
+        "redact": [
+          "connection_link",
+          "password_key"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "user_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un membre de l'équipe",
+        "en": "Create a user"
+      },
+      "input": {
+        "fields": {
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "role": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "host",
+                    "moderator"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "users"
+        ],
+        "headers": {
+          "accept": "application/vnd.api+json",
+          "content-type": "application/vnd.api+json"
+        },
+        "body": {
+          "json": {
+            "data": {
+              "type": "users",
+              "attributes": {
+                "email": "input.email",
+                "role": "input.role"
+              }
+            }
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "connection_link",
+          "password_key"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "user_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un membre de l'équipe",
+        "en": "Delete a user"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "users",
+          "input.id"
+        ],
+        "headers": {
+          "accept": "application/vnd.api+json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

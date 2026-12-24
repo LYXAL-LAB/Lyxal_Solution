@@ -1,0 +1,64 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "master_order": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "type": "internal-order"
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/api/v1/master-orders/0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "query": {},
+    "body_json": {
+      "data": {
+        "attributes": {},
+        "type": "internal-order"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.api+json",
+      "content-type": "application/vnd.api+json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/vnd.api+json"
+    },
+    "body": {
+      "jsonapi": {
+        "version": "1.0"
+      },
+      "data": {
+        "type": "master-orders",
+        "id": "1ee03e6f-86a7-6836-9999-6a8e7ae4b00f",
+        "relationships": {
+          "internalOrder": {
+            "data": {
+              "type": "orders",
+              "id": "1ee03cbd-f11c-64b8-9901-e22795c3e3c4"
+            }
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "jsonapi": {
+      "version": "1.0"
+    },
+    "data": {
+      "type": "master-orders",
+      "id": "1ee03e6f-86a7-6836-9999-6a8e7ae4b00f",
+      "relationships": {
+        "internalOrder": {
+          "data": {
+            "type": "orders",
+            "id": "1ee03cbd-f11c-64b8-9901-e22795c3e3c4"
+          }
+        }
+      }
+    }
+  }
+}

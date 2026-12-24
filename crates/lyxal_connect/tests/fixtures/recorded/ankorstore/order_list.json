@@ -1,0 +1,291 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "filter_retailer": "23e4567-e89b-12d3-a456-426614174000",
+    "filter_status": "ankor_confirmed",
+    "filter_promocode": "SUMMER10"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/orders",
+    "query": {
+      "filter[retailer]": "23e4567-e89b-12d3-a456-426614174000",
+      "filter[status]": "ankor_confirmed",
+      "filter[promocode]": "SUMMER10"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.api+json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/vnd.api+json"
+    },
+    "body": {
+      "meta": {
+        "page": {
+          "from": "123e4567-e89b-12d3-a456-426614174000",
+          "hasMore": true,
+          "perPage": 2,
+          "to": "1ecb023e-7ec0-6d5c-a477-0242ac170008"
+        }
+      },
+      "jsonapi": {
+        "version": "1.0"
+      },
+      "links": {
+        "first": "https://www.ankorstore.com/api/v1/orders?include=&page%5Blimit%5D=2",
+        "next": "https://www.ankorstore.com/api/v1/orders?include=&page%5Bafter%5D=797910&page%5Blimit%5D=2",
+        "prev": "https://www.ankorstore.com/api/v1/orders?include=&page%5Bbefore%5D=904234&page%5Blimit%5D=2"
+      },
+      "data": [
+        {
+          "type": "orders",
+          "id": "123e4567-e89b-12d3-a456-426614174000",
+          "attributes": {
+            "masterOrderId": "7ad5afec-c558-4d8f-9cc4-dac87c50c9d7",
+            "status": "invoiced",
+            "reference": 3434273911,
+            "brandCurrency": "EUR",
+            "brandNetAmount": 20596,
+            "brandTotalAmount": 23405,
+            "brandTotalAmountVat": 0,
+            "brandTotalAmountWithVat": 23405,
+            "brandRejectReason": null,
+            "retailerRejectReason": null,
+            "retailerCancellationRequestReason": null,
+            "billingName": "Charles Attan",
+            "billingOrganisationName": "Jumbo",
+            "billingStreet": "Kortricklaan 101",
+            "billingPostalCode": "8121 GW",
+            "billingCity": "Arnhem",
+            "billingCountryCode": "NL",
+            "submittedAt": "2022-03-15T10:05:09+00:00",
+            "shippedAt": "2022-03-17T15:05:19+00:00",
+            "brandPaidAt": null,
+            "createdAt": "2022-03-13T16:36:24+00:00",
+            "updatedAt": "2022-03-31T11:57:13+00:00",
+            "shippingMethod": "ankorstore"
+          },
+          "relationships": {
+            "retailer": {
+              "data": {
+                "type": "retailers",
+                "id": "1ecba0f4-adf0-6fbe-badf-9eb2e4c4d56c"
+              }
+            },
+            "billingItems": {
+              "data": [
+                {
+                  "type": "billing-items",
+                  "id": "1ece8a8c-55b9-63c6-95c3-0242ac160007"
+                }
+              ]
+            },
+            "orderItems": {
+              "data": [
+                {
+                  "type": "order-items",
+                  "id": "1ece8a8c-73ad-6ae4-a4ab-0242ac160007"
+                },
+                {
+                  "type": "order-items",
+                  "id": "1ece8a8c-623e-6ccc-aa2e-0242ac160007"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "orders",
+          "id": "1ecb023e-7ec0-6d5c-a477-0242ac170007",
+          "attributes": {
+            "masterOrderId": "ef19dab7-a89e-44c7-82c2-554df38e8ba4",
+            "status": "ankor_confirmed",
+            "reference": 3434273911,
+            "brandCurrency": "EUR",
+            "brandNetAmount": 10229,
+            "brandTotalAmount": 10940,
+            "brandTotalAmountVat": 602,
+            "brandTotalAmountWithVat": 11542,
+            "brandRejectReason": null,
+            "retailerRejectReason": null,
+            "retailerCancellationRequestReason": null,
+            "billingName": "Charles Attan",
+            "billingOrganisationName": "Jumbo",
+            "billingStreet": "Kortricklaan 101",
+            "billingPostalCode": "8121 GW",
+            "billingCity": "Arnhem",
+            "billingCountryCode": "NL",
+            "submittedAt": "2022-03-17T13:19:33+00:00",
+            "shippedAt": null,
+            "brandPaidAt": null,
+            "createdAt": "2022-02-01T14:37:10+00:00",
+            "updatedAt": "2022-03-31T11:56:01+00:00",
+            "shippingMethod": null
+          },
+          "relationships": {
+            "retailer": {
+              "data": {
+                "type": "retailers",
+                "id": "1ecba0f4-adf0-6fbe-badf-9eb2e4c4d56c"
+              }
+            },
+            "billingItems": {
+              "data": [
+                {
+                  "type": "billing-items",
+                  "id": "1ece8a8c-55b9-63c6-95c3-0242ac160007"
+                }
+              ]
+            },
+            "orderItems": {
+              "data": [
+                {
+                  "type": "order-items",
+                  "id": "1ece8a8c-73ad-6ae4-a4ab-0242ac160007"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "meta": {
+      "page": {
+        "from": "123e4567-e89b-12d3-a456-426614174000",
+        "hasMore": true,
+        "perPage": 2,
+        "to": "1ecb023e-7ec0-6d5c-a477-0242ac170008"
+      }
+    },
+    "jsonapi": {
+      "version": "1.0"
+    },
+    "links": {
+      "first": "https://www.ankorstore.com/api/v1/orders?include=&page%5Blimit%5D=2",
+      "next": "https://www.ankorstore.com/api/v1/orders?include=&page%5Bafter%5D=797910&page%5Blimit%5D=2",
+      "prev": "https://www.ankorstore.com/api/v1/orders?include=&page%5Bbefore%5D=904234&page%5Blimit%5D=2"
+    },
+    "data": [
+      {
+        "type": "orders",
+        "id": "123e4567-e89b-12d3-a456-426614174000",
+        "attributes": {
+          "masterOrderId": "7ad5afec-c558-4d8f-9cc4-dac87c50c9d7",
+          "status": "invoiced",
+          "reference": 3434273911,
+          "brandCurrency": "EUR",
+          "brandNetAmount": 20596,
+          "brandTotalAmount": 23405,
+          "brandTotalAmountVat": 0,
+          "brandTotalAmountWithVat": 23405,
+          "brandRejectReason": null,
+          "retailerRejectReason": null,
+          "retailerCancellationRequestReason": null,
+          "billingName": "Charles Attan",
+          "billingOrganisationName": "Jumbo",
+          "billingStreet": "Kortricklaan 101",
+          "billingPostalCode": "8121 GW",
+          "billingCity": "Arnhem",
+          "billingCountryCode": "NL",
+          "submittedAt": "2022-03-15T10:05:09+00:00",
+          "shippedAt": "2022-03-17T15:05:19+00:00",
+          "brandPaidAt": null,
+          "createdAt": "2022-03-13T16:36:24+00:00",
+          "updatedAt": "2022-03-31T11:57:13+00:00",
+          "shippingMethod": "ankorstore"
+        },
+        "relationships": {
+          "retailer": {
+            "data": {
+              "type": "retailers",
+              "id": "1ecba0f4-adf0-6fbe-badf-9eb2e4c4d56c"
+            }
+          },
+          "billingItems": {
+            "data": [
+              {
+                "type": "billing-items",
+                "id": "1ece8a8c-55b9-63c6-95c3-0242ac160007"
+              }
+            ]
+          },
+          "orderItems": {
+            "data": [
+              {
+                "type": "order-items",
+                "id": "1ece8a8c-73ad-6ae4-a4ab-0242ac160007"
+              },
+              {
+                "type": "order-items",
+                "id": "1ece8a8c-623e-6ccc-aa2e-0242ac160007"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "type": "orders",
+        "id": "1ecb023e-7ec0-6d5c-a477-0242ac170007",
+        "attributes": {
+          "masterOrderId": "ef19dab7-a89e-44c7-82c2-554df38e8ba4",
+          "status": "ankor_confirmed",
+          "reference": 3434273911,
+          "brandCurrency": "EUR",
+          "brandNetAmount": 10229,
+          "brandTotalAmount": 10940,
+          "brandTotalAmountVat": 602,
+          "brandTotalAmountWithVat": 11542,
+          "brandRejectReason": null,
+          "retailerRejectReason": null,
+          "retailerCancellationRequestReason": null,
+          "billingName": "Charles Attan",
+          "billingOrganisationName": "Jumbo",
+          "billingStreet": "Kortricklaan 101",
+          "billingPostalCode": "8121 GW",
+          "billingCity": "Arnhem",
+          "billingCountryCode": "NL",
+          "submittedAt": "2022-03-17T13:19:33+00:00",
+          "shippedAt": null,
+          "brandPaidAt": null,
+          "createdAt": "2022-02-01T14:37:10+00:00",
+          "updatedAt": "2022-03-31T11:56:01+00:00",
+          "shippingMethod": null
+        },
+        "relationships": {
+          "retailer": {
+            "data": {
+              "type": "retailers",
+              "id": "1ecba0f4-adf0-6fbe-badf-9eb2e4c4d56c"
+            }
+          },
+          "billingItems": {
+            "data": [
+              {
+                "type": "billing-items",
+                "id": "1ece8a8c-55b9-63c6-95c3-0242ac160007"
+              }
+            ]
+          },
+          "orderItems": {
+            "data": [
+              {
+                "type": "order-items",
+                "id": "1ece8a8c-73ad-6ae4-a4ab-0242ac160007"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "next": {
+    "url": "https://www.ankorstore.com/api/v1/orders?include=&page%5Bafter%5D=797910&page%5Blimit%5D=2"
+  }
+}

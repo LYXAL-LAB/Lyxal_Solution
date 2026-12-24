@@ -259,7 +259,7 @@ site de l'éditeur et par recherche ; les autres datent du 2026-12-01.
 | Mirakl | Commerce en ligne, caisse, places de marché | clé (en-tête Authorization sans préfixe) | https://developer.mirakl.com/ | doc | OpenAPI par API, servie derrière l'authentification du portail (401 le 2026-12-23) | — | places de marché ; adresse propre à chaque opérateur ; reporté au lot C7 bis |
 | Cdiscount Marketplace | Commerce en ligne, caisse, places de marché | OAuth2 | https://dev.cdiscount.com/ | nj | référence publique d'Octopia en pages (developer.octopia-io.net), aucune description lisible par machine trouvée | — | reporté au lot C7 bis |
 | leboncoin (pro) | Commerce en ligne, caisse, places de marché | à vérifier | https://developers.leboncoin.fr/ | nj | à vérifier | — | API réservée aux partenaires ; reporté au lot C7 bis |
-| Ankorstore | Commerce en ligne, caisse, places de marché | OAuth2 client_credentials | https://ankorstore.github.io/api-docs/ | doc | OpenAPI 3.1 inscrite dans la page (124 opérations, CC0 1.0 ; corps JSON:API `application/vnd.api+json`) | webhooks | grossiste en ligne ; reporté au lot C7 bis (type de contenu JSON:API) |
+| Ankorstore | Commerce en ligne, caisse, places de marché | OAuth2 client_credentials | https://ankorstore.github.io/api-docs/ | doc | OpenAPI 3.1 inscrite dans la page (124 opérations, CC0 1.0 ; corps JSON:API `application/vnd.api+json`) | webhooks (HMAC-SHA256) | grossiste en ligne ; lot C7 septies livré (ankorstore : 67 opérations) |
 | Hiboutik | Commerce en ligne, caisse, places de marché | Basic | https://www.hiboutik.com/api | doc | description JSON servie dans chaque compte seulement (Paramètres, API) | webhooks | caisse des commerçants ; adresse `{compte}.hiboutik.com` ; reporté au lot C7 bis |
 | Zelty | Commerce en ligne, caisse, places de marché | jeton | https://api.zelty.fr/ | nj | documentation non joignable sans compte (403 le 2026-12-23) | webhooks | caisse des restaurants ; reporté au lot C7 bis |
 | Lightspeed (caisse) | Commerce en ligne, caisse, places de marché | OAuth2 | https://developers.lightspeedhq.com/ | doc | plusieurs produits et API distincts (Retail R-Series et X-Series, K-Series, eCom), à étudier un par un | webhooks | caisse ; reporté au lot C7 bis |
@@ -491,7 +491,7 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 164 | Mirakl | Commerce en ligne, caisse, places de marché | — | OpenAPI par API, derrière l'authentification du portail | — | 1 : MK |  | très fort | C7 bis reporté (description servie à un compte ; adresse par opérateur) |
 | 165 | PrestaShop | Commerce en ligne, caisse, places de marché | — | webservice XML (pas d'OpenAPI) | modules | 1 : MK |  | très fort | C7 bis reporté (webservice XML) |
 | 166 | WiziShop | Commerce en ligne, caisse, places de marché | — | aucune description publique | — | 1 : MK |  | très fort | C7 bis reporté (aucune description publique) |
-| 167 | Ankorstore | Commerce en ligne, caisse, places de marché | OAuth2 client_credentials | OpenAPI 3.1 (CC0 1.0, JSON:API) | webhooks | 0 : — |  | très fort | C7 bis reporté (type de contenu `application/vnd.api+json` : réglage du générateur à écrire) |
+| 167 | Ankorstore | Commerce en ligne, caisse, places de marché | OAuth2 client_credentials | OpenAPI 3.1 (CC0 1.0, JSON:API) | webhooks (HMAC-SHA256) | 0 : — |  | très fort | lot C7 septies livré (ankorstore : 67 opérations ; bac à sable, abonnements de webhook et exports reportés) |
 | 168 | Boxtal | Transport, expédition, flotte | Basic / jeton | OpenAPI 3.0.1 « API v3 » (sans licence) | webhooks | 0 : — |  | très fort | C7 bis (boxtal : 7 opérations ; souscriptions aux webhooks reportées) |
 | 169 | Hiboutik | Commerce en ligne, caisse, places de marché | Basic | description servie dans chaque compte | webhooks | 0 : — |  | très fort | C7 bis reporté (description servie à un compte) |
 | 170 | Lightspeed (caisse) | Commerce en ligne, caisse, places de marché | OAuth2 | plusieurs API distinctes | webhooks | 0 : — |  | très fort | C7 bis reporté (plusieurs produits à étudier un par un) |
@@ -1034,7 +1034,7 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 707 | SignWell | Signature électronique | — | — | — | 3 : MK PD ZP | 361 | moyen | C39 |
 | 708 | Humanitix | Événements, webinaires, billetterie | — | — | décl. PD 3 | 3 : MK PD ZP | 385 | moyen | C39 |
 | 709 | Less Annoying CRM | CRM, ventes, prospection | — | — | décl. PD 4 | 3 : MK PD ZP | 468 | moyen | C39 |
-| 710 | Livestorm | Événements, webinaires, billetterie | — | — | décl. PD 4 | 3 : MK PD ZP | 433 | moyen | C39 |
+| 710 | Livestorm | Événements, webinaires, billetterie | clé/jeton / OAuth2 | OpenAPI par page de la référence (sans licence, JSON:API) | webhooks sans signature ; décl. PD 4 | 3 : MK PD ZP | 433 | moyen | lot C7 septies livré (livestorm : 41 opérations ; création de webhook reportée) |
 | 711 | Simpro | Projets, tâches, temps | OAuth2 | — | — | 3 : MK NG ZP | 372 | moyen | C39 |
 | 712 | Grain | Messagerie, chat, visio | OAuth2 / clé/jeton | — | décl. PD 9 | 3 : NG PD ZP | 454 | moyen | C39 |
 | 713 | Process Street | Bureautique, notes, tableurs, bases | — | — | décl. PD 3 | 3 : MK PD ZP | 403 | moyen | C39 |

@@ -1,0 +1,38 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "filter_status": [
+      "open"
+    ],
+    "include": "coach"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/workshops",
+    "query": {
+      "filter[status][]": [
+        "open"
+      ],
+      "include": "coach"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/vnd.api+json"
+    },
+    "body": {
+      "errors": [
+        {
+          "status": "404",
+          "code": "not_found"
+        }
+      ]
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

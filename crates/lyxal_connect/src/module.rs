@@ -279,6 +279,13 @@ pub const LEMLIST: EmbeddedPackage = embedded!("lemlist");
 /// enregistrements, index, réglages, synonymes, règles, dictionnaires, recommandations ;
 /// identifiant de l'application et clé d'API en deux en-têtes).
 pub const ALGOLIA: EmbeddedPackage = embedded!("algolia");
+/// Connecteur Livestorm (webinaires : événements, sessions, participants, questions, messages et
+/// enregistrements, équipe ; documents JSON:API ; jeton d'API posé tel quel ou OAuth 2.0).
+pub const LIVESTORM: EmbeddedPackage = embedded!("livestorm");
+/// Connecteur Ankorstore (place de marché de gros, côté marque : catalogue, prix, stocks,
+/// imports, commandes, expéditions, codes promotionnels et versements ; documents JSON:API ;
+/// connexion d'application OAuth 2.0).
+pub const ANKORSTORE: EmbeddedPackage = embedded!("ankorstore");
 /// Webhook entrant générique (réception seule).
 pub const WEBHOOK: EmbeddedPackage = embedded!("webhook");
 
@@ -361,6 +368,8 @@ pub const RELEASE_CONNECTORS: &[EmbeddedPackage] = &[
     FRONT,
     LEMLIST,
     ALGOLIA,
+    LIVESTORM,
+    ANKORSTORE,
 ];
 
 /// Module `lyxal_connect`.

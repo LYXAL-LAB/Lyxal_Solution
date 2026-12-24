@@ -1,0 +1,111 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "name": "WELCOME10",
+    "benefit": {
+      "type": "fixed",
+      "amount": {
+        "value": 1000,
+        "currency": "EUR"
+      }
+    },
+    "minimum_order": {
+      "value": 5000,
+      "currency": "EUR"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/promo-codes",
+    "query": {},
+    "body_json": {
+      "data": {
+        "type": "promo-codes",
+        "attributes": {
+          "name": "WELCOME10",
+          "benefit": {
+            "type": "fixed",
+            "amount": {
+              "value": 1000,
+              "currency": "EUR"
+            }
+          },
+          "minimumOrder": {
+            "value": 5000,
+            "currency": "EUR"
+          }
+        }
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.api+json",
+      "content-type": "application/vnd.api+json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/vnd.api+json"
+    },
+    "body": {
+      "jsonapi": {
+        "version": "exemple",
+        "meta": {}
+      },
+      "data": {
+        "type": "exemple",
+        "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+        "attributes": {
+          "name": "AUTUMN26",
+          "code": "AUTUMN26-K4T2M",
+          "benefit": {},
+          "minimumOrder": {
+            "EUR": 1,
+            "GBP": 1,
+            "SEK": 1
+          },
+          "validUntil": "2026-12-31T23:59:59.000000Z",
+          "status": "active",
+          "createdAt": "2026-01-15T10:00:00Z",
+          "revenue": {
+            "orders": 12,
+            "grossAmount": 1234000,
+            "discountAmount": 98000,
+            "currency": "GBP"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "jsonapi": {
+      "version": "exemple",
+      "meta": {}
+    },
+    "data": {
+      "type": "exemple",
+      "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+      "attributes": {
+        "name": "AUTUMN26",
+        "code": "AUTUMN26-K4T2M",
+        "benefit": {},
+        "minimumOrder": {
+          "EUR": 1,
+          "GBP": 1,
+          "SEK": 1
+        },
+        "validUntil": "2026-12-31T23:59:59.000000Z",
+        "status": "active",
+        "createdAt": "2026-01-15T10:00:00Z",
+        "revenue": {
+          "orders": 12,
+          "grossAmount": 1234000,
+          "discountAmount": 98000,
+          "currency": "GBP"
+        }
+      }
+    }
+  }
+}

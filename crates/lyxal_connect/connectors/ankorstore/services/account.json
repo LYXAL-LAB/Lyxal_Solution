@@ -1,0 +1,172 @@
+{
+  "operations": [
+    {
+      "id": "currency_rate_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les derniers taux de change",
+        "en": "List of latest currency rates"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "currencies",
+          "rates",
+          "latest"
+        ],
+        "headers": {
+          "accept": "application/vnd.api+json"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "external_integration_status_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier l'état de l'intégration d'une plateforme de vente",
+        "en": "Update status of External Integration"
+      },
+      "input": {
+        "fields": {
+          "platform": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "shopify",
+                    "woocommerce",
+                    "prestashop",
+                    "odoo",
+                    "sellsy"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v1",
+          "integration",
+          "external-integrations",
+          "-actions",
+          "update-status"
+        ],
+        "headers": {
+          "accept": "application/vnd.api+json"
+        },
+        "body": {
+          "json": {
+            "platform": "input.platform",
+            "status": "input.status"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "my_config_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la configuration de l'utilisateur connecté",
+        "en": "Configuration for the current user"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "me",
+          "config"
+        ],
+        "headers": {
+          "accept": "application/vnd.api+json"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "user_config_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la configuration d'un utilisateur",
+        "en": "Configuration for the specified user"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "users",
+          "input.id",
+          "config"
+        ],
+        "headers": {
+          "accept": "application/vnd.api+json"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    }
+  ]
+}

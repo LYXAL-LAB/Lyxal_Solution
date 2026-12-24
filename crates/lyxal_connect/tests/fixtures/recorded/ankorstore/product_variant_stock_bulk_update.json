@@ -1,0 +1,62 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "atomic_operations": [
+      {
+        "op": "update",
+        "data": {}
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/operations",
+    "query": {},
+    "body_json": {
+      "atomic:operations": [
+        {
+          "op": "update",
+          "data": {}
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.api+json",
+      "content-type": "application/vnd.api+json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/vnd.api+json"
+    },
+    "body": {
+      "atomic:results": [
+        {
+          "data": {
+            "type": "product-variants",
+            "id": "6b1a9a20-297c-4f26-8f00-70ece7c37ecd",
+            "attributes": {
+              "foo": "bar"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "atomic:results": [
+      {
+        "data": {
+          "type": "product-variants",
+          "id": "6b1a9a20-297c-4f26-8f00-70ece7c37ecd",
+          "attributes": {
+            "foo": "bar"
+          }
+        }
+      }
+    ]
+  }
+}

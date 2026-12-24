@@ -1,0 +1,111 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/master-orders",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.api+json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/vnd.api+json"
+    },
+    "body": {
+      "jsonapi": {
+        "version": "1.0"
+      },
+      "meta": {
+        "page": {
+          "from": "1ee03e6f-86a7-6836-9999-6a8e7ae4b00f",
+          "to": "0ca13de1-8e4b-4e67-a147-185cc5f6f57f",
+          "hasMore": true,
+          "perPage": 15
+        }
+      },
+      "links": {
+        "first": "https://www.ankorstore.com/api/v1/master-orders?page%5Blimit%5D=15",
+        "prev": "https://www.ankorstore.com/api/v1/master-orders?page%5Bbefore%5D=1ee03e6f-86a7-6836-9999-6a8e7ae4b00f&page%5Blimit%5D=15",
+        "next": "https://www.ankorstore.com/api/v1/master-orders?page%5Bafter%5D=0ca13de1-8e4b-4e67-a147-185cc5f6f57f&page%5Blimit%5D=15"
+      },
+      "data": [
+        {
+          "type": "master-orders",
+          "id": "1ee03e6f-86a7-6836-9999-6a8e7ae4b00f",
+          "relationships": {
+            "internalOrder": {
+              "data": {
+                "type": "orders",
+                "id": "1ee03cbd-f11c-64b8-9901-e22795c3e3c4"
+              }
+            }
+          }
+        },
+        {
+          "type": "master-orders",
+          "id": "0ca13de1-8e4b-4e67-a147-185cc5f6f57f",
+          "relationships": {
+            "externalOrder": {
+              "data": {
+                "type": "external-orders",
+                "id": "f47ac10b-58cc-4372-a567-0e02b2c3d479"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "jsonapi": {
+      "version": "1.0"
+    },
+    "meta": {
+      "page": {
+        "from": "1ee03e6f-86a7-6836-9999-6a8e7ae4b00f",
+        "to": "0ca13de1-8e4b-4e67-a147-185cc5f6f57f",
+        "hasMore": true,
+        "perPage": 15
+      }
+    },
+    "links": {
+      "first": "https://www.ankorstore.com/api/v1/master-orders?page%5Blimit%5D=15",
+      "prev": "https://www.ankorstore.com/api/v1/master-orders?page%5Bbefore%5D=1ee03e6f-86a7-6836-9999-6a8e7ae4b00f&page%5Blimit%5D=15",
+      "next": "https://www.ankorstore.com/api/v1/master-orders?page%5Bafter%5D=0ca13de1-8e4b-4e67-a147-185cc5f6f57f&page%5Blimit%5D=15"
+    },
+    "data": [
+      {
+        "type": "master-orders",
+        "id": "1ee03e6f-86a7-6836-9999-6a8e7ae4b00f",
+        "relationships": {
+          "internalOrder": {
+            "data": {
+              "type": "orders",
+              "id": "1ee03cbd-f11c-64b8-9901-e22795c3e3c4"
+            }
+          }
+        }
+      },
+      {
+        "type": "master-orders",
+        "id": "0ca13de1-8e4b-4e67-a147-185cc5f6f57f",
+        "relationships": {
+          "externalOrder": {
+            "data": {
+              "type": "external-orders",
+              "id": "f47ac10b-58cc-4372-a567-0e02b2c3d479"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "next": {
+    "url": "https://www.ankorstore.com/api/v1/master-orders?page%5Bafter%5D=0ca13de1-8e4b-4e67-a147-185cc5f6f57f&page%5Blimit%5D=15"
+  }
+}

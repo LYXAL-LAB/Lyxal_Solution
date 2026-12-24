@@ -38,8 +38,9 @@ nouveaux usages avant la destruction de ses secrets), le **lot C7 quater** (héb
 connecteurs Scaleway, Infomaniak et OVHcloud), le **lot C7 quinquies** (relation client et
 communication : connecteurs Agorapulse, Mailjet et Front ; corrections de sortie et de
 pagination de trois connecteurs du lot C7 quater), le **lot C7 sexies** (prospection et
-recherche : connecteurs lemlist et Algolia), le **lot F3** (sorties et paginations corrigées) et
-le **lot F4** (secrets retirés des réponses) ; la suite est dans
+recherche : connecteurs lemlist et Algolia), le **lot F3** (sorties et paginations corrigées),
+le **lot F4** (secrets retirés des réponses) et le **lot C7 septies** (corps JSON:API du
+générateur ; connecteurs Livestorm et Ankorstore) ; la suite est dans
 [`ROADMAP.md`](ROADMAP.md). Écrire ou publier un connecteur :
 [`CONNECTORS.md`](CONNECTORS.md).
 
@@ -1984,6 +1985,87 @@ versions gardées (jamais livrés), aucun code d'erreur, table ni dépendance aj
 * **Connecteurs corrigés sans régénération** (description changée ou non retéléchargeable) : abby,
   boxtal, bridge, google, hubspot, notion, pennylane, qonto, shopify, slack, yousign.
 
+## Connecteurs du lot C7 septies : webinaires et commerce de gros (JSON:API)
+
+**Corps JSON:API dans le générateur.** Livestorm et Ankorstore parlent JSON:API
+(`application/vnd.api+json`). Ce que le format déclaré et le Rust savaient déjà faire : type de
+contenu écrit dans `http.headers`, réponse `application/vnd.api+json` lue comme du JSON,
+paramètres à crochets (`page[...]`, `filter[...]`, `fields[...]`), `include`, suite par
+`links.next` (`next_url`), `errors[]` par `json_pointer`. Il manquait trois choses au seul
+générateur, sans réglage nouveau :
+
+* **corps d'une ressource à plat** : `{ data: { type, id, attributes, relationships } }` devient
+  une entrée par attribut et par relation ; l'enveloppe est écrite dans le gabarit du corps.
+  `type` est fixé quand la description n'admet qu'une valeur ; `id` est lié au dernier segment du
+  chemin d'un `PATCH` (JSON:API exige l'égalité), sinon c'est une entrée. Un document d'une autre
+  forme (liste de ressources, union, opérations atomiques, nom partagé par un attribut et une
+  relation) **garde son enveloppe**, et le rapport le dit : la mettre à plat perdrait des données
+  ou demanderait une mécanique propre à chaque service ;
+* **en-tête `content-type`** `application/vnd.api+json` déclaré pour ces corps (`415` sinon) ;
+* **réponse entière** quand elle porte des ressources liées (`included` décrit, ou paramètre
+  `include` déclaré) : réduite à `data`, elle les perdrait ; la suite des pages compte dans `/data`.
+
+`[inputs.list_query]` accepte en plus un nom à crochets (`"page[number]"`). Limite : une entrée
+facultative absente est omise du corps et `null` vaut absent, comme pour tout corps déclaré : un
+attribut ne peut pas être effacé en envoyant `null`. Preuves : service `workshops` de
+`test_openapi` (4 opérations, 6 cas rejoués), essais `LotC7Septies` du générateur ; les
+connecteurs dont la description est dans le dépôt sont régénérés à l'identique.
+
+Deux connecteurs **générés** puis relus (points de `coverage.md` cochés), en version `0.1.0`.
+Aucun compte créé, aucune API appelée : essais réels à l'étape finale. Un cas enregistré par
+opération (plus un `404` et un `429` par service), rejoué par `tests/it/execute.rs`
+(`recorded_cases_lot_c7_septies`) ; données et opérations jouées par
+`tests/connectors/<id>.test.surql`. Livestorm ne déclare aucune licence : sa description n'est
+**pas recopiée** (empreinte dans `coverage.md`). Celle d'Ankorstore, sous CC0 1.0, est recopiée
+avec le texte de la licence (`specs/ankorstore/`) ; deux modifications y sont notées dans
+`generate.toml` : chemins de l'import de produits préfixés par celui de leur serveur, exemples
+semblables à un jeton, à un secret ou à une carte remplacés.
+
+| Connecteur | Description | Authentification | Opérations | Points propres |
+| :--- | :--- | :--- | :--- | :--- |
+| `livestorm` | 41 blocs OpenAPI des pages de la référence (`developers.livestorm.co/reference`), réunis, sans licence | Jeton d'API posé tel quel dans `Authorization` (`token_template = "{token}"`), ou OAuth 2.0 par code avec PKCE (`app.livestorm.co`) | 41 dans 7 services (compte 4 ; événements 12 ; sessions 15 ; personnes 3 ; équipe 3 ; tâches 2 ; webhooks 2), dont le « qui suis-je » `organization_whoami` écrit à la main (`GET /organization`) ; 1 exclue | 23 lectures, 18 écritures ; 13 listes par `page[number]` suivi de `/meta/next_page` ; erreurs lues dans le statut ; 5 appels par seconde ; `me_get` réservée par Livestorm à une connexion OAuth |
+| `ankorstore` | OpenAPI 3.1 inscrite dans `ankorstore.github.io/api-docs/`, CC0 1.0, recopiée | OAuth 2.0 `client_credentials` (`www.ankorstore.com/oauth/token`, portée `*`), production seulement | 67 dans 7 services (compte 4 ; marque 15 ; catalogue 18 ; commandes 11 ; expéditions 11 ; stocks 5 ; webhooks 3), dont le « qui suis-je » `brand_whoami` écrit à la main (`GET /api/v1/brands/me`, première marque du compte) ; 58 exclues, dont 43 dépréciées | 38 lectures, 29 écritures ; listes par `links.next`, versements par décalage et total ; erreurs sur `/errors/0/code` ; 6 appels par seconde (24 000 par heure) ; déclencheur `events` |
+
+**Secrets.** Livestorm : le lien de connexion personnel d'un participant (`connection_link`) et le
+code d'accès d'un événement (`password_key`) sont retirés à toute profondeur (`output.redact`) ;
+les adresses d'enregistrement (`url` de `session_recording_list` et des ressources liées de
+`session_get`) aussi, ainsi que l'adresse de rappel de `webhook_list` ; `url_expires_in`, qui
+règle la durée d'une adresse d'enregistrement, n'est pas une entrée ; `room_link` et
+`registration_link`, pages publiques d'un événement, sont rendus. Le cas enregistré
+`session_get.recordings.json` (ressources liées) prouve ce dernier retrait. Ankorstore :
+`clientSecret`, `signingSecret`, `webhookUrl`, `downloadUrl`, `downloadLink` et `labelUrl` retirés
+partout ; le lien de suivi public d'un colis est rendu.
+
+**Exclusions par les réglages.** Livestorm : création d'un webhook (reçoit une adresse de rappel,
+appels reçus sans signature documentée). Ankorstore (15) : codes de vérification d'une adresse
+électronique (2), inscription d'une marque (3) et inscriptions extérieures (1), création et
+modification d'un abonnement de webhook (2 : adresse de rappel, secret de signature rendu),
+commande de test (1), réglages de la plateforme (1), téléchargement d'un export de facturation (1),
+médias de la logistique (4, authentification par cookie du site).
+
+**Déclencheurs.** `ankorstore` → `events` : webhook saisi, HMAC-SHA256 du corps dans l'en-tête
+`signature`, secret affiché par Ankorstore et saisi, identifiant `/meta/event/id`, type
+`/meta/event/type`. `livestorm` : aucun, ses webhooks ne sont pas signés.
+
+Points **à confirmer aux essais réels** : Livestorm — échange du code (PKCE et corps en formulaire),
+droits d'un jeton sans portée « identité » sur `GET /organization`, débit par palier, types de
+contenu réels ; Ankorstore — portée `*`, signature reçue (hexadécimal documenté), fin des listes,
+statut des opérations atomiques (`POST /api/v1/operations`), débit horaire.
+
+## Décisions prises au lot C7 septies, absentes du plan (validées par le CTO le 2026-12-24 (délégation))
+
+| Sujet | Décision |
+| :--- | :--- |
+| Corps JSON:API | Mis à plat automatiquement pour une seule ressource, sans réglage ; enveloppe gardée pour toute autre forme |
+| `id` d'un `PATCH` | Lié au segment du chemin, jamais demandé deux fois |
+| Réponse à ressources liées | Rendue entière dès que `included` est décrit ou que `include` est un paramètre |
+| Livestorm, adresses publiques | `room_link` et `registration_link` rendus ; lien personnel, code d'accès et enregistrements retirés |
+| Livestorm, webhooks | Lecture et suppression gardées, création exclue, aucun déclencheur |
+| Ankorstore, « qui suis-je » | Première marque du compte, identifiant et nom seulement ; plusieurs marques possibles pour un même compte |
+| Ankorstore, périmètre | Production seulement ; `POST /api/v1/orders/{order}/shipping-quotes` gardé en écriture (il crée un devis) |
+| Ankorstore, étiquettes | `labelUrl` retiré : l'étiquette d'un colis se télécharge sur le site jusqu'au transfert d'un fichier par Rust |
+| Catégories | Existantes seulement : `events` et `marketing` (Livestorm), `ecommerce` (Ankorstore) |
+
 ## Connecteurs du lot C7 sexies : prospection et recherche
 
 Deux connecteurs **générés** par `scripts/connect/generate.py` depuis une description publique,
@@ -2204,7 +2286,6 @@ Services étudiés au lot C7 quinquies **reportés** (ROADMAP, « Compléments d
 | Crisp | Référence de l'API REST v1 (`docs.crisp.chat/references/rest-api/v1/`) en pages HTML ; aucune description lisible par machine |
 | Mention | Documentation de l'API (`dev.mention.com`) en pages HTML ; aucune description lisible par machine |
 | Batch | Documentation en pages GitBook (Markdown) ; aucune description OpenAPI publiée |
-| Livestorm | Description servie par fragments dans chaque page de la référence (ReadMe), le téléchargement entier répond `404` ; corps au format JSON:API (même réglage du générateur à écrire que pour Ankorstore) |
 | Agorapulse, compléments | Médias d'une publication (adresse de téléversement signée : chemin Rust à écrire) ; webhooks `PUBLISHING_POST` et `INBOX_ITEM` (signature HMAC-SHA256 dans `X-Hook-Signature`, vérifiable par la vérification `hmac` existante) : la description ne décrit aucun point d'abonnement, déclencheur à écrire quand la forme est connue |
 | Mailjet, compléments | Webhooks d'événements (`eventcallbackurl`) : abonnement à tenir en Rust comme `brevo_webhook` (adresse de rappel portant le secret) ; Parse API ; Content API (`openapi-passport.yaml` : gabarits et images, jetons d'accès à exclure, envois multipart) ; API SMS (autre hôte, jeton Bearer) ; import CSV (API DATA) ; vérification de liste ; région des États-Unis en étiquette d'adresse ; déclencheurs par interrogation (`message_list`, `contact_list`) |
 | Front, compléments | Pièces jointes (multipart) et téléchargements binaires ; exports d'activité ; création et modification d'un canal ; API des canaux d'application (`channel-api`) et des modules d'extension ; webhooks d'application et de règle (signature `X-Front-Signature`) ; déclencheur par interrogation des événements (`event_list`) |
@@ -2233,7 +2314,7 @@ pagination sans liste d'éléments désignée.
 
 | Point | Décision |
 | :--- | :--- |
-| Périmètre du lot | Trois connecteurs livrés (Agorapulse, Mailjet, Front) sur dix services étudiés ; Aircall, Crisp, Mention et Batch n'ont aucune description lisible par machine, Livestorm demande un réglage JSON:API, lemlist et Algolia sont livrés au lot C7 sexies |
+| Périmètre du lot | Trois connecteurs livrés (Agorapulse, Mailjet, Front) sur dix services étudiés ; Aircall, Crisp, Mention et Batch n'ont aucune description lisible par machine, Livestorm est livré au lot C7 septies, lemlist et Algolia au lot C7 sexies |
 | Catégories | Aucune catégorie nouvelle : `marketing` et `communication` (Agorapulse), `email` et `marketing` (Mailjet), `communication` (Front) |
 | Corrections du lot C7 quater | Faites par les réglages des trois connecteurs, versions gardées en `0.1.0` ; heuristiques du générateur corrigées dans un lot propre (lot F3) |
 | Générateur, cas d'une liste déclarée | Quand `[output.operations]` déclare le pointeur d'une liste paginée et que l'exemple de réponse n'y porte pas une liste (Infomaniak : `data` booléen), le cas enregistré y met une liste (l'objet d'exemple, sinon vide), noté dans le rapport ; essai unitaire ; aucun autre connecteur concerné |
@@ -2256,7 +2337,7 @@ pagination sans liste d'éléments désignée.
 | Front, recherche | `conversation_search` (chemin terminé par la requête) déclarée liste paginée par les réglages |
 | Front, noms | Noms stables écrits à la relecture (`…_add` pour un rattachement, `…_create` pour une création sous une ressource) |
 | Exemples des cas | Adresses, noms et identifiants d'exemple remplacés (`[cases.replace]` : 10 textes pour Mailjet, 27 pour Front, dont les jetons de page, les empreintes d'exemple et une fin de ligne finale que le nettoyage de l'entrée retire) |
-| Signalé, rien d'écrit | Corps JSON:API (Livestorm, Ankorstore) ; téléversement par adresse signée (Agorapulse) ; abonnement de webhook à adresse de rappel (Mailjet) ; limite de 4 096 caractères des textes sans longueur déclarée ; heuristiques de sortie et de pagination du générateur |
+| Signalé, rien d'écrit | Téléversement par adresse signée (Agorapulse) ; abonnement de webhook à adresse de rappel (Mailjet) ; limite de 4 096 caractères des textes sans longueur déclarée ; heuristiques de sortie et de pagination du générateur |
 
 ## Connecteurs du lot C7 quater : hébergeurs français
 
@@ -2532,7 +2613,6 @@ raison :
 
 | Service | Raison du report |
 | :--- | :--- |
-| Ankorstore | Description OpenAPI 3.1 publique (CC0 1.0, 124 opérations) et moyen existant, mais corps au format JSON:API (`Content-Type: application/vnd.api+json`) : le paquet sait le déclarer, le générateur ne l'écrit pas (réglage à ajouter, testé, puis connecteur généré) ; non fait à ce lot |
 | Mirakl | Descriptions OpenAPI servies derrière l'authentification du portail (`401`) ; adresse propre à chaque opérateur (adresse libre) |
 | Mondial Relay, Chronopost | Webservices SOAP / XML : hors des formats du paquet |
 | PrestaShop | Webservice XML de la boutique du marchand, sans OpenAPI ; adresse libre |
@@ -2549,7 +2629,7 @@ raison :
 
 | Point | Décision |
 | :--- | :--- |
-| Périmètre du lot | Trois connecteurs livrés sur quinze services visés : les autres sont reportés avec leur raison plutôt que décrits de mémoire ou livrés à moitié ; Ankorstore, faisable, attend un réglage du générateur |
+| Périmètre du lot | Trois connecteurs livrés sur quinze services visés : les autres sont reportés avec leur raison plutôt que décrits de mémoire ou livrés à moitié ; Ankorstore est livré au lot C7 septies |
 | Catégories | Deux catégories nouvelles, `logistics` (Sendcloud, Boxtal) et `events` (Weezevent), avec leurs libellés français et anglais (`seeds/connect_i18n.surql`) : aucune catégorie existante ne les désignait |
 | Générateur, moyen `basic` | Les cas d'un moyen `basic` attendent `Authorization: Basic` (identifiant et mot de passe fictifs `identifiant-essai` et `mot-de-passe-essai`) et le banc de rejeu ouvre la connexion avec eux (`tests/it/execute.rs`) : aucun connecteur généré n'avait encore ce moyen pour ses cas ; essai unitaire ajouté ; ni le format de paquet ni le code d'exécution ne changent |
 | Générateur, types déclarés ensemble | Un schéma `type: [string, object]` (OpenAPI 3.1) dont un type est un scalaire est contrôlé par `allowed_types` sur les types déclarés ; il était ramené à « la forme la plus large », bornée par sa taille sérialisée, ce qui refusait le scalaire (corps d'une réponse journalisée de Sendcloud : texte ou objet) ; un `null` écrit sans guillemets dans la liste (`["string", null]`, Weezevent) est lu comme `"null"` ; objet ou liste seuls : inchangé ; essai unitaire ; génération des autres connecteurs identique (contrôlée par `check_connectors.py`) |

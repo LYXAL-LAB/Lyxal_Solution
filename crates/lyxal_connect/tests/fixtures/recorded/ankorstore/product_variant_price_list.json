@@ -1,0 +1,98 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "filter_id": [
+      "3571bdc1-fa01-44fa-9342-d99bd1c2befa",
+      "4271bdc1-fa01-44fa-9342-d99bd1c2befa"
+    ]
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/product-variant-prices",
+    "query": {
+      "filter[id][]": [
+        "3571bdc1-fa01-44fa-9342-d99bd1c2befa",
+        "4271bdc1-fa01-44fa-9342-d99bd1c2befa"
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.api+json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/vnd.api+json"
+    },
+    "body": {
+      "data": [
+        {
+          "type": "product-variant-prices",
+          "id": "3571bdc1-fa01-44fa-9342-d99bd1c2befa",
+          "attributes": {
+            "original_wholesale_price": {
+              "amount": 2000,
+              "currency": "EUR"
+            },
+            "wholesale_price": {
+              "amount": 1800,
+              "currency": "EUR"
+            },
+            "discount_rate": 10
+          }
+        },
+        {
+          "type": "product-variant-prices",
+          "id": "4271bdc1-fa01-44fa-9342-d99bd1c2befa",
+          "attributes": {
+            "original_wholesale_price": {
+              "amount": 1500,
+              "currency": "EUR"
+            },
+            "wholesale_price": {
+              "amount": 1500,
+              "currency": "EUR"
+            },
+            "discount_rate": 0
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "product_variant_prices": [
+      {
+        "type": "product-variant-prices",
+        "id": "3571bdc1-fa01-44fa-9342-d99bd1c2befa",
+        "attributes": {
+          "original_wholesale_price": {
+            "amount": 2000,
+            "currency": "EUR"
+          },
+          "wholesale_price": {
+            "amount": 1800,
+            "currency": "EUR"
+          },
+          "discount_rate": 10
+        }
+      },
+      {
+        "type": "product-variant-prices",
+        "id": "4271bdc1-fa01-44fa-9342-d99bd1c2befa",
+        "attributes": {
+          "original_wholesale_price": {
+            "amount": 1500,
+            "currency": "EUR"
+          },
+          "wholesale_price": {
+            "amount": 1500,
+            "currency": "EUR"
+          },
+          "discount_rate": 0
+        }
+      }
+    ]
+  }
+}

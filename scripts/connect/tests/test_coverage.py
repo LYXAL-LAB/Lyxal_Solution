@@ -47,12 +47,12 @@ class ReportTest(unittest.TestCase):
         self.assertEqual(report["spec_version"], "2026.12.1")
         self.assertEqual(report["spec_kind"], "OpenAPI 3.1.0")
         self.assertRegex(report["spec_fingerprint"], r"^sha256:[0-9a-f]{64}$")
-        self.assertEqual(report["connector_version"], "0.1.1")
-        self.assertEqual((report["generated"], report["excluded"]), (18, 4))
-        self.assertEqual(len(report["rows"]), 18)
+        self.assertEqual(report["connector_version"], "0.1.2")
+        self.assertEqual((report["generated"], report["excluded"]), (22, 4))
+        self.assertEqual(len(report["rows"]), 22)
         self.assertEqual(report["unchecked"], [])
         self.assertGreater(report["checked"], 0)
-        self.assertTrue(report["changes"][0].startswith("Version `0.1.1`"))
+        self.assertTrue(report["changes"][0].startswith("Version `0.1.2`"))
 
     def test_nested_parentheses_of_the_input_kind(self):
         report = coverage.read_report((CONNECT / "connectors" / "test_graphql" / "coverage.md").read_text(encoding="utf-8"))
@@ -91,9 +91,9 @@ class CatalogueTest(unittest.TestCase):
             self.assertIn(name, data["families"])
         openapi = next(c for c in data["connectors"] if c["id"] == "test_openapi")
         self.assertTrue(openapi["generated"])
-        self.assertEqual(openapi["operations"], 18)
-        self.assertEqual(openapi["operations_with_case"], 18)
-        self.assertEqual(openapi["services"], {"account": 8, "billing": 5, "clients": 5})
+        self.assertEqual(openapi["operations"], 22)
+        self.assertEqual(openapi["operations_with_case"], 22)
+        self.assertEqual(openapi["services"], {"account": 8, "billing": 5, "clients": 5, "workshops": 4})
         self.assertEqual(openapi["source"]["path"], "../../tests/fixtures/openapi/test_openapi.json")
         http = next(c for c in data["connectors"] if c["id"] == "http")
         self.assertFalse(http["generated"])
@@ -103,7 +103,7 @@ class CatalogueTest(unittest.TestCase):
         code, text = run(["--root", str(CONNECT)])
         self.assertEqual(code, 0)
         self.assertIn("# Tableau de bord du catalogue de lyxal_connect", text)
-        self.assertIn("| `test_openapi` | `0.1.1` | Atelier d'essai (OpenAPI 3.1.0) | `2026.12.1` |", text)
+        self.assertIn("| `test_openapi` | `0.1.2` | Atelier d'essai (OpenAPI 3.1.0) | `2026.12.1` |", text)
         # Ligne de la famille OpenAPI : nombres du catalogue réel, qui grandit à chaque lot
         self.assertRegex(text, r"\| OpenAPI \| \d+ \| \d+ \| \d+ \| \d+ \|")
         self.assertIn("## Anomalies\n\nAucune.", text)
@@ -141,22 +141,22 @@ class CatalogueTest(unittest.TestCase):
             code, text = run(["--root", str(root)])
             self.assertEqual(code, 1)
             self.assertIn("* `test_stone` : connecteur généré sans rapport coverage.md", text)
-            self.assertIn("| `test_openapi` | `0.1.1` | Atelier d'essai (OpenAPI 3.1.0) | `2026.12.1` | `non notée` |", text)
+            self.assertIn("| `test_openapi` | `0.1.2` | Atelier d'essai (OpenAPI 3.1.0) | `2026.12.1` | `non notée` |", text)
 
     def test_version_and_count_mismatch(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = module_copy(Path(temporary), ["test_openapi"])
             header_file = root / "connectors" / "test_openapi" / "connector.json"
             header = json.loads(header_file.read_text(encoding="utf-8"))
-            header["version"] = "0.1.2"
+            header["version"] = "0.1.3"
             header_file.write_text(json.dumps(header), encoding="utf-8")
             service = root / "connectors" / "test_openapi" / "services" / "account.json"
             content = json.loads(service.read_text(encoding="utf-8"))
             content["operations"] = content["operations"][1:]
             service.write_text(json.dumps(content), encoding="utf-8")
             anomalies = coverage.catalogue(root)["connectors"][0]["anomalies"]
-            self.assertIn("version du rapport `0.1.1` différente du paquet `0.1.2`", anomalies)
-            self.assertIn("rapport : 18 générées et 0 gardées, paquet : 17 opérations", anomalies)
+            self.assertIn("version du rapport `0.1.2` différente du paquet `0.1.3`", anomalies)
+            self.assertIn("rapport : 22 générées et 0 gardées, paquet : 21 opérations", anomalies)
 
     def test_unreadable_package(self):
         with tempfile.TemporaryDirectory() as temporary:

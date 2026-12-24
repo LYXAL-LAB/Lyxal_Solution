@@ -1,0 +1,92 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "id": "exemple",
+    "include": "recordings"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/sessions/exemple",
+    "query": {
+      "include": "recordings"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "accept": "application/vnd.api+json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/vnd.api+json"
+    },
+    "body": {
+      "data": {
+        "attributes": {
+          "attendees_count": 0,
+          "breakout_room_parent_session_id": null,
+          "canceled_at": 0,
+          "created_at": 1779785636,
+          "duration": null,
+          "ended_at": 0,
+          "estimated_started_at": 1810684800,
+          "event_id": "3342fca3-9c7e-4286-8d17-2d7abc298425",
+          "name": "Gamma Quadrant",
+          "registrants_count": 0,
+          "room_link": "https://app.livestorm.co/p/3342fca3-9c7e-4286-8d17-2d7abc298425/live?s=9e2f95a5-0f76-475e-9fdf-3c91ca9c28fb",
+          "started_at": 0,
+          "status": "draft",
+          "timezone": "Europe/Paris",
+          "updated_at": 1779785636
+        },
+        "id": "9e2f95a5-0f76-475e-9fdf-3c91ca9c28fb",
+        "type": "sessions"
+      },
+      "included": [
+        {
+          "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+          "type": "media",
+          "attributes": {
+            "url": "https://fichiers.exemple.test/enregistrement.mp4?signature=jeton-exemple",
+            "file_name": "enregistrement.mp4",
+            "file_size": 12
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "data": {
+      "attributes": {
+        "attendees_count": 0,
+        "breakout_room_parent_session_id": null,
+        "canceled_at": 0,
+        "created_at": 1779785636,
+        "duration": null,
+        "ended_at": 0,
+        "estimated_started_at": 1810684800,
+        "event_id": "3342fca3-9c7e-4286-8d17-2d7abc298425",
+        "name": "Gamma Quadrant",
+        "registrants_count": 0,
+        "room_link": "https://app.livestorm.co/p/3342fca3-9c7e-4286-8d17-2d7abc298425/live?s=9e2f95a5-0f76-475e-9fdf-3c91ca9c28fb",
+        "started_at": 0,
+        "status": "draft",
+        "timezone": "Europe/Paris",
+        "updated_at": 1779785636
+      },
+      "id": "9e2f95a5-0f76-475e-9fdf-3c91ca9c28fb",
+      "type": "sessions"
+    },
+    "included": [
+      {
+        "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+        "type": "media",
+        "attributes": {
+          "file_name": "enregistrement.mp4",
+          "file_size": 12
+        }
+      }
+    ]
+  }
+}

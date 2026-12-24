@@ -1,0 +1,197 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "filter_id": [
+      "3571bdc1-fa01-44fa-9342-d99bd1c2befa",
+      "4271bdc1-fa01-44fa-9342-d99bd1c2befa"
+    ],
+    "filter_product_id": [
+      "2291bdc1-bc01-44fa-9342-d95bd1c2befa",
+      "4271bdc1-fa11-54fa-9242-d99bd1c2befb"
+    ],
+    "filter_sku": "MY-SKU12,MY-SKU34",
+    "filter_ian": "1924859325863,1924859325867"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/product-variants",
+    "query": {
+      "filter[id][]": [
+        "3571bdc1-fa01-44fa-9342-d99bd1c2befa",
+        "4271bdc1-fa01-44fa-9342-d99bd1c2befa"
+      ],
+      "filter[productId][]": [
+        "2291bdc1-bc01-44fa-9342-d95bd1c2befa",
+        "4271bdc1-fa11-54fa-9242-d99bd1c2befb"
+      ],
+      "filter[sku]": "MY-SKU12,MY-SKU34",
+      "filter[ian]": "1924859325863,1924859325867"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.api+json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/vnd.api+json"
+    },
+    "body": {
+      "meta": {
+        "page": {
+          "from": "3571bdc1-fa01-44fa-9342-d99bd1c2befa",
+          "hasMore": true,
+          "perPage": 2,
+          "to": "4271bdc1-fa01-44fa-9342-d99bd1c2befa"
+        }
+      },
+      "jsonapi": {
+        "version": "1.0"
+      },
+      "links": {
+        "first": "https://www.ankorstore.com/api/v1/product-variants?include=&page%5Blimit%5D=2",
+        "next": "https://www.ankorstore.com/api/v1/product-variants?include=&page%5Bafter%5D=4271bdc1-fa01-44fa-9342-d99bd1c2befa&page%5Blimit%5D=2",
+        "prev": "https://www.ankorstore.com/api/v1/product-variants?include=&page%5Bbefore%5D=3571bdc1-fa01-44fa-9342-d99bd1c2befa&page%5Blimit%5D=2"
+      },
+      "data": [
+        {
+          "type": "productVariant",
+          "id": "3571bdc1-fa01-44fa-9342-d99bd1c2befa",
+          "attributes": {
+            "name": "Test Product Variant",
+            "sku": "Product-Variant-001",
+            "ian": "1924859325863",
+            "createdAt": "2020-08-27T14:29:15.000000Z",
+            "updatedAt": "2021-10-04T12:03:31.000000Z",
+            "archivedAt": null,
+            "retailPrice": 800,
+            "wholesalePrice": 500,
+            "originalWholesalePrice": 500,
+            "availableQuantity": 125,
+            "reservedQuantity": 25,
+            "stockQuantity": 150,
+            "isAlwaysInStock": false,
+            "inventoryPolicy": "deny"
+          },
+          "relationships": {
+            "product": {
+              "data": {
+                "type": "product",
+                "id": "4271bdc1-fa11-54fa-9242-d99bd1c2befb"
+              }
+            }
+          }
+        },
+        {
+          "type": "productVariant",
+          "id": "4271bdc1-fa01-44fa-9342-d99bd1c2befa",
+          "attributes": {
+            "name": "Another test Product Variant",
+            "sku": "Product-Variant-002",
+            "ian": "1924859325867",
+            "createdAt": "2020-08-27T14:29:15.000000Z",
+            "updatedAt": "2021-10-04T12:03:31.000000Z",
+            "archivedAt": null,
+            "retailPrice": 800,
+            "wholesalePrice": 500,
+            "originalWholesalePrice": 500,
+            "availableQuantity": 125,
+            "reservedQuantity": 25,
+            "stockQuantity": 150,
+            "isAlwaysInStock": false,
+            "inventoryPolicy": "continue"
+          },
+          "relationships": {
+            "product": {
+              "data": {
+                "type": "product",
+                "id": "2291bdc1-bc01-44fa-9342-d95bd1c2befa"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "meta": {
+      "page": {
+        "from": "3571bdc1-fa01-44fa-9342-d99bd1c2befa",
+        "hasMore": true,
+        "perPage": 2,
+        "to": "4271bdc1-fa01-44fa-9342-d99bd1c2befa"
+      }
+    },
+    "jsonapi": {
+      "version": "1.0"
+    },
+    "links": {
+      "first": "https://www.ankorstore.com/api/v1/product-variants?include=&page%5Blimit%5D=2",
+      "next": "https://www.ankorstore.com/api/v1/product-variants?include=&page%5Bafter%5D=4271bdc1-fa01-44fa-9342-d99bd1c2befa&page%5Blimit%5D=2",
+      "prev": "https://www.ankorstore.com/api/v1/product-variants?include=&page%5Bbefore%5D=3571bdc1-fa01-44fa-9342-d99bd1c2befa&page%5Blimit%5D=2"
+    },
+    "data": [
+      {
+        "type": "productVariant",
+        "id": "3571bdc1-fa01-44fa-9342-d99bd1c2befa",
+        "attributes": {
+          "name": "Test Product Variant",
+          "sku": "Product-Variant-001",
+          "ian": "1924859325863",
+          "createdAt": "2020-08-27T14:29:15.000000Z",
+          "updatedAt": "2021-10-04T12:03:31.000000Z",
+          "archivedAt": null,
+          "retailPrice": 800,
+          "wholesalePrice": 500,
+          "originalWholesalePrice": 500,
+          "availableQuantity": 125,
+          "reservedQuantity": 25,
+          "stockQuantity": 150,
+          "isAlwaysInStock": false,
+          "inventoryPolicy": "deny"
+        },
+        "relationships": {
+          "product": {
+            "data": {
+              "type": "product",
+              "id": "4271bdc1-fa11-54fa-9242-d99bd1c2befb"
+            }
+          }
+        }
+      },
+      {
+        "type": "productVariant",
+        "id": "4271bdc1-fa01-44fa-9342-d99bd1c2befa",
+        "attributes": {
+          "name": "Another test Product Variant",
+          "sku": "Product-Variant-002",
+          "ian": "1924859325867",
+          "createdAt": "2020-08-27T14:29:15.000000Z",
+          "updatedAt": "2021-10-04T12:03:31.000000Z",
+          "archivedAt": null,
+          "retailPrice": 800,
+          "wholesalePrice": 500,
+          "originalWholesalePrice": 500,
+          "availableQuantity": 125,
+          "reservedQuantity": 25,
+          "stockQuantity": 150,
+          "isAlwaysInStock": false,
+          "inventoryPolicy": "continue"
+        },
+        "relationships": {
+          "product": {
+            "data": {
+              "type": "product",
+              "id": "2291bdc1-bc01-44fa-9342-d95bd1c2befa"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "next": {
+    "url": "https://www.ankorstore.com/api/v1/product-variants?include=&page%5Bafter%5D=4271bdc1-fa01-44fa-9342-d99bd1c2befa&page%5Blimit%5D=2"
+  }
+}

@@ -11,7 +11,8 @@
   "tags": [
     { "name": "Clients" },
     { "name": "Factures" },
-    { "name": "Compte" }
+    { "name": "Compte" },
+    { "name": "Ateliers" }
   ],
   "components": {
     "securitySchemes": {
@@ -470,6 +471,350 @@
         "summary": "Old client list",
         "deprecated": true,
         "responses": { "200": { "description": "Liste" } }
+      }
+    },
+    "/v1/workshops": {
+      "get": {
+        "tags": ["Ateliers"],
+        "operationId": "listWorkshops",
+        "summary": "List workshops",
+        "parameters": [
+          { "name": "page[limit]", "in": "query", "schema": {"type": "integer", "minimum": 1, "maximum": 50} },
+          { "name": "page[after]", "in": "query", "schema": {"type": "string", "maxLength": 200} },
+          {
+            "name": "filter[status][]",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "maxItems": 3,
+              "items": { "type": "string", "enum": ["draft", "open", "closed"] }
+            },
+            "example": ["open"]
+          },
+          {
+            "name": "include",
+            "in": "query",
+            "schema": { "type": "string", "enum": ["coach"] },
+            "example": "coach"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Document JSON:API",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": ["type", "id"],
+                        "properties": {
+                          "type": { "type": "string", "enum": ["workshops"] },
+                          "id": { "type": "string" },
+                          "attributes": {
+                            "type": "object",
+                            "properties": {
+                              "title": { "type": "string", "maxLength": 120 },
+                              "capacity": { "type": "integer", "minimum": 1, "maximum": 500 },
+                              "status": { "type": "string", "enum": ["draft", "open", "closed"] }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "included": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": ["type", "id"],
+                        "properties": {
+                          "type": { "type": "string", "enum": ["people"] },
+                          "id": { "type": "string" },
+                          "attributes": { "type": "object", "properties": {"name": {"type": "string"}} }
+                        }
+                      }
+                    },
+                    "links": { "type": "object", "properties": {"next": {"type": ["string", "null"]}} },
+                    "meta": { "type": "object" }
+                  }
+                },
+                "example": {
+                  "data": [
+                    {
+                      "type": "workshops",
+                      "id": "ws_1",
+                      "attributes": { "title": "Atelier bois", "capacity": 12, "status": "open" }
+                    }
+                  ],
+                  "included": [{"type": "people", "id": "pe_1", "attributes": {"name": "Camille Martin"}}],
+                  "links": { "next": "https://api.atelier.lyxal.test/v1/workshops?page%5Bafter%5D=ws_1" },
+                  "meta": {}
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Ateliers"],
+        "operationId": "createWorkshop",
+        "summary": "Create a workshop",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/vnd.api+json": {
+              "schema": {
+                "type": "object",
+                "required": ["data"],
+                "properties": {
+                  "data": {
+                    "type": "object",
+                    "required": ["type", "attributes"],
+                    "properties": {
+                      "type": { "type": "string", "enum": ["workshops"] },
+                      "attributes": {
+                        "type": "object",
+                        "required": ["title"],
+                        "properties": {
+                          "title": { "type": "string", "maxLength": 120 },
+                          "capacity": { "type": "integer", "minimum": 1, "maximum": 500 },
+                          "status": { "type": "string", "enum": ["draft", "open", "closed"] }
+                        }
+                      },
+                      "relationships": {
+                        "type": "object",
+                        "properties": {
+                          "coach": {
+                            "type": "object",
+                            "required": ["data"],
+                            "properties": {
+                              "data": {
+                                "type": "object",
+                                "required": ["type", "id"],
+                                "properties": {
+                                  "type": { "type": "string", "enum": ["people"] },
+                                  "id": { "type": "string", "maxLength": 64 }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "data": {
+                  "type": "workshops",
+                  "attributes": { "title": "Atelier bois", "capacity": 12 },
+                  "relationships": { "coach": {"data": {"type": "people", "id": "pe_1"}} }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Document JSON:API",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": ["type", "id"],
+                      "properties": {
+                        "type": { "type": "string", "enum": ["workshops"] },
+                        "id": { "type": "string" },
+                        "attributes": {
+                          "type": "object",
+                          "properties": {
+                            "title": { "type": "string", "maxLength": 120 },
+                            "capacity": { "type": "integer", "minimum": 1, "maximum": 500 },
+                            "status": { "type": "string", "enum": ["draft", "open", "closed"] }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "type": "workshops",
+                    "id": "ws_1",
+                    "attributes": { "title": "Atelier bois", "capacity": 12, "status": "open" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/workshops/{workshop_id}": {
+      "patch": {
+        "tags": ["Ateliers"],
+        "operationId": "updateWorkshop",
+        "summary": "Update a workshop",
+        "parameters": [
+          {
+            "name": "workshop_id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "maxLength": 64 },
+            "example": "ws_1"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/vnd.api+json": {
+              "schema": {
+                "type": "object",
+                "required": ["data"],
+                "properties": {
+                  "data": {
+                    "type": "object",
+                    "required": ["type", "id"],
+                    "properties": {
+                      "type": { "type": "string", "default": "workshops" },
+                      "id": { "type": "string" },
+                      "attributes": {
+                        "type": "object",
+                        "properties": {
+                          "capacity": { "type": "integer", "minimum": 1, "maximum": 500 },
+                          "status": { "type": "string", "enum": ["draft", "open", "closed"] }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "example": { "data": {"type": "workshops", "id": "ws_1", "attributes": {"status": "closed"}} }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Document JSON:API",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": ["type", "id"],
+                      "properties": {
+                        "type": { "type": "string", "enum": ["workshops"] },
+                        "id": { "type": "string" },
+                        "attributes": {
+                          "type": "object",
+                          "properties": {
+                            "title": { "type": "string", "maxLength": 120 },
+                            "capacity": { "type": "integer", "minimum": 1, "maximum": 500 },
+                            "status": { "type": "string", "enum": ["draft", "open", "closed"] }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "type": "workshops",
+                    "id": "ws_1",
+                    "attributes": { "title": "Atelier bois", "capacity": 12, "status": "closed" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/workshops/{workshop_id}/places": {
+      "post": {
+        "tags": ["Ateliers"],
+        "operationId": "addPlaces",
+        "summary": "Add places to a workshop",
+        "parameters": [
+          {
+            "name": "workshop_id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "maxLength": 64 },
+            "example": "ws_1"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/vnd.api+json": {
+              "schema": {
+                "type": "object",
+                "required": ["data"],
+                "properties": {
+                  "data": {
+                    "type": "array",
+                    "maxItems": 20,
+                    "items": {
+                      "type": "object",
+                      "required": ["type", "id"],
+                      "properties": {
+                        "type": { "type": "string", "enum": ["places"] },
+                        "id": { "type": "string", "maxLength": 64 }
+                      }
+                    }
+                  }
+                }
+              },
+              "example": { "data": [{"type": "places", "id": "pl_1"}] }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Document JSON:API",
+            "content": {
+              "application/vnd.api+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": ["type", "id"],
+                      "properties": {
+                        "type": { "type": "string", "enum": ["workshops"] },
+                        "id": { "type": "string" },
+                        "attributes": {
+                          "type": "object",
+                          "properties": {
+                            "title": { "type": "string", "maxLength": 120 },
+                            "capacity": { "type": "integer", "minimum": 1, "maximum": 500 },
+                            "status": { "type": "string", "enum": ["draft", "open", "closed"] }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "type": "workshops",
+                    "id": "ws_1",
+                    "attributes": { "title": "Atelier bois", "capacity": 12, "status": "open" }
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     }
   },
