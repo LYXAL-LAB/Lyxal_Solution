@@ -1,0 +1,1344 @@
+{
+  "operations": [
+    {
+      "id": "organization_request_list",
+      "effect": "read",
+      "scopes": [
+        "requests:read"
+      ],
+      "labels": {
+        "fr": "Lister les demandes d'une organisation",
+        "en": "List Organization Requests"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "sort_by": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort_order": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v2",
+          "organizations",
+          "input.organization_id",
+          "requests"
+        ],
+        "query": {
+          "sort_by": "input.sort_by",
+          "sort_order": "input.sort_order"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/requests",
+        "key": "requests"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "request_list",
+      "effect": "read",
+      "scopes": [
+        "requests:read"
+      ],
+      "labels": {
+        "fr": "Lister les demandes de la personne connectée",
+        "en": "List Requests"
+      },
+      "input": {
+        "fields": {
+          "sort_by": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort_order": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v2",
+          "requests"
+        ],
+        "query": {
+          "sort_by": "input.sort_by",
+          "sort_order": "input.sort_order",
+          "status": "input.status",
+          "per_page": "input.per_page"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/requests",
+        "key": "requests"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "request_create",
+      "effect": "write",
+      "scopes": [
+        "requests:write"
+      ],
+      "labels": {
+        "fr": "Créer une demande",
+        "en": "Create Request"
+      },
+      "input": {
+        "fields": {
+          "request": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "collaborators": {
+                        "pipeline": [
+                          {
+                            "rule": "allowed_types",
+                            "options": {
+                              "allowed_types": [
+                                "array",
+                                "int",
+                                "object",
+                                "string"
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "comment": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "body": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 65535
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "html_body": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 65535
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "value": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "custom_fields": {
+                        "pipeline": [
+                          {
+                            "rule": "allowed_types",
+                            "options": {
+                              "allowed_types": [
+                                "array",
+                                "bool",
+                                "int",
+                                "object",
+                                "string"
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "due_at": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "email_ccs": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "action": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "allowed_types",
+                                              "options": {
+                                                "allowed_types": [
+                                                  "int",
+                                                  "string"
+                                                ]
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "user_email": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "user_id": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "allowed_types",
+                                              "options": {
+                                                "allowed_types": [
+                                                  "int",
+                                                  "string"
+                                                ]
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "user_name": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "fields": {
+                        "pipeline": [
+                          {
+                            "rule": "allowed_types",
+                            "options": {
+                              "allowed_types": [
+                                "array",
+                                "bool",
+                                "int",
+                                "object",
+                                "string"
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "metadata": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "organization_id": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "priority": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "low",
+                                "normal",
+                                "high",
+                                "urgent"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "recipient": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "requester": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "email": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "locale": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "locale_id": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "integer"
+                                      }
+                                    ]
+                                  },
+                                  "name": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "safe_update": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "solved": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "subject": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "system_metadata": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "client": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "ip_address": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "tags": {
+                        "pipeline": [
+                          {
+                            "rule": "allowed_types",
+                            "options": {
+                              "allowed_types": [
+                                "array",
+                                "string"
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "ticket_form_id": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "question",
+                                "incident",
+                                "problem",
+                                "task"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "updated_stamp": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "via": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "channel": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "allowed_types",
+                                        "options": {
+                                          "allowed_types": [
+                                            "int",
+                                            "string"
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "source": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "allowed_types",
+                                        "options": {
+                                          "allowed_types": [
+                                            "int",
+                                            "object",
+                                            "string"
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "via_followup_source_id": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "via_id": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v2",
+          "requests"
+        ],
+        "body": {
+          "json": {
+            "request": "input.request"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "request_search",
+      "effect": "read",
+      "scopes": [
+        "requests:read"
+      ],
+      "labels": {
+        "fr": "Chercher des demandes",
+        "en": "Search Requests"
+      },
+      "input": {
+        "fields": {
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v2",
+          "requests",
+          "search"
+        ],
+        "query": {
+          "query": "input.query"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/requests",
+        "key": "search"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "request_get",
+      "effect": "read",
+      "scopes": [
+        "requests:read"
+      ],
+      "labels": {
+        "fr": "Lire une demande",
+        "en": "Show Request"
+      },
+      "input": {
+        "fields": {
+          "request_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v2",
+          "requests",
+          "input.request_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "request_update",
+      "effect": "write",
+      "scopes": [
+        "requests:write"
+      ],
+      "labels": {
+        "fr": "Modifier une demande ou y répondre",
+        "en": "Update Request"
+      },
+      "input": {
+        "fields": {
+          "request_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "request": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "additional_collaborators": {
+                        "pipeline": [
+                          {
+                            "rule": "allowed_types",
+                            "options": {
+                              "allowed_types": [
+                                "array",
+                                "int",
+                                "object",
+                                "string"
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "comment": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "body": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 65535
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "html_body": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 65535
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "value": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "email_ccs": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "action": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "allowed_types",
+                                              "options": {
+                                                "allowed_types": [
+                                                  "int",
+                                                  "string"
+                                                ]
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "user_email": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "user_id": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "allowed_types",
+                                              "options": {
+                                                "allowed_types": [
+                                                  "int",
+                                                  "string"
+                                                ]
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "user_name": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "organization_id": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "safe_update": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "solved": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "system_metadata": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "client": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "ip_address": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "updated_stamp": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "via": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "channel": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "allowed_types",
+                                        "options": {
+                                          "allowed_types": [
+                                            "int",
+                                            "string"
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "source": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "allowed_types",
+                                        "options": {
+                                          "allowed_types": [
+                                            "int",
+                                            "object",
+                                            "string"
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "api",
+          "v2",
+          "requests",
+          "input.request_id"
+        ],
+        "body": {
+          "json": {
+            "request": "input.request"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "request_comment_list",
+      "effect": "read",
+      "scopes": [
+        "requests:read"
+      ],
+      "labels": {
+        "fr": "Lister les commentaires d'une demande",
+        "en": "Listing Comments"
+      },
+      "input": {
+        "fields": {
+          "request_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "since": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "role": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v2",
+          "requests",
+          "input.request_id",
+          "comments"
+        ],
+        "query": {
+          "since": "input.since",
+          "role": "input.role"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/comments",
+        "key": "comments",
+        "redact": [
+          "content_url",
+          "html_body",
+          "mapped_content_url",
+          "recording_url",
+          "video_recording_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "request_comment_get",
+      "effect": "read",
+      "scopes": [
+        "requests:read"
+      ],
+      "labels": {
+        "fr": "Lire un commentaire d'une demande",
+        "en": "Getting Comments"
+      },
+      "input": {
+        "fields": {
+          "request_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "ticket_comment_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v2",
+          "requests",
+          "input.request_id",
+          "comments",
+          "input.ticket_comment_id"
+        ]
+      },
+      "output": {
+        "redact": [
+          "content_url",
+          "html_body",
+          "mapped_content_url",
+          "recording_url",
+          "video_recording_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "user_request_list",
+      "effect": "read",
+      "scopes": [
+        "requests:read"
+      ],
+      "labels": {
+        "fr": "Lister les demandes d'une personne",
+        "en": "List User Requests"
+      },
+      "input": {
+        "fields": {
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "sort_by": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort_order": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v2",
+          "users",
+          "input.user_id",
+          "requests"
+        ],
+        "query": {
+          "sort_by": "input.sort_by",
+          "sort_order": "input.sort_order",
+          "status": "input.status"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/requests",
+        "key": "requests"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    }
+  ]
+}

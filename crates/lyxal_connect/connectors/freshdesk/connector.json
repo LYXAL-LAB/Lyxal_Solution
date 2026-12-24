@@ -1,0 +1,108 @@
+{
+  "id": "freshdesk",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.freshdesk.name",
+    "description": "connect.freshdesk.description"
+  },
+  "categories": [
+    "support",
+    "crm"
+  ],
+  "stability": "beta",
+  "documentation": "https://developers.freshdesk.com/api/",
+  "hosts": {
+    "exact": [],
+    "suffixes": [
+      "freshdesk.com"
+    ]
+  },
+  "base_url": "https://{domain}.freshdesk.com",
+  "address_labels": {
+    "domain": {
+      "source": "config",
+      "pipeline": [
+        {
+          "rule": "regex",
+          "options": {
+            "pattern": "^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$"
+          }
+        }
+      ]
+    }
+  },
+  "auth": [
+    {
+      "kind": "basic",
+      "apply": "basic"
+    }
+  ],
+  "rate_limit": {
+    "per_second": 1,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "user_whoami"
+  },
+  "whoami": {
+    "operation": "user_whoami"
+  },
+  "services": [
+    {
+      "id": "tickets",
+      "labels": {
+        "fr": "Tickets",
+        "en": "Tickets"
+      }
+    },
+    {
+      "id": "conversations",
+      "labels": {
+        "fr": "Réponses et notes",
+        "en": "Replies and notes"
+      }
+    },
+    {
+      "id": "contacts",
+      "labels": {
+        "fr": "Contacts",
+        "en": "Contacts"
+      }
+    },
+    {
+      "id": "companies",
+      "labels": {
+        "fr": "Entreprises",
+        "en": "Companies"
+      }
+    },
+    {
+      "id": "agents",
+      "labels": {
+        "fr": "Agents, groupes et rôles",
+        "en": "Agents, groups and roles"
+      }
+    },
+    {
+      "id": "time",
+      "labels": {
+        "fr": "Temps passés et satisfaction",
+        "en": "Time entries and satisfaction"
+      }
+    },
+    {
+      "id": "solutions",
+      "labels": {
+        "fr": "Base de connaissances",
+        "en": "Knowledge base"
+      }
+    },
+    {
+      "id": "settings",
+      "labels": {
+        "fr": "Réponses types et réglages",
+        "en": "Canned responses and settings"
+      }
+    }
+  ]
+}

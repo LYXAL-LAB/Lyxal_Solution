@@ -751,6 +751,7 @@ async fn connectors_are_hosted_and_served_through_http() {
             "evoliz",
             "factorial",
             "fintecture",
+            "freshdesk",
             "front",
             "geoplateforme",
             "github",
@@ -777,6 +778,7 @@ async fn connectors_are_hosted_and_served_through_http() {
             "livestorm",
             "lucca",
             "mailchimp",
+            "mailerlite",
             "mailjet",
             "microsoft",
             "mon_entreprise",
@@ -804,6 +806,7 @@ async fn connectors_are_hosted_and_served_through_http() {
             "taleez",
             "todoist",
             "trello",
+            "twilio",
             "typeform",
             "urssaf_tiers_prestation",
             "webflow",
@@ -811,7 +814,9 @@ async fn connectors_are_hosted_and_served_through_http() {
             "webstat",
             "weezevent",
             "whatsapp",
+            "woocommerce",
             "yousign",
+            "zendesk",
             "zoom",
         ]
     );

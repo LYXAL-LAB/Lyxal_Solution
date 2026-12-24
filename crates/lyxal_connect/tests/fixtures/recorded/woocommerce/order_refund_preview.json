@@ -1,0 +1,51 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "config": {
+    "base_url": "https://boutique.example"
+  },
+  "input": {
+    "order_id": 1,
+    "line_items": [
+      {
+        "line_item_id": 1
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/wp-json/wc/v3/orders/1/refunds/preview",
+    "query": {},
+    "body_json": {
+      "line_items": [
+        {
+          "line_item_id": 1
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "breakdown": {},
+      "subtotal": "exemple",
+      "tax": "exemple",
+      "total": "exemple",
+      "max_refundable": "exemple"
+    }
+  },
+  "output": {
+    "breakdown": {},
+    "subtotal": "exemple",
+    "tax": "exemple",
+    "total": "exemple",
+    "max_refundable": "exemple"
+  }
+}

@@ -1,0 +1,246 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "subdomain": "exemple"
+  },
+  "input": {
+    "sla_policy": {
+      "description": "For urgent incidents, we will respond to tickets in 10 minutes",
+      "filter": {
+        "all": [
+          {
+            "field": "type",
+            "operator": "is",
+            "value": "incident"
+          }
+        ],
+        "any": []
+      },
+      "policy_metrics": [
+        {
+          "business_hours": false,
+          "metric": "first_reply_time",
+          "priority": "normal",
+          "target": 30
+        },
+        {
+          "business_hours": false,
+          "metric": "first_reply_time",
+          "priority": "urgent",
+          "target": 10
+        },
+        {
+          "business_hours": false,
+          "metric": "requester_wait_time",
+          "priority": "low",
+          "target": 180
+        },
+        {
+          "business_hours": false,
+          "metric": "requester_wait_time",
+          "priority": "normal",
+          "target": 160
+        },
+        {
+          "business_hours": false,
+          "metric": "requester_wait_time",
+          "priority": "high",
+          "target": 140
+        },
+        {
+          "business_hours": false,
+          "metric": "requester_wait_time",
+          "priority": "urgent",
+          "target": 120
+        }
+      ],
+      "position": 3,
+      "title": "Incidents"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v2/slas/policies",
+    "query": {},
+    "body_json": {
+      "sla_policy": {
+        "description": "For urgent incidents, we will respond to tickets in 10 minutes",
+        "filter": {
+          "all": [
+            {
+              "field": "type",
+              "operator": "is",
+              "value": "incident"
+            }
+          ],
+          "any": []
+        },
+        "policy_metrics": [
+          {
+            "business_hours": false,
+            "metric": "first_reply_time",
+            "priority": "normal",
+            "target": 30
+          },
+          {
+            "business_hours": false,
+            "metric": "first_reply_time",
+            "priority": "urgent",
+            "target": 10
+          },
+          {
+            "business_hours": false,
+            "metric": "requester_wait_time",
+            "priority": "low",
+            "target": 180
+          },
+          {
+            "business_hours": false,
+            "metric": "requester_wait_time",
+            "priority": "normal",
+            "target": 160
+          },
+          {
+            "business_hours": false,
+            "metric": "requester_wait_time",
+            "priority": "high",
+            "target": 140
+          },
+          {
+            "business_hours": false,
+            "metric": "requester_wait_time",
+            "priority": "urgent",
+            "target": 120
+          }
+        ],
+        "position": 3,
+        "title": "Incidents"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "sla_policy": {
+        "description": "For urgent incidents, we will respond to tickets in 10 minutes",
+        "filter": {
+          "all": [
+            {
+              "field": "type",
+              "operator": "is",
+              "value": "incident"
+            }
+          ],
+          "any": []
+        },
+        "id": 36,
+        "policy_metrics": [
+          {
+            "business_hours": false,
+            "metric": "first_reply_time",
+            "priority": "normal",
+            "target": 30
+          },
+          {
+            "business_hours": false,
+            "metric": "first_reply_time",
+            "priority": "urgent",
+            "target": 10
+          },
+          {
+            "business_hours": false,
+            "metric": "requester_wait_time",
+            "priority": "low",
+            "target": 180
+          },
+          {
+            "business_hours": false,
+            "metric": "requester_wait_time",
+            "priority": "normal",
+            "target": 160
+          },
+          {
+            "business_hours": false,
+            "metric": "requester_wait_time",
+            "priority": "high",
+            "target": 140
+          },
+          {
+            "business_hours": false,
+            "metric": "requester_wait_time",
+            "priority": "urgent",
+            "target": 120
+          }
+        ],
+        "position": 3,
+        "title": "Incidents",
+        "url": "https://{subdomain}.zendesk.com/api/v2/slas/policies/36"
+      }
+    }
+  },
+  "output": {
+    "sla_policy": {
+      "description": "For urgent incidents, we will respond to tickets in 10 minutes",
+      "filter": {
+        "all": [
+          {
+            "field": "type",
+            "operator": "is",
+            "value": "incident"
+          }
+        ],
+        "any": []
+      },
+      "id": 36,
+      "policy_metrics": [
+        {
+          "business_hours": false,
+          "metric": "first_reply_time",
+          "priority": "normal",
+          "target": 30
+        },
+        {
+          "business_hours": false,
+          "metric": "first_reply_time",
+          "priority": "urgent",
+          "target": 10
+        },
+        {
+          "business_hours": false,
+          "metric": "requester_wait_time",
+          "priority": "low",
+          "target": 180
+        },
+        {
+          "business_hours": false,
+          "metric": "requester_wait_time",
+          "priority": "normal",
+          "target": 160
+        },
+        {
+          "business_hours": false,
+          "metric": "requester_wait_time",
+          "priority": "high",
+          "target": 140
+        },
+        {
+          "business_hours": false,
+          "metric": "requester_wait_time",
+          "priority": "urgent",
+          "target": 120
+        }
+      ],
+      "position": 3,
+      "title": "Incidents",
+      "url": "https://{subdomain}.zendesk.com/api/v2/slas/policies/36"
+    }
+  }
+}

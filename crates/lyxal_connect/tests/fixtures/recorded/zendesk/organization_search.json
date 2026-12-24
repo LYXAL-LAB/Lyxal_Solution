@@ -1,0 +1,140 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "subdomain": "exemple"
+  },
+  "input": {
+    "external_id": 1234,
+    "name": "ACME Incorporated"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v2/organizations/search",
+    "query": {
+      "external_id": "1234",
+      "name": "ACME Incorporated"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "count": 2,
+      "next_page": "https://{subdomain}.zendesk.com/page-2",
+      "organizations": [
+        {
+          "created_at": "2018-11-14T00:14:52Z",
+          "details": "caterpillar =)",
+          "domain_names": [
+            "remain.com"
+          ],
+          "external_id": "ABC198",
+          "group_id": 1835962,
+          "id": 4112492,
+          "name": "Groablet Enterprises",
+          "notes": "donkey",
+          "organization_fields": {
+            "datepudding": "2018-11-04T00:00:00+00:00",
+            "org_field_1": "happy happy",
+            "org_field_2": "teapot_kettle"
+          },
+          "shared_comments": false,
+          "shared_tickets": false,
+          "tags": [
+            "smiley",
+            "teapot_kettle"
+          ],
+          "updated_at": "2018-11-14T00:54:22Z",
+          "url": "https://example.zendesk.com/api/v2/organizations/4112492"
+        },
+        {
+          "created_at": "2017-08-14T20:13:52Z",
+          "details": "test",
+          "domain_names": [
+            "test.com"
+          ],
+          "external_id": "TTV273",
+          "group_id": null,
+          "id": 1873,
+          "name": "Willy Wonkas Chocolate Factory",
+          "notes": "",
+          "organization_fields": {
+            "datepudding": "2018-11-02T00:00:00+00:00",
+            "org_field_1": "malarky",
+            "org_field_2": "teapot_kettle"
+          },
+          "shared_comments": false,
+          "shared_tickets": false,
+          "tags": [
+            "teapot_kettle"
+          ],
+          "updated_at": "2019-05-16T01:27:46Z",
+          "url": "https://example.zendesk.com.com/api/v2/organizations/1873"
+        }
+      ],
+      "previous_page": null
+    }
+  },
+  "output": {
+    "search": [
+      {
+        "created_at": "2018-11-14T00:14:52Z",
+        "details": "caterpillar =)",
+        "domain_names": [
+          "remain.com"
+        ],
+        "external_id": "ABC198",
+        "group_id": 1835962,
+        "id": 4112492,
+        "name": "Groablet Enterprises",
+        "notes": "donkey",
+        "organization_fields": {
+          "datepudding": "2018-11-04T00:00:00+00:00",
+          "org_field_1": "happy happy",
+          "org_field_2": "teapot_kettle"
+        },
+        "shared_comments": false,
+        "shared_tickets": false,
+        "tags": [
+          "smiley",
+          "teapot_kettle"
+        ],
+        "updated_at": "2018-11-14T00:54:22Z",
+        "url": "https://example.zendesk.com/api/v2/organizations/4112492"
+      },
+      {
+        "created_at": "2017-08-14T20:13:52Z",
+        "details": "test",
+        "domain_names": [
+          "test.com"
+        ],
+        "external_id": "TTV273",
+        "group_id": null,
+        "id": 1873,
+        "name": "Willy Wonkas Chocolate Factory",
+        "notes": "",
+        "organization_fields": {
+          "datepudding": "2018-11-02T00:00:00+00:00",
+          "org_field_1": "malarky",
+          "org_field_2": "teapot_kettle"
+        },
+        "shared_comments": false,
+        "shared_tickets": false,
+        "tags": [
+          "teapot_kettle"
+        ],
+        "updated_at": "2019-05-16T01:27:46Z",
+        "url": "https://example.zendesk.com.com/api/v2/organizations/1873"
+      }
+    ]
+  },
+  "next": {
+    "url": "https://{subdomain}.zendesk.com/page-2"
+  }
+}

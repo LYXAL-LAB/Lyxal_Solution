@@ -1,0 +1,106 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "subdomain": "exemple"
+  },
+  "input": {
+    "trigger": {
+      "actions": [
+        {
+          "field": "group_id",
+          "value": "20455932"
+        }
+      ],
+      "category_id": "10026",
+      "conditions": {
+        "all": [
+          {
+            "field": "status",
+            "operator": "is",
+            "value": "open"
+          },
+          {
+            "field": "priority",
+            "operator": "less_than",
+            "value": "high"
+          }
+        ]
+      },
+      "title": "Roger Wilco"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v2/triggers",
+    "query": {},
+    "body_json": {
+      "trigger": {
+        "actions": [
+          {
+            "field": "group_id",
+            "value": "20455932"
+          }
+        ],
+        "category_id": "10026",
+        "conditions": {
+          "all": [
+            {
+              "field": "status",
+              "operator": "is",
+              "value": "open"
+            },
+            {
+              "field": "priority",
+              "operator": "less_than",
+              "value": "high"
+            }
+          ]
+        },
+        "title": "Roger Wilco"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "trigger": {
+        "actions": [],
+        "active": true,
+        "category_id": "10026",
+        "conditions": {},
+        "created_at": "2012-09-25T22:50:26Z",
+        "description": "Close and save a ticket",
+        "id": 25,
+        "position": 8,
+        "raw_title": "Close and Save",
+        "title": "Close and Save",
+        "updated_at": "2012-09-25T22:50:26Z",
+        "url": "http://{subdomain}.zendesk.com/api/v2/triggers/25"
+      }
+    }
+  },
+  "output": {
+    "trigger": {
+      "actions": [],
+      "active": true,
+      "category_id": "10026",
+      "conditions": {},
+      "created_at": "2012-09-25T22:50:26Z",
+      "description": "Close and save a ticket",
+      "id": 25,
+      "position": 8,
+      "raw_title": "Close and Save",
+      "title": "Close and Save",
+      "updated_at": "2012-09-25T22:50:26Z",
+      "url": "http://{subdomain}.zendesk.com/api/v2/triggers/25"
+    }
+  }
+}

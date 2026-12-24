@@ -1,0 +1,604 @@
+{
+  "operations": [
+    {
+      "id": "tax_rate_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les taux de taxe",
+        "en": "list /taxes"
+      },
+      "input": {
+        "fields": {
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "orderby": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "id",
+                    "order",
+                    "priority"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "class": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wp-json",
+          "wc",
+          "v3",
+          "taxes"
+        ],
+        "query": {
+          "per_page": "input.per_page",
+          "order": "input.order",
+          "orderby": "input.orderby",
+          "class": "input.class"
+        }
+      },
+      "pagination": {
+        "style": "link_header"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "tax_rate_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un taux de taxe",
+        "en": "create /taxes"
+      },
+      "input": {
+        "fields": {
+          "country": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "state": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "postcodes": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "cities": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "rate": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "priority": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "compound": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "shipping": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "class": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "wp-json",
+          "wc",
+          "v3",
+          "taxes"
+        ],
+        "body": {
+          "json": {
+            "country": "input.country",
+            "state": "input.state",
+            "postcodes": "input.postcodes",
+            "cities": "input.cities",
+            "rate": "input.rate",
+            "name": "input.name",
+            "priority": "input.priority",
+            "compound": "input.compound",
+            "shipping": "input.shipping",
+            "order": "input.order",
+            "class": "input.class"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "tax_class_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les classes de taxe",
+        "en": "list tax classes"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wp-json",
+          "wc",
+          "v3",
+          "taxes",
+          "classes"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "tax_class_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une classe de taxe",
+        "en": "create tax class"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "wp-json",
+          "wc",
+          "v3",
+          "taxes",
+          "classes"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "tax_class_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une classe de taxe",
+        "en": "delete tax class"
+      },
+      "input": {
+        "fields": {
+          "slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "force": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "wp-json",
+          "wc",
+          "v3",
+          "taxes",
+          "classes",
+          "input.slug"
+        ],
+        "query": {
+          "force": "input.force"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "tax_rate_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un taux de taxe",
+        "en": "get /taxes"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wp-json",
+          "wc",
+          "v3",
+          "taxes",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "tax_rate_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un taux de taxe",
+        "en": "update /taxes"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "country": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "state": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "postcodes": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "cities": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "rate": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "priority": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "compound": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "shipping": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "class": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "wp-json",
+          "wc",
+          "v3",
+          "taxes",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "country": "input.country",
+            "state": "input.state",
+            "postcodes": "input.postcodes",
+            "cities": "input.cities",
+            "rate": "input.rate",
+            "name": "input.name",
+            "priority": "input.priority",
+            "compound": "input.compound",
+            "shipping": "input.shipping",
+            "order": "input.order",
+            "class": "input.class"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "tax_rate_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un taux de taxe",
+        "en": "delete /taxes"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "force": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "wp-json",
+          "wc",
+          "v3",
+          "taxes",
+          "input.id"
+        ],
+        "query": {
+          "force": "input.force"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}

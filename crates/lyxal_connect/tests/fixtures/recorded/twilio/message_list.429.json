@@ -1,0 +1,40 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "config": {
+    "account_sid": "ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "input": {
+    "to": "+123456789",
+    "from": "+987654321",
+    "date_sent": "2008-01-02",
+    "date_sent_before": "2008-01-02",
+    "date_sent_after": "2008-01-02"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Messages.json",
+    "query": {
+      "To": "+123456789",
+      "From": "+987654321",
+      "DateSent": "2008-01-02",
+      "DateSent<": "2008-01-02",
+      "DateSent>": "2008-01-02"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "code": "rate_limited"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

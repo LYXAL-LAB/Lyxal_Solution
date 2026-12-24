@@ -153,7 +153,8 @@ lot C7 septies (webinaires et commerce de gros, JSON:API) réalisé (README, « 
 lot C8 a (gestion du travail et prise de rendez-vous) réalisé (README, « Connecteurs du lot C8 a ») ;
 lot C8 b (communauté, marketing, site web, réunions et tableaux) réalisé (README, « Connecteurs du lot C8 b ») ;
 lot C8 c (formulaires, bases, marketing et comptabilité) réalisé, Telegram reporté (README, « Connecteurs du lot C8 c ») ;
-C3 bis programme France ci-dessous ; Telegram (C8) et C9 à C29 intérêt fort ;
+lot C9 a (support client, téléphonie, courriel et boutique) réalisé (README, « Connecteurs du lot C9 a ») ;
+C3 bis programme France ci-dessous ; Telegram (C8), reste de C9 et C10 à C29 intérêt fort ;
 C30 à C122 moyen ; C123 à C153 faible ; puis la longue traîne à la demande. Compléments du lot
 C1 :
 
@@ -434,6 +435,30 @@ Compléments du lot C7 :
   joignable, documentation derrière un jeton), Divalto (aucun portail public), Cegid, EBP, EBP
   Bâtiment, Sage (portails partenaires sur inscription) et Odoo (JSON-RPC et JSON-2 sans
   OpenAPI : plan propre) : reportés, aucune description publique lisible par machine.
+
+Compléments du lot C9 a :
+
+* **Acuity Scheduling** : prêt à écrire (blocs OpenAPI par page, `Basic`, `GET /me`, webhooks signés).
+* **Zoho** (25 services) : choix fermé d'hôtes complets par connexion (centre de données), appliqué
+  à l'API, à l'autorisation et au point de jeton ; lecture de `api_domain`.
+* **LinkedIn** : agrément du programme à obtenir ; identifiant rendu dans un en-tête de réponse ;
+  version datée à suivre chaque année ; reconnexion tous les 60 jours sans jeton de renouvellement.
+* **Zendesk, webhooks** : horodatage ISO 8601 dans la vérification `hmac` (contenu signé
+  `timestamp` + corps) ; déclencheur ensuite. Exports incrémentaux rendus une page à la fois :
+  arrêt sur « fin de flux » (`end_of_stream: true`) absent des styles de pagination. Pièces jointes, centre d'aide,
+  conversations, objets personnalisés.
+* **Twilio** : listes répétées dans un corps de formulaire (`MediaUrl`, `StatusCallbackEvent`) ;
+  pièces jointes et enregistrements par téléchargement en Rust ; autres produits (Conversations,
+  Studio, TaskRouter) ; OAuth 2.0.
+* **WooCommerce** : appels groupés (résultat par élément rendu dans un `200`) ; parcours
+  d'autorisation de la boutique (`/wc-auth/v1/authorize`).
+* **Freshdesk** : pièces jointes, mise à jour en masse, automatisations, traductions d'articles ;
+  webhooks non signés.
+* **MailerLite** : contenu des courriels bloc par bloc, étapes et déclencheurs d'une automatisation,
+  modèles, fichiers, boutiques.
+* **Descriptions écrites par Lyxal** (MailerLite, WooCommerce, Freshdesk) : relire la documentation
+  avant chaque version, le suivi automatique ne la voit pas.
+* À confirmer aux essais réels : points listés dans le README.
 
 Compléments du lot C8 c :
 
@@ -830,6 +855,10 @@ d'instruction non publiés sauf mention contraire).
     lot C8 c » : Typeform, Airtable, Jotform, ActiveCampaign, QuickBooks Online). Reste du lot C8 :
     Telegram. À demander : un compte d'essai chez les cinq éditeurs, une application OAuth chez
     Typeform, Airtable et Intuit (clés de production, bac à sable non offert).
+15. **Lot C9 a — support client, téléphonie, courriel et boutique** : réalisé (README, « Connecteurs
+    du lot C9 a » : Zendesk, Twilio, MailerLite, WooCommerce, Freshdesk). Reste du lot C9 : Acuity
+    Scheduling, LinkedIn, Zoho. À demander : un compte d'essai chez Zendesk, Twilio, MailerLite et
+    Freshdesk, une boutique WooCommerce d'essai en `https`, un client OAuth Zendesk.
 
 Hors programme :
 
@@ -935,6 +964,13 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
 
 ## Points soumis au CTO
 
+* Décisions prises au lot C9 a, absentes du plan (README, « Décisions prises au lot C9 a », plan
+  §17.34) : **à valider par le CTO**.
+* Besoins signalés (lot C9 a, aucune implémentation) : horodatage ISO 8601 dans la vérification
+  `hmac` (Zendesk) ; choix fermé d'hôtes complets par connexion (Zoho) ; listes répétées dans un
+  corps de formulaire (Twilio) ; arrêt de pagination sur un booléen de fin (Zendesk) ; résultat par
+  élément d'un appel groupé (WooCommerce) ; retrait de champs dans les données reçues par webhook
+  (WooCommerce : clé d'une commande).
 * Besoins signalés (lot C8 c, aucune implémentation) : secret dans un segment de chemin (Telegram) ;
   paramètre de l'adresse de retour OAuth gardé en configuration (`realmId` d'Intuit) ; abonnement
   de webhook d'Airtable écrit en Rust ; étiquette d'adresse de plus d'un label (Typeform) ; retrait

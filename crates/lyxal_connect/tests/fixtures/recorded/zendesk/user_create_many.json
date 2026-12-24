@@ -1,0 +1,110 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "subdomain": "exemple"
+  },
+  "input": {
+    "users": [
+      {
+        "agent_brand_ids": [
+          8119246973690,
+          8119246973691,
+          8119246973692
+        ],
+        "email": "roge@example.org",
+        "name": "Roger Wilco",
+        "organization_id": 567812345,
+        "role": "agent"
+      },
+      {
+        "email": "woge@example.org",
+        "name": "Woger Rilco",
+        "role": "admin"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v2/users/create_many",
+    "query": {},
+    "body_json": {
+      "users": [
+        {
+          "agent_brand_ids": [
+            8119246973690,
+            8119246973691,
+            8119246973692
+          ],
+          "email": "roge@example.org",
+          "name": "Roger Wilco",
+          "organization_id": 567812345,
+          "role": "agent"
+        },
+        {
+          "email": "woge@example.org",
+          "name": "Woger Rilco",
+          "role": "admin"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "job_status": {
+        "id": "82de0b044094f0c67893ac9fe64f1a99",
+        "message": "Completed at 2018-03-08 10:07:04 +0000",
+        "progress": 2,
+        "results": [
+          {
+            "action": "update",
+            "id": 244,
+            "status": "Updated",
+            "success": true
+          },
+          {
+            "action": "update",
+            "id": 245,
+            "status": "Updated",
+            "success": true
+          }
+        ],
+        "status": "completed",
+        "total": 2,
+        "url": "https://example.zendesk.com/api/v2/job_statuses/82de0b0467893ac9fe64f1a99"
+      }
+    }
+  },
+  "output": {
+    "job_status": {
+      "id": "82de0b044094f0c67893ac9fe64f1a99",
+      "message": "Completed at 2018-03-08 10:07:04 +0000",
+      "progress": 2,
+      "results": [
+        {
+          "action": "update",
+          "id": 244,
+          "status": "Updated",
+          "success": true
+        },
+        {
+          "action": "update",
+          "id": 245,
+          "status": "Updated",
+          "success": true
+        }
+      ],
+      "status": "completed",
+      "total": 2,
+      "url": "https://example.zendesk.com/api/v2/job_statuses/82de0b0467893ac9fe64f1a99"
+    }
+  }
+}

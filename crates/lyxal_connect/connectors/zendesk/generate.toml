@@ -1,0 +1,778 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur zendesk (lot C9 a ; plan
+# §17.34). API Zendesk Support : tickets, demandes, personnes, organisations, groupes, champs,
+# macros, vues, déclencheurs, automatisations, engagements de service, recherche et exports
+# incrémentaux.
+# Description OpenAPI 3.1 publiée par Zendesk (developer.zendesk.com), sans licence déclarée :
+# non recopiée, relue par son adresse ([source] download) et son empreinte.
+#
+# Aucun déclencheur : Zendesk signe ses webhooks avec un horodatage ISO 8601
+# (X-Zendesk-Webhook-Signature-Timestamp), que la vérification hmac ne lit qu'en secondes ou
+# millisecondes (besoin signalé au plan §17.34).
+#
+# Opération écrite à la main (functions/zendesk.surql) : essai et « qui suis-je »
+keep = ["user_whoami"]
+
+[connector]
+id = "zendesk"
+version = "0.1.0"
+stability = "beta"
+categories = ["support", "crm"]
+documentation = "https://developer.zendesk.com/api-reference/ticketing/introduction/"
+base_url = "https://{subdomain}.zendesk.com"
+host_suffixes = ["zendesk.com"]
+
+[source]
+url = "https://developer.zendesk.com/zendesk/oas.yaml (téléchargée le 2026-12-24)"
+download = "https://developer.zendesk.com/zendesk/oas.yaml"
+license = "aucune licence déclarée : description non recopiée"
+
+# Jeton d'API : adresse électronique de l'agent suivie de « /token », et jeton, en Basic ; jeton
+# d'accès OAuth saisi, en Bearer ; OAuth 2.0 par code d'une application du compte. L'application
+# est propre à un compte Zendesk : ses adresses suivent le sous-domaine de la connexion
+[auth]
+entries = [
+    { kind = "basic", apply = "basic" },
+    { kind = "bearer", apply = "bearer" },
+    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://{subdomain}.zendesk.com/oauth/authorizations/new", token_url = "https://{subdomain}.zendesk.com/oauth/tokens", client_auth = "client_secret_post", pkce = "S256", scope_separator = " ", default_scopes = ["users:read"] },
+]
+
+[rate_limit]
+per_second = 3
+level = "connection"
+
+# Erreurs : { error, description } ; error est un code, ou un objet { title, message }
+[errors]
+style = "json_pointer"
+code = "/error"
+
+[test]
+operation = "user_whoami"
+
+[whoami]
+operation = "user_whoami"
+
+[[services.pattern]]
+pattern = '^(?:GET /api/v2/tickets|POST /api/v2/tickets|GET /api/v2/tickets/\{ticket_id\}|PUT /api/v2/tickets/\{ticket_id\}|DELETE /api/v2/tickets/\{ticket_id\}|GET /api/v2/tickets/count|GET /api/v2/tickets/recent|GET /api/v2/tickets/show_many|POST /api/v2/tickets/create_many|DELETE /api/v2/tickets/destroy_many|PUT /api/v2/tickets/\{ticket_id\}/mark_as_spam|POST /api/v2/tickets/\{ticket_id\}/merge|GET /api/v2/tickets/\{ticket_id\}/comments|GET /api/v2/tickets/\{ticket_id\}/comments/count|PUT /api/v2/tickets/\{ticket_id\}/comments/\{ticket_comment_id\}/make_private|PUT /api/v2/tickets/\{ticket_id\}/comments/\{ticket_comment_id\}/redact|GET /api/v2/tickets/\{ticket_id\}/audits|GET /api/v2/tickets/\{ticket_id\}/audits/\{ticket_audit_id\}|GET /api/v2/tickets/\{ticket_id\}/collaborators|GET /api/v2/tickets/\{ticket_id\}/email_ccs|GET /api/v2/tickets/\{ticket_id\}/followers|GET /api/v2/tickets/\{ticket_id\}/incidents|GET /api/v2/tickets/\{ticket_id\}/related|GET /api/v2/tickets/\{ticket_id\}/metrics|GET /api/v2/tickets/\{ticket_id\}/tags|POST /api/v2/tickets/\{ticket_id\}/tags|PUT /api/v2/tickets/\{ticket_id\}/tags|DELETE /api/v2/tickets/\{ticket_id\}/tags|POST /api/v2/tickets/\{ticket_id\}/satisfaction_rating|GET /api/v2/organizations/\{organization_id\}/tickets|GET /api/v2/users/\{user_id\}/tickets/assigned|GET /api/v2/users/\{user_id\}/tickets/requested|GET /api/v2/users/\{user_id\}/tickets/ccd|GET /api/v2/users/\{user_id\}/tickets/followed|GET /api/v2/problems|GET /api/v2/ticket_metrics|GET /api/v2/ticket_metrics/\{ticket_metric_id\}|GET /api/v2/ticket_audits|POST /api/v2/imports/tickets|POST /api/v2/imports/tickets/create_many)$'
+service = "tickets"
+
+[[services.pattern]]
+pattern = '^(?:GET /api/v2/suspended_tickets|GET /api/v2/suspended_tickets/\{id\}|PUT /api/v2/suspended_tickets/\{id\}/recover|DELETE /api/v2/suspended_tickets/\{id\}|GET /api/v2/deleted_tickets|PUT /api/v2/deleted_tickets/\{ticket_id\}/restore|DELETE /api/v2/deleted_tickets/\{ticket_id\})$'
+service = "suspended"
+
+[[services.pattern]]
+pattern = '^(?:GET /api/v2/requests|POST /api/v2/requests|GET /api/v2/requests/\{request_id\}|PUT /api/v2/requests/\{request_id\}|GET /api/v2/requests/search|GET /api/v2/requests/\{request_id\}/comments|GET /api/v2/requests/\{request_id\}/comments/\{ticket_comment_id\}|GET /api/v2/organizations/\{organization_id\}/requests|GET /api/v2/users/\{user_id\}/requests)$'
+service = "requests"
+
+[[services.pattern]]
+pattern = '^(?:GET /api/v2/users|POST /api/v2/users|GET /api/v2/users/\{user_id\}|PUT /api/v2/users/\{user_id\}|DELETE /api/v2/users/\{user_id\}|GET /api/v2/users/count|GET /api/v2/users/search|GET /api/v2/users/show_many|POST /api/v2/users/create_or_update|POST /api/v2/users/create_many|POST /api/v2/users/create_or_update_many|DELETE /api/v2/users/destroy_many|PUT /api/v2/users/\{user_id\}/merge|GET /api/v2/users/\{user_id\}/related|GET /api/v2/users/\{user_id\}/compliance_deletion_statuses|GET /api/v2/users/\{user_id\}/identities|POST /api/v2/users/\{user_id\}/identities|GET /api/v2/users/\{user_id\}/identities/\{user_identity_id\}|PUT /api/v2/users/\{user_id\}/identities/\{user_identity_id\}|DELETE /api/v2/users/\{user_id\}/identities/\{user_identity_id\}|PUT /api/v2/users/\{user_id\}/identities/\{user_identity_id\}/make_primary|GET /api/v2/users/\{user_id\}/tags|POST /api/v2/users/\{user_id\}/tags|PUT /api/v2/users/\{user_id\}/tags|GET /api/v2/deleted_users|GET /api/v2/deleted_users/\{deleted_user_id\}|DELETE /api/v2/deleted_users/\{deleted_user_id\}|GET /api/v2/user_fields|POST /api/v2/user_fields|GET /api/v2/user_fields/\{user_field_id\}|PUT /api/v2/user_fields/\{user_field_id\}|DELETE /api/v2/user_fields/\{user_field_id\}|GET /api/v2/custom_roles|GET /api/v2/custom_roles/\{custom_role_id\})$'
+service = "users"
+
+[[services.pattern]]
+pattern = '^(?:GET /api/v2/organizations|POST /api/v2/organizations|GET /api/v2/organizations/\{organization_id\}|PUT /api/v2/organizations/\{organization_id\}|DELETE /api/v2/organizations/\{organization_id\}|GET /api/v2/organizations/count|GET /api/v2/organizations/search|GET /api/v2/organizations/autocomplete|GET /api/v2/organizations/show_many|POST /api/v2/organizations/create_or_update|POST /api/v2/organizations/create_many|DELETE /api/v2/organizations/destroy_many|POST /api/v2/organizations/\{organization_id\}/merge|GET /api/v2/organization_merges/\{organization_merge_id\}|GET /api/v2/organizations/\{organization_id\}/related|GET /api/v2/organizations/\{organization_id\}/users|GET /api/v2/organizations/\{organization_id\}/tags|POST /api/v2/organizations/\{organization_id\}/tags|PUT /api/v2/organizations/\{organization_id\}/tags|GET /api/v2/organization_memberships|POST /api/v2/organization_memberships|GET /api/v2/organization_memberships/\{organization_membership_id\}|DELETE /api/v2/organization_memberships/\{organization_membership_id\}|GET /api/v2/organizations/\{organization_id\}/organization_memberships|GET /api/v2/users/\{user_id\}/organization_memberships|GET /api/v2/users/\{user_id\}/organizations|GET /api/v2/organization_fields|POST /api/v2/organization_fields|GET /api/v2/organization_fields/\{organization_field_id\}|PUT /api/v2/organization_fields/\{organization_field_id\}|DELETE /api/v2/organization_fields/\{organization_field_id\})$'
+service = "organizations"
+
+[[services.pattern]]
+pattern = '^(?:GET /api/v2/groups|POST /api/v2/groups|GET /api/v2/groups/\{group_id\}|PUT /api/v2/groups/\{group_id\}|DELETE /api/v2/groups/\{group_id\}|GET /api/v2/groups/assignable|GET /api/v2/groups/\{group_id\}/users|GET /api/v2/groups/\{group_id\}/memberships|GET /api/v2/users/\{user_id\}/groups|GET /api/v2/users/\{user_id\}/group_memberships|GET /api/v2/group_memberships|POST /api/v2/group_memberships|GET /api/v2/group_memberships/\{group_membership_id\}|DELETE /api/v2/group_memberships/\{group_membership_id\})$'
+service = "groups"
+
+[[services.pattern]]
+pattern = '^(?:GET /api/v2/ticket_fields|POST /api/v2/ticket_fields|GET /api/v2/ticket_fields/\{ticket_field_id\}|PUT /api/v2/ticket_fields/\{ticket_field_id\}|DELETE /api/v2/ticket_fields/\{ticket_field_id\}|GET /api/v2/ticket_fields/\{ticket_field_id\}/options|POST /api/v2/ticket_fields/\{ticket_field_id\}/options|DELETE /api/v2/ticket_fields/\{ticket_field_id\}/options/\{ticket_field_option_id\}|GET /api/v2/ticket_forms|POST /api/v2/ticket_forms|GET /api/v2/ticket_forms/\{ticket_form_id\}|PUT /api/v2/ticket_forms/\{ticket_form_id\}|DELETE /api/v2/ticket_forms/\{ticket_form_id\}|GET /api/v2/custom_statuses|GET /api/v2/custom_statuses/\{custom_status_id\}|GET /api/v2/brands|GET /api/v2/brands/\{brand_id\}|GET /api/v2/locales)$'
+service = "fields"
+
+[[services.pattern]]
+pattern = '^(?:GET /api/v2/macros|POST /api/v2/macros|GET /api/v2/macros/\{macro_id\}|PUT /api/v2/macros/\{macro_id\}|DELETE /api/v2/macros/\{macro_id\}|GET /api/v2/macros/search|GET /api/v2/macros/\{macro_id\}/apply|GET /api/v2/tickets/\{ticket_id\}/macros/\{macro_id\}/apply|GET /api/v2/views|POST /api/v2/views|GET /api/v2/views/\{view_id\}|PUT /api/v2/views/\{view_id\}|DELETE /api/v2/views/\{view_id\}|GET /api/v2/views/search|GET /api/v2/views/\{view_id\}/count|GET /api/v2/views/\{view_id\}/execute|GET /api/v2/views/\{view_id\}/tickets|GET /api/v2/triggers|POST /api/v2/triggers|GET /api/v2/triggers/\{trigger_id\}|PUT /api/v2/triggers/\{trigger_id\}|DELETE /api/v2/triggers/\{trigger_id\}|GET /api/v2/triggers/search|GET /api/v2/trigger_categories|GET /api/v2/automations|POST /api/v2/automations|GET /api/v2/automations/\{automation_id\}|PUT /api/v2/automations/\{automation_id\}|DELETE /api/v2/automations/\{automation_id\}|GET /api/v2/automations/search|GET /api/v2/slas/policies|POST /api/v2/slas/policies|GET /api/v2/slas/policies/\{sla_policy_id\}|PUT /api/v2/slas/policies/\{sla_policy_id\}|DELETE /api/v2/slas/policies/\{sla_policy_id\})$'
+service = "rules"
+
+[[services.pattern]]
+pattern = '^(?:GET /api/v2/search|GET /api/v2/search/count|GET /api/v2/search/export|GET /api/v2/incremental/tickets/cursor|GET /api/v2/incremental/users/cursor|GET /api/v2/incremental/organizations|GET /api/v2/incremental/ticket_events|GET /api/v2/incremental/ticket_metric_events|GET /api/v2/satisfaction_ratings|GET /api/v2/satisfaction_ratings/\{satisfaction_rating_id\}|GET /api/v2/tags|GET /api/v2/activities|GET /api/v2/job_statuses|GET /api/v2/job_statuses/\{job_status_id\})$'
+service = "search"
+
+[services.labels.tickets]
+fr = "Tickets et commentaires"
+en = "Tickets and comments"
+
+[services.labels.suspended]
+fr = "Tickets suspendus et supprimés"
+en = "Suspended and deleted tickets"
+
+[services.labels.requests]
+fr = "Demandes des clients"
+en = "End-user requests"
+
+[services.labels.users]
+fr = "Personnes et identités"
+en = "Users and identities"
+
+[services.labels.organizations]
+fr = "Organisations"
+en = "Organizations"
+
+[services.labels.groups]
+fr = "Groupes d'agents"
+en = "Agent groups"
+
+[services.labels.fields]
+fr = "Champs, formulaires, états et marques"
+en = "Fields, forms, statuses and brands"
+
+[services.labels.rules]
+fr = "Macros, vues, déclencheurs, automatisations, engagements"
+en = "Macros, views, triggers, automations, SLAs"
+
+[services.labels.search]
+fr = "Recherche, exports incrémentaux, satisfaction, tâches"
+en = "Search, incremental exports, satisfaction, jobs"
+
+# Périmètre : le reste de la description est exclu, avec sa raison
+[scope]
+reason = "hors du périmètre retenu au lot C9 a (tickets, demandes, personnes, organisations, groupes, champs, règles, recherche et exports incrémentaux de Support)"
+
+[[scope.rules]]
+path = '(/api/v2/(api_tokens|oauth|sessions|security_settings|remote_authentications)|/oauth)(/.*)?'
+keep = false
+reason = "jetons, clients OAuth, sessions et réglages de sécurité : rend ou gère des secrets"
+
+[[scope.rules]]
+path = '/api/v2/users/(\{user_id\}/(password|sessions)(/.*)?|me/(session|oauth|logout)(/.*)?|logout_many)'
+keep = false
+reason = "mots de passe et sessions des personnes, dont le jeton d'authenticité d'une session"
+
+[[scope.rules]]
+path = '/api/v2/(targets|target_failures|sharing_agreements)(/.*)?'
+keep = false
+reason = "adresses de rappel et partages entre comptes, qui portent des identifiants"
+
+[[scope.rules]]
+path = '/api/v2/(any_channel|push_notification_devices|accounts)(/.*)?'
+keep = false
+reason = "canaux des applications partenaires, appareils et comptes revendus : jetons et secrets"
+
+[[scope.rules]]
+path = '/api/v2/(uploads|attachments|macros/attachments|macros/\{macro_id\}/attachments|suspended_tickets/attachments|approval_attachment_uploads)(/.*)?'
+keep = false
+reason = "fichiers : jeton de téléversement et adresses de téléchargement à jeton"
+
+[[scope.rules]]
+path = '(?:/api/v2/tickets/destroy_many|/api/v2/deleted_tickets/\{ticket_id\}|/api/v2/users/destroy_many|/api/v2/organizations/destroy_many|/api/v2/ticket_fields/\{ticket_field_id\}/options/\{ticket_field_option_id\})'
+methods = ["DELETE"]
+
+[[scope.rules]]
+path = '(?:/api/v2/suspended_tickets/\{id\}|/api/v2/deleted_users/\{deleted_user_id\}|/api/v2/organization_memberships/\{organization_membership_id\}|/api/v2/group_memberships/\{group_membership_id\})'
+methods = ["DELETE", "GET"]
+
+[[scope.rules]]
+path = '(?:/api/v2/tickets/\{ticket_id\}/tags)'
+methods = ["DELETE", "GET", "POST", "PUT"]
+
+[[scope.rules]]
+path = '(?:/api/v2/tickets/\{ticket_id\}|/api/v2/users/\{user_id\}|/api/v2/users/\{user_id\}/identities/\{user_identity_id\}|/api/v2/user_fields/\{user_field_id\}|/api/v2/organizations/\{organization_id\}|/api/v2/organization_fields/\{organization_field_id\}|/api/v2/groups/\{group_id\}|/api/v2/ticket_fields/\{ticket_field_id\}|/api/v2/ticket_forms/\{ticket_form_id\}|/api/v2/macros/\{macro_id\}|/api/v2/views/\{view_id\}|/api/v2/triggers/\{trigger_id\}|/api/v2/automations/\{automation_id\}|/api/v2/slas/policies/\{sla_policy_id\})'
+methods = ["DELETE", "GET", "PUT"]
+
+[[scope.rules]]
+path = '(?:/api/v2/tickets/count|/api/v2/tickets/recent|/api/v2/tickets/show_many|/api/v2/tickets/\{ticket_id\}/comments|/api/v2/tickets/\{ticket_id\}/comments/count|/api/v2/tickets/\{ticket_id\}/audits|/api/v2/tickets/\{ticket_id\}/audits/\{ticket_audit_id\}|/api/v2/tickets/\{ticket_id\}/collaborators|/api/v2/tickets/\{ticket_id\}/email_ccs|/api/v2/tickets/\{ticket_id\}/followers|/api/v2/tickets/\{ticket_id\}/incidents|/api/v2/tickets/\{ticket_id\}/related|/api/v2/tickets/\{ticket_id\}/metrics|/api/v2/organizations/\{organization_id\}/tickets|/api/v2/users/\{user_id\}/tickets/assigned|/api/v2/users/\{user_id\}/tickets/requested|/api/v2/users/\{user_id\}/tickets/ccd|/api/v2/users/\{user_id\}/tickets/followed|/api/v2/problems|/api/v2/ticket_metrics|/api/v2/ticket_metrics/\{ticket_metric_id\}|/api/v2/ticket_audits|/api/v2/suspended_tickets|/api/v2/deleted_tickets|/api/v2/requests/search|/api/v2/requests/\{request_id\}/comments|/api/v2/requests/\{request_id\}/comments/\{ticket_comment_id\}|/api/v2/organizations/\{organization_id\}/requests|/api/v2/users/\{user_id\}/requests|/api/v2/users/count|/api/v2/users/search|/api/v2/users/show_many|/api/v2/users/\{user_id\}/related|/api/v2/users/\{user_id\}/compliance_deletion_statuses|/api/v2/deleted_users|/api/v2/custom_roles|/api/v2/custom_roles/\{custom_role_id\}|/api/v2/organizations/count|/api/v2/organizations/search|/api/v2/organizations/autocomplete|/api/v2/organizations/show_many|/api/v2/organization_merges/\{organization_merge_id\}|/api/v2/organizations/\{organization_id\}/related|/api/v2/organizations/\{organization_id\}/users|/api/v2/organizations/\{organization_id\}/organization_memberships|/api/v2/users/\{user_id\}/organization_memberships|/api/v2/users/\{user_id\}/organizations|/api/v2/groups/assignable|/api/v2/groups/\{group_id\}/users|/api/v2/groups/\{group_id\}/memberships|/api/v2/users/\{user_id\}/groups|/api/v2/users/\{user_id\}/group_memberships|/api/v2/custom_statuses|/api/v2/custom_statuses/\{custom_status_id\}|/api/v2/brands|/api/v2/brands/\{brand_id\}|/api/v2/locales|/api/v2/macros/search|/api/v2/macros/\{macro_id\}/apply|/api/v2/tickets/\{ticket_id\}/macros/\{macro_id\}/apply|/api/v2/views/search|/api/v2/views/\{view_id\}/count|/api/v2/views/\{view_id\}/execute|/api/v2/views/\{view_id\}/tickets|/api/v2/triggers/search|/api/v2/trigger_categories|/api/v2/automations/search|/api/v2/search|/api/v2/search/count|/api/v2/search/export|/api/v2/incremental/tickets/cursor|/api/v2/incremental/users/cursor|/api/v2/incremental/organizations|/api/v2/incremental/ticket_events|/api/v2/incremental/ticket_metric_events|/api/v2/satisfaction_ratings|/api/v2/satisfaction_ratings/\{satisfaction_rating_id\}|/api/v2/tags|/api/v2/activities|/api/v2/job_statuses|/api/v2/job_statuses/\{job_status_id\})'
+methods = ["GET"]
+
+[[scope.rules]]
+path = '(?:/api/v2/tickets|/api/v2/requests|/api/v2/users|/api/v2/users/\{user_id\}/identities|/api/v2/user_fields|/api/v2/organizations|/api/v2/organization_memberships|/api/v2/organization_fields|/api/v2/groups|/api/v2/group_memberships|/api/v2/ticket_fields|/api/v2/ticket_fields/\{ticket_field_id\}/options|/api/v2/ticket_forms|/api/v2/macros|/api/v2/views|/api/v2/triggers|/api/v2/automations|/api/v2/slas/policies)'
+methods = ["GET", "POST"]
+
+[[scope.rules]]
+path = '(?:/api/v2/users/\{user_id\}/tags|/api/v2/organizations/\{organization_id\}/tags)'
+methods = ["GET", "POST", "PUT"]
+
+[[scope.rules]]
+path = '(?:/api/v2/requests/\{request_id\})'
+methods = ["GET", "PUT"]
+
+[[scope.rules]]
+path = '(?:/api/v2/tickets/create_many|/api/v2/tickets/\{ticket_id\}/merge|/api/v2/tickets/\{ticket_id\}/satisfaction_rating|/api/v2/imports/tickets|/api/v2/imports/tickets/create_many|/api/v2/users/create_or_update|/api/v2/users/create_many|/api/v2/users/create_or_update_many|/api/v2/organizations/create_or_update|/api/v2/organizations/create_many|/api/v2/organizations/\{organization_id\}/merge)'
+methods = ["POST"]
+
+[[scope.rules]]
+path = '(?:/api/v2/tickets/\{ticket_id\}/mark_as_spam|/api/v2/tickets/\{ticket_id\}/comments/\{ticket_comment_id\}/make_private|/api/v2/tickets/\{ticket_id\}/comments/\{ticket_comment_id\}/redact|/api/v2/suspended_tickets/\{id\}/recover|/api/v2/deleted_tickets/\{ticket_id\}/restore|/api/v2/users/\{user_id\}/merge|/api/v2/users/\{user_id\}/identities/\{user_identity_id\}/make_primary)'
+methods = ["PUT"]
+
+# Pages par décalage : adresse complète next_page, nulle à la fin (10 000 résultats au plus côté
+# Zendesk). Listes à curseur seul : page[after] et meta. Les exports incrémentaux rendent leur
+# réponse entière : la fin s'y lit dans end_of_stream, l'adresse suivante étant toujours rendue
+[pagination.operations]
+activity_list = { style = "next_url", next = "/next_page" }
+automation_list = { style = "next_url", next = "/next_page" }
+automation_search = { style = "next_url", next = "/next_page" }
+brand_list = { style = "next_url", next = "/next_page" }
+deleted_ticket_list = { style = "next_url", next = "/next_page" }
+deleted_user_list = { style = "next_url", next = "/next_page" }
+group_assignable_list = { style = "next_url", next = "/next_page" }
+group_list = { style = "next_url", next = "/next_page" }
+group_member_list = { style = "next_url", next = "/next_page" }
+group_membership_list = { style = "next_url", next = "/next_page" }
+group_user_list = { style = "next_url", next = "/next_page" }
+job_status_list = { style = "next_url", next = "/next_page" }
+macro_list = { style = "next_url", next = "/next_page" }
+macro_search = { style = "next_url", next = "/next_page" }
+organization_autocomplete = { style = "next_url", next = "/next_page" }
+organization_field_list = { style = "next_url", next = "/next_page" }
+organization_list = { style = "next_url", next = "/next_page" }
+organization_member_list = { style = "next_url", next = "/next_page" }
+organization_membership_list = { style = "next_url", next = "/next_page" }
+organization_request_list = { style = "next_url", next = "/next_page" }
+organization_search = { style = "next_url", next = "/next_page" }
+organization_ticket_list = { style = "next_url", next = "/next_page" }
+organization_user_list = { style = "next_url", next = "/next_page" }
+problem_list = { style = "next_url", next = "/next_page" }
+request_comment_list = { style = "next_url", next = "/next_page" }
+request_list = { style = "next_url", next = "/next_page" }
+request_search = { style = "next_url", next = "/next_page" }
+satisfaction_rating_list = { style = "next_url", next = "/next_page" }
+search = { style = "next_url", next = "/next_page" }
+sla_policy_list = { style = "next_url", next = "/next_page" }
+suspended_ticket_list = { style = "next_url", next = "/next_page" }
+tag_list = { style = "next_url", next = "/next_page" }
+ticket_audit_list = { style = "next_url", next = "/next_page" }
+ticket_comment_list = { style = "next_url", next = "/next_page" }
+ticket_field_option_list = { style = "next_url", next = "/next_page" }
+ticket_form_list = { style = "next_url", next = "/next_page" }
+ticket_incident_list = { style = "next_url", next = "/next_page" }
+ticket_list = { style = "next_url", next = "/next_page" }
+ticket_metric_list = { style = "next_url", next = "/next_page" }
+ticket_recent_list = { style = "next_url", next = "/next_page" }
+trigger_list = { style = "next_url", next = "/next_page" }
+trigger_search = { style = "next_url", next = "/next_page" }
+user_assigned_ticket_list = { style = "next_url", next = "/next_page" }
+user_cc_ticket_list = { style = "next_url", next = "/next_page" }
+user_deletion_status_list = { style = "next_url", next = "/next_page" }
+user_field_list = { style = "next_url", next = "/next_page" }
+user_followed_ticket_list = { style = "next_url", next = "/next_page" }
+user_group_list = { style = "next_url", next = "/next_page" }
+user_group_membership_list = { style = "next_url", next = "/next_page" }
+user_identity_list = { style = "next_url", next = "/next_page" }
+user_list = { style = "next_url", next = "/next_page" }
+user_organization_list = { style = "next_url", next = "/next_page" }
+user_organization_membership_list = { style = "next_url", next = "/next_page" }
+user_request_list = { style = "next_url", next = "/next_page" }
+user_requested_ticket_list = { style = "next_url", next = "/next_page" }
+user_search = { style = "next_url", next = "/next_page" }
+view_list = { style = "next_url", next = "/next_page" }
+view_search = { style = "next_url", next = "/next_page" }
+view_ticket_list = { style = "next_url", next = "/next_page" }
+search_export = { style = "cursor_param", param = "page[after]", next = "/meta/after_cursor", has_more = "/meta/has_more" }
+audit_list = { style = "none" }
+custom_role_list = { style = "none" }
+custom_status_list = { style = "none" }
+incremental_metric_event_list = { style = "none" }
+incremental_organization_list = { style = "none" }
+incremental_ticket_event_list = { style = "none" }
+incremental_ticket_list = { style = "none" }
+incremental_user_list = { style = "none" }
+locale_list = { style = "none" }
+organization_get_many = { style = "none" }
+organization_tag_list = { style = "none" }
+ticket_cc_list = { style = "none" }
+ticket_collaborator_list = { style = "none" }
+ticket_field_list = { style = "none" }
+ticket_follower_list = { style = "none" }
+ticket_get_many = { style = "none" }
+ticket_tag_list = { style = "none" }
+trigger_category_list = { style = "none" }
+user_get_many = { style = "none" }
+user_tag_list = { style = "none" }
+view_execute = { style = "none" }
+
+[output]
+envelope = ["count", "next_page", "previous_page", "links", "meta", "facets"]
+
+# Au-delà de 100 catégories, la suite se demande avec le curseur de meta : réponse entière
+[output.operations]
+trigger_category_list = {}
+
+[inputs]
+# Pages demandées par la pagination seule ; sort ne vaut qu'avec les pages par curseur ; include
+# ajoute des objets liés à côté de la liste, que la sortie réduite à la liste perdrait
+query_omitted = ["page", "sort", "include", "role[]", "include_boundary_indicators", "include_item_cursors"]
+# Listes attendues par Zendesk en « nom[]=a&nom[]=b »
+bracket_lists = ["type", "filter_events"]
+# Personne créée ou fusionnée : deux formes au choix, lues comme une seule
+merge_alternatives = "all"
+
+# Jamais repris : mot de passe d'une personne, jetons de téléversement (aucun fichier n'est envoyé),
+# commentaires d'appel et leurs adresses d'enregistrement, adresse d'une photo
+[inputs.body_omitted]
+"POST /api/v2/tickets" = ["ticket/comment/uploads", "ticket/voice_comment", "ticket/tpe_voice_comment"]
+"PUT /api/v2/tickets/{ticket_id}" = ["ticket/comment/uploads", "ticket/voice_comment", "ticket/tpe_voice_comment"]
+"POST /api/v2/tickets/create_many" = ["tickets/comment/uploads", "tickets/voice_comment", "tickets/tpe_voice_comment"]
+"POST /api/v2/imports/tickets" = ["ticket/comment/uploads"]
+"POST /api/v2/imports/tickets/create_many" = ["tickets/comment/uploads"]
+"POST /api/v2/requests" = ["request/comment/uploads"]
+"PUT /api/v2/requests/{request_id}" = ["request/comment/uploads"]
+"POST /api/v2/users" = ["user/password", "user/remote_photo_url"]
+"PUT /api/v2/users/{user_id}" = ["user/photo", "user/remote_photo_url"]
+"POST /api/v2/users/create_or_update" = ["user/password", "user/remote_photo_url"]
+"POST /api/v2/users/create_many" = ["users/password", "users/remote_photo_url"]
+"POST /api/v2/users/create_or_update_many" = ["users/password", "users/remote_photo_url"]
+
+# Textes HTML et textes longs des commentaires (65 535 octets selon Zendesk) et des règles
+[inputs.text_lengths]
+html_body = 65535
+body = 65535
+
+
+# Adresses de téléchargement des pièces jointes et photos (elles portent un jeton), aussi écrites
+# dans le HTML d'un commentaire (images insérées : body et plain_body restent), enregistrements
+# d'appel, identifiant codé d'un ticket (il suffit à répondre au ticket par courriel)
+[secrets]
+redact = ["content_url", "mapped_content_url", "html_body", "recording_url", "video_recording_url", "encoded_id"]
+
+# Événements d'historique et données d'appel : objets libres dans la description
+[secrets.operations]
+audit_list = ["content_url", "mapped_content_url", "html_body", "recording_url", "video_recording_url"]
+incremental_ticket_event_list = ["content_url", "mapped_content_url", "html_body", "recording_url", "video_recording_url"]
+request_comment_get = ["content_url", "mapped_content_url", "html_body", "recording_url", "video_recording_url"]
+request_comment_list = ["content_url", "mapped_content_url", "html_body", "recording_url", "video_recording_url"]
+ticket_audit_get = ["content_url", "mapped_content_url", "html_body", "recording_url", "video_recording_url"]
+ticket_audit_list = ["content_url", "mapped_content_url", "html_body", "recording_url", "video_recording_url"]
+ticket_comment_list = ["content_url", "mapped_content_url", "html_body", "recording_url", "video_recording_url"]
+activity_list = ["content_url", "mapped_content_url"]
+deleted_user_get = ["content_url", "mapped_content_url"]
+deleted_user_list = ["content_url", "mapped_content_url"]
+deleted_user_purge = ["content_url", "mapped_content_url"]
+group_user_list = ["content_url", "mapped_content_url"]
+incremental_user_list = ["content_url", "mapped_content_url"]
+organization_user_list = ["content_url", "mapped_content_url"]
+ticket_cc_list = ["content_url", "mapped_content_url"]
+ticket_collaborator_list = ["content_url", "mapped_content_url"]
+ticket_follower_list = ["content_url", "mapped_content_url"]
+user_create = ["content_url", "mapped_content_url"]
+user_get = ["content_url", "mapped_content_url"]
+user_get_many = ["content_url", "mapped_content_url"]
+user_list = ["content_url", "mapped_content_url"]
+user_merge = ["content_url", "mapped_content_url"]
+user_search = ["content_url", "mapped_content_url"]
+user_update = ["content_url", "mapped_content_url"]
+user_upsert = ["content_url", "mapped_content_url"]
+user_delete = ["content_url", "mapped_content_url"]
+search = ["content_url", "mapped_content_url", "encoded_id"]
+search_export = ["content_url", "mapped_content_url", "encoded_id"]
+suspended_ticket_get = ["content_html"]
+suspended_ticket_list = ["content_html"]
+
+# Écritures à effet réel ou irréversible : messages envoyés aux clients, effacements, fusions,
+# règles qui agissent seules, tâches de fond sur beaucoup d'objets
+[writes]
+# Seule la création d'un ticket lit une clé d'idempotence (deux heures)
+idempotency_header = "idempotency-key"
+idempotent = ["ticket_create"]
+sensitive = ["ticket_create", "ticket_update", "ticket_create_many", "ticket_mark_spam", "ticket_merge", "ticket_comment_redact", "ticket_comment_make_private", "ticket_import", "ticket_import_many", "request_create", "request_update", "suspended_ticket_recover", "user_create", "user_update", "user_upsert", "user_create_many", "user_upsert_many", "user_merge", "user_identity_create", "user_identity_update", "user_identity_make_primary", "organization_create_many", "organization_merge", "group_membership_create", "organization_membership_create", "trigger_create", "trigger_update", "automation_create", "automation_update"]
+
+[cases]
+auth = "bearer"
+config = { subdomain = "exemple" }
+
+# Libellés français (relus ; glossaire : scripts/connect/glossaire.toml)
+[labels_fr]
+activity_list = "Lister l'activité récente sur les tickets de la personne connectée"
+audit_list = "Lister l'historique de tous les tickets"
+automation_create = "Créer une automatisation"
+automation_delete = "Supprimer une automatisation"
+automation_get = "Lire une automatisation"
+automation_list = "Lister les automatisations"
+automation_search = "Chercher des automatisations"
+automation_update = "Modifier une automatisation"
+brand_get = "Lire une marque"
+brand_list = "Lister les marques"
+custom_role_get = "Lire un rôle personnalisé"
+custom_role_list = "Lister les rôles personnalisés"
+custom_status_get = "Lire un état personnalisé des tickets"
+custom_status_list = "Lister les états personnalisés des tickets"
+deleted_ticket_list = "Lister les tickets supprimés"
+deleted_ticket_purge = "Effacer définitivement un ticket supprimé"
+deleted_ticket_restore = "Rétablir un ticket supprimé"
+deleted_user_get = "Lire une personne supprimée"
+deleted_user_list = "Lister les personnes supprimées"
+deleted_user_purge = "Effacer définitivement une personne supprimée"
+group_assignable_list = "Lister les groupes auxquels attribuer un ticket"
+group_create = "Créer un groupe d'agents"
+group_delete = "Supprimer un groupe d'agents"
+group_get = "Lire un groupe d'agents"
+group_list = "Lister les groupes d'agents"
+group_member_list = "Lister les appartenances d'un groupe"
+group_membership_create = "Ajouter une personne à un groupe"
+group_membership_delete = "Retirer une personne d'un groupe"
+group_membership_get = "Lire une appartenance à un groupe"
+group_membership_list = "Lister les appartenances aux groupes"
+group_update = "Modifier un groupe d'agents"
+group_user_list = "Lister les personnes d'un groupe"
+incremental_metric_event_list = "Lister les événements de mesure depuis un instant"
+incremental_organization_list = "Lister les organisations modifiées depuis un instant"
+incremental_ticket_event_list = "Lister les événements de tickets depuis un instant"
+incremental_ticket_list = "Lister les tickets modifiés depuis un instant (curseur)"
+incremental_user_list = "Lister les personnes modifiées depuis un instant (curseur)"
+job_status_get = "Lire l'état d'une tâche de fond"
+job_status_list = "Lister les tâches de fond"
+locale_list = "Lister les langues du compte"
+macro_create = "Créer une macro"
+macro_delete = "Supprimer une macro"
+macro_get = "Lire une macro"
+macro_list = "Lister les macros"
+macro_preview = "Voir l'effet d'une macro"
+macro_search = "Chercher des macros"
+macro_update = "Modifier une macro"
+organization_autocomplete = "Chercher des organisations par début de nom"
+organization_count = "Compter les organisations"
+organization_create = "Créer une organisation"
+organization_create_many = "Créer plusieurs organisations (tâche de fond)"
+organization_delete = "Supprimer une organisation"
+organization_delete_many = "Supprimer plusieurs organisations (tâche de fond)"
+organization_field_create = "Créer un champ personnalisé des organisations"
+organization_field_delete = "Supprimer un champ personnalisé des organisations"
+organization_field_get = "Lire un champ personnalisé des organisations"
+organization_field_list = "Lister les champs personnalisés des organisations"
+organization_field_update = "Modifier un champ personnalisé des organisations"
+organization_get = "Lire une organisation"
+organization_get_many = "Lire plusieurs organisations"
+organization_list = "Lister les organisations"
+organization_member_list = "Lister les appartenances d'une organisation"
+organization_membership_create = "Rattacher une personne à une organisation"
+organization_membership_delete = "Retirer une personne d'une organisation"
+organization_membership_get = "Lire une appartenance à une organisation"
+organization_membership_list = "Lister les appartenances aux organisations"
+organization_merge = "Fusionner une organisation dans une autre"
+organization_merge_get = "Lire l'état d'une fusion d'organisations"
+organization_related_get = "Lire les informations liées à une organisation"
+organization_request_list = "Lister les demandes d'une organisation"
+organization_search = "Chercher une organisation par nom ou identifiant externe"
+organization_tag_add = "Ajouter des étiquettes à une organisation"
+organization_tag_list = "Lister les étiquettes d'une organisation"
+organization_tag_set = "Remplacer les étiquettes d'une organisation"
+organization_ticket_list = "Lister les tickets d'une organisation"
+organization_update = "Modifier une organisation"
+organization_upsert = "Créer ou modifier une organisation"
+organization_user_list = "Lister les personnes d'une organisation"
+problem_list = "Lister les tickets de type problème"
+request_comment_get = "Lire un commentaire d'une demande"
+request_comment_list = "Lister les commentaires d'une demande"
+request_create = "Créer une demande"
+request_get = "Lire une demande"
+request_list = "Lister les demandes de la personne connectée"
+request_search = "Chercher des demandes"
+request_update = "Modifier une demande ou y répondre"
+satisfaction_rating_get = "Lire une note de satisfaction"
+satisfaction_rating_list = "Lister les notes de satisfaction"
+search = "Chercher des tickets, personnes, organisations et groupes"
+search_count = "Compter les résultats d'une recherche"
+search_export = "Parcourir tous les résultats d'une recherche"
+sla_policy_create = "Créer un engagement de service"
+sla_policy_delete = "Supprimer un engagement de service"
+sla_policy_get = "Lire un engagement de service"
+sla_policy_list = "Lister les engagements de service"
+sla_policy_update = "Modifier un engagement de service"
+suspended_ticket_delete = "Supprimer un ticket suspendu"
+suspended_ticket_get = "Lire un ticket suspendu"
+suspended_ticket_list = "Lister les tickets suspendus"
+suspended_ticket_recover = "Récupérer un ticket suspendu"
+tag_list = "Lister les étiquettes les plus utilisées"
+ticket_audit_get = "Lire une entrée de l'historique d'un ticket"
+ticket_audit_list = "Lister l'historique d'un ticket"
+ticket_cc_list = "Lister les personnes en copie d'un ticket"
+ticket_collaborator_list = "Lister les personnes associées à un ticket"
+ticket_comment_count = "Compter les commentaires d'un ticket"
+ticket_comment_list = "Lister les commentaires d'un ticket"
+ticket_comment_make_private = "Rendre privé un commentaire"
+ticket_comment_redact = "Effacer un passage d'un commentaire"
+ticket_count = "Compter les tickets"
+ticket_create = "Créer un ticket"
+ticket_create_many = "Créer plusieurs tickets (tâche de fond)"
+ticket_delete = "Supprimer un ticket"
+ticket_delete_many = "Supprimer plusieurs tickets (tâche de fond)"
+ticket_field_create = "Créer un champ de ticket"
+ticket_field_delete = "Supprimer un champ de ticket"
+ticket_field_get = "Lire un champ de ticket"
+ticket_field_list = "Lister les champs des tickets"
+ticket_field_option_delete = "Supprimer un choix d'un champ de ticket"
+ticket_field_option_list = "Lister les choix d'un champ de ticket"
+ticket_field_option_set = "Créer ou modifier un choix d'un champ de ticket"
+ticket_field_update = "Modifier un champ de ticket"
+ticket_follower_list = "Lister les personnes qui suivent un ticket"
+ticket_form_create = "Créer un formulaire de ticket"
+ticket_form_delete = "Supprimer un formulaire de ticket"
+ticket_form_get = "Lire un formulaire de ticket"
+ticket_form_list = "Lister les formulaires de ticket"
+ticket_form_update = "Modifier un formulaire de ticket"
+ticket_get = "Lire un ticket"
+ticket_get_many = "Lire plusieurs tickets"
+ticket_import = "Importer un ticket avec son historique"
+ticket_import_many = "Importer plusieurs tickets avec leur historique (tâche de fond)"
+ticket_incident_list = "Lister les incidents liés à un problème"
+ticket_list = "Lister les tickets"
+ticket_macro_preview = "Voir l'effet d'une macro sur un ticket"
+ticket_mark_spam = "Marquer un ticket comme indésirable et suspendre son demandeur"
+ticket_merge = "Fusionner des tickets dans un ticket"
+ticket_metric_get = "Lire les mesures d'un ticket"
+ticket_metric_list = "Lister les mesures des tickets"
+ticket_metric_show = "Lire une mesure de ticket par son identifiant"
+ticket_rating_create = "Donner une note de satisfaction à un ticket résolu"
+ticket_recent_list = "Lister les tickets consultés récemment"
+ticket_related_get = "Lire les informations liées à un ticket"
+ticket_tag_add = "Ajouter des étiquettes à un ticket"
+ticket_tag_list = "Lister les étiquettes d'un ticket"
+ticket_tag_remove = "Retirer des étiquettes d'un ticket"
+ticket_tag_set = "Remplacer les étiquettes d'un ticket"
+ticket_update = "Modifier un ticket ou y répondre"
+trigger_category_list = "Lister les catégories de déclencheurs"
+trigger_create = "Créer un déclencheur"
+trigger_delete = "Supprimer un déclencheur"
+trigger_get = "Lire un déclencheur"
+trigger_list = "Lister les déclencheurs"
+trigger_search = "Chercher des déclencheurs"
+trigger_update = "Modifier un déclencheur"
+user_assigned_ticket_list = "Lister les tickets attribués à une personne"
+user_cc_ticket_list = "Lister les tickets où une personne est en copie"
+user_count = "Compter les personnes"
+user_create = "Créer une personne"
+user_create_many = "Créer plusieurs personnes (tâche de fond)"
+user_delete = "Supprimer une personne"
+user_delete_many = "Supprimer plusieurs personnes (tâche de fond)"
+user_deletion_status_list = "Lister les étapes d'effacement d'une personne"
+user_field_create = "Créer un champ personnalisé des personnes"
+user_field_delete = "Supprimer un champ personnalisé des personnes"
+user_field_get = "Lire un champ personnalisé des personnes"
+user_field_list = "Lister les champs personnalisés des personnes"
+user_field_update = "Modifier un champ personnalisé des personnes"
+user_followed_ticket_list = "Lister les tickets suivis par une personne"
+user_get = "Lire une personne"
+user_get_many = "Lire plusieurs personnes"
+user_group_list = "Lister les groupes d'une personne"
+user_group_membership_list = "Lister les appartenances d'une personne aux groupes"
+user_identity_create = "Ajouter une identité à une personne"
+user_identity_delete = "Supprimer une identité d'une personne"
+user_identity_get = "Lire une identité d'une personne"
+user_identity_list = "Lister les identités d'une personne"
+user_identity_make_primary = "Choisir l'identité principale d'une personne"
+user_identity_update = "Modifier une identité d'une personne"
+user_list = "Lister les personnes"
+user_merge = "Fusionner une personne dans une autre"
+user_organization_list = "Lister les organisations d'une personne"
+user_organization_membership_list = "Lister les appartenances d'une personne aux organisations"
+user_related_get = "Lire les informations liées à une personne"
+user_request_list = "Lister les demandes d'une personne"
+user_requested_ticket_list = "Lister les tickets demandés par une personne"
+user_search = "Chercher des personnes"
+user_tag_add = "Ajouter des étiquettes à une personne"
+user_tag_list = "Lister les étiquettes d'une personne"
+user_tag_set = "Remplacer les étiquettes d'une personne"
+user_update = "Modifier une personne"
+user_upsert = "Créer ou modifier une personne"
+user_upsert_many = "Créer ou modifier plusieurs personnes (tâche de fond)"
+view_create = "Créer une vue"
+view_delete = "Supprimer une vue"
+view_execute = "Lire les lignes et colonnes d'une vue"
+view_get = "Lire une vue"
+view_list = "Lister les vues"
+view_search = "Chercher des vues"
+view_ticket_count = "Compter les tickets d'une vue"
+view_ticket_list = "Lister les tickets d'une vue"
+view_update = "Modifier une vue"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /api/v2/automations/{automation_id}" = "automation_delete"
+"DELETE /api/v2/deleted_tickets/{ticket_id}" = "deleted_ticket_purge"
+"DELETE /api/v2/deleted_users/{deleted_user_id}" = "deleted_user_purge"
+"DELETE /api/v2/group_memberships/{group_membership_id}" = "group_membership_delete"
+"DELETE /api/v2/groups/{group_id}" = "group_delete"
+"DELETE /api/v2/macros/{macro_id}" = "macro_delete"
+"DELETE /api/v2/organization_fields/{organization_field_id}" = "organization_field_delete"
+"DELETE /api/v2/organization_memberships/{organization_membership_id}" = "organization_membership_delete"
+"DELETE /api/v2/organizations/destroy_many" = "organization_delete_many"
+"DELETE /api/v2/organizations/{organization_id}" = "organization_delete"
+"DELETE /api/v2/slas/policies/{sla_policy_id}" = "sla_policy_delete"
+"DELETE /api/v2/suspended_tickets/{id}" = "suspended_ticket_delete"
+"DELETE /api/v2/ticket_fields/{ticket_field_id}" = "ticket_field_delete"
+"DELETE /api/v2/ticket_fields/{ticket_field_id}/options/{ticket_field_option_id}" = "ticket_field_option_delete"
+"DELETE /api/v2/ticket_forms/{ticket_form_id}" = "ticket_form_delete"
+"DELETE /api/v2/tickets/destroy_many" = "ticket_delete_many"
+"DELETE /api/v2/tickets/{ticket_id}" = "ticket_delete"
+"DELETE /api/v2/tickets/{ticket_id}/tags" = "ticket_tag_remove"
+"DELETE /api/v2/triggers/{trigger_id}" = "trigger_delete"
+"DELETE /api/v2/user_fields/{user_field_id}" = "user_field_delete"
+"DELETE /api/v2/users/destroy_many" = "user_delete_many"
+"DELETE /api/v2/users/{user_id}" = "user_delete"
+"DELETE /api/v2/users/{user_id}/identities/{user_identity_id}" = "user_identity_delete"
+"DELETE /api/v2/views/{view_id}" = "view_delete"
+"GET /api/v2/activities" = "activity_list"
+"GET /api/v2/automations" = "automation_list"
+"GET /api/v2/automations/search" = "automation_search"
+"GET /api/v2/automations/{automation_id}" = "automation_get"
+"GET /api/v2/brands" = "brand_list"
+"GET /api/v2/brands/{brand_id}" = "brand_get"
+"GET /api/v2/custom_roles" = "custom_role_list"
+"GET /api/v2/custom_roles/{custom_role_id}" = "custom_role_get"
+"GET /api/v2/custom_statuses" = "custom_status_list"
+"GET /api/v2/custom_statuses/{custom_status_id}" = "custom_status_get"
+"GET /api/v2/deleted_tickets" = "deleted_ticket_list"
+"GET /api/v2/deleted_users" = "deleted_user_list"
+"GET /api/v2/deleted_users/{deleted_user_id}" = "deleted_user_get"
+"GET /api/v2/group_memberships" = "group_membership_list"
+"GET /api/v2/group_memberships/{group_membership_id}" = "group_membership_get"
+"GET /api/v2/groups" = "group_list"
+"GET /api/v2/groups/assignable" = "group_assignable_list"
+"GET /api/v2/groups/{group_id}" = "group_get"
+"GET /api/v2/groups/{group_id}/memberships" = "group_member_list"
+"GET /api/v2/groups/{group_id}/users" = "group_user_list"
+"GET /api/v2/incremental/organizations" = "incremental_organization_list"
+"GET /api/v2/incremental/ticket_events" = "incremental_ticket_event_list"
+"GET /api/v2/incremental/ticket_metric_events" = "incremental_metric_event_list"
+"GET /api/v2/incremental/tickets/cursor" = "incremental_ticket_list"
+"GET /api/v2/incremental/users/cursor" = "incremental_user_list"
+"GET /api/v2/job_statuses" = "job_status_list"
+"GET /api/v2/job_statuses/{job_status_id}" = "job_status_get"
+"GET /api/v2/locales" = "locale_list"
+"GET /api/v2/macros" = "macro_list"
+"GET /api/v2/macros/search" = "macro_search"
+"GET /api/v2/macros/{macro_id}" = "macro_get"
+"GET /api/v2/macros/{macro_id}/apply" = "macro_preview"
+"GET /api/v2/organization_fields" = "organization_field_list"
+"GET /api/v2/organization_fields/{organization_field_id}" = "organization_field_get"
+"GET /api/v2/organization_memberships" = "organization_membership_list"
+"GET /api/v2/organization_memberships/{organization_membership_id}" = "organization_membership_get"
+"GET /api/v2/organization_merges/{organization_merge_id}" = "organization_merge_get"
+"GET /api/v2/organizations" = "organization_list"
+"GET /api/v2/organizations/autocomplete" = "organization_autocomplete"
+"GET /api/v2/organizations/count" = "organization_count"
+"GET /api/v2/organizations/search" = "organization_search"
+"GET /api/v2/organizations/show_many" = "organization_get_many"
+"GET /api/v2/organizations/{organization_id}" = "organization_get"
+"GET /api/v2/organizations/{organization_id}/organization_memberships" = "organization_member_list"
+"GET /api/v2/organizations/{organization_id}/related" = "organization_related_get"
+"GET /api/v2/organizations/{organization_id}/requests" = "organization_request_list"
+"GET /api/v2/organizations/{organization_id}/tags" = "organization_tag_list"
+"GET /api/v2/organizations/{organization_id}/tickets" = "organization_ticket_list"
+"GET /api/v2/organizations/{organization_id}/users" = "organization_user_list"
+"GET /api/v2/problems" = "problem_list"
+"GET /api/v2/requests" = "request_list"
+"GET /api/v2/requests/search" = "request_search"
+"GET /api/v2/requests/{request_id}" = "request_get"
+"GET /api/v2/requests/{request_id}/comments" = "request_comment_list"
+"GET /api/v2/requests/{request_id}/comments/{ticket_comment_id}" = "request_comment_get"
+"GET /api/v2/satisfaction_ratings" = "satisfaction_rating_list"
+"GET /api/v2/satisfaction_ratings/{satisfaction_rating_id}" = "satisfaction_rating_get"
+"GET /api/v2/search" = "search"
+"GET /api/v2/search/count" = "search_count"
+"GET /api/v2/search/export" = "search_export"
+"GET /api/v2/slas/policies" = "sla_policy_list"
+"GET /api/v2/slas/policies/{sla_policy_id}" = "sla_policy_get"
+"GET /api/v2/suspended_tickets" = "suspended_ticket_list"
+"GET /api/v2/suspended_tickets/{id}" = "suspended_ticket_get"
+"GET /api/v2/tags" = "tag_list"
+"GET /api/v2/ticket_audits" = "audit_list"
+"GET /api/v2/ticket_fields" = "ticket_field_list"
+"GET /api/v2/ticket_fields/{ticket_field_id}" = "ticket_field_get"
+"GET /api/v2/ticket_fields/{ticket_field_id}/options" = "ticket_field_option_list"
+"GET /api/v2/ticket_forms" = "ticket_form_list"
+"GET /api/v2/ticket_forms/{ticket_form_id}" = "ticket_form_get"
+"GET /api/v2/ticket_metrics" = "ticket_metric_list"
+"GET /api/v2/ticket_metrics/{ticket_metric_id}" = "ticket_metric_show"
+"GET /api/v2/tickets" = "ticket_list"
+"GET /api/v2/tickets/count" = "ticket_count"
+"GET /api/v2/tickets/recent" = "ticket_recent_list"
+"GET /api/v2/tickets/show_many" = "ticket_get_many"
+"GET /api/v2/tickets/{ticket_id}" = "ticket_get"
+"GET /api/v2/tickets/{ticket_id}/audits" = "ticket_audit_list"
+"GET /api/v2/tickets/{ticket_id}/audits/{ticket_audit_id}" = "ticket_audit_get"
+"GET /api/v2/tickets/{ticket_id}/collaborators" = "ticket_collaborator_list"
+"GET /api/v2/tickets/{ticket_id}/comments" = "ticket_comment_list"
+"GET /api/v2/tickets/{ticket_id}/comments/count" = "ticket_comment_count"
+"GET /api/v2/tickets/{ticket_id}/email_ccs" = "ticket_cc_list"
+"GET /api/v2/tickets/{ticket_id}/followers" = "ticket_follower_list"
+"GET /api/v2/tickets/{ticket_id}/incidents" = "ticket_incident_list"
+"GET /api/v2/tickets/{ticket_id}/macros/{macro_id}/apply" = "ticket_macro_preview"
+"GET /api/v2/tickets/{ticket_id}/metrics" = "ticket_metric_get"
+"GET /api/v2/tickets/{ticket_id}/related" = "ticket_related_get"
+"GET /api/v2/tickets/{ticket_id}/tags" = "ticket_tag_list"
+"GET /api/v2/trigger_categories" = "trigger_category_list"
+"GET /api/v2/triggers" = "trigger_list"
+"GET /api/v2/triggers/search" = "trigger_search"
+"GET /api/v2/triggers/{trigger_id}" = "trigger_get"
+"GET /api/v2/user_fields" = "user_field_list"
+"GET /api/v2/user_fields/{user_field_id}" = "user_field_get"
+"GET /api/v2/users" = "user_list"
+"GET /api/v2/users/count" = "user_count"
+"GET /api/v2/users/search" = "user_search"
+"GET /api/v2/users/show_many" = "user_get_many"
+"GET /api/v2/users/{user_id}" = "user_get"
+"GET /api/v2/users/{user_id}/compliance_deletion_statuses" = "user_deletion_status_list"
+"GET /api/v2/users/{user_id}/group_memberships" = "user_group_membership_list"
+"GET /api/v2/users/{user_id}/groups" = "user_group_list"
+"GET /api/v2/users/{user_id}/identities" = "user_identity_list"
+"GET /api/v2/users/{user_id}/identities/{user_identity_id}" = "user_identity_get"
+"GET /api/v2/users/{user_id}/organization_memberships" = "user_organization_membership_list"
+"GET /api/v2/users/{user_id}/organizations" = "user_organization_list"
+"GET /api/v2/users/{user_id}/related" = "user_related_get"
+"GET /api/v2/users/{user_id}/requests" = "user_request_list"
+"GET /api/v2/users/{user_id}/tags" = "user_tag_list"
+"GET /api/v2/users/{user_id}/tickets/assigned" = "user_assigned_ticket_list"
+"GET /api/v2/users/{user_id}/tickets/ccd" = "user_cc_ticket_list"
+"GET /api/v2/users/{user_id}/tickets/followed" = "user_followed_ticket_list"
+"GET /api/v2/users/{user_id}/tickets/requested" = "user_requested_ticket_list"
+"GET /api/v2/views" = "view_list"
+"GET /api/v2/views/search" = "view_search"
+"GET /api/v2/views/{view_id}" = "view_get"
+"GET /api/v2/views/{view_id}/count" = "view_ticket_count"
+"GET /api/v2/views/{view_id}/execute" = "view_execute"
+"GET /api/v2/views/{view_id}/tickets" = "view_ticket_list"
+"POST /api/v2/automations" = "automation_create"
+"POST /api/v2/group_memberships" = "group_membership_create"
+"POST /api/v2/groups" = "group_create"
+"POST /api/v2/imports/tickets" = "ticket_import"
+"POST /api/v2/imports/tickets/create_many" = "ticket_import_many"
+"POST /api/v2/macros" = "macro_create"
+"POST /api/v2/organization_fields" = "organization_field_create"
+"POST /api/v2/organization_memberships" = "organization_membership_create"
+"POST /api/v2/organizations" = "organization_create"
+"POST /api/v2/organizations/create_many" = "organization_create_many"
+"POST /api/v2/organizations/create_or_update" = "organization_upsert"
+"POST /api/v2/organizations/{organization_id}/merge" = "organization_merge"
+"POST /api/v2/organizations/{organization_id}/tags" = "organization_tag_set"
+"POST /api/v2/requests" = "request_create"
+"POST /api/v2/slas/policies" = "sla_policy_create"
+"POST /api/v2/ticket_fields" = "ticket_field_create"
+"POST /api/v2/ticket_fields/{ticket_field_id}/options" = "ticket_field_option_set"
+"POST /api/v2/ticket_forms" = "ticket_form_create"
+"POST /api/v2/tickets" = "ticket_create"
+"POST /api/v2/tickets/create_many" = "ticket_create_many"
+"POST /api/v2/tickets/{ticket_id}/merge" = "ticket_merge"
+"POST /api/v2/tickets/{ticket_id}/satisfaction_rating" = "ticket_rating_create"
+"POST /api/v2/tickets/{ticket_id}/tags" = "ticket_tag_set"
+"POST /api/v2/triggers" = "trigger_create"
+"POST /api/v2/user_fields" = "user_field_create"
+"POST /api/v2/users" = "user_create"
+"POST /api/v2/users/create_many" = "user_create_many"
+"POST /api/v2/users/create_or_update" = "user_upsert"
+"POST /api/v2/users/create_or_update_many" = "user_upsert_many"
+"POST /api/v2/users/{user_id}/identities" = "user_identity_create"
+"POST /api/v2/users/{user_id}/tags" = "user_tag_set"
+"POST /api/v2/views" = "view_create"
+"PUT /api/v2/automations/{automation_id}" = "automation_update"
+"PUT /api/v2/deleted_tickets/{ticket_id}/restore" = "deleted_ticket_restore"
+"PUT /api/v2/groups/{group_id}" = "group_update"
+"PUT /api/v2/macros/{macro_id}" = "macro_update"
+"PUT /api/v2/organization_fields/{organization_field_id}" = "organization_field_update"
+"PUT /api/v2/organizations/{organization_id}" = "organization_update"
+"PUT /api/v2/organizations/{organization_id}/tags" = "organization_tag_add"
+"PUT /api/v2/requests/{request_id}" = "request_update"
+"PUT /api/v2/slas/policies/{sla_policy_id}" = "sla_policy_update"
+"PUT /api/v2/suspended_tickets/{id}/recover" = "suspended_ticket_recover"
+"PUT /api/v2/ticket_fields/{ticket_field_id}" = "ticket_field_update"
+"PUT /api/v2/ticket_forms/{ticket_form_id}" = "ticket_form_update"
+"PUT /api/v2/tickets/{ticket_id}" = "ticket_update"
+"PUT /api/v2/tickets/{ticket_id}/comments/{ticket_comment_id}/make_private" = "ticket_comment_make_private"
+"PUT /api/v2/tickets/{ticket_id}/comments/{ticket_comment_id}/redact" = "ticket_comment_redact"
+"PUT /api/v2/tickets/{ticket_id}/mark_as_spam" = "ticket_mark_spam"
+"PUT /api/v2/tickets/{ticket_id}/tags" = "ticket_tag_add"
+"PUT /api/v2/triggers/{trigger_id}" = "trigger_update"
+"PUT /api/v2/user_fields/{user_field_id}" = "user_field_update"
+"PUT /api/v2/users/{user_id}" = "user_update"
+"PUT /api/v2/users/{user_id}/identities/{user_identity_id}" = "user_identity_update"
+"PUT /api/v2/users/{user_id}/identities/{user_identity_id}/make_primary" = "user_identity_make_primary"
+"PUT /api/v2/users/{user_id}/merge" = "user_merge"
+"PUT /api/v2/users/{user_id}/tags" = "user_tag_add"
+"PUT /api/v2/views/{view_id}" = "view_update"

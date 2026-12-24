@@ -1,0 +1,40 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "group_id": "exemple",
+    "subscribers": [
+      {
+        "email": "client@exemple.test"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/groups/exemple/import-subscribers",
+    "query": {},
+    "body_json": {
+      "subscribers": [
+        {
+          "email": "client@exemple.test"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "import_progress_url": "exemple"
+    }
+  },
+  "output": {
+    "import_progress_url": "exemple"
+  }
+}

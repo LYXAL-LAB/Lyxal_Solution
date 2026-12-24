@@ -1,0 +1,783 @@
+{
+  "operations": [
+    {
+      "id": "group_membership_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les appartenances aux groupes",
+        "en": "List Memberships"
+      },
+      "input": {
+        "fields": {
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v2",
+          "group_memberships"
+        ],
+        "query": {
+          "per_page": "input.per_page"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/group_memberships",
+        "key": "group_memberships"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "group_membership_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter une personne à un groupe",
+        "en": "Create Membership"
+      },
+      "input": {
+        "fields": {
+          "group_membership": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "default": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "group_id": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "user_id": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v2",
+          "group_memberships"
+        ],
+        "body": {
+          "json": {
+            "group_membership": "input.group_membership"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "group_membership_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une appartenance à un groupe",
+        "en": "Show Membership"
+      },
+      "input": {
+        "fields": {
+          "group_membership_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v2",
+          "group_memberships",
+          "input.group_membership_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "group_membership_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer une personne d'un groupe",
+        "en": "Delete Membership"
+      },
+      "input": {
+        "fields": {
+          "group_membership_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "api",
+          "v2",
+          "group_memberships",
+          "input.group_membership_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "group_list",
+      "effect": "read",
+      "scopes": [
+        "groups:read"
+      ],
+      "labels": {
+        "fr": "Lister les groupes d'agents",
+        "en": "List Groups"
+      },
+      "input": {
+        "fields": {
+          "exclude_deleted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v2",
+          "groups"
+        ],
+        "query": {
+          "exclude_deleted": "input.exclude_deleted",
+          "per_page": "input.per_page"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/groups",
+        "key": "groups"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "group_create",
+      "effect": "write",
+      "scopes": [
+        "groups:write"
+      ],
+      "labels": {
+        "fr": "Créer un groupe d'agents",
+        "en": "Create Group"
+      },
+      "input": {
+        "fields": {
+          "group": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "description": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "is_public": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v2",
+          "groups"
+        ],
+        "body": {
+          "json": {
+            "group": "input.group"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "group_assignable_list",
+      "effect": "read",
+      "scopes": [
+        "groups:read"
+      ],
+      "labels": {
+        "fr": "Lister les groupes auxquels attribuer un ticket",
+        "en": "List Assignable Groups"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v2",
+          "groups",
+          "assignable"
+        ]
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/groups",
+        "key": "assignable"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "group_get",
+      "effect": "read",
+      "scopes": [
+        "groups:read"
+      ],
+      "labels": {
+        "fr": "Lire un groupe d'agents",
+        "en": "Show Group"
+      },
+      "input": {
+        "fields": {
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v2",
+          "groups",
+          "input.group_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "group_update",
+      "effect": "write",
+      "scopes": [
+        "groups:write"
+      ],
+      "labels": {
+        "fr": "Modifier un groupe d'agents",
+        "en": "Update Group"
+      },
+      "input": {
+        "fields": {
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "group": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "description": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "is_public": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "api",
+          "v2",
+          "groups",
+          "input.group_id"
+        ],
+        "body": {
+          "json": {
+            "group": "input.group"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "group_delete",
+      "effect": "write",
+      "scopes": [
+        "groups:write"
+      ],
+      "labels": {
+        "fr": "Supprimer un groupe d'agents",
+        "en": "Delete Group"
+      },
+      "input": {
+        "fields": {
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "api",
+          "v2",
+          "groups",
+          "input.group_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "group_member_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les appartenances d'un groupe",
+        "en": "List Memberships By Group"
+      },
+      "input": {
+        "fields": {
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v2",
+          "groups",
+          "input.group_id",
+          "memberships"
+        ]
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/group_memberships",
+        "key": "memberships"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "group_user_list",
+      "effect": "read",
+      "scopes": [
+        "users:read"
+      ],
+      "labels": {
+        "fr": "Lister les personnes d'un groupe",
+        "en": "List Users By Group"
+      },
+      "input": {
+        "fields": {
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "role": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "permission_set": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "external_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v2",
+          "groups",
+          "input.group_id",
+          "users"
+        ],
+        "query": {
+          "role": "input.role",
+          "permission_set": "input.permission_set",
+          "external_id": "input.external_id"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/users",
+        "key": "users",
+        "redact": [
+          "content_url",
+          "mapped_content_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "user_group_membership_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les appartenances d'une personne aux groupes",
+        "en": "List Group Memberships by User"
+      },
+      "input": {
+        "fields": {
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v2",
+          "users",
+          "input.user_id",
+          "group_memberships"
+        ],
+        "query": {
+          "per_page": "input.per_page"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/group_memberships",
+        "key": "group_memberships"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "user_group_list",
+      "effect": "read",
+      "scopes": [
+        "groups:read"
+      ],
+      "labels": {
+        "fr": "Lister les groupes d'une personne",
+        "en": "List User Groups"
+      },
+      "input": {
+        "fields": {
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "exclude_deleted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v2",
+          "users",
+          "input.user_id",
+          "groups"
+        ],
+        "query": {
+          "exclude_deleted": "input.exclude_deleted",
+          "per_page": "input.per_page"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/groups",
+        "key": "groups"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    }
+  ]
+}

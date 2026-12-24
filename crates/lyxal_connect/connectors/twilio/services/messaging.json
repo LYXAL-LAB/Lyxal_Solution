@@ -1,0 +1,1759 @@
+{
+  "operations": [
+    {
+      "id": "messaging_service_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les services de messagerie",
+        "en": "List messaging services"
+      },
+      "input": {
+        "fields": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "friendly_name_query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 3,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "sender_sid_query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "(AI|PN|SC|XE)[0-9a-f]{32}"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://messaging.twilio.com",
+        "path": [
+          "v1",
+          "Services"
+        ],
+        "query": {
+          "PageSize": "input.page_size",
+          "FriendlyNameQuery": "input.friendly_name_query",
+          "SenderSidQuery": "input.sender_sid_query"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/meta/next_page_url"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/services",
+        "key": "services",
+        "redact": [
+          "fallback_url",
+          "inbound_request_url",
+          "status_callback"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "messaging_service_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un service de messagerie",
+        "en": "Create a messaging service"
+      },
+      "input": {
+        "fields": {
+          "friendly_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "sticky_sender": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "mms_converter": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "smart_encoding": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "scan_message_content": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "inherit",
+                    "enable",
+                    "disable"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "fallback_to_long_code": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "area_code_geomatch": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "validity_period": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "synchronous_validation": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "usecase": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "base_url": "https://messaging.twilio.com",
+        "path": [
+          "v1",
+          "Services"
+        ],
+        "body": {
+          "form": {
+            "FriendlyName": "input.friendly_name",
+            "StickySender": "input.sticky_sender",
+            "MmsConverter": "input.mms_converter",
+            "SmartEncoding": "input.smart_encoding",
+            "ScanMessageContent": "input.scan_message_content",
+            "FallbackToLongCode": "input.fallback_to_long_code",
+            "AreaCodeGeomatch": "input.area_code_geomatch",
+            "ValidityPeriod": "input.validity_period",
+            "SynchronousValidation": "input.synchronous_validation",
+            "Usecase": "input.usecase"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "fallback_url",
+          "inbound_request_url",
+          "status_callback"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "messaging_use_case_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les usages possibles d'un service de messagerie",
+        "en": "List messaging service use cases"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://messaging.twilio.com",
+        "path": [
+          "v1",
+          "Services",
+          "Usecases"
+        ]
+      },
+      "output": {
+        "pointer": "/usecases",
+        "key": "usecases"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "messaging_channel_sender_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les expéditeurs de canal d'un service de messagerie",
+        "en": "List channel senders of a messaging service"
+      },
+      "input": {
+        "fields": {
+          "messaging_service_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^MG[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://messaging.twilio.com",
+        "path": [
+          "v1",
+          "Services",
+          "input.messaging_service_sid",
+          "ChannelSenders"
+        ],
+        "query": {
+          "PageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/meta/next_page_url"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/senders",
+        "key": "channel_senders"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "messaging_channel_sender_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter un expéditeur de canal à un service de messagerie",
+        "en": "Add a channel sender of a messaging service"
+      },
+      "input": {
+        "fields": {
+          "messaging_service_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^MG[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^XE[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "base_url": "https://messaging.twilio.com",
+        "path": [
+          "v1",
+          "Services",
+          "input.messaging_service_sid",
+          "ChannelSenders"
+        ],
+        "body": {
+          "form": {
+            "Sid": "input.sid"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "messaging_channel_sender_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un expéditeur de canal d'un service de messagerie",
+        "en": "Get a channel sender of a messaging service"
+      },
+      "input": {
+        "fields": {
+          "messaging_service_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^MG[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://messaging.twilio.com",
+        "path": [
+          "v1",
+          "Services",
+          "input.messaging_service_sid",
+          "ChannelSenders",
+          "input.sid"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "messaging_channel_sender_remove",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer un expéditeur de canal d'un service de messagerie",
+        "en": "Remove a channel sender of a messaging service"
+      },
+      "input": {
+        "fields": {
+          "messaging_service_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^MG[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "base_url": "https://messaging.twilio.com",
+        "path": [
+          "v1",
+          "Services",
+          "input.messaging_service_sid",
+          "ChannelSenders",
+          "input.sid"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "messaging_alpha_sender_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les expéditeurs alphanumériques d'un service de messagerie",
+        "en": "List alpha senders of a messaging service"
+      },
+      "input": {
+        "fields": {
+          "service_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^MG[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://messaging.twilio.com",
+        "path": [
+          "v1",
+          "Services",
+          "input.service_sid",
+          "AlphaSenders"
+        ],
+        "query": {
+          "PageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/meta/next_page_url"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/alpha_senders",
+        "key": "alpha_senders"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "messaging_alpha_sender_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter un expéditeur alphanumérique à un service de messagerie",
+        "en": "Add an alpha sender of a messaging service"
+      },
+      "input": {
+        "fields": {
+          "service_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^MG[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "alpha_sender": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "base_url": "https://messaging.twilio.com",
+        "path": [
+          "v1",
+          "Services",
+          "input.service_sid",
+          "AlphaSenders"
+        ],
+        "body": {
+          "form": {
+            "AlphaSender": "input.alpha_sender"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "messaging_alpha_sender_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un expéditeur alphanumérique d'un service de messagerie",
+        "en": "Get an alpha sender of a messaging service"
+      },
+      "input": {
+        "fields": {
+          "service_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^MG[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://messaging.twilio.com",
+        "path": [
+          "v1",
+          "Services",
+          "input.service_sid",
+          "AlphaSenders",
+          "input.sid"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "messaging_alpha_sender_remove",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer un expéditeur alphanumérique d'un service de messagerie",
+        "en": "Remove an alpha sender of a messaging service"
+      },
+      "input": {
+        "fields": {
+          "service_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^MG[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "base_url": "https://messaging.twilio.com",
+        "path": [
+          "v1",
+          "Services",
+          "input.service_sid",
+          "AlphaSenders",
+          "input.sid"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "messaging_country_sender_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les expéditeurs alphanumériques par pays d'un service de messagerie",
+        "en": "List alpha senders by country of a messaging service"
+      },
+      "input": {
+        "fields": {
+          "service_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^MG[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "iso_country_code": {
+            "pipeline": [
+              {
+                "rule": "country_code_iso2"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://messaging.twilio.com",
+        "path": [
+          "v1",
+          "Services",
+          "input.service_sid",
+          "DestinationAlphaSenders"
+        ],
+        "query": {
+          "IsoCountryCode": "input.iso_country_code",
+          "PageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/meta/next_page_url"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/alpha_senders",
+        "key": "destination_alpha_senders"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "messaging_country_sender_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter un expéditeur alphanumérique par pays à un service de messagerie",
+        "en": "Add an alpha sender by country of a messaging service"
+      },
+      "input": {
+        "fields": {
+          "service_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^MG[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "alpha_sender": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "iso_country_code": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "base_url": "https://messaging.twilio.com",
+        "path": [
+          "v1",
+          "Services",
+          "input.service_sid",
+          "DestinationAlphaSenders"
+        ],
+        "body": {
+          "form": {
+            "AlphaSender": "input.alpha_sender",
+            "IsoCountryCode": "input.iso_country_code"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "messaging_country_sender_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un expéditeur alphanumérique par pays d'un service de messagerie",
+        "en": "Get an alpha sender by country of a messaging service"
+      },
+      "input": {
+        "fields": {
+          "service_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^MG[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://messaging.twilio.com",
+        "path": [
+          "v1",
+          "Services",
+          "input.service_sid",
+          "DestinationAlphaSenders",
+          "input.sid"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "messaging_country_sender_remove",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer un expéditeur alphanumérique par pays d'un service de messagerie",
+        "en": "Remove an alpha sender by country of a messaging service"
+      },
+      "input": {
+        "fields": {
+          "service_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^MG[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "base_url": "https://messaging.twilio.com",
+        "path": [
+          "v1",
+          "Services",
+          "input.service_sid",
+          "DestinationAlphaSenders",
+          "input.sid"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "messaging_phone_number_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les numéros d'un service de messagerie",
+        "en": "List phone numbers of a messaging service"
+      },
+      "input": {
+        "fields": {
+          "service_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^MG[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://messaging.twilio.com",
+        "path": [
+          "v1",
+          "Services",
+          "input.service_sid",
+          "PhoneNumbers"
+        ],
+        "query": {
+          "PageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/meta/next_page_url"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/phone_numbers",
+        "key": "phone_numbers"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "messaging_phone_number_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter un numéro à un service de messagerie",
+        "en": "Add a phone number of a messaging service"
+      },
+      "input": {
+        "fields": {
+          "service_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^MG[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "phone_number_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^PN[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "base_url": "https://messaging.twilio.com",
+        "path": [
+          "v1",
+          "Services",
+          "input.service_sid",
+          "PhoneNumbers"
+        ],
+        "body": {
+          "form": {
+            "PhoneNumberSid": "input.phone_number_sid"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "messaging_phone_number_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un numéro d'un service de messagerie",
+        "en": "Get a phone number of a messaging service"
+      },
+      "input": {
+        "fields": {
+          "service_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^MG[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://messaging.twilio.com",
+        "path": [
+          "v1",
+          "Services",
+          "input.service_sid",
+          "PhoneNumbers",
+          "input.sid"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "messaging_phone_number_remove",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer un numéro d'un service de messagerie",
+        "en": "Remove a phone number of a messaging service"
+      },
+      "input": {
+        "fields": {
+          "service_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^MG[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "base_url": "https://messaging.twilio.com",
+        "path": [
+          "v1",
+          "Services",
+          "input.service_sid",
+          "PhoneNumbers",
+          "input.sid"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "messaging_short_code_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les numéros courts d'un service de messagerie",
+        "en": "List short codes of a messaging service"
+      },
+      "input": {
+        "fields": {
+          "service_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^MG[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://messaging.twilio.com",
+        "path": [
+          "v1",
+          "Services",
+          "input.service_sid",
+          "ShortCodes"
+        ],
+        "query": {
+          "PageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/meta/next_page_url"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/short_codes",
+        "key": "short_codes"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "messaging_short_code_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter un numéro court à un service de messagerie",
+        "en": "Add a short code of a messaging service"
+      },
+      "input": {
+        "fields": {
+          "service_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^MG[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "short_code_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^SC[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "base_url": "https://messaging.twilio.com",
+        "path": [
+          "v1",
+          "Services",
+          "input.service_sid",
+          "ShortCodes"
+        ],
+        "body": {
+          "form": {
+            "ShortCodeSid": "input.short_code_sid"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "messaging_short_code_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un numéro court d'un service de messagerie",
+        "en": "Get a short code of a messaging service"
+      },
+      "input": {
+        "fields": {
+          "service_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^MG[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://messaging.twilio.com",
+        "path": [
+          "v1",
+          "Services",
+          "input.service_sid",
+          "ShortCodes",
+          "input.sid"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "messaging_short_code_remove",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer un numéro court d'un service de messagerie",
+        "en": "Remove a short code of a messaging service"
+      },
+      "input": {
+        "fields": {
+          "service_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^MG[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "base_url": "https://messaging.twilio.com",
+        "path": [
+          "v1",
+          "Services",
+          "input.service_sid",
+          "ShortCodes",
+          "input.sid"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "messaging_service_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un service de messagerie",
+        "en": "Get a messaging service"
+      },
+      "input": {
+        "fields": {
+          "sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^MG[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://messaging.twilio.com",
+        "path": [
+          "v1",
+          "Services",
+          "input.sid"
+        ]
+      },
+      "output": {
+        "redact": [
+          "fallback_url",
+          "inbound_request_url",
+          "status_callback"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "messaging_service_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un service de messagerie",
+        "en": "Update a messaging service"
+      },
+      "input": {
+        "fields": {
+          "sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^MG[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "friendly_name": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sticky_sender": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "mms_converter": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "smart_encoding": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "scan_message_content": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "inherit",
+                    "enable",
+                    "disable"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "fallback_to_long_code": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "area_code_geomatch": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "validity_period": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "synchronous_validation": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "usecase": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "base_url": "https://messaging.twilio.com",
+        "path": [
+          "v1",
+          "Services",
+          "input.sid"
+        ],
+        "body": {
+          "form": {
+            "FriendlyName": "input.friendly_name",
+            "StickySender": "input.sticky_sender",
+            "MmsConverter": "input.mms_converter",
+            "SmartEncoding": "input.smart_encoding",
+            "ScanMessageContent": "input.scan_message_content",
+            "FallbackToLongCode": "input.fallback_to_long_code",
+            "AreaCodeGeomatch": "input.area_code_geomatch",
+            "ValidityPeriod": "input.validity_period",
+            "SynchronousValidation": "input.synchronous_validation",
+            "Usecase": "input.usecase"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "fallback_url",
+          "inbound_request_url",
+          "status_callback"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "messaging_service_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un service de messagerie",
+        "en": "Delete a messaging service"
+      },
+      "input": {
+        "fields": {
+          "sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^MG[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "base_url": "https://messaging.twilio.com",
+        "path": [
+          "v1",
+          "Services",
+          "input.sid"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}

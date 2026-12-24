@@ -1,0 +1,48 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "subdomain": "exemple"
+  },
+  "input": {
+    "ticket_id": 123456
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v2/tickets/123456/followers",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "users": [
+        {
+          "id": 223443,
+          "name": "Johnny Agent"
+        },
+        {
+          "id": 8678530,
+          "name": "Peter Admin"
+        }
+      ]
+    }
+  },
+  "output": {
+    "users": [
+      {
+        "id": 223443,
+        "name": "Johnny Agent"
+      },
+      {
+        "id": 8678530,
+        "name": "Peter Admin"
+      }
+    ]
+  }
+}

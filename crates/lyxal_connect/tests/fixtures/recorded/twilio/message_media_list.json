@@ -1,0 +1,65 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "config": {
+    "account_sid": "ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "input": {
+    "message_sid": "SMaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "date_created_before": "2008-01-02",
+    "date_created_after": "2008-01-02"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Messages/SMaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Media.json",
+    "query": {
+      "DateCreated<": "2008-01-02",
+      "DateCreated>": "2008-01-02"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "end": 0,
+      "first_page_uri": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Messages/SMaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Media.json?DateCreated%3E=2008-01-02&PageSize=50&Page=0",
+      "media_list": [
+        {
+          "account_sid": "ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "content_type": "image/jpeg",
+          "date_created": "Sun, 16 Aug 2015 15:53:54 +0000",
+          "date_updated": "Sun, 16 Aug 2015 15:53:55 +0000",
+          "parent_sid": "SMaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "sid": "MEaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "uri": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Messages/SMaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Media/MEaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.json"
+        }
+      ],
+      "next_page_uri": "https://api.twilio.com/2010-04-01/Accounts/{account_sid}/page-2",
+      "page": 0,
+      "page_size": 50,
+      "previous_page_uri": null,
+      "start": 0,
+      "uri": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Messages/SMaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Media.json?DateCreated%3E=2008-01-02&PageSize=50&Page=0"
+    }
+  },
+  "output": {
+    "media": [
+      {
+        "account_sid": "ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "content_type": "image/jpeg",
+        "date_created": "Sun, 16 Aug 2015 15:53:54 +0000",
+        "date_updated": "Sun, 16 Aug 2015 15:53:55 +0000",
+        "parent_sid": "SMaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sid": "MEaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api.twilio.com/2010-04-01/Accounts/{account_sid}/page-2"
+  }
+}

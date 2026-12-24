@@ -1,0 +1,48 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "config": {
+    "account_sid": "ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "input": {
+    "to": "+123456789",
+    "from": "+987654321",
+    "parent_call_sid": "CAaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "status": "completed",
+    "start_time": "2008-01-02",
+    "start_time_before": "2008-01-02",
+    "start_time_after": "2008-01-02",
+    "end_time": "2009-01-02",
+    "end_time_before": "2009-01-02",
+    "end_time_after": "2009-01-02"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Calls.json",
+    "query": {
+      "To": "+123456789",
+      "From": "+987654321",
+      "ParentCallSid": "CAaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "Status": "completed",
+      "StartTime": "2008-01-02",
+      "StartTime<": "2008-01-02",
+      "StartTime>": "2008-01-02",
+      "EndTime": "2009-01-02",
+      "EndTime<": "2009-01-02",
+      "EndTime>": "2009-01-02"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "code": "not_found"
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

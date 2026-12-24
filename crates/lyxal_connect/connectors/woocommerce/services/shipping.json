@@ -1,0 +1,725 @@
+{
+  "operations": [
+    {
+      "id": "shipping_zone_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les zones d'expédition",
+        "en": "list zones"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wp-json",
+          "wc",
+          "v3",
+          "shipping",
+          "zones"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "shipping_zone_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une zone d'expédition",
+        "en": "create zone"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "wp-json",
+          "wc",
+          "v3",
+          "shipping",
+          "zones"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "order": "input.order"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "shipping_zone_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une zone d'expédition",
+        "en": "get zone"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wp-json",
+          "wc",
+          "v3",
+          "shipping",
+          "zones",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "shipping_zone_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une zone d'expédition",
+        "en": "update zone"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "wp-json",
+          "wc",
+          "v3",
+          "shipping",
+          "zones",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "order": "input.order"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "shipping_zone_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une zone d'expédition",
+        "en": "delete zone"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "force": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "wp-json",
+          "wc",
+          "v3",
+          "shipping",
+          "zones",
+          "input.id"
+        ],
+        "query": {
+          "force": "input.force"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "shipping_zone_location_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les lieux d'une zone d'expédition",
+        "en": "list zone locations"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wp-json",
+          "wc",
+          "v3",
+          "shipping",
+          "zones",
+          "input.id",
+          "locations"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "shipping_zone_location_set",
+      "effect": "write",
+      "labels": {
+        "fr": "Remplacer les lieux d'une zone d'expédition",
+        "en": "set zone locations"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "code": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "type": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "wp-json",
+          "wc",
+          "v3",
+          "shipping",
+          "zones",
+          "input.id",
+          "locations"
+        ],
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "shipping_zone_method_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les modes d'expédition d'une zone",
+        "en": "list zone methods"
+      },
+      "input": {
+        "fields": {
+          "zone_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wp-json",
+          "wc",
+          "v3",
+          "shipping",
+          "zones",
+          "input.zone_id",
+          "methods"
+        ]
+      },
+      "output": {
+        "redact": [
+          "settings"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "shipping_zone_method_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter un mode d'expédition à une zone",
+        "en": "create zone method"
+      },
+      "input": {
+        "fields": {
+          "zone_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "method_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "wp-json",
+          "wc",
+          "v3",
+          "shipping",
+          "zones",
+          "input.zone_id",
+          "methods"
+        ],
+        "body": {
+          "json": {
+            "method_id": "input.method_id",
+            "order": "input.order",
+            "enabled": "input.enabled"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "settings"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "shipping_zone_method_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un mode d'expédition d'une zone",
+        "en": "get zone method"
+      },
+      "input": {
+        "fields": {
+          "zone_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wp-json",
+          "wc",
+          "v3",
+          "shipping",
+          "zones",
+          "input.zone_id",
+          "methods",
+          "input.id"
+        ]
+      },
+      "output": {
+        "redact": [
+          "settings"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "shipping_zone_method_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un mode d'expédition d'une zone",
+        "en": "update zone method"
+      },
+      "input": {
+        "fields": {
+          "zone_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "wp-json",
+          "wc",
+          "v3",
+          "shipping",
+          "zones",
+          "input.zone_id",
+          "methods",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "order": "input.order",
+            "enabled": "input.enabled"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "settings"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "shipping_zone_method_remove",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer un mode d'expédition d'une zone",
+        "en": "delete zone method"
+      },
+      "input": {
+        "fields": {
+          "zone_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "force": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "wp-json",
+          "wc",
+          "v3",
+          "shipping",
+          "zones",
+          "input.zone_id",
+          "methods",
+          "input.id"
+        ],
+        "query": {
+          "force": "input.force"
+        }
+      },
+      "output": {
+        "redact": [
+          "settings"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "shipping_method_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les modes d'expédition disponibles",
+        "en": "list shipping methods"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wp-json",
+          "wc",
+          "v3",
+          "shipping_methods"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "shipping_method_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un mode d'expédition disponible",
+        "en": "get shipping method"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wp-json",
+          "wc",
+          "v3",
+          "shipping_methods",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}

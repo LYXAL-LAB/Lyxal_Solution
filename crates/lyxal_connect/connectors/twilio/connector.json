@@ -1,0 +1,136 @@
+{
+  "id": "twilio",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.twilio.name",
+    "description": "connect.twilio.description"
+  },
+  "categories": [
+    "communication",
+    "telephony"
+  ],
+  "stability": "beta",
+  "documentation": "https://www.twilio.com/docs/usage/api",
+  "hosts": {
+    "exact": [
+      "api.twilio.com",
+      "lookups.twilio.com",
+      "messaging.twilio.com",
+      "verify.twilio.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.twilio.com/2010-04-01/Accounts/{account_sid}",
+  "address_labels": {
+    "account_sid": {
+      "source": "config",
+      "pipeline": [
+        {
+          "rule": "regex",
+          "options": {
+            "pattern": "^AC[0-9a-fA-F]{32}$"
+          }
+        }
+      ]
+    }
+  },
+  "auth": [
+    {
+      "kind": "basic",
+      "apply": "basic"
+    }
+  ],
+  "rate_limit": {
+    "per_second": 10,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "account_whoami"
+  },
+  "whoami": {
+    "operation": "account_whoami"
+  },
+  "services": [
+    {
+      "id": "messages",
+      "labels": {
+        "fr": "Messages et numéros courts",
+        "en": "Messages and short codes"
+      }
+    },
+    {
+      "id": "calls",
+      "labels": {
+        "fr": "Appels et files d'attente",
+        "en": "Calls and queues"
+      }
+    },
+    {
+      "id": "conferences",
+      "labels": {
+        "fr": "Conférences téléphoniques",
+        "en": "Conferences"
+      }
+    },
+    {
+      "id": "recordings",
+      "labels": {
+        "fr": "Enregistrements et transcriptions",
+        "en": "Recordings and transcriptions"
+      }
+    },
+    {
+      "id": "numbers",
+      "labels": {
+        "fr": "Numéros et adresses postales",
+        "en": "Phone numbers and addresses"
+      }
+    },
+    {
+      "id": "account",
+      "labels": {
+        "fr": "Compte : applications, solde, consommation",
+        "en": "Account: applications, balance, usage"
+      }
+    },
+    {
+      "id": "messaging",
+      "labels": {
+        "fr": "Services de messagerie",
+        "en": "Messaging services"
+      }
+    },
+    {
+      "id": "verify",
+      "labels": {
+        "fr": "Vérification par code",
+        "en": "Verify"
+      }
+    },
+    {
+      "id": "lookup",
+      "labels": {
+        "fr": "Contrôle d'un numéro",
+        "en": "Lookup"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "events",
+      "kind": "webhook_manual",
+      "verification": "hmac",
+      "signature": {
+        "header": "x-twilio-signature",
+        "algorithm": "sha1",
+        "encoding": "base64",
+        "content": "url+sorted_params"
+      },
+      "secret": "supplied",
+      "body_format": "form",
+      "labels": {
+        "name": "connect.twilio.events"
+      }
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "config": {
+    "account_sid": "ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "input": {
+    "conference_sid": "CFaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "date_created": "2008-01-02",
+    "date_created_before": "2008-01-01",
+    "date_created_after": "2008-01-03"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Conferences/CFaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Recordings.json",
+    "query": {
+      "DateCreated": "2008-01-02",
+      "DateCreated<": "2008-01-01",
+      "DateCreated>": "2008-01-03"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "end": 0,
+      "first_page_uri": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Conferences/CFaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Recordings.json?PageSize=50&Page=0",
+      "next_page_uri": "https://api.twilio.com/2010-04-01/Accounts/{account_sid}/page-2",
+      "page": 0,
+      "page_size": 50,
+      "previous_page_uri": null,
+      "recordings": [
+        {
+          "account_sid": "ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "api_version": "2010-04-01",
+          "call_sid": "CAaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "conference_sid": "CFaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "channels": 1,
+          "date_created": "Fri, 14 Oct 2016 21:56:34 +0000",
+          "date_updated": "Fri, 14 Oct 2016 21:56:38 +0000",
+          "start_time": "Fri, 14 Oct 2016 21:56:34 +0000",
+          "price": "-0.0025",
+          "price_unit": "USD",
+          "duration": "4",
+          "sid": "REaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "source": "StartConferenceRecordingAPI",
+          "status": "completed",
+          "error_code": null,
+          "encryption_details": {
+            "encryption_public_key_sid": "CRaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "encryption_cek": "OV4h6zrsxMIW7h0Zfqwfn6TI2GCNl54KALlg8wn8YB8KYZhXt6HlgvBWAmQTlfYVeLWydMiCewY0YkDDT1xmNe5huEo9vjuKBS5OmYK4CZkSx1NVv3XOGrZHpd2Pl/5WJHVhUK//AUO87uh5qnUP2E0KoLh1nyCLeGcEkXU0RfpPn/6nxjof/n6m6OzZOyeIRK4Oed5+rEtjqFDfqT0EVKjs6JAxv+f0DCc1xYRHl2yV8bahUPVKs+bHYdy4PVszFKa76M/Uae4jFA9Lv233JqWcxj+K2UoghuGhAFbV/JQIIswY2CBYI8JlVSifSqNEl9vvsTJ8bkVMm3MKbG2P7Q==",
+            "encryption_iv": "8I2hhNIYNTrwxfHk"
+          },
+          "uri": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Conferences/CFaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Recordings.json"
+        }
+      ],
+      "start": 0,
+      "uri": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Conferences/CFaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Recordings.json?PageSize=50&Page=0"
+    }
+  },
+  "output": {
+    "recordings": [
+      {
+        "account_sid": "ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "api_version": "2010-04-01",
+        "call_sid": "CAaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "conference_sid": "CFaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "channels": 1,
+        "date_created": "Fri, 14 Oct 2016 21:56:34 +0000",
+        "date_updated": "Fri, 14 Oct 2016 21:56:38 +0000",
+        "start_time": "Fri, 14 Oct 2016 21:56:34 +0000",
+        "price": "-0.0025",
+        "price_unit": "USD",
+        "duration": "4",
+        "sid": "REaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "source": "StartConferenceRecordingAPI",
+        "status": "completed",
+        "error_code": null,
+        "encryption_details": {
+          "encryption_public_key_sid": "CRaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "encryption_cek": "OV4h6zrsxMIW7h0Zfqwfn6TI2GCNl54KALlg8wn8YB8KYZhXt6HlgvBWAmQTlfYVeLWydMiCewY0YkDDT1xmNe5huEo9vjuKBS5OmYK4CZkSx1NVv3XOGrZHpd2Pl/5WJHVhUK//AUO87uh5qnUP2E0KoLh1nyCLeGcEkXU0RfpPn/6nxjof/n6m6OzZOyeIRK4Oed5+rEtjqFDfqT0EVKjs6JAxv+f0DCc1xYRHl2yV8bahUPVKs+bHYdy4PVszFKa76M/Uae4jFA9Lv233JqWcxj+K2UoghuGhAFbV/JQIIswY2CBYI8JlVSifSqNEl9vvsTJ8bkVMm3MKbG2P7Q==",
+          "encryption_iv": "8I2hhNIYNTrwxfHk"
+        }
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api.twilio.com/2010-04-01/Accounts/{account_sid}/page-2"
+  }
+}

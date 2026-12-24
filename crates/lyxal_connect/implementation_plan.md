@@ -4440,6 +4440,66 @@ n'est jamais un succès. *Événements* — aucun. *Cryptographie* — inchangé
 existante. *Zéro dette* — versions `0.1.0`, aucun alias. *Validation CTO* — décisions ci-dessus
 validées par le CTO le 2026-12-24 (délégation).
 
+### 17.34. Lot C9 a : Zendesk, Twilio, MailerLite, WooCommerce et Freshdesk (fait) — décisions hors plan à valider par le CTO
+
+Ce qui existe est décrit par le `README.md` (« Connecteurs du lot C9 a », « Décisions prises au lot
+C9 a », « Corrections du lot C9 a aux connecteurs livrés »), `CONNECTORS.md` (§11, §13) et
+`ROADMAP.md` (« Compléments du lot C9 a »). Périmètre : cinq services du lot C9 de l'inventaire, et la
+correction de connecteurs livrés. Ni le code Rust d'exécution, ni `lyxal_crypto`, `lyxal_core`,
+`lyxal_secrets` ou `lyxal_outbound` ne changent ; aucune dépendance, aucun moyen d'authentification,
+aucun code d'erreur nouveau ; aucun compte créé, aucune API appelée avec des identifiants.
+
+Bilan : `zendesk` (203 opérations, 9 services, 498 exclues), `twilio` (150, 9 services, 179
+exclues), `mailerlite` (61, 5 services, 9 exclues), `woocommerce` (106, 10 services, 10 exclues) et
+`freshdesk` (94, 8 services, 6 exclues), un cas enregistré par opération, rejoué
+(`recorded_cases_lot_c9_a`). Catalogue : 104 connecteurs dont 7 d'essai, 17 338 opérations
+déclarées. Connecteurs corrigés, versions gardées : curseur de page et filtre contraire (`hubspot`,
+`helloasso`, `spendesk`, `whatsapp`, `slack`, `shopify`, `iadvize`, `swan`, `asana`, `clickup`,
+`github`), textes longs (`hubspot`, `qonto`, `pennylane`, `asana`, `github`, `clickup`, `slack`,
+`sendcloud`, `activecampaign`, `microsoft`), listes à plusieurs valeurs (`typeform`,
+`activecampaign`), `max_pages` manquant (`airtable`, `jotform`).
+
+Décisions hors plan, **à valider par le CTO** :
+
+1. **Descriptions écrites par Lyxal** pour MailerLite, WooCommerce et Freshdesk, d'après leur
+   documentation publique : faits seulement (adresses, noms, types, valeurs admises), aucune phrase ni
+   exemple recopié ; rangées sous `specs/`.
+2. **WooCommerce en adresse choisie** (`user_chosen`), soumise à `http_allowed_hosts` de
+   l'installation, `https` seulement.
+3. **Zendesk** : portées fines par opération, `users:read` par défaut, `write` offerte.
+   **Twilio** : `Basic` seul, compte en étiquette d'adresse ; adresses de rappel ni rendues ni
+   saisies ; contrôle d'un code reçu (`VerificationCheck`) exclu.
+4. **HTML des messages** de Zendesk et de Freshdesk retiré, texte gardé ; **`meta_data`** de
+   WooCommerce retiré partout.
+5. **MailerLite** : taille de page par défaut écrite dans l'appel. **Freshdesk** : dix pages au plus
+   par recherche.
+6. **Connecteurs livrés** : une opération paginée ne garde que le filtre de son curseur (bornes de
+   date gardées à côté d'un numéro ou d'un jeton de page) ; `search_messages` de `slack` suivie par
+   numéro de page ; six connecteurs corrigés à la main, sans régénération.
+7. **Générateur et CI** : réglages `several_hosts`, `destination`, `max_pages` par liste,
+   `merge_alternatives = "all"`, retrait d'une propriété dans une liste d'objets, étiquette dans
+   `[paths.fixed]` ; refus d'un filtre contraire au curseur et d'une liste sans `max_pages`.
+8. **Catégorie `support`** ajoutée. **Acuity Scheduling**, **LinkedIn** et **Zoho** évalués, non
+   écrits.
+
+**Signalé, rien d'écrit** : horodatage ISO 8601 dans la vérification `hmac` (Zendesk) ; choix fermé
+d'hôtes complets par connexion (Zoho) ; listes répétées dans un corps de formulaire (Twilio) ; arrêt
+de pagination sur un booléen de fin de flux (Zendesk) ; résultat par élément d'un appel groupé
+(WooCommerce) ; retrait de champs dans les données reçues par webhook.
+
+**Possibilités SurrealDB évaluées** : aucune table, aucun champ, index, événement, accès, relation,
+vue, séquence, recherche plein texte ni requête en direct ajoutés ou modifiés : les paquets sont lus
+par les tables et fonctions existantes ; rien d'autre à évaluer.
+
+**Checklist** (`lyxal_standards_and_checklist.md` §13) : *Architecture* — tout reste dans
+`lyxal_connect` et son générateur. *Core* — entrées en règles des catalogues du Core, identifiants
+lus par ses primitives ; rien d'ajouté. *SurrealQL* — trois « qui suis-je » en fonctions pures, sous
+la liste blanche de `ConnectorChecker` ; seeds rejouables. *Rust* — constantes des paquets embarqués
+seulement ; aucun `panic!`. *Erreurs* — aucun code nouveau ; appels groupés, où un refus se cache dans
+un `200`, exclus. *Événements* — aucun. *Cryptographie* — inchangée, vérification `hmac` existante.
+*Zéro dette* — versions `0.1.0`, aucun alias. *Validation CTO* — **à obtenir** pour les décisions
+ci-dessus.
+
 ## Annexe A — Décisions L1 à L32 en vigueur
 
 Validées par le CTO le 2026-11-30 (L31 et L32 après la PR 1) ; textes complets dans l'historique

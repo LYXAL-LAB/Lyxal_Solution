@@ -206,7 +206,10 @@ def singular(word: str) -> str:
 
 
 def omit_example(example, paths: list[list[str]]):
-    """Exemple de corps sans les propriétés désignées ([inputs.body_omitted])."""
+    """Exemple de corps sans les propriétés désignées ([inputs.body_omitted]) ; une liste
+    d'objets est traversée : la propriété est retirée de chaque élément (lot C9 a, Zendesk)."""
+    if isinstance(example, list):
+        return [omit_example(item, paths) for item in example]
     if not isinstance(example, dict):
         return example
     kept = {}
@@ -283,10 +286,12 @@ def load_document(path: Path) -> dict:
         base = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
 
         class Loader(base):  # type: ignore[misc, valid-type]
-            """Dates et horodatages gardés en texte, tels qu'écrits (exemples de l'Insee : JSON sans type date)."""
+            """Dates et horodatages gardés en texte, tels qu'écrits (exemples de l'Insee : JSON sans
+            type date) ; signe « = » seul lu comme un texte (Zendesk, lot C9 a : type « valeur » de
+            YAML 1.1, sans équivalent JSON, que le lecteur sûr ne construit pas)."""
 
         Loader.yaml_implicit_resolvers = {
-            first: [(tag, rx) for tag, rx in resolvers if tag != "tag:yaml.org,2002:timestamp"]
+            first: [(tag, rx) for tag, rx in resolvers if tag not in ("tag:yaml.org,2002:timestamp", "tag:yaml.org,2002:value")]
             for first, resolvers in base.yaml_implicit_resolvers.items()
         }
         document = text_status_codes(yaml.load(text, Loader=Loader))  # noqa: S506 (SafeLoader ou CSafeLoader)
@@ -440,9 +445,9 @@ def read_spec(path: Path, settings: dict | None = None) -> tuple[dict, str]:
         files = spec_files(path)
         if not files:
             raise GenerateError("répertoire de la spécification : ni fichier .stone, ni description OpenAPI (.json, .yaml)")
-        if files[0].suffix.lower() == ".json" and load_document(files[0]).get("kind") == "discovery#restDescription":
+        if spec_suffix(files[0]) == ".json" and load_document(files[0]).get("kind") == "discovery#restDescription":
             return merge_discovery(files, settings), f"Google Discovery en {len(files)} documents"
-        return merge_openapi(files), f"OpenAPI en {len(files)} fichiers"
+        return merge_openapi(files, bool((settings.get("source") or {}).get("several_hosts"))), f"OpenAPI en {len(files)} fichiers"
     if path.is_dir() or suffix == ".stone":
         return stone_to_openapi(read_stone(path), settings), "Dropbox Stone"
     if suffix in GRAPHQL_SUFFIXES:
@@ -462,13 +467,14 @@ def read_spec(path: Path, settings: dict | None = None) -> tuple[dict, str]:
 
 def spec_files(path: Path) -> list[Path]:
     """Fichiers lus de la spécification : le fichier, ou les fichiers `.stone` d'un répertoire
-    (ceux que lit `read_stone`), à défaut ses descriptions OpenAPI (`.json`, `.yaml`, `.yml` :
+    (ceux que lit `read_stone`), à défaut ses descriptions OpenAPI (`.json`, `.yaml`, `.yml`, ou
+    compressées `.json.gz` :
     API décrite en plusieurs fichiers, réunis par `merge_openapi`)."""
     if path.is_dir():
         stone = sorted(path.glob("*.stone"))
         if stone:
             return stone
-        return sorted(f for f in path.iterdir() if f.is_file() and f.suffix.lower() in (".json", ".yaml", ".yml"))
+        return sorted(f for f in path.iterdir() if f.is_file() and spec_suffix(f) in (".json", ".yaml", ".yml"))
     return [path]
 
 
@@ -491,7 +497,7 @@ def prefixed_refs(node, prefix: str):
     return node
 
 
-def merge_openapi(files: list[Path]) -> dict:
+def merge_openapi(files: list[Path], several_hosts: bool = False) -> dict:
     """API décrite en plusieurs descriptions OpenAPI 3 (HubSpot : une par API) réunies en une
     seule : composants préfixés par le nom du fichier (`<fichier>__<nom>`, jamais de collision),
     moyens d'authentification fusionnés (portées réunies), opérations ajoutées dans l'ordre des
@@ -500,7 +506,11 @@ def merge_openapi(files: list[Path]) -> dict:
     dans chacune de ses opérations. Les descriptions ont la même adresse ; à défaut (lot C2 :
     géocodage, autocomplétion et recherche de la Géoplateforme, une API par chemin d'un même
     hôte), des adresses HTTPS absolues du même hôte : adresse réunie au plus long chemin commun,
-    chemins de chaque description préfixés par le reste du chemin de son adresse."""
+    chemins de chaque description préfixés par le reste du chemin de son adresse. Avec
+    `several_hosts` ([source] several_hosts, lot C9 a : Twilio, une API par hôte), chaque
+    opération garde l'adresse HTTPS de sa description (`servers`, écrite dans `http.base_url`
+    hors de l'hôte de [connector] base_url) ; un même chemin et une même méthode sous deux hôtes
+    arrêtent la lecture."""
     merged: dict = {"openapi": None, "info": {}, "servers": None, "paths": {}, "components": {"securitySchemes": {}}, "tags": []}
     versions, notes, owners = set(), [], {}
     documents = [(file, load_document(file)) for file in files]
@@ -515,6 +525,8 @@ def merge_openapi(files: list[Path]) -> dict:
             servers = [prefixes[""]]
         if merged["servers"] is None:
             merged["servers"] = servers
+        elif several_hosts and servers and urlparse(str(servers[0])).scheme == "https":
+            pass
         elif servers != merged["servers"]:
             raise GenerateError(f"{file.name} : adresse {servers} différente de {merged['servers']}")
         versions.add(str((document.get("info") or {}).get("version", "?")))
@@ -545,6 +557,8 @@ def merge_openapi(files: list[Path]) -> dict:
                     continue
                 key = f"{method.upper()} {path}"
                 if key in owners:
+                    if several_hosts and merged["paths"][path][method].get("servers") != [{"url": u} for u in servers]:
+                        raise GenerateError(f"{file.name} : {key} décrite sous un autre hôte par {owners[key]}")
                     notes.append(("merge", f"{key} : aussi décrite par {file.name}, gardée de {owners[key]}"))
                     continue
                 owners[key] = file.name
@@ -554,6 +568,8 @@ def merge_openapi(files: list[Path]) -> dict:
                 if extra:
                     operation["parameters"] = extra + operation.get("parameters", [])
                 operation["x-lyxal-file"] = file.name
+                if several_hosts:
+                    operation["servers"] = [{"url": u} for u in servers]
                 merged["paths"].setdefault(path, {})[method] = operation
     merged["servers"] = [{"url": u} for u in merged["servers"] or []]
     merged["info"] = {"title": f"{len(files)} descriptions OpenAPI", "version": ", ".join(sorted(versions))}
@@ -2159,7 +2175,7 @@ class Spec:
         # Partie d'un `allOf` qui n'est qu'un `oneOf` / `anyOf` d'objets ([inputs]
         # merge_alternatives, lot C7 bis, Sendcloud : commande désignée par son identifiant ou par
         # son numéro) : propriétés de toutes les formes admises, aucune exigée
-        self.merge_alternatives = False
+        self.merge_alternatives: bool | str = False
         self.body_patterns_used: set[str] = set()
         # Longueur admise d'un texte de corps sans maxLength ([inputs.text_lengths], lot C8 b :
         # contenu HTML d'une campagne ou d'un article, au-delà de MAX_STRING) et noms où elle a servi
@@ -2377,6 +2393,22 @@ class Spec:
                 nullable = nullable or any(b.get("type") == "null" for b, _, _ in branches)
                 kinds = {b.get("type") for b in real}
                 rest = {k: v for k, v in schema.items() if k != key}
+                if self.merge_alternatives == "all" and rest.get("type") in (None, "object"):
+                    # Schéma qui n'est qu'un choix d'objets ([inputs] merge_alternatives = "all", lot
+                    # C9 a, Zendesk : personne créée ou fusionnée) : propriétés de toutes les formes
+                    # et du schéma lui-même, exigées quand toutes les exigent. Une forme sans
+                    # propriétés décrites (« body exigé », objet libre) ne fait que contraindre
+                    described = [b for b in real if b.get("properties")]
+                    if kinds == {"object"} and (rest.get("properties") or described) and (len(real) > 1 or not described):
+                        properties = dict(rest.get("properties") or {})
+                        for branch in described:
+                            for name, value in branch["properties"].items():
+                                properties.setdefault(name, value)
+                        always = set.intersection(*(set(b.get("required") or []) for b in real))
+                        schema = {**rest, "type": "object", "properties": properties,
+                                  "required": sorted((set(rest.get("required") or []) | always) & set(properties))}
+                        notes.append(f"{key} : formes au choix, propriétés de toutes les formes admises")
+                        continue
                 consts = [b["const"] for b in real if "const" in b]
                 if real and len(consts) == len(real) and all(isinstance(c, (str, int)) and not isinstance(c, bool) for c in consts):
                     # Énumération écrite en `oneOf` de `const` (codes de refus AFNOR de Qonto)
@@ -2957,7 +2989,12 @@ def synthesize(spec: Spec, schema: dict, name: str = "", depth: int = 0, full: b
         pattern = schema.get("pattern")
         if isinstance(pattern, str):
             # Valeur conforme au motif quand le texte d'exemple ne l'est pas (chemin, préfixe, adresse)
-            for candidate in (text, "/" + text, "id:" + text, "1", "a", "client@exemple.test"):
+            candidates = [text, "/" + text, "id:" + text, "1", "a", "client@exemple.test"]
+            # Identifiant « préfixe et chiffres hexadécimaux » (`^SM[0-9a-fA-F]{32}$` de Twilio)
+            hexadecimal = re.fullmatch(r"\^\(?([A-Za-z_-]*)(?:\|[A-Za-z_|-]*)?\)?\[0-9a-f(?:A-F)?\]\{(\d{1,3})\}\$", pattern)
+            if hexadecimal:
+                candidates.append(hexadecimal.group(1) + "a" * int(hexadecimal.group(2)))
+            for candidate in candidates:
                 try:
                     if re.search(pattern, candidate) and low <= len(candidate) <= high:
                         return candidate
@@ -3329,8 +3366,8 @@ class Generator:
         self.brackets_used: set[str] = set()
         self.commas_used: set[str] = set()
         merge_alternatives = (settings.get("inputs") or {}).get("merge_alternatives", False)
-        if not isinstance(merge_alternatives, bool):
-            raise GenerateError("[inputs] merge_alternatives : booléen attendu")
+        if not isinstance(merge_alternatives, bool) and merge_alternatives != "all":
+            raise GenerateError('[inputs] merge_alternatives : booléen ou "all" attendu')
         self.spec.merge_alternatives = merge_alternatives
         untyped = (settings.get("inputs") or {}).get("untyped_values", False)
         if not isinstance(untyped, bool):
@@ -3655,10 +3692,12 @@ class Generator:
     def fixed_path_params(self) -> dict[str, str]:
         """Paramètres de chemin fixés (`[paths.fixed]`, nom → segment littéral : version de
         l'API), jamais une entrée ; le segment obtenu peut être retiré par le chemin de
-        l'adresse de base."""
+        l'adresse de base. Une étiquette de cette adresse (`{account_sid}` de Twilio, lot C9 a)
+        est admise : le chemin de l'opération doit alors commencer par celui de l'adresse."""
         fixed = (self.settings.get("paths") or {}).get("fixed") or {}
         for name, value in fixed.items():
-            if not isinstance(value, str) or not re.fullmatch(r"[A-Za-z0-9._-]{1,64}", value):
+            label = isinstance(value, str) and re.fullmatch(r"\{[a-z][a-z0-9_]*\}", value) and value in urlparse(self.base).path.split("/")
+            if not label and (not isinstance(value, str) or not re.fullmatch(r"[A-Za-z0-9._-]{1,64}", value)):
                 raise GenerateError(f"[paths.fixed] {name} : segment littéral attendu")
         return dict(fixed)
 
@@ -3830,10 +3869,19 @@ class Generator:
         if required:
             raise GenerateError(f"{where} : propriétés exigées par la spécification : {', '.join(required)}")
         for name in names - whole:
+            # Objet, liste d'objets (la propriété est retirée de chaque élément), ou formes
+            # réunies par [inputs] merge_alternatives = "all" (lot C9 a, Zendesk)
             child = self.spec.resolve(properties[name])
-            if not isinstance(child, dict) or not isinstance(child.get("properties"), dict):
+            items = child.get("items") if child.get("type") == "array" else None
+            described = self.spec.resolve(items) if isinstance(items, dict) else child
+            if not isinstance(described.get("properties"), dict):
+                described = self.spec.flatten(described)[0]
+            if not isinstance(described.get("properties"), dict):
                 raise GenerateError(f"{where} : {name} : objet sans propriétés décrites")
-            properties[name] = self.omit_properties(child, [path[1:] for path in paths if path[0] == name], where)
+            # Objet fermé : la propriété retirée ne passe pas non plus comme clé inconnue
+            described = {**self.omit_properties(described, [path[1:] for path in paths if path[0] == name], where),
+                         "additionalProperties": False}
+            properties[name] = {**child, "items": described} if isinstance(items, dict) else described
         return {**schema, "properties": {k: v for k, v in properties.items() if k not in whole}}
 
     def input_names(self, operation: Operation) -> dict[tuple[str, str], str]:
@@ -3850,9 +3898,15 @@ class Generator:
         elif operation.body_media:
             entries.append(("body", None))
         for where, name in entries:
-            field = snake(name) if name else "body"
+            # Filtres d'intervalle dont le nom se termine par le signe (`DateSent<`, `DateSent>` de
+            # Twilio, lot C9 a) : `_before` et `_after`
+            suffix = {"<": "_before", ">": "_after"}.get(str(name)[-1:], "") if name else ""
+            field = snake(name) + suffix if name else "body"
             if field in taken:
-                field = snake(f"{where}_{name}")
+                field = snake(f"{where}_{name}") + suffix
+            if field in taken:
+                raise GenerateError(f"{operation.key} : le paramètre « {name} » donnerait la même entrée {field} qu'un autre "
+                                    "(les deux recevraient la même valeur)")
             taken.add(field)
             names[(where, name)] = field
         return names
@@ -3891,7 +3945,7 @@ class Generator:
         self.listed_properties[name] = (chosen, properties)
         literal = [s for kind, s in plain if kind == "lit"]
         # Route RPC (Stone) : le dernier segment est un verbe, la clé est le champ de la liste
-        key = snake(literal[-1]) if literal and not operation.rpc else snake(chosen)
+        key = snake(re.sub(r"\.json$", "", literal[-1])) if literal and not operation.rpc else snake(chosen)
         return {"pointer": "/" + chosen.replace("~", "~0").replace("/", "~1"), "key": key}
 
     def enveloped(self, chosen: str, properties: dict[str, dict]) -> tuple[bool, list[str]]:
@@ -4463,7 +4517,10 @@ class Generator:
                 model["path"][original] = field_name
         if operation.effect == "write":
             settings_header = self.settings.get("writes", {}).get("idempotency_header")
-            if idempotency is None and settings_header:
+            # Clé lue par certaines écritures seulement ([writes] idempotent, lot C9 a : création d'un
+            # ticket Zendesk) : l'en-tête n'est jamais déclaré là où le service l'ignorerait
+            only = self.settings.get("writes", {}).get("idempotent")
+            if idempotency is None and settings_header and (only is None or name in only):
                 idempotency = settings_header.lower()
         fixed_query = {"upload": {"uploadType": "multipart"}, "download": {"alt": "media"}}.get(operation.media, {})
         query.update(fixed_query)
@@ -4609,7 +4666,9 @@ class Generator:
         redact = self.redaction(name, operation)
         if pagination:
             declaration["pagination"] = pagination
-            declaration["max_pages"] = int(self.settings.get("connector", {}).get("max_pages", 50))
+            # Plafond propre à une liste ([pagination.operations] max_pages, lot C9 a : recherches de
+            # Freshdesk, qui refusent la onzième page)
+            declaration["max_pages"] = int(pagination.pop("max_pages", None) or self.settings.get("connector", {}).get("max_pages", 50))
         errors = self.errors(name, operation)
         if output or redact:
             declaration["output"] = {**(output or {}), **({"redact": redact} if redact else {})}
@@ -4762,6 +4821,9 @@ class Generator:
                         if model["body_kind"] == "form" and isinstance(body[key], (dict, list)):
                             continue
                         values[field_name] = body[key]
+                        if model["body_kind"] == "form" and body[key] in ("true", "false") and fields[field_name]["pipeline"][:1] == [{"rule": "boolean"}]:
+                            # Exemple écrit comme le formulaire l'envoie : l'entrée est un booléen
+                            values[field_name] = body[key] == "true"
         # Navigations gardées et liaisons OData obligatoires, absentes de l'exemple (le schéma les
         # tait) : valeur construite
         for field_name, sub in (model.get("kept") or {}).items():
@@ -5134,6 +5196,8 @@ class Generator:
             # connexion OAuth, valeurs des étiquettes d'adresse de la connexion)
             if self.settings.get("cases", {}).get("config"):
                 case["config"] = dict(self.settings["cases"]["config"])
+            if self.chosen_address:
+                case["config"] = {**case.get("config", {}), "base_url": self.base}
             if session is not None and not self.unauthenticated(operation):
                 case.update(copy.deepcopy(session))
             if application is not None:
@@ -5189,7 +5253,12 @@ class Generator:
     def run(self, previous: "Previous") -> "Result":
         connector = self.settings.get("connector", {})
         self.base = self.base_url()
+        self.chosen_address = connector.get("destination") == "user_chosen"
+        if connector.get("destination") not in (None, "user_chosen"):
+            raise GenerateError("[connector] destination : user_chosen, ou absente")
         parsed = urlparse(self.base)
+        if self.chosen_address and "{" in self.base:
+            raise GenerateError("[connector] destination user_chosen : adresse d'exemple sans étiquette attendue")
         hosts = {parsed.hostname}
         auth_entries = self.auth(hosts)
         secret_header = next((a.get("header") for a in auth_entries if a.get("apply") == "api_key_header"), None)
@@ -5299,6 +5368,10 @@ class Generator:
         # exact, couvert par les suffixes déclarés (host_suffixes, contrôlés à chaque appel)
         header["hosts"] = {"exact": sorted(h for h in hosts if h and "{" not in h and not any(h == s or h.endswith("." + s) for s in suffixes)), "suffixes": suffixes}
         header["base_url"] = self.base
+        if self.chosen_address:
+            # Adresse saisie à la connexion (config.base_url, hôte permis par l'installation)
+            header["destination"] = "user_chosen"
+            del header["hosts"], header["base_url"]
         for key in ("destination", "address_labels"):
             if key in previous.header:
                 header[key] = previous.header[key]
@@ -5375,6 +5448,10 @@ class Generator:
         if not isinstance(declared, list) or not all(isinstance(n, str) for n in declared):
             raise GenerateError("[writes] sensitive : liste de noms d'opérations attendue")
         writes = {names[o.key] for o in operations if o.effect == "write"}
+        idempotent = self.settings.get("writes", {}).get("idempotent")
+        if idempotent is not None and (not isinstance(idempotent, list) or not idempotent or set(idempotent) - writes
+                                       or not self.settings["writes"].get("idempotency_header")):
+            raise GenerateError("[writes] idempotent : liste d'écritures générées attendue, avec idempotency_header")
         for entry in declared:
             if entry not in writes:
                 raise GenerateError(f"[writes] sensitive : {entry} n'est pas une écriture générée")

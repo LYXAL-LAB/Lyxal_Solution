@@ -42,9 +42,11 @@ recherche : connecteurs lemlist et Algolia), le **lot F3** (sorties et paginatio
 le **lot F4** (secrets retirés des réponses), le **lot C7 septies** (corps JSON:API du
 générateur ; connecteurs Livestorm et Ankorstore), le **lot C8 a** (gestion du travail et prise
 de rendez-vous : connecteurs Asana, ClickUp, Calendly, Todoist et Trello), le **lot C8 b**
-(connecteurs Discord, Mailchimp, Webflow, Zoom et monday.com) et le **lot C8 c** (connecteurs
+(connecteurs Discord, Mailchimp, Webflow, Zoom et monday.com), le **lot C8 c** (connecteurs
 Typeform, Airtable, Jotform, ActiveCampaign et QuickBooks Online ; corrections de listes de valeurs,
-de textes longs et de paginations) ; la suite est dans
+de textes longs et de paginations) et le **lot C9 a** (connecteurs Zendesk, Twilio, MailerLite,
+WooCommerce et Freshdesk ; corrections de paginations, de textes longs et de listes à plusieurs
+valeurs) ; la suite est dans
 [`ROADMAP.md`](ROADMAP.md). Écrire ou publier un connecteur :
 [`CONNECTORS.md`](CONNECTORS.md).
 
@@ -1988,6 +1990,128 @@ versions gardées (jamais livrés), aucun code d'erreur, table ni dépendance aj
   dans la réponse et le range dans `lyxal_secrets` ; ils n'appellent aucune opération déclarée.
 * **Connecteurs corrigés sans régénération** (description changée ou non retéléchargeable) : abby,
   boxtal, bridge, google, hubspot, notion, pennylane, qonto, shopify, slack, yousign.
+
+## Connecteurs du lot C9 a : support client, téléphonie, courriel et boutique
+
+Début du lot C9 de l'inventaire (LinkedIn, Acuity Scheduling et la famille Zoho évalués, non écrits :
+ci-dessous). Cinq connecteurs **générés** puis relus, en version `0.1.0`. Aucun compte créé, aucune
+API appelée avec une clé : essais réels à l'étape finale. Un cas enregistré par opération au moins,
+rejoué par `tests/it/execute.rs` (`recorded_cases_lot_c9_a`) ; données et opérations jouées par
+`tests/connectors/<id>.test.surql`.
+
+| Connecteur | Description | Authentification | Opérations | Points propres |
+| :--- | :--- | :--- | :--- | :--- |
+| `zendesk` | OpenAPI 3.0 de l'API Support, sans licence : **non recopiée**, adresse et empreinte notées | Jeton d'API en `Basic` (`courriel/token`), jeton OAuth en `Bearer`, ou OAuth 2.0 par code avec PKCE (`users:read`) ; étiquette d'adresse `subdomain` | 203 dans 9 services, dont `user_whoami` écrit à la main (`GET /users/me`) ; 498 exclues | 122 lectures, 81 écritures ; 59 listes par l'adresse suivante, `search_export` par curseur ; 3 appels par seconde ; aucun déclencheur |
+| `twilio` | Quatre descriptions OpenAPI de `twilio-oai` (API principale, Messaging, Verify, Lookup), licence MIT recopiée | SID du compte et jeton d'accès, ou clé d'API et son secret, en `Basic` ; étiquette d'adresse `account_sid` | 150 dans 9 services, dont `account_whoami` écrit à la main (`GET /Balance.json`) ; 179 exclues | 88 lectures, 62 écritures ; quatre hôtes ; corps de formulaire ; 51 listes par adresse suivante ; 10 appels par seconde ; déclencheur `events` |
+| `mailerlite` | Aucune description publique : **écrite par Lyxal** d'après la documentation (`specs/mailerlite/`) | Jeton d'API en `Bearer` | 61 dans 5 services ; 9 exclues | 28 lectures, 33 écritures ; 13 listes par numéro de page, 4 par curseur ; 2 appels par seconde (120 par minute documentés) ; déclencheur `events` |
+| `woocommerce` | Aucune description publique : **écrite par Lyxal** d'après la documentation (`specs/woocommerce/`) | Clé client et clé secrète d'un accès REST en `Basic` ; adresse de la boutique saisie (`base_url`) | 106 dans 10 services ; 10 exclues | 54 lectures, 52 écritures ; 14 listes par l'en-tête `Link` ; 3 appels par seconde ; déclencheur `events` |
+| `freshdesk` | Aucune description publique : **écrite par Lyxal** d'après la documentation (`specs/freshdesk/`) | Clé d'API en `Basic` (mot de passe `X`) ; étiquette d'adresse `domain` | 94 dans 8 services, dont `user_whoami` écrit à la main (`GET /agents/me`) ; 6 exclues | 48 lectures, 46 écritures ; 16 listes par l'en-tête `Link`, 3 recherches de dix pages au plus ; 1 appel par seconde ; aucun déclencheur |
+
+**Descriptions écrites par Lyxal.** MailerLite, WooCommerce et Freshdesk publient une documentation
+précise (adresses, paramètres, exemples de réponses), sans fichier lisible par machine. Les adresses,
+les noms, les types et les listes de valeurs y sont repris ; ni phrase ni exemple n'est recopié, et
+les valeurs sont fictives. Le générateur les lit comme les autres. Un champ que la documentation ne
+montre pas est absent. Le suivi des descriptions (`spec_watch.py`) ne voit donc pas les changements
+du fournisseur : relire la documentation avant chaque version.
+
+**WooCommerce, adresse de la boutique.** L'adresse choisie par la personne était déjà exprimable
+(`destination: "user_chosen"`, comme le connecteur `http`). Son hôte doit être dans
+`http_allowed_hosts` de l'installation : un administrateur l'ajoute pour chaque boutique. L'adresse
+est en `https` ; les anciennes boutiques en `http` (OAuth 1.0a) ne sont pas servies.
+
+**Périmètre.** Zendesk : tickets, demandes, personnes, organisations, groupes, champs, règles,
+recherche ; hors du lot : centre d'aide, conversations, voix, chat, objets personnalisés, et les
+administrations sans intérêt courant (raison de chacune dans `coverage.md`). Twilio : messages,
+appels, conférences, enregistrements, numéros, files, consommation, services de messagerie, Verify,
+Lookup. MailerLite : contenu des courriels, étapes d'automatisation, modèles et boutiques reportés.
+Freshdesk : pièces jointes, import, mise à jour en masse, automatisations et traductions reportées.
+
+**Secrets.** Retirés des réponses, jamais saisis, ou opérations exclues :
+
+* Zendesk : adresses de pièces jointes (`content_url`, `mapped_content_url`) et d'enregistrements
+  d'appel, ouvertes sans connexion par défaut ; `html_body` et `content_html` d'un ticket suspendu,
+  qui les portent ; `authenticity_token` et `encoded_id` ; mot de passe d'une personne, jetons de
+  téléversement jamais saisis ; sessions, jetons OAuth, jetons d'API, mots de passe, webhooks et
+  téléversements exclus ;
+* Twilio : adresses de rappel (`voice_url`, `sms_url`, `status_callback`…, qui portent souvent des
+  identifiants `https://nom:motdepasse@…`), ni rendues ni saisies ; adresse d'authentification
+  silencieuse (`sna`) ; comptes et sous-comptes (`auth_token`), clés, jetons, SIP, paiements par
+  téléphone, contrôle d'un code reçu, facteurs et clés d'accès de Verify exclus ; code choisi par
+  l'appelant, touches composées, mot de passe SIP, passeports et numéro d'identité jamais saisis ;
+* MailerLite : secret et adresse de l'étape « webhook » d'une automatisation, adresses d'aperçu et
+  de rapport ouvertes sans connexion, adresse du fichier d'un import ; webhooks et appels groupés
+  exclus ;
+* WooCommerce : clé d'une commande (`order_key`), lien de paiement, liens de téléchargement, champs
+  libres des extensions (`meta_data`), mot de passe d'un produit protégé, réglages d'un mode
+  d'expédition (clé du transporteur) ; webhooks, moyens de paiement, réglages et état du système
+  exclus ;
+* Freshdesk : adresses de pièces jointes et d'avatars, HTML des messages et des tickets qui les
+  porte (`body_text` et `description_text` sont rendus) ; clés d'API, boîtes de courrier et exports
+  de contacts exclus.
+
+Laissés, avec leur raison : `access_tokens`, `apn_credential_sid`, `fcm_credential_sid` et `totp` de
+Twilio Verify (réglages ou identifiants, sans valeur secrète) ; SID d'un enregistrement ou d'un
+média : il permet d'en recomposer l'adresse, ouverte par défaut chez Twilio tant que le compte
+n'exige pas l'authentification (à régler dans la console) ; `customer_ip_address` d'une commande ;
+HTML d'un article publié de Freshdesk. Un message lu (SMS, ticket) est rendu tel quel : il peut
+contenir un code ou un lien écrit par une personne.
+
+**Effets réels.** Marqués sensibles : envoi d'un message ou d'une réponse, appel, achat d'un numéro,
+lancement et clôture d'une vérification, remboursement, envoi d'une campagne, création ou relance
+d'un abonné, suppressions. Seule la création d'un ticket Zendesk lit une clé d'idempotence, déclarée
+(`idempotency_header`) ; toute autre écriture d'issue inconnue n'est jamais rejouée. `verification_update` de Twilio peut approuver une
+vérification sans code. Un remboursement WooCommerce appelle par défaut la banque
+(`api_refund: false` l'évite).
+
+**Déclencheurs.** `twilio` → `events` (`X-Twilio-Signature`, HMAC-SHA1 de l'adresse et des paramètres
+triés, clé : jeton d'accès du compte, corps de formulaire) ; `mailerlite` → `events` (`Signature`,
+HMAC-SHA256 du corps en hexadécimal) ; `woocommerce` → `events` (`X-WC-Webhook-Signature`,
+HMAC-SHA256 du corps en Base64). Webhooks créés chez le fournisseur, secret saisi. `zendesk` n'en a
+**aucun** : sa signature couvre un horodatage écrit en ISO 8601, que la vérification `hmac` ne lit
+pas. `freshdesk` n'en a aucun : ses automatisations envoient sans signature. Les données d'un
+webhook sont rangées telles que reçues, champs retirés des opérations compris (`order_key` d'une
+commande).
+
+**Évalués, non écrits.**
+
+* **Acuity Scheduling** : prêt à écrire. Blocs OpenAPI 3.1 par page (`acuityscheduling.com/api/v1`,
+  une trentaine d'opérations), identifiant et clé d'API en `Basic`, `GET /me`, webhooks signés
+  (`X-Acuity-Signature`, HMAC-SHA256 en Base64 du corps, clé : clé d'API) : tout est exprimable. À
+  relire : liens personnels d'un rendez-vous, réponses de formulaires, codes de forfaits.
+* **LinkedIn** : l'accès aux API utiles (publication d'une organisation) demande l'agrément du
+  programme de LinkedIn. Trois manques : la publication rend son identifiant dans l'en-tête
+  `x-restli-id`, qu'une sortie déclarée ne lit pas (une fonction propre le peut) ; la version datée
+  de l'en-tête `LinkedIn-Version` n'est garantie qu'un an ; les jetons durent 60 jours et leur
+  renouvellement est réservé à certains partenaires.
+* **Zoho** : un hôte d'API et un hôte de comptes par centre de données (`zoho.com`, `zoho.eu`,
+  `zoho.in`, `zoho.com.au`, `zohocloud.ca`…), le centre étant rendu à l'autorisation (`location`,
+  `accounts-server`) et par le point de jeton (`api_domain`). Besoin : un choix fermé d'hôtes complets
+  par connexion (une étiquette d'adresse ne porte qu'un label, `com.au` en compte deux).
+  L'en-tête `Zoho-oauthtoken` s'écrit déjà par `token_template`.
+
+Points **à confirmer aux essais réels** : Zendesk — portées fines, un jeton à la seule portée `read`
+étant refusé par notre contrôle ; Twilio — corps des réponses de Verify et de Lookup ; MailerLite —
+bornes de page ; WooCommerce — requête de contrôle envoyée à la création d'un webhook (non
+signée, donc refusée), forme des réponses selon les extensions ; Freshdesk — champs selon le forfait,
+débit (50 appels par minute à l'essai).
+
+## Décisions prises au lot C9 a, absentes du plan (à valider par le CTO)
+
+| Sujet | Décision |
+| :--- | :--- |
+| Périmètre | Cinq services du lot C9, nommés « C9 a » ; Acuity Scheduling, LinkedIn et Zoho évalués seulement |
+| Descriptions écrites par Lyxal | MailerLite, WooCommerce et Freshdesk, d'après la documentation publique : faits seulement, valeurs fictives, sous la licence du crate |
+| WooCommerce, adresse choisie | `user_chosen`, soumise aux hôtes permis par l'installation ; `https` seulement |
+| Zendesk, portées | `users:read` demandée par défaut ; portées fines par opération, `write` offerte |
+| Twilio, moyen `basic` seul | L'identité est le compte de l'étiquette `account_sid` ; ni OAuth 2.0 ni sous-comptes |
+| Adresses de rappel de Twilio | Ni rendues ni saisies : la configuration d'un numéro se fait dans la console |
+| HTML des messages de Zendesk et de Freshdesk | Retiré (il porte l'adresse des pièces jointes), texte gardé |
+| Champs libres d'une commande | `meta_data` retiré partout : une extension y range ce qu'elle veut |
+| MailerLite, taille de page | `limit` par défaut : la suite d'une liste par numéro en dépend |
+| Freshdesk, recherches | Dix pages au plus, plafond du fournisseur |
+| Corrections de la partie « connecteurs livrés » | Filtres contraires retirés, longueurs, listes à virgules, `max_pages` (section ci-dessous) |
+| Générateur | Réglages ajoutés : `several_hosts`, `destination`, `max_pages` par liste, `merge_alternatives = "all"`, retrait dans une liste d'objets ; contrôles de la CI |
+| Catégorie | `support` ajoutée (Zendesk, Freshdesk) |
 
 ## Corrections du lot C9 a aux connecteurs livrés
 

@@ -1,0 +1,395 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur freshdesk (lot C9 a ; plan
+# §17.34). API v2 de Freshdesk : tickets, réponses et notes, contacts, entreprises, agents, groupes,
+# temps passés, satisfaction, base de connaissances, réponses types.
+#
+# Freshdesk ne publie aucune description lisible par machine : la description
+# specs/freshdesk/openapi.json a été écrite pour ce connecteur à partir de la documentation
+# publique (chemins, noms, types et valeurs admises ; aucun texte ni exemple recopié).
+#
+# Aucun déclencheur : les appels sortants des règles d'automatisation de Freshdesk ne sont pas signés.
+#
+# Opération écrite à la main (functions/freshdesk.surql) : essai et « qui suis-je »
+keep = ["user_whoami"]
+
+[connector]
+id = "freshdesk"
+version = "0.1.0"
+stability = "beta"
+categories = ["support", "crm"]
+documentation = "https://developers.freshdesk.com/api/"
+base_url = "https://{domain}.freshdesk.com"
+host_suffixes = ["freshdesk.com"]
+
+[source]
+path = "../../specs/freshdesk/openapi.json"
+url = "https://developers.freshdesk.com/api/ (documentation publique lue le 2026-12-24 : description écrite d'après elle)"
+license = "description écrite pour Lyxal d'après la documentation publique (faits seulement), sous la licence du crate"
+
+# Clé d'API de l'agent en nom d'utilisateur, « X » en mot de passe, en Basic
+[auth]
+entries = [
+    { kind = "basic", apply = "basic" },
+]
+
+# Limite par compte : 100 appels par minute au plus petit forfait payant (50 à l'essai)
+[rate_limit]
+per_second = 1
+level = "connection"
+
+# Erreurs : { description, errors: [{ field, message, code }] }
+[errors]
+style = "json_pointer"
+code = "/errors/0/code"
+
+[test]
+operation = "user_whoami"
+
+[whoami]
+operation = "user_whoami"
+
+[exclude]
+"GET /api/v2/agents/me" = "écrite à la main (user_whoami) : seuls l'identifiant et l'adresse électronique sont rendus"
+"GET /api/v2/email/mailboxes" = "réglages des boîtes de support : serveurs, identifiants et mots de passe"
+"GET /api/v2/agents/{id}/api_keys" = "clés d'API des comptes de service"
+"POST /api/v2/contacts/export" = "export de fichier, dont l'adresse de téléchargement est rendue sans autre contrôle"
+"GET /api/v2/contacts/export/{id}" = "rend l'adresse de téléchargement d'un export"
+"GET /api/v2/account" = "fiche de facturation et d'abonnement du compte"
+
+[[services.pattern]]
+pattern = '^(?:GET /api/v2/tickets|POST /api/v2/tickets|GET /api/v2/tickets/\{id\}|PUT /api/v2/tickets/\{id\}|DELETE /api/v2/tickets/\{id\}|PUT /api/v2/tickets/\{id\}/restore|POST /api/v2/tickets/outbound_email|GET /api/v2/search/tickets|PUT /api/v2/tickets/merge|POST /api/v2/tickets/bulk_delete|GET /api/v2/tickets/\{id\}/watchers|POST /api/v2/tickets/\{id\}/watch|PUT /api/v2/tickets/\{id\}/unwatch|GET /api/v2/ticket_fields)$'
+service = "tickets"
+
+[[services.pattern]]
+pattern = '^(?:GET /api/v2/tickets/\{id\}/conversations|POST /api/v2/tickets/\{id\}/reply|POST /api/v2/tickets/\{ticket_id\}/notes|PUT /api/v2/conversations/\{id\}|DELETE /api/v2/conversations/\{id\}|POST /api/v2/tickets/\{id\}/forward|POST /api/v2/tickets/\{id\}/reply_to_forward)$'
+service = "conversations"
+
+[[services.pattern]]
+pattern = '^(?:GET /api/v2/contacts|POST /api/v2/contacts|GET /api/v2/contacts/\{id\}|PUT /api/v2/contacts/\{id\}|DELETE /api/v2/contacts/\{id\}|DELETE /api/v2/contacts/\{id\}/hard_delete|PUT /api/v2/contacts/\{id\}/restore|PUT /api/v2/contacts/\{id\}/send_invite|POST /api/v2/contacts/merge|GET /api/v2/contacts/autocomplete|GET /api/v2/search/contacts|GET /api/v2/contact_fields)$'
+service = "contacts"
+
+[[services.pattern]]
+pattern = '^(?:GET /api/v2/companies|POST /api/v2/companies|GET /api/v2/companies/\{id\}|PUT /api/v2/companies/\{id\}|DELETE /api/v2/companies/\{id\}|GET /api/v2/companies/autocomplete|GET /api/v2/search/companies|GET /api/v2/company_fields)$'
+service = "companies"
+
+[[services.pattern]]
+pattern = '^(?:GET /api/v2/agents|GET /api/v2/agents/\{id\}|PUT /api/v2/agents/\{id\}|DELETE /api/v2/agents/\{id\}|GET /api/v2/agents/autocomplete|GET /api/v2/groups|POST /api/v2/groups|GET /api/v2/groups/\{id\}|PUT /api/v2/groups/\{id\}|DELETE /api/v2/groups/\{id\}|GET /api/v2/roles|GET /api/v2/roles/\{id\})$'
+service = "agents"
+
+[[services.pattern]]
+pattern = '^(?:GET /api/v2/time_entries|GET /api/v2/tickets/\{id\}/time_entries|POST /api/v2/tickets/\{ticket_id\}/time_entries|PUT /api/v2/time_entries/\{id\}|PUT /api/v2/time_entries/\{time_entry_id\}/toggle_timer|DELETE /api/v2/time_entries/\{id\}|GET /api/v2/surveys|GET /api/v2/surveys/satisfaction_ratings|GET /api/v2/tickets/\{ticket_id\}/satisfaction_ratings|POST /api/v2/tickets/\{ticket_id\}/satisfaction_ratings)$'
+service = "time"
+
+[[services.pattern]]
+pattern = '^(?:GET /api/v2/solutions/categories|POST /api/v2/solutions/categories|GET /api/v2/solutions/categories/\{id\}|PUT /api/v2/solutions/categories/\{id\}|DELETE /api/v2/solutions/categories/\{id\}|GET /api/v2/solutions/categories/\{id\}/folders|POST /api/v2/solutions/categories/\{id\}/folders|GET /api/v2/solutions/folders/\{id\}|PUT /api/v2/solutions/folders/\{id\}|DELETE /api/v2/solutions/folders/\{id\}|GET /api/v2/solutions/folders/\{folder_id\}/subfolders|GET /api/v2/solutions/folders/\{id\}/articles|POST /api/v2/solutions/folders/\{id\}/articles|GET /api/v2/solutions/articles/\{id\}|PUT /api/v2/solutions/articles/\{id\}|DELETE /api/v2/solutions/articles/\{id\}|GET /api/v2/search/solutions)$'
+service = "solutions"
+
+[[services.pattern]]
+pattern = '^(?:GET /api/v2/canned_response_folders|GET /api/v2/canned_response_folders/\{id\}/responses|GET /api/v2/canned_responses/\{id\}|POST /api/v2/canned_responses|PUT /api/v2/canned_responses/\{id\}|GET /api/v2/products|GET /api/v2/products/\{id\}|GET /api/v2/business_hours|GET /api/v2/business_hours/\{id\}|GET /api/v2/sla_policies|GET /api/v2/email_configs|GET /api/v2/email_configs/\{id\}|GET /api/v2/jobs/\{id\})$'
+service = "settings"
+
+[services.labels.tickets]
+fr = "Tickets"
+en = "Tickets"
+
+[services.labels.conversations]
+fr = "Réponses et notes"
+en = "Replies and notes"
+
+[services.labels.contacts]
+fr = "Contacts"
+en = "Contacts"
+
+[services.labels.companies]
+fr = "Entreprises"
+en = "Companies"
+
+[services.labels.agents]
+fr = "Agents, groupes et rôles"
+en = "Agents, groups and roles"
+
+[services.labels.time]
+fr = "Temps passés et satisfaction"
+en = "Time entries and satisfaction"
+
+[services.labels.solutions]
+fr = "Base de connaissances"
+en = "Knowledge base"
+
+[services.labels.settings]
+fr = "Réponses types et réglages"
+en = "Canned responses and settings"
+
+# Pages annoncées par l'en-tête Link ; recherches : 30 résultats par page, 10 pages au plus
+[pagination.operations]
+agent_list = { style = "link_header" }
+company_list = { style = "link_header" }
+contact_list = { style = "link_header" }
+conversation_list = { style = "link_header" }
+email_config_list = { style = "link_header" }
+group_list = { style = "link_header" }
+product_list = { style = "link_header" }
+satisfaction_rating_list = { style = "link_header" }
+solution_article_list = { style = "link_header" }
+solution_category_list = { style = "link_header" }
+solution_folder_list = { style = "link_header" }
+solution_subfolder_list = { style = "link_header" }
+ticket_list = { style = "link_header" }
+ticket_satisfaction_rating_list = { style = "link_header" }
+ticket_time_entry_list = { style = "link_header" }
+time_entry_list = { style = "link_header" }
+ticket_search = { style = "page_number", param = "page", size = 30, total = "/total", max_pages = 10 }
+contact_search = { style = "page_number", param = "page", size = 30, total = "/total", max_pages = 10 }
+company_search = { style = "page_number", param = "page", size = 30, total = "/total", max_pages = 10 }
+agent_autocomplete = { style = "none" }
+business_hour_list = { style = "none" }
+canned_response_folder_list = { style = "none" }
+canned_response_list = { style = "none" }
+company_autocomplete = { style = "none" }
+company_field_list = { style = "none" }
+contact_autocomplete = { style = "none" }
+contact_field_list = { style = "none" }
+role_list = { style = "none" }
+sla_policy_list = { style = "none" }
+solution_article_search = { style = "none" }
+survey_list = { style = "none" }
+ticket_field_list = { style = "none" }
+ticket_watcher_list = { style = "none" }
+
+[output.operations]
+ticket_search = { pointer = "/results", key = "items" }
+contact_search = { pointer = "/results", key = "items" }
+company_search = { pointer = "/results", key = "items" }
+
+[inputs]
+# Pages suivies par la pagination seule
+query_omitted = ["page"]
+# Numéros de téléphone tels que Freshdesk les garde (pas toujours au format international)
+plain = ["phone", "mobile"]
+# Listes de requête en « a,b »
+comma_lists = true
+
+# Textes HTML
+[inputs.text_lengths]
+description = 1000000
+body = 1000000
+content_html = 1000000
+
+# Adresses de téléchargement des pièces jointes et photos (signées, sans connexion), aussi écrites
+# dans le HTML des tickets et des échanges (images insérées) et leurs formes structurées : les
+# textes simples description_text et body_text restent
+[secrets]
+redact = ["attachment_url", "avatar_url", "structured_description", "structured_body"]
+
+[secrets.operations]
+ticket_reply_create = ["body"]
+ticket_note_create = ["body"]
+conversation_list = ["body"]
+conversation_update = ["body"]
+ticket_forward = ["body"]
+ticket_forward_reply = ["body"]
+ticket_list = ["description", "body"]
+ticket_create = ["description", "body"]
+ticket_get = ["description", "body"]
+ticket_update = ["description", "body"]
+ticket_search = ["description", "body"]
+outbound_email_create = ["description", "body"]
+
+# Écritures à effet réel : messages envoyés, effacements, fusions, comptes d'agents
+[writes]
+sensitive = ["agent_update", "contact_create", "contact_invite_send", "contact_merge", "contact_update", "conversation_update", "group_create", "group_update", "outbound_email_create", "solution_article_create", "solution_article_update", "solution_folder_create", "solution_folder_update", "ticket_create", "ticket_forward", "ticket_forward_reply", "ticket_merge", "ticket_note_create", "ticket_reply_create", "ticket_update"]
+
+[cases]
+auth = "basic"
+config = { domain = "exemple" }
+
+# Libellés français (relus ; glossaire : scripts/connect/glossaire.toml)
+[labels_fr]
+agent_autocomplete = "Chercher des agents par nom ou adresse"
+agent_delete = "Retirer un agent (il redevient un contact)"
+agent_get = "Lire un agent"
+agent_list = "Lister les agents"
+agent_update = "Modifier un agent"
+business_hour_get = "Lire des horaires d'ouverture"
+business_hour_list = "Lister les horaires d'ouverture"
+canned_response_create = "Créer une réponse type"
+canned_response_folder_list = "Lister les dossiers de réponses types"
+canned_response_get = "Lire une réponse type"
+canned_response_list = "Lister les réponses types d'un dossier"
+canned_response_update = "Modifier une réponse type"
+company_autocomplete = "Chercher des entreprises par nom"
+company_create = "Créer une entreprise"
+company_delete = "Supprimer une entreprise"
+company_field_list = "Lister les champs des entreprises"
+company_get = "Lire une entreprise"
+company_list = "Lister les entreprises"
+company_search = "Chercher des entreprises par une requête"
+company_update = "Modifier une entreprise"
+contact_autocomplete = "Chercher des contacts par nom"
+contact_create = "Créer un contact"
+contact_delete = "Supprimer un contact"
+contact_field_list = "Lister les champs des contacts"
+contact_get = "Lire un contact"
+contact_invite_send = "Envoyer à un contact son courriel d'activation"
+contact_list = "Lister les contacts"
+contact_merge = "Fusionner des contacts"
+contact_purge = "Effacer définitivement un contact et ses tickets"
+contact_restore = "Rétablir un contact supprimé"
+contact_search = "Chercher des contacts par une requête"
+contact_update = "Modifier un contact"
+conversation_delete = "Supprimer un échange"
+conversation_list = "Lister les échanges d'un ticket"
+conversation_update = "Modifier une note"
+email_config_get = "Lire une adresse de support"
+email_config_list = "Lister les adresses de support"
+group_create = "Créer un groupe d'agents"
+group_delete = "Supprimer un groupe d'agents"
+group_get = "Lire un groupe d'agents"
+group_list = "Lister les groupes d'agents"
+group_update = "Modifier un groupe d'agents"
+job_get = "Lire l'état d'une tâche de fond"
+outbound_email_create = "Envoyer un courriel qui ouvre un ticket"
+product_get = "Lire un produit du support"
+product_list = "Lister les produits du support"
+role_get = "Lire un rôle"
+role_list = "Lister les rôles"
+satisfaction_rating_list = "Lister les notes de satisfaction"
+sla_policy_list = "Lister les engagements de service"
+solution_article_create = "Créer un article dans un dossier"
+solution_article_delete = "Supprimer un article et ses traductions"
+solution_article_get = "Lire un article"
+solution_article_list = "Lister les articles d'un dossier"
+solution_article_search = "Chercher des articles par mot clé"
+solution_article_update = "Modifier un article"
+solution_category_create = "Créer une catégorie de la base de connaissances"
+solution_category_delete = "Supprimer une catégorie de la base de connaissances"
+solution_category_get = "Lire une catégorie de la base de connaissances"
+solution_category_list = "Lister les catégories de la base de connaissances"
+solution_category_update = "Modifier une catégorie de la base de connaissances"
+solution_folder_create = "Créer un dossier dans une catégorie"
+solution_folder_delete = "Supprimer un dossier de la base de connaissances"
+solution_folder_get = "Lire un dossier de la base de connaissances"
+solution_folder_list = "Lister les dossiers d'une catégorie"
+solution_folder_update = "Modifier un dossier de la base de connaissances"
+solution_subfolder_list = "Lister les sous-dossiers d'un dossier"
+survey_list = "Lister les enquêtes de satisfaction"
+ticket_create = "Créer un ticket"
+ticket_delete = "Supprimer un ticket"
+ticket_delete_many = "Supprimer plusieurs tickets (tâche de fond)"
+ticket_field_list = "Lister les champs des tickets"
+ticket_forward = "Transférer un ticket par courriel"
+ticket_forward_reply = "Répondre à un courriel transféré"
+ticket_get = "Lire un ticket"
+ticket_list = "Lister les tickets"
+ticket_merge = "Fusionner des tickets"
+ticket_note_create = "Ajouter une note à un ticket"
+ticket_reply_create = "Répondre à un ticket"
+ticket_restore = "Rétablir un ticket supprimé"
+ticket_satisfaction_rating_create = "Ajouter une note de satisfaction à un ticket"
+ticket_satisfaction_rating_list = "Lister les notes de satisfaction d'un ticket"
+ticket_search = "Chercher des tickets par une requête"
+ticket_time_entry_list = "Lister les temps passés sur un ticket"
+ticket_unwatch = "Ne plus suivre un ticket"
+ticket_update = "Modifier un ticket"
+ticket_watcher_add = "Faire suivre un ticket par un agent"
+ticket_watcher_list = "Lister les agents qui suivent un ticket"
+time_entry_create = "Ajouter un temps passé à un ticket"
+time_entry_delete = "Supprimer un temps passé"
+time_entry_list = "Lister les temps passés"
+time_entry_timer_toggle = "Démarrer ou arrêter un minuteur"
+time_entry_update = "Modifier un temps passé"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /api/v2/agents/{id}" = "agent_delete"
+"DELETE /api/v2/companies/{id}" = "company_delete"
+"DELETE /api/v2/contacts/{id}" = "contact_delete"
+"DELETE /api/v2/contacts/{id}/hard_delete" = "contact_purge"
+"DELETE /api/v2/conversations/{id}" = "conversation_delete"
+"DELETE /api/v2/groups/{id}" = "group_delete"
+"DELETE /api/v2/solutions/articles/{id}" = "solution_article_delete"
+"DELETE /api/v2/solutions/categories/{id}" = "solution_category_delete"
+"DELETE /api/v2/solutions/folders/{id}" = "solution_folder_delete"
+"DELETE /api/v2/tickets/{id}" = "ticket_delete"
+"DELETE /api/v2/time_entries/{id}" = "time_entry_delete"
+"GET /api/v2/agents" = "agent_list"
+"GET /api/v2/agents/autocomplete" = "agent_autocomplete"
+"GET /api/v2/agents/{id}" = "agent_get"
+"GET /api/v2/business_hours" = "business_hour_list"
+"GET /api/v2/business_hours/{id}" = "business_hour_get"
+"GET /api/v2/canned_response_folders" = "canned_response_folder_list"
+"GET /api/v2/canned_response_folders/{id}/responses" = "canned_response_list"
+"GET /api/v2/canned_responses/{id}" = "canned_response_get"
+"GET /api/v2/companies" = "company_list"
+"GET /api/v2/companies/autocomplete" = "company_autocomplete"
+"GET /api/v2/companies/{id}" = "company_get"
+"GET /api/v2/company_fields" = "company_field_list"
+"GET /api/v2/contact_fields" = "contact_field_list"
+"GET /api/v2/contacts" = "contact_list"
+"GET /api/v2/contacts/autocomplete" = "contact_autocomplete"
+"GET /api/v2/contacts/{id}" = "contact_get"
+"GET /api/v2/email_configs" = "email_config_list"
+"GET /api/v2/email_configs/{id}" = "email_config_get"
+"GET /api/v2/groups" = "group_list"
+"GET /api/v2/groups/{id}" = "group_get"
+"GET /api/v2/jobs/{id}" = "job_get"
+"GET /api/v2/products" = "product_list"
+"GET /api/v2/products/{id}" = "product_get"
+"GET /api/v2/roles" = "role_list"
+"GET /api/v2/roles/{id}" = "role_get"
+"GET /api/v2/search/companies" = "company_search"
+"GET /api/v2/search/contacts" = "contact_search"
+"GET /api/v2/search/solutions" = "solution_article_search"
+"GET /api/v2/search/tickets" = "ticket_search"
+"GET /api/v2/sla_policies" = "sla_policy_list"
+"GET /api/v2/solutions/articles/{id}" = "solution_article_get"
+"GET /api/v2/solutions/categories" = "solution_category_list"
+"GET /api/v2/solutions/categories/{id}" = "solution_category_get"
+"GET /api/v2/solutions/categories/{id}/folders" = "solution_folder_list"
+"GET /api/v2/solutions/folders/{folder_id}/subfolders" = "solution_subfolder_list"
+"GET /api/v2/solutions/folders/{id}" = "solution_folder_get"
+"GET /api/v2/solutions/folders/{id}/articles" = "solution_article_list"
+"GET /api/v2/surveys" = "survey_list"
+"GET /api/v2/surveys/satisfaction_ratings" = "satisfaction_rating_list"
+"GET /api/v2/ticket_fields" = "ticket_field_list"
+"GET /api/v2/tickets" = "ticket_list"
+"GET /api/v2/tickets/{id}" = "ticket_get"
+"GET /api/v2/tickets/{id}/conversations" = "conversation_list"
+"GET /api/v2/tickets/{id}/time_entries" = "ticket_time_entry_list"
+"GET /api/v2/tickets/{id}/watchers" = "ticket_watcher_list"
+"GET /api/v2/tickets/{ticket_id}/satisfaction_ratings" = "ticket_satisfaction_rating_list"
+"GET /api/v2/time_entries" = "time_entry_list"
+"POST /api/v2/canned_responses" = "canned_response_create"
+"POST /api/v2/companies" = "company_create"
+"POST /api/v2/contacts" = "contact_create"
+"POST /api/v2/contacts/merge" = "contact_merge"
+"POST /api/v2/groups" = "group_create"
+"POST /api/v2/solutions/categories" = "solution_category_create"
+"POST /api/v2/solutions/categories/{id}/folders" = "solution_folder_create"
+"POST /api/v2/solutions/folders/{id}/articles" = "solution_article_create"
+"POST /api/v2/tickets" = "ticket_create"
+"POST /api/v2/tickets/bulk_delete" = "ticket_delete_many"
+"POST /api/v2/tickets/outbound_email" = "outbound_email_create"
+"POST /api/v2/tickets/{id}/forward" = "ticket_forward"
+"POST /api/v2/tickets/{id}/reply" = "ticket_reply_create"
+"POST /api/v2/tickets/{id}/reply_to_forward" = "ticket_forward_reply"
+"POST /api/v2/tickets/{id}/watch" = "ticket_watcher_add"
+"POST /api/v2/tickets/{ticket_id}/notes" = "ticket_note_create"
+"POST /api/v2/tickets/{ticket_id}/satisfaction_ratings" = "ticket_satisfaction_rating_create"
+"POST /api/v2/tickets/{ticket_id}/time_entries" = "time_entry_create"
+"PUT /api/v2/agents/{id}" = "agent_update"
+"PUT /api/v2/canned_responses/{id}" = "canned_response_update"
+"PUT /api/v2/companies/{id}" = "company_update"
+"PUT /api/v2/contacts/{id}" = "contact_update"
+"PUT /api/v2/contacts/{id}/restore" = "contact_restore"
+"PUT /api/v2/contacts/{id}/send_invite" = "contact_invite_send"
+"PUT /api/v2/conversations/{id}" = "conversation_update"
+"PUT /api/v2/groups/{id}" = "group_update"
+"PUT /api/v2/solutions/articles/{id}" = "solution_article_update"
+"PUT /api/v2/solutions/categories/{id}" = "solution_category_update"
+"PUT /api/v2/solutions/folders/{id}" = "solution_folder_update"
+"PUT /api/v2/tickets/merge" = "ticket_merge"
+"PUT /api/v2/tickets/{id}" = "ticket_update"
+"PUT /api/v2/tickets/{id}/restore" = "ticket_restore"
+"PUT /api/v2/tickets/{id}/unwatch" = "ticket_unwatch"
+"PUT /api/v2/time_entries/{id}" = "time_entry_update"
+"PUT /api/v2/time_entries/{time_entry_id}/toggle_timer" = "time_entry_timer_toggle"

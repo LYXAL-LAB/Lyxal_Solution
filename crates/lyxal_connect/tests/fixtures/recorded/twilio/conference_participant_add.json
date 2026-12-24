@@ -1,0 +1,91 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "config": {
+    "account_sid": "ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "input": {
+    "conference_sid": "exemple",
+    "from": "+17736774757",
+    "to": "+14157663747",
+    "label": "customer",
+    "record": true,
+    "muted": false,
+    "beep": "onEnter",
+    "early_media": true,
+    "time_limit": 3600,
+    "machine_detection": "enable",
+    "machine_detection_timeout": 15,
+    "machine_detection_speech_threshold": 3000,
+    "machine_detection_speech_end_threshold": 3000,
+    "machine_detection_silence_timeout": 3000,
+    "trim": "do-not-trim",
+    "caller_display_name": "John Doe"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Conferences/exemple/Participants.json",
+    "query": {},
+    "body_form": {
+      "From": "+17736774757",
+      "To": "+14157663747",
+      "Label": "customer",
+      "Record": "true",
+      "Muted": "false",
+      "Beep": "onEnter",
+      "EarlyMedia": "true",
+      "TimeLimit": "3600",
+      "MachineDetection": "enable",
+      "MachineDetectionTimeout": "15",
+      "MachineDetectionSpeechThreshold": "3000",
+      "MachineDetectionSpeechEndThreshold": "3000",
+      "MachineDetectionSilenceTimeout": "3000",
+      "Trim": "do-not-trim",
+      "CallerDisplayName": "John Doe"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/x-www-form-urlencoded"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "account_sid": "ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "call_sid": "CAaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "label": "customer",
+      "conference_sid": "CFaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "date_created": "Fri, 18 Feb 2011 21:07:19 +0000",
+      "date_updated": "Fri, 18 Feb 2011 21:07:19 +0000",
+      "end_conference_on_exit": false,
+      "muted": false,
+      "hold": false,
+      "status": "queued",
+      "start_conference_on_enter": true,
+      "coaching": false,
+      "call_sid_to_coach": null,
+      "queue_time": "1000",
+      "uri": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Conferences/CFaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Participants/CAaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.json"
+    }
+  },
+  "output": {
+    "account_sid": "ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "call_sid": "CAaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "label": "customer",
+    "conference_sid": "CFaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "date_created": "Fri, 18 Feb 2011 21:07:19 +0000",
+    "date_updated": "Fri, 18 Feb 2011 21:07:19 +0000",
+    "end_conference_on_exit": false,
+    "muted": false,
+    "hold": false,
+    "status": "queued",
+    "start_conference_on_enter": true,
+    "coaching": false,
+    "call_sid_to_coach": null,
+    "queue_time": "1000",
+    "uri": "/2010-04-01/Accounts/ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Conferences/CFaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Participants/CAaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.json"
+  }
+}

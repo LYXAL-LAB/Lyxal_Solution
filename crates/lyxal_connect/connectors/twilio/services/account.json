@@ -1,0 +1,1165 @@
+{
+  "operations": [
+    {
+      "id": "application_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les applications TwiML",
+        "en": "Retrieve a list of applications representing an application within the requesting account"
+      },
+      "input": {
+        "fields": {
+          "friendly_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "Applications.json"
+        ],
+        "query": {
+          "FriendlyName": "input.friendly_name",
+          "PageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next_page_uri"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/applications",
+        "key": "applications",
+        "redact": [
+          "message_status_callback",
+          "sms_fallback_url",
+          "sms_status_callback",
+          "sms_url",
+          "status_callback",
+          "voice_fallback_url",
+          "voice_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "application_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une application TwiML",
+        "en": "Fetch the application specified by the provided sid"
+      },
+      "input": {
+        "fields": {
+          "sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^AP[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "Applications",
+          {
+            "join": [
+              "input.sid",
+              ".json"
+            ]
+          }
+        ]
+      },
+      "output": {
+        "redact": [
+          "message_status_callback",
+          "sms_fallback_url",
+          "sms_status_callback",
+          "sms_url",
+          "status_callback",
+          "voice_fallback_url",
+          "voice_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "application_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une application TwiML",
+        "en": "Delete the application by the specified application sid"
+      },
+      "input": {
+        "fields": {
+          "sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^AP[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "Applications",
+          {
+            "join": [
+              "input.sid",
+              ".json"
+            ]
+          }
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "balance_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le solde du compte",
+        "en": "Get the account balance"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "Balance.json"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "usage_record_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les consommations",
+        "en": "Retrieve a list of usage-records belonging to the account used to make the request"
+      },
+      "input": {
+        "fields": {
+          "category": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "include_subaccounts": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "Usage",
+          "Records.json"
+        ],
+        "query": {
+          "Category": "input.category",
+          "StartDate": "input.start_date",
+          "EndDate": "input.end_date",
+          "IncludeSubaccounts": "input.include_subaccounts",
+          "PageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next_page_uri"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/usage_records",
+        "key": "records"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "usage_all_time_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les consommations depuis l'ouverture du compte",
+        "en": "List usage records (all time)"
+      },
+      "input": {
+        "fields": {
+          "category": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "include_subaccounts": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "Usage",
+          "Records",
+          "AllTime.json"
+        ],
+        "query": {
+          "Category": "input.category",
+          "StartDate": "input.start_date",
+          "EndDate": "input.end_date",
+          "IncludeSubaccounts": "input.include_subaccounts",
+          "PageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next_page_uri"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/usage_records",
+        "key": "all_time"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "usage_daily_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les consommations par jour",
+        "en": "List usage records (daily)"
+      },
+      "input": {
+        "fields": {
+          "category": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "include_subaccounts": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "Usage",
+          "Records",
+          "Daily.json"
+        ],
+        "query": {
+          "Category": "input.category",
+          "StartDate": "input.start_date",
+          "EndDate": "input.end_date",
+          "IncludeSubaccounts": "input.include_subaccounts",
+          "PageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next_page_uri"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/usage_records",
+        "key": "daily"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "usage_last_month_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les consommations du mois dernier",
+        "en": "List usage records (last month)"
+      },
+      "input": {
+        "fields": {
+          "category": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "include_subaccounts": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "Usage",
+          "Records",
+          "LastMonth.json"
+        ],
+        "query": {
+          "Category": "input.category",
+          "StartDate": "input.start_date",
+          "EndDate": "input.end_date",
+          "IncludeSubaccounts": "input.include_subaccounts",
+          "PageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next_page_uri"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/usage_records",
+        "key": "last_month"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "usage_monthly_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les consommations par mois",
+        "en": "List usage records (monthly)"
+      },
+      "input": {
+        "fields": {
+          "category": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "include_subaccounts": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "Usage",
+          "Records",
+          "Monthly.json"
+        ],
+        "query": {
+          "Category": "input.category",
+          "StartDate": "input.start_date",
+          "EndDate": "input.end_date",
+          "IncludeSubaccounts": "input.include_subaccounts",
+          "PageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next_page_uri"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/usage_records",
+        "key": "monthly"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "usage_this_month_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les consommations du mois en cours",
+        "en": "List usage records (this month)"
+      },
+      "input": {
+        "fields": {
+          "category": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "include_subaccounts": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "Usage",
+          "Records",
+          "ThisMonth.json"
+        ],
+        "query": {
+          "Category": "input.category",
+          "StartDate": "input.start_date",
+          "EndDate": "input.end_date",
+          "IncludeSubaccounts": "input.include_subaccounts",
+          "PageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next_page_uri"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/usage_records",
+        "key": "this_month"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "usage_today_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les consommations du jour",
+        "en": "List usage records (today)"
+      },
+      "input": {
+        "fields": {
+          "category": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "include_subaccounts": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "Usage",
+          "Records",
+          "Today.json"
+        ],
+        "query": {
+          "Category": "input.category",
+          "StartDate": "input.start_date",
+          "EndDate": "input.end_date",
+          "IncludeSubaccounts": "input.include_subaccounts",
+          "PageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next_page_uri"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/usage_records",
+        "key": "today"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "usage_yearly_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les consommations par année",
+        "en": "List usage records (yearly)"
+      },
+      "input": {
+        "fields": {
+          "category": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "include_subaccounts": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "Usage",
+          "Records",
+          "Yearly.json"
+        ],
+        "query": {
+          "Category": "input.category",
+          "StartDate": "input.start_date",
+          "EndDate": "input.end_date",
+          "IncludeSubaccounts": "input.include_subaccounts",
+          "PageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next_page_uri"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/usage_records",
+        "key": "yearly"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "usage_yesterday_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les consommations de la veille",
+        "en": "List usage records (yesterday)"
+      },
+      "input": {
+        "fields": {
+          "category": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "include_subaccounts": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "Usage",
+          "Records",
+          "Yesterday.json"
+        ],
+        "query": {
+          "Category": "input.category",
+          "StartDate": "input.start_date",
+          "EndDate": "input.end_date",
+          "IncludeSubaccounts": "input.include_subaccounts",
+          "PageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next_page_uri"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/usage_records",
+        "key": "yesterday"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "usage_trigger_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les seuils de consommation",
+        "en": "Retrieve a list of usage-triggers belonging to the account used to make the request"
+      },
+      "input": {
+        "fields": {
+          "recurring": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "daily",
+                    "monthly",
+                    "yearly",
+                    "alltime"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "trigger_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "count",
+                    "usage",
+                    "price"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "usage_category": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "Usage",
+          "Triggers.json"
+        ],
+        "query": {
+          "Recurring": "input.recurring",
+          "TriggerBy": "input.trigger_by",
+          "UsageCategory": "input.usage_category",
+          "PageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next_page_uri"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/usage_triggers",
+        "key": "triggers",
+        "redact": [
+          "callback_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "usage_trigger_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un seuil de consommation",
+        "en": "Fetch and instance of a usage-trigger"
+      },
+      "input": {
+        "fields": {
+          "sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^UT[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "Usage",
+          "Triggers",
+          {
+            "join": [
+              "input.sid",
+              ".json"
+            ]
+          }
+        ]
+      },
+      "output": {
+        "redact": [
+          "callback_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "usage_trigger_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un seuil de consommation",
+        "en": "Delete a usage trigger"
+      },
+      "input": {
+        "fields": {
+          "sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^UT[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "Usage",
+          "Triggers",
+          {
+            "join": [
+              "input.sid",
+              ".json"
+            ]
+          }
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "account_whoami",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le compte Twilio connecté (qui suis-je)",
+        "en": "Read the connected Twilio account (who am I)"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    }
+  ]
+}

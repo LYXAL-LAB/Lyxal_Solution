@@ -1,0 +1,76 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "subdomain": "exemple"
+  },
+  "input": {
+    "ids": "35436,20057623",
+    "external_ids": "1764,42156"
+  },
+  "request": {
+    "method": "DELETE",
+    "path": "/api/v2/organizations/destroy_many",
+    "query": {
+      "ids": "35436,20057623",
+      "external_ids": "1764,42156"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "job_status": {
+        "id": "82de0b044094f0c67893ac9fe64f1a99",
+        "message": "Completed at 2018-03-08 10:07:04 +0000",
+        "progress": 2,
+        "results": [
+          {
+            "action": "delete",
+            "id": 244,
+            "status": "Deleted",
+            "success": true
+          },
+          {
+            "action": "delete",
+            "id": 245,
+            "status": "Deleted",
+            "success": true
+          }
+        ],
+        "status": "completed",
+        "total": 2,
+        "url": "https://example.zendesk.com/api/v2/job_statuses/82de0b0467893ac9fe64f1a99"
+      }
+    }
+  },
+  "output": {
+    "job_status": {
+      "id": "82de0b044094f0c67893ac9fe64f1a99",
+      "message": "Completed at 2018-03-08 10:07:04 +0000",
+      "progress": 2,
+      "results": [
+        {
+          "action": "delete",
+          "id": 244,
+          "status": "Deleted",
+          "success": true
+        },
+        {
+          "action": "delete",
+          "id": 245,
+          "status": "Deleted",
+          "success": true
+        }
+      ],
+      "status": "completed",
+      "total": 2,
+      "url": "https://example.zendesk.com/api/v2/job_statuses/82de0b0467893ac9fe64f1a99"
+    }
+  }
+}

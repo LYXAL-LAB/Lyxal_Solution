@@ -1,0 +1,452 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur woocommerce (lot C9 a ; plan
+# §17.34). API REST v3 de WooCommerce : commandes, remboursements, clients, codes promo,
+# produits, taxes, expédition, rapports et référentiels d'une boutique.
+#
+# WooCommerce ne publie aucune description lisible par machine : la description
+# specs/woocommerce/openapi.json a été écrite pour ce connecteur à partir de la documentation
+# publique (chemins, noms, types et valeurs admises ; aucun texte ni exemple recopié). Le schéma
+# rendu par une boutique (GET /wp-json/wc/v3) n'a pas été lu : à comparer aux essais réels.
+#
+# Boutique à son adresse : adresse saisie à la connexion (destination user_chosen, config
+# base_url, hôte permis par l'installation), chemin de WordPress compris s'il y en a un.
+
+[connector]
+id = "woocommerce"
+version = "0.1.0"
+stability = "beta"
+categories = ["ecommerce"]
+documentation = "https://woocommerce.github.io/woocommerce-rest-api-docs/"
+base_url = "https://boutique.example"
+destination = "user_chosen"
+
+[source]
+path = "../../specs/woocommerce/openapi.json"
+url = "https://woocommerce.github.io/woocommerce-rest-api-docs/ (documentation publique lue le 2026-12-24 : description écrite d'après elle)"
+license = "description écrite pour Lyxal d'après la documentation publique (faits seulement), sous la licence du crate"
+
+# Clé client et clé secrète d'un accès REST de la boutique, en Basic sur HTTPS
+[auth]
+entries = [
+    { kind = "basic", apply = "basic" },
+]
+
+# Aucune limite documentée : débit prudent pour un site qui sert aussi ses visiteurs
+[rate_limit]
+per_second = 3
+level = "connection"
+
+# Erreurs de WordPress : { code, message, data: { status } }
+[errors]
+style = "json_pointer"
+code = "/code"
+
+[test]
+operation = "store_currency_get"
+
+[exclude]
+"GET /wp-json/wc/v3/customers/{id}/downloads" = "adresses de téléchargement personnelles, clé de commande comprise"
+
+[scope]
+reason = "hors du périmètre retenu au lot C9 a"
+
+[[scope.rules]]
+path = "/wp-json/wc/v3/webhooks(/.*)?"
+keep = false
+reason = "reçoit le secret de signature et l'adresse de livraison du webhook"
+
+[[scope.rules]]
+path = "/wp-json/wc/v3/(settings|payment_gateways|system_status)(/.*)?"
+keep = false
+reason = "réglages de la boutique et des extensions : clés des moyens de paiement, chemins et versions du serveur"
+
+[[scope.rules]]
+path = "/wp-json/wc/v3/(orders|products|customers|coupons)/batch"
+keep = false
+reason = "traitement par lots : les refus sont rendus élément par élément dans un 200"
+
+[[scope.rules]]
+path = "/wp-json/wc/v3/.*"
+
+[[services.pattern]]
+pattern = '^(?:GET /wp-json/wc/v3/orders|POST /wp-json/wc/v3/orders|GET /wp-json/wc/v3/orders/\{id\}|PUT /wp-json/wc/v3/orders/\{id\}|DELETE /wp-json/wc/v3/orders/\{id\}|POST /wp-json/wc/v3/orders/\{id\}/actions/send_order_details|POST /wp-json/wc/v3/orders/\{id\}/actions/send_email|GET /wp-json/wc/v3/orders/\{id\}/actions/email_templates|GET /wp-json/wc/v3/orders/\{order_id\}/notes|POST /wp-json/wc/v3/orders/\{order_id\}/notes|GET /wp-json/wc/v3/orders/\{order_id\}/notes/\{id\}|DELETE /wp-json/wc/v3/orders/\{order_id\}/notes/\{id\})$'
+service = "orders"
+
+[[services.pattern]]
+pattern = '^(?:GET /wp-json/wc/v3/orders/\{order_id\}/refunds|POST /wp-json/wc/v3/orders/\{order_id\}/refunds|GET /wp-json/wc/v3/orders/\{order_id\}/refunds/\{id\}|DELETE /wp-json/wc/v3/orders/\{order_id\}/refunds/\{id\}|POST /wp-json/wc/v3/orders/\{order_id\}/refunds/preview|GET /wp-json/wc/v3/refunds)$'
+service = "refunds"
+
+[[services.pattern]]
+pattern = '^(?:GET /wp-json/wc/v3/customers|POST /wp-json/wc/v3/customers|GET /wp-json/wc/v3/customers/\{id\}|PUT /wp-json/wc/v3/customers/\{id\}|DELETE /wp-json/wc/v3/customers/\{id\})$'
+service = "customers"
+
+[[services.pattern]]
+pattern = '^(?:GET /wp-json/wc/v3/coupons|POST /wp-json/wc/v3/coupons|GET /wp-json/wc/v3/coupons/\{id\}|PUT /wp-json/wc/v3/coupons/\{id\}|DELETE /wp-json/wc/v3/coupons/\{id\})$'
+service = "coupons"
+
+[[services.pattern]]
+pattern = '^(?:GET /wp-json/wc/v3/products|POST /wp-json/wc/v3/products|GET /wp-json/wc/v3/products/\{id\}|PUT /wp-json/wc/v3/products/\{id\}|DELETE /wp-json/wc/v3/products/\{id\}|POST /wp-json/wc/v3/products/\{id\}/duplicate|GET /wp-json/wc/v3/products/custom-fields/names|GET /wp-json/wc/v3/products/\{product_id\}/variations|POST /wp-json/wc/v3/products/\{product_id\}/variations|GET /wp-json/wc/v3/products/\{product_id\}/variations/\{id\}|PUT /wp-json/wc/v3/products/\{product_id\}/variations/\{id\}|DELETE /wp-json/wc/v3/products/\{product_id\}/variations/\{id\})$'
+service = "products"
+
+[[services.pattern]]
+pattern = '^(?:GET /wp-json/wc/v3/products/attributes|POST /wp-json/wc/v3/products/attributes|GET /wp-json/wc/v3/products/attributes/\{id\}|PUT /wp-json/wc/v3/products/attributes/\{id\}|DELETE /wp-json/wc/v3/products/attributes/\{id\}|GET /wp-json/wc/v3/products/attributes/\{attribute_id\}/terms|POST /wp-json/wc/v3/products/attributes/\{attribute_id\}/terms|GET /wp-json/wc/v3/products/attributes/\{attribute_id\}/terms/\{id\}|PUT /wp-json/wc/v3/products/attributes/\{attribute_id\}/terms/\{id\}|DELETE /wp-json/wc/v3/products/attributes/\{attribute_id\}/terms/\{id\}|GET /wp-json/wc/v3/products/categories|POST /wp-json/wc/v3/products/categories|GET /wp-json/wc/v3/products/categories/\{id\}|PUT /wp-json/wc/v3/products/categories/\{id\}|DELETE /wp-json/wc/v3/products/categories/\{id\}|GET /wp-json/wc/v3/products/tags|POST /wp-json/wc/v3/products/tags|GET /wp-json/wc/v3/products/tags/\{id\}|PUT /wp-json/wc/v3/products/tags/\{id\}|DELETE /wp-json/wc/v3/products/tags/\{id\}|GET /wp-json/wc/v3/products/shipping_classes|POST /wp-json/wc/v3/products/shipping_classes|GET /wp-json/wc/v3/products/shipping_classes/\{id\}|PUT /wp-json/wc/v3/products/shipping_classes/\{id\}|DELETE /wp-json/wc/v3/products/shipping_classes/\{id\}|GET /wp-json/wc/v3/products/reviews|POST /wp-json/wc/v3/products/reviews|GET /wp-json/wc/v3/products/reviews/\{id\}|PUT /wp-json/wc/v3/products/reviews/\{id\}|DELETE /wp-json/wc/v3/products/reviews/\{id\})$'
+service = "catalog"
+
+[[services.pattern]]
+pattern = '^(?:GET /wp-json/wc/v3/reports/sales|GET /wp-json/wc/v3/reports/top_sellers|GET /wp-json/wc/v3/reports/coupons/totals|GET /wp-json/wc/v3/reports/customers/totals|GET /wp-json/wc/v3/reports/orders/totals|GET /wp-json/wc/v3/reports/products/totals|GET /wp-json/wc/v3/reports/reviews/totals)$'
+service = "reports"
+
+[[services.pattern]]
+pattern = '^(?:GET /wp-json/wc/v3/taxes|POST /wp-json/wc/v3/taxes|GET /wp-json/wc/v3/taxes/\{id\}|PUT /wp-json/wc/v3/taxes/\{id\}|DELETE /wp-json/wc/v3/taxes/\{id\}|GET /wp-json/wc/v3/taxes/classes|POST /wp-json/wc/v3/taxes/classes|DELETE /wp-json/wc/v3/taxes/classes/\{slug\})$'
+service = "taxes"
+
+[[services.pattern]]
+pattern = '^(?:GET /wp-json/wc/v3/shipping/zones|POST /wp-json/wc/v3/shipping/zones|GET /wp-json/wc/v3/shipping/zones/\{id\}|PUT /wp-json/wc/v3/shipping/zones/\{id\}|DELETE /wp-json/wc/v3/shipping/zones/\{id\}|GET /wp-json/wc/v3/shipping/zones/\{id\}/locations|PUT /wp-json/wc/v3/shipping/zones/\{id\}/locations|GET /wp-json/wc/v3/shipping/zones/\{zone_id\}/methods|POST /wp-json/wc/v3/shipping/zones/\{zone_id\}/methods|GET /wp-json/wc/v3/shipping/zones/\{zone_id\}/methods/\{id\}|PUT /wp-json/wc/v3/shipping/zones/\{zone_id\}/methods/\{id\}|DELETE /wp-json/wc/v3/shipping/zones/\{zone_id\}/methods/\{id\}|GET /wp-json/wc/v3/shipping_methods|GET /wp-json/wc/v3/shipping_methods/\{id\})$'
+service = "shipping"
+
+[[services.pattern]]
+pattern = '^(?:GET /wp-json/wc/v3/data/continents|GET /wp-json/wc/v3/data/continents/\{location\}|GET /wp-json/wc/v3/data/countries|GET /wp-json/wc/v3/data/countries/\{location\}|GET /wp-json/wc/v3/data/currencies|GET /wp-json/wc/v3/data/currencies/\{currency\}|GET /wp-json/wc/v3/data/currencies/current)$'
+service = "data"
+
+[services.labels.orders]
+fr = "Commandes et notes"
+en = "Orders and notes"
+
+[services.labels.refunds]
+fr = "Remboursements"
+en = "Refunds"
+
+[services.labels.customers]
+fr = "Clients"
+en = "Customers"
+
+[services.labels.coupons]
+fr = "Codes promo"
+en = "Coupons"
+
+[services.labels.products]
+fr = "Produits et variations"
+en = "Products and variations"
+
+[services.labels.catalog]
+fr = "Attributs, catégories, étiquettes et avis"
+en = "Attributes, categories, tags and reviews"
+
+[services.labels.reports]
+fr = "Rapports"
+en = "Reports"
+
+[services.labels.taxes]
+fr = "Taxes"
+en = "Taxes"
+
+[services.labels.shipping]
+fr = "Zones et modes d'expédition"
+en = "Shipping zones and methods"
+
+[services.labels.data]
+fr = "Pays et monnaies"
+en = "Countries and currencies"
+
+# Calcul sans écriture
+[effects]
+"POST /wp-json/wc/v3/orders/{order_id}/refunds/preview" = "read"
+
+# Pages annoncées par l'en-tête Link (rel="next"), jusqu'à la dernière
+[pagination.operations]
+coupon_list = { style = "link_header" }
+customer_list = { style = "link_header" }
+order_list = { style = "link_header" }
+order_refund_list = { style = "link_header" }
+product_attribute_term_list = { style = "link_header" }
+product_category_list = { style = "link_header" }
+product_custom_field_name_list = { style = "link_header" }
+product_list = { style = "link_header" }
+product_review_list = { style = "link_header" }
+product_tag_list = { style = "link_header" }
+product_variation_list = { style = "link_header" }
+refund_list = { style = "link_header" }
+shipping_class_list = { style = "link_header" }
+tax_rate_list = { style = "link_header" }
+continent_list = { style = "none" }
+country_list = { style = "none" }
+coupon_total_report = { style = "none" }
+currency_list = { style = "none" }
+customer_total_report = { style = "none" }
+order_email_template_list = { style = "none" }
+order_note_list = { style = "none" }
+order_total_report = { style = "none" }
+product_attribute_list = { style = "none" }
+product_total_report = { style = "none" }
+review_total_report = { style = "none" }
+sales_report = { style = "none" }
+shipping_method_list = { style = "none" }
+shipping_zone_list = { style = "none" }
+shipping_zone_location_list = { style = "none" }
+shipping_zone_method_list = { style = "none" }
+tax_class_list = { style = "none" }
+top_seller_report = { style = "none" }
+
+[inputs]
+# Pages suivies par l'en-tête Link ; offset en changerait le départ sans changer la page
+query_omitted = ["page", "offset", "context"]
+# "" efface une valeur (prix soldé, date d'expiration, texte)
+empty_strings = true
+# Listes attendues par WordPress en « a,b »
+comma_lists = true
+
+# Jamais repris : mot de passe d'un client, fichiers à télécharger d'un produit (adresses), réglages
+# d'un mode d'expédition (une extension y range la clé de son transporteur) ; compute_totals d'un remboursement, ignoré sans
+# erreur par une boutique antérieure à WooCommerce 11.1 (le montant remboursé ne serait pas celui voulu)
+[inputs.body_omitted]
+"POST /wp-json/wc/v3/customers" = ["password"]
+"PUT /wp-json/wc/v3/customers/{id}" = ["password"]
+"POST /wp-json/wc/v3/products" = ["downloads"]
+"PUT /wp-json/wc/v3/products/{id}" = ["downloads"]
+"POST /wp-json/wc/v3/products/{product_id}/variations" = ["downloads"]
+"PUT /wp-json/wc/v3/products/{product_id}/variations/{id}" = ["downloads"]
+"POST /wp-json/wc/v3/orders/{order_id}/refunds" = ["compute_totals"]
+"POST /wp-json/wc/v3/shipping/zones/{zone_id}/methods" = ["settings"]
+"PUT /wp-json/wc/v3/shipping/zones/{zone_id}/methods/{id}" = ["settings"]
+
+# Textes HTML des fiches
+[inputs.text_lengths]
+description = 1000000
+short_description = 200000
+
+# Clé d'une commande et adresse de paiement qui la porte (elles ouvrent la commande sans connexion),
+# fichiers à télécharger, réglages des modes d'expédition ; données libres des extensions
+# (meta_data : jetons de paiement, mots de passe d'application), aussi dans les lignes
+[secrets]
+redact = ["order_key", "payment_url", "downloads", "meta_data", "password"]
+
+[secrets.operations]
+shipping_zone_method_add = ["settings"]
+shipping_zone_method_get = ["settings"]
+shipping_zone_method_list = ["settings"]
+shipping_zone_method_remove = ["settings"]
+shipping_zone_method_update = ["settings"]
+
+# Écritures à effet réel : argent, courriels au client, prix, taxes et frais de port, comptes
+[writes]
+sensitive = ["coupon_create", "coupon_update", "customer_create", "customer_delete", "customer_update", "order_create", "order_delete", "order_details_send", "order_email_send", "order_note_create", "order_note_delete", "order_refund_create", "order_refund_delete", "order_update", "product_create", "product_update", "product_variation_update", "shipping_zone_create", "shipping_zone_delete", "shipping_zone_location_set", "shipping_zone_method_add", "shipping_zone_method_remove", "shipping_zone_method_update", "shipping_zone_update", "tax_class_create", "tax_class_delete", "tax_rate_create", "tax_rate_delete", "tax_rate_update"]
+
+[cases]
+auth = "basic"
+
+# Libellés français (relus ; glossaire : scripts/connect/glossaire.toml)
+[labels_fr]
+continent_get = "Lire un continent et ses pays"
+continent_list = "Lister les continents et leurs pays"
+country_get = "Lire un pays et ses régions"
+country_list = "Lister les pays et leurs régions"
+coupon_create = "Créer un code promo"
+coupon_delete = "Supprimer un code promo"
+coupon_get = "Lire un code promo"
+coupon_list = "Lister les codes promo"
+coupon_total_report = "Compter les codes promo par type"
+coupon_update = "Modifier un code promo"
+currency_get = "Lire une monnaie"
+currency_list = "Lister les monnaies"
+customer_create = "Créer un client"
+customer_delete = "Supprimer un client"
+customer_get = "Lire un client"
+customer_list = "Lister les clients"
+customer_total_report = "Compter les clients, payants ou non"
+customer_update = "Modifier un client"
+order_create = "Créer une commande"
+order_delete = "Supprimer une commande"
+order_details_send = "Envoyer au client le détail de sa commande"
+order_email_send = "Envoyer au client un courriel de commande"
+order_email_template_list = "Lister les modèles de courriel d'une commande"
+order_get = "Lire une commande"
+order_list = "Lister les commandes"
+order_note_create = "Ajouter une note à une commande"
+order_note_delete = "Supprimer une note d'une commande"
+order_note_get = "Lire une note d'une commande"
+order_note_list = "Lister les notes d'une commande"
+order_refund_create = "Rembourser une commande"
+order_refund_delete = "Supprimer un remboursement d'une commande"
+order_refund_get = "Lire un remboursement d'une commande"
+order_refund_list = "Lister les remboursements d'une commande"
+order_refund_preview = "Calculer un remboursement sans l'exécuter"
+order_total_report = "Compter les commandes par état"
+order_update = "Modifier une commande"
+product_attribute_create = "Créer un attribut de produit"
+product_attribute_delete = "Supprimer un attribut de produit"
+product_attribute_get = "Lire un attribut de produit"
+product_attribute_list = "Lister les attributs de produit"
+product_attribute_term_create = "Créer une valeur d'attribut"
+product_attribute_term_delete = "Supprimer une valeur d'attribut"
+product_attribute_term_get = "Lire une valeur d'attribut"
+product_attribute_term_list = "Lister les valeurs d'un attribut"
+product_attribute_term_update = "Modifier une valeur d'attribut"
+product_attribute_update = "Modifier un attribut de produit"
+product_category_create = "Créer une catégorie de produits"
+product_category_delete = "Supprimer une catégorie de produits"
+product_category_get = "Lire une catégorie de produits"
+product_category_list = "Lister les catégories de produits"
+product_category_update = "Modifier une catégorie de produits"
+product_create = "Créer un produit"
+product_custom_field_name_list = "Lister les noms des champs personnalisés des produits"
+product_delete = "Supprimer un produit"
+product_duplicate = "Dupliquer un produit"
+product_get = "Lire un produit"
+product_list = "Lister les produits"
+product_review_create = "Créer un avis sur un produit"
+product_review_delete = "Supprimer un avis sur un produit"
+product_review_get = "Lire un avis sur un produit"
+product_review_list = "Lister les avis sur les produits"
+product_review_update = "Modifier un avis sur un produit"
+product_tag_create = "Créer une étiquette de produits"
+product_tag_delete = "Supprimer une étiquette de produits"
+product_tag_get = "Lire une étiquette de produits"
+product_tag_list = "Lister les étiquettes de produits"
+product_tag_update = "Modifier une étiquette de produits"
+product_total_report = "Compter les produits par type"
+product_update = "Modifier un produit"
+product_variation_create = "Créer une variation d'un produit"
+product_variation_delete = "Supprimer une variation d'un produit"
+product_variation_get = "Lire une variation d'un produit"
+product_variation_list = "Lister les variations d'un produit"
+product_variation_update = "Modifier une variation d'un produit"
+refund_list = "Lister les remboursements de la boutique"
+review_total_report = "Compter les avis par note"
+sales_report = "Lire le rapport des ventes"
+shipping_class_create = "Créer une classe d'expédition"
+shipping_class_delete = "Supprimer une classe d'expédition"
+shipping_class_get = "Lire une classe d'expédition"
+shipping_class_list = "Lister les classes d'expédition"
+shipping_class_update = "Modifier une classe d'expédition"
+shipping_method_get = "Lire un mode d'expédition disponible"
+shipping_method_list = "Lister les modes d'expédition disponibles"
+shipping_zone_create = "Créer une zone d'expédition"
+shipping_zone_delete = "Supprimer une zone d'expédition"
+shipping_zone_get = "Lire une zone d'expédition"
+shipping_zone_list = "Lister les zones d'expédition"
+shipping_zone_location_list = "Lister les lieux d'une zone d'expédition"
+shipping_zone_location_set = "Remplacer les lieux d'une zone d'expédition"
+shipping_zone_method_add = "Ajouter un mode d'expédition à une zone"
+shipping_zone_method_get = "Lire un mode d'expédition d'une zone"
+shipping_zone_method_list = "Lister les modes d'expédition d'une zone"
+shipping_zone_method_remove = "Retirer un mode d'expédition d'une zone"
+shipping_zone_method_update = "Modifier un mode d'expédition d'une zone"
+shipping_zone_update = "Modifier une zone d'expédition"
+store_currency_get = "Lire la monnaie de la boutique"
+tax_class_create = "Créer une classe de taxe"
+tax_class_delete = "Supprimer une classe de taxe"
+tax_class_list = "Lister les classes de taxe"
+tax_rate_create = "Créer un taux de taxe"
+tax_rate_delete = "Supprimer un taux de taxe"
+tax_rate_get = "Lire un taux de taxe"
+tax_rate_list = "Lister les taux de taxe"
+tax_rate_update = "Modifier un taux de taxe"
+top_seller_report = "Lire le rapport des meilleures ventes"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /wp-json/wc/v3/coupons/{id}" = "coupon_delete"
+"DELETE /wp-json/wc/v3/customers/{id}" = "customer_delete"
+"DELETE /wp-json/wc/v3/orders/{id}" = "order_delete"
+"DELETE /wp-json/wc/v3/orders/{order_id}/notes/{id}" = "order_note_delete"
+"DELETE /wp-json/wc/v3/orders/{order_id}/refunds/{id}" = "order_refund_delete"
+"DELETE /wp-json/wc/v3/products/attributes/{attribute_id}/terms/{id}" = "product_attribute_term_delete"
+"DELETE /wp-json/wc/v3/products/attributes/{id}" = "product_attribute_delete"
+"DELETE /wp-json/wc/v3/products/categories/{id}" = "product_category_delete"
+"DELETE /wp-json/wc/v3/products/reviews/{id}" = "product_review_delete"
+"DELETE /wp-json/wc/v3/products/shipping_classes/{id}" = "shipping_class_delete"
+"DELETE /wp-json/wc/v3/products/tags/{id}" = "product_tag_delete"
+"DELETE /wp-json/wc/v3/products/{id}" = "product_delete"
+"DELETE /wp-json/wc/v3/products/{product_id}/variations/{id}" = "product_variation_delete"
+"DELETE /wp-json/wc/v3/shipping/zones/{id}" = "shipping_zone_delete"
+"DELETE /wp-json/wc/v3/shipping/zones/{zone_id}/methods/{id}" = "shipping_zone_method_remove"
+"DELETE /wp-json/wc/v3/taxes/classes/{slug}" = "tax_class_delete"
+"DELETE /wp-json/wc/v3/taxes/{id}" = "tax_rate_delete"
+"GET /wp-json/wc/v3/coupons" = "coupon_list"
+"GET /wp-json/wc/v3/coupons/{id}" = "coupon_get"
+"GET /wp-json/wc/v3/customers" = "customer_list"
+"GET /wp-json/wc/v3/customers/{id}" = "customer_get"
+"GET /wp-json/wc/v3/data/continents" = "continent_list"
+"GET /wp-json/wc/v3/data/continents/{location}" = "continent_get"
+"GET /wp-json/wc/v3/data/countries" = "country_list"
+"GET /wp-json/wc/v3/data/countries/{location}" = "country_get"
+"GET /wp-json/wc/v3/data/currencies" = "currency_list"
+"GET /wp-json/wc/v3/data/currencies/current" = "store_currency_get"
+"GET /wp-json/wc/v3/data/currencies/{currency}" = "currency_get"
+"GET /wp-json/wc/v3/orders" = "order_list"
+"GET /wp-json/wc/v3/orders/{id}" = "order_get"
+"GET /wp-json/wc/v3/orders/{id}/actions/email_templates" = "order_email_template_list"
+"GET /wp-json/wc/v3/orders/{order_id}/notes" = "order_note_list"
+"GET /wp-json/wc/v3/orders/{order_id}/notes/{id}" = "order_note_get"
+"GET /wp-json/wc/v3/orders/{order_id}/refunds" = "order_refund_list"
+"GET /wp-json/wc/v3/orders/{order_id}/refunds/{id}" = "order_refund_get"
+"GET /wp-json/wc/v3/products" = "product_list"
+"GET /wp-json/wc/v3/products/attributes" = "product_attribute_list"
+"GET /wp-json/wc/v3/products/attributes/{attribute_id}/terms" = "product_attribute_term_list"
+"GET /wp-json/wc/v3/products/attributes/{attribute_id}/terms/{id}" = "product_attribute_term_get"
+"GET /wp-json/wc/v3/products/attributes/{id}" = "product_attribute_get"
+"GET /wp-json/wc/v3/products/categories" = "product_category_list"
+"GET /wp-json/wc/v3/products/categories/{id}" = "product_category_get"
+"GET /wp-json/wc/v3/products/custom-fields/names" = "product_custom_field_name_list"
+"GET /wp-json/wc/v3/products/reviews" = "product_review_list"
+"GET /wp-json/wc/v3/products/reviews/{id}" = "product_review_get"
+"GET /wp-json/wc/v3/products/shipping_classes" = "shipping_class_list"
+"GET /wp-json/wc/v3/products/shipping_classes/{id}" = "shipping_class_get"
+"GET /wp-json/wc/v3/products/tags" = "product_tag_list"
+"GET /wp-json/wc/v3/products/tags/{id}" = "product_tag_get"
+"GET /wp-json/wc/v3/products/{id}" = "product_get"
+"GET /wp-json/wc/v3/products/{product_id}/variations" = "product_variation_list"
+"GET /wp-json/wc/v3/products/{product_id}/variations/{id}" = "product_variation_get"
+"GET /wp-json/wc/v3/refunds" = "refund_list"
+"GET /wp-json/wc/v3/reports/coupons/totals" = "coupon_total_report"
+"GET /wp-json/wc/v3/reports/customers/totals" = "customer_total_report"
+"GET /wp-json/wc/v3/reports/orders/totals" = "order_total_report"
+"GET /wp-json/wc/v3/reports/products/totals" = "product_total_report"
+"GET /wp-json/wc/v3/reports/reviews/totals" = "review_total_report"
+"GET /wp-json/wc/v3/reports/sales" = "sales_report"
+"GET /wp-json/wc/v3/reports/top_sellers" = "top_seller_report"
+"GET /wp-json/wc/v3/shipping/zones" = "shipping_zone_list"
+"GET /wp-json/wc/v3/shipping/zones/{id}" = "shipping_zone_get"
+"GET /wp-json/wc/v3/shipping/zones/{id}/locations" = "shipping_zone_location_list"
+"GET /wp-json/wc/v3/shipping/zones/{zone_id}/methods" = "shipping_zone_method_list"
+"GET /wp-json/wc/v3/shipping/zones/{zone_id}/methods/{id}" = "shipping_zone_method_get"
+"GET /wp-json/wc/v3/shipping_methods" = "shipping_method_list"
+"GET /wp-json/wc/v3/shipping_methods/{id}" = "shipping_method_get"
+"GET /wp-json/wc/v3/taxes" = "tax_rate_list"
+"GET /wp-json/wc/v3/taxes/classes" = "tax_class_list"
+"GET /wp-json/wc/v3/taxes/{id}" = "tax_rate_get"
+"POST /wp-json/wc/v3/coupons" = "coupon_create"
+"POST /wp-json/wc/v3/customers" = "customer_create"
+"POST /wp-json/wc/v3/orders" = "order_create"
+"POST /wp-json/wc/v3/orders/{id}/actions/send_email" = "order_email_send"
+"POST /wp-json/wc/v3/orders/{id}/actions/send_order_details" = "order_details_send"
+"POST /wp-json/wc/v3/orders/{order_id}/notes" = "order_note_create"
+"POST /wp-json/wc/v3/orders/{order_id}/refunds" = "order_refund_create"
+"POST /wp-json/wc/v3/orders/{order_id}/refunds/preview" = "order_refund_preview"
+"POST /wp-json/wc/v3/products" = "product_create"
+"POST /wp-json/wc/v3/products/attributes" = "product_attribute_create"
+"POST /wp-json/wc/v3/products/attributes/{attribute_id}/terms" = "product_attribute_term_create"
+"POST /wp-json/wc/v3/products/categories" = "product_category_create"
+"POST /wp-json/wc/v3/products/reviews" = "product_review_create"
+"POST /wp-json/wc/v3/products/shipping_classes" = "shipping_class_create"
+"POST /wp-json/wc/v3/products/tags" = "product_tag_create"
+"POST /wp-json/wc/v3/products/{id}/duplicate" = "product_duplicate"
+"POST /wp-json/wc/v3/products/{product_id}/variations" = "product_variation_create"
+"POST /wp-json/wc/v3/shipping/zones" = "shipping_zone_create"
+"POST /wp-json/wc/v3/shipping/zones/{zone_id}/methods" = "shipping_zone_method_add"
+"POST /wp-json/wc/v3/taxes" = "tax_rate_create"
+"POST /wp-json/wc/v3/taxes/classes" = "tax_class_create"
+"PUT /wp-json/wc/v3/coupons/{id}" = "coupon_update"
+"PUT /wp-json/wc/v3/customers/{id}" = "customer_update"
+"PUT /wp-json/wc/v3/orders/{id}" = "order_update"
+"PUT /wp-json/wc/v3/products/attributes/{attribute_id}/terms/{id}" = "product_attribute_term_update"
+"PUT /wp-json/wc/v3/products/attributes/{id}" = "product_attribute_update"
+"PUT /wp-json/wc/v3/products/categories/{id}" = "product_category_update"
+"PUT /wp-json/wc/v3/products/reviews/{id}" = "product_review_update"
+"PUT /wp-json/wc/v3/products/shipping_classes/{id}" = "shipping_class_update"
+"PUT /wp-json/wc/v3/products/tags/{id}" = "product_tag_update"
+"PUT /wp-json/wc/v3/products/{id}" = "product_update"
+"PUT /wp-json/wc/v3/products/{product_id}/variations/{id}" = "product_variation_update"
+"PUT /wp-json/wc/v3/shipping/zones/{id}" = "shipping_zone_update"
+"PUT /wp-json/wc/v3/shipping/zones/{id}/locations" = "shipping_zone_location_set"
+"PUT /wp-json/wc/v3/shipping/zones/{zone_id}/methods/{id}" = "shipping_zone_method_update"
+"PUT /wp-json/wc/v3/taxes/{id}" = "tax_rate_update"

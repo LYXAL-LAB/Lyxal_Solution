@@ -25,14 +25,15 @@ use lyxal_connect::{
     AIRTABLE, ALGOLIA, ALMA, ANKORSTORE, ANNUAIRE_ADMINISTRATION, API_CARTO, API_GEO, ASANA,
     AXONAUT, BDNB, BOAMP, BODACC, BOXTAL, BREVO, BRIDGE, CALENDLY, CHORUS_PRO, CLICKUP, DATA_ADEME,
     DATA_ECONOMIE, DATA_LAPOSTE, DISCORD, DROPBOX, DROPCONTACT, EVOLIZ, FACTORIAL, FINTECTURE,
-    FRONT, GEOPLATEFORME, GITHUB, GOOGLE, HELLOASSO, HTTP, HUBSPOT, IADVIZE, INFOMANIAK,
+    FRESHDESK, FRONT, GEOPLATEFORME, GITHUB, GOOGLE, HELLOASSO, HTTP, HUBSPOT, IADVIZE, INFOMANIAK,
     INFO_FINANCIERE, INPI_RNE, INQOM, INSEE_MELODI, INSEE_METADONNEES, INSEE_SERIES, INSEE_SIRENE,
     JOTFORM, JOURNAL_OFFICIEL, JOURS_FERIES, JUDILIBRE, LA_BONNE_ALTERNANCE, LEGIFRANCE, LEMLIST,
-    LIVESTORM, LUCCA, MAILCHIMP, MAILJET, MICROSOFT, MONDAY, MON_ENTREPRISE, NOTION, OPEN_URSSAF,
-    OVHCLOUD, PAYFIT, PENNYLANE, PROCORE, QONTO, QUICKBOOKS, RECHERCHE_ENTREPRISES, RINGOVER, RNB,
-    SCALEWAY, SELLSY, SENDCLOUD, SHOPIFY, SLACK, SPENDESK, STRIPE, SUMUP, SWAN, TALEEZ, TEST_AUTH,
-    TEST_DISCOVERY, TEST_ECHO, TEST_GRAPHQL, TEST_OPENAPI, TEST_SHOP, TEST_STONE, TODOIST, TRELLO,
-    TYPEFORM, URSSAF_TIERS_PRESTATION, WEBFLOW, WEBSTAT, WEEZEVENT, WHATSAPP, YOUSIGN, ZOOM,
+    LIVESTORM, LUCCA, MAILCHIMP, MAILERLITE, MAILJET, MICROSOFT, MONDAY, MON_ENTREPRISE, NOTION,
+    OPEN_URSSAF, OVHCLOUD, PAYFIT, PENNYLANE, PROCORE, QONTO, QUICKBOOKS, RECHERCHE_ENTREPRISES,
+    RINGOVER, RNB, SCALEWAY, SELLSY, SENDCLOUD, SHOPIFY, SLACK, SPENDESK, STRIPE, SUMUP, SWAN,
+    TALEEZ, TEST_AUTH, TEST_DISCOVERY, TEST_ECHO, TEST_GRAPHQL, TEST_OPENAPI, TEST_SHOP,
+    TEST_STONE, TODOIST, TRELLO, TWILIO, TYPEFORM, URSSAF_TIERS_PRESTATION, WEBFLOW, WEBSTAT,
+    WEEZEVENT, WHATSAPP, WOOCOMMERCE, YOUSIGN, ZENDESK, ZOOM,
 };
 use lyxal_crypto::{EncryptionKey, KeyId, ResolvedKey, SecretBytes, SecretString};
 use lyxal_outbound::{HttpSettings, OutboundClient, RetryPolicy, StaticResolver};
@@ -208,6 +209,14 @@ const HOSTS: &[&str] = &[
     "quickbooks.api.intuit.com",
     "accounts.platform.intuit.com",
     "oauth.platform.intuit.com",
+    "exemple.zendesk.com",
+    "api.twilio.com",
+    "messaging.twilio.com",
+    "verify.twilio.com",
+    "lookups.twilio.com",
+    "connect.mailerlite.com",
+    "boutique.example",
+    "exemple.freshdesk.com",
 ];
 
 /// Banc d'exécution : base, connecteurs installés (release), coffre-fort, faux fournisseur,
@@ -1704,6 +1713,13 @@ const REPLAY_GROUPS: &[&[&str]] = &[
         "quickbooks",
     ],
     &[
+        "zendesk",
+        "twilio",
+        "mailerlite",
+        "woocommerce",
+        "freshdesk",
+    ],
+    &[
         "http",
         "test_shop",
         "test_openapi",
@@ -1807,6 +1823,11 @@ fn package(id: &str) -> EmbeddedPackage {
         "jotform" => JOTFORM,
         "activecampaign" => ACTIVECAMPAIGN,
         "quickbooks" => QUICKBOOKS,
+        "zendesk" => ZENDESK,
+        "twilio" => TWILIO,
+        "mailerlite" => MAILERLITE,
+        "woocommerce" => WOOCOMMERCE,
+        "freshdesk" => FRESHDESK,
         "test_shop" => TEST_SHOP,
         "test_openapi" => TEST_OPENAPI,
         "test_graphql" => TEST_GRAPHQL,
@@ -1985,8 +2006,13 @@ async fn recorded_cases_lot_c8_c() {
 }
 
 #[tokio::test]
-async fn recorded_cases_v1_and_test_connectors() {
+async fn recorded_cases_lot_c9_a() {
     replay_group(30).await;
+}
+
+#[tokio::test]
+async fn recorded_cases_v1_and_test_connectors() {
+    replay_group(31).await;
 }
 
 /// Rejoue les cas enregistrés des connecteurs du groupe `index` de `REPLAY_GROUPS`.
@@ -1997,7 +2023,7 @@ async fn replay_group(index: usize) {
     let user = marie(&world).await;
     run(
         &world.bench.client,
-        "UPSERT connect_settings:installation MERGE { http_allowed_hosts: { exact: ['api.crm.exemple.test'], suffixes: [] } };",
+        "UPSERT connect_settings:installation MERGE { http_allowed_hosts: { exact: ['api.crm.exemple.test', 'boutique.example'], suffixes: [] } };",
     )
     .await;
     let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/recorded");

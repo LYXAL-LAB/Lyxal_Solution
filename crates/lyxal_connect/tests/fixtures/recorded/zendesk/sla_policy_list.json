@@ -1,0 +1,96 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "subdomain": "exemple"
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/api/v2/slas/policies",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "count": 1,
+      "next_page": "https://{subdomain}.zendesk.com/page-2",
+      "previous_page": null,
+      "sla_policies": [
+        {
+          "description": "For urgent incidents, we will respond to tickets in 10 minutes",
+          "filter": {
+            "all": [
+              {
+                "field": "type",
+                "operator": "is",
+                "value": "incident"
+              },
+              {
+                "field": "via_id",
+                "operator": "is",
+                "value": "4"
+              }
+            ],
+            "any": []
+          },
+          "id": 36,
+          "policy_metrics": [
+            {
+              "business_hours": false,
+              "metric": "first_reply_time",
+              "priority": "low",
+              "target": 60
+            }
+          ],
+          "position": 3,
+          "title": "Incidents",
+          "url": "https://{subdomain}.zendesk.com/api/v2/slas/policies/36"
+        }
+      ]
+    }
+  },
+  "output": {
+    "policies": [
+      {
+        "description": "For urgent incidents, we will respond to tickets in 10 minutes",
+        "filter": {
+          "all": [
+            {
+              "field": "type",
+              "operator": "is",
+              "value": "incident"
+            },
+            {
+              "field": "via_id",
+              "operator": "is",
+              "value": "4"
+            }
+          ],
+          "any": []
+        },
+        "id": 36,
+        "policy_metrics": [
+          {
+            "business_hours": false,
+            "metric": "first_reply_time",
+            "priority": "low",
+            "target": 60
+          }
+        ],
+        "position": 3,
+        "title": "Incidents",
+        "url": "https://{subdomain}.zendesk.com/api/v2/slas/policies/36"
+      }
+    ]
+  },
+  "next": {
+    "url": "https://{subdomain}.zendesk.com/page-2"
+  }
+}

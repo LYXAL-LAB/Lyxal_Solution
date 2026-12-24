@@ -1,0 +1,97 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "config": {
+    "account_sid": "ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "input": {
+    "service_sid": "VAaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "to": "+15017122661",
+    "channel": "sms",
+    "custom_friendly_name": "custom_friendly_name",
+    "custom_message": "custom_message",
+    "locale": "en",
+    "amount": "€39.99",
+    "payee": "Acme Inc.",
+    "app_hash": "AAAAAAAAAAA",
+    "template_sid": "HJaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "template_custom_substitutions": "{\"AppName\": \"MyApp\", \"Contact\":\"12345689\"}",
+    "risk_check": "enable",
+    "tags": "{\"tenant_id\": \"12345\"}"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/Services/VAaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Verifications",
+    "query": {},
+    "host": "verify.twilio.com",
+    "body_form": {
+      "To": "+15017122661",
+      "Channel": "sms",
+      "CustomFriendlyName": "custom_friendly_name",
+      "CustomMessage": "custom_message",
+      "Locale": "en",
+      "Amount": "€39.99",
+      "Payee": "Acme Inc.",
+      "AppHash": "AAAAAAAAAAA",
+      "TemplateSid": "HJaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "TemplateCustomSubstitutions": "{\"AppName\": \"MyApp\", \"Contact\":\"12345689\"}",
+      "RiskCheck": "enable",
+      "Tags": "{\"tenant_id\": \"12345\"}"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/x-www-form-urlencoded"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "sid": "VEaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "service_sid": "VAaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "account_sid": "ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "to": "+15017122661",
+      "channel": "sms",
+      "status": "pending",
+      "valid": false,
+      "date_created": "2015-07-30T20:00:00Z",
+      "date_updated": "2015-07-30T20:00:00Z",
+      "lookup": {},
+      "amount": null,
+      "payee": null,
+      "send_code_attempts": [
+        {
+          "time": "2015-07-30T20:00:00Z",
+          "channel": "SMS",
+          "attempt_sid": "VLaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ],
+      "sna": null,
+      "url": "https://verify.twilio.com/v2/Services/VAaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Verifications/VEaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  "output": {
+    "sid": "VEaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "service_sid": "VAaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "account_sid": "ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "to": "+15017122661",
+    "channel": "sms",
+    "status": "pending",
+    "valid": false,
+    "date_created": "2015-07-30T20:00:00Z",
+    "date_updated": "2015-07-30T20:00:00Z",
+    "lookup": {},
+    "amount": null,
+    "payee": null,
+    "send_code_attempts": [
+      {
+        "time": "2015-07-30T20:00:00Z",
+        "channel": "SMS",
+        "attempt_sid": "VLaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    ],
+    "url": "https://verify.twilio.com/v2/Services/VAaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Verifications/VEaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  }
+}

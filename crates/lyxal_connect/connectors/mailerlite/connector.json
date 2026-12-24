@@ -1,0 +1,88 @@
+{
+  "id": "mailerlite",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.mailerlite.name",
+    "description": "connect.mailerlite.description"
+  },
+  "categories": [
+    "marketing",
+    "email"
+  ],
+  "stability": "beta",
+  "documentation": "https://developers.mailerlite.com/docs/",
+  "hosts": {
+    "exact": [
+      "connect.mailerlite.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://connect.mailerlite.com/api",
+  "auth": [
+    {
+      "kind": "bearer",
+      "apply": "bearer"
+    }
+  ],
+  "rate_limit": {
+    "per_second": 2,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "group_list"
+  },
+  "services": [
+    {
+      "id": "subscribers",
+      "labels": {
+        "fr": "Abonnés",
+        "en": "Subscribers"
+      }
+    },
+    {
+      "id": "groups",
+      "labels": {
+        "fr": "Groupes et segments",
+        "en": "Groups and segments"
+      }
+    },
+    {
+      "id": "forms",
+      "labels": {
+        "fr": "Champs et formulaires",
+        "en": "Fields and forms"
+      }
+    },
+    {
+      "id": "campaigns",
+      "labels": {
+        "fr": "Campagnes",
+        "en": "Campaigns"
+      }
+    },
+    {
+      "id": "automations",
+      "labels": {
+        "fr": "Automatisations",
+        "en": "Automations"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "events",
+      "kind": "webhook_manual",
+      "verification": "hmac",
+      "signature": {
+        "header": "signature",
+        "algorithm": "sha256",
+        "encoding": "hex",
+        "content": "body"
+      },
+      "secret": "supplied",
+      "labels": {
+        "name": "connect.mailerlite.events"
+      }
+    }
+  ]
+}

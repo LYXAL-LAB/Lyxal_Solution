@@ -1,0 +1,134 @@
+{
+  "id": "zendesk",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.zendesk.name",
+    "description": "connect.zendesk.description"
+  },
+  "categories": [
+    "support",
+    "crm"
+  ],
+  "stability": "beta",
+  "documentation": "https://developer.zendesk.com/api-reference/ticketing/introduction/",
+  "hosts": {
+    "exact": [],
+    "suffixes": [
+      "zendesk.com"
+    ]
+  },
+  "base_url": "https://{subdomain}.zendesk.com",
+  "address_labels": {
+    "subdomain": {
+      "source": "config",
+      "pipeline": [
+        {
+          "rule": "regex",
+          "options": {
+            "pattern": "^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$"
+          }
+        }
+      ]
+    }
+  },
+  "auth": [
+    {
+      "kind": "basic",
+      "apply": "basic"
+    },
+    {
+      "kind": "bearer",
+      "apply": "bearer"
+    },
+    {
+      "kind": "oauth2_code",
+      "apply": "bearer",
+      "authorize_url": "https://{subdomain}.zendesk.com/oauth/authorizations/new",
+      "token_url": "https://{subdomain}.zendesk.com/oauth/tokens",
+      "client_auth": "client_secret_post",
+      "pkce": "S256",
+      "scope_separator": " ",
+      "default_scopes": [
+        "users:read"
+      ],
+      "offered_scopes": [
+        "write"
+      ]
+    }
+  ],
+  "rate_limit": {
+    "per_second": 3,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "user_whoami"
+  },
+  "whoami": {
+    "operation": "user_whoami"
+  },
+  "services": [
+    {
+      "id": "tickets",
+      "labels": {
+        "fr": "Tickets et commentaires",
+        "en": "Tickets and comments"
+      }
+    },
+    {
+      "id": "suspended",
+      "labels": {
+        "fr": "Tickets suspendus et supprimés",
+        "en": "Suspended and deleted tickets"
+      }
+    },
+    {
+      "id": "requests",
+      "labels": {
+        "fr": "Demandes des clients",
+        "en": "End-user requests"
+      }
+    },
+    {
+      "id": "users",
+      "labels": {
+        "fr": "Personnes et identités",
+        "en": "Users and identities"
+      }
+    },
+    {
+      "id": "organizations",
+      "labels": {
+        "fr": "Organisations",
+        "en": "Organizations"
+      }
+    },
+    {
+      "id": "groups",
+      "labels": {
+        "fr": "Groupes d'agents",
+        "en": "Agent groups"
+      }
+    },
+    {
+      "id": "fields",
+      "labels": {
+        "fr": "Champs, formulaires, états et marques",
+        "en": "Fields, forms, statuses and brands"
+      }
+    },
+    {
+      "id": "rules",
+      "labels": {
+        "fr": "Macros, vues, déclencheurs, automatisations, engagements",
+        "en": "Macros, views, triggers, automations, SLAs"
+      }
+    },
+    {
+      "id": "search",
+      "labels": {
+        "fr": "Recherche, exports incrémentaux, satisfaction, tâches",
+        "en": "Search, incremental exports, satisfaction, jobs"
+      }
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "config": {
+    "base_url": "https://boutique.example"
+  },
+  "input": {
+    "order_id": 1,
+    "after": "2026-01-15T09:00:00",
+    "before": "2026-01-15T09:00:00"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/wp-json/wc/v3/orders/1/refunds",
+    "query": {
+      "after": "2026-01-15T09:00:00",
+      "before": "2026-01-15T09:00:00"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "code": "rate_limited"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

@@ -1,0 +1,80 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "subdomain": "exemple"
+  },
+  "input": {
+    "per_page": 50
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v2/views",
+    "query": {
+      "per_page": "50"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "count": 2,
+      "next_page": "https://{subdomain}.zendesk.com/page-2",
+      "previous_page": null,
+      "views": [
+        {
+          "active": true,
+          "conditions": {},
+          "description": "View for recent tickets",
+          "execution": {},
+          "id": 25,
+          "position": 3,
+          "restriction": {},
+          "title": "Tickets updated less than 12 Hours"
+        },
+        {
+          "active": false,
+          "conditions": {},
+          "description": "View for tickets that are not assigned",
+          "execution": {},
+          "id": 23,
+          "position": 7,
+          "restriction": {},
+          "title": "Unassigned tickets"
+        }
+      ]
+    }
+  },
+  "output": {
+    "views": [
+      {
+        "active": true,
+        "conditions": {},
+        "description": "View for recent tickets",
+        "execution": {},
+        "id": 25,
+        "position": 3,
+        "restriction": {},
+        "title": "Tickets updated less than 12 Hours"
+      },
+      {
+        "active": false,
+        "conditions": {},
+        "description": "View for tickets that are not assigned",
+        "execution": {},
+        "id": 23,
+        "position": 7,
+        "restriction": {},
+        "title": "Unassigned tickets"
+      }
+    ]
+  },
+  "next": {
+    "url": "https://{subdomain}.zendesk.com/page-2"
+  }
+}

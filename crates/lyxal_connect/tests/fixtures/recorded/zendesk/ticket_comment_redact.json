@@ -1,0 +1,46 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "subdomain": "exemple"
+  },
+  "input": {
+    "ticket_id": 123456,
+    "ticket_comment_id": 35436,
+    "text": "987-65-4320"
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/api/v2/tickets/123456/comments/35436/redact",
+    "query": {},
+    "body_json": {
+      "text": "987-65-4320"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "comment": {
+        "author_id": 1,
+        "id": 35436,
+        "plain_body": "My social security number is ▇▇▇▇!",
+        "type": "Comment"
+      }
+    }
+  },
+  "output": {
+    "comment": {
+      "author_id": 1,
+      "id": 35436,
+      "plain_body": "My social security number is ▇▇▇▇!",
+      "type": "Comment"
+    }
+  }
+}

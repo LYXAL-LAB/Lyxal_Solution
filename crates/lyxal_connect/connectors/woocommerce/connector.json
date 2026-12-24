@@ -1,0 +1,120 @@
+{
+  "id": "woocommerce",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.woocommerce.name",
+    "description": "connect.woocommerce.description"
+  },
+  "categories": [
+    "ecommerce"
+  ],
+  "stability": "beta",
+  "documentation": "https://woocommerce.github.io/woocommerce-rest-api-docs/",
+  "destination": "user_chosen",
+  "auth": [
+    {
+      "kind": "basic",
+      "apply": "basic"
+    }
+  ],
+  "rate_limit": {
+    "per_second": 3,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "store_currency_get"
+  },
+  "services": [
+    {
+      "id": "orders",
+      "labels": {
+        "fr": "Commandes et notes",
+        "en": "Orders and notes"
+      }
+    },
+    {
+      "id": "refunds",
+      "labels": {
+        "fr": "Remboursements",
+        "en": "Refunds"
+      }
+    },
+    {
+      "id": "customers",
+      "labels": {
+        "fr": "Clients",
+        "en": "Customers"
+      }
+    },
+    {
+      "id": "coupons",
+      "labels": {
+        "fr": "Codes promo",
+        "en": "Coupons"
+      }
+    },
+    {
+      "id": "products",
+      "labels": {
+        "fr": "Produits et variations",
+        "en": "Products and variations"
+      }
+    },
+    {
+      "id": "catalog",
+      "labels": {
+        "fr": "Attributs, catégories, étiquettes et avis",
+        "en": "Attributes, categories, tags and reviews"
+      }
+    },
+    {
+      "id": "reports",
+      "labels": {
+        "fr": "Rapports",
+        "en": "Reports"
+      }
+    },
+    {
+      "id": "taxes",
+      "labels": {
+        "fr": "Taxes",
+        "en": "Taxes"
+      }
+    },
+    {
+      "id": "shipping",
+      "labels": {
+        "fr": "Zones et modes d'expédition",
+        "en": "Shipping zones and methods"
+      }
+    },
+    {
+      "id": "data",
+      "labels": {
+        "fr": "Pays et monnaies",
+        "en": "Countries and currencies"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "events",
+      "kind": "webhook_manual",
+      "verification": "hmac",
+      "signature": {
+        "header": "x-wc-webhook-signature",
+        "algorithm": "sha256",
+        "encoding": "base64",
+        "content": "body"
+      },
+      "secret": "supplied",
+      "event_id_headers": [
+        "x-wc-webhook-delivery-id"
+      ],
+      "event_type_header": "x-wc-webhook-topic",
+      "labels": {
+        "name": "connect.woocommerce.events"
+      }
+    }
+  ]
+}

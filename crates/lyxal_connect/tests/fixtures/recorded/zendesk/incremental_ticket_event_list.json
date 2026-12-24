@@ -1,0 +1,58 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "subdomain": "exemple"
+  },
+  "input": {
+    "start_time": 1332034771
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v2/incremental/ticket_events",
+    "query": {
+      "start_time": "1332034771"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "count": 1,
+      "end_of_stream": true,
+      "end_time": 1601357503,
+      "next_page": "https://example.zendesk.com/api/v2/incremental/ticket_events?start_time=1601357503",
+      "ticket_events": [
+        {
+          "id": 926256957613,
+          "instance_id": 1,
+          "metric": "agent_work_time",
+          "ticket_id": 155,
+          "time": "2020-10-26T12:53:12Z",
+          "type": "measure"
+        }
+      ]
+    }
+  },
+  "output": {
+    "count": 1,
+    "end_of_stream": true,
+    "end_time": 1601357503,
+    "next_page": "https://example.zendesk.com/api/v2/incremental/ticket_events?start_time=1601357503",
+    "ticket_events": [
+      {
+        "id": 926256957613,
+        "instance_id": 1,
+        "metric": "agent_work_time",
+        "ticket_id": 155,
+        "time": "2020-10-26T12:53:12Z",
+        "type": "measure"
+      }
+    ]
+  }
+}

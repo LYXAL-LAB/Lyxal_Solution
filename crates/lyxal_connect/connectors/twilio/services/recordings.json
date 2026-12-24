@@ -1,0 +1,1424 @@
+{
+  "operations": [
+    {
+      "id": "call_recording_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les enregistrements d'un appel",
+        "en": "Retrieve a list of recordings belonging to the call used to make the request"
+      },
+      "input": {
+        "fields": {
+          "call_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^CA[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date_created": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}Z)?$"
+                }
+              }
+            ]
+          },
+          "date_created_before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}Z)?$"
+                }
+              }
+            ]
+          },
+          "date_created_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}Z)?$"
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "Calls",
+          "input.call_sid",
+          "Recordings.json"
+        ],
+        "query": {
+          "DateCreated": "input.date_created",
+          "DateCreated<": "input.date_created_before",
+          "DateCreated>": "input.date_created_after",
+          "PageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next_page_uri"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/recordings",
+        "key": "recordings",
+        "redact": [
+          "uri"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "call_recording_start",
+      "effect": "write",
+      "labels": {
+        "fr": "Commencer à enregistrer un appel en cours",
+        "en": "Create a recording for the call"
+      },
+      "input": {
+        "fields": {
+          "call_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^CA[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "trim": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "recording_channels": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "recording_track": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "recording_configuration_id": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "Calls",
+          "input.call_sid",
+          "Recordings.json"
+        ],
+        "body": {
+          "form": {
+            "Trim": "input.trim",
+            "RecordingChannels": "input.recording_channels",
+            "RecordingTrack": "input.recording_track",
+            "RecordingConfigurationId": "input.recording_configuration_id"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "uri"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "call_recording_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la fiche d'un enregistrement d'appel",
+        "en": "Fetch an instance of a recording for a call"
+      },
+      "input": {
+        "fields": {
+          "call_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^CA[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^RE[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "Calls",
+          "input.call_sid",
+          "Recordings",
+          {
+            "join": [
+              "input.sid",
+              ".json"
+            ]
+          }
+        ]
+      },
+      "output": {
+        "redact": [
+          "uri"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "call_recording_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Suspendre, reprendre ou arrêter l'enregistrement d'un appel",
+        "en": "Changes the status of the recording to paused, stopped, or in-progress. Note: Pass `Twilio.CURRENT` instead of recording sid to reference current active recording."
+      },
+      "input": {
+        "fields": {
+          "call_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^CA[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "in-progress",
+                    "paused",
+                    "stopped",
+                    "processing",
+                    "completed",
+                    "absent"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "pause_behavior": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "Calls",
+          "input.call_sid",
+          "Recordings",
+          {
+            "join": [
+              "input.sid",
+              ".json"
+            ]
+          }
+        ],
+        "body": {
+          "form": {
+            "Status": "input.status",
+            "PauseBehavior": "input.pause_behavior"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "uri"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "call_recording_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un enregistrement d'appel",
+        "en": "Delete a recording from your account"
+      },
+      "input": {
+        "fields": {
+          "call_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^CA[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^RE[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "Calls",
+          "input.call_sid",
+          "Recordings",
+          {
+            "join": [
+              "input.sid",
+              ".json"
+            ]
+          }
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "conference_recording_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les enregistrements d'une conférence",
+        "en": "Retrieve a list of recordings belonging to the call used to make the request"
+      },
+      "input": {
+        "fields": {
+          "conference_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^CF[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date_created": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}Z)?$"
+                }
+              }
+            ]
+          },
+          "date_created_before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}Z)?$"
+                }
+              }
+            ]
+          },
+          "date_created_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}Z)?$"
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "Conferences",
+          "input.conference_sid",
+          "Recordings.json"
+        ],
+        "query": {
+          "DateCreated": "input.date_created",
+          "DateCreated<": "input.date_created_before",
+          "DateCreated>": "input.date_created_after",
+          "PageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next_page_uri"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/recordings",
+        "key": "recordings",
+        "redact": [
+          "uri"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "conference_recording_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la fiche d'un enregistrement de conférence",
+        "en": "Fetch an instance of a recording for a call"
+      },
+      "input": {
+        "fields": {
+          "conference_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^CF[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^RE[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "Conferences",
+          "input.conference_sid",
+          "Recordings",
+          {
+            "join": [
+              "input.sid",
+              ".json"
+            ]
+          }
+        ]
+      },
+      "output": {
+        "redact": [
+          "uri"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "conference_recording_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Suspendre, reprendre ou arrêter l'enregistrement d'une conférence",
+        "en": "Changes the status of the recording to paused, stopped, or in-progress. Note: To use `Twilio.CURRENT`, pass it as recording sid."
+      },
+      "input": {
+        "fields": {
+          "conference_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^CF[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "in-progress",
+                    "paused",
+                    "stopped",
+                    "processing",
+                    "completed",
+                    "absent"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "pause_behavior": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "Conferences",
+          "input.conference_sid",
+          "Recordings",
+          {
+            "join": [
+              "input.sid",
+              ".json"
+            ]
+          }
+        ],
+        "body": {
+          "form": {
+            "Status": "input.status",
+            "PauseBehavior": "input.pause_behavior"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "uri"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "conference_recording_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un enregistrement de conférence",
+        "en": "Delete a recording from your account"
+      },
+      "input": {
+        "fields": {
+          "conference_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^CF[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^RE[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "Conferences",
+          "input.conference_sid",
+          "Recordings",
+          {
+            "join": [
+              "input.sid",
+              ".json"
+            ]
+          }
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "recording_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les enregistrements",
+        "en": "Retrieve a list of recordings belonging to the account used to make the request"
+      },
+      "input": {
+        "fields": {
+          "date_created": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}Z)?$"
+                }
+              }
+            ]
+          },
+          "date_created_before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}Z)?$"
+                }
+              }
+            ]
+          },
+          "date_created_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}Z)?$"
+                }
+              }
+            ]
+          },
+          "call_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^CA[0-9a-fA-F]{32}$"
+                }
+              }
+            ]
+          },
+          "conference_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^CF[0-9a-fA-F]{32}$"
+                }
+              }
+            ]
+          },
+          "include_soft_deleted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "Recordings.json"
+        ],
+        "query": {
+          "DateCreated": "input.date_created",
+          "DateCreated<": "input.date_created_before",
+          "DateCreated>": "input.date_created_after",
+          "CallSid": "input.call_sid",
+          "ConferenceSid": "input.conference_sid",
+          "IncludeSoftDeleted": "input.include_soft_deleted",
+          "PageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next_page_uri"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/recordings",
+        "key": "recordings",
+        "redact": [
+          "media_url",
+          "uri"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "recording_transcription_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les transcriptions d'un enregistrement",
+        "en": "List recording transcriptions"
+      },
+      "input": {
+        "fields": {
+          "recording_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^RE[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "Recordings",
+          "input.recording_sid",
+          "Transcriptions.json"
+        ],
+        "query": {
+          "PageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next_page_uri"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/transcriptions",
+        "key": "transcriptions"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "recording_transcription_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une transcription d'un enregistrement",
+        "en": "Get a recording transcription"
+      },
+      "input": {
+        "fields": {
+          "recording_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^RE[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^TR[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "Recordings",
+          "input.recording_sid",
+          "Transcriptions",
+          {
+            "join": [
+              "input.sid",
+              ".json"
+            ]
+          }
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "recording_transcription_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une transcription d'un enregistrement",
+        "en": "Delete a recording transcription"
+      },
+      "input": {
+        "fields": {
+          "recording_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^RE[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^TR[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "Recordings",
+          "input.recording_sid",
+          "Transcriptions",
+          {
+            "join": [
+              "input.sid",
+              ".json"
+            ]
+          }
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "recording_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la fiche d'un enregistrement",
+        "en": "Fetch an instance of a recording"
+      },
+      "input": {
+        "fields": {
+          "sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^RE[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "include_soft_deleted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "Recordings",
+          {
+            "join": [
+              "input.sid",
+              ".json"
+            ]
+          }
+        ],
+        "query": {
+          "IncludeSoftDeleted": "input.include_soft_deleted"
+        }
+      },
+      "output": {
+        "redact": [
+          "media_url",
+          "uri"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "recording_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un enregistrement",
+        "en": "Delete a recording from your account"
+      },
+      "input": {
+        "fields": {
+          "sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^RE[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "Recordings",
+          {
+            "join": [
+              "input.sid",
+              ".json"
+            ]
+          }
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "transcription_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les transcriptions",
+        "en": "Retrieve a list of transcriptions belonging to the account used to make the request"
+      },
+      "input": {
+        "fields": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "Transcriptions.json"
+        ],
+        "query": {
+          "PageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next_page_uri"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/transcriptions",
+        "key": "transcriptions"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "transcription_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une transcription",
+        "en": "Fetch an instance of a Transcription"
+      },
+      "input": {
+        "fields": {
+          "sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^TR[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "Transcriptions",
+          {
+            "join": [
+              "input.sid",
+              ".json"
+            ]
+          }
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "transcription_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une transcription",
+        "en": "Delete a transcription from the account used to make the request"
+      },
+      "input": {
+        "fields": {
+          "sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^TR[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "Transcriptions",
+          {
+            "join": [
+              "input.sid",
+              ".json"
+            ]
+          }
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "users:read"
+  ],
+  "config": {
+    "subdomain": "exemple"
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/api/v2/users/me",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "user": {
+        "id": 35436,
+        "url": "https://exemple.zendesk.com/api/v2/users/35436.json",
+        "name": "Agent exemple",
+        "email": "agent@exemple.test",
+        "role": "admin",
+        "active": true,
+        "verified": true,
+        "authenticity_token": "jeton-exemple"
+      }
+    }
+  },
+  "output": {
+    "account_id": "35436",
+    "account_label": "agent@exemple.test"
+  }
+}

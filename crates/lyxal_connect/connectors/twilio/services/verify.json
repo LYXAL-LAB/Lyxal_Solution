@@ -1,0 +1,2875 @@
+{
+  "operations": [
+    {
+      "id": "verification_attempt_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les envois de codes de vérification",
+        "en": "List all the verification attempts for a given Account."
+      },
+      "input": {
+        "fields": {
+          "date_created_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "date_created_before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "channel_data_to": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "country": {
+            "pipeline": [
+              {
+                "rule": "country_code_iso2"
+              }
+            ]
+          },
+          "channel": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "sms",
+                    "call",
+                    "email",
+                    "whatsapp",
+                    "rbm"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "verify_service_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^VA[0-9a-fA-F]{32}$"
+                }
+              }
+            ]
+          },
+          "verification_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^VE[0-9a-fA-F]{32}$"
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "converted",
+                    "unconverted"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://verify.twilio.com",
+        "path": [
+          "v2",
+          "Attempts"
+        ],
+        "query": {
+          "DateCreatedAfter": "input.date_created_after",
+          "DateCreatedBefore": "input.date_created_before",
+          "ChannelData.To": "input.channel_data_to",
+          "Country": "input.country",
+          "Channel": "input.channel",
+          "VerifyServiceSid": "input.verify_service_sid",
+          "VerificationSid": "input.verification_sid",
+          "Status": "input.status",
+          "PageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/meta/next_page_url"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/attempts",
+        "key": "attempts"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "verification_attempt_summary_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le bilan des envois de codes de vérification",
+        "en": "Get a summary of how many attempts were made and how many were converted."
+      },
+      "input": {
+        "fields": {
+          "verify_service_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^VA[0-9a-fA-F]{32}$"
+                }
+              }
+            ]
+          },
+          "date_created_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "date_created_before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "country": {
+            "pipeline": [
+              {
+                "rule": "country_code_iso2"
+              }
+            ]
+          },
+          "channel": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "sms",
+                    "call",
+                    "email",
+                    "whatsapp",
+                    "rbm"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "destination_prefix": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://verify.twilio.com",
+        "path": [
+          "v2",
+          "Attempts",
+          "Summary"
+        ],
+        "query": {
+          "VerifyServiceSid": "input.verify_service_sid",
+          "DateCreatedAfter": "input.date_created_after",
+          "DateCreatedBefore": "input.date_created_before",
+          "Country": "input.country",
+          "Channel": "input.channel",
+          "DestinationPrefix": "input.destination_prefix"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "verification_attempt_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un envoi de code de vérification",
+        "en": "Fetch a specific verification attempt."
+      },
+      "input": {
+        "fields": {
+          "sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^VL[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://verify.twilio.com",
+        "path": [
+          "v2",
+          "Attempts",
+          "input.sid"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "verify_safe_number_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter un numéro à la liste des numéros sûrs",
+        "en": "Add a new phone number to SafeList."
+      },
+      "input": {
+        "fields": {
+          "phone_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "base_url": "https://verify.twilio.com",
+        "path": [
+          "v2",
+          "SafeList",
+          "Numbers"
+        ],
+        "body": {
+          "form": {
+            "PhoneNumber": "input.phone_number"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "verify_safe_number_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un numéro de la liste des numéros sûrs",
+        "en": "Check if a phone number exists in SafeList."
+      },
+      "input": {
+        "fields": {
+          "phone_number": {
+            "pipeline": [
+              {
+                "rule": "phone"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://verify.twilio.com",
+        "path": [
+          "v2",
+          "SafeList",
+          "Numbers",
+          "input.phone_number"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "verify_safe_number_remove",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer un numéro de la liste des numéros sûrs",
+        "en": "Remove a phone number from SafeList."
+      },
+      "input": {
+        "fields": {
+          "phone_number": {
+            "pipeline": [
+              {
+                "rule": "phone"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "base_url": "https://verify.twilio.com",
+        "path": [
+          "v2",
+          "SafeList",
+          "Numbers",
+          "input.phone_number"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "verify_service_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les services de vérification",
+        "en": "Retrieve a list of all Verification Services for an account."
+      },
+      "input": {
+        "fields": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://verify.twilio.com",
+        "path": [
+          "v2",
+          "Services"
+        ],
+        "query": {
+          "PageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/meta/next_page_url"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/services",
+        "key": "services"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "verify_service_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un service de vérification",
+        "en": "Create a new Verification Service."
+      },
+      "input": {
+        "fields": {
+          "friendly_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "code_length": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "lookup_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "skip_sms_to_landlines": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "dtmf_input_required": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "tts_name": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "psd2_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "do_not_share_warning_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "custom_code_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "push_include_date": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "push_apn_credential_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^CR[0-9a-fA-F]{32}$"
+                }
+              }
+            ]
+          },
+          "push_fcm_credential_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^CR[0-9a-fA-F]{32}$"
+                }
+              }
+            ]
+          },
+          "totp_issuer": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "totp_time_step": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "totp_code_length": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "totp_skew": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "default_template_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^HJ[0-9a-fA-F]{32}$"
+                }
+              }
+            ]
+          },
+          "whatsapp_msg_service_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^MG[0-9a-fA-F]{32}$"
+                }
+              }
+            ]
+          },
+          "whatsapp_from": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "passkeys_relying_party_id": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "passkeys_relying_party_name": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "passkeys_relying_party_origins": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "passkeys_authenticator_attachment": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "passkeys_discoverable_credentials": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "passkeys_user_verification": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "email_from": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ]
+          },
+          "email_from_name": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 128
+                }
+              }
+            ]
+          },
+          "email_template_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 48,
+                  "max_length": 48
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^comms_contenttemplate_[a-zA-Z0-9]{26}$"
+                }
+              }
+            ]
+          },
+          "verify_event_subscription_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "base_url": "https://verify.twilio.com",
+        "path": [
+          "v2",
+          "Services"
+        ],
+        "body": {
+          "form": {
+            "FriendlyName": "input.friendly_name",
+            "CodeLength": "input.code_length",
+            "LookupEnabled": "input.lookup_enabled",
+            "SkipSmsToLandlines": "input.skip_sms_to_landlines",
+            "DtmfInputRequired": "input.dtmf_input_required",
+            "TtsName": "input.tts_name",
+            "Psd2Enabled": "input.psd2_enabled",
+            "DoNotShareWarningEnabled": "input.do_not_share_warning_enabled",
+            "CustomCodeEnabled": "input.custom_code_enabled",
+            "Push.IncludeDate": "input.push_include_date",
+            "Push.ApnCredentialSid": "input.push_apn_credential_sid",
+            "Push.FcmCredentialSid": "input.push_fcm_credential_sid",
+            "Totp.Issuer": "input.totp_issuer",
+            "Totp.TimeStep": "input.totp_time_step",
+            "Totp.CodeLength": "input.totp_code_length",
+            "Totp.Skew": "input.totp_skew",
+            "DefaultTemplateSid": "input.default_template_sid",
+            "Whatsapp.MsgServiceSid": "input.whatsapp_msg_service_sid",
+            "Whatsapp.From": "input.whatsapp_from",
+            "Passkeys.RelyingParty.Id": "input.passkeys_relying_party_id",
+            "Passkeys.RelyingParty.Name": "input.passkeys_relying_party_name",
+            "Passkeys.RelyingParty.Origins": "input.passkeys_relying_party_origins",
+            "Passkeys.AuthenticatorAttachment": "input.passkeys_authenticator_attachment",
+            "Passkeys.DiscoverableCredentials": "input.passkeys_discoverable_credentials",
+            "Passkeys.UserVerification": "input.passkeys_user_verification",
+            "Email.From": "input.email_from",
+            "Email.FromName": "input.email_from_name",
+            "Email.TemplateId": "input.email_template_id",
+            "VerifyEventSubscriptionEnabled": "input.verify_event_subscription_enabled"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "verify_messaging_configuration_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les services de messagerie par pays d'un service de vérification",
+        "en": "Retrieve a list of all Messaging Configurations for a Service."
+      },
+      "input": {
+        "fields": {
+          "service_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^VA[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://verify.twilio.com",
+        "path": [
+          "v2",
+          "Services",
+          "input.service_sid",
+          "MessagingConfigurations"
+        ],
+        "query": {
+          "PageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/meta/next_page_url"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/messaging_configurations",
+        "key": "messaging_configurations"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "verify_messaging_configuration_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Choisir le service de messagerie d'un pays pour un service de vérification",
+        "en": "Create a new MessagingConfiguration for a service."
+      },
+      "input": {
+        "fields": {
+          "service_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^VA[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "country": {
+            "pipeline": [
+              {
+                "rule": "country_code_iso2"
+              }
+            ],
+            "required": true
+          },
+          "messaging_service_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^MG[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "base_url": "https://verify.twilio.com",
+        "path": [
+          "v2",
+          "Services",
+          "input.service_sid",
+          "MessagingConfigurations"
+        ],
+        "body": {
+          "form": {
+            "Country": "input.country",
+            "MessagingServiceSid": "input.messaging_service_sid"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "verify_messaging_configuration_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le service de messagerie d'un pays pour un service de vérification",
+        "en": "Fetch a specific MessagingConfiguration."
+      },
+      "input": {
+        "fields": {
+          "service_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^VA[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "country": {
+            "pipeline": [
+              {
+                "rule": "country_code_iso2"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://verify.twilio.com",
+        "path": [
+          "v2",
+          "Services",
+          "input.service_sid",
+          "MessagingConfigurations",
+          "input.country"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "verify_messaging_configuration_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier le service de messagerie d'un pays pour un service de vérification",
+        "en": "Update a specific MessagingConfiguration"
+      },
+      "input": {
+        "fields": {
+          "service_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^VA[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "country": {
+            "pipeline": [
+              {
+                "rule": "country_code_iso2"
+              }
+            ],
+            "required": true
+          },
+          "messaging_service_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^MG[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "base_url": "https://verify.twilio.com",
+        "path": [
+          "v2",
+          "Services",
+          "input.service_sid",
+          "MessagingConfigurations",
+          "input.country"
+        ],
+        "body": {
+          "form": {
+            "MessagingServiceSid": "input.messaging_service_sid"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "verify_messaging_configuration_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer le service de messagerie d'un pays d'un service de vérification",
+        "en": "Delete a specific MessagingConfiguration."
+      },
+      "input": {
+        "fields": {
+          "service_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^VA[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "country": {
+            "pipeline": [
+              {
+                "rule": "country_code_iso2"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "base_url": "https://verify.twilio.com",
+        "path": [
+          "v2",
+          "Services",
+          "input.service_sid",
+          "MessagingConfigurations",
+          "input.country"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "verify_rate_limit_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les limites de débit d'un service de vérification",
+        "en": "Retrieve a list of all Rate Limits for a service."
+      },
+      "input": {
+        "fields": {
+          "service_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^VA[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://verify.twilio.com",
+        "path": [
+          "v2",
+          "Services",
+          "input.service_sid",
+          "RateLimits"
+        ],
+        "query": {
+          "PageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/meta/next_page_url"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/rate_limits",
+        "key": "rate_limits"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "verify_rate_limit_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une limite de débit d'un service de vérification",
+        "en": "Create a new Rate Limit for a Service"
+      },
+      "input": {
+        "fields": {
+          "service_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^VA[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "unique_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "base_url": "https://verify.twilio.com",
+        "path": [
+          "v2",
+          "Services",
+          "input.service_sid",
+          "RateLimits"
+        ],
+        "body": {
+          "form": {
+            "UniqueName": "input.unique_name",
+            "Description": "input.description"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "verify_bucket_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les seuils d'une limite de débit",
+        "en": "Retrieve a list of all Buckets for a Rate Limit."
+      },
+      "input": {
+        "fields": {
+          "service_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^VA[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "rate_limit_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^RK[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://verify.twilio.com",
+        "path": [
+          "v2",
+          "Services",
+          "input.service_sid",
+          "RateLimits",
+          "input.rate_limit_sid",
+          "Buckets"
+        ],
+        "query": {
+          "PageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/meta/next_page_url"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/buckets",
+        "key": "buckets"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "verify_bucket_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un seuil d'une limite de débit",
+        "en": "Create a new Bucket for a Rate Limit"
+      },
+      "input": {
+        "fields": {
+          "service_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^VA[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "rate_limit_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^RK[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "max": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "interval": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "base_url": "https://verify.twilio.com",
+        "path": [
+          "v2",
+          "Services",
+          "input.service_sid",
+          "RateLimits",
+          "input.rate_limit_sid",
+          "Buckets"
+        ],
+        "body": {
+          "form": {
+            "Max": "input.max",
+            "Interval": "input.interval"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "verify_bucket_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un seuil d'une limite de débit",
+        "en": "Fetch a specific Bucket."
+      },
+      "input": {
+        "fields": {
+          "service_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^VA[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "rate_limit_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^RK[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^BL[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://verify.twilio.com",
+        "path": [
+          "v2",
+          "Services",
+          "input.service_sid",
+          "RateLimits",
+          "input.rate_limit_sid",
+          "Buckets",
+          "input.sid"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "verify_bucket_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un seuil d'une limite de débit",
+        "en": "Update a specific Bucket."
+      },
+      "input": {
+        "fields": {
+          "service_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^VA[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "rate_limit_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^RK[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^BL[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "max": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "interval": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "base_url": "https://verify.twilio.com",
+        "path": [
+          "v2",
+          "Services",
+          "input.service_sid",
+          "RateLimits",
+          "input.rate_limit_sid",
+          "Buckets",
+          "input.sid"
+        ],
+        "body": {
+          "form": {
+            "Max": "input.max",
+            "Interval": "input.interval"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "verify_bucket_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un seuil d'une limite de débit",
+        "en": "Delete a specific Bucket."
+      },
+      "input": {
+        "fields": {
+          "service_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^VA[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "rate_limit_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^RK[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^BL[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "base_url": "https://verify.twilio.com",
+        "path": [
+          "v2",
+          "Services",
+          "input.service_sid",
+          "RateLimits",
+          "input.rate_limit_sid",
+          "Buckets",
+          "input.sid"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "verify_rate_limit_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une limite de débit d'un service de vérification",
+        "en": "Fetch a specific Rate Limit."
+      },
+      "input": {
+        "fields": {
+          "service_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^VA[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^RK[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://verify.twilio.com",
+        "path": [
+          "v2",
+          "Services",
+          "input.service_sid",
+          "RateLimits",
+          "input.sid"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "verify_rate_limit_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une limite de débit d'un service de vérification",
+        "en": "Update a specific Rate Limit."
+      },
+      "input": {
+        "fields": {
+          "service_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^VA[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^RK[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "base_url": "https://verify.twilio.com",
+        "path": [
+          "v2",
+          "Services",
+          "input.service_sid",
+          "RateLimits",
+          "input.sid"
+        ],
+        "body": {
+          "form": {
+            "Description": "input.description"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "verify_rate_limit_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une limite de débit d'un service de vérification",
+        "en": "Delete a specific Rate Limit."
+      },
+      "input": {
+        "fields": {
+          "service_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^VA[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^RK[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "base_url": "https://verify.twilio.com",
+        "path": [
+          "v2",
+          "Services",
+          "input.service_sid",
+          "RateLimits",
+          "input.sid"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "verification_start",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer un code de vérification à une personne",
+        "en": "Create a new Verification using a Service"
+      },
+      "input": {
+        "fields": {
+          "service_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^VA[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "to": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "channel": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "custom_friendly_name": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "custom_message": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "payee": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "rate_limits": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "channel_configuration": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "app_hash": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "template_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^HJ[0-9a-fA-F]{32}$"
+                }
+              }
+            ]
+          },
+          "template_custom_substitutions": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "templates": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "device_ip": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "risk_check": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enable",
+                    "disable"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "tags": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "risk_telemetry_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 64
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "base_url": "https://verify.twilio.com",
+        "path": [
+          "v2",
+          "Services",
+          "input.service_sid",
+          "Verifications"
+        ],
+        "body": {
+          "form": {
+            "To": "input.to",
+            "Channel": "input.channel",
+            "CustomFriendlyName": "input.custom_friendly_name",
+            "CustomMessage": "input.custom_message",
+            "Locale": "input.locale",
+            "Amount": "input.amount",
+            "Payee": "input.payee",
+            "RateLimits": "input.rate_limits",
+            "ChannelConfiguration": "input.channel_configuration",
+            "AppHash": "input.app_hash",
+            "TemplateSid": "input.template_sid",
+            "TemplateCustomSubstitutions": "input.template_custom_substitutions",
+            "Templates": "input.templates",
+            "DeviceIp": "input.device_ip",
+            "RiskCheck": "input.risk_check",
+            "Tags": "input.tags",
+            "Risk.TelemetryId": "input.risk_telemetry_id"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "sna"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "verification_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'état d'une vérification",
+        "en": "Fetch a specific Verification"
+      },
+      "input": {
+        "fields": {
+          "service_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^VA[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://verify.twilio.com",
+        "path": [
+          "v2",
+          "Services",
+          "input.service_sid",
+          "Verifications",
+          "input.sid"
+        ]
+      },
+      "output": {
+        "redact": [
+          "sna"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "verification_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Annuler ou approuver une vérification",
+        "en": "Update a Verification status"
+      },
+      "input": {
+        "fields": {
+          "service_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^VA[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "canceled",
+                    "approved"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "base_url": "https://verify.twilio.com",
+        "path": [
+          "v2",
+          "Services",
+          "input.service_sid",
+          "Verifications",
+          "input.sid"
+        ],
+        "body": {
+          "form": {
+            "Status": "input.status"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "sna"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "verify_service_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un service de vérification",
+        "en": "Fetch specific Verification Service Instance."
+      },
+      "input": {
+        "fields": {
+          "sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^VA[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://verify.twilio.com",
+        "path": [
+          "v2",
+          "Services",
+          "input.sid"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "verify_service_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un service de vérification",
+        "en": "Update a specific Verification Service."
+      },
+      "input": {
+        "fields": {
+          "sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^VA[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "friendly_name": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "code_length": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "lookup_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "skip_sms_to_landlines": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "dtmf_input_required": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "tts_name": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "psd2_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "do_not_share_warning_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "custom_code_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "push_include_date": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "push_apn_credential_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^CR[0-9a-fA-F]{32}$"
+                }
+              }
+            ]
+          },
+          "push_fcm_credential_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^CR[0-9a-fA-F]{32}$"
+                }
+              }
+            ]
+          },
+          "totp_issuer": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "totp_time_step": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "totp_code_length": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "totp_skew": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "default_template_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^HJ[0-9a-fA-F]{32}$"
+                }
+              }
+            ]
+          },
+          "whatsapp_msg_service_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^MG[0-9a-fA-F]{32}$"
+                }
+              }
+            ]
+          },
+          "whatsapp_from": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "passkeys_relying_party_id": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "passkeys_relying_party_name": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "passkeys_relying_party_origins": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "passkeys_authenticator_attachment": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "passkeys_discoverable_credentials": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "passkeys_user_verification": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "email_from": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ]
+          },
+          "email_from_name": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 128
+                }
+              }
+            ]
+          },
+          "email_template_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 48,
+                  "max_length": 48
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^comms_contenttemplate_[a-zA-Z0-9]{26}$"
+                }
+              }
+            ]
+          },
+          "verify_event_subscription_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "base_url": "https://verify.twilio.com",
+        "path": [
+          "v2",
+          "Services",
+          "input.sid"
+        ],
+        "body": {
+          "form": {
+            "FriendlyName": "input.friendly_name",
+            "CodeLength": "input.code_length",
+            "LookupEnabled": "input.lookup_enabled",
+            "SkipSmsToLandlines": "input.skip_sms_to_landlines",
+            "DtmfInputRequired": "input.dtmf_input_required",
+            "TtsName": "input.tts_name",
+            "Psd2Enabled": "input.psd2_enabled",
+            "DoNotShareWarningEnabled": "input.do_not_share_warning_enabled",
+            "CustomCodeEnabled": "input.custom_code_enabled",
+            "Push.IncludeDate": "input.push_include_date",
+            "Push.ApnCredentialSid": "input.push_apn_credential_sid",
+            "Push.FcmCredentialSid": "input.push_fcm_credential_sid",
+            "Totp.Issuer": "input.totp_issuer",
+            "Totp.TimeStep": "input.totp_time_step",
+            "Totp.CodeLength": "input.totp_code_length",
+            "Totp.Skew": "input.totp_skew",
+            "DefaultTemplateSid": "input.default_template_sid",
+            "Whatsapp.MsgServiceSid": "input.whatsapp_msg_service_sid",
+            "Whatsapp.From": "input.whatsapp_from",
+            "Passkeys.RelyingParty.Id": "input.passkeys_relying_party_id",
+            "Passkeys.RelyingParty.Name": "input.passkeys_relying_party_name",
+            "Passkeys.RelyingParty.Origins": "input.passkeys_relying_party_origins",
+            "Passkeys.AuthenticatorAttachment": "input.passkeys_authenticator_attachment",
+            "Passkeys.DiscoverableCredentials": "input.passkeys_discoverable_credentials",
+            "Passkeys.UserVerification": "input.passkeys_user_verification",
+            "Email.From": "input.email_from",
+            "Email.FromName": "input.email_from_name",
+            "Email.TemplateId": "input.email_template_id",
+            "VerifyEventSubscriptionEnabled": "input.verify_event_subscription_enabled"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "verify_service_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un service de vérification",
+        "en": "Delete a specific Verification Service Instance."
+      },
+      "input": {
+        "fields": {
+          "sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^VA[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "base_url": "https://verify.twilio.com",
+        "path": [
+          "v2",
+          "Services",
+          "input.sid"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "verify_template_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les modèles de message de vérification",
+        "en": "List all the available templates for a given Account."
+      },
+      "input": {
+        "fields": {
+          "friendly_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://verify.twilio.com",
+        "path": [
+          "v2",
+          "Templates"
+        ],
+        "query": {
+          "FriendlyName": "input.friendly_name",
+          "PageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/meta/next_page_url"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/templates",
+        "key": "templates"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}

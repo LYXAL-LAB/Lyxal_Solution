@@ -1,0 +1,114 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "config": {
+    "account_sid": "ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "input": {
+    "friendly_name_query": "My App",
+    "sender_sid_query": "PNdeadbeef55043a43b62be6d67c105b87"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/Services",
+    "query": {
+      "FriendlyNameQuery": "My App",
+      "SenderSidQuery": "PNdeadbeef55043a43b62be6d67c105b87"
+    },
+    "host": "messaging.twilio.com",
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "meta": {
+        "page": 0,
+        "page_size": 20,
+        "first_page_url": "https://messaging.twilio.com/v1/Services?PageSize=20&Page=0",
+        "previous_page_url": null,
+        "next_page_url": "https://api.twilio.com/2010-04-01/Accounts/{account_sid}/page-2",
+        "key": "services",
+        "url": "https://messaging.twilio.com/v1/Services?PageSize=20&Page=0"
+      },
+      "services": [
+        {
+          "account_sid": "ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "friendly_name": "My Service!",
+          "sid": "MGaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "date_created": "2015-07-30T20:12:31Z",
+          "date_updated": "2015-07-30T20:12:33Z",
+          "sticky_sender": true,
+          "mms_converter": true,
+          "smart_encoding": false,
+          "fallback_to_long_code": true,
+          "area_code_geomatch": true,
+          "validity_period": 600,
+          "scan_message_content": "inherit",
+          "synchronous_validation": true,
+          "inbound_request_url": "https://www.example.com/",
+          "inbound_method": "POST",
+          "fallback_url": null,
+          "fallback_method": "POST",
+          "status_callback": "https://www.example.com",
+          "usecase": "marketing",
+          "us_app_to_person_registered": false,
+          "use_inbound_webhook_on_number": false,
+          "links": {
+            "phone_numbers": "https://messaging.twilio.com/v1/Services/MGaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/PhoneNumbers",
+            "short_codes": "https://messaging.twilio.com/v1/Services/MGaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/ShortCodes",
+            "alpha_senders": "https://messaging.twilio.com/v1/Services/MGaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/AlphaSenders",
+            "messages": "https://messaging.twilio.com/v1/Services/MGaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Messages",
+            "us_app_to_person": "https://messaging.twilio.com/v1/Services/MGaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Compliance/Usa2p",
+            "us_app_to_person_usecases": "https://messaging.twilio.com/v1/Services/MGaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Compliance/Usa2p/Usecases",
+            "channel_senders": "https://messaging.twilio.com/v1/Services/MGaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/ChannelSenders",
+            "destination_alpha_senders": "https://messaging.twilio.com/v1/Services/MGaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/DestinationAlphaSenders"
+          },
+          "url": "https://messaging.twilio.com/v1/Services/MGaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ]
+    }
+  },
+  "output": {
+    "services": [
+      {
+        "account_sid": "ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "friendly_name": "My Service!",
+        "sid": "MGaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "date_created": "2015-07-30T20:12:31Z",
+        "date_updated": "2015-07-30T20:12:33Z",
+        "sticky_sender": true,
+        "mms_converter": true,
+        "smart_encoding": false,
+        "fallback_to_long_code": true,
+        "area_code_geomatch": true,
+        "validity_period": 600,
+        "scan_message_content": "inherit",
+        "synchronous_validation": true,
+        "inbound_method": "POST",
+        "fallback_method": "POST",
+        "usecase": "marketing",
+        "us_app_to_person_registered": false,
+        "use_inbound_webhook_on_number": false,
+        "links": {
+          "phone_numbers": "https://messaging.twilio.com/v1/Services/MGaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/PhoneNumbers",
+          "short_codes": "https://messaging.twilio.com/v1/Services/MGaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/ShortCodes",
+          "alpha_senders": "https://messaging.twilio.com/v1/Services/MGaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/AlphaSenders",
+          "messages": "https://messaging.twilio.com/v1/Services/MGaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Messages",
+          "us_app_to_person": "https://messaging.twilio.com/v1/Services/MGaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Compliance/Usa2p",
+          "us_app_to_person_usecases": "https://messaging.twilio.com/v1/Services/MGaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/Compliance/Usa2p/Usecases",
+          "channel_senders": "https://messaging.twilio.com/v1/Services/MGaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/ChannelSenders",
+          "destination_alpha_senders": "https://messaging.twilio.com/v1/Services/MGaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/DestinationAlphaSenders"
+        },
+        "url": "https://messaging.twilio.com/v1/Services/MGaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api.twilio.com/2010-04-01/Accounts/{account_sid}/page-2"
+  }
+}

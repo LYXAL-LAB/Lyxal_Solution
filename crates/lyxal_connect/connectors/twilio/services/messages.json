@@ -1,0 +1,1050 @@
+{
+  "operations": [
+    {
+      "id": "message_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les messages envoyés et reçus",
+        "en": "Retrieve a list of Message resources associated with a Twilio Account"
+      },
+      "input": {
+        "fields": {
+          "to": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "from": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "date_sent": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}Z)?$"
+                }
+              }
+            ]
+          },
+          "date_sent_before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}Z)?$"
+                }
+              }
+            ]
+          },
+          "date_sent_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}Z)?$"
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "Messages.json"
+        ],
+        "query": {
+          "To": "input.to",
+          "From": "input.from",
+          "DateSent": "input.date_sent",
+          "DateSent<": "input.date_sent_before",
+          "DateSent>": "input.date_sent_after",
+          "PageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next_page_uri"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/messages",
+        "key": "messages"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "message_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer un message (SMS, MMS, RCS ou WhatsApp)",
+        "en": "Send a message"
+      },
+      "input": {
+        "fields": {
+          "to": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "application_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^AP[0-9a-fA-F]{32}$"
+                }
+              }
+            ]
+          },
+          "max_price": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "provide_feedback": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "attempt": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "validity_period": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "force_delivery": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "content_retention": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "retain",
+                    "discard"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "address_retention": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "retain",
+                    "obfuscate"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "smart_encoded": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "traffic_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "free"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "shorten_urls": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "schedule_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fixed"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "send_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "send_as_mms": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "content_variables": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "message_intent": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "risk_check": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enable",
+                    "disable"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "from": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "fallback_from": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "messaging_service_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^MG[0-9a-fA-F]{32}$"
+                }
+              }
+            ]
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "content_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^HX[0-9a-fA-F]{32}$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "Messages.json"
+        ],
+        "body": {
+          "form": {
+            "To": "input.to",
+            "ApplicationSid": "input.application_sid",
+            "MaxPrice": "input.max_price",
+            "ProvideFeedback": "input.provide_feedback",
+            "Attempt": "input.attempt",
+            "ValidityPeriod": "input.validity_period",
+            "ForceDelivery": "input.force_delivery",
+            "ContentRetention": "input.content_retention",
+            "AddressRetention": "input.address_retention",
+            "SmartEncoded": "input.smart_encoded",
+            "TrafficType": "input.traffic_type",
+            "ShortenUrls": "input.shorten_urls",
+            "ScheduleType": "input.schedule_type",
+            "SendAt": "input.send_at",
+            "SendAsMms": "input.send_as_mms",
+            "ContentVariables": "input.content_variables",
+            "MessageIntent": "input.message_intent",
+            "RiskCheck": "input.risk_check",
+            "From": "input.from",
+            "FallbackFrom": "input.fallback_from",
+            "MessagingServiceSid": "input.messaging_service_sid",
+            "Body": "input.body",
+            "ContentSid": "input.content_sid"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "message_feedback_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Signaler le résultat d'un message (confirmé ou non)",
+        "en": "Create Message Feedback to confirm a tracked user action was performed by the recipient of the associated Message"
+      },
+      "input": {
+        "fields": {
+          "message_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(SM|MM)[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "outcome": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "confirmed",
+                    "unconfirmed"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "Messages",
+          "input.message_sid",
+          "Feedback.json"
+        ],
+        "body": {
+          "form": {
+            "Outcome": "input.outcome"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "message_media_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les médias d'un message",
+        "en": "Read a list of Media resources associated with a specific Message resource"
+      },
+      "input": {
+        "fields": {
+          "message_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(SM|MM)[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date_created": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}Z)?$"
+                }
+              }
+            ]
+          },
+          "date_created_before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}Z)?$"
+                }
+              }
+            ]
+          },
+          "date_created_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}Z)?$"
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "Messages",
+          "input.message_sid",
+          "Media.json"
+        ],
+        "query": {
+          "DateCreated": "input.date_created",
+          "DateCreated<": "input.date_created_before",
+          "DateCreated>": "input.date_created_after",
+          "PageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next_page_uri"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/media_list",
+        "key": "media",
+        "redact": [
+          "uri"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "message_media_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la fiche d'un média d'un message",
+        "en": "Fetch a single Media resource associated with a specific Message resource"
+      },
+      "input": {
+        "fields": {
+          "message_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(SM|MM)[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^ME[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "Messages",
+          "input.message_sid",
+          "Media",
+          {
+            "join": [
+              "input.sid",
+              ".json"
+            ]
+          }
+        ]
+      },
+      "output": {
+        "redact": [
+          "uri"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "message_media_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un média d'un message",
+        "en": "Delete the Media resource."
+      },
+      "input": {
+        "fields": {
+          "message_sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(SM|MM)[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^ME[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "Messages",
+          "input.message_sid",
+          "Media",
+          {
+            "join": [
+              "input.sid",
+              ".json"
+            ]
+          }
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "message_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un message",
+        "en": "Fetch a specific Message"
+      },
+      "input": {
+        "fields": {
+          "sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(SM|MM)[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "Messages",
+          {
+            "join": [
+              "input.sid",
+              ".json"
+            ]
+          }
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "message_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Effacer le texte d'un message ou annuler un envoi programmé",
+        "en": "Update a Message resource (used to redact Message `body` text and to cancel not-yet-sent messages)"
+      },
+      "input": {
+        "fields": {
+          "sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(SM|MM)[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "canceled"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "Messages",
+          {
+            "join": [
+              "input.sid",
+              ".json"
+            ]
+          }
+        ],
+        "body": {
+          "form": {
+            "Body": "input.body",
+            "Status": "input.status"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "message_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un message",
+        "en": "Deletes a Message resource from your account"
+      },
+      "input": {
+        "fields": {
+          "sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(SM|MM)[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "Messages",
+          {
+            "join": [
+              "input.sid",
+              ".json"
+            ]
+          }
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "short_code_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les numéros courts",
+        "en": "Retrieve a list of short-codes belonging to the account used to make the request"
+      },
+      "input": {
+        "fields": {
+          "friendly_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "short_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "SMS",
+          "ShortCodes.json"
+        ],
+        "query": {
+          "FriendlyName": "input.friendly_name",
+          "ShortCode": "input.short_code",
+          "PageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next_page_uri"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/short_codes",
+        "key": "short_codes",
+        "redact": [
+          "sms_fallback_url",
+          "sms_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "short_code_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un numéro court",
+        "en": "Fetch an instance of a short code"
+      },
+      "input": {
+        "fields": {
+          "sid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 34,
+                  "max_length": 34
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^SC[0-9a-fA-F]{32}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "SMS",
+          "ShortCodes",
+          {
+            "join": [
+              "input.sid",
+              ".json"
+            ]
+          }
+        ]
+      },
+      "output": {
+        "redact": [
+          "sms_fallback_url",
+          "sms_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "subdomain": "exemple"
+  },
+  "input": {
+    "per_page": 50
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v2/problems",
+    "query": {
+      "per_page": "50"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "tickets": [
+        {
+          "custom_status_id": 123,
+          "description": "The fire is very colorful.",
+          "id": 33,
+          "status": "open",
+          "subject": "My printer is on fire"
+        },
+        {
+          "custom_status_id": 231,
+          "description": "The fire is very colorful as well!",
+          "id": 34,
+          "status": "pending",
+          "subject": "The printer is on fire over here too"
+        }
+      ],
+      "next_page": "https://{subdomain}.zendesk.com/page-2"
+    }
+  },
+  "output": {
+    "tickets": [
+      {
+        "custom_status_id": 123,
+        "description": "The fire is very colorful.",
+        "id": 33,
+        "status": "open",
+        "subject": "My printer is on fire"
+      },
+      {
+        "custom_status_id": 231,
+        "description": "The fire is very colorful as well!",
+        "id": 34,
+        "status": "pending",
+        "subject": "The printer is on fire over here too"
+      }
+    ],
+    "next_page": "https://{subdomain}.zendesk.com/page-2"
+  },
+  "next": {
+    "url": "https://{subdomain}.zendesk.com/page-2"
+  }
+}

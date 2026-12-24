@@ -1,0 +1,78 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "subdomain": "exemple"
+  },
+  "input": {
+    "organizations": [
+      {
+        "name": "Org1"
+      },
+      {
+        "name": "Org2"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v2/organizations/create_many",
+    "query": {},
+    "body_json": {
+      "organizations": [
+        {
+          "name": "Org1"
+        },
+        {
+          "name": "Org2"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "job_status": {
+        "id": "8b726e606741012ffc2d782bcb7848fe",
+        "message": "Completed at Fri Apr 13 02:51:53 +0000 2012",
+        "progress": 2,
+        "results": [
+          {
+            "action": "update",
+            "id": 380,
+            "status": "Updated",
+            "success": true
+          }
+        ],
+        "status": "completed",
+        "total": 2,
+        "url": "https://company.zendesk.com/api/v2/job_statuses/8b726e606741012ffc2d782bcb7848fe"
+      }
+    }
+  },
+  "output": {
+    "job_status": {
+      "id": "8b726e606741012ffc2d782bcb7848fe",
+      "message": "Completed at Fri Apr 13 02:51:53 +0000 2012",
+      "progress": 2,
+      "results": [
+        {
+          "action": "update",
+          "id": 380,
+          "status": "Updated",
+          "success": true
+        }
+      ],
+      "status": "completed",
+      "total": 2,
+      "url": "https://company.zendesk.com/api/v2/job_statuses/8b726e606741012ffc2d782bcb7848fe"
+    }
+  }
+}

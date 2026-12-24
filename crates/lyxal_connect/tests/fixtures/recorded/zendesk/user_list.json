@@ -1,0 +1,78 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "subdomain": "exemple"
+  },
+  "input": {
+    "role": "agent",
+    "permission_set": 123,
+    "external_id": "abc",
+    "per_page": 50,
+    "brand_id": "all"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v2/users",
+    "query": {
+      "role": "agent",
+      "permission_set": "123",
+      "external_id": "abc",
+      "per_page": "50",
+      "brand_id": "all"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "users": [
+        {
+          "id": 223443,
+          "name": "Johnny Agent",
+          "separation": {
+            "brand_id": 123,
+            "scope": "brand"
+          }
+        },
+        {
+          "id": 8678530,
+          "name": "James A. Rosen",
+          "separation": {
+            "brand_id": 123,
+            "scope": "brand"
+          }
+        }
+      ],
+      "next_page": "https://{subdomain}.zendesk.com/page-2"
+    }
+  },
+  "output": {
+    "users": [
+      {
+        "id": 223443,
+        "name": "Johnny Agent",
+        "separation": {
+          "brand_id": 123,
+          "scope": "brand"
+        }
+      },
+      {
+        "id": 8678530,
+        "name": "James A. Rosen",
+        "separation": {
+          "brand_id": 123,
+          "scope": "brand"
+        }
+      }
+    ]
+  },
+  "next": {
+    "url": "https://{subdomain}.zendesk.com/page-2"
+  }
+}
