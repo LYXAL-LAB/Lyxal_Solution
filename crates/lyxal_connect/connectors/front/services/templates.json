@@ -1,0 +1,1849 @@
+{
+  "operations": [
+    {
+      "id": "message_template_folder_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les dossiers de gabarits",
+        "en": "List folders"
+      },
+      "input": {
+        "fields": {
+          "sort_by": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort_order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "message_template_folders"
+        ],
+        "query": {
+          "sort_by": "input.sort_by",
+          "sort_order": "input.sort_order"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/_pagination/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/_results",
+        "key": "message_template_folders"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "message_template_folder_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un dossier de gabarits",
+        "en": "Create folder"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "parent_folder_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "message_template_folders"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "parent_folder_id": "input.parent_folder_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "message_template_folder_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un dossier de gabarits",
+        "en": "Get folder"
+      },
+      "input": {
+        "fields": {
+          "message_template_folder_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "message_template_folders",
+          "input.message_template_folder_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "message_template_folder_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un dossier de gabarits",
+        "en": "Update folder"
+      },
+      "input": {
+        "fields": {
+          "message_template_folder_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "parent_folder_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "message_template_folders",
+          "input.message_template_folder_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "parent_folder_id": "input.parent_folder_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "message_template_folder_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un dossier de gabarits",
+        "en": "Delete folder"
+      },
+      "input": {
+        "fields": {
+          "message_template_folder_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "message_template_folders",
+          "input.message_template_folder_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "message_template_folder_child_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les sous-dossiers d'un dossier de gabarits",
+        "en": "Get child folders"
+      },
+      "input": {
+        "fields": {
+          "message_template_folder_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "message_template_folders",
+          "input.message_template_folder_id",
+          "message_template_folders"
+        ]
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/_pagination/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/_results",
+        "key": "message_template_folders"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "message_template_folder_child_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un sous-dossier de gabarits",
+        "en": "Create child folder"
+      },
+      "input": {
+        "fields": {
+          "message_template_folder_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "message_template_folders",
+          "input.message_template_folder_id",
+          "message_template_folders"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "message_template_folder_template_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les gabarits d'un dossier",
+        "en": "Get child templates"
+      },
+      "input": {
+        "fields": {
+          "message_template_folder_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "message_template_folders",
+          "input.message_template_folder_id",
+          "message_templates"
+        ]
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/_pagination/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/_results",
+        "key": "message_templates"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "message_template_folder_template_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un gabarit dans un dossier",
+        "en": "Create child template"
+      },
+      "input": {
+        "fields": {
+          "message_template_folder_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "subject": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "inbox_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "message_template_folders",
+          "input.message_template_folder_id",
+          "message_templates"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "subject": "input.subject",
+            "body": "input.body",
+            "inbox_ids": "input.inbox_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "message_template_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les gabarits de message",
+        "en": "List message templates"
+      },
+      "input": {
+        "fields": {
+          "sort_by": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort_order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "message_templates"
+        ],
+        "query": {
+          "sort_by": "input.sort_by",
+          "sort_order": "input.sort_order"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/_pagination/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/_results",
+        "key": "message_templates"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "message_template_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un gabarit de message",
+        "en": "Create message template"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "subject": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "folder_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "inbox_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "message_templates"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "subject": "input.subject",
+            "body": "input.body",
+            "folder_id": "input.folder_id",
+            "inbox_ids": "input.inbox_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "message_template_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un gabarit de message",
+        "en": "Get message template"
+      },
+      "input": {
+        "fields": {
+          "message_template_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "message_templates",
+          "input.message_template_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "message_template_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un gabarit de message",
+        "en": "Update message template"
+      },
+      "input": {
+        "fields": {
+          "message_template_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "message_templates",
+          "input.message_template_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "message_template_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un gabarit de message",
+        "en": "Delete message template"
+      },
+      "input": {
+        "fields": {
+          "message_template_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "message_templates",
+          "input.message_template_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "signature_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une signature",
+        "en": "Get signatures"
+      },
+      "input": {
+        "fields": {
+          "signature_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "signatures",
+          "input.signature_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "signature_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une signature",
+        "en": "Update signature"
+      },
+      "input": {
+        "fields": {
+          "signature_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sender_info": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "is_visible_for_all_teammate_channels": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "is_default": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "channel_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "signatures",
+          "input.signature_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "sender_info": "input.sender_info",
+            "body": "input.body",
+            "is_visible_for_all_teammate_channels": "input.is_visible_for_all_teammate_channels",
+            "is_default": "input.is_default",
+            "channel_ids": "input.channel_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "signature_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une signature",
+        "en": "Delete signature"
+      },
+      "input": {
+        "fields": {
+          "signature_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "signatures",
+          "input.signature_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "teammate_message_template_folder_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les dossiers de gabarits d'un membre",
+        "en": "List teammate folders"
+      },
+      "input": {
+        "fields": {
+          "teammate_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "sort_by": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort_order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "teammates",
+          "input.teammate_id",
+          "message_template_folders"
+        ],
+        "query": {
+          "sort_by": "input.sort_by",
+          "sort_order": "input.sort_order"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/_pagination/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/_results",
+        "key": "message_template_folders"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "teammate_message_template_folder_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un dossier de gabarits d'un membre",
+        "en": "Create teammate folder"
+      },
+      "input": {
+        "fields": {
+          "teammate_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "parent_folder_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "teammates",
+          "input.teammate_id",
+          "message_template_folders"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "parent_folder_id": "input.parent_folder_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "teammate_message_template_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les gabarits d'un membre",
+        "en": "List teammate message templates"
+      },
+      "input": {
+        "fields": {
+          "teammate_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "sort_by": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort_order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "teammates",
+          "input.teammate_id",
+          "message_templates"
+        ],
+        "query": {
+          "sort_by": "input.sort_by",
+          "sort_order": "input.sort_order"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/_pagination/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/_results",
+        "key": "message_templates"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "teammate_message_template_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un gabarit d'un membre",
+        "en": "Create teammate message template"
+      },
+      "input": {
+        "fields": {
+          "teammate_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "subject": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "folder_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "teammates",
+          "input.teammate_id",
+          "message_templates"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "subject": "input.subject",
+            "body": "input.body",
+            "folder_id": "input.folder_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "teammate_signature_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les signatures d'un membre",
+        "en": "List teammate signatures"
+      },
+      "input": {
+        "fields": {
+          "teammate_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "teammates",
+          "input.teammate_id",
+          "signatures"
+        ]
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/_pagination/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/_results",
+        "key": "signatures"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "teammate_signature_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une signature d'un membre",
+        "en": "Create teammate signature"
+      },
+      "input": {
+        "fields": {
+          "teammate_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "sender_info": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "is_default": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "channel_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "teammates",
+          "input.teammate_id",
+          "signatures"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "sender_info": "input.sender_info",
+            "body": "input.body",
+            "is_default": "input.is_default",
+            "channel_ids": "input.channel_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "team_message_template_folder_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les dossiers de gabarits d'une équipe",
+        "en": "List team folders"
+      },
+      "input": {
+        "fields": {
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "sort_by": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort_order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "teams",
+          "input.team_id",
+          "message_template_folders"
+        ],
+        "query": {
+          "sort_by": "input.sort_by",
+          "sort_order": "input.sort_order"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/_pagination/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/_results",
+        "key": "message_template_folders"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "team_message_template_folder_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un dossier de gabarits d'une équipe",
+        "en": "Create team folder"
+      },
+      "input": {
+        "fields": {
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "parent_folder_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "teams",
+          "input.team_id",
+          "message_template_folders"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "parent_folder_id": "input.parent_folder_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "team_message_template_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les gabarits d'une équipe",
+        "en": "List team message templates"
+      },
+      "input": {
+        "fields": {
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "sort_by": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort_order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "teams",
+          "input.team_id",
+          "message_templates"
+        ],
+        "query": {
+          "sort_by": "input.sort_by",
+          "sort_order": "input.sort_order"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/_pagination/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/_results",
+        "key": "message_templates"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "team_message_template_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un gabarit d'une équipe",
+        "en": "Create team message template"
+      },
+      "input": {
+        "fields": {
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "subject": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "folder_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "inbox_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "teams",
+          "input.team_id",
+          "message_templates"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "subject": "input.subject",
+            "body": "input.body",
+            "folder_id": "input.folder_id",
+            "inbox_ids": "input.inbox_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "team_signature_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les signatures d'une équipe",
+        "en": "List team signatures"
+      },
+      "input": {
+        "fields": {
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "teams",
+          "input.team_id",
+          "signatures"
+        ]
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/_pagination/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/_results",
+        "key": "signatures"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "team_signature_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une signature d'une équipe",
+        "en": "Create team signature"
+      },
+      "input": {
+        "fields": {
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "sender_info": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "is_visible_for_all_teammate_channels": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "is_default": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "channel_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "teams",
+          "input.team_id",
+          "signatures"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "sender_info": "input.sender_info",
+            "body": "input.body",
+            "is_visible_for_all_teammate_channels": "input.is_visible_for_all_teammate_channels",
+            "is_default": "input.is_default",
+            "channel_ids": "input.channel_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

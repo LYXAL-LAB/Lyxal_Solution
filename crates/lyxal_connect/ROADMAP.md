@@ -147,6 +147,8 @@ réalisé (Swan : README, « Connecteurs du lot C6 bis ») ; C7 réalisé en par
 C7 bis réalisé en partie (README, « Connecteurs du lot C7 bis ») ;
 C7 ter réalisé en partie (README, « Connecteurs du lot C7 ter ») ;
 C7 quater réalisé en partie (README, « Connecteurs du lot C7 quater ») ;
+lot C8 (relation client et communication) réalisé en partie (README, « Connecteurs du lot C8 » ;
+ce lot du programme France n'est pas le « C8 » de la colonne « Lot » de l'inventaire, à renuméroter) ;
 C3 bis programme France ci-dessous ; C8 à C29 intérêt fort ;
 C30 à C122 moyen ; C123 à C153 faible ; puis la longue traîne à la demande. Compléments du lot
 C1 :
@@ -429,6 +431,52 @@ Compléments du lot C7 :
   Bâtiment, Sage (portails partenaires sur inscription) et Odoo (JSON-RPC et JSON-2 sans
   OpenAPI : plan propre) : reportés, aucune description publique lisible par machine.
 
+Compléments du lot C8 :
+
+* Agorapulse (livré : 43 opérations) : médias d'une publication (la création rend une adresse de
+  téléversement signée : chemin Rust à écrire) ; webhooks `PUBLISHING_POST` et `INBOX_ITEM`
+  (signature HMAC-SHA256 dans `X-Hook-Signature`, vérification `hmac` existante ; aucun point
+  d'abonnement décrit : déclencheur à écrire quand la forme est connue) ; « qui suis-je » ; à
+  confirmer aux essais réels : essai `organization_list`, suite des listes par `offset`, corps
+  d'erreur, débit.
+* Mailjet (livré : 101 opérations de l'API de courriel) : webhooks d'événements
+  (`eventcallbackurl` : abonnement à tenir en Rust, l'adresse de rappel porte le secret, comme
+  `brevo_webhook`) ; Parse API ; Content API (`openapi-passport.yaml` : gabarits, images en
+  multipart, jetons d'accès à exclure) ; API SMS (autre hôte, jeton `Bearer`) ; import CSV (API
+  DATA en `text/plain`) ; vérification de liste (facturée, résultat par adresse de
+  téléchargement) ; lectures `dns` (jeton de propriété) et demandes d'inscription (clé de
+  confirmation) : chemin Rust qui retire le champ ; région des États-Unis (`api.us.mailjet.com`,
+  étiquette d'adresse) ; déclencheurs par interrogation (`message_list`, `contact_list`) ; à
+  confirmer aux essais réels : `Limit`, `Offset` et `Sort` sur les 25 listes où ils sont
+  ajoutés, fin des listes, corps d'erreur, débit.
+* Front (livré : 226 opérations de l'API « Core ») : pièces jointes et avatar (multipart) et
+  téléchargements binaires (25 Mo) ; exports d'activité (adresse de téléchargement) ; création
+  et modification d'un canal (identifiants, adresse de rappel) ; API des canaux d'application
+  et des modules d'extension ; webhooks d'application et de règle (signature
+  `X-Front-Signature`) ; « qui suis-je » (`GET /me`, à écrire à la main) ; déclencheur par
+  interrogation des événements ; à confirmer aux essais réels : adresses des pages suivantes
+  sous `<entreprise>.api.frontapp.com`, réponse du point de jeton (`expires_at`), débit par
+  palier (le format ne déclare qu'un débit par seconde : 1 déclaré pour 50 par minute).
+* Reportés : Aircall, Crisp et Mention (références en pages HTML, aucune description lisible
+  par machine), Batch (pages GitBook), Livestorm (description servie par fragments, corps
+  JSON:API : réglage du générateur à écrire, avec Ankorstore), lemlist (OpenAPI 3.0 publique de
+  279 opérations ; `Basic` à identifiant vide, à vérifier sur le moyen `basic` ou en
+  `composite_key` Base64), Algolia (descriptions MIT recopiables, API Search de 78 opérations ;
+  étiquette d'adresse `appId` et `composite_key` à deux en-têtes ; clés d'API à exclure).
+* Corrections apportées aux connecteurs du lot C7 quater (README, « Corrections du lot C8 ») ;
+  à confirmer aux essais réels : forme `/data` des listes `mail_hosting_list`,
+  `domain_zone_list` et `account_user_list` d'Infomaniak (la description ne la décrit pas).
+* **Générateur, défaut transversal à traiter dans un lot propre** : la sortie d'une lecture
+  dont la réponse est un objet à un seul tableau est prise sur ce tableau même pour une
+  ressource unique (environ 200 lectures dans les connecteurs livrés), et `offset_limit` /
+  `page_number` sont déclarés sans liste d'éléments (18 opérations : aucune page suivante
+  n'est jamais demandée). Corriger l'heuristique change la sortie de connecteurs livrés
+  (stripe, brevo, github, hubspot, slack, axonaut, yousign, sellsy, pennylane, alma…) : à
+  relire opération par opération, avec montée de version. Autre limite relevée : textes sans
+  longueur déclarée bornés à 4 096 caractères (corps HTML d'un courriel) ; `[rate_limit]` des
+  réglages recopié sans contrôle dans l'en-tête (une clé inconnue n'est refusée qu'à la
+  lecture du paquet par Rust).
+
 Compléments du lot C7 quater :
 
 * Scaleway (livré : 331 opérations de 13 produits) : Instances, Elastic Metal, Apple silicon,
@@ -641,6 +689,11 @@ d'instruction non publiés sauf mention contraire).
    C7 quater ») : Gandi et IONOS (aucune description lisible sans compte), Clever Cloud
    (OAuth 1.0a), Outscale (signature propre), signature de l'API v1 d'OVHcloud et son API v2.
    À demander : comptes et clés des hébergeurs, compte de service OVHcloud et sa politique IAM.
+9. **Lot C8 — relation client et communication** : réalisé en partie (README, « Connecteurs du
+   lot C8 » : Agorapulse, Mailjet, Front). Reste, listé ci-dessus (« Compléments du lot C8 ») :
+   lemlist et Algolia (faisables), Livestorm (JSON:API), Aircall, Crisp, Mention et Batch
+   (aucune description lisible par machine). À demander : comptes et clés d'essai des trois
+   éditeurs livrés.
 
 Hors programme :
 
@@ -746,6 +799,19 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
 
 ## Points soumis au CTO
 
+* Décisions prises au lot C8, absentes du plan (README, « Décisions prises au lot C8 », plan
+  §17.26, **à valider par le CTO**) : trois connecteurs livrés sur dix services étudiés ;
+  corrections de sortie et de pagination de trois connecteurs du lot C7 quater par leurs
+  réglages, versions gardées en `0.1.0`, heuristiques du générateur non changées ; quatre
+  changements du générateur (`[inputs.list_query]`, `[inputs] skip_binary`, cas d'une liste
+  déclarée, paramètre de chemin sans schéma lu comme un texte) ; exclusions par prudence (adresses de rappel pouvant porter des identifiants,
+  jeton de propriété DNS, clé d'inscription, adresses de téléchargement et de téléversement) ;
+  moyens de Front pris dans sa documentation publique, suffixe d'hôte `api.frontapp.com` ;
+  nom « lot C8 » partagé avec un lot de l'inventaire.
+* Besoins signalés (lot C8, aucune implémentation) : corps JSON:API (Livestorm, Ankorstore) ;
+  téléversement par adresse signée (Agorapulse) ; abonnement de webhook à adresse de rappel
+  (Mailjet) ; relecture des sorties de repli et des paginations sans éléments du générateur ;
+  textes de plus de 4 096 caractères ; débit par minute dans le format (`rate_limit`).
 * Décisions prises au lot C7 quater, absentes du plan (README, « Décisions prises au lot
   C7 quater », plan §17.25, **validées par le CTO le 2026-12-23 (délégation)**) : trois connecteurs livrés sur cinq hébergeurs
   visés ; catégorie `hosting` ; périmètres de Scaleway (13 produits), d'Infomaniak (8 services)

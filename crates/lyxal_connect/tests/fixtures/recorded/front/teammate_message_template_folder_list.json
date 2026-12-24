@@ -1,0 +1,61 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "teammate_id": "exemple",
+    "sort_order": "asc"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/teammates/exemple/message_template_folders",
+    "query": {
+      "sort_order": "asc"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "_pagination": {
+        "next": "https://yourCompany.api.frontapp.com/message_template_folders?page_token=jeton-exemple"
+      },
+      "_links": {
+        "self": "https://yourCompany.api.frontapp.com/message_template_folders"
+      },
+      "_results": [
+        {
+          "_links": {
+            "self": "https://yourCompany.api.frontapp.com/message_template_folders/rsf_g2",
+            "related": {}
+          },
+          "id": "rsf_g2",
+          "name": "Complaints to Toby (or about Toby)",
+          "created_at": 1680300342.904,
+          "updated_at": 1688668654.501
+        }
+      ]
+    }
+  },
+  "output": {
+    "message_template_folders": [
+      {
+        "_links": {
+          "self": "https://yourCompany.api.frontapp.com/message_template_folders/rsf_g2",
+          "related": {}
+        },
+        "id": "rsf_g2",
+        "name": "Complaints to Toby (or about Toby)",
+        "created_at": 1680300342.904,
+        "updated_at": 1688668654.501
+      }
+    ]
+  },
+  "next": {
+    "url": "https://yourCompany.api.frontapp.com/message_template_folders?page_token=jeton-exemple"
+  }
+}

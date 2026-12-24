@@ -1,0 +1,69 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "category_id": "exemple",
+    "limit": 25
+  },
+  "request": {
+    "method": "GET",
+    "path": "/knowledge_base_categories/exemple/articles",
+    "query": {
+      "limit": "25"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "_pagination": {
+        "next": "https://yourCompany.api.frontapp.com/knowledge_bases/knb_1/articles?page_token=jeton-exemple"
+      },
+      "_links": {
+        "self": "https://yourCompany.api.frontapp.com/knowledge_bases/knb_1/articles"
+      },
+      "_results": [
+        {
+          "_links": {
+            "self": "https://yourCompany.api.frontapp.com/knowledge_base_articles/kba_12",
+            "related": {}
+          },
+          "id": "kba_12",
+          "slug": "/articles/5",
+          "locales": [
+            "en",
+            "es"
+          ],
+          "created_at": 1622672452.363,
+          "updated_at": 1654309308.278
+        }
+      ]
+    }
+  },
+  "output": {
+    "articles": [
+      {
+        "_links": {
+          "self": "https://yourCompany.api.frontapp.com/knowledge_base_articles/kba_12",
+          "related": {}
+        },
+        "id": "kba_12",
+        "slug": "/articles/5",
+        "locales": [
+          "en",
+          "es"
+        ],
+        "created_at": 1622672452.363,
+        "updated_at": 1654309308.278
+      }
+    ]
+  },
+  "next": {
+    "url": "https://yourCompany.api.frontapp.com/knowledge_bases/knb_1/articles?page_token=jeton-exemple"
+  }
+}

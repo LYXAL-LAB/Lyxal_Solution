@@ -1,0 +1,60 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "list_id": 2000,
+    "action": "addnoforce",
+    "email": "contact@example.com",
+    "name": "Camille Exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v3/REST/contactslist/2000/managecontact",
+    "query": {},
+    "body_json": {
+      "Action": "addnoforce",
+      "Email": "contact@example.com",
+      "Name": "Camille Exemple"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Count": 1,
+      "Data": [
+        {
+          "Action": "addnoforce",
+          "Email": "destinataire@exemple.test",
+          "Name": "Camille Exemple",
+          "Properties": {
+            "Name": "Camille Exemple",
+            "Age": 30
+          }
+        }
+      ],
+      "Total": 1
+    }
+  },
+  "output": {
+    "Count": 1,
+    "Data": [
+      {
+        "Action": "addnoforce",
+        "Email": "destinataire@exemple.test",
+        "Name": "Camille Exemple",
+        "Properties": {
+          "Name": "Camille Exemple",
+          "Age": 30
+        }
+      }
+    ],
+    "Total": 1
+  }
+}

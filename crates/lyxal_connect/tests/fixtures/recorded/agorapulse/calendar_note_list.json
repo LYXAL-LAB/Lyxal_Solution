@@ -1,0 +1,60 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "organization_id": 1,
+    "workspace_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1.0/publishing/organizations/1/workspaces/1/notes",
+    "query": {},
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "notes": [
+        {
+          "uid": "exemple",
+          "title": "Team Meeting",
+          "body": "Discuss quarterly goals and roadmap",
+          "color": "BLUE",
+          "startDate": "2024-01-15T00:00:00.000Z",
+          "endDate": "2024-01-15T00:00:00.000Z",
+          "profileUids": [
+            "exemple"
+          ]
+        }
+      ],
+      "query": {
+        "since": "2024-01-01T00:00:00.000Z",
+        "until": "2024-12-31T23:59:59.000Z",
+        "profileUids": [
+          "profile_123",
+          "profile_456"
+        ]
+      }
+    }
+  },
+  "output": {
+    "notes": [
+      {
+        "uid": "exemple",
+        "title": "Team Meeting",
+        "body": "Discuss quarterly goals and roadmap",
+        "color": "BLUE",
+        "startDate": "2024-01-15T00:00:00.000Z",
+        "endDate": "2024-01-15T00:00:00.000Z",
+        "profileUids": [
+          "exemple"
+        ]
+      }
+    ]
+  }
+}

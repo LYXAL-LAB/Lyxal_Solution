@@ -1,0 +1,74 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/teammate_groups",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "_links": {
+        "self": "https://yourCompany.api.frontapp.com/teammate_groups"
+      },
+      "_results": [
+        {
+          "_links": {
+            "self": "https://yourCompany.api.frontapp.com/teammate_groups/cir_123",
+            "related": {}
+          },
+          "id": "cir_123",
+          "name": "Sales team",
+          "description": "Best sales team ever",
+          "is_managed_by_scim": false,
+          "permissions": {
+            "contacts": {
+              "access": "contact_lists",
+              "contact_list_ids": [
+                "grp_1",
+                "grp_2"
+              ]
+            }
+          }
+        }
+      ],
+      "_pagination": {
+        "next": "https://api2.frontapp.com/page-2"
+      }
+    }
+  },
+  "output": {
+    "teammate_groups": [
+      {
+        "_links": {
+          "self": "https://yourCompany.api.frontapp.com/teammate_groups/cir_123",
+          "related": {}
+        },
+        "id": "cir_123",
+        "name": "Sales team",
+        "description": "Best sales team ever",
+        "is_managed_by_scim": false,
+        "permissions": {
+          "contacts": {
+            "access": "contact_lists",
+            "contact_list_ids": [
+              "grp_1",
+              "grp_2"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api2.frontapp.com/page-2"
+  }
+}

@@ -159,6 +159,15 @@ source = '^([A-Za-z0-9_*][A-Za-z0-9_*-]{0,62}([.][A-Za-z0-9_*][A-Za-z0-9_*-]{0,6
 [pagination]
 default = { style = "page_number", param = "page", size = "input.per_page" }
 
+# Listes paginées dont la description ne déclare pas data comme une liste (data absent, booléen
+# ou objet d'un seul élément) alors que la réponse porte l'enveloppe paginée d'Infomaniak
+# { result, data, total, page, pages, items_per_page } : éléments sous /data, comme les autres
+# listes (relecture de la PR 331 ; forme à confirmer aux essais réels, ROADMAP)
+[output.operations]
+mail_hosting_list = { pointer = "/data", key = "mail_hostings" }
+domain_zone_list = { pointer = "/data", key = "zones" }
+account_user_list = { pointer = "/data", key = "users" }
+
 # Exemples de la description contraires à leur propre schéma (nombres, booléens et listes écrits
 # en texte) : entrées des cas fixées
 [cases.input.auto_reply_create]

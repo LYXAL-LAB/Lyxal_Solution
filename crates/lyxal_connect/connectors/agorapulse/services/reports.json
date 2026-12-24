@@ -1,0 +1,654 @@
+{
+  "operations": [
+    {
+      "id": "report_competitor_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les concurrents d'un profil",
+        "en": "Get competitors"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "profile_uid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1.0",
+          "report",
+          "organizations",
+          "input.organization_id",
+          "workspaces",
+          "input.workspace_id",
+          "profiles",
+          "input.profile_uid",
+          "competitors"
+        ]
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "competitors"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "report_competitor_insight_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le rapport des concurrents d'un profil",
+        "en": "Get competitor report"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "profile_uid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "since": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "until": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1.0",
+          "report",
+          "organizations",
+          "input.organization_id",
+          "workspaces",
+          "input.workspace_id",
+          "profiles",
+          "input.profile_uid",
+          "competitors",
+          "insights"
+        ],
+        "query": {
+          "since": "input.since",
+          "until": "input.until"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "report_audience_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le rapport d'audience d'un profil",
+        "en": "Get audience report"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "profile_uid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "since": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "until": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1.0",
+          "report",
+          "organizations",
+          "input.organization_id",
+          "workspaces",
+          "input.workspace_id",
+          "profiles",
+          "input.profile_uid",
+          "insights",
+          "audience"
+        ],
+        "query": {
+          "since": "input.since",
+          "until": "input.until"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "audience"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "report_community_management_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le rapport de gestion de communauté d'un profil",
+        "en": "Get community management report"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "profile_uid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "since": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "until": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1.0",
+          "report",
+          "organizations",
+          "input.organization_id",
+          "workspaces",
+          "input.workspace_id",
+          "profiles",
+          "input.profile_uid",
+          "insights",
+          "communitymanagement"
+        ],
+        "query": {
+          "since": "input.since",
+          "until": "input.until"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "communitymanagement"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "report_content_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le rapport de contenu d'un profil",
+        "en": "Get content report"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "profile_uid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "since": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "until": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1.0",
+          "report",
+          "organizations",
+          "input.organization_id",
+          "workspaces",
+          "input.workspace_id",
+          "profiles",
+          "input.profile_uid",
+          "insights",
+          "content"
+        ],
+        "query": {
+          "since": "input.since",
+          "until": "input.until"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "content"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "report_metric_set_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les jeux d'indicateurs",
+        "en": "Discover metric sets"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1.0",
+          "report",
+          "organizations",
+          "input.organization_id",
+          "workspaces",
+          "input.workspace_id",
+          "report",
+          "metric-sets"
+        ]
+      },
+      "output": {
+        "pointer": "/metricSets",
+        "key": "metric_sets"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "report_metric_set_compute",
+      "effect": "read",
+      "labels": {
+        "fr": "Calculer un jeu d'indicateurs",
+        "en": "Compute a metric set"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "account_uids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000,
+                  "min_length": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "metric_set": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "options": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "since": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "until": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1.0",
+          "report",
+          "organizations",
+          "input.organization_id",
+          "workspaces",
+          "input.workspace_id",
+          "report",
+          "metric-sets",
+          "compute"
+        ],
+        "body": {
+          "json": {
+            "accountUids": "input.account_uids",
+            "metricSet": "input.metric_set",
+            "options": "input.options",
+            "since": "input.since",
+            "until": "input.until"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

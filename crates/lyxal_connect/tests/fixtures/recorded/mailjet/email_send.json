@@ -1,0 +1,105 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "messages": [
+      {
+        "From": {
+          "Email": "no-reply@example.com",
+          "Name": "Example Sender"
+        },
+        "To": [
+          {
+            "Email": "contact@example.com",
+            "Name": "Example Contact"
+          }
+        ],
+        "Subject": "Hello from Mailjet",
+        "TextPart": "Greetings from Mailjet!",
+        "HTMLPart": "<h3>Hello from Mailjet</h3>"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v3.1/send",
+    "query": {},
+    "body_json": {
+      "Messages": [
+        {
+          "From": {
+            "Email": "no-reply@example.com",
+            "Name": "Example Sender"
+          },
+          "To": [
+            {
+              "Email": "contact@example.com",
+              "Name": "Example Contact"
+            }
+          ],
+          "Subject": "Hello from Mailjet",
+          "TextPart": "Greetings from Mailjet!",
+          "HTMLPart": "<h3>Hello from Mailjet</h3>"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Messages": [
+        {
+          "Status": "success",
+          "Errors": [
+            {
+              "ErrorIdentifier": "1ab23cd4-e567-4901-a345-6789f0ab1c2d",
+              "StatusCode": 400,
+              "ErrorMessage": "Template ID \"123456789\" doesn't exist for your account."
+            }
+          ],
+          "CustomID": "CustomValue",
+          "To": [
+            {}
+          ],
+          "Cc": [
+            {}
+          ],
+          "Bcc": [
+            {}
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "Messages": [
+      {
+        "Status": "success",
+        "Errors": [
+          {
+            "ErrorIdentifier": "1ab23cd4-e567-4901-a345-6789f0ab1c2d",
+            "StatusCode": 400,
+            "ErrorMessage": "Template ID \"123456789\" doesn't exist for your account."
+          }
+        ],
+        "CustomID": "CustomValue",
+        "To": [
+          {}
+        ],
+        "Cc": [
+          {}
+        ],
+        "Bcc": [
+          {}
+        ]
+      }
+    ]
+  }
+}

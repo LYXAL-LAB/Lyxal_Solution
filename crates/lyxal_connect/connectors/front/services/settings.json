@@ -1,0 +1,1937 @@
+{
+  "operations": [
+    {
+      "id": "account_custom_field_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les champs personnalisés des comptes",
+        "en": "List Account's custom fields"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "accounts",
+          "custom_fields"
+        ]
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/_pagination/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/_results",
+        "key": "custom_fields"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "company_rule_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les règles de l'entreprise",
+        "en": "List all company rules"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "company",
+          "rules"
+        ]
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/_pagination/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/_results",
+        "key": "rules"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "company_tag_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les étiquettes de l'entreprise",
+        "en": "List company tags"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "sort_by": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort_order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "company",
+          "tags"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "sort_by": "input.sort_by",
+          "sort_order": "input.sort_order"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/_pagination/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/_results",
+        "key": "tags"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "company_tag_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une étiquette de l'entreprise",
+        "en": "Create company tag"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 64
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "highlight": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "grey",
+                    "pink",
+                    "red",
+                    "orange",
+                    "yellow",
+                    "green",
+                    "light-blue",
+                    "blue",
+                    "purple"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "is_visible_in_conversation_lists": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "company",
+          "tags"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "description": "input.description",
+            "highlight": "input.highlight",
+            "is_visible_in_conversation_lists": "input.is_visible_in_conversation_lists"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "contact_custom_field_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les champs personnalisés des contacts",
+        "en": "List Contact's custom fields"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "contacts",
+          "custom_fields"
+        ]
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/_pagination/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/_results",
+        "key": "custom_fields"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "conversation_custom_field_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les champs personnalisés des conversations",
+        "en": "List Conversation's custom fields"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "conversations",
+          "custom_fields"
+        ]
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/_pagination/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/_results",
+        "key": "custom_fields"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "inbox_custom_field_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les champs personnalisés des boîtes",
+        "en": "List Inbox's custom fields"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "inboxes",
+          "custom_fields"
+        ]
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/_pagination/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/_results",
+        "key": "custom_fields"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "link_custom_field_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les champs personnalisés des liens",
+        "en": "List Link's custom fields"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "links",
+          "custom_fields"
+        ]
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/_pagination/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/_results",
+        "key": "custom_fields"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "rule_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les règles",
+        "en": "List rules"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rules"
+        ]
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/_pagination/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/_results",
+        "key": "rules"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "rule_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une règle",
+        "en": "Get rule"
+      },
+      "input": {
+        "fields": {
+          "rule_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rules",
+          "input.rule_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "tag_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les étiquettes",
+        "en": "List tags"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "sort_by": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort_order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "tags"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "sort_by": "input.sort_by",
+          "sort_order": "input.sort_order"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/_pagination/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/_results",
+        "key": "tags"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "tag_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une étiquette",
+        "en": "Create tag"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 64
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "highlight": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "grey",
+                    "pink",
+                    "red",
+                    "orange",
+                    "yellow",
+                    "green",
+                    "light-blue",
+                    "blue",
+                    "purple"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "is_visible_in_conversation_lists": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "tags"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "description": "input.description",
+            "highlight": "input.highlight",
+            "is_visible_in_conversation_lists": "input.is_visible_in_conversation_lists"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "tag_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une étiquette",
+        "en": "Get tag"
+      },
+      "input": {
+        "fields": {
+          "tag_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "tags",
+          "input.tag_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "tag_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une étiquette",
+        "en": "Update a tag"
+      },
+      "input": {
+        "fields": {
+          "tag_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 64
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "highlight": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "grey",
+                    "pink",
+                    "red",
+                    "orange",
+                    "yellow",
+                    "green",
+                    "light-blue",
+                    "blue",
+                    "purple"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "parent_tag_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "is_visible_in_conversation_lists": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "tags",
+          "input.tag_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "description": "input.description",
+            "highlight": "input.highlight",
+            "parent_tag_id": "input.parent_tag_id",
+            "is_visible_in_conversation_lists": "input.is_visible_in_conversation_lists"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "tag_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une étiquette",
+        "en": "Delete tag"
+      },
+      "input": {
+        "fields": {
+          "tag_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "tags",
+          "input.tag_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "tag_child_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les étiquettes filles",
+        "en": "List tag children"
+      },
+      "input": {
+        "fields": {
+          "tag_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "tags",
+          "input.tag_id",
+          "children"
+        ]
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/_pagination/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/_results",
+        "key": "children"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "tag_child_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une étiquette fille",
+        "en": "Create child tag"
+      },
+      "input": {
+        "fields": {
+          "tag_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 64
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "highlight": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "grey",
+                    "pink",
+                    "red",
+                    "orange",
+                    "yellow",
+                    "green",
+                    "light-blue",
+                    "blue",
+                    "purple"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "is_visible_in_conversation_lists": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "tags",
+          "input.tag_id",
+          "children"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "description": "input.description",
+            "highlight": "input.highlight",
+            "is_visible_in_conversation_lists": "input.is_visible_in_conversation_lists"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "tag_conversation_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les conversations d'une étiquette",
+        "en": "List tagged conversations"
+      },
+      "input": {
+        "fields": {
+          "tag_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "q": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "tags",
+          "input.tag_id",
+          "conversations"
+        ],
+        "query": {
+          "q": "input.q",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/_pagination/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/_results",
+        "key": "conversations"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "teammate_custom_field_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les champs personnalisés des membres",
+        "en": "List Teammate's custom fields"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "teammates",
+          "custom_fields"
+        ]
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/_pagination/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/_results",
+        "key": "custom_fields"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "teammate_rule_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les règles d'un membre",
+        "en": "List teammate rules"
+      },
+      "input": {
+        "fields": {
+          "teammate_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "teammates",
+          "input.teammate_id",
+          "rules"
+        ]
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/_pagination/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/_results",
+        "key": "rules"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "teammate_tag_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les étiquettes d'un membre",
+        "en": "List teammate tags"
+      },
+      "input": {
+        "fields": {
+          "teammate_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "sort_by": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort_order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "teammates",
+          "input.teammate_id",
+          "tags"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "sort_by": "input.sort_by",
+          "sort_order": "input.sort_order"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/_pagination/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/_results",
+        "key": "tags"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "teammate_tag_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une étiquette d'un membre",
+        "en": "Create teammate tag"
+      },
+      "input": {
+        "fields": {
+          "teammate_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 64
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "highlight": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "grey",
+                    "pink",
+                    "red",
+                    "orange",
+                    "yellow",
+                    "green",
+                    "light-blue",
+                    "blue",
+                    "purple"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "is_visible_in_conversation_lists": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "teammates",
+          "input.teammate_id",
+          "tags"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "description": "input.description",
+            "highlight": "input.highlight",
+            "is_visible_in_conversation_lists": "input.is_visible_in_conversation_lists"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "team_rule_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les règles d'une équipe",
+        "en": "List team rules"
+      },
+      "input": {
+        "fields": {
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "teams",
+          "input.team_id",
+          "rules"
+        ]
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/_pagination/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/_results",
+        "key": "rules"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "team_tag_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les étiquettes d'une équipe",
+        "en": "List team tags"
+      },
+      "input": {
+        "fields": {
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "sort_by": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort_order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "teams",
+          "input.team_id",
+          "tags"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "sort_by": "input.sort_by",
+          "sort_order": "input.sort_order"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/_pagination/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/_results",
+        "key": "tags"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "team_tag_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une étiquette d'une équipe",
+        "en": "Create team tag"
+      },
+      "input": {
+        "fields": {
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 64
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "highlight": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "grey",
+                    "pink",
+                    "red",
+                    "orange",
+                    "yellow",
+                    "green",
+                    "light-blue",
+                    "blue",
+                    "purple"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "is_visible_in_conversation_lists": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "teams",
+          "input.team_id",
+          "tags"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "description": "input.description",
+            "highlight": "input.highlight",
+            "is_visible_in_conversation_lists": "input.is_visible_in_conversation_lists"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "team_view_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les vues d'une équipe",
+        "en": "List team views"
+      },
+      "input": {
+        "fields": {
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "teams",
+          "input.team_id",
+          "views"
+        ],
+        "query": {
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/_pagination/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/_results",
+        "key": "views"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "team_view_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une vue d'une équipe",
+        "en": "Create team view"
+      },
+      "input": {
+        "fields": {
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "inbox_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "tag_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "not_tag_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "no_tags": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "assignee_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "not_assignee_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "highlight": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "teams",
+          "input.team_id",
+          "views"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "inbox_ids": "input.inbox_ids",
+            "tag_ids": "input.tag_ids",
+            "not_tag_ids": "input.not_tag_ids",
+            "no_tags": "input.no_tags",
+            "assignee_ids": "input.assignee_ids",
+            "not_assignee_ids": "input.not_assignee_ids",
+            "highlight": "input.highlight"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "view_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les vues",
+        "en": "List views"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "views"
+        ],
+        "query": {
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/_pagination/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/_results",
+        "key": "views"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "view_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une vue",
+        "en": "Get view"
+      },
+      "input": {
+        "fields": {
+          "view_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "views",
+          "input.view_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "view_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une vue",
+        "en": "Update view"
+      },
+      "input": {
+        "fields": {
+          "view_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "inbox_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "tag_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "not_tag_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "no_tags": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "assignee_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "not_assignee_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "highlight": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "views",
+          "input.view_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "inbox_ids": "input.inbox_ids",
+            "tag_ids": "input.tag_ids",
+            "not_tag_ids": "input.not_tag_ids",
+            "no_tags": "input.no_tags",
+            "assignee_ids": "input.assignee_ids",
+            "not_assignee_ids": "input.not_assignee_ids",
+            "highlight": "input.highlight"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "view_teammate_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter une vue au volet de membres",
+        "en": "Add view to teammate sidebars"
+      },
+      "input": {
+        "fields": {
+          "view_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "teammate_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "views",
+          "input.view_id",
+          "teammates"
+        ],
+        "body": {
+          "json": {
+            "teammate_ids": "input.teammate_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

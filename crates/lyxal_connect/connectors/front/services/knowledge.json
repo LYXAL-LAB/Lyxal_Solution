@@ -1,0 +1,1551 @@
+{
+  "operations": [
+    {
+      "id": "knowledge_base_article_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un article",
+        "en": "Get a knowledge base article"
+      },
+      "input": {
+        "fields": {
+          "article_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "knowledge_base_articles",
+          "input.article_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "knowledge_base_article_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un article",
+        "en": "Delete an article"
+      },
+      "input": {
+        "fields": {
+          "article_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "knowledge_base_articles",
+          "input.article_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "knowledge_base_article_content_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le contenu d'un article dans la langue par défaut",
+        "en": "Get knowledge base article with content in default locale"
+      },
+      "input": {
+        "fields": {
+          "article_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "knowledge_base_articles",
+          "input.article_id",
+          "content"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "knowledge_base_article_content_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier le contenu d'un article dans la langue par défaut",
+        "en": "Update article content in default locale."
+      },
+      "input": {
+        "fields": {
+          "article_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "author_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "subject": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "content": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "draft",
+                    "published"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "knowledge_base_articles",
+          "input.article_id",
+          "content"
+        ],
+        "body": {
+          "json": {
+            "author_id": "input.author_id",
+            "subject": "input.subject",
+            "content": "input.content",
+            "status": "input.status"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "knowledge_base_article_locale_content_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le contenu d'un article dans une langue",
+        "en": "Get knowledge base article with content in specified locale"
+      },
+      "input": {
+        "fields": {
+          "article_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "knowledge_base_articles",
+          "input.article_id",
+          "locales",
+          "input.locale",
+          "content"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "knowledge_base_article_locale_content_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier le contenu d'un article dans une langue",
+        "en": "Update article content in specified locale"
+      },
+      "input": {
+        "fields": {
+          "article_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "author_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "subject": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "content": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "draft",
+                    "published"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "knowledge_base_articles",
+          "input.article_id",
+          "locales",
+          "input.locale",
+          "content"
+        ],
+        "body": {
+          "json": {
+            "author_id": "input.author_id",
+            "subject": "input.subject",
+            "content": "input.content",
+            "status": "input.status"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "knowledge_base_category_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une catégorie",
+        "en": "Get a knowledge base category"
+      },
+      "input": {
+        "fields": {
+          "category_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "knowledge_base_categories",
+          "input.category_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "knowledge_base_category_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une catégorie",
+        "en": "Delete a knowledge base category"
+      },
+      "input": {
+        "fields": {
+          "category_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "knowledge_base_categories",
+          "input.category_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "knowledge_base_category_article_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les articles d'une catégorie",
+        "en": "List articles in a category"
+      },
+      "input": {
+        "fields": {
+          "category_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "knowledge_base_categories",
+          "input.category_id",
+          "articles"
+        ],
+        "query": {
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/_pagination/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/_results",
+        "key": "articles"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "knowledge_base_category_content_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le contenu d'une catégorie dans la langue par défaut",
+        "en": "Get knowledge base category content in default locale"
+      },
+      "input": {
+        "fields": {
+          "category_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "knowledge_base_categories",
+          "input.category_id",
+          "content"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "knowledge_base_category_content_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une catégorie dans la langue par défaut",
+        "en": "Update knowledge base category in default locale"
+      },
+      "input": {
+        "fields": {
+          "category_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "knowledge_base_categories",
+          "input.category_id",
+          "content"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "description": "input.description"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "knowledge_base_category_locale_content_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le contenu d'une catégorie dans une langue",
+        "en": "Get knowledge base category with content in specified locale"
+      },
+      "input": {
+        "fields": {
+          "category_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "knowledge_base_categories",
+          "input.category_id",
+          "locales",
+          "input.locale",
+          "content"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "knowledge_base_category_locale_content_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une catégorie dans une langue",
+        "en": "Update knowledge base category in specified locale"
+      },
+      "input": {
+        "fields": {
+          "category_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "knowledge_base_categories",
+          "input.category_id",
+          "locales",
+          "input.locale",
+          "content"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "description": "input.description"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "knowledge_base_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les bases de connaissances",
+        "en": "List knowledge bases"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "knowledge_bases"
+        ]
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/_pagination/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/_results",
+        "key": "knowledge_bases"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "knowledge_base_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une base de connaissances",
+        "en": "Create a knowledge base"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "internal",
+                    "external"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "knowledge_bases"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "type": "input.type"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "knowledge_base_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une base de connaissances",
+        "en": "Get a knowledge base"
+      },
+      "input": {
+        "fields": {
+          "knowledge_base_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "knowledge_bases",
+          "input.knowledge_base_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "knowledge_base_article_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les articles d'une base de connaissances",
+        "en": "List articles in a knowledge base"
+      },
+      "input": {
+        "fields": {
+          "knowledge_base_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "knowledge_bases",
+          "input.knowledge_base_id",
+          "articles"
+        ],
+        "query": {
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/_pagination/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/_results",
+        "key": "articles"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "knowledge_base_article_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un article dans la langue par défaut",
+        "en": "Create article in a knowledge base in default locale"
+      },
+      "input": {
+        "fields": {
+          "knowledge_base_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "category_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "author_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "subject": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "content": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "draft",
+                    "published"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "knowledge_bases",
+          "input.knowledge_base_id",
+          "articles"
+        ],
+        "body": {
+          "json": {
+            "category_id": "input.category_id",
+            "author_id": "input.author_id",
+            "subject": "input.subject",
+            "content": "input.content",
+            "status": "input.status"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "knowledge_base_category_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les catégories d'une base de connaissances",
+        "en": "List categories in a knowledge base"
+      },
+      "input": {
+        "fields": {
+          "knowledge_base_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "knowledge_bases",
+          "input.knowledge_base_id",
+          "categories"
+        ],
+        "query": {
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/_pagination/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/_results",
+        "key": "categories"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "knowledge_base_category_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une catégorie dans la langue par défaut",
+        "en": "Create knowledge base category in default locale"
+      },
+      "input": {
+        "fields": {
+          "knowledge_base_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "parent_category_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "knowledge_bases",
+          "input.knowledge_base_id",
+          "categories"
+        ],
+        "body": {
+          "json": {
+            "parent_category_id": "input.parent_category_id",
+            "name": "input.name",
+            "description": "input.description"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "knowledge_base_content_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le contenu d'une base de connaissances dans la langue par défaut",
+        "en": "Get a knowledge base with content in default locale"
+      },
+      "input": {
+        "fields": {
+          "knowledge_base_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "knowledge_bases",
+          "input.knowledge_base_id",
+          "content"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "knowledge_base_content_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une base de connaissances dans la langue par défaut",
+        "en": "Update knowledge base in default locale"
+      },
+      "input": {
+        "fields": {
+          "knowledge_base_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "knowledge_bases",
+          "input.knowledge_base_id",
+          "content"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "knowledge_base_locale_article_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un article dans une langue",
+        "en": "Create article in a knowledge base in specified locale"
+      },
+      "input": {
+        "fields": {
+          "knowledge_base_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "category_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "author_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "subject": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "content": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "draft",
+                    "published"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "knowledge_bases",
+          "input.knowledge_base_id",
+          "locales",
+          "input.locale",
+          "articles"
+        ],
+        "body": {
+          "json": {
+            "category_id": "input.category_id",
+            "author_id": "input.author_id",
+            "subject": "input.subject",
+            "content": "input.content",
+            "status": "input.status"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "knowledge_base_locale_category_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une catégorie dans une langue",
+        "en": "Create knowledge base category in specified locale"
+      },
+      "input": {
+        "fields": {
+          "knowledge_base_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "parent_category_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "knowledge_bases",
+          "input.knowledge_base_id",
+          "locales",
+          "input.locale",
+          "categories"
+        ],
+        "body": {
+          "json": {
+            "parent_category_id": "input.parent_category_id",
+            "name": "input.name",
+            "description": "input.description"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "knowledge_base_locale_content_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le contenu d'une base de connaissances dans une langue",
+        "en": "Get a knowledge base with content in specified locale"
+      },
+      "input": {
+        "fields": {
+          "knowledge_base_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "knowledge_bases",
+          "input.knowledge_base_id",
+          "locales",
+          "input.locale",
+          "content"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "knowledge_base_locale_content_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une base de connaissances dans une langue",
+        "en": "Update knowledge base in specified locale"
+      },
+      "input": {
+        "fields": {
+          "knowledge_base_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "knowledge_bases",
+          "input.knowledge_base_id",
+          "locales",
+          "input.locale",
+          "content"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

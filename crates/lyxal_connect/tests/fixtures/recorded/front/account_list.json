@@ -1,0 +1,94 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "limit": 25,
+    "sort_order": "asc"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/accounts",
+    "query": {
+      "limit": "25",
+      "sort_order": "asc"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "_pagination": {
+        "next": "https://yourCompany.api.frontapp.com/accounts?page_token=jeton-exemple"
+      },
+      "_links": {
+        "self": "https://yourCompany.api.frontapp.com/accounts"
+      },
+      "_results": [
+        {
+          "_links": {
+            "self": "https://yourCompany.api.frontapp.com/accounts/acc_76",
+            "related": {}
+          },
+          "id": "acc_76",
+          "name": "Dunder Mifflin, Inc.",
+          "logo_url": "https://yourCompany.api.frontapp.com/accounts/acc_aq/logo-1654309308278",
+          "description": "Limitless Paper in a Paperless World",
+          "domains": [
+            "dundermifflininc.com",
+            "limitlesspaper.com"
+          ],
+          "external_id": "ext-0001",
+          "custom_fields": {
+            "city": "London, UK",
+            "isVIP": true,
+            "renewal_date": 1525417200,
+            "sla_time": 90,
+            "owner": "alix@exemple.test",
+            "replyTo": "inb_55c8c149",
+            "Job Title": "firefighter"
+          },
+          "created_at": 1622672452.363,
+          "updated_at": 1654309308.278
+        }
+      ]
+    }
+  },
+  "output": {
+    "accounts": [
+      {
+        "_links": {
+          "self": "https://yourCompany.api.frontapp.com/accounts/acc_76",
+          "related": {}
+        },
+        "id": "acc_76",
+        "name": "Dunder Mifflin, Inc.",
+        "logo_url": "https://yourCompany.api.frontapp.com/accounts/acc_aq/logo-1654309308278",
+        "description": "Limitless Paper in a Paperless World",
+        "domains": [
+          "dundermifflininc.com",
+          "limitlesspaper.com"
+        ],
+        "external_id": "ext-0001",
+        "custom_fields": {
+          "city": "London, UK",
+          "isVIP": true,
+          "renewal_date": 1525417200,
+          "sla_time": 90,
+          "owner": "alix@exemple.test",
+          "replyTo": "inb_55c8c149",
+          "Job Title": "firefighter"
+        },
+        "created_at": 1622672452.363,
+        "updated_at": 1654309308.278
+      }
+    ]
+  },
+  "next": {
+    "url": "https://yourCompany.api.frontapp.com/accounts?page_token=jeton-exemple"
+  }
+}

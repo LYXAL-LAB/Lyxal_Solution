@@ -1,0 +1,490 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur mailjet (lot C8 ; plan
+# §17.26). API de courriel de Mailjet (api.mailjet.com) : envoi (Send API v3.1 et v3), messages
+# et événements, statistiques, contacts, listes et segments, gabarits, campagnes, expéditeurs et
+# domaines, profil. Générée depuis la description OpenAPI 3.1 « Mailjet API » servie sans compte
+# par la documentation de Mailjet, puis relue (plan §6.3).
+#
+# La description ne porte aucune licence : elle n'est pas recopiée dans le dépôt. Régénérer :
+# télécharger [source] download puis
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/mailjet --spec <fichier>
+# (scripts/connect/spec_watch.py --fetch compare son empreinte à celle notée dans coverage.md).
+#
+# Authentification : clé d'API (identifiant) et clé secrète (mot de passe) en Basic.
+# Hors du périmètre (ROADMAP) : Content API (openapi-passport.yaml : gabarits et images, jetons),
+# API SMS (autre hôte, jeton Bearer), téléversement CSV de l'API DATA.
+
+[connector]
+id = "mailjet"
+version = "0.1.0"
+stability = "beta"
+categories = ["email", "marketing"]
+documentation = "https://dev.mailjet.com/"
+
+[source]
+url = "https://dev.mailjet.com/_bundle/openapi/openapi-mailjet.yaml (« Mailjet API », version 1.0.0, téléchargée le 2026-12-23, non recopiée)"
+download = "https://dev.mailjet.com/_bundle/openapi/openapi-mailjet.yaml"
+license = "aucune licence déclarée par la description : non recopiée dans le dépôt, lue pour les noms, chemins et schémas"
+
+[services.map]
+"Send Emails" = "send"
+Messages = "messages"
+"Message Events" = "messages"
+Webhook = "webhooks"
+Parse = "parse"
+Statistics = "statistics"
+Contacts = "contacts"
+Segmentation = "contacts"
+Templates = "templates"
+Campaigns = "campaigns"
+"Sender Addresses and Domains" = "senders"
+Settings = "account"
+"Deprecated Endpoints" = "deprecated"
+
+[services.labels.send]
+fr = "Envoi de courriels (Send API)"
+en = "Email sending (Send API)"
+
+[services.labels.messages]
+fr = "Messages envoyés et événements (ouvertures, clics, rejets)"
+en = "Sent messages and events (opens, clicks, bounces)"
+
+[services.labels.statistics]
+fr = "Statistiques : compteurs, campagnes, contacts, liens et clients de messagerie"
+en = "Statistics: counters, campaigns, contacts, links and mail clients"
+
+[services.labels.contacts]
+fr = "Contacts : contacts, propriétés, listes, abonnements et segments"
+en = "Contacts: contacts, properties, lists, subscriptions and segments"
+
+[services.labels.templates]
+fr = "Gabarits de courriel"
+en = "Email templates"
+
+[services.labels.campaigns]
+fr = "Campagnes : brouillons, programmation, envoi et campagnes envoyées"
+en = "Campaigns: drafts, scheduling, sending and sent campaigns"
+
+[services.labels.senders]
+fr = "Expéditeurs : adresses, domaines et enregistrements DNS"
+en = "Senders: addresses, domains and DNS records"
+
+[services.labels.account]
+fr = "Compte : profil et utilisateur"
+en = "Account: profile and user"
+
+# Clé d'API (identifiant) et clé secrète (mot de passe) du compte ou d'un sous-compte, en Basic
+[auth]
+entries = [
+    { kind = "basic", apply = "basic" },
+]
+
+# Erreurs : { ErrorInfo, ErrorMessage, StatusCode } (API v3) ou { ErrorIdentifier, ErrorCode,
+# StatusCode, ErrorMessage } (Send API v3.1) ; le statut HTTP décide
+[errors]
+style = "http_status"
+
+# Paramètres communs des listes, décrits par la description (Limit : 10 par défaut, 1 000 au
+# plus ; Offset ; Sort) mais déclarés par presque aucune opération
+[inputs.list_query]
+Limit = { type = "integer", minimum = 1, maximum = 1000 }
+Offset = { type = "integer", minimum = 0 }
+Sort = { type = "string" }
+
+# Listes { Count, Data, Total } : décalage Offset, page de Limit éléments
+[pagination]
+default = { style = "offset_limit", param = "Offset", size = "input.limit" }
+
+# Lectures d'une ressource unique au chemin littéral : réponse entière, ni page ni paramètres
+# de liste
+[pagination.operations]
+profile_get = { style = "none" }
+user_get = { style = "none" }
+campaign_draft_content_get = { style = "none" }
+campaign_draft_schedule_get = { style = "none" }
+campaign_draft_status_get = { style = "none" }
+template_content_get = { style = "none" }
+
+[output.operations]
+profile_get = {}
+user_get = {}
+campaign_draft_content_get = {}
+campaign_draft_schedule_get = {}
+campaign_draft_status_get = {}
+template_content_get = {}
+
+# Essai et « qui suis-je » : utilisateur de la clé (aucune entrée)
+[test]
+operation = "user_get"
+
+# Écritures sensibles ajoutées aux suppressions : envoi de courriels (Send API), envoi, essai
+# et programmation d'une campagne, changements en masse des contacts d'une liste ou du compte,
+# suppression définitive d'un contact (RGPD), adresse de
+# l'utilisateur du compte, validation d'un expéditeur (courriel envoyé à l'adresse)
+[writes]
+sensitive = [
+    "email_send",
+    "email_send_v3",
+    "campaign_draft_send",
+    "campaign_draft_test",
+    "campaign_draft_schedule_create",
+    "campaign_draft_schedule_update",
+    "contact_bulk_manage",
+    "contact_list_bulk_manage",
+    "contact_list_import",
+    "contact_gdpr_delete",
+    "contact_membership_manage",
+    "contact_list_contact_manage",
+    "user_update",
+    "sender_create",
+    "sender_validate",
+]
+
+[exclude]
+"GET /v3/REST/apikey" = "rend les clés d'API et leurs clés secrètes (SecretKey) : jamais par la sortie d'une opération"
+"POST /v3/REST/apikey" = "crée une clé d'API et rend sa clé secrète (SecretKey)"
+"GET /v3/REST/apikey/{apikey_ID}" = "rend une clé d'API et sa clé secrète (SecretKey)"
+"PUT /v3/REST/apikey/{apikey_ID}" = "rend une clé d'API et sa clé secrète (SecretKey)"
+"GET /v3/REST/eventcallbackurl" = "adresses de rappel des webhooks, qui peuvent porter des identifiants (https://identifiant:mot-de-passe@…) : jamais par la sortie d'une opération"
+"POST /v3/REST/eventcallbackurl" = "adresse de rappel d'un webhook, qui peut porter des identifiants, en entrée et en sortie : abonnement tenu en Rust à venir (ROADMAP)"
+"GET /v3/REST/eventcallbackurl/{url_ID}" = "adresse de rappel d'un webhook, qui peut porter des identifiants : jamais par la sortie d'une opération"
+"PUT /v3/REST/eventcallbackurl/{url_ID}" = "adresse de rappel d'un webhook, qui peut porter des identifiants, en entrée et en sortie : abonnement tenu en Rust à venir (ROADMAP)"
+"DELETE /v3/REST/eventcallbackurl/{url_ID}" = "webhook : cycle de vie tenu en Rust à venir (ROADMAP), jamais par une opération seule"
+"GET /v3/REST/parseroute" = "adresses de rappel de la Parse API, qui peuvent porter des identifiants : jamais par la sortie d'une opération"
+"POST /v3/REST/parseroute" = "adresse de rappel de la Parse API, qui peut porter des identifiants, en entrée et en sortie"
+"GET /v3/REST/parseroute/{parseroute_ID}" = "adresse de rappel de la Parse API, qui peut porter des identifiants : jamais par la sortie d'une opération"
+"PUT /v3/REST/parseroute/{parseroute_ID}" = "adresse de rappel de la Parse API, qui peut porter des identifiants, en entrée et en sortie"
+"DELETE /v3/REST/parseroute/{parseroute_ID}" = "route de la Parse API : exclue avec ses lectures et ses écritures (adresse de rappel)"
+"POST /v3/REST/csvimport" = "importe un fichier CSV téléversé par l'API DATA (text/plain, hors d'un connecteur)"
+"GET /v3/REST/csvimport/{importjob_ID}" = "import d'un fichier CSV téléversé par l'API DATA, que le connecteur ne crée pas"
+"PUT /v3/REST/csvimport/{importjob_ID}" = "import d'un fichier CSV téléversé par l'API DATA, que le connecteur ne crée pas"
+"GET /v3/REST/contactslistsignup" = "rend la clé de confirmation d'inscription d'un contact (SignupKey)"
+"GET /v3/REST/contactslistsignup/{signuprequest_ID}" = "rend la clé de confirmation d'inscription d'un contact (SignupKey)"
+"GET /v3/REST/dns" = "rend le jeton de propriété des domaines (OwnerShipToken)"
+"GET /v3/REST/dns/{dns_ID}" = "rend le jeton de propriété d'un domaine (OwnerShipToken)"
+"POST /v3/REST/contactslist/{list_ID}/verify" = "vérification facturée d'une liste, dont le résultat se lit par une adresse de téléchargement (ResponseURL)"
+"GET /v3/REST/contactslist/{list_ID}/verify/{job_ID}" = "rend l'adresse de téléchargement du résultat d'une vérification (ResponseURL)"
+
+[cases]
+auth = "basic"
+
+# Exemples de la description : noms, adresses électroniques et numéro de TVA remplacés par des
+# valeurs fictives (aucune donnée personnelle dans les cas)
+[cases.replace]
+"John Doe" = "Camille Exemple"
+"John Smith" = "Camille Exemple"
+"first name is John" = "first name is Camille"
+"John" = "Camille"
+"passenger@mailjet.com" = "destinataire@exemple.test"
+"copilot@mailjet.com" = "copie@exemple.test"
+"pilot@mailjet.com" = "expediteur@exemple.test"
+"replyto@mailjet.com" = "reponse@exemple.test"
+"john@example.com" = "camille@exemple.test"
+"1234567890" = "FR00000000000"
+
+# Libellés anglais relus (résumés de la description trop brefs)
+[labels_en]
+bounce_statistic_get = "Get the bounce of a message"
+bounce_statistic_list = "List bounces"
+campaign_draft_content_create = "Set the content of a campaign draft"
+campaign_draft_content_get = "Get the content of a campaign draft"
+campaign_draft_create = "Create a campaign draft"
+campaign_draft_get = "Get a campaign draft"
+campaign_draft_list = "List campaign drafts"
+campaign_draft_schedule_create = "Schedule a campaign draft"
+campaign_draft_schedule_delete = "Cancel the schedule of a campaign draft"
+campaign_draft_schedule_get = "Get the schedule of a campaign draft"
+campaign_draft_schedule_update = "Update the schedule of a campaign draft"
+campaign_draft_send = "Send a campaign draft"
+campaign_draft_status_get = "Get the sending status of a campaign draft"
+campaign_draft_test = "Send a test of a campaign draft"
+campaign_draft_update = "Update a campaign draft"
+campaign_get = "Get a sent campaign"
+campaign_list = "List sent campaigns"
+campaign_overview_get = "Get a campaign overview"
+campaign_overview_list = "List campaign overviews"
+campaign_update = "Update a sent campaign"
+click_statistic_list = "List clicks"
+contact_bulk_manage = "Manage many contacts"
+contact_bulk_manage_job_get = "Get a bulk contact management job"
+contact_create = "Create a contact"
+contact_data_delete = "Delete the data of a contact"
+contact_data_get = "Get the data of a contact"
+contact_data_list = "List contact data"
+contact_data_update = "Update the data of a contact"
+contact_get = "Get a contact"
+contact_list = "List contacts"
+contact_list_bulk_manage = "Manage many contacts in a contact list"
+contact_list_bulk_manage_job_get = "Get a bulk management job of a contact list"
+contact_list_contact_manage = "Manage a contact in a contact list"
+contact_list_create = "Create a contact list"
+contact_list_delete = "Delete a contact list"
+contact_list_get = "Get a contact list"
+contact_list_import = "Import a contact list into another"
+contact_list_import_job_get = "Get a list import job"
+contact_list_list = "List contact lists"
+contact_list_update = "Update a contact list"
+contact_membership_list = "List the contact lists of a contact"
+contact_membership_manage = "Manage the contact lists of a contact"
+contact_property_create = "Create a contact property definition"
+contact_property_delete = "Delete a contact property definition"
+contact_property_get = "Get a contact property definition"
+contact_property_list = "List contact property definitions"
+contact_property_update = "Update a contact property definition"
+contact_statistic_get = "Get the statistics of a contact"
+contact_statistic_list = "List contact statistics"
+contact_update = "Update a contact"
+dns_check = "Check the DNS records of a sender domain"
+geo_statistic_list = "List geographic statistics"
+link_click_statistic_list = "List link click statistics"
+list_recipient_create = "Create a list recipient (subscription)"
+list_recipient_delete = "Delete a list recipient (subscription)"
+list_recipient_get = "Get a list recipient (subscription)"
+list_recipient_list = "List list recipients (subscriptions)"
+list_recipient_statistic_get = "Get the statistics of a list recipient"
+list_recipient_statistic_list = "List list recipient statistics"
+list_recipient_update = "Update a list recipient (subscription)"
+message_get = "Get a sent message"
+message_history_get = "Get the event history of a message"
+message_information_get = "Get the information of a message"
+message_information_list = "List message information"
+message_list = "List sent messages"
+meta_sender_create = "Create a meta sender"
+meta_sender_get = "Get a meta sender"
+meta_sender_list = "List meta senders"
+meta_sender_update = "Update a meta sender"
+open_information_get = "Get the open of a message"
+open_information_list = "List opens"
+profile_get = "Get the account profile"
+profile_update = "Update the account profile"
+recipient_esp_statistic_list = "List statistics by recipient mailbox provider"
+segment_create = "Create a segment (contact filter)"
+segment_delete = "Delete a segment (contact filter)"
+segment_get = "Get a segment (contact filter)"
+segment_list = "List segments (contact filters)"
+segment_update = "Update a segment (contact filter)"
+sender_create = "Create a sender"
+sender_delete = "Delete a sender"
+sender_get = "Get a sender"
+sender_list = "List senders"
+sender_update = "Update a sender"
+sender_validate = "Validate a sender"
+stat_counter_list = "Get statistics counters"
+template_content_create = "Set the content of a template"
+template_content_get = "Get the content of a template"
+template_content_update = "Update the content of a template"
+template_create = "Create a template"
+template_delete = "Delete a template"
+template_get = "Get a template"
+template_list = "List templates"
+template_update = "Update a template"
+top_link_clicked_list = "List top clicked links"
+user_agent_statistic_list = "List user agent statistics"
+user_get = "Get the user of the API key"
+user_update = "Update the account user"
+
+[labels_fr]
+bounce_statistic_get = "Lire le rejet d'un message"
+bounce_statistic_list = "Lister les rejets"
+campaign_draft_content_create = "Écrire le contenu d'un brouillon de campagne"
+campaign_draft_content_get = "Lire le contenu d'un brouillon de campagne"
+campaign_draft_create = "Créer un brouillon de campagne"
+campaign_draft_get = "Lire un brouillon de campagne"
+campaign_draft_list = "Lister les brouillons de campagne"
+campaign_draft_schedule_create = "Programmer l'envoi d'un brouillon de campagne"
+campaign_draft_schedule_delete = "Annuler la programmation d'un brouillon de campagne"
+campaign_draft_schedule_get = "Lire la programmation d'un brouillon de campagne"
+campaign_draft_schedule_update = "Modifier la programmation d'un brouillon de campagne"
+campaign_draft_send = "Envoyer une campagne"
+campaign_draft_status_get = "Lire l'état d'envoi d'un brouillon de campagne"
+campaign_draft_test = "Envoyer un essai d'un brouillon de campagne"
+campaign_draft_update = "Modifier un brouillon de campagne"
+campaign_get = "Lire une campagne envoyée"
+campaign_list = "Lister les campagnes envoyées"
+campaign_overview_get = "Lire la synthèse d'une campagne"
+campaign_overview_list = "Lister les synthèses des campagnes"
+campaign_update = "Modifier une campagne envoyée"
+click_statistic_list = "Lister les clics"
+contact_bulk_manage = "Ajouter ou modifier des contacts en masse"
+contact_bulk_manage_job_get = "Lire une tâche de gestion de contacts en masse"
+contact_create = "Créer un contact"
+contact_data_delete = "Supprimer les propriétés d'un contact"
+contact_data_get = "Lire les propriétés d'un contact"
+contact_data_list = "Lister les propriétés des contacts"
+contact_data_update = "Modifier les propriétés d'un contact"
+contact_gdpr_delete = "Supprimer définitivement un contact (RGPD)"
+contact_get = "Lire un contact"
+contact_list = "Lister les contacts"
+contact_list_bulk_manage = "Ajouter, désabonner ou retirer des contacts d'une liste en masse"
+contact_list_bulk_manage_job_get = "Lire une tâche de gestion en masse d'une liste"
+contact_list_contact_manage = "Ajouter, désabonner ou retirer un contact d'une liste"
+contact_list_create = "Créer une liste de contacts"
+contact_list_delete = "Supprimer une liste de contacts"
+contact_list_get = "Lire une liste de contacts"
+contact_list_import = "Importer une liste de contacts dans une autre"
+contact_list_import_job_get = "Lire une tâche d'import de liste"
+contact_list_list = "Lister les listes de contacts"
+contact_list_update = "Modifier une liste de contacts"
+contact_membership_list = "Lister les listes d'un contact"
+contact_membership_manage = "Abonner ou désabonner un contact de plusieurs listes"
+contact_property_create = "Créer une définition de propriété de contact"
+contact_property_delete = "Supprimer une définition de propriété de contact"
+contact_property_get = "Lire une définition de propriété de contact"
+contact_property_list = "Lister les définitions de propriété de contact"
+contact_property_update = "Modifier une définition de propriété de contact"
+contact_statistic_get = "Lire les statistiques d'un contact"
+contact_statistic_list = "Lister les statistiques des contacts"
+contact_update = "Modifier un contact"
+dns_check = "Vérifier les enregistrements DNS d'un domaine expéditeur"
+email_send = "Envoyer des courriels (Send API v3.1)"
+email_send_v3 = "Envoyer des courriels (Send API v3)"
+geo_statistic_list = "Lister les statistiques par pays"
+link_click_statistic_list = "Lister les statistiques de clics par lien"
+list_recipient_create = "Abonner un contact à une liste"
+list_recipient_delete = "Supprimer un abonnement à une liste"
+list_recipient_get = "Lire un abonnement à une liste"
+list_recipient_list = "Lister les abonnements aux listes"
+list_recipient_statistic_get = "Lire les statistiques d'un abonnement"
+list_recipient_statistic_list = "Lister les statistiques des abonnements"
+list_recipient_update = "Modifier un abonnement à une liste"
+message_get = "Lire un message envoyé"
+message_history_get = "Lire l'historique des événements d'un message"
+message_information_get = "Lire les informations d'un message"
+message_information_list = "Lister les informations des messages"
+message_list = "Lister les messages envoyés"
+meta_sender_create = "Créer un expéditeur générique"
+meta_sender_get = "Lire un expéditeur générique"
+meta_sender_list = "Lister les expéditeurs génériques"
+meta_sender_update = "Modifier un expéditeur générique"
+open_information_get = "Lire l'ouverture d'un message"
+open_information_list = "Lister les ouvertures"
+profile_get = "Lire le profil du compte"
+profile_update = "Modifier le profil du compte"
+recipient_esp_statistic_list = "Lister les statistiques par fournisseur de messagerie"
+segment_create = "Créer un segment"
+segment_delete = "Supprimer un segment"
+segment_get = "Lire un segment"
+segment_list = "Lister les segments"
+segment_update = "Modifier un segment"
+sender_create = "Créer un expéditeur"
+sender_delete = "Supprimer un expéditeur"
+sender_get = "Lire un expéditeur"
+sender_list = "Lister les expéditeurs"
+sender_update = "Modifier un expéditeur"
+sender_validate = "Valider un expéditeur"
+stat_counter_list = "Lire les compteurs de statistiques"
+template_content_create = "Écrire le contenu d'un gabarit"
+template_content_get = "Lire le contenu d'un gabarit"
+template_content_update = "Modifier le contenu d'un gabarit"
+template_create = "Créer un gabarit"
+template_delete = "Supprimer un gabarit"
+template_get = "Lire un gabarit"
+template_list = "Lister les gabarits"
+template_update = "Modifier un gabarit"
+top_link_clicked_list = "Lister les liens les plus cliqués"
+user_agent_statistic_list = "Lister les statistiques par client de messagerie"
+user_get = "Lire l'utilisateur de la clé d'API"
+user_update = "Modifier l'utilisateur du compte"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /v3/REST/campaigndraft/{draft_ID}/schedule" = "campaign_draft_schedule_delete"
+"DELETE /v3/REST/contactdata/{contact_ID}" = "contact_data_delete"
+"DELETE /v3/REST/contactfilter/{contactfilter_ID}" = "segment_delete"
+"DELETE /v3/REST/contactmetadata/{contactmetadata_ID}" = "contact_property_delete"
+"DELETE /v3/REST/contactslist/{list_ID}" = "contact_list_delete"
+"DELETE /v3/REST/listrecipient/{listrecipient_ID}" = "list_recipient_delete"
+"DELETE /v3/REST/sender/{sender_ID}" = "sender_delete"
+"DELETE /v3/REST/template/{template_ID}" = "template_delete"
+"DELETE /v4/contacts/{contact_ID}" = "contact_gdpr_delete"
+"GET /v3/REST/bouncestatistics" = "bounce_statistic_list"
+"GET /v3/REST/bouncestatistics/{message_ID}" = "bounce_statistic_get"
+"GET /v3/REST/campaign" = "campaign_list"
+"GET /v3/REST/campaign/{campaign_ID}" = "campaign_get"
+"GET /v3/REST/campaigndraft" = "campaign_draft_list"
+"GET /v3/REST/campaigndraft/{draft_ID}" = "campaign_draft_get"
+"GET /v3/REST/campaigndraft/{draft_ID}/detailcontent" = "campaign_draft_content_get"
+"GET /v3/REST/campaigndraft/{draft_ID}/schedule" = "campaign_draft_schedule_get"
+"GET /v3/REST/campaigndraft/{draft_ID}/status" = "campaign_draft_status_get"
+"GET /v3/REST/campaignoverview" = "campaign_overview_list"
+"GET /v3/REST/campaignoverview/{ID}" = "campaign_overview_get"
+"GET /v3/REST/clickstatistics" = "click_statistic_list"
+"GET /v3/REST/contact" = "contact_list"
+"GET /v3/REST/contact/managemanycontacts/{job_ID}" = "contact_bulk_manage_job_get"
+"GET /v3/REST/contact/{contact_ID}" = "contact_get"
+"GET /v3/REST/contact/{contact_ID}/getcontactslists" = "contact_membership_list"
+"GET /v3/REST/contactdata" = "contact_data_list"
+"GET /v3/REST/contactdata/{contact_ID}" = "contact_data_get"
+"GET /v3/REST/contactfilter" = "segment_list"
+"GET /v3/REST/contactfilter/{contactfilter_ID}" = "segment_get"
+"GET /v3/REST/contactmetadata" = "contact_property_list"
+"GET /v3/REST/contactmetadata/{contactmetadata_ID}" = "contact_property_get"
+"GET /v3/REST/contactslist" = "contact_list_list"
+"GET /v3/REST/contactslist/{list_ID}" = "contact_list_get"
+"GET /v3/REST/contactslist/{list_ID}/importlist/{job_ID}" = "contact_list_import_job_get"
+"GET /v3/REST/contactslist/{list_ID}/managemanycontacts/{job_ID}" = "contact_list_bulk_manage_job_get"
+"GET /v3/REST/contactstatistics" = "contact_statistic_list"
+"GET /v3/REST/contactstatistics/{contact_ID}" = "contact_statistic_get"
+"GET /v3/REST/geostatistics" = "geo_statistic_list"
+"GET /v3/REST/listrecipient" = "list_recipient_list"
+"GET /v3/REST/listrecipient/{listrecipient_ID}" = "list_recipient_get"
+"GET /v3/REST/listrecipientstatistics" = "list_recipient_statistic_list"
+"GET /v3/REST/listrecipientstatistics/{listrecipient_ID}" = "list_recipient_statistic_get"
+"GET /v3/REST/message" = "message_list"
+"GET /v3/REST/message/{message_ID}" = "message_get"
+"GET /v3/REST/messagehistory/{message_ID}" = "message_history_get"
+"GET /v3/REST/messageinformation" = "message_information_list"
+"GET /v3/REST/messageinformation/{message_ID}" = "message_information_get"
+"GET /v3/REST/metasender" = "meta_sender_list"
+"GET /v3/REST/metasender/{metasender_ID}" = "meta_sender_get"
+"GET /v3/REST/myprofile" = "profile_get"
+"GET /v3/REST/openinformation" = "open_information_list"
+"GET /v3/REST/openinformation/{message_ID}" = "open_information_get"
+"GET /v3/REST/sender" = "sender_list"
+"GET /v3/REST/sender/{sender_ID}" = "sender_get"
+"GET /v3/REST/statcounters" = "stat_counter_list"
+"GET /v3/REST/statistics/link-click" = "link_click_statistic_list"
+"GET /v3/REST/statistics/recipient-esp" = "recipient_esp_statistic_list"
+"GET /v3/REST/template" = "template_list"
+"GET /v3/REST/template/{template_ID}" = "template_get"
+"GET /v3/REST/template/{template_ID}/detailcontent" = "template_content_get"
+"GET /v3/REST/toplinkclicked" = "top_link_clicked_list"
+"GET /v3/REST/user" = "user_get"
+"GET /v3/REST/useragentstatistics" = "user_agent_statistic_list"
+"POST /v3.1/send" = "email_send"
+"POST /v3/REST/campaigndraft" = "campaign_draft_create"
+"POST /v3/REST/campaigndraft/{draft_ID}/detailcontent" = "campaign_draft_content_create"
+"POST /v3/REST/campaigndraft/{draft_ID}/schedule" = "campaign_draft_schedule_create"
+"POST /v3/REST/campaigndraft/{draft_ID}/send" = "campaign_draft_send"
+"POST /v3/REST/campaigndraft/{draft_ID}/test" = "campaign_draft_test"
+"POST /v3/REST/contact" = "contact_create"
+"POST /v3/REST/contact/managemanycontacts" = "contact_bulk_manage"
+"POST /v3/REST/contact/{contact_ID}/managecontactslists" = "contact_membership_manage"
+"POST /v3/REST/contactfilter" = "segment_create"
+"POST /v3/REST/contactmetadata" = "contact_property_create"
+"POST /v3/REST/contactslist" = "contact_list_create"
+"POST /v3/REST/contactslist/{list_ID}/importlist" = "contact_list_import"
+"POST /v3/REST/contactslist/{list_ID}/managecontact" = "contact_list_contact_manage"
+"POST /v3/REST/contactslist/{list_ID}/managemanycontacts" = "contact_list_bulk_manage"
+"POST /v3/REST/dns/{dns_ID}/check" = "dns_check"
+"POST /v3/REST/listrecipient" = "list_recipient_create"
+"POST /v3/REST/metasender" = "meta_sender_create"
+"POST /v3/REST/sender" = "sender_create"
+"POST /v3/REST/sender/{sender_ID}/validate" = "sender_validate"
+"POST /v3/REST/template" = "template_create"
+"POST /v3/REST/template/{template_ID}/detailcontent" = "template_content_create"
+"POST /v3/send" = "email_send_v3"
+"PUT /v3/REST/campaign/{campaign_ID}" = "campaign_update"
+"PUT /v3/REST/campaigndraft/{draft_ID}" = "campaign_draft_update"
+"PUT /v3/REST/campaigndraft/{draft_ID}/schedule" = "campaign_draft_schedule_update"
+"PUT /v3/REST/contact/{contact_ID}" = "contact_update"
+"PUT /v3/REST/contactdata/{contact_ID}" = "contact_data_update"
+"PUT /v3/REST/contactfilter/{contactfilter_ID}" = "segment_update"
+"PUT /v3/REST/contactmetadata/{contactmetadata_ID}" = "contact_property_update"
+"PUT /v3/REST/contactslist/{list_ID}" = "contact_list_update"
+"PUT /v3/REST/listrecipient/{listrecipient_ID}" = "list_recipient_update"
+"PUT /v3/REST/metasender/{metasender_ID}" = "meta_sender_update"
+"PUT /v3/REST/myprofile" = "profile_update"
+"PUT /v3/REST/sender/{sender_ID}" = "sender_update"
+"PUT /v3/REST/template/{template_ID}" = "template_update"
+"PUT /v3/REST/template/{template_ID}/detailcontent" = "template_content_update"
+"PUT /v3/REST/user" = "user_update"

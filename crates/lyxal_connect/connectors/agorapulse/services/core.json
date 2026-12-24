@@ -1,0 +1,208 @@
+{
+  "operations": [
+    {
+      "id": "organization_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les organisations",
+        "en": "Get manager organizations"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1.0",
+          "core",
+          "organizations"
+        ]
+      },
+      "output": {
+        "pointer": "/organizations",
+        "key": "organizations"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "workspace_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les espaces de travail d'une organisation",
+        "en": "Get organization workspaces"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1.0",
+          "core",
+          "organizations",
+          "input.organization_id",
+          "workspaces"
+        ]
+      },
+      "output": {
+        "pointer": "/workspaces",
+        "key": "workspaces"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "workspace_group_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les groupes d'un espace de travail",
+        "en": "List workspace menu groups"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1.0",
+          "core",
+          "organizations",
+          "input.organization_id",
+          "workspaces",
+          "input.workspace_id",
+          "menugroups"
+        ]
+      },
+      "output": {
+        "pointer": "/menuGroups",
+        "key": "menugroups"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "profile_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les profils sociaux d'un espace de travail",
+        "en": "Get workspace profiles"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1.0",
+          "core",
+          "organizations",
+          "input.organization_id",
+          "workspaces",
+          "input.workspace_id",
+          "profiles"
+        ]
+      },
+      "output": {
+        "pointer": "/profiles",
+        "key": "profiles"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "health_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Vérifier la disponibilité de l'API",
+        "en": "Get health"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1.0",
+          "report",
+          "health"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

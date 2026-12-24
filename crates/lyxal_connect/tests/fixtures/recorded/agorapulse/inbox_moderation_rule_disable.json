@@ -1,0 +1,103 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "organization_id": 1419,
+    "workspace_id": 1416,
+    "rule_id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1.0/inbox/organizations/1419/workspaces/1416/moderation-rules/exemple:disable",
+    "query": {},
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "6a1c5174-03bc-4171-8808-cca173a32ad2",
+      "name": "Spam links",
+      "enabled": false,
+      "profileUids": [
+        "facebook_611"
+      ],
+      "match": "ALL",
+      "conditions": [
+        {
+          "type": "TEXT_CONTAINS_KEYWORDS",
+          "keywords": [
+            "promo code"
+          ],
+          "operator": "LESS_OR_EQUAL_TO",
+          "count": 3,
+          "itemType": "ALL_COMMENTS",
+          "labels": [
+            "Campaign"
+          ],
+          "languages": [
+            "fr"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "type": "REVIEW",
+          "assignee": {
+            "uid": "exemple",
+            "name": "exemple",
+            "email": "exemple"
+          },
+          "labels": [
+            "Spam"
+          ],
+          "sentiment": "POSITIVE"
+        }
+      ]
+    }
+  },
+  "output": {
+    "id": "6a1c5174-03bc-4171-8808-cca173a32ad2",
+    "name": "Spam links",
+    "enabled": false,
+    "profileUids": [
+      "facebook_611"
+    ],
+    "match": "ALL",
+    "conditions": [
+      {
+        "type": "TEXT_CONTAINS_KEYWORDS",
+        "keywords": [
+          "promo code"
+        ],
+        "operator": "LESS_OR_EQUAL_TO",
+        "count": 3,
+        "itemType": "ALL_COMMENTS",
+        "labels": [
+          "Campaign"
+        ],
+        "languages": [
+          "fr"
+        ]
+      }
+    ],
+    "actions": [
+      {
+        "type": "REVIEW",
+        "assignee": {
+          "uid": "exemple",
+          "name": "exemple",
+          "email": "exemple"
+        },
+        "labels": [
+          "Spam"
+        ],
+        "sentiment": "POSITIVE"
+      }
+    ]
+  }
+}

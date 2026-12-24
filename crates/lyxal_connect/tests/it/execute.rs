@@ -21,17 +21,17 @@ use lyxal_connect::models::{
 use lyxal_connect::{
     CallbackRequest, ClientParts, ConnectClient, ConnectStore, Connections, ConnectorRunner,
     DefinitionInstaller, EmbeddedPackage, Endpoints, ExecuteRequest, OAuthFlow, RunnerKey,
-    StartRequest, StaticCredentials, TokenSettings, TokenSource, ABBY, ALMA,
+    StartRequest, StaticCredentials, TokenSettings, TokenSource, ABBY, AGORAPULSE, ALMA,
     ANNUAIRE_ADMINISTRATION, API_CARTO, API_GEO, AXONAUT, BDNB, BOAMP, BODACC, BOXTAL, BREVO,
     BRIDGE, CHORUS_PRO, DATA_ADEME, DATA_ECONOMIE, DATA_LAPOSTE, DROPBOX, DROPCONTACT, EVOLIZ,
-    FACTORIAL, FINTECTURE, GEOPLATEFORME, GITHUB, GOOGLE, HELLOASSO, HTTP, HUBSPOT, IADVIZE,
+    FACTORIAL, FINTECTURE, FRONT, GEOPLATEFORME, GITHUB, GOOGLE, HELLOASSO, HTTP, HUBSPOT, IADVIZE,
     INFOMANIAK, INFO_FINANCIERE, INPI_RNE, INQOM, INSEE_MELODI, INSEE_METADONNEES, INSEE_SERIES,
     INSEE_SIRENE, JOURNAL_OFFICIEL, JOURS_FERIES, JUDILIBRE, LA_BONNE_ALTERNANCE, LEGIFRANCE,
-    LUCCA, MICROSOFT, MON_ENTREPRISE, NOTION, OPEN_URSSAF, OVHCLOUD, PAYFIT, PENNYLANE, PROCORE,
-    QONTO, RECHERCHE_ENTREPRISES, RINGOVER, RNB, SCALEWAY, SELLSY, SENDCLOUD, SHOPIFY, SLACK,
-    SPENDESK, STRIPE, SUMUP, SWAN, TALEEZ, TEST_AUTH, TEST_DISCOVERY, TEST_ECHO, TEST_GRAPHQL,
-    TEST_OPENAPI, TEST_SHOP, TEST_STONE, URSSAF_TIERS_PRESTATION, WEBSTAT, WEEZEVENT, WHATSAPP,
-    YOUSIGN,
+    LUCCA, MAILJET, MICROSOFT, MON_ENTREPRISE, NOTION, OPEN_URSSAF, OVHCLOUD, PAYFIT, PENNYLANE,
+    PROCORE, QONTO, RECHERCHE_ENTREPRISES, RINGOVER, RNB, SCALEWAY, SELLSY, SENDCLOUD, SHOPIFY,
+    SLACK, SPENDESK, STRIPE, SUMUP, SWAN, TALEEZ, TEST_AUTH, TEST_DISCOVERY, TEST_ECHO,
+    TEST_GRAPHQL, TEST_OPENAPI, TEST_SHOP, TEST_STONE, URSSAF_TIERS_PRESTATION, WEBSTAT, WEEZEVENT,
+    WHATSAPP, YOUSIGN,
 };
 use lyxal_crypto::{EncryptionKey, KeyId, ResolvedKey, SecretBytes, SecretString};
 use lyxal_outbound::{HttpSettings, OutboundClient, RetryPolicy, StaticResolver};
@@ -175,6 +175,11 @@ const HOSTS: &[&str] = &[
     "api.infomaniak.com",
     "eu.api.ovh.com",
     "www.ovh.com",
+    "api.agorapulse.com",
+    "api.mailjet.com",
+    "api2.frontapp.com",
+    "app.frontapp.com",
+    "yourcompany.api.frontapp.com",
 ];
 
 /// Banc d'exécution : base, connecteurs installés (release), coffre-fort, faux fournisseur,
@@ -1569,6 +1574,7 @@ const REPLAY_GROUPS: &[&[&str]] = &[
     &["fintecture"],
     &["ringover", "iadvize"],
     &["scaleway", "infomaniak", "ovhcloud"],
+    &["agorapulse", "mailjet", "front"],
     &[
         "http",
         "test_shop",
@@ -1651,6 +1657,9 @@ fn package(id: &str) -> EmbeddedPackage {
         "scaleway" => SCALEWAY,
         "infomaniak" => INFOMANIAK,
         "ovhcloud" => OVHCLOUD,
+        "agorapulse" => AGORAPULSE,
+        "mailjet" => MAILJET,
+        "front" => FRONT,
         "test_shop" => TEST_SHOP,
         "test_openapi" => TEST_OPENAPI,
         "test_graphql" => TEST_GRAPHQL,
@@ -1799,8 +1808,13 @@ async fn recorded_cases_lot_c7_quater() {
 }
 
 #[tokio::test]
-async fn recorded_cases_v1_and_test_connectors() {
+async fn recorded_cases_lot_c8() {
     replay_group(24).await;
+}
+
+#[tokio::test]
+async fn recorded_cases_v1_and_test_connectors() {
+    replay_group(25).await;
 }
 
 /// Rejoue les cas enregistrés des connecteurs du groupe `index` de `REPLAY_GROUPS`.

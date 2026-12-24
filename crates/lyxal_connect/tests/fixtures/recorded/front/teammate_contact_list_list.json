@@ -1,0 +1,56 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "teammate_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/teammates/exemple/contact_lists",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "_links": {
+        "self": "https://yourCompany.api.frontapp.com/contact_lists"
+      },
+      "_results": [
+        {
+          "_links": {
+            "self": "https://yourCompany.api.frontapp.com/contact_lists/grp_3j342",
+            "related": {}
+          },
+          "id": "grp_3j342",
+          "name": "Party Planning Committee",
+          "is_private": false
+        }
+      ],
+      "_pagination": {
+        "next": "https://api2.frontapp.com/page-2"
+      }
+    }
+  },
+  "output": {
+    "contact_lists": [
+      {
+        "_links": {
+          "self": "https://yourCompany.api.frontapp.com/contact_lists/grp_3j342",
+          "related": {}
+        },
+        "id": "grp_3j342",
+        "name": "Party Planning Committee",
+        "is_private": false
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api2.frontapp.com/page-2"
+  }
+}

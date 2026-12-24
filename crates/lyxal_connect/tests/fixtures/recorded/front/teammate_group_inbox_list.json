@@ -1,0 +1,76 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "teammate_group_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/teammate_groups/exemple/inboxes",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "_links": {
+        "self": "https://yourCompany.api.frontapp.com/inboxes"
+      },
+      "_results": [
+        {
+          "_links": {
+            "self": "https://yourCompany.api.frontapp.com/inboxes/inb_1ix6",
+            "related": {}
+          },
+          "id": "inb_1ix6",
+          "name": "The Dundies",
+          "is_private": false,
+          "is_public": true,
+          "custom_fields": {
+            "city": "London, UK",
+            "isVIP": true,
+            "renewal_date": 1525417200,
+            "sla_time": 90,
+            "owner": "alix@exemple.test",
+            "replyTo": "inb_55c8c149",
+            "Job Title": "firefighter"
+          }
+        }
+      ],
+      "_pagination": {
+        "next": "https://api2.frontapp.com/page-2"
+      }
+    }
+  },
+  "output": {
+    "inboxes": [
+      {
+        "_links": {
+          "self": "https://yourCompany.api.frontapp.com/inboxes/inb_1ix6",
+          "related": {}
+        },
+        "id": "inb_1ix6",
+        "name": "The Dundies",
+        "is_private": false,
+        "is_public": true,
+        "custom_fields": {
+          "city": "London, UK",
+          "isVIP": true,
+          "renewal_date": 1525417200,
+          "sla_time": 90,
+          "owner": "alix@exemple.test",
+          "replyTo": "inb_55c8c149",
+          "Job Title": "firefighter"
+        }
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api2.frontapp.com/page-2"
+  }
+}

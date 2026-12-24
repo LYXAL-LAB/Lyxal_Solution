@@ -1,0 +1,66 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "tag_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/tags/exemple/children",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "_links": {
+        "self": "https://yourCompany.api.frontapp.com/tags"
+      },
+      "_results": [
+        {
+          "_links": {
+            "self": "https://yourCompany.api.frontapp.com/tags/tag_2oxhvy",
+            "related": {}
+          },
+          "id": "tag_2oxhvy",
+          "name": "Warehouse task",
+          "description": "Sitting on your biscuit, never having to risk it",
+          "highlight": null,
+          "is_private": false,
+          "is_visible_in_conversation_lists": true,
+          "created_at": 1682538996.583,
+          "updated_at": 1699575875.186
+        }
+      ],
+      "_pagination": {
+        "next": "https://api2.frontapp.com/page-2"
+      }
+    }
+  },
+  "output": {
+    "children": [
+      {
+        "_links": {
+          "self": "https://yourCompany.api.frontapp.com/tags/tag_2oxhvy",
+          "related": {}
+        },
+        "id": "tag_2oxhvy",
+        "name": "Warehouse task",
+        "description": "Sitting on your biscuit, never having to risk it",
+        "highlight": null,
+        "is_private": false,
+        "is_visible_in_conversation_lists": true,
+        "created_at": 1682538996.583,
+        "updated_at": 1699575875.186
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api2.frontapp.com/page-2"
+  }
+}

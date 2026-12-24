@@ -811,7 +811,15 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   comme un texte à virgules (`$select`, filtres à plusieurs valeurs de Lucca), sans règle
   d'identifiant déduite du nom, exemple de la liste écrit `a,b` dans les cas ; `query_omitted` :
   paramètres de requête jamais repris (curseur arrière `ending_before` de Stripe, la suite des
-  pages n'allant qu'en avant) ; `empty_strings` : texte vide accepté dans les champs facultatifs
+  pages n'allant qu'en avant) ; `[inputs.list_query]` (lot C8, Mailjet :
+  `{ <paramètre> = { type, minimum, maximum } }`, type `integer`, `string` ou `boolean`) :
+  paramètres de requête communs des listes que la description documente sans les déclarer
+  (`Limit`, `Offset`, `Sort`), ajoutés aux `GET` dont le chemin finit par un segment littéral,
+  sauf à l'opération qui déclare déjà ce paramètre et à celle que `[pagination.operations]` dit
+  sans pagination (`style = "none"`, sous son nom stable déjà écrit dans `[names]`), nombre
+  d'ajouts noté dans le rapport ; `skip_binary` (`true`, lot C8, Front) : propriété de corps au
+  format `binary`, ou liste de `binary`, non reprise en entrée à tout niveau (pièces jointes
+  qu'un service déclare dans son corps JSON mais n'accepte qu'en `multipart/form-data`) ; `empty_strings` : texte vide accepté dans les champs facultatifs
   sans longueur minimale des corps d'écriture, seule la longueur maximale contrôlée (Stripe :
   `""` efface la valeur) ; `untyped_values` (`true`) : valeur sans type déclaré admise sous
   tout type JSON (`allowed_types`), au lieu d'un objet ou d'une liste bornés par leur taille
@@ -882,7 +890,10 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   comme un flottant arrondi ; le schéma écrit à côté de la référence d'un paramètre,
   `{"$ref": …, "schema": {"default": 1}}` d'OpenAPI 3.1, complète celui du paramètre référencé
   au lieu de le remplacer, et une liste de valeurs admises d'un texte toutes écrites entre
-  guillemets les perd, lot C7 quater), `[inputs] plain` (noms d'entrées sans règle d'identifiant déduite du nom : texte
+  guillemets les perd, lot C7 quater ; quand `[output.operations]` déclare le pointeur d'une
+  liste paginée et que l'exemple de réponse n'y porte pas une liste, le cas y met une liste —
+  l'objet d'exemple, sinon vide — et le rapport le note, lot C8 ; un paramètre de chemin
+  déclaré sans schéma ni contenu est lu comme un texte, noté dans le rapport, lot C8), `[inputs] plain` (noms d'entrées sans règle d'identifiant déduite du nom : texte
   libre à nettoyer, adresse d'établissement, pays en toutes lettres ; format de date écarté aussi
   pour ces noms, lot C3 : filtres « opérateur.valeur » des tables PostgREST de la BDNB), `[inputs] open_values`
   (lot C7 : noms de propriétés dont la liste de valeurs déclarée n'est pas reprise, type seul
@@ -1147,6 +1158,9 @@ téléchargement).
 | [`scaleway`](connectors/scaleway/) | 13 services (généré ; non recopiées, aucune licence) : `billing`, `block`, `database`, `dns`, `iam`, `ipam`, `kubernetes`, `load_balancer`, `marketplace`, `public_gateway`, `registry`, `transactional_email`, `vpc` | Clé secrète d'une clé d'API dans `X-Auth-Token` (`api_key_header`) | 331 : générées ; 62 exclues (58 qui reçoivent ou rendent un secret ou relèvent des identifiants de la console : clés d'API, JWT, SCIM, SAML, second facteur, kubeconfig, données utilisateur des nœuds, clé TSIG, certificats, mots de passe des bases, adresses de téléchargement signées ; 1 code de coupon, 1 sans description, 2 dépréciées) | Zone ou région en entrée ; listes `page` / `page_size` ; erreurs `http_status` ; aucun déclencheur |
 | [`infomaniak`](connectors/infomaniak/) | 8 services (généré ; non recopiée, « MIT License » déclarée sans texte) : `account`, `reference`, `domains`, `dns`, `mail`, `web_hosting`, `public_cloud`, `swiss_backup` | Jeton d'API en `Bearer` | 225 : générées ; 1 436 exclues (1 400 hors du périmètre `[scope]`, 23 qui reçoivent ou rendent un secret, 4 achats ou transferts de nom de domaine, 4 autres, 5 dépréciées) | Listes `page` / `per_page` (`[pagination] default`) ; 2 `POST` en lecture ; erreurs sur `/error/code` ; débit de 1 par seconde ; aucun déclencheur |
 | [`ovhcloud`](connectors/ovhcloud/) | 4 services (généré ; non recopiées, aucune licence) : `account`, `domains`, `dns`, `vps` | Compte de service OAuth 2.0 `client_credentials` (point de jeton `www.ovh.com/auth/oauth2/token`, portée `all`) ; signature propre de l'API v1 non écrite | 164 : générées ; 427 exclues (392 de l'API `me` hors périmètre, 22 dépréciées, 12 qui reçoivent ou rendent un secret, 1 commande facturée) | API v1, Europe ; listes entières ; erreurs `http_status` ; aucun déclencheur |
+| [`agorapulse`](connectors/agorapulse/) | 5 services (généré ; non recopiée, aucune licence) : `core`, `reports`, `publishing`, `inbox`, `listening` | Clé d'API dans `x-api-key` (`api_key_header`) | 43 : générées ; 3 exclues (2 des médias : adresse de téléversement signée ; 1 dépréciée) | Listes par le curseur `offset` ; 1 `POST` en lecture ; erreurs `http_status` ; aucun déclencheur |
+| [`mailjet`](connectors/mailjet/) | 8 services (généré ; non recopiée, aucune licence) : `send`, `messages`, `statistics`, `contacts`, `templates`, `campaigns`, `senders`, `account` | Clé d'API et clé secrète en `Basic` | 101 : générées ; 52 exclues (29 dépréciées ; 19 qui reçoivent ou rendent un secret : clés d'API, adresses de rappel des webhooks et de la Parse API, jeton de propriété DNS, clé d'inscription, adresse de téléchargement ; 3 de l'import CSV ; 1 vérification facturée) | Listes `{ Count, Data, Total }` par `Offset` (`[inputs.list_query]`) ; erreurs `http_status` ; aucun déclencheur |
+| [`front`](connectors/front/) | 12 services (généré ; non recopiée, dépôt sans licence) : `conversations`, `messages`, `contacts`, `accounts`, `inboxes`, `knowledge`, `templates`, `team`, `planning`, `settings`, `analytics`, `events` | Jeton d'API en `Bearer`, ou OAuth 2.0 par code (client en `Basic`, sans PKCE) | 226 : générées ; 21 exclues (11 dépréciées et 1 du même groupe déprécié ; 5 téléchargements binaires ; 4 qui reçoivent ou rendent un secret : canaux, exports d'activité) | Listes par l'adresse `_pagination.next` sous `<entreprise>.api.frontapp.com` (suffixe d'hôte) ; pièces jointes non reprises (`skip_binary`) ; erreurs `http_status` ; débit de 1 par seconde ; aucun déclencheur |
 | [`webhook`](connectors/webhook/) | aucun | aucune (réception seule) | aucune | Webhook entrant générique : déclencheurs `received` (HMAC-SHA256 horodaté) et `received_token` (jeton partagé) ; point d'arrivée de l'organisation, sans connexion |
 
 Déclencheurs de webhooks (§14) : `slack` → `events` (webhook d'application, signature `v0`,

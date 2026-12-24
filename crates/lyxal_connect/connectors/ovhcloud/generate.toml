@@ -101,6 +101,14 @@ style = "http_status"
 [inputs]
 plain = ["phone"]
 
+# Seules listes projetées : enveloppes à une seule propriété ({ datacenters }, { models },
+# { choices }). Une ressource unique dont une propriété est une liste (périodes de renouvellement
+# d'un abonnement, plans d'une migration, valeurs d'une statistique avec son unité, messages
+# d'une configuration de registre, revendications d'un avis) rend tout son corps (relecture de
+# la PR 331)
+[output]
+list_keys = ["datacenters", "models", "choices"]
+
 # Essai de la connexion : identité du compte
 [test]
 operation = "me_get"

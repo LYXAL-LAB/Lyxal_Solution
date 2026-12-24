@@ -2103,6 +2103,7 @@ class Spec:
         # son numéro) : propriétés de toutes les formes admises, aucune exigée
         self.merge_alternatives = False
         self.body_patterns_used: set[str] = set()
+        self.skip_binary = False
 
     def skipped(self, node) -> bool:
         """Propriété non reprise en entrée : lecture seule, ou marquée par une extension de
@@ -2110,6 +2111,12 @@ class Spec:
         resolved = self.resolve(node)
         if resolved.get("readOnly"):
             return True
+        if self.skip_binary:
+            # Contenu binaire déclaré dans un corps JSON ([inputs] skip_binary, lot C8 : pièces
+            # jointes de Front, envoyées en multipart seulement) : propriété non reprise
+            items = self.resolve(resolved.get("items")) if isinstance(resolved.get("items"), dict) else {}
+            if resolved.get("format") == "binary" or items.get("format") == "binary":
+                return True
         return any((isinstance(node, dict) and node.get(mark)) or resolved.get(mark) for mark in self.skip_marks)
 
     def required(self, schema: dict) -> set[str]:
@@ -2978,6 +2985,9 @@ class Generator:
         if not isinstance(never, list) or not all(isinstance(n, str) and n for n in never):
             raise GenerateError("[inputs] never_required : liste de noms de propriétés attendue")
         self.spec.skip_marks, self.spec.never_required = tuple(marks), frozenset(never)
+        if not isinstance(inputs_settings.get("skip_binary", False), bool):
+            raise GenerateError("[inputs] skip_binary : true ou false attendu")
+        self.spec.skip_binary = inputs_settings.get("skip_binary", False)
         plain = inputs_settings.get("plain", [])
         if not isinstance(plain, list) or not all(isinstance(n, str) and n for n in plain):
             raise GenerateError("[inputs] plain : liste de noms de propriétés attendue")
@@ -3226,6 +3236,50 @@ class Generator:
                 return rule
         return {"keep": False, "reason": self.settings["scope"]["reason"], "service": None}
 
+    def add_list_query(self, operation: Operation) -> None:
+        """Paramètres de requête communs des listes ([inputs.list_query], lot C8 : `Limit` et
+        `Offset` de Mailjet), que la description documente en prose sans les déclarer : ajoutés
+        aux requêtes GET dont le chemin se termine par un segment littéral, sauf si l'opération
+        déclare déjà un paramètre de requête de ce nom ou si les réglages la disent sans
+        pagination ([pagination.operations] `style = "none"` sous son nom stable, lu dans la
+        table [names] : un nom pas encore écrit n'écarte rien, `--check` le signale)."""
+        declared = (self.settings.get("inputs") or {}).get("list_query")
+        if declared is None:
+            return
+        if not isinstance(declared, dict) or not declared:
+            raise GenerateError("[inputs.list_query] : { <paramètre> = { type, minimum, maximum } } attendu")
+        plain = plain_segments(operation.segments)
+        if operation.method != "get" or not plain or plain[-1][0] == "param":
+            return
+        names = self.settings.get("names") or {}
+        per_operation = (self.settings.get("pagination") or {}).get("operations") or {}
+        if (per_operation.get(names.get(operation.key)) or {}).get("style") == "none":
+            # Lecture d'une ressource unique au chemin littéral ([pagination.operations] none)
+            return
+        present = {p.get("name") for p in operation.params("query")}
+        added = getattr(self, "list_query_added", None)
+        if added is None:
+            added = self.list_query_added = {}
+        for name, schema in declared.items():
+            if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,63}", name) \
+                    or not isinstance(schema, dict) or set(schema) - {"type", "minimum", "maximum"} \
+                    or schema.get("type") not in ("integer", "string", "boolean"):
+                raise GenerateError(f"[inputs.list_query] {name} : {{ type = \"integer\" | \"string\" | \"boolean\", minimum, maximum }} attendu")
+            if name in present:
+                continue
+            operation.parameters.append({"name": name, "in": "query", "schema": dict(schema)})
+            added[name] = added.get(name, 0) + 1
+
+    def type_bare_path_parameters(self, operation: Operation) -> None:
+        """Paramètre de chemin déclaré sans schéma ni contenu (lot C8, Agorapulse) : lu comme un
+        texte, seule valeur qu'un segment de chemin porte ; sans cela l'entrée, sans type, ne
+        serait contrôlée que par sa taille sérialisée et un texte y serait refusé. Noté dans le
+        rapport."""
+        for index, parameter in enumerate(operation.parameters):
+            if parameter.get("in") == "path" and not parameter.get("schema") and not parameter.get("content"):
+                operation.parameters[index] = {**parameter, "schema": {"type": "string"}}
+                self.ctx.note("inputs", f"{operation.key} : paramètre de chemin {parameter.get('name')} sans schéma, lu comme un texte")
+
     def collect(self, base_path: str) -> tuple[list[Operation], list[tuple[str, str, str]]]:
         excluded_settings = self.settings.get("exclude", {})
         self.scope = self.scope_rules()
@@ -3273,6 +3327,8 @@ class Generator:
                 if operation.deprecated:
                     excluded.append((key, "dépréciée par la spécification", "automatique"))
                     continue
+                self.add_list_query(operation)
+                self.type_bare_path_parameters(operation)
                 if operation.body_media and operation.body_media not in ("application/json", "application/x-www-form-urlencoded"):
                     excluded.append((key, f"corps {operation.body_media} : fonction propre ou encodeur à écrire à la main", "automatique"))
                     continue
@@ -3286,6 +3342,8 @@ class Generator:
         unknown = sorted(set(excluded_settings) - {e[0] for e in excluded})
         for key in unknown:
             self.ctx.note("excluded", f"exclusion des réglages sans opération dans la spécification : {key}")
+        for name, count in sorted(getattr(self, "list_query_added", {}).items()):
+            self.ctx.note("inputs", f"paramètre de requête {name} ajouté à {count} lectures de liste (réglages [inputs.list_query] : non déclaré par la description)")
         return kept, excluded
 
     def operation_base(self, raw: dict) -> str | None:
@@ -4114,6 +4172,16 @@ class Generator:
             # Exemple de la spécification incomplet : la liste de la sortie est ajoutée (vide)
             pointer_set(body, output["pointer"], [])
             self.ctx.note("cases", f"{model['name']} : exemple de réponse sans {output['pointer']} : liste vide ajoutée au cas")
+        declared = (self.settings.get("output", {}).get("operations") or {}).get(model["name"]) or {}
+        if isinstance(body, dict) and pagination and declared.get("pointer"):
+            # Liste paginée dont la sortie est déclarée par les réglages ([output.operations]) parce
+            # que la description ne décrit pas une liste à ce pointeur : le cas porte la forme
+            # déclarée (un objet décrit devient la liste d'un élément, toute autre valeur une liste
+            # vide), pas celle de la description
+            listed = pointer_get(body, declared["pointer"])
+            if not isinstance(listed, list):
+                pointer_set(body, declared["pointer"], [listed] if isinstance(listed, dict) else [])
+                self.ctx.note("cases", f"{model['name']} : exemple de réponse dont {declared['pointer']} n'est pas une liste : mis en liste dans le cas ([output.operations])")
         user_errors = model["errors"].get("user_errors")
         if isinstance(body, dict) and user_errors:
             # Réponse réussie d'une mutation GraphQL : aucune erreur d'utilisateur
