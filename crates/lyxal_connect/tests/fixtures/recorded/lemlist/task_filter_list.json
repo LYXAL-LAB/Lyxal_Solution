@@ -1,0 +1,102 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "scope": "contact",
+    "search": "campaign"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v2/tasks/filters",
+    "query": {
+      "scope": "contact",
+      "search": "campaign"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "results": [
+        {
+          "field": "status",
+          "label": "Status",
+          "scope": "task",
+          "type": "enum",
+          "custom": false,
+          "operators": [
+            "is",
+            "is_not",
+            "is_any_of",
+            "is_none_of",
+            "is_empty",
+            "is_not_empty"
+          ],
+          "queryParam": "status",
+          "values": null
+        },
+        {
+          "field": "contactLeadStatus",
+          "label": "Lead status",
+          "scope": "contact",
+          "type": "enum",
+          "custom": false,
+          "operators": [
+            "is",
+            "is_not",
+            "is_any_of",
+            "is_none_of",
+            "is_empty",
+            "is_not_empty"
+          ],
+          "queryParam": null,
+          "values": null
+        }
+      ],
+      "total": 57
+    }
+  },
+  "output": {
+    "filters": [
+      {
+        "field": "status",
+        "label": "Status",
+        "scope": "task",
+        "type": "enum",
+        "custom": false,
+        "operators": [
+          "is",
+          "is_not",
+          "is_any_of",
+          "is_none_of",
+          "is_empty",
+          "is_not_empty"
+        ],
+        "queryParam": "status",
+        "values": null
+      },
+      {
+        "field": "contactLeadStatus",
+        "label": "Lead status",
+        "scope": "contact",
+        "type": "enum",
+        "custom": false,
+        "operators": [
+          "is",
+          "is_not",
+          "is_any_of",
+          "is_none_of",
+          "is_empty",
+          "is_not_empty"
+        ],
+        "queryParam": null,
+        "values": null
+      }
+    ]
+  }
+}

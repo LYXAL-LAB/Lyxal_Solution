@@ -1,0 +1,227 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "campaign_ids": [
+      "cam_123",
+      "cam_456"
+    ],
+    "start_date": "2024-01-07T22:00:00.000Z",
+    "end_date": "2025-07-10T21:59:59.999Z",
+    "send_user": "usr_OcIHizJyIeaDxicQP|email@example.com"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v2/campaigns/stats/batch",
+    "query": {},
+    "body_json": {
+      "campaignIds": [
+        "cam_123",
+        "cam_456"
+      ],
+      "startDate": "2024-01-07T22:00:00.000Z",
+      "endDate": "2025-07-10T21:59:59.999Z",
+      "sendUser": "usr_OcIHizJyIeaDxicQP|email@example.com"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "results": [
+        {
+          "campaignId": "cam_123",
+          "nbLeads": 32,
+          "nbLeadsLaunched": 32,
+          "nbLeadsReached": 32,
+          "nbLeadsOpened": 31,
+          "nbLeadsInteracted": 4,
+          "nbLeadsAnswered": 16,
+          "nbLeadsInterested": 1,
+          "nbLeadsNotInterested": 0,
+          "nbLeadsUnsubscribed": 1,
+          "nbLeadsInterrupted": 1,
+          "messagesSent": 72,
+          "messagesNotSent": 4,
+          "messagesBounced": 0,
+          "delivered": 72,
+          "opened": 47,
+          "clicked": 4,
+          "replied": 16,
+          "invitationAccepted": 0,
+          "meetingBooked": 0,
+          "perChannel": {
+            "email": {
+              "sent": 40,
+              "delivered": 40,
+              "notDelivered": 0,
+              "opened": 32,
+              "clicked": 4,
+              "replied": 1,
+              "bounced": 0,
+              "unsubscribed": 0
+            },
+            "linkedin": {
+              "sent": 32,
+              "delivered": 32,
+              "notDelivered": 4,
+              "opened": 15,
+              "replied": 15,
+              "invitationAccepted": 0,
+              "breakdown": {
+                "sent": {
+                  "messages": 24,
+                  "inMails": 5,
+                  "voiceNotes": 3
+                },
+                "notDelivered": {
+                  "messages": 3,
+                  "inMails": 1,
+                  "voiceNotes": 0
+                }
+              }
+            },
+            "sms": {
+              "sent": 0,
+              "delivered": 0,
+              "notDelivered": 0,
+              "replied": 0
+            },
+            "whatsapp": {
+              "sent": 0,
+              "delivered": 0,
+              "notDelivered": 0,
+              "opened": 0,
+              "replied": 0
+            },
+            "others": {
+              "unsubscribed": 1,
+              "interested": 1,
+              "notInterested": 0
+            }
+          },
+          "steps": [
+            {
+              "index": 1,
+              "sequenceId": "seq_rH5RD3fMkkt2gM3YC",
+              "sequenceStep": 0,
+              "taskType": "linkedinSend",
+              "invited": 0,
+              "invitationAccepted": 0,
+              "sent": 32,
+              "delivered": 32,
+              "opened": 15,
+              "clicked": 0,
+              "replied": 15,
+              "notDelivered": 4,
+              "bounced": 0,
+              "unsubscribed": 1
+            }
+          ]
+        }
+      ],
+      "errors": []
+    }
+  },
+  "output": {
+    "results": [
+      {
+        "campaignId": "cam_123",
+        "nbLeads": 32,
+        "nbLeadsLaunched": 32,
+        "nbLeadsReached": 32,
+        "nbLeadsOpened": 31,
+        "nbLeadsInteracted": 4,
+        "nbLeadsAnswered": 16,
+        "nbLeadsInterested": 1,
+        "nbLeadsNotInterested": 0,
+        "nbLeadsUnsubscribed": 1,
+        "nbLeadsInterrupted": 1,
+        "messagesSent": 72,
+        "messagesNotSent": 4,
+        "messagesBounced": 0,
+        "delivered": 72,
+        "opened": 47,
+        "clicked": 4,
+        "replied": 16,
+        "invitationAccepted": 0,
+        "meetingBooked": 0,
+        "perChannel": {
+          "email": {
+            "sent": 40,
+            "delivered": 40,
+            "notDelivered": 0,
+            "opened": 32,
+            "clicked": 4,
+            "replied": 1,
+            "bounced": 0,
+            "unsubscribed": 0
+          },
+          "linkedin": {
+            "sent": 32,
+            "delivered": 32,
+            "notDelivered": 4,
+            "opened": 15,
+            "replied": 15,
+            "invitationAccepted": 0,
+            "breakdown": {
+              "sent": {
+                "messages": 24,
+                "inMails": 5,
+                "voiceNotes": 3
+              },
+              "notDelivered": {
+                "messages": 3,
+                "inMails": 1,
+                "voiceNotes": 0
+              }
+            }
+          },
+          "sms": {
+            "sent": 0,
+            "delivered": 0,
+            "notDelivered": 0,
+            "replied": 0
+          },
+          "whatsapp": {
+            "sent": 0,
+            "delivered": 0,
+            "notDelivered": 0,
+            "opened": 0,
+            "replied": 0
+          },
+          "others": {
+            "unsubscribed": 1,
+            "interested": 1,
+            "notInterested": 0
+          }
+        },
+        "steps": [
+          {
+            "index": 1,
+            "sequenceId": "seq_rH5RD3fMkkt2gM3YC",
+            "sequenceStep": 0,
+            "taskType": "linkedinSend",
+            "invited": 0,
+            "invitationAccepted": 0,
+            "sent": 32,
+            "delivered": 32,
+            "opened": 15,
+            "clicked": 0,
+            "replied": 15,
+            "notDelivered": 4,
+            "bounced": 0,
+            "unsubscribed": 1
+          }
+        ]
+      }
+    ],
+    "errors": []
+  }
+}

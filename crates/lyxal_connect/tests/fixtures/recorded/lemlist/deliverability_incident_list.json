@@ -1,0 +1,67 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "type": "dnsIssue",
+    "state": "active",
+    "user_id": "usr_Example3Hd8Pv5Rt1",
+    "since": "2026-10-01",
+    "until": "2026-10-31T23:59:59Z",
+    "limit": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/deliverability/incidents",
+    "query": {
+      "type": "dnsIssue",
+      "state": "active",
+      "userId": "usr_Example3Hd8Pv5Rt1",
+      "since": "2026-10-01",
+      "until": "2026-10-31T23:59:59Z",
+      "limit": "1"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "incidents": [
+          {
+            "_id": "dli_A1B2C3D4E5F6G7H8J",
+            "userId": "usr_Example3Hd8Pv5Rt1",
+            "userMailboxId": "usm_FakeQ4Lz7Nb2Xc9Vj",
+            "mailboxEmail": "john@example.com",
+            "type": "dnsIssue",
+            "state": "active",
+            "message": "SPF record missing for example.com\nDMARC record missing for example.com",
+            "openedAt": "2026-10-07T16:23:00.000Z"
+          }
+        ],
+        "total": 1000
+      }
+    }
+  },
+  "output": {
+    "incidents": [
+      {
+        "_id": "dli_A1B2C3D4E5F6G7H8J",
+        "userId": "usr_Example3Hd8Pv5Rt1",
+        "userMailboxId": "usm_FakeQ4Lz7Nb2Xc9Vj",
+        "mailboxEmail": "john@example.com",
+        "type": "dnsIssue",
+        "state": "active",
+        "message": "SPF record missing for example.com\nDMARC record missing for example.com",
+        "openedAt": "2026-10-07T16:23:00.000Z"
+      }
+    ]
+  },
+  "next": {
+    "skip": 1
+  }
+}

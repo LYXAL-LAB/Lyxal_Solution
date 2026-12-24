@@ -2273,5 +2273,79 @@ widget_list = { style = "none" }
             workspace.close()
 
 
+class LotC7Sexies(unittest.TestCase):
+    def test_body_omitted_drops_named_body_properties(self):
+        """[inputs.body_omitted] (lemlist) : propriété de premier niveau du corps d'une opération
+        jamais reprise (adresse de rappel), ni en entrée, ni dans le corps, ni dans le cas ; le
+        schéma partagé n'est pas touché ; propriété absente, exigée ou opération inconnue refusées."""
+        spec = copy.deepcopy(MINIMAL)
+        spec["components"]["schemas"] = {"Widget": {
+            "type": "object",
+            "required": ["name"],
+            "properties": {"name": {"type": "string", "maxLength": 80}, "url": {"type": "string", "example": "https://rappel.example/x"}},
+        }}
+        media = spec["paths"]["/v1/widgets"]["post"]["requestBody"]["content"]["application/json"]
+        media["schema"] = {"$ref": "#/components/schemas/Widget"}
+        media["example"] = {"name": "essai", "url": "https://rappel.example/x"}
+        spec["paths"]["/v1/widgets/{widget_id}"]["put"] = {
+            "tags": ["Widgets"],
+            "summary": "Replace a widget",
+            "parameters": [{"name": "widget_id", "in": "path", "required": True, "schema": {"type": "string"}}],
+            "requestBody": {"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Widget"}}}},
+            "responses": {"200": {"description": "ok", "content": {"application/json": {"schema": {
+                "type": "object", "properties": {"id": {"type": "string"}}}}}}},
+        }
+        base = SETTINGS + 'widget_update = "Remplacer un widget"\n'
+
+        def settings(table: str) -> str:
+            return base.replace("[test]", f"[inputs.body_omitted]\n{table}\n\n[test]")
+
+        workspace = Workspace(spec, settings('"POST /v1/widgets" = ["url"]'))
+        try:
+            self.assertEqual(workspace.run(), 0)
+            operations = workspace.operations()
+            created = operations["widget_create"]
+            self.assertNotIn("url", created["input"]["fields"])
+            self.assertIn("name", created["input"]["fields"])
+            self.assertNotIn("url", created["http"]["body"]["json"])
+            case = json.loads((workspace.cases / "widget_create.json").read_text(encoding="utf-8"))
+            self.assertNotIn("rappel.example", json.dumps(case))
+            # Schéma partagé intact : l'autre opération garde la propriété
+            self.assertIn("url", operations["widget_update"]["input"]["fields"])
+            self.assertIn("[inputs.body_omitted]", (workspace.directory / "coverage.md").read_text(encoding="utf-8"))
+            self.assertEqual(workspace.run("--check"), 0)
+        finally:
+            workspace.close()
+        for table in ('"POST /v1/widgets" = ["absent"]', '"POST /v1/widgets" = ["name"]',
+                      '"DELETE /v1/widgets" = ["url"]', '"GET /v1/widgets" = ["url"]', '"POST /v1/widgets" = []'):
+            workspace = Workspace(spec, settings(table))
+            try:
+                self.assertEqual(workspace.run(), 2, table)
+            finally:
+                workspace.close()
+
+    def test_composite_key_case_carries_parts_and_headers(self):
+        """Cas d'un moyen `composite_key` ([cases] auth) : parties fictives saisies
+        (`credentials.parts`) et en-têtes composés attendus dans la requête de chaque cas."""
+        settings = SETTINGS.replace(
+            "[test]", '[auth]\nentries = [\n    { kind = "composite_key", apply = "composite_key", parts = ["application_id", "api_key"], '
+            'headers = [{ name = "x-essai-application", template = "{application_id}" }, { name = "x-essai-key", template = "{api_key}" }] },\n]\n\n'
+            '[cases]\nauth = "composite_key"\n\n[test]')
+        workspace = Workspace(MINIMAL, settings)
+        try:
+            self.assertEqual(workspace.run(), 0)
+            for path in sorted(workspace.cases.glob("*.json")):
+                case = json.loads(path.read_text(encoding="utf-8"))
+                self.assertEqual(case["connection"], "static", path.name)
+                self.assertEqual(case["auth_mode"], "composite_key", path.name)
+                self.assertEqual(case["credentials"], {"parts": {"application_id": "application-id-essai", "api_key": "api-key-essai"}}, path.name)
+                self.assertEqual(case["request"]["headers"]["x-essai-application"], "application-id-essai", path.name)
+                self.assertEqual(case["request"]["headers"]["x-essai-key"], "api-key-essai", path.name)
+                self.assertNotIn("authorization", case["request"]["headers"], path.name)
+            self.assertEqual(workspace.run("--check"), 0)
+        finally:
+            workspace.close()
+
+
 if __name__ == "__main__":
     unittest.main()

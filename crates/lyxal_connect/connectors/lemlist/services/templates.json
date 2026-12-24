@@ -1,0 +1,330 @@
+{
+  "operations": [
+    {
+      "id": "message_template_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les modèles de message",
+        "en": "List Message Templates"
+      },
+      "input": {
+        "fields": {
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ]
+          },
+          "tags": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "user_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "message-templates"
+        ],
+        "query": {
+          "search": "input.search",
+          "tags": "input.tags",
+          "userIds": "input.user_ids",
+          "page": "input.page",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.limit"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "message_templates"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "message_template_tag_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les étiquettes des modèles de message",
+        "en": "List Message Template Tags"
+      },
+      "input": {
+        "fields": {
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ]
+          },
+          "user_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "message-templates",
+          "tags"
+        ],
+        "query": {
+          "search": "input.search",
+          "userIds": "input.user_ids",
+          "page": "input.page",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.limit"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "tags"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "message_template_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un modèle de message",
+        "en": "Get Message Template"
+      },
+      "input": {
+        "fields": {
+          "template_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "message-templates",
+          "input.template_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "snippet_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les extraits de texte",
+        "en": "List Snippets"
+      },
+      "input": {
+        "fields": {
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ]
+          },
+          "user_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "snippets"
+        ],
+        "query": {
+          "search": "input.search",
+          "userIds": "input.user_ids",
+          "page": "input.page",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.limit"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "snippets"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "snippet_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un extrait de texte",
+        "en": "Get Snippet"
+      },
+      "input": {
+        "fields": {
+          "snippet_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "snippets",
+          "input.snippet_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

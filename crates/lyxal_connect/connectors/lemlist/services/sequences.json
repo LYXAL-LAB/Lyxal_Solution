@@ -1,0 +1,2197 @@
+{
+  "operations": [
+    {
+      "id": "campaign_sequence_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les séquences d'une campagne",
+        "en": "Get Campaign Sequences"
+      },
+      "input": {
+        "fields": {
+          "campaign_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "campaigns",
+          "input.campaign_id",
+          "sequences"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "sequence_step_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter une étape à une séquence",
+        "en": "Add Step to Sequence"
+      },
+      "input": {
+        "fields": {
+          "sequence_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "email",
+                    "manual",
+                    "phone",
+                    "api",
+                    "linkedinVisit",
+                    "linkedinInvite",
+                    "linkedinSend",
+                    "linkedinInMail",
+                    "linkedinVoiceNote",
+                    "linkedinFollow",
+                    "linkedinLikeLastPost",
+                    "linkedinCommentLastPost",
+                    "linkedinEndorse",
+                    "linkedinWithdrawInvitation",
+                    "sendToAnotherCampaign",
+                    "conditional",
+                    "whatsappMessage",
+                    "sms",
+                    "enrichment",
+                    "endSequence"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "index": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "delay": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "subject": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "message": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "alt_message": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "alt_message_premium": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "custom_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 70
+                }
+              }
+            ]
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "manual": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "priority": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    1,
+                    2
+                  ]
+                }
+              }
+            ]
+          },
+          "method": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "GET",
+                    "POST",
+                    "PUT",
+                    "DELETE",
+                    "PATCH"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "condition_key": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "hasEmailAddress",
+                    "hasLinkedinUrl",
+                    "hasPhoneNumber",
+                    "customLeadInfo",
+                    "hasScore",
+                    "emailsOpened",
+                    "emailsClicked",
+                    "emailsUnsubscribed",
+                    "meetingBooked",
+                    "linkedinInviteAccepted",
+                    "linkedinOpened",
+                    "aircallDone",
+                    "linkedinNetworkCheck",
+                    "hasWhatsappAccount"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "delay_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "within",
+                    "waitUntil"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "custom_field": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "custom_operator": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "equal",
+                    "contains",
+                    "empty",
+                    "notEmpty"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "custom_value": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "campaign_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "lead_action": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "continue",
+                    "pause",
+                    "stop"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "end_lead_status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "completed",
+                    "interested",
+                    "notInterested"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "images": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "url",
+                      "options": {
+                        "max_length": 2048
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "videos": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "url",
+                      "options": {
+                        "max_length": 2048
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "skill_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "endorse_any_fallback": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "record_mode": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "manual",
+                    "ai"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "workflow_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "find_email_01",
+                          "find_phone_01",
+                          "verify_01",
+                          "linkedin_01"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sequences",
+          "input.sequence_id",
+          "steps"
+        ],
+        "body": {
+          "json": {
+            "type": "input.type",
+            "index": "input.index",
+            "delay": "input.delay",
+            "subject": "input.subject",
+            "message": "input.message",
+            "altMessage": "input.alt_message",
+            "altMessagePremium": "input.alt_message_premium",
+            "customName": "input.custom_name",
+            "title": "input.title",
+            "manual": "input.manual",
+            "priority": "input.priority",
+            "method": "input.method",
+            "conditionKey": "input.condition_key",
+            "delayType": "input.delay_type",
+            "customField": "input.custom_field",
+            "customOperator": "input.custom_operator",
+            "customValue": "input.custom_value",
+            "campaignId": "input.campaign_id",
+            "leadAction": "input.lead_action",
+            "endLeadStatus": "input.end_lead_status",
+            "images": "input.images",
+            "videos": "input.videos",
+            "skillName": "input.skill_name",
+            "endorseAnyFallback": "input.endorse_any_fallback",
+            "recordMode": "input.record_mode",
+            "workflowIds": "input.workflow_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "sequence_step_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une étape d'une séquence",
+        "en": "Update Sequence Step"
+      },
+      "input": {
+        "fields": {
+          "sequence_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "step_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "email",
+                    "manual",
+                    "phone",
+                    "api",
+                    "linkedinVisit",
+                    "linkedinInvite",
+                    "linkedinSend",
+                    "linkedinInMail",
+                    "linkedinVoiceNote",
+                    "linkedinFollow",
+                    "linkedinLikeLastPost",
+                    "linkedinCommentLastPost",
+                    "linkedinEndorse",
+                    "linkedinWithdrawInvitation",
+                    "sendToAnotherCampaign",
+                    "conditional",
+                    "whatsappMessage",
+                    "sms",
+                    "enrichment",
+                    "endSequence"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "delay": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "subject": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "message": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "alt_message": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "alt_message_premium": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "custom_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 70
+                }
+              }
+            ]
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "manual": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "priority": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    1,
+                    2
+                  ]
+                }
+              }
+            ]
+          },
+          "method": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "GET",
+                    "POST",
+                    "PUT",
+                    "DELETE",
+                    "PATCH"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "condition_key": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "hasEmailAddress",
+                    "hasLinkedinUrl",
+                    "hasPhoneNumber",
+                    "customLeadInfo",
+                    "hasScore",
+                    "emailsOpened",
+                    "emailsClicked",
+                    "emailsUnsubscribed",
+                    "meetingBooked",
+                    "linkedinInviteAccepted",
+                    "linkedinOpened",
+                    "aircallDone",
+                    "linkedinNetworkCheck",
+                    "hasWhatsappAccount"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "delay_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "within",
+                    "waitUntil"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "custom_field": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "custom_operator": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "equal",
+                    "contains",
+                    "empty",
+                    "notEmpty"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "custom_value": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "campaign_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "lead_action": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "continue",
+                    "pause",
+                    "stop"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "end_lead_status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "completed",
+                    "interested",
+                    "notInterested"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "images": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "url",
+                      "options": {
+                        "max_length": 2048
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "videos": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "url",
+                      "options": {
+                        "max_length": 2048
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "skill_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "endorse_any_fallback": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "record_mode": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "manual",
+                    "ai"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "sequences",
+          "input.sequence_id",
+          "steps",
+          "input.step_id"
+        ],
+        "body": {
+          "json": {
+            "type": "input.type",
+            "delay": "input.delay",
+            "subject": "input.subject",
+            "message": "input.message",
+            "altMessage": "input.alt_message",
+            "altMessagePremium": "input.alt_message_premium",
+            "customName": "input.custom_name",
+            "title": "input.title",
+            "manual": "input.manual",
+            "priority": "input.priority",
+            "method": "input.method",
+            "conditionKey": "input.condition_key",
+            "delayType": "input.delay_type",
+            "customField": "input.custom_field",
+            "customOperator": "input.custom_operator",
+            "customValue": "input.custom_value",
+            "campaignId": "input.campaign_id",
+            "leadAction": "input.lead_action",
+            "endLeadStatus": "input.end_lead_status",
+            "images": "input.images",
+            "videos": "input.videos",
+            "skillName": "input.skill_name",
+            "endorseAnyFallback": "input.endorse_any_fallback",
+            "recordMode": "input.record_mode"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "sequence_step_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une étape d'une séquence",
+        "en": "Delete Sequence Step"
+      },
+      "input": {
+        "fields": {
+          "sequence_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "step_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "sequences",
+          "input.sequence_id",
+          "steps",
+          "input.step_id"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/ok",
+        "success": true
+      }
+    },
+    {
+      "id": "step_ab_test_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la variante B d'un test A/B",
+        "en": "Get A/B Test Variant"
+      },
+      "input": {
+        "fields": {
+          "sequence_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "step_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sequences",
+          "input.sequence_id",
+          "steps",
+          "input.step_id",
+          "ab-test"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "step_ab_test_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer la variante B d'un test A/B sur une étape",
+        "en": "Create A/B Test Variant"
+      },
+      "input": {
+        "fields": {
+          "sequence_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "step_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sequences",
+          "input.sequence_id",
+          "steps",
+          "input.step_id",
+          "ab-test"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "step_ab_test_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier la variante B d'un test A/B",
+        "en": "Update A/B Test Variant"
+      },
+      "input": {
+        "fields": {
+          "sequence_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "step_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "subject": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "message": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "alt_message": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "alt_message_premium": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "cc": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "plain_text": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "sequences",
+          "input.sequence_id",
+          "steps",
+          "input.step_id",
+          "ab-test"
+        ],
+        "body": {
+          "json": {
+            "subject": "input.subject",
+            "message": "input.message",
+            "altMessage": "input.alt_message",
+            "altMessagePremium": "input.alt_message_premium",
+            "cc": "input.cc",
+            "plainText": "input.plain_text"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "step_ab_test_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une variante d'un test A/B",
+        "en": "Delete A/B Test Variant"
+      },
+      "input": {
+        "fields": {
+          "sequence_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "step_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "variant": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "A",
+                    "B"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "sequences",
+          "input.sequence_id",
+          "steps",
+          "input.step_id",
+          "ab-test"
+        ],
+        "query": {
+          "variant": "input.variant"
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/ok",
+        "success": true
+      }
+    },
+    {
+      "id": "step_ab_test_winner_select",
+      "effect": "write",
+      "labels": {
+        "fr": "Choisir la variante gagnante d'un test A/B",
+        "en": "Select A/B Test Winner"
+      },
+      "input": {
+        "fields": {
+          "sequence_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "step_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "variant": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "A",
+                    "B"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sequences",
+          "input.sequence_id",
+          "steps",
+          "input.step_id",
+          "ab-test",
+          "winner"
+        ],
+        "body": {
+          "json": {
+            "variant": "input.variant"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "step_branch_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les branches d'une étape conditionnelle",
+        "en": "List Condition Branches"
+      },
+      "input": {
+        "fields": {
+          "sequence_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "step_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sequences",
+          "input.sequence_id",
+          "steps",
+          "input.step_id",
+          "branches"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "step_branch_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter une branche à une étape conditionnelle",
+        "en": "Add Condition Branch"
+      },
+      "input": {
+        "fields": {
+          "sequence_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "step_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "delay_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "within",
+                    "waitUntil"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "delay": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "score_comparator": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "$gte",
+                    "$lt"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "score_threshold": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "email_status_filter": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "deliverable",
+                          "risky",
+                          "undeliverable",
+                          "unverified"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "call_status_filter": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000,
+                  "min_length": 1
+                }
+              }
+            ]
+          },
+          "custom_field": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "custom_operator": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "equal",
+                    "contains",
+                    "empty",
+                    "notEmpty"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "custom_value": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sequences",
+          "input.sequence_id",
+          "steps",
+          "input.step_id",
+          "branches"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "delayType": "input.delay_type",
+            "delay": "input.delay",
+            "scoreComparator": "input.score_comparator",
+            "scoreThreshold": "input.score_threshold",
+            "emailStatusFilter": "input.email_status_filter",
+            "callStatusFilter": "input.call_status_filter",
+            "customField": "input.custom_field",
+            "customOperator": "input.custom_operator",
+            "customValue": "input.custom_value"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "step_branch_reorder",
+      "effect": "write",
+      "labels": {
+        "fr": "Réordonner les branches d'une étape conditionnelle",
+        "en": "Reorder Condition Branches"
+      },
+      "input": {
+        "fields": {
+          "sequence_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "step_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "sequences",
+          "input.sequence_id",
+          "steps",
+          "input.step_id",
+          "branches"
+        ],
+        "body": {
+          "json": {
+            "order": "input.order"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "step_branch_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une branche d'une étape conditionnelle",
+        "en": "Update Condition Branch"
+      },
+      "input": {
+        "fields": {
+          "sequence_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "step_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "branch_sequence_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "delay_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "within",
+                    "waitUntil"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "delay": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "score_comparator": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "$gte",
+                    "$lt"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "score_threshold": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "email_status_filter": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "deliverable",
+                          "risky",
+                          "undeliverable",
+                          "unverified"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "call_status_filter": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000,
+                  "min_length": 1
+                }
+              }
+            ]
+          },
+          "custom_field": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "custom_operator": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "equal",
+                    "contains",
+                    "empty",
+                    "notEmpty"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "custom_value": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "sequences",
+          "input.sequence_id",
+          "steps",
+          "input.step_id",
+          "branches",
+          "input.branch_sequence_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "delayType": "input.delay_type",
+            "delay": "input.delay",
+            "scoreComparator": "input.score_comparator",
+            "scoreThreshold": "input.score_threshold",
+            "emailStatusFilter": "input.email_status_filter",
+            "callStatusFilter": "input.call_status_filter",
+            "customField": "input.custom_field",
+            "customOperator": "input.custom_operator",
+            "customValue": "input.custom_value"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "step_branch_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une branche d'une étape conditionnelle",
+        "en": "Delete Condition Branch"
+      },
+      "input": {
+        "fields": {
+          "sequence_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "step_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "branch_sequence_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "sequences",
+          "input.sequence_id",
+          "steps",
+          "input.step_id",
+          "branches",
+          "input.branch_sequence_id"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/ok",
+        "success": true
+      }
+    },
+    {
+      "id": "step_sender_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'expéditeur imposé d'une étape",
+        "en": "Get Step Sender"
+      },
+      "input": {
+        "fields": {
+          "sequence_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "step_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sequences",
+          "input.sequence_id",
+          "steps",
+          "input.step_id",
+          "sender"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "step_sender_set",
+      "effect": "write",
+      "labels": {
+        "fr": "Imposer un expéditeur à une étape",
+        "en": "Set Step Sender"
+      },
+      "input": {
+        "fields": {
+          "sequence_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "step_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "channel": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "email",
+                                "linkedin",
+                                "whatsapp",
+                                "phone"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "alias": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "sequences",
+          "input.sequence_id",
+          "steps",
+          "input.step_id",
+          "sender"
+        ],
+        "body": {
+          "json": {
+            "userId": "input.user_id",
+            "channel": "input.channel"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "step_sender_remove",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer l'expéditeur imposé d'une étape",
+        "en": "Remove Step Sender"
+      },
+      "input": {
+        "fields": {
+          "sequence_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "step_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "sequences",
+          "input.sequence_id",
+          "steps",
+          "input.step_id",
+          "sender"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

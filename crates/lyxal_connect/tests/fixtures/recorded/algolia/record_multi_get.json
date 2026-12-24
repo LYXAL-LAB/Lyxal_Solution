@@ -1,0 +1,66 @@
+{
+  "connection": "static",
+  "auth_mode": "composite_key",
+  "config": {
+    "app_id": "atelieressai"
+  },
+  "credentials": {
+    "parts": {
+      "application_id": "application-id-essai",
+      "api_key": "api-key-essai"
+    }
+  },
+  "input": {
+    "requests": [
+      {
+        "attributesToRetrieve": [
+          "author",
+          "title",
+          "content"
+        ],
+        "objectID": "product-1",
+        "indexName": "books"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/1/indexes/*/objects",
+    "query": {},
+    "body_json": {
+      "requests": [
+        {
+          "attributesToRetrieve": [
+            "author",
+            "title",
+            "content"
+          ],
+          "objectID": "product-1",
+          "indexName": "books"
+        }
+      ]
+    },
+    "headers": {
+      "x-algolia-application-id": "application-id-essai",
+      "x-algolia-api-key": "api-key-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "message": "Index INDEX_NAME does not exist.",
+      "results": [
+        {}
+      ]
+    }
+  },
+  "output": {
+    "objects": [
+      {}
+    ]
+  }
+}

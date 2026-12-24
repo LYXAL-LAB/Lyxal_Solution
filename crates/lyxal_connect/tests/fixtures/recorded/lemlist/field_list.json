@@ -1,0 +1,133 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/api/fields",
+    "query": {},
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "success": true,
+      "data": {
+        "contact": [
+          {
+            "name": "email",
+            "label": "Email",
+            "type": "text",
+            "source": "default"
+          },
+          {
+            "name": "firstName",
+            "label": "First name",
+            "type": "text",
+            "source": "default"
+          },
+          {
+            "name": "revenue",
+            "label": "Annual Revenue",
+            "type": "number",
+            "source": "custom"
+          },
+          {
+            "name": "tier",
+            "label": "Tier",
+            "type": "select",
+            "source": "custom",
+            "options": [
+              "Gold",
+              "Silver",
+              "Bronze"
+            ]
+          },
+          {
+            "name": "leadStatus",
+            "label": "leadStatus",
+            "type": "text",
+            "source": "crm_synced",
+            "crmField": "hs_lead_status"
+          }
+        ],
+        "company": [
+          {
+            "name": "linkedinUrl",
+            "label": "LinkedIn URL",
+            "type": "text",
+            "source": "default"
+          },
+          {
+            "name": "industry",
+            "label": "Industry",
+            "type": "text",
+            "source": "custom"
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "success": true,
+    "data": {
+      "contact": [
+        {
+          "name": "email",
+          "label": "Email",
+          "type": "text",
+          "source": "default"
+        },
+        {
+          "name": "firstName",
+          "label": "First name",
+          "type": "text",
+          "source": "default"
+        },
+        {
+          "name": "revenue",
+          "label": "Annual Revenue",
+          "type": "number",
+          "source": "custom"
+        },
+        {
+          "name": "tier",
+          "label": "Tier",
+          "type": "select",
+          "source": "custom",
+          "options": [
+            "Gold",
+            "Silver",
+            "Bronze"
+          ]
+        },
+        {
+          "name": "leadStatus",
+          "label": "leadStatus",
+          "type": "text",
+          "source": "crm_synced",
+          "crmField": "hs_lead_status"
+        }
+      ],
+      "company": [
+        {
+          "name": "linkedinUrl",
+          "label": "LinkedIn URL",
+          "type": "text",
+          "source": "default"
+        },
+        {
+          "name": "industry",
+          "label": "Industry",
+          "type": "text",
+          "source": "custom"
+        }
+      ]
+    }
+  }
+}

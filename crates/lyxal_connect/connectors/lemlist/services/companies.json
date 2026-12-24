@@ -1,0 +1,1038 @@
+{
+  "operations": [
+    {
+      "id": "company_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les entreprises",
+        "en": "Get Many Companies"
+      },
+      "input": {
+        "fields": {
+          "ids_or_domains": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "crm_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "sort_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "createdAt"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort_order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "linkedin_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "linkedin_url_sales_nav": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ]
+          },
+          "list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^clt_[a-zA-Z0-9]+$"
+                }
+              }
+            ]
+          },
+          "crm_sync_status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "synced",
+                    "not_synced",
+                    "error",
+                    "searching",
+                    "not_found",
+                    "unique_index_error_company",
+                    "property_doesnt_exist",
+                    "required_field_missing",
+                    "company_already_exists_with_name",
+                    "company_already_exists_with_linkedin_url"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "field_rejection_reason": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "crm_sync_duplicate_company",
+                    "crm_sync_duplicate_company_domain",
+                    "crm_sync_duplicate_company_name",
+                    "crm_sync_invalid_domain",
+                    "crm_sync_shared_domain",
+                    "crm_sync_duplicate_linkedin_url",
+                    "crm_sync_duplicate_linkedin_url_sales_nav",
+                    "crm_sync_invalid_linkedin_url",
+                    "crm_sync_linkedin_url_not_company",
+                    "crm_sync_invalid_url",
+                    "crm_sync_value_oscillating",
+                    "enrichment_company_duplicate_core_signal_id",
+                    "enrichment_company_duplicate_domain",
+                    "enrichment_company_duplicate_linkedin_url",
+                    "enrichment_company_duplicate_linkedin_url_sales_nav",
+                    "enrichment_company_duplicate_name",
+                    "crm_sync_owner_sync_loop",
+                    "crm_sync_unmapped_user",
+                    "crm_sync_value_incompatible",
+                    "crm_sync_unknown_error"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "companies"
+        ],
+        "query": {
+          "idsOrDomains": "input.ids_or_domains",
+          "crmIds": "input.crm_ids",
+          "offset": "input.offset",
+          "sortBy": "input.sort_by",
+          "sortOrder": "input.sort_order",
+          "search": "input.search",
+          "linkedinUrl": "input.linkedin_url",
+          "linkedinUrlSalesNav": "input.linkedin_url_sales_nav",
+          "fields": "input.fields",
+          "limit": "input.limit",
+          "listId": "input.list_id",
+          "crmSyncStatus": "input.crm_sync_status",
+          "fieldRejectionReason": "input.field_rejection_reason"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit",
+        "total": "/total"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "companies"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "company_save",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter ou modifier une entreprise",
+        "en": "Add and update company"
+      },
+      "input": {
+        "fields": {
+          "update_strategy": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "overwrite",
+                    "overwriteIgnoreEmpty",
+                    "fillEmptyOnly"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "domain": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "linkedin_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "linkedin_url_sales_nav": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "company_owner": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "industry": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "location": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "size": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "specialties": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tagline": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "founded_on": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "headquarters": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "picture": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "source": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "crm_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "companies"
+        ],
+        "query": {
+          "updateStrategy": "input.update_strategy"
+        },
+        "body": {
+          "json": {
+            "companyId": "input.company_id",
+            "name": "input.name",
+            "domain": "input.domain",
+            "linkedinUrl": "input.linkedin_url",
+            "linkedinUrlSalesNav": "input.linkedin_url_sales_nav",
+            "companyOwner": "input.company_owner",
+            "industry": "input.industry",
+            "location": "input.location",
+            "size": "input.size",
+            "specialties": "input.specialties",
+            "tagline": "input.tagline",
+            "type": "input.type",
+            "description": "input.description",
+            "foundedOn": "input.founded_on",
+            "headquarters": "input.headquarters",
+            "picture": "input.picture",
+            "source": "input.source",
+            "crmId": "input.crm_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "company_crm_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer des entreprises dans le CRM",
+        "en": "Create Companies in the CRM"
+      },
+      "input": {
+        "fields": {
+          "ids_or_domains": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 10000,
+                  "min_length": 1
+                }
+              }
+            ]
+          },
+          "list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "companies",
+          "crm",
+          "create"
+        ],
+        "body": {
+          "json": {
+            "idsOrDomains": "input.ids_or_domains",
+            "listId": "input.list_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "company_crm_connect",
+      "effect": "write",
+      "labels": {
+        "fr": "Chercher des entreprises dans le CRM et les relier",
+        "en": "Search & Connect Companies in the CRM"
+      },
+      "input": {
+        "fields": {
+          "ids_or_domains": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 10000,
+                  "min_length": 1
+                }
+              }
+            ]
+          },
+          "list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "companies",
+          "crm",
+          "search-and-connect"
+        ],
+        "body": {
+          "json": {
+            "idsOrDomains": "input.ids_or_domains",
+            "listId": "input.list_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "company_list_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les listes d'entreprises",
+        "en": "Get Company Lists"
+      },
+      "input": {
+        "fields": {
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "companies",
+          "lists"
+        ],
+        "query": {
+          "search": "input.search"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "company_list_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une liste d'entreprises",
+        "en": "Create Company List"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 200
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "companies",
+          "lists"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "company_list_entities_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter ou retirer des entreprises d'une liste",
+        "en": "Add or Remove Companies in a List"
+      },
+      "input": {
+        "fields": {
+          "list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^clt_[a-zA-Z0-9]+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "action": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "remove"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "company_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 4096
+                      }
+                    },
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^cpn_[a-zA-Z0-9]+$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "companies",
+          "lists",
+          "input.list_id",
+          "entities"
+        ],
+        "query": {
+          "action": "input.action"
+        },
+        "body": {
+          "json": {
+            "companyIds": "input.company_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "company_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une entreprise",
+        "en": "Get Company"
+      },
+      "input": {
+        "fields": {
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^cpn_[a-zA-Z0-9]+$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "companies",
+          "input.company_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "company_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une entreprise",
+        "en": "Delete Company"
+      },
+      "input": {
+        "fields": {
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^cpn_[a-zA-Z0-9]+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "force": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "companies",
+          "input.company_id"
+        ],
+        "query": {
+          "force": "input.force"
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "company_note_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les notes d'une entreprise",
+        "en": "Get Company Notes"
+      },
+      "input": {
+        "fields": {
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "sort_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "createdAt"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort_order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "companies",
+          "input.company_id",
+          "notes"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "page": "input.page",
+          "sortBy": "input.sort_by",
+          "sortOrder": "input.sort_order"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.limit"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "notes"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "company_note_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une note sur une entreprise",
+        "en": "Create Company Note"
+      },
+      "input": {
+        "fields": {
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "note": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 10000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "companies",
+          "input.company_id",
+          "notes"
+        ],
+        "body": {
+          "json": {
+            "note": "input.note"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

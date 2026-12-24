@@ -1,0 +1,80 @@
+{
+  "connection": "static",
+  "auth_mode": "composite_key",
+  "config": {
+    "app_id": "atelieressai"
+  },
+  "credentials": {
+    "parts": {
+      "application_id": "application-id-essai",
+      "api_key": "api-key-essai"
+    }
+  },
+  "input": {
+    "index_name": "ALGOLIA_INDEX_NAME",
+    "body": [
+      {
+        "objectID": "synonymID",
+        "type": "onewaysynonym",
+        "synonyms": [
+          "vehicle",
+          "auto"
+        ],
+        "input": "car",
+        "word": "car",
+        "corrections": [
+          "vehicle",
+          "auto"
+        ],
+        "placeholder": "<Street>",
+        "replacements": [
+          "street",
+          "st"
+        ]
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/1/indexes/ALGOLIA_INDEX_NAME/synonyms/batch",
+    "query": {},
+    "body_json": [
+      {
+        "objectID": "synonymID",
+        "type": "onewaysynonym",
+        "synonyms": [
+          "vehicle",
+          "auto"
+        ],
+        "input": "car",
+        "word": "car",
+        "corrections": [
+          "vehicle",
+          "auto"
+        ],
+        "placeholder": "<Street>",
+        "replacements": [
+          "street",
+          "st"
+        ]
+      }
+    ],
+    "headers": {
+      "x-algolia-application-id": "application-id-essai",
+      "x-algolia-api-key": "api-key-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

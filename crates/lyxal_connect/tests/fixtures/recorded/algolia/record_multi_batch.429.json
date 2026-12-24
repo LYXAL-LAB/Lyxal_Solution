@@ -1,0 +1,79 @@
+{
+  "connection": "static",
+  "auth_mode": "composite_key",
+  "config": {
+    "app_id": "atelieressai"
+  },
+  "credentials": {
+    "parts": {
+      "application_id": "application-id-essai",
+      "api_key": "api-key-essai"
+    }
+  },
+  "input": {
+    "requests": [
+      {
+        "action": "addObject",
+        "indexName": "contacts",
+        "body": {
+          "name": "Camille Exemple",
+          "company": "Entreprise Exemple",
+          "email": "camille@exemple.test"
+        }
+      },
+      {
+        "action": "addObject",
+        "indexName": "public_contacts",
+        "body": {
+          "name": "Dominique Exemple",
+          "company": "Société Exemple",
+          "email": "dominique@exemple.test"
+        }
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/1/indexes/*/batch",
+    "query": {},
+    "body_json": {
+      "requests": [
+        {
+          "action": "addObject",
+          "indexName": "contacts",
+          "body": {
+            "name": "Camille Exemple",
+            "company": "Entreprise Exemple",
+            "email": "camille@exemple.test"
+          }
+        },
+        {
+          "action": "addObject",
+          "indexName": "public_contacts",
+          "body": {
+            "name": "Dominique Exemple",
+            "company": "Société Exemple",
+            "email": "dominique@exemple.test"
+          }
+        }
+      ]
+    },
+    "headers": {
+      "x-algolia-application-id": "application-id-essai",
+      "x-algolia-api-key": "api-key-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

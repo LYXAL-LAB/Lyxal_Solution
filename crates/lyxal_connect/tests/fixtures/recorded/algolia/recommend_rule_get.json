@@ -1,0 +1,117 @@
+{
+  "connection": "static",
+  "auth_mode": "composite_key",
+  "config": {
+    "app_id": "atelieressai"
+  },
+  "credentials": {
+    "parts": {
+      "application_id": "application-id-essai",
+      "api_key": "api-key-essai"
+    }
+  },
+  "input": {
+    "index_name": "ALGOLIA_INDEX_NAME",
+    "model": "related-products",
+    "object_id": "test-record-123"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/1/indexes/ALGOLIA_INDEX_NAME/related-products/recommend/rules/test-record-123",
+    "query": {},
+    "headers": {
+      "x-algolia-application-id": "application-id-essai",
+      "x-algolia-api-key": "api-key-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "_metadata": {
+        "lastUpdate": "2023-07-04T12:49:15Z"
+      },
+      "objectID": "exemple",
+      "condition": {
+        "filters": "(category:Book OR category:Ebook) AND _tags:published",
+        "context": "mobile",
+        "requestScope": {}
+      },
+      "consequence": {
+        "hide": [
+          {
+            "objectID": "test-record-123"
+          }
+        ],
+        "promote": [
+          {
+            "objectID": "test-record-123",
+            "position": 1
+          }
+        ],
+        "params": {
+          "automaticFacetFilters": [
+            {}
+          ],
+          "filters": "(category:Book OR category:Ebook) AND _tags:published",
+          "optionalFilters": [
+            "category:books<score=1>",
+            "category:-movies<score=1>"
+          ]
+        }
+      },
+      "description": "Boost on-sale items",
+      "enabled": false,
+      "validity": [
+        {
+          "from": 1,
+          "until": 1
+        }
+      ]
+    }
+  },
+  "output": {
+    "_metadata": {
+      "lastUpdate": "2023-07-04T12:49:15Z"
+    },
+    "objectID": "exemple",
+    "condition": {
+      "filters": "(category:Book OR category:Ebook) AND _tags:published",
+      "context": "mobile",
+      "requestScope": {}
+    },
+    "consequence": {
+      "hide": [
+        {
+          "objectID": "test-record-123"
+        }
+      ],
+      "promote": [
+        {
+          "objectID": "test-record-123",
+          "position": 1
+        }
+      ],
+      "params": {
+        "automaticFacetFilters": [
+          {}
+        ],
+        "filters": "(category:Book OR category:Ebook) AND _tags:published",
+        "optionalFilters": [
+          "category:books<score=1>",
+          "category:-movies<score=1>"
+        ]
+      }
+    },
+    "description": "Boost on-sale items",
+    "enabled": false,
+    "validity": [
+      {
+        "from": 1,
+        "until": 1
+      }
+    ]
+  }
+}

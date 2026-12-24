@@ -1,0 +1,147 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "campaign_id": "cam_A1b2C3d4E5f6G7h8M",
+    "user_id": "usr_A1b2C3d4E5f6G7h8N",
+    "channels": [
+      {
+        "type": "whatsapp",
+        "id": "uwa_A1b2C3d4E5f6G7h8Q",
+        "enabled": true
+      },
+      {
+        "type": "email",
+        "id": "usm_A1b2C3d4E5f6G7h8P",
+        "alias": "hello@example.com"
+      }
+    ]
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/api/campaigns/cam_A1b2C3d4E5f6G7h8M/senders/usr_A1b2C3d4E5f6G7h8N",
+    "query": {},
+    "body_json": {
+      "channels": [
+        {
+          "type": "whatsapp",
+          "id": "uwa_A1b2C3d4E5f6G7h8Q",
+          "enabled": true
+        },
+        {
+          "type": "email",
+          "id": "usm_A1b2C3d4E5f6G7h8P",
+          "alias": "hello@example.com"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "campaignId": "cam_A1b2C3d4E5f6G7h8M",
+        "senderStrategy": "random",
+        "espMatching": false,
+        "readOnly": false,
+        "senders": [
+          {
+            "userId": "usr_A1b2C3d4E5f6G7h8K",
+            "name": "John Doe",
+            "email": "john@example.com",
+            "channels": [
+              {
+                "type": "email",
+                "id": "usm_A1b2C3d4E5f6G7h8L",
+                "label": "john@example.com",
+                "alias": "john@example.com",
+                "esp": "google",
+                "diagnostics": []
+              }
+            ],
+            "diagnostics": []
+          },
+          {
+            "userId": "usr_A1b2C3d4E5f6G7h8N",
+            "name": "Jane Smith",
+            "email": "jane@example.com",
+            "channels": [
+              {
+                "type": "email",
+                "id": "usm_A1b2C3d4E5f6G7h8P",
+                "label": "jane@example.com",
+                "alias": "hello@example.com",
+                "esp": "microsoft",
+                "diagnostics": []
+              },
+              {
+                "type": "whatsapp",
+                "id": "uwa_A1b2C3d4E5f6G7h8Q",
+                "label": "+15550100199",
+                "diagnostics": []
+              }
+            ],
+            "diagnostics": []
+          }
+        ],
+        "diagnostics": []
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "campaignId": "cam_A1b2C3d4E5f6G7h8M",
+      "senderStrategy": "random",
+      "espMatching": false,
+      "readOnly": false,
+      "senders": [
+        {
+          "userId": "usr_A1b2C3d4E5f6G7h8K",
+          "name": "John Doe",
+          "email": "john@example.com",
+          "channels": [
+            {
+              "type": "email",
+              "id": "usm_A1b2C3d4E5f6G7h8L",
+              "label": "john@example.com",
+              "alias": "john@example.com",
+              "esp": "google",
+              "diagnostics": []
+            }
+          ],
+          "diagnostics": []
+        },
+        {
+          "userId": "usr_A1b2C3d4E5f6G7h8N",
+          "name": "Jane Smith",
+          "email": "jane@example.com",
+          "channels": [
+            {
+              "type": "email",
+              "id": "usm_A1b2C3d4E5f6G7h8P",
+              "label": "jane@example.com",
+              "alias": "hello@example.com",
+              "esp": "microsoft",
+              "diagnostics": []
+            },
+            {
+              "type": "whatsapp",
+              "id": "uwa_A1b2C3d4E5f6G7h8Q",
+              "label": "+15550100199",
+              "diagnostics": []
+            }
+          ],
+          "diagnostics": []
+        }
+      ],
+      "diagnostics": []
+    }
+  }
+}

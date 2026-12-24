@@ -35,9 +35,10 @@ client d'une application détruit à sa suppression), le
 **lot C7** (connecteurs Procore et Inqom), le **lot C7 bis** (connecteurs Sendcloud, Boxtal
 et Weezevent), le **lot C7 ter** (connecteurs Ringover et iAdvize ; application fermée aux
 nouveaux usages avant la destruction de ses secrets), le **lot C7 quater** (hébergeurs :
-connecteurs Scaleway, Infomaniak et OVHcloud) et le **lot C7 quinquies** (relation client et
+connecteurs Scaleway, Infomaniak et OVHcloud), le **lot C7 quinquies** (relation client et
 communication : connecteurs Agorapulse, Mailjet et Front ; corrections de sortie et de
-pagination de trois connecteurs du lot C7 quater) ; la suite
+pagination de trois connecteurs du lot C7 quater) et le **lot C7 sexies** (prospection et
+recherche : connecteurs lemlist et Algolia) ; la suite
 est dans
 [`ROADMAP.md`](ROADMAP.md). Écrire ou publier un connecteur :
 [`CONNECTORS.md`](CONNECTORS.md).
@@ -1873,6 +1874,132 @@ l'environnement). Essais : `tests/authentifications.test.surql`, `tests/autorisa
 `tests/it/app_close.rs`, `tests/it/oauth.rs`
 (`a_flow_opened_before_its_application_is_closed_concludes_no_connection`).
 
+## Connecteurs du lot C7 sexies : prospection et recherche
+
+Deux connecteurs **générés** par `scripts/connect/generate.py` depuis une description publique,
+lue sans compte, relus (points de `coverage.md` cochés), en version `0.1.0`. Aucun compte n'a été
+créé et aucune API appelée avec une clé : les essais réels viennent à l'étape finale. Un cas
+enregistré par opération (plus un `404` et un `429` par service), rejoué par
+`tests/it/execute.rs` (`recorded_cases_lot_c7_sexies`, groupe propre) ; données et opérations
+déclarées jouées par `tests/connectors/<id>.test.surql`. Libellés français écrits à la
+relecture ; noms et descriptions dans `seeds/connect_i18n.surql` (catégories existantes `crm`,
+`marketing` et `developer`). La description de lemlist ne porte aucune licence : elle n'est
+**pas recopiée** (`[source] download`, empreinte dans `coverage.md`) ; celles d'Algolia, sous
+licence MIT, sont recopiées sans modification avec le texte de la licence
+(`specs/algolia/`). Chaque connecteur a une opération d'essai appelable sans entrée ; `lemlist`
+a un « qui suis-je » (`team_whoami`, écrite à la main : équipe de la clé) ; `algolia`, sans
+OAuth, n'en a pas ; aucun déclencheur. **Aucun** moyen d'authentification ni format déclaré
+nouveau, aucun code Rust d'exécution changé ; deux changements du générateur, sans effet sur
+les autres connecteurs : `[inputs.body_omitted]` (propriété du corps d'une opération jamais
+reprise : adresse de rappel d'une étape de séquence de lemlist) et le cas enregistré d'un moyen
+`composite_key` (parties saisies et en-têtes composés attendus, Algolia).
+
+| Connecteur | Description | Authentification | Opérations | Points propres |
+| :--- | :--- | :--- | :--- | :--- |
+| `lemlist` | OpenAPI 3.0 « lemlist API » 1.0.0 (`developer.lemlist.com/api-reference/openapi/v2.json`, 279 opérations), sans licence | Clé d'API en `Basic`, nom d'utilisateur vide et clé en mot de passe (moyen `basic` : `{ username: "", password: <clé> }`) | 205 dans 14 services, dont le « qui suis-je » `team_whoami` écrit à la main (campagnes 34 ; séquences et étapes 17 ; prospects 19 ; contacts 13 ; entreprises 11 ; boîte de réception 13 ; activités et tâches 8 ; désabonnements 8 ; équipe, utilisateurs et réglages d'envoi 22 ; gabarits 5 ; enrichissement 10 ; agents de signaux 15 ; base de prospection 14 ; délivrabilité 16) ; 75 exclues de la génération, dont 9 dépréciées | 89 lectures dont 4 `POST` qui ne font que lire ; 21 listes par décalage (`offset` ou `skip`, `offset_limit`) ou par page (`page_number`), avec le total rendu quand lemlist le donne ; 29 écritures dont le refus est rendu dans un `2xx` (style `success_code`) ; les autres erreurs lues dans le statut HTTP ; débit déclaré de 10 appels par seconde (20 par 2 secondes par clé chez lemlist) |
+| `algolia` | OpenAPI 3.0 des API Search et Recommend (`specs/bundled/search.yml` et `recommend.yml` du dépôt public `algolia/api-clients-automation`), licence MIT, recopiées | Identifiant de l'application et clé d'API en deux en-têtes `x-algolia-application-id` et `x-algolia-api-key` (moyen `composite_key`) ; adresse `https://{app_id}.algolia.net`, étiquette d'adresse `app_id` (identifiant en minuscules) | 44 dans 7 services (recherche 4 ; enregistrements 9 ; index, réglages et tâches 8 ; synonymes 6 ; règles 6 ; dictionnaires 5 ; recommandations 6) ; 40 exclues, dont 9 dépréciées | 21 lectures dont 10 `POST` qui ne font que lire ; aucune pagination déclarée (les pages se demandent dans le corps : `page`, `hitsPerPage`, `cursor`), réponses de recherche rendues entières ; écritures asynchrones (un `2xx` rend un `taskID`, suivi par `index_task_get`) ; erreurs lues dans le statut HTTP ; débit non publié |
+
+**Relecture « un secret ne passe jamais par une opération »** : pour chaque opération gardée,
+toutes les propriétés des entrées (paramètres et corps, objets imbriqués compris) et des
+réponses `2xx` décrites ont été cherchées, à toute profondeur, sur `key`, `token`, `secret`,
+`passw`, `credential`, `auth`, `sign`, `url`, `webhook`, `code`, `hook`, puis chaque
+correspondance relue dans la description. Exclues pour cette raison : lemlist — les
+3 opérations des webhooks (la création reçoit le secret de signature, la liste rend les
+adresses de rappel), `GET /team` (rend les webhooks de l'équipe : remplacée par `team_whoami`,
+qui ne rend que l'identifiant et le nom), les 3 opérations des comptes d'envoi (mots de passe
+SMTP et IMAP), les 2 de la connexion d'un fournisseur d'enrichissement (clé d'API du
+fournisseur), les 3 de l'export des statistiques d'une campagne (jeton de téléchargement et
+adresse signée), les 3 des appels (adresses signées de l'enregistrement et de la
+transcription), la création, la lecture et la modification d'un brouillon (adresses signées
+des pièces jointes) ; Algolia — les 6 opérations des clés d'API (`/1/keys` : clé rendue ou
+reçue dans le chemin), le journal des requêtes (`GET /1/logs` : en-têtes, corps et adresses IP
+des appelants), les 3 méthodes des bibliothèques clientes qui reçoivent ou rendent une clé.
+**Adresses de rappel non reprises** dans des opérations gardées de lemlist : paramètre
+`webhookUrl` des enrichissements (`[inputs] query_omitted` ; le résultat se lit par
+`enrichment_get`) et propriété `url` d'une étape de séquence (`[inputs.body_omitted]` : une
+étape de type `api` ne se crée donc pas par le connecteur). Correspondances gardées après
+relecture : adresses publiques (profils LinkedIn, sites, logos), `leadUrl` (adresse de l'API
+sans jeton), codes de diagnostic, identifiants nommés `key` (branches, statuts), signatures de
+courriel (texte), `userToken` d'Algolia (identifiant pseudonyme d'un visiteur pour les
+statistiques, pas un moyen d'accès).
+
+**Refus rendus dans une réponse 2xx** (lemlist ; Algolia n'en a pas : un lot échoue en entier
+en `4xx`) : 29 écritures déclarent le style `success_code` — `ok` faux (15 : envois de la
+boîte de réception, suppressions d'étape, de branche, d'essai A/B et de transcription, mise
+en route et import de prospects, étiquettes d'une conversation, échauffement), `success` faux
+(11 : contacts, entreprises et champs du CRM, brouillon supprimé), signal extérieur ignoré
+(`status` autre que `processed`), limites d'envoi dont un compte au moins a échoué (`failed`
+autre que 0 ; les comptes réussis sont modifiés), prospect resté en pause après une reprise
+(`isPaused` vrai) — rendues en `CONNECT_REMOTE_REJECTED`, jamais reprises. `campaign_step_skip`
+n'en est pas (`skipped` faux : étape déjà passée, rien à faire). Les opérations dont le `2xx`
+porte **un résultat par élément** sans résultat d'ensemble sont exclues (invitations de
+l'équipe, enrichissement en masse, recherche de contacts par entreprise, étape passée pour
+plusieurs prospects, fusions par lots) : besoin signalé (ROADMAP).
+
+Autres exclusions : lemlist — achat de noms de domaine et de boîtes (6, facturation du
+compte), vues et tableaux de bord de l'application (17), doublons (5, bêta fermée), exports en
+fichier CSV (5 ; les listes JSON équivalentes sont gardées, sauf celle des contacts désabonnés), variables personnalisées d'un
+prospect (3 : paramètres de requête à noms libres, qu'aucune liaison déclarée ne porte),
+2 opérations en bêta sans réponse décrite, `DELETE /campaigns/{campaignId}/leads/` (aucun
+prospect désigné par la description), 9 opérations dépréciées et l'envoi d'un message vocal
+(multipart) ; Algolia — sources IP autorisées (4, sécurité du compte), 4 requêtes libres et
+13 autres méthodes des bibliothèques clientes (`x-helper`, pas des points de l'API),
+9 opérations dépréciées (grappes multi-applications). **Périmètre d'Algolia** : API Search et
+Recommend, servies par le même hôte de l'application ; les API Analytics, A/B Testing,
+Insights, Query Suggestions, Personalization, Ingestion, Monitoring et Composition (autres
+hôtes ou régions) sont reportées.
+
+Sorties et listes relues une à une : lemlist — 4 lectures d'un objet que le générateur
+réduisait à un tableau interne rendues entières (`campaign_check_list`, `campaign_stats_get`,
+`step_ab_test_get`, `user_sending_settings_get`), 4 réponses gardées entières pour ne rien
+perdre (`signal_agent_history_list`, recherches de la base de prospection, statistiques de
+plusieurs campagnes et leurs erreurs par campagne), tableau désigné pour 2 listes
+(`inbox_message_list`, `deliverability_incident_list`), 6 paginations écrites (décalage `skip`
+que le générateur ne reconnaît pas, totaux) ; export des prospects d'une campagne demandé en
+JSON par défaut ; Algolia — recherches de synonymes, de règles, de dictionnaire et de valeurs
+de facette et liste des index rendues entières (`nbHits`, `nbPages`).
+
+Écritures marquées sensibles : toutes les suppressions, et en plus — lemlist (28 nommées) :
+envois de la boîte de réception (courriel, LinkedIn, WhatsApp, SMS), démarrage d'une campagne,
+création et import de prospects, enrichissements et signaux facturés en crédits, écritures
+dans le CRM relié, désabonnements, étape passée, limites d'envoi ; Algolia (12 nommées) :
+lots d'enregistrements, de règles, de synonymes et de dictionnaire, vidages, copie ou
+déplacement d'un index, réglages d'un index, suppression par filtre.
+
+Points **à confirmer aux essais réels** : lemlist — `Basic` à nom d'utilisateur vide (accepté
+par la route de création d'une connexion et par le moyen `basic` à la lecture du code, non
+exercé par un essai), barre oblique finale de `/campaigns/{id}/leads/` et de
+`/campaigns/{id}/schedules/` (gardée comme la description l'écrit, `[paths] trailing_slash`), forme de `campaign_list` (tableau, ou objet avec
+`version=v2`), fin des listes sans total, débit, `lead_resume` (réponse en tableau, pointeur
+`/0/isPaused`) ; Algolia — identifiant de l'application en minuscules dans l'hôte, segment
+littéral `*` des chemins (`/1/indexes/*/queries`), hôtes de repli `-dsn` et `-1` à `-3` non
+déclarés, débit. Textes sans longueur déclarée bornés à 4 096 caractères par le générateur
+(message d'un courriel de lemlist), comme aux lots précédents.
+
+## Décisions prises au lot C7 sexies, absentes du plan (validées par le CTO le 2026-12-24 (délégation))
+
+| Point | Décision |
+| :--- | :--- |
+| Périmètre du lot | Deux connecteurs livrés (lemlist, Algolia), les deux reportés du lot C7 quinquies |
+| Catégories | Aucune catégorie nouvelle : `crm` et `marketing` (lemlist), `developer` (Algolia) |
+| Générateur, `[inputs.body_omitted]` | Propriétés de premier niveau du corps d'une opération jamais reprises (`"MÉTHODE /chemin" = ["propriété"]`), ni en entrée, ni dans le corps, ni dans le cas ; schéma partagé intact ; propriété absente ou exigée, opération inconnue ou sans corps objet refusées ; essai unitaire ; aucun autre connecteur concerné |
+| Générateur, cas d'une clé composée | Cas d'un moyen `composite_key` (`[cases] auth`) : parties fictives `credentials.parts` et en-têtes composés attendus dans la requête ; essai unitaire ; aucun connecteur livré n'avait de cas généré pour ce moyen |
+| lemlist, moyen | `basic` à nom d'utilisateur vide, sans format nouveau (à confirmer aux essais réels) |
+| lemlist, « qui suis-je » | `team_whoami` écrite à la main (identifiant et nom de l'équipe) ; `GET /team` générée exclue (adresses de rappel des webhooks) |
+| lemlist, adresses de rappel | `webhookUrl` des enrichissements et `url` d'une étape de séquence non reprises : lemlist y enverrait des données hors de Lyxal, et l'adresse peut porter des identifiants |
+| lemlist, refus dans un 2xx | 29 écritures en `success_code` ; opérations à résultat par élément exclues plutôt qu'annoncées réussies |
+| lemlist, variables d'un prospect | 3 opérations exclues : paramètres de requête à noms libres, aucune liaison déclarée |
+| lemlist, téléphone | Entrées `phone` en texte libre (`[inputs] plain`) : l'exemple de lemlist (« +33 123456789 ») est refusé par la règle `phone` du Core |
+| lemlist, barre oblique finale | Gardée pour les deux chemins que la description écrit avec elle (`[paths] trailing_slash`, `http.trailing_slash` de trois opérations) |
+| lemlist, export des prospects | `format` à `json` par défaut ; un appelant qui demande `csv` reçoit un texte |
+| lemlist, achats et affichage | Achat de noms de domaine et de boîtes, vues et tableaux de bord exclus (hors du périmètre) |
+| Algolia, périmètre | API Search et Recommend (même hôte) ; les autres API reportées |
+| Algolia, adresse | Étiquette `app_id` (source `config`, `^[a-z0-9]{4,32}$`), suffixe d'hôte `algolia.net` ; l'identifiant est aussi une partie de la clé composée (en-tête) |
+| Algolia, clés et journal | Clés d'API, journal des requêtes et sources IP autorisées exclus |
+| Algolia, corps libres | Recherches et enregistrements à corps libre (`input.body`), bornés à 65 536 octets ; pages demandées dans le corps par l'appelant |
+| Exemples des cas | Noms, adresses et identifiants de messages d'exemple remplacés (`[cases.replace]` : 11 textes pour lemlist, 7 pour Algolia) |
+| Signalé, rien d'écrit | Lecture d'un résultat par élément dans un `2xx` ; paramètres de requête à noms libres ; pagination par un numéro de page ou un curseur porté dans le corps |
+
 ## Connecteurs du lot C7 quinquies : relation client et communication
 
 Trois connecteurs **générés** par `scripts/connect/generate.py` depuis une description publique,
@@ -1968,8 +2095,6 @@ Services étudiés au lot C7 quinquies **reportés** (ROADMAP, « Compléments d
 | Mention | Documentation de l'API (`dev.mention.com`) en pages HTML ; aucune description lisible par machine |
 | Batch | Documentation en pages GitBook (Markdown) ; aucune description OpenAPI publiée |
 | Livestorm | Description servie par fragments dans chaque page de la référence (ReadMe), le téléchargement entier répond `404` ; corps au format JSON:API (même réglage du générateur à écrire que pour Ankorstore) |
-| lemlist | Description OpenAPI 3.0 publique (`developer.lemlist.com/api-reference/openapi/v2.json`, 279 opérations), authentification `Basic` à identifiant vide et clé d'API en mot de passe : à vérifier que le moyen `basic` (ou `composite_key` en Base64) le porte ; non fait à ce lot (taille de la relecture) |
-| Algolia | Descriptions OpenAPI sous licence MIT (dépôt `algolia/api-clients-automation`, recopiables), API Search de 78 opérations ; hôte `{appId}.algolia.net` (étiquette d'adresse) et deux en-têtes (`x-algolia-application-id`, `x-algolia-api-key` : `composite_key`) : faisable avec les moyens existants, non fait à ce lot (clés d'API gérées par l'API elle-même, à exclure à la relecture) |
 | Agorapulse, compléments | Médias d'une publication (adresse de téléversement signée : chemin Rust à écrire) ; webhooks `PUBLISHING_POST` et `INBOX_ITEM` (signature HMAC-SHA256 dans `X-Hook-Signature`, vérifiable par la vérification `hmac` existante) : la description ne décrit aucun point d'abonnement, déclencheur à écrire quand la forme est connue |
 | Mailjet, compléments | Webhooks d'événements (`eventcallbackurl`) : abonnement à tenir en Rust comme `brevo_webhook` (adresse de rappel portant le secret) ; Parse API ; Content API (`openapi-passport.yaml` : gabarits et images, jetons d'accès à exclure, envois multipart) ; API SMS (autre hôte, jeton Bearer) ; import CSV (API DATA) ; vérification de liste ; région des États-Unis en étiquette d'adresse ; déclencheurs par interrogation (`message_list`, `contact_list`) |
 | Front, compléments | Pièces jointes (multipart) et téléchargements binaires ; exports d'activité ; création et modification d'un canal ; API des canaux d'application (`channel-api`) et des modules d'extension ; webhooks d'application et de règle (signature `X-Front-Signature`) ; déclencheur par interrogation des événements (`event_list`) |
@@ -2005,7 +2130,7 @@ description recopiée dans le dépôt ; un lot propre doit les relire une à une
 
 | Point | Décision |
 | :--- | :--- |
-| Périmètre du lot | Trois connecteurs livrés (Agorapulse, Mailjet, Front) sur dix services étudiés ; Aircall, Crisp, Mention et Batch n'ont aucune description lisible par machine, Livestorm demande un réglage JSON:API, lemlist et Algolia sont faisables et reportés |
+| Périmètre du lot | Trois connecteurs livrés (Agorapulse, Mailjet, Front) sur dix services étudiés ; Aircall, Crisp, Mention et Batch n'ont aucune description lisible par machine, Livestorm demande un réglage JSON:API, lemlist et Algolia sont livrés au lot C7 sexies |
 | Catégories | Aucune catégorie nouvelle : `marketing` et `communication` (Agorapulse), `email` et `marketing` (Mailjet), `communication` (Front) |
 | Corrections du lot C7 quater | Faites par les réglages des trois connecteurs, versions gardées en `0.1.0` ; heuristiques du générateur **non changées** (leur correction change d'autres connecteurs) : défaut transversal inscrit en ROADMAP |
 | Générateur, cas d'une liste déclarée | Quand `[output.operations]` déclare le pointeur d'une liste paginée et que l'exemple de réponse n'y porte pas une liste (Infomaniak : `data` booléen), le cas enregistré y met une liste (l'objet d'exemple, sinon vide), noté dans le rapport ; essai unitaire ; aucun autre connecteur concerné |

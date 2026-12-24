@@ -1,0 +1,1711 @@
+{
+  "operations": [
+    {
+      "id": "campaign_signal_trigger_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter un agent de signaux comme déclencheur d'une campagne",
+        "en": "Add Signal Agent Trigger"
+      },
+      "input": {
+        "fields": {
+          "campaign_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "watch_list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "campaigns",
+          "input.campaign_id",
+          "triggers",
+          "watch-lists"
+        ],
+        "body": {
+          "json": {
+            "watchListId": "input.watch_list_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "campaign_signal_trigger_remove",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer un agent de signaux des déclencheurs d'une campagne",
+        "en": "Remove Signal Agent Trigger"
+      },
+      "input": {
+        "fields": {
+          "campaign_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "watch_list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "campaigns",
+          "input.campaign_id",
+          "triggers",
+          "watch-lists",
+          "input.watch_list_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "signal_agent_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les agents de signaux",
+        "en": "List Signal Agents"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "watchlist"
+        ],
+        "query": {
+          "page": "input.page",
+          "limit": "input.limit",
+          "type": "input.type",
+          "status": "input.status"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.limit"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "watchlist"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "signal_agent_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un agent de signaux",
+        "en": "Create Signal Agent"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "companyIsHiring",
+                    "companyRaisedFunds",
+                    "recruitmentCampaign",
+                    "newHire",
+                    "companyEmployeeVisitedMyWebsite",
+                    "customSignals",
+                    "competitorConnections",
+                    "competitorReactions",
+                    "warmIntros",
+                    "technologyChange",
+                    "linkedinPeopleProfile",
+                    "linkedinCompanyProfile",
+                    "mergersAcquisitions",
+                    "promotion",
+                    "linkedinKeywords",
+                    "republishedJobOffers",
+                    "externalSignalContact",
+                    "externalSignalCompany",
+                    "buyingIntent",
+                    "newProductLaunch",
+                    "companyAward",
+                    "newPartnership",
+                    "newOffice",
+                    "closingOffice",
+                    "costCutting",
+                    "outagesAndSecurityBreaches",
+                    "lawsuitsAndLegalIssues",
+                    "githubStargazer",
+                    "linkedinProfileViews",
+                    "companyRunningAds",
+                    "marketExpansion",
+                    "personBuyingIntent",
+                    "forecastedIpo",
+                    "forecastedAcquisition",
+                    "forecastedFunding",
+                    "jobPostBuyerIntent",
+                    "eventAttendees"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "filters": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "filterId": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "title",
+                                      "description",
+                                      "location",
+                                      "visitLocation",
+                                      "website",
+                                      "pagesTracked",
+                                      "minVisitDuration",
+                                      "minPageViewed",
+                                      "internalTraffic",
+                                      "linkedinUrls",
+                                      "linkedinProfileUrls",
+                                      "trackedRoles",
+                                      "companyLinkedinUrls",
+                                      "companyNames",
+                                      "companyLocation",
+                                      "companyIndustries",
+                                      "companySizes",
+                                      "maxIdentificationsPerDay",
+                                      "excludedVisitorIps",
+                                      "reactionTypes",
+                                      "linkedinTopics",
+                                      "bomboraTopics",
+                                      "watcherWatchKey",
+                                      "questions",
+                                      "fundraisingMinAmount",
+                                      "fundraisingMaxAmount",
+                                      "fundraisingInvestmentTypes",
+                                      "fundraisingInvestors",
+                                      "technologies",
+                                      "detectionMode",
+                                      "technologyConfidence",
+                                      "maDealTypes",
+                                      "maMinAmount",
+                                      "persona",
+                                      "customPersonaTitles",
+                                      "externalSignalFieldMapping",
+                                      "externalSignalCustomFieldMapping",
+                                      "seniority",
+                                      "crmListIds",
+                                      "minJobCount",
+                                      "timeframe",
+                                      "githubRepoUrls",
+                                      "githubEventTypes",
+                                      "linkedinProfileViewsUserIds",
+                                      "adPlatforms",
+                                      "adFormats",
+                                      "adTargetCountries",
+                                      "adSearchTerms",
+                                      "targetMarkets",
+                                      "originMarkets",
+                                      "expansionStages",
+                                      "expansionSignalStrengths",
+                                      "allowUnknownIndustry",
+                                      "includeRelatedIndustries",
+                                      "minOverlapMonths",
+                                      "includeCurrentCompanies",
+                                      "personIntentTopics",
+                                      "lookbackDays",
+                                      "jobPostTopics",
+                                      "jobPostConfidence",
+                                      "jobPostWindowDays",
+                                      "companyMinEmployees",
+                                      "companyMaxEmployees",
+                                      "eventUrls"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "in": {
+                              "pipeline": [
+                                {
+                                  "rule": "array"
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "allowed_types",
+                                        "options": {
+                                          "allowed_types": [
+                                            "object",
+                                            "string"
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "out": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_of_strings",
+                                  "options": {
+                                    "allow_empty": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "emoji": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "segment_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "all"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "signal_processing_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "manual",
+                    "create_opportunity",
+                    "push_to_campaign"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "signal_opportunity_template": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "ownerType": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "contact_owner",
+                                "specific_owner"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "ownerId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "email",
+                                "phone",
+                                "linkedinSend",
+                                "whatsappMessage",
+                                "manual"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "priority": {
+                        "pipeline": [
+                          {
+                            "rule": "enum_any",
+                            "options": {
+                              "allowed_values": [
+                                0,
+                                1,
+                                2
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "data": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "title": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "subject": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "emailTemplateId": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "message": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "persona_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "campaign_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "activate": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "watchlist"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "type": "input.type",
+            "filters": "input.filters",
+            "emoji": "input.emoji",
+            "segmentType": "input.segment_type",
+            "signalProcessingType": "input.signal_processing_type",
+            "signalOpportunityTemplate": "input.signal_opportunity_template",
+            "personaId": "input.persona_id",
+            "campaignId": "input.campaign_id",
+            "activate": "input.activate"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "signal_agent_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un agent de signaux",
+        "en": "Update Signal Agent"
+      },
+      "input": {
+        "fields": {
+          "watch_list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filters": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "filterId": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "title",
+                                      "description",
+                                      "location",
+                                      "visitLocation",
+                                      "website",
+                                      "pagesTracked",
+                                      "minVisitDuration",
+                                      "minPageViewed",
+                                      "internalTraffic",
+                                      "linkedinUrls",
+                                      "linkedinProfileUrls",
+                                      "trackedRoles",
+                                      "companyLinkedinUrls",
+                                      "companyNames",
+                                      "companyLocation",
+                                      "companyIndustries",
+                                      "companySizes",
+                                      "maxIdentificationsPerDay",
+                                      "excludedVisitorIps",
+                                      "reactionTypes",
+                                      "linkedinTopics",
+                                      "bomboraTopics",
+                                      "watcherWatchKey",
+                                      "questions",
+                                      "fundraisingMinAmount",
+                                      "fundraisingMaxAmount",
+                                      "fundraisingInvestmentTypes",
+                                      "fundraisingInvestors",
+                                      "technologies",
+                                      "detectionMode",
+                                      "technologyConfidence",
+                                      "maDealTypes",
+                                      "maMinAmount",
+                                      "persona",
+                                      "customPersonaTitles",
+                                      "externalSignalFieldMapping",
+                                      "externalSignalCustomFieldMapping",
+                                      "seniority",
+                                      "crmListIds",
+                                      "minJobCount",
+                                      "timeframe",
+                                      "githubRepoUrls",
+                                      "githubEventTypes",
+                                      "linkedinProfileViewsUserIds",
+                                      "adPlatforms",
+                                      "adFormats",
+                                      "adTargetCountries",
+                                      "adSearchTerms",
+                                      "targetMarkets",
+                                      "originMarkets",
+                                      "expansionStages",
+                                      "expansionSignalStrengths",
+                                      "allowUnknownIndustry",
+                                      "includeRelatedIndustries",
+                                      "minOverlapMonths",
+                                      "includeCurrentCompanies",
+                                      "personIntentTopics",
+                                      "lookbackDays",
+                                      "jobPostTopics",
+                                      "jobPostConfidence",
+                                      "jobPostWindowDays",
+                                      "companyMinEmployees",
+                                      "companyMaxEmployees",
+                                      "eventUrls"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "in": {
+                              "pipeline": [
+                                {
+                                  "rule": "array"
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "allowed_types",
+                                        "options": {
+                                          "allowed_types": [
+                                            "object",
+                                            "string"
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "out": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_of_strings",
+                                  "options": {
+                                    "allow_empty": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "emoji": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "signal_processing_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "manual",
+                    "create_opportunity",
+                    "push_to_campaign"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "persona_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "activate": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "watchlist"
+        ],
+        "body": {
+          "json": {
+            "watchListId": "input.watch_list_id",
+            "name": "input.name",
+            "filters": "input.filters",
+            "emoji": "input.emoji",
+            "signalProcessingType": "input.signal_processing_type",
+            "personaId": "input.persona_id",
+            "activate": "input.activate"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "signal_agent_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un agent de signaux",
+        "en": "Delete Signal Agent"
+      },
+      "input": {
+        "fields": {
+          "watch_list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "watchlist"
+        ],
+        "query": {
+          "watchListId": "input.watch_list_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "signal_agent_crm_list_monitor",
+      "effect": "write",
+      "labels": {
+        "fr": "Surveiller des listes du CRM par un agent de signaux",
+        "en": "Monitor CRM Lists with a Signal Agent"
+      },
+      "input": {
+        "fields": {
+          "watch_list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "crm_list_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 500,
+                  "min_length": 1
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "watchlist",
+          "crm-lists"
+        ],
+        "body": {
+          "json": {
+            "watchListId": "input.watch_list_id",
+            "crmListIds": "input.crm_list_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "signal_filter_value_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Compléter les valeurs d'un filtre de signaux",
+        "en": "Autocomplete filter values"
+      },
+      "input": {
+        "fields": {
+          "filter_id": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "title",
+                    "description",
+                    "location",
+                    "visitLocation",
+                    "website",
+                    "pagesTracked",
+                    "minVisitDuration",
+                    "minPageViewed",
+                    "internalTraffic",
+                    "linkedinUrls",
+                    "companyLinkedinUrls",
+                    "companyNames",
+                    "companyLocation",
+                    "companyIndustries",
+                    "companySizes",
+                    "maxIdentificationsPerDay",
+                    "excludedVisitorIps",
+                    "reactionTypes",
+                    "linkedinTopics",
+                    "bomboraTopics",
+                    "watcherWatchKey",
+                    "questions",
+                    "fundraisingMinAmount",
+                    "fundraisingMaxAmount",
+                    "fundraisingInvestmentTypes",
+                    "fundraisingInvestors",
+                    "technologies",
+                    "detectionMode",
+                    "technologyConfidence",
+                    "maDealTypes",
+                    "maMinAmount",
+                    "persona",
+                    "customPersonaTitles",
+                    "externalSignalFieldMapping",
+                    "externalSignalCustomFieldMapping",
+                    "seniority",
+                    "crmListIds",
+                    "minJobCount",
+                    "timeframe",
+                    "linkedinProfileViewsUserIds",
+                    "adPlatforms",
+                    "adFormats",
+                    "adTargetCountries",
+                    "adSearchTerms",
+                    "targetMarkets",
+                    "originMarkets",
+                    "expansionStages",
+                    "expansionSignalStrengths",
+                    "personIntentTopics",
+                    "lookbackDays",
+                    "jobPostTopics",
+                    "jobPostConfidence",
+                    "jobPostWindowDays",
+                    "companyMinEmployees",
+                    "companyMaxEmployees"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 3,
+                  "max_length": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "watchlist",
+          "filter-values"
+        ],
+        "query": {
+          "filterId": "input.filter_id",
+          "type": "input.type",
+          "query": "input.query"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "signal_filter_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les filtres permis par type de signal",
+        "en": "List allowed filters per signal type"
+      },
+      "input": {
+        "fields": {
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "companyIsHiring",
+                    "companyRaisedFunds",
+                    "recruitmentCampaign",
+                    "newHire",
+                    "companyEmployeeVisitedMyWebsite",
+                    "customSignals",
+                    "competitorConnections",
+                    "competitorReactions",
+                    "warmIntros",
+                    "technologyChange",
+                    "linkedinPeopleProfile",
+                    "linkedinCompanyProfile",
+                    "mergersAcquisitions",
+                    "promotion",
+                    "linkedinKeywords",
+                    "republishedJobOffers",
+                    "externalSignalContact",
+                    "externalSignalCompany",
+                    "buyingIntent",
+                    "newProductLaunch",
+                    "companyAward",
+                    "newPartnership",
+                    "newOffice",
+                    "closingOffice",
+                    "costCutting",
+                    "outagesAndSecurityBreaches",
+                    "lawsuitsAndLegalIssues",
+                    "githubStargazer",
+                    "linkedinProfileViews",
+                    "companyRunningAds",
+                    "marketExpansion",
+                    "personBuyingIntent",
+                    "forecastedIpo",
+                    "forecastedAcquisition",
+                    "forecastedFunding",
+                    "jobPostBuyerIntent",
+                    "eventAttendees"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "watchlist",
+          "filters"
+        ],
+        "query": {
+          "type": "input.type"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "signal_agent_history_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister l'historique de configuration d'un agent de signaux",
+        "en": "Get Signal Agent configuration history"
+      },
+      "input": {
+        "fields": {
+          "watch_list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "watchlist",
+          "history"
+        ],
+        "query": {
+          "watchListId": "input.watch_list_id",
+          "page": "input.page",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.limit",
+        "items": "/data"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "signal_type_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les types de signaux disponibles",
+        "en": "List available signal types"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "watchlist",
+          "library"
+        ]
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "library"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "signal_profile_view_member_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les membres suivis pour les vues de profil LinkedIn",
+        "en": "List LinkedIn profile views members"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "watchlist",
+          "linkedin-profile-views",
+          "members"
+        ]
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "members"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "signal_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les signaux des agents",
+        "en": "Get Signal Agent signals"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "sort_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "receivedAt",
+                    "createdAt"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort_order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "received_at_from": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "received_at_to": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "watch_list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "watchlist",
+          "signals"
+        ],
+        "query": {
+          "page": "input.page",
+          "limit": "input.limit",
+          "sortBy": "input.sort_by",
+          "sortOrder": "input.sort_order",
+          "type": "input.type",
+          "status": "input.status",
+          "receivedAtFrom": "input.received_at_from",
+          "receivedAtTo": "input.received_at_to",
+          "watchListId": "input.watch_list_id"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.limit"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "signals"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "signal_mark",
+      "effect": "write",
+      "labels": {
+        "fr": "Marquer des signaux comme traités ou ignorés",
+        "en": "Mark signals handled or ignored"
+      },
+      "input": {
+        "fields": {
+          "signal_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000,
+                  "min_length": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "handled",
+                    "ignored"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "reason": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "watchlist",
+          "signals"
+        ],
+        "body": {
+          "json": {
+            "signalIds": "input.signal_ids",
+            "status": "input.status",
+            "reason": "input.reason"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "external_signal_push",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer des signaux extérieurs à un agent",
+        "en": "Push external signals"
+      },
+      "input": {
+        "fields": {
+          "watch_list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "contact": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "linkedinUrl": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "email": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "firstName": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "lastName": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "company": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "domain": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "linkedinUrl": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "custom_fields": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "watchlist",
+          "input.watch_list_id",
+          "external-signals"
+        ],
+        "body": {
+          "json": {
+            "contact": "input.contact",
+            "company": "input.company",
+            "customFields": "input.custom_fields"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "processed"
+      }
+    }
+  ]
+}

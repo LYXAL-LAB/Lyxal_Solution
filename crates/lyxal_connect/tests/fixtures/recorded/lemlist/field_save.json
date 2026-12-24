@@ -1,0 +1,71 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "entity": "contact",
+    "name": "annualRevenue",
+    "type": "number",
+    "label": "Annual revenue"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/fields",
+    "query": {},
+    "body_json": {
+      "entity": "contact",
+      "name": "annualRevenue",
+      "type": "number",
+      "label": "Annual revenue"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "success": true,
+      "data": {
+        "entity": "contact",
+        "name": "tier",
+        "label": "Tier",
+        "type": "select",
+        "source": "custom",
+        "options": [
+          "Platinum",
+          "Silver",
+          "Iron"
+        ],
+        "created": false,
+        "updated": true,
+        "changes": [
+          "options"
+        ]
+      }
+    }
+  },
+  "output": {
+    "success": true,
+    "data": {
+      "entity": "contact",
+      "name": "tier",
+      "label": "Tier",
+      "type": "select",
+      "source": "custom",
+      "options": [
+        "Platinum",
+        "Silver",
+        "Iron"
+      ],
+      "created": false,
+      "updated": true,
+      "changes": [
+        "options"
+      ]
+    }
+  }
+}

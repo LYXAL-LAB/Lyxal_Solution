@@ -1,0 +1,139 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "url": "https://www.linkedin.com/posts/example-post-activity-1234567890123456789-AbCd",
+    "type": "all",
+    "filters": [
+      {
+        "filterId": "country",
+        "in": [
+          "France"
+        ],
+        "out": []
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/database/people/linkedin-post-engagement",
+    "query": {},
+    "body_json": {
+      "url": "https://www.linkedin.com/posts/example-post-activity-1234567890123456789-AbCd",
+      "type": "all",
+      "filters": [
+        {
+          "filterId": "country",
+          "in": [
+            "France"
+          ],
+          "out": []
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "slugs": [
+          "john-doe",
+          "jane-smith"
+        ],
+        "totals": {
+          "comments": 1,
+          "reactions": 1
+        },
+        "isCapped": false,
+        "filters": [
+          {
+            "filterId": "leadLinkedInSlug",
+            "in": [
+              "john-doe",
+              "jane-smith"
+            ],
+            "out": []
+          },
+          {
+            "filterId": "country",
+            "in": [
+              "France"
+            ],
+            "out": []
+          }
+        ],
+        "search": "lsh_ExAmPlEnGgR8d2Kq5",
+        "people": {
+          "results": [
+            {
+              "lead_id": 100000001,
+              "full_name": "John Doe",
+              "country": "France",
+              "lead_linkedin_url": "https://www.linkedin.com/in/john-doe",
+              "linkedin_short": "john-doe",
+              "headline": "Head of Sales at Acme Inc",
+              "current_exp_company_name": "Acme Inc"
+            }
+          ],
+          "total": 1,
+          "page": 1,
+          "size": 100
+        }
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "slugs": [
+        "john-doe",
+        "jane-smith"
+      ],
+      "totals": {
+        "comments": 1,
+        "reactions": 1
+      },
+      "isCapped": false,
+      "filters": [
+        {
+          "filterId": "leadLinkedInSlug",
+          "in": [
+            "john-doe",
+            "jane-smith"
+          ],
+          "out": []
+        },
+        {
+          "filterId": "country",
+          "in": [
+            "France"
+          ],
+          "out": []
+        }
+      ],
+      "search": "lsh_ExAmPlEnGgR8d2Kq5",
+      "people": {
+        "results": [
+          {
+            "lead_id": 100000001,
+            "full_name": "John Doe",
+            "country": "France",
+            "lead_linkedin_url": "https://www.linkedin.com/in/john-doe",
+            "linkedin_short": "john-doe",
+            "headline": "Head of Sales at Acme Inc",
+            "current_exp_company_name": "Acme Inc"
+          }
+        ],
+        "total": 1,
+        "page": 1,
+        "size": 100
+      }
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "values": [
+      "john.doe@example.com",
+      "@example.org",
+      "+1234567890"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v2/unsubscribes/variables",
+    "query": {},
+    "body_json": {
+      "values": [
+        "john.doe@example.com",
+        "@example.org",
+        "+1234567890"
+      ]
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": "Variables unsubscribed"
+  },
+  "output": "Variables unsubscribed"
+}

@@ -1,0 +1,299 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur algolia (lot C7 sexies ;
+# plan §17.27). Recherche hébergée d'Algolia : API Search (recherche, enregistrements, index,
+# réglages, synonymes, règles, dictionnaires, tâches) et API Recommend (recommandations et leurs
+# règles), servies par le même hôte de l'application (https://<application>.algolia.net).
+# Générées depuis les descriptions OpenAPI 3.0 réunies (« bundled ») du dépôt public
+# algolia/api-clients-automation, sous licence MIT : recopiées sans modification dans
+# specs/algolia/ avec le texte de la licence, puis relues (plan §6.3).
+#
+# Adresse : l'identifiant de l'application est le premier label de l'hôte (étiquette d'adresse
+# app_id, saisie en minuscules à la création de la connexion : un nom d'hôte ne distingue pas
+# la casse). Authentification : deux en-têtes, x-algolia-application-id (identifiant de
+# l'application, tel que le tableau de bord l'affiche) et x-algolia-api-key (clé d'API), moyen
+# composite_key ; la clé est rangée dans lyxal_secrets avec l'identifiant.
+#
+# Hors du périmètre (ROADMAP) : les API voisines du même dépôt servies par d'autres hôtes, la
+# plupart par région (Analytics, A/B Testing, Insights, Query Suggestions, Personalization,
+# Ingestion, Monitoring, Crawler), et l'API Composition. Les « helpers » de la description
+# (x-helper : waitForTask, saveObjects, replaceAllObjects…) sont des méthodes des bibliothèques
+# clientes, pas des points de l'API ; les quatre opérations « custom » (/{path}) sont une
+# requête libre.
+
+[connector]
+id = "algolia"
+version = "0.1.0"
+stability = "beta"
+categories = ["developer"]
+documentation = "https://www.algolia.com/doc/rest-api/search/"
+base_url = "https://{app_id}.algolia.net"
+host_suffixes = ["algolia.net"]
+
+[source]
+path = "../../specs/algolia"
+url = "https://github.com/algolia/api-clients-automation (specs/bundled/search.yml et specs/bundled/recommend.yml de la branche main, téléchargées le 2026-12-24, recopiées sans modification)"
+download = "https://raw.githubusercontent.com/algolia/api-clients-automation/main/specs/bundled/search.yml"
+license = "MIT (LICENSE.md du dépôt algolia/api-clients-automation), recopiées avec le texte de la licence dans crates/lyxal_connect/specs/algolia/LICENSE"
+
+[services]
+default = "records"
+
+[services.files]
+search = "records"
+recommend = "recommend"
+
+[[services.pattern]]
+pattern = "^POST /1/indexes/(\\{indexName\\}/query|\\*/queries|\\{indexName\\}/facets/\\{facetName\\}/query|\\{indexName\\}/browse)$"
+service = "search"
+
+[[services.pattern]]
+pattern = "/recommend|/1/indexes/\\{indexName\\}/\\{model\\}/"
+service = "recommend"
+
+[[services.pattern]]
+pattern = "/synonyms"
+service = "synonyms"
+
+[[services.pattern]]
+pattern = "/rules"
+service = "rules"
+
+[[services.pattern]]
+pattern = "^[A-Z]+ /1/dictionaries/"
+service = "dictionaries"
+
+[[services.pattern]]
+pattern = "^(GET /1/indexes|DELETE /1/indexes/\\{indexName\\}|POST /1/indexes/\\{indexName\\}/(clear|operation)|(GET|PUT) /1/indexes/\\{indexName\\}/settings|GET /1/indexes/\\{indexName\\}/task/\\{taskID\\}|GET /1/task/\\{taskID\\})$"
+service = "indices"
+
+[services.labels.search]
+fr = "Recherche : un index, plusieurs requêtes, valeurs de facette, parcours d'un index"
+en = "Search: one index, multiple queries, facet values, index browsing"
+
+[services.labels.records]
+fr = "Enregistrements : lecture, ajout, remplacement, modification partielle, suppression et lots"
+en = "Records: read, add, replace, partial update, delete and batches"
+
+[services.labels.indices]
+fr = "Index : liste, réglages, copie ou déplacement, vidage, suppression et tâches"
+en = "Indices: list, settings, copy or move, clear, delete and tasks"
+
+[services.labels.synonyms]
+fr = "Synonymes d'un index"
+en = "Index synonyms"
+
+[services.labels.rules]
+fr = "Règles d'un index"
+en = "Index rules"
+
+[services.labels.dictionaries]
+fr = "Dictionnaires : mots vides, pluriels, mots composés et leurs réglages"
+en = "Dictionaries: stop words, plurals, compounds and their settings"
+
+[services.labels.recommend]
+fr = "Recommandations (API Recommend) et leurs règles"
+en = "Recommendations (Recommend API) and their rules"
+
+# Deux en-têtes : identifiant de l'application et clé d'API (jamais de jeton)
+[auth]
+entries = [
+    { kind = "composite_key", apply = "composite_key", parts = ["application_id", "api_key"], headers = [{ name = "x-algolia-application-id", template = "{application_id}" }, { name = "x-algolia-api-key", template = "{api_key}" }] },
+]
+
+# Erreurs : corps { message, status } sans code ; le statut HTTP décide
+[errors]
+style = "http_status"
+
+# Essai : liste des index (aucune entrée ; droit listIndexes de la clé). Pas de « qui
+# suis-je » : aucune opération ne désigne le titulaire de la clé sans la rendre
+[test]
+operation = "index_list"
+
+# Lectures par POST (recherches, parcours, lecture par lot, recommandations)
+[effects]
+"POST /1/indexes/{indexName}/query" = "read"
+"POST /1/indexes/*/queries" = "read"
+"POST /1/indexes/{indexName}/facets/{facetName}/query" = "read"
+"POST /1/indexes/{indexName}/browse" = "read"
+"POST /1/indexes/*/objects" = "read"
+"POST /1/indexes/{indexName}/synonyms/search" = "read"
+"POST /1/indexes/{indexName}/rules/search" = "read"
+"POST /1/dictionaries/{dictionaryName}/search" = "read"
+"POST /1/indexes/*/recommendations" = "read"
+"POST /1/indexes/{indexName}/{model}/recommend/rules/search" = "read"
+
+# Écritures sensibles ajoutées aux suppressions : vidage d'un index, de ses synonymes ou de ses
+# règles, suppression par filtre, copie ou déplacement (la destination est écrasée), lots (une
+# action d'un lot peut supprimer un enregistrement ou un index ; remplacement de tous les
+# synonymes ou de toutes les règles), réglages d'un index
+[writes]
+sensitive = [
+    "index_clear",
+    "index_copy_move",
+    "index_settings_update",
+    "record_delete_by_filter",
+    "record_batch",
+    "record_multi_batch",
+    "synonym_clear",
+    "synonym_batch_save",
+    "rule_clear",
+    "rule_batch_save",
+    "recommend_rule_batch_save",
+    "dictionary_entry_batch",
+]
+
+[exclude]
+"GET /1/keys" = "rend les clés d'API de l'application (value) : un secret ne passe jamais par une opération"
+"POST /1/keys" = "rend la clé d'API créée (key) : un secret ne passe jamais par une opération"
+"GET /1/keys/{key}" = "reçoit une clé d'API dans le chemin et la rend (value)"
+"PUT /1/keys/{key}" = "reçoit une clé d'API dans le chemin et la rend (key)"
+"DELETE /1/keys/{key}" = "reçoit une clé d'API dans le chemin"
+"POST /1/keys/{key}/restore" = "reçoit une clé d'API dans le chemin et la rend (key)"
+"GET /1/logs" = "rend le journal des requêtes de l'application : en-têtes (clé d'API partiellement masquée), corps et adresses IP des appelants"
+"GET /1/security/sources" = "adresses IP autorisées à appeler l'application (sécurité du compte, droit admin) : hors du périmètre"
+"PUT /1/security/sources" = "adresses IP autorisées à appeler l'application (sécurité du compte, droit admin) : une erreur coupe l'accès à l'application"
+"POST /1/security/sources/append" = "adresses IP autorisées à appeler l'application (sécurité du compte, droit admin) : une erreur coupe l'accès à l'application"
+"DELETE /1/security/sources/{source}" = "adresses IP autorisées à appeler l'application (sécurité du compte, droit admin) : hors du périmètre"
+"GET /{path}" = "requête libre des bibliothèques clientes (customGet) : pas un point de l'API"
+"POST /{path}" = "requête libre des bibliothèques clientes (customPost) : pas un point de l'API"
+"PUT /{path}" = "requête libre des bibliothèques clientes (customPut) : pas un point de l'API"
+"DELETE /{path}" = "requête libre des bibliothèques clientes (customDelete) : pas un point de l'API"
+"GET /setClientApiKey" = "méthode des bibliothèques clientes (x-helper), qui reçoit une clé d'API : pas un point de l'API"
+"GET /generateSecuredApiKey" = "méthode des bibliothèques clientes (x-helper), qui rend une clé d'API sécurisée : pas un point de l'API"
+"GET /waitForApiKey" = "méthode des bibliothèques clientes (x-helper), qui reçoit une clé d'API : pas un point de l'API"
+"GET /waitForTask" = "méthode des bibliothèques clientes (x-helper) : pas un point de l'API (index_task_get)"
+"GET /waitForAppTask" = "méthode des bibliothèques clientes (x-helper) : pas un point de l'API (app_task_get)"
+"GET /browseObjects" = "méthode des bibliothèques clientes (x-helper) : pas un point de l'API (index_browse)"
+"GET /accountCopyIndex" = "méthode des bibliothèques clientes (x-helper) : pas un point de l'API"
+"GET /replaceAllObjects" = "méthode des bibliothèques clientes (x-helper) : pas un point de l'API"
+"GET /replaceAllObjectsWithTransformation" = "méthode des bibliothèques clientes (x-helper) : pas un point de l'API"
+"GET /chunkedBatch" = "méthode des bibliothèques clientes (x-helper) : pas un point de l'API (record_batch)"
+"GET /saveObjects" = "méthode des bibliothèques clientes (x-helper) : pas un point de l'API (record_batch)"
+"GET /saveObjectsWithTransformation" = "méthode des bibliothèques clientes (x-helper) : pas un point de l'API"
+"POST /deleteObjects" = "méthode des bibliothèques clientes (x-helper) : pas un point de l'API (record_batch)"
+"POST /partialUpdateObjects" = "méthode des bibliothèques clientes (x-helper) : pas un point de l'API (record_batch)"
+"POST /partialUpdateObjectsWithTransformation" = "méthode des bibliothèques clientes (x-helper) : pas un point de l'API"
+"GET /indexExists" = "méthode des bibliothèques clientes (x-helper) : pas un point de l'API (index_settings_get)"
+
+# Recherches paginées par le corps (page, hitsPerPage) : réponse entière, pour garder nbHits et
+# nbPages avec les éléments (hits) — aucune pagination déclarée ne lit une page dans le corps,
+# l'appelant demande la page suivante lui-même. Valeurs d'une facette : réponse entière
+# (facetHits et exhaustiveFacetsCount). Parcours d'un index : réponse entière, le curseur
+# (cursor) de la réponse est redonné dans le corps de l'appel suivant.
+[output.operations]
+synonym_search = {}
+rule_search = {}
+dictionary_entry_search = {}
+recommend_rule_search = {}
+facet_value_search = {}
+# Liste des index : réponse entière (items et nbPages ; pages demandées par page et hitsPerPage)
+index_list = {}
+
+[cases]
+auth = "composite_key"
+config = { app_id = "atelieressai" }
+
+# Personnes et entreprises des exemples de la description remplacées par des valeurs fictives
+[cases.replace]
+"Betty Jane McCamey" = "Camille Exemple"
+"betty@mccamey.com" = "camille@exemple.test"
+"Gayla Geimer" = "Dominique Exemple"
+"Gayla geimer" = "Dominique exemple"
+"gayla@geimer.com" = "dominique@exemple.test"
+"Vita Foods Inc." = "Entreprise Exemple"
+"Ortman McCain Co." = "Société Exemple"
+
+[labels_fr]
+index_search = "Rechercher dans un index"
+multi_search = "Lancer plusieurs recherches en un appel"
+facet_value_search = "Rechercher les valeurs d'une facette"
+index_browse = "Parcourir les enregistrements d'un index"
+record_create = "Ajouter un enregistrement (identifiant attribué par Algolia)"
+record_get = "Lire un enregistrement"
+record_save = "Ajouter ou remplacer un enregistrement"
+record_delete = "Supprimer un enregistrement"
+record_delete_by_filter = "Supprimer les enregistrements qui répondent à un filtre"
+record_partial_update = "Ajouter ou modifier des attributs d'un enregistrement"
+record_batch = "Exécuter un lot d'actions sur les enregistrements d'un index"
+record_multi_batch = "Exécuter un lot d'actions sur plusieurs index"
+record_multi_get = "Lire des enregistrements de plusieurs index"
+index_list = "Lister les index"
+index_delete = "Supprimer un index"
+index_clear = "Supprimer tous les enregistrements d'un index"
+index_copy_move = "Copier ou déplacer un index"
+index_settings_get = "Lire les réglages d'un index"
+index_settings_update = "Modifier les réglages d'un index"
+index_task_get = "Lire l'état d'une tâche d'un index"
+app_task_get = "Lire l'état d'une tâche de l'application"
+synonym_get = "Lire un synonyme"
+synonym_save = "Créer ou remplacer un synonyme"
+synonym_delete = "Supprimer un synonyme"
+synonym_batch_save = "Créer ou remplacer des synonymes"
+synonym_clear = "Supprimer tous les synonymes d'un index"
+synonym_search = "Rechercher les synonymes d'un index"
+rule_get = "Lire une règle"
+rule_save = "Créer ou remplacer une règle"
+rule_delete = "Supprimer une règle"
+rule_batch_save = "Créer ou modifier des règles"
+rule_clear = "Supprimer toutes les règles d'un index"
+rule_search = "Rechercher les règles d'un index"
+dictionary_entry_batch = "Ajouter ou supprimer des entrées d'un dictionnaire"
+dictionary_entry_search = "Rechercher les entrées d'un dictionnaire"
+dictionary_settings_get = "Lire les réglages des dictionnaires"
+dictionary_settings_update = "Modifier les réglages des dictionnaires"
+dictionary_language_list = "Lister les langues des dictionnaires"
+recommendation_get = "Lire des recommandations"
+recommend_rule_get = "Lire une règle de recommandation"
+recommend_rule_delete = "Supprimer une règle de recommandation"
+recommend_rule_search = "Rechercher les règles de recommandation"
+recommend_rule_batch_save = "Créer ou modifier des règles de recommandation"
+recommend_task_get = "Lire l'état d'une tâche de recommandation"
+
+# Noms stables écrits à la relecture : le chemin commence par la version « 1 », que le
+# générateur ne lit pas comme une version
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /1/indexes/{indexName}" = "index_delete"
+"DELETE /1/indexes/{indexName}/rules/{objectID}" = "rule_delete"
+"DELETE /1/indexes/{indexName}/synonyms/{objectID}" = "synonym_delete"
+"DELETE /1/indexes/{indexName}/{model}/recommend/rules/{objectID}" = "recommend_rule_delete"
+"DELETE /1/indexes/{indexName}/{objectID}" = "record_delete"
+"GET /1/dictionaries/*/languages" = "dictionary_language_list"
+"GET /1/dictionaries/*/settings" = "dictionary_settings_get"
+"GET /1/indexes" = "index_list"
+"GET /1/indexes/{indexName}/rules/{objectID}" = "rule_get"
+"GET /1/indexes/{indexName}/settings" = "index_settings_get"
+"GET /1/indexes/{indexName}/synonyms/{objectID}" = "synonym_get"
+"GET /1/indexes/{indexName}/task/{taskID}" = "index_task_get"
+"GET /1/indexes/{indexName}/{model}/recommend/rules/{objectID}" = "recommend_rule_get"
+"GET /1/indexes/{indexName}/{model}/task/{taskID}" = "recommend_task_get"
+"GET /1/indexes/{indexName}/{objectID}" = "record_get"
+"GET /1/task/{taskID}" = "app_task_get"
+"POST /1/dictionaries/{dictionaryName}/batch" = "dictionary_entry_batch"
+"POST /1/dictionaries/{dictionaryName}/search" = "dictionary_entry_search"
+"POST /1/indexes/*/batch" = "record_multi_batch"
+"POST /1/indexes/*/objects" = "record_multi_get"
+"POST /1/indexes/*/queries" = "multi_search"
+"POST /1/indexes/*/recommendations" = "recommendation_get"
+"POST /1/indexes/{indexName}" = "record_create"
+"POST /1/indexes/{indexName}/batch" = "record_batch"
+"POST /1/indexes/{indexName}/browse" = "index_browse"
+"POST /1/indexes/{indexName}/clear" = "index_clear"
+"POST /1/indexes/{indexName}/deleteByQuery" = "record_delete_by_filter"
+"POST /1/indexes/{indexName}/facets/{facetName}/query" = "facet_value_search"
+"POST /1/indexes/{indexName}/operation" = "index_copy_move"
+"POST /1/indexes/{indexName}/query" = "index_search"
+"POST /1/indexes/{indexName}/rules/batch" = "rule_batch_save"
+"POST /1/indexes/{indexName}/rules/clear" = "rule_clear"
+"POST /1/indexes/{indexName}/rules/search" = "rule_search"
+"POST /1/indexes/{indexName}/synonyms/batch" = "synonym_batch_save"
+"POST /1/indexes/{indexName}/synonyms/clear" = "synonym_clear"
+"POST /1/indexes/{indexName}/synonyms/search" = "synonym_search"
+"POST /1/indexes/{indexName}/{model}/recommend/rules/batch" = "recommend_rule_batch_save"
+"POST /1/indexes/{indexName}/{model}/recommend/rules/search" = "recommend_rule_search"
+"POST /1/indexes/{indexName}/{objectID}/partial" = "record_partial_update"
+"PUT /1/dictionaries/*/settings" = "dictionary_settings_update"
+"PUT /1/indexes/{indexName}/rules/{objectID}" = "rule_save"
+"PUT /1/indexes/{indexName}/settings" = "index_settings_update"
+"PUT /1/indexes/{indexName}/synonyms/{objectID}" = "synonym_save"
+"PUT /1/indexes/{indexName}/{objectID}" = "record_save"

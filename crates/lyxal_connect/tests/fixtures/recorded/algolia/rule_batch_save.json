@@ -1,0 +1,64 @@
+{
+  "connection": "static",
+  "auth_mode": "composite_key",
+  "config": {
+    "app_id": "atelieressai"
+  },
+  "credentials": {
+    "parts": {
+      "application_id": "application-id-essai",
+      "api_key": "api-key-essai"
+    }
+  },
+  "input": {
+    "index_name": "ALGOLIA_INDEX_NAME",
+    "body": [
+      {
+        "objectID": "exemple",
+        "consequence": {
+          "userData": {
+            "settingID": "f2a7b51e3503acc6a39b3784ffb84300",
+            "pluginVersion": "1.6.0"
+          }
+        },
+        "description": "Display a promotional banner"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/1/indexes/ALGOLIA_INDEX_NAME/rules/batch",
+    "query": {},
+    "body_json": [
+      {
+        "objectID": "exemple",
+        "consequence": {
+          "userData": {
+            "settingID": "f2a7b51e3503acc6a39b3784ffb84300",
+            "pluginVersion": "1.6.0"
+          }
+        },
+        "description": "Display a promotional banner"
+      }
+    ],
+    "headers": {
+      "x-algolia-application-id": "application-id-essai",
+      "x-algolia-api-key": "api-key-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "taskID": 1514562690001,
+      "updatedAt": "2023-07-04T12:49:15Z"
+    }
+  },
+  "output": {
+    "taskID": 1514562690001,
+    "updatedAt": "2023-07-04T12:49:15Z"
+  }
+}

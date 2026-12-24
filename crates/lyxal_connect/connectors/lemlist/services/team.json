@@ -1,0 +1,1253 @@
+{
+  "operations": [
+    {
+      "id": "field_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les champs personnalisés",
+        "en": "List Fields"
+      },
+      "input": {
+        "fields": {
+          "entity": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "contact",
+                    "company"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "source": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "default",
+                    "custom",
+                    "crm_synced"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "fields"
+        ],
+        "query": {
+          "entity": "input.entity",
+          "source": "input.source"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "field_save",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer ou modifier un champ personnalisé",
+        "en": "Create or Update Field"
+      },
+      "input": {
+        "fields": {
+          "entity": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "contact",
+                    "company"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 400
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-z][a-zA-Z0-9]*$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "text",
+                    "multilineText",
+                    "richText",
+                    "number",
+                    "date",
+                    "select",
+                    "boolean",
+                    "phone",
+                    "user",
+                    "url",
+                    "email"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "label": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 400
+                }
+              }
+            ]
+          },
+          "upsert_options": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "rename_options": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "remove_options": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "crm_picklist": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "crmField": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "objectType": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "contacts",
+                                "leads",
+                                "companies"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "fields"
+        ],
+        "body": {
+          "json": {
+            "entity": "input.entity",
+            "name": "input.name",
+            "type": "input.type",
+            "label": "input.label",
+            "upsertOptions": "input.upsert_options",
+            "renameOptions": "input.rename_options",
+            "removeOptions": "input.remove_options",
+            "crmPicklist": "input.crm_picklist"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "field_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un champ personnalisé",
+        "en": "Delete Field"
+      },
+      "input": {
+        "fields": {
+          "entity": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "contact",
+                    "company"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "fields",
+          "input.entity",
+          "input.name"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "team_credits_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les crédits de l'équipe",
+        "en": "Get Team Credits"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "team",
+          "credits"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "team_crm_user_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les utilisateurs du CRM relié à l'équipe",
+        "en": "Get Team CRM Users"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "team",
+          "crmUsers"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "team_role_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les rôles de l'équipe",
+        "en": "Get Team Roles"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "team",
+          "roles"
+        ]
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "roles"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "team_sender_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les expéditeurs de l'équipe et leurs campagnes",
+        "en": "Get Team Senders"
+      },
+      "input": {
+        "fields": {
+          "state": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "running",
+                    "paused",
+                    "draft",
+                    "ended",
+                    "archived",
+                    "errors"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "team",
+          "senders"
+        ],
+        "query": {
+          "state": "input.state"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "user_channel_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les canaux d'envoi de l'utilisateur",
+        "en": "Get User Channels"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "user",
+          "channels"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "user_sending_settings_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les réglages d'envoi",
+        "en": "Get Sending Settings"
+      },
+      "input": {
+        "fields": {
+          "scope": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "team"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "user",
+          "sending-settings"
+        ],
+        "query": {
+          "scope": "input.scope"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "user_sending_settings_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier les réglages d'envoi",
+        "en": "Update Sending Settings"
+      },
+      "input": {
+        "fields": {
+          "email_accounts": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 100,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "dailyEmailLimit": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer",
+                                  "options": {
+                                    "min_value": 0
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "user",
+          "sending-settings"
+        ],
+        "body": {
+          "json": {
+            "emailAccounts": "input.email_accounts"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/failed",
+        "success": 0
+      }
+    },
+    {
+      "id": "user_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un utilisateur",
+        "en": "Get User"
+      },
+      "input": {
+        "fields": {
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "users",
+          "input.user_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "user_language_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier la langue d'un utilisateur",
+        "en": "Update User Language"
+      },
+      "input": {
+        "fields": {
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "language": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "en",
+                    "fr",
+                    "es",
+                    "de"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "users",
+          "input.user_id",
+          "language"
+        ],
+        "body": {
+          "json": {
+            "language": "input.language"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "user_linkedin_limits_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier les limites LinkedIn d'un utilisateur",
+        "en": "Update User LinkedIn Limits"
+      },
+      "input": {
+        "fields": {
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "follow_limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "invite_limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "send_limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "visit_limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "in_mail_limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "network_check_limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "withdraw_invitation_limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "like_last_post_limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "endorse_limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "comment_last_post_retrieve_limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "comment_last_post_send_limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "invite_ramp_up": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "users",
+          "input.user_id",
+          "linkedin-limits"
+        ],
+        "body": {
+          "json": {
+            "followLimit": "input.follow_limit",
+            "inviteLimit": "input.invite_limit",
+            "sendLimit": "input.send_limit",
+            "visitLimit": "input.visit_limit",
+            "inMailLimit": "input.in_mail_limit",
+            "networkCheckLimit": "input.network_check_limit",
+            "withdrawInvitationLimit": "input.withdraw_invitation_limit",
+            "likeLastPostLimit": "input.like_last_post_limit",
+            "endorseLimit": "input.endorse_limit",
+            "commentLastPostRetrieveLimit": "input.comment_last_post_retrieve_limit",
+            "commentLastPostSendLimit": "input.comment_last_post_send_limit",
+            "inviteRampUp": "input.invite_ramp_up"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "user_signature_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la signature d'un utilisateur",
+        "en": "Get User Signature"
+      },
+      "input": {
+        "fields": {
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "users",
+          "input.user_id",
+          "signature"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "user_signature_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier la signature d'un utilisateur",
+        "en": "Update User Signature"
+      },
+      "input": {
+        "fields": {
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "signature": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ]
+          },
+          "plain_text_signature": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "users",
+          "input.user_id",
+          "signature"
+        ],
+        "body": {
+          "json": {
+            "signature": "input.signature",
+            "plainTextSignature": "input.plain_text_signature"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "user_group_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les groupes d'utilisateurs",
+        "en": "List User Groups"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "user-groups"
+        ]
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "user_groups"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "user_group_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un groupe d'utilisateurs",
+        "en": "Create User Group"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 60
+                }
+              }
+            ],
+            "required": true
+          },
+          "user_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "user-groups"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "userIds": "input.user_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "user_group_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un groupe d'utilisateurs",
+        "en": "Get User Group"
+      },
+      "input": {
+        "fields": {
+          "user_group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "user-groups",
+          "input.user_group_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "user_group_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un groupe d'utilisateurs",
+        "en": "Update User Group"
+      },
+      "input": {
+        "fields": {
+          "user_group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 60
+                }
+              }
+            ]
+          },
+          "user_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v2",
+          "user-groups",
+          "input.user_group_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "userIds": "input.user_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "user_group_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un groupe d'utilisateurs",
+        "en": "Delete User Group"
+      },
+      "input": {
+        "fields": {
+          "user_group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v2",
+          "user-groups",
+          "input.user_group_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "user_group_members_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier les membres d'un groupe d'utilisateurs",
+        "en": "Edit User Group Members"
+      },
+      "input": {
+        "fields": {
+          "user_group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "add_user_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "remove_user_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "user-groups",
+          "input.user_group_id",
+          "members"
+        ],
+        "body": {
+          "json": {
+            "addUserIds": "input.add_user_ids",
+            "removeUserIds": "input.remove_user_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "team_whoami",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'équipe lemlist connectée (qui suis-je)",
+        "en": "Read the connected lemlist team (who am I)"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    }
+  ]
+}

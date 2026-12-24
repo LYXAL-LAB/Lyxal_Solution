@@ -1,0 +1,58 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "search": "follow-up",
+    "user_ids": "usr_A1B2C3D4E5F6G7H8I",
+    "limit": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/message-templates/tags",
+    "query": {
+      "search": "follow-up",
+      "userIds": "usr_A1B2C3D4E5F6G7H8I",
+      "limit": "1"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "name": "follow-up"
+        },
+        {
+          "name": "pricing"
+        }
+      ],
+      "meta": {
+        "pagination": {
+          "page": 1,
+          "limit": 50,
+          "totalRecords": 1,
+          "totalPages": 1
+        }
+      }
+    }
+  },
+  "output": {
+    "tags": [
+      {
+        "name": "follow-up"
+      },
+      {
+        "name": "pricing"
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

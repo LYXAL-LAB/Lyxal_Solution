@@ -1,0 +1,43 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "email": "john@example.com",
+    "linkedin_url": "https://www.linkedin.com/in/john-doe",
+    "first_name": "John",
+    "last_name": "Doe",
+    "company_domain": "example.com",
+    "company_name": "Acme Inc",
+    "job_title": "Marketing Manager",
+    "location": "Paris, France"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/enrich",
+    "query": {
+      "email": "john@example.com",
+      "linkedinUrl": "https://www.linkedin.com/in/john-doe",
+      "firstName": "John",
+      "lastName": "Doe",
+      "companyDomain": "example.com",
+      "companyName": "Acme Inc",
+      "jobTitle": "Marketing Manager",
+      "location": "Paris, France"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "enr_ExampleA1b2C3d4E5"
+    }
+  },
+  "output": {
+    "id": "enr_ExampleA1b2C3d4E5"
+  }
+}

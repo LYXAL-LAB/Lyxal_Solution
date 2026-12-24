@@ -1,0 +1,57 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "ids_or_emails": [
+      "ctc_xW8Ou6C03Csv8vatp",
+      "john.doe@acme.com"
+    ],
+    "list_id": "clt_Ab12Cd34Ef56Gh78I"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/contacts/crm/search-and-connect",
+    "query": {},
+    "body_json": {
+      "idsOrEmails": [
+        "ctc_xW8Ou6C03Csv8vatp",
+        "john.doe@acme.com"
+      ],
+      "listId": "clt_Ab12Cd34Ef56Gh78I"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "success": true,
+      "data": {
+        "alreadyLinked": 2,
+        "toSearch": 6,
+        "notSearchable": 1,
+        "alreadyInProgress": 0,
+        "notFound": [
+          "jane.doe@acme.com"
+        ]
+      }
+    }
+  },
+  "output": {
+    "success": true,
+    "data": {
+      "alreadyLinked": 2,
+      "toSearch": 6,
+      "notSearchable": 1,
+      "alreadyInProgress": 0,
+      "notFound": [
+        "jane.doe@acme.com"
+      ]
+    }
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "limit": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/self-recovery/history",
+    "query": {
+      "limit": "1"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "history": [
+        {
+          "_id": "srh_ExampleAcmeCaseId",
+          "teamId": "tea_ExampleAcmeTeamId",
+          "assetId": "usm_ExampleMailboxId",
+          "assetType": "mailbox",
+          "assetLabel": "john@example.com",
+          "openedAt": "2026-05-06T18:42:11.000Z",
+          "status": "executed",
+          "recommendations": [
+            {
+              "rootCause": "reputationDecline",
+              "strategy": "recover",
+              "action": "recover",
+              "confidence": "medium",
+              "explanationCode": "reputationDecline",
+              "explanationVars": [],
+              "contributingSignals": [
+                "bounceRate"
+              ],
+              "executionStatus": "executed",
+              "executedAt": "2026-05-06T18:42:11.000Z",
+              "previousEmailsLimit": 40
+            }
+          ],
+          "lastDiagnosisKey": "reputationDecline|recover|recover"
+        }
+      ],
+      "total": 1000
+    }
+  },
+  "output": {
+    "history": [
+      {
+        "_id": "srh_ExampleAcmeCaseId",
+        "teamId": "tea_ExampleAcmeTeamId",
+        "assetId": "usm_ExampleMailboxId",
+        "assetType": "mailbox",
+        "assetLabel": "john@example.com",
+        "openedAt": "2026-05-06T18:42:11.000Z",
+        "status": "executed",
+        "recommendations": [
+          {
+            "rootCause": "reputationDecline",
+            "strategy": "recover",
+            "action": "recover",
+            "confidence": "medium",
+            "explanationCode": "reputationDecline",
+            "explanationVars": [],
+            "contributingSignals": [
+              "bounceRate"
+            ],
+            "executionStatus": "executed",
+            "executedAt": "2026-05-06T18:42:11.000Z",
+            "previousEmailsLimit": 40
+          }
+        ],
+        "lastDiagnosisKey": "reputationDecline|recover|recover"
+      }
+    ]
+  },
+  "next": {
+    "skip": 1
+  }
+}

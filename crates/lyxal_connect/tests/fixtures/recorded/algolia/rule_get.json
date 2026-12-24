@@ -1,0 +1,492 @@
+{
+  "connection": "static",
+  "auth_mode": "composite_key",
+  "config": {
+    "app_id": "atelieressai"
+  },
+  "credentials": {
+    "parts": {
+      "application_id": "application-id-essai",
+      "api_key": "api-key-essai"
+    }
+  },
+  "input": {
+    "index_name": "ALGOLIA_INDEX_NAME",
+    "object_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/1/indexes/ALGOLIA_INDEX_NAME/rules/exemple",
+    "query": {},
+    "headers": {
+      "x-algolia-application-id": "application-id-essai",
+      "x-algolia-api-key": "api-key-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "objectID": "exemple",
+      "conditions": [
+        {
+          "pattern": "{facet:genre}",
+          "anchoring": "is",
+          "alternatives": false,
+          "context": "mobile",
+          "filters": "genre:comedy",
+          "excludeContexts": [
+            "womens_sale"
+          ]
+        }
+      ],
+      "consequence": {
+        "params": {
+          "similarQuery": "comedy drama crime Macy Buscemi",
+          "filters": "(category:Book OR category:Ebook) AND _tags:published",
+          "facetFilters": [
+            [
+              "category:Book",
+              "category:-Movie"
+            ],
+            "author:John Doe"
+          ],
+          "optionalFilters": [
+            "category:Book",
+            "author:John Doe"
+          ],
+          "numericFilters": [
+            [
+              "inStock = 1",
+              "deliveryDate < 1441755506"
+            ],
+            "price < 1000"
+          ],
+          "tagFilters": [
+            [
+              "Book",
+              "Movie"
+            ],
+            "SciFi"
+          ],
+          "sumOrFiltersScores": false,
+          "restrictSearchableAttributes": [
+            "title",
+            "author"
+          ],
+          "facets": [
+            "*"
+          ],
+          "facetingAfterDistinct": false,
+          "page": 1,
+          "offset": 1,
+          "length": 1,
+          "aroundLatLng": "40.71,-74.01",
+          "aroundLatLngViaIP": false,
+          "aroundRadius": "exemple",
+          "aroundPrecision": [],
+          "minimumAroundRadius": 1,
+          "insideBoundingBox": [],
+          "insidePolygon": [
+            [
+              47.3165,
+              4.9665,
+              47.3424,
+              5.0201,
+              47.32,
+              4.9
+            ],
+            [
+              40.9234,
+              2.1185,
+              38.643,
+              1.9916,
+              39.2587,
+              2.0104
+            ]
+          ],
+          "naturalLanguages": [
+            "af"
+          ],
+          "ruleContexts": [
+            "mobile"
+          ],
+          "personalizationImpact": 1,
+          "userToken": "test-user-123",
+          "getRankingInfo": false,
+          "synonyms": false,
+          "clickAnalytics": false,
+          "analytics": false,
+          "analyticsTags": [
+            "exemple"
+          ],
+          "percentileComputation": false,
+          "enableABTest": false,
+          "attributesToRetrieve": [
+            "author",
+            "title",
+            "content"
+          ],
+          "ranking": [
+            "exemple"
+          ],
+          "relevancyStrictness": 90,
+          "attributesToHighlight": [
+            "author",
+            "title",
+            "conten",
+            "content"
+          ],
+          "attributesToSnippet": [
+            "content:80",
+            "description"
+          ],
+          "highlightPreTag": "exemple",
+          "highlightPostTag": "exemple",
+          "snippetEllipsisText": "exemple",
+          "restrictHighlightAndSnippetArrays": false,
+          "hitsPerPage": 1,
+          "minWordSizefor1Typo": 1,
+          "minWordSizefor2Typos": 1,
+          "typoTolerance": "exemple",
+          "allowTyposOnNumericTokens": false,
+          "disableTypoToleranceOnAttributes": [
+            "sku"
+          ],
+          "ignorePlurals": [
+            "ca",
+            "es"
+          ],
+          "removeStopWords": [
+            "ca",
+            "es"
+          ],
+          "queryLanguages": [
+            "es"
+          ],
+          "decompoundQuery": false,
+          "enableRules": false,
+          "enablePersonalization": false,
+          "queryType": "prefixLast",
+          "removeWordsIfNoResults": "firstWords",
+          "mode": "neuralSearch",
+          "semanticSearch": {
+            "eventSources": []
+          },
+          "advancedSyntax": false,
+          "optionalWords": [],
+          "disableExactOnAttributes": [
+            "description"
+          ],
+          "exactOnSingleWordQuery": "attribute",
+          "alternativesAsExact": [
+            "ignorePlurals"
+          ],
+          "advancedSyntaxFeatures": [
+            "exactPhrase"
+          ],
+          "distinct": 1,
+          "replaceSynonymsInHighlight": false,
+          "minProximity": 1,
+          "responseFields": [
+            "exemple"
+          ],
+          "maxValuesPerFacet": 1,
+          "sortFacetValuesBy": "exemple",
+          "attributeCriteriaComputedByMinProximity": false,
+          "attributeCriteriaComputedBy": "minProximity",
+          "renderingContent": {
+            "facetOrdering": {},
+            "redirect": {},
+            "widgets": {}
+          },
+          "enableReRanking": false,
+          "reRankingApplyFilter": [],
+          "query": {},
+          "automaticFacetFilters": [
+            {
+              "facet": "exemple"
+            }
+          ],
+          "automaticOptionalFacetFilters": [
+            {
+              "facet": "exemple"
+            }
+          ],
+          "allowReRankingOnPersonalization": false,
+          "disableNeuralSearch": false
+        },
+        "promote": [
+          {}
+        ],
+        "filterPromotes": false,
+        "hide": [
+          {
+            "objectID": "test-record-123"
+          }
+        ],
+        "redirect": {
+          "indexName": "exemple"
+        },
+        "userData": {
+          "settingID": "f2a7b51e3503acc6a39b3784ffb84300",
+          "pluginVersion": "1.6.0"
+        }
+      },
+      "description": "Display a promotional banner",
+      "enabled": false,
+      "validity": [
+        {
+          "from": 1,
+          "until": 1
+        }
+      ],
+      "tags": [
+        "exemple"
+      ],
+      "scope": "exemple",
+      "condition": {
+        "pattern": "{facet:genre}",
+        "anchoring": "is",
+        "alternatives": false,
+        "context": "mobile",
+        "filters": "genre:comedy",
+        "excludeContexts": [
+          "womens_sale"
+        ]
+      }
+    }
+  },
+  "output": {
+    "objectID": "exemple",
+    "conditions": [
+      {
+        "pattern": "{facet:genre}",
+        "anchoring": "is",
+        "alternatives": false,
+        "context": "mobile",
+        "filters": "genre:comedy",
+        "excludeContexts": [
+          "womens_sale"
+        ]
+      }
+    ],
+    "consequence": {
+      "params": {
+        "similarQuery": "comedy drama crime Macy Buscemi",
+        "filters": "(category:Book OR category:Ebook) AND _tags:published",
+        "facetFilters": [
+          [
+            "category:Book",
+            "category:-Movie"
+          ],
+          "author:John Doe"
+        ],
+        "optionalFilters": [
+          "category:Book",
+          "author:John Doe"
+        ],
+        "numericFilters": [
+          [
+            "inStock = 1",
+            "deliveryDate < 1441755506"
+          ],
+          "price < 1000"
+        ],
+        "tagFilters": [
+          [
+            "Book",
+            "Movie"
+          ],
+          "SciFi"
+        ],
+        "sumOrFiltersScores": false,
+        "restrictSearchableAttributes": [
+          "title",
+          "author"
+        ],
+        "facets": [
+          "*"
+        ],
+        "facetingAfterDistinct": false,
+        "page": 1,
+        "offset": 1,
+        "length": 1,
+        "aroundLatLng": "40.71,-74.01",
+        "aroundLatLngViaIP": false,
+        "aroundRadius": "exemple",
+        "aroundPrecision": [],
+        "minimumAroundRadius": 1,
+        "insideBoundingBox": [],
+        "insidePolygon": [
+          [
+            47.3165,
+            4.9665,
+            47.3424,
+            5.0201,
+            47.32,
+            4.9
+          ],
+          [
+            40.9234,
+            2.1185,
+            38.643,
+            1.9916,
+            39.2587,
+            2.0104
+          ]
+        ],
+        "naturalLanguages": [
+          "af"
+        ],
+        "ruleContexts": [
+          "mobile"
+        ],
+        "personalizationImpact": 1,
+        "userToken": "test-user-123",
+        "getRankingInfo": false,
+        "synonyms": false,
+        "clickAnalytics": false,
+        "analytics": false,
+        "analyticsTags": [
+          "exemple"
+        ],
+        "percentileComputation": false,
+        "enableABTest": false,
+        "attributesToRetrieve": [
+          "author",
+          "title",
+          "content"
+        ],
+        "ranking": [
+          "exemple"
+        ],
+        "relevancyStrictness": 90,
+        "attributesToHighlight": [
+          "author",
+          "title",
+          "conten",
+          "content"
+        ],
+        "attributesToSnippet": [
+          "content:80",
+          "description"
+        ],
+        "highlightPreTag": "exemple",
+        "highlightPostTag": "exemple",
+        "snippetEllipsisText": "exemple",
+        "restrictHighlightAndSnippetArrays": false,
+        "hitsPerPage": 1,
+        "minWordSizefor1Typo": 1,
+        "minWordSizefor2Typos": 1,
+        "typoTolerance": "exemple",
+        "allowTyposOnNumericTokens": false,
+        "disableTypoToleranceOnAttributes": [
+          "sku"
+        ],
+        "ignorePlurals": [
+          "ca",
+          "es"
+        ],
+        "removeStopWords": [
+          "ca",
+          "es"
+        ],
+        "queryLanguages": [
+          "es"
+        ],
+        "decompoundQuery": false,
+        "enableRules": false,
+        "enablePersonalization": false,
+        "queryType": "prefixLast",
+        "removeWordsIfNoResults": "firstWords",
+        "mode": "neuralSearch",
+        "semanticSearch": {
+          "eventSources": []
+        },
+        "advancedSyntax": false,
+        "optionalWords": [],
+        "disableExactOnAttributes": [
+          "description"
+        ],
+        "exactOnSingleWordQuery": "attribute",
+        "alternativesAsExact": [
+          "ignorePlurals"
+        ],
+        "advancedSyntaxFeatures": [
+          "exactPhrase"
+        ],
+        "distinct": 1,
+        "replaceSynonymsInHighlight": false,
+        "minProximity": 1,
+        "responseFields": [
+          "exemple"
+        ],
+        "maxValuesPerFacet": 1,
+        "sortFacetValuesBy": "exemple",
+        "attributeCriteriaComputedByMinProximity": false,
+        "attributeCriteriaComputedBy": "minProximity",
+        "renderingContent": {
+          "facetOrdering": {},
+          "redirect": {},
+          "widgets": {}
+        },
+        "enableReRanking": false,
+        "reRankingApplyFilter": [],
+        "query": {},
+        "automaticFacetFilters": [
+          {
+            "facet": "exemple"
+          }
+        ],
+        "automaticOptionalFacetFilters": [
+          {
+            "facet": "exemple"
+          }
+        ],
+        "allowReRankingOnPersonalization": false,
+        "disableNeuralSearch": false
+      },
+      "promote": [
+        {}
+      ],
+      "filterPromotes": false,
+      "hide": [
+        {
+          "objectID": "test-record-123"
+        }
+      ],
+      "redirect": {
+        "indexName": "exemple"
+      },
+      "userData": {
+        "settingID": "f2a7b51e3503acc6a39b3784ffb84300",
+        "pluginVersion": "1.6.0"
+      }
+    },
+    "description": "Display a promotional banner",
+    "enabled": false,
+    "validity": [
+      {
+        "from": 1,
+        "until": 1
+      }
+    ],
+    "tags": [
+      "exemple"
+    ],
+    "scope": "exemple",
+    "condition": {
+      "pattern": "{facet:genre}",
+      "anchoring": "is",
+      "alternatives": false,
+      "context": "mobile",
+      "filters": "genre:comedy",
+      "excludeContexts": [
+        "womens_sale"
+      ]
+    }
+  }
+}

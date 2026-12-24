@@ -1,0 +1,177 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "type": "email"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v2/enrichments/waterfalls",
+    "query": {
+      "type": "email"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "default_email",
+          "type": "email",
+          "name": "Default email waterfall",
+          "isDefault": true,
+          "editor": "lemlist",
+          "providers": [
+            {
+              "id": "lusha",
+              "order": 1,
+              "enabled": true
+            },
+            {
+              "id": "prospeo",
+              "order": 2,
+              "enabled": true
+            },
+            {
+              "id": "findymail",
+              "order": 3,
+              "enabled": true
+            },
+            {
+              "id": "datagma",
+              "order": 4,
+              "enabled": true
+            }
+          ],
+          "createdAt": null,
+          "updatedAt": null
+        },
+        {
+          "id": "ecw_ExAmPlE1234567890a",
+          "type": "email",
+          "name": "Europe email waterfall",
+          "isDefault": false,
+          "editor": "usr_ExAmPlE1234567890a",
+          "conditions": {
+            "country": {
+              "in": [
+                "FR",
+                "DE",
+                "ES",
+                "IT",
+                "GB"
+              ]
+            }
+          },
+          "providers": [
+            {
+              "id": "prospeo",
+              "order": 1,
+              "enabled": true
+            },
+            {
+              "id": "lusha",
+              "order": 2,
+              "enabled": true
+            },
+            {
+              "id": "findymail",
+              "order": 3,
+              "enabled": true
+            },
+            {
+              "id": "datagma",
+              "order": 4,
+              "enabled": false
+            }
+          ],
+          "createdAt": "2026-09-10T14:03:00.000Z",
+          "updatedAt": "2026-09-10T14:03:00.000Z"
+        }
+      ]
+    }
+  },
+  "output": {
+    "waterfalls": [
+      {
+        "id": "default_email",
+        "type": "email",
+        "name": "Default email waterfall",
+        "isDefault": true,
+        "editor": "lemlist",
+        "providers": [
+          {
+            "id": "lusha",
+            "order": 1,
+            "enabled": true
+          },
+          {
+            "id": "prospeo",
+            "order": 2,
+            "enabled": true
+          },
+          {
+            "id": "findymail",
+            "order": 3,
+            "enabled": true
+          },
+          {
+            "id": "datagma",
+            "order": 4,
+            "enabled": true
+          }
+        ],
+        "createdAt": null,
+        "updatedAt": null
+      },
+      {
+        "id": "ecw_ExAmPlE1234567890a",
+        "type": "email",
+        "name": "Europe email waterfall",
+        "isDefault": false,
+        "editor": "usr_ExAmPlE1234567890a",
+        "conditions": {
+          "country": {
+            "in": [
+              "FR",
+              "DE",
+              "ES",
+              "IT",
+              "GB"
+            ]
+          }
+        },
+        "providers": [
+          {
+            "id": "prospeo",
+            "order": 1,
+            "enabled": true
+          },
+          {
+            "id": "lusha",
+            "order": 2,
+            "enabled": true
+          },
+          {
+            "id": "findymail",
+            "order": 3,
+            "enabled": true
+          },
+          {
+            "id": "datagma",
+            "order": 4,
+            "enabled": false
+          }
+        ],
+        "createdAt": "2026-09-10T14:03:00.000Z",
+        "updatedAt": "2026-09-10T14:03:00.000Z"
+      }
+    ]
+  }
+}

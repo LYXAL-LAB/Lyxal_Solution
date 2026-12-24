@@ -1,0 +1,75 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "monitored_signals": [
+      "bounceRate",
+      "blacklist"
+    ],
+    "authorized_actions": [
+      "recover"
+    ],
+    "digest_frequency": "weekly"
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/api/self-recovery/config",
+    "query": {},
+    "body_json": {
+      "monitoredSignals": [
+        "bounceRate",
+        "blacklist"
+      ],
+      "authorizedActions": [
+        "recover"
+      ],
+      "digestFrequency": "weekly"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "config": {
+        "_id": "src_ExampleAcmeConfigId",
+        "teamId": "tea_ExampleAcmeTeamId",
+        "enabled": true,
+        "monitoredSignals": [
+          "bounceRate",
+          "blacklist"
+        ],
+        "authorizedActions": [
+          "recover"
+        ],
+        "digestFrequency": "weekly",
+        "createdBy": "usr_ExampleAcmeUserId",
+        "createdAt": "2026-04-12T09:30:00.000Z",
+        "updatedAt": "2026-05-06T14:10:00.000Z"
+      }
+    }
+  },
+  "output": {
+    "config": {
+      "_id": "src_ExampleAcmeConfigId",
+      "teamId": "tea_ExampleAcmeTeamId",
+      "enabled": true,
+      "monitoredSignals": [
+        "bounceRate",
+        "blacklist"
+      ],
+      "authorizedActions": [
+        "recover"
+      ],
+      "digestFrequency": "weekly",
+      "createdBy": "usr_ExampleAcmeUserId",
+      "createdAt": "2026-04-12T09:30:00.000Z",
+      "updatedAt": "2026-05-06T14:10:00.000Z"
+    }
+  }
+}

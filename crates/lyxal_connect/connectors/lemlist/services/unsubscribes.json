@@ -1,0 +1,323 @@
+{
+  "operations": [
+    {
+      "id": "unsubscribe_contact_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'état d'abonnement d'un contact",
+        "en": "Get Contact Subscription Status"
+      },
+      "input": {
+        "fields": {
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "unsubscribes",
+          "contacts",
+          "input.contact_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "unsubscribe_contact_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Désabonner un contact",
+        "en": "Unsubscribe Contact"
+      },
+      "input": {
+        "fields": {
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "unsubscribes",
+          "contacts",
+          "input.contact_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "unsubscribe_contact_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Réabonner un contact",
+        "en": "Re-subscribe Contact"
+      },
+      "input": {
+        "fields": {
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v2",
+          "unsubscribes",
+          "contacts",
+          "input.contact_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "unsubscribe_variable_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les valeurs désabonnées (courriels, domaines, identifiants)",
+        "en": "List Unsubscribed Variables"
+      },
+      "input": {
+        "fields": {
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "unsubscribes",
+          "variables"
+        ],
+        "query": {
+          "offset": "input.offset",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "unsubscribe_variable_bulk_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Désabonner plusieurs valeurs",
+        "en": "Bulk Unsubscribe Variables"
+      },
+      "input": {
+        "fields": {
+          "values": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 10000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "unsubscribes",
+          "variables"
+        ],
+        "body": {
+          "json": {
+            "values": "input.values"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "unsubscribe_variable_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une valeur désabonnée",
+        "en": "Get Unsubscribed Variable"
+      },
+      "input": {
+        "fields": {
+          "value": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "unsubscribes",
+          "variables",
+          "input.value"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "unsubscribe_variable_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Désabonner une valeur",
+        "en": "Unsubscribe Variable"
+      },
+      "input": {
+        "fields": {
+          "value": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "unsubscribes",
+          "variables",
+          "input.value"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "unsubscribe_variable_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Réabonner une valeur",
+        "en": "Re-subscribe Variable"
+      },
+      "input": {
+        "fields": {
+          "value": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v2",
+          "unsubscribes",
+          "variables",
+          "input.value"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

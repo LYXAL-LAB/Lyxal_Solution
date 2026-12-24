@@ -1,0 +1,89 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "sequence_id": "seq_lkCSKd32qSZZTe5Ru",
+    "step_id": "stp_Ae93hiemDkypHLys2",
+    "order": [
+      "seq_xzrGLxhZwoo5oxukc",
+      "seq_jacL5GNH3YpNnuNQ2"
+    ]
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/api/sequences/seq_lkCSKd32qSZZTe5Ru/steps/stp_Ae93hiemDkypHLys2/branches",
+    "query": {},
+    "body_json": {
+      "order": [
+        "seq_xzrGLxhZwoo5oxukc",
+        "seq_jacL5GNH3YpNnuNQ2"
+      ]
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "sequenceId": "seq_xzrGLxhZwoo5oxukc",
+        "index": 0,
+        "key": "customLeadInfo",
+        "customField": "variables.jobTitle",
+        "customOperator": "contains",
+        "customValues": [
+          "CTO"
+        ]
+      },
+      {
+        "sequenceId": "seq_jacL5GNH3YpNnuNQ2",
+        "index": 1,
+        "key": "customLeadInfo",
+        "name": "Decision makers",
+        "customField": "variables.jobTitle",
+        "customOperator": "contains",
+        "customValues": [
+          "CEO",
+          "Founder"
+        ]
+      },
+      {
+        "sequenceId": "seq_Kd8pQrLm3Nv6Tz0Wy",
+        "fallback": true
+      }
+    ]
+  },
+  "output": [
+    {
+      "sequenceId": "seq_xzrGLxhZwoo5oxukc",
+      "index": 0,
+      "key": "customLeadInfo",
+      "customField": "variables.jobTitle",
+      "customOperator": "contains",
+      "customValues": [
+        "CTO"
+      ]
+    },
+    {
+      "sequenceId": "seq_jacL5GNH3YpNnuNQ2",
+      "index": 1,
+      "key": "customLeadInfo",
+      "name": "Decision makers",
+      "customField": "variables.jobTitle",
+      "customOperator": "contains",
+      "customValues": [
+        "CEO",
+        "Founder"
+      ]
+    },
+    {
+      "sequenceId": "seq_Kd8pQrLm3Nv6Tz0Wy",
+      "fallback": true
+    }
+  ]
+}

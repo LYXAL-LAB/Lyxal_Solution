@@ -148,6 +148,7 @@ C7 bis réalisé en partie (README, « Connecteurs du lot C7 bis ») ;
 C7 ter réalisé en partie (README, « Connecteurs du lot C7 ter ») ;
 C7 quater réalisé en partie (README, « Connecteurs du lot C7 quater ») ;
 lot C7 quinquies (relation client et communication) réalisé en partie (README, « Connecteurs du lot C7 quinquies ») ;
+lot C7 sexies (prospection et recherche) réalisé en partie (README, « Connecteurs du lot C7 sexies ») ;
 C3 bis programme France ci-dessous ; C8 à C29 intérêt fort ;
 C30 à C122 moyen ; C123 à C153 faible ; puis la longue traîne à la demande. Compléments du lot
 C1 :
@@ -430,6 +431,37 @@ Compléments du lot C7 :
   Bâtiment, Sage (portails partenaires sur inscription) et Odoo (JSON-RPC et JSON-2 sans
   OpenAPI : plan propre) : reportés, aucune description publique lisible par machine.
 
+Compléments du lot C7 sexies :
+
+* lemlist (livré : 205 opérations) : webhooks (la création reçoit le secret de signature :
+  abonnement à tenir en Rust, secret tiré par Lyxal et rangé dans `lyxal_secrets`, vérification
+  à étudier) ; comptes d'envoi (mots de passe SMTP et IMAP) et connexion d'un fournisseur
+  d'enrichissement (clé d'API) : hors d'un connecteur ; exports des statistiques, appels et
+  brouillons (adresses signées : chemin Rust qui les retire ou les suit) ; opérations dont le
+  `2xx` porte **un résultat par élément** sans résultat d'ensemble (invitations de l'équipe,
+  enrichissement en masse, recherche de contacts par entreprise, étape passée pour plusieurs
+  prospects, fusions de contacts et d'entreprises par lots) : style de lecture à décider,
+  aujourd'hui une fonction propre par opération comme `email_send` de Mailjet ; variables
+  personnalisées d'un prospect (paramètres de requête à noms libres : liaison à ajouter au
+  format) ; étapes de séquence de type `api` (adresse appelée par lemlist, non reprise) ;
+  message vocal (multipart) ; doublons et opérations en bêta ; achat de noms de domaine et de
+  boîtes ; export CSV des contacts désabonnés (aucune liste JSON équivalente) ; déclencheurs par
+  interrogation (`activity_list`, `deliverability_incident_list` proposé par le générateur) ;
+  à confirmer aux essais réels : `Basic` à nom d'utilisateur vide, barre oblique finale de
+  deux chemins, forme de `campaign_list` (tableau, ou objet avec `version=v2`), fin des listes
+  sans total, pointeur `/0/isPaused` de `lead_resume`, valeurs de `ok` et de `success` des
+  29 écritures en `success_code`, débit (20 appels par 2 secondes).
+* Algolia (livré : 44 opérations des API Search et Recommend) : clés d'API (création, lecture,
+  modification, restauration : jamais par une opération déclarée) ; journal des requêtes ;
+  sources IP autorisées ; API Analytics, A/B Testing, Insights, Query Suggestions,
+  Personalization, Ingestion, Monitoring (autres hôtes, régions en étiquette d'adresse) et
+  Composition ; hôtes de repli (`{app_id}-dsn.algolia.net`, `{app_id}-1` à `-3.algolianet.com`)
+  non déclarés ; suite des pages portée dans le corps (`page`, `cursor` de `index_browse`) :
+  demandée par l'appelant, aucun style de pagination ne lie une page dans un corps libre ;
+  attente de la fin d'une tâche (`index_task_get`) laissée à l'appelant ; à confirmer aux
+  essais réels : identifiant de l'application en minuscules dans l'hôte, segment `*` des
+  chemins, casse des en-têtes, débit.
+
 Compléments du lot C7 quinquies :
 
 * Agorapulse (livré : 43 opérations) : médias d'une publication (la création rend une adresse de
@@ -459,10 +491,8 @@ Compléments du lot C7 quinquies :
   palier (le format ne déclare qu'un débit par seconde : 1 déclaré pour 50 par minute).
 * Reportés : Aircall, Crisp et Mention (références en pages HTML, aucune description lisible
   par machine), Batch (pages GitBook), Livestorm (description servie par fragments, corps
-  JSON:API : réglage du générateur à écrire, avec Ankorstore), lemlist (OpenAPI 3.0 publique de
-  279 opérations ; `Basic` à identifiant vide, à vérifier sur le moyen `basic` ou en
-  `composite_key` Base64), Algolia (descriptions MIT recopiables, API Search de 78 opérations ;
-  étiquette d'adresse `appId` et `composite_key` à deux en-têtes ; clés d'API à exclure).
+  JSON:API : réglage du générateur à écrire, avec Ankorstore) ; lemlist et Algolia livrés au
+  lot C7 sexies.
 * Corrections apportées aux connecteurs du lot C7 quater (README, « Corrections du lot C7 quinquies ») ;
   à confirmer aux essais réels : forme `/data` des listes `mail_hosting_list`,
   `domain_zone_list` et `account_user_list` d'Infomaniak (la description ne la décrit pas).
@@ -691,9 +721,12 @@ d'instruction non publiés sauf mention contraire).
    À demander : comptes et clés des hébergeurs, compte de service OVHcloud et sa politique IAM.
 9. **Lot C7 quinquies — relation client et communication** : réalisé en partie (README, « Connecteurs du
    lot C7 quinquies » : Agorapulse, Mailjet, Front). Reste, listé ci-dessus (« Compléments du lot C7 quinquies ») :
-   lemlist et Algolia (faisables), Livestorm (JSON:API), Aircall, Crisp, Mention et Batch
+   Livestorm (JSON:API), Aircall, Crisp, Mention et Batch
    (aucune description lisible par machine). À demander : comptes et clés d'essai des trois
    éditeurs livrés.
+10. **Lot C7 sexies — prospection et recherche** : réalisé en partie (README, « Connecteurs du
+    lot C7 sexies » : lemlist, Algolia). Reste, listé ci-dessus (« Compléments du lot
+    C7 sexies »). À demander : une clé d'API lemlist et une application Algolia d'essai.
 
 Hors programme :
 
@@ -799,6 +832,17 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
 
 ## Points soumis au CTO
 
+* Décisions prises au lot C7 sexies, absentes du plan (README, « Décisions prises au lot C7 sexies », plan
+  §17.27, validées par le CTO le 2026-12-24 (délégation)) : deux connecteurs livrés (lemlist, Algolia) ; deux
+  changements du générateur (`[inputs.body_omitted]`, cas enregistré d'un moyen
+  `composite_key`) ; lemlist en `basic` à nom d'utilisateur vide, « qui suis-je » écrit à la
+  main, adresses de rappel non reprises, 29 écritures en `success_code`, opérations à résultat
+  par élément exclues, téléphone en texte libre ; Algolia limité aux API Search et Recommend,
+  étiquette d'adresse `app_id`, clés d'API, journal et sources IP exclus, corps libres bornés.
+* Besoins signalés (lot C7 sexies, aucune implémentation) : lecture d'un résultat par élément
+  dans une réponse `2xx` (lemlist ; déjà rencontré avec Mailjet) ; liaison de paramètres de
+  requête à noms libres (variables d'un prospect de lemlist) ; pagination dont la page ou le
+  curseur est porté dans le corps de la requête (Algolia, base de prospection de lemlist).
 * Décisions prises au lot C7 quinquies, absentes du plan (README, « Décisions prises au lot C7 quinquies », plan
   §17.26, **validées par le CTO le 2026-12-24 (délégation)**) : trois connecteurs livrés sur dix services étudiés ;
   corrections de sortie et de pagination de trois connecteurs du lot C7 quater par leurs

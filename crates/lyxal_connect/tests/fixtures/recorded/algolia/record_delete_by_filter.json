@@ -1,0 +1,124 @@
+{
+  "connection": "static",
+  "auth_mode": "composite_key",
+  "config": {
+    "app_id": "atelieressai"
+  },
+  "credentials": {
+    "parts": {
+      "application_id": "application-id-essai",
+      "api_key": "api-key-essai"
+    }
+  },
+  "input": {
+    "index_name": "ALGOLIA_INDEX_NAME",
+    "facet_filters": [
+      [
+        "category:Book",
+        "category:-Movie"
+      ],
+      "author:John Doe"
+    ],
+    "filters": "(category:Book OR category:Ebook) AND _tags:published",
+    "numeric_filters": [
+      [
+        "inStock = 1",
+        "deliveryDate < 1441755506"
+      ],
+      "price < 1000"
+    ],
+    "tag_filters": [
+      [
+        "Book",
+        "Movie"
+      ],
+      "SciFi"
+    ],
+    "around_lat_lng": "40.71,-74.01",
+    "inside_polygon": [
+      [
+        47.3165,
+        4.9665,
+        47.3424,
+        5.0201,
+        47.32,
+        4.9
+      ],
+      [
+        40.9234,
+        2.1185,
+        38.643,
+        1.9916,
+        39.2587,
+        2.0104
+      ]
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/1/indexes/ALGOLIA_INDEX_NAME/deleteByQuery",
+    "query": {},
+    "body_json": {
+      "facetFilters": [
+        [
+          "category:Book",
+          "category:-Movie"
+        ],
+        "author:John Doe"
+      ],
+      "filters": "(category:Book OR category:Ebook) AND _tags:published",
+      "numericFilters": [
+        [
+          "inStock = 1",
+          "deliveryDate < 1441755506"
+        ],
+        "price < 1000"
+      ],
+      "tagFilters": [
+        [
+          "Book",
+          "Movie"
+        ],
+        "SciFi"
+      ],
+      "aroundLatLng": "40.71,-74.01",
+      "insidePolygon": [
+        [
+          47.3165,
+          4.9665,
+          47.3424,
+          5.0201,
+          47.32,
+          4.9
+        ],
+        [
+          40.9234,
+          2.1185,
+          38.643,
+          1.9916,
+          39.2587,
+          2.0104
+        ]
+      ]
+    },
+    "headers": {
+      "x-algolia-application-id": "application-id-essai",
+      "x-algolia-api-key": "api-key-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "taskID": 1514562690001,
+      "updatedAt": "2023-07-04T12:49:15Z"
+    }
+  },
+  "output": {
+    "taskID": 1514562690001,
+    "updatedAt": "2023-07-04T12:49:15Z"
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "connection": "static",
+  "auth_mode": "composite_key",
+  "config": {
+    "app_id": "atelieressai"
+  },
+  "credentials": {
+    "parts": {
+      "application_id": "application-id-essai",
+      "api_key": "api-key-essai"
+    }
+  },
+  "input": {
+    "index_name": "ALGOLIA_INDEX_NAME",
+    "facet_name": "exemple",
+    "facet_query": "stephen"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/1/indexes/ALGOLIA_INDEX_NAME/facets/exemple/query",
+    "query": {},
+    "body_json": {
+      "facetQuery": "stephen"
+    },
+    "headers": {
+      "x-algolia-application-id": "application-id-essai",
+      "x-algolia-api-key": "api-key-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "facetHits": [
+        {
+          "value": "Mobile phone",
+          "highlighted": "<em>George</em> <em>Clo</em>oney",
+          "count": 1
+        }
+      ],
+      "exhaustiveFacetsCount": false,
+      "processingTimeMS": 20
+    }
+  },
+  "output": {
+    "facetHits": [
+      {
+        "value": "Mobile phone",
+        "highlighted": "<em>George</em> <em>Clo</em>oney",
+        "count": 1
+      }
+    ],
+    "exhaustiveFacetsCount": false,
+    "processingTimeMS": 20
+  }
+}
