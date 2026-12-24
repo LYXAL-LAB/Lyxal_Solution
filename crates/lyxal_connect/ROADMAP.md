@@ -918,11 +918,6 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
 
 ## Points soumis au CTO
 
-* **À valider** — décisions prises au lot C8 b, absentes du plan (README, « Décisions prises au
-  lot C8 b », plan §17.32) : `join_url` de Zoom retiré partout ; aucun déclencheur pour Discord,
-  Webflow, Zoom et monday.com ; compte de service de Zoom non offert ; périmètres de Zoom et de
-  monday.com ; adresse électronique d'un élément monday.com traitée en secret ; réglages du
-  générateur `[inputs.text_lengths]` et `objet/propriété` de `[inputs.body_omitted]`.
 * Besoins signalés (lot C8 b, aucune implémentation) : ceux des « Compléments du lot C8 b ».
 * Besoins signalés (lot C8 a, aucune implémentation) : vérification des webhooks de Trello
   (HMAC-SHA1 du corps et de l'adresse) ; retrait de champs dans les données reçues par webhook ;

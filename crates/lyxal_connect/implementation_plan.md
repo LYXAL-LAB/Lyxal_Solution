@@ -4324,7 +4324,7 @@ lus par ses primitives. *SurrealQL* — fonctions propres pures, sous la liste b
 `0.1.0`, aucun alias. *Validation CTO* — décisions ci-dessus validées le
 2026-12-24 (délégation).
 
-### 17.32. Lot C8 b : Discord, Mailchimp, Webflow, Zoom et monday.com (fait) — décisions hors plan à valider par le CTO
+### 17.32. Lot C8 b : Discord, Mailchimp, Webflow, Zoom et monday.com (fait) — décisions hors plan validées par le CTO le 2026-12-24 (délégation)
 
 Ce qui existe est décrit par le `README.md` (« Connecteurs du lot C8 b », « Décisions prises au lot
 C8 b »), `CONNECTORS.md` (§11 `[inputs.text_lengths]` et `[inputs.body_omitted]`, §13) et
@@ -4339,7 +4339,7 @@ exclues), `webflow` (116, 11 services, 11 exclues), `zoom` (189, 8 services, 505
 (`recorded_cases_lot_c8_b`). Catalogue : 94 connecteurs dont 7 d'essai, 16 344 opérations
 déclarées.
 
-Décisions hors plan, à valider par le CTO :
+Décisions hors plan, validées par le CTO le 2026-12-24 (délégation) :
 
 1. **Zoom, liens d'entrée retirés partout**, y compris à la création d'une réunion et à
    l'inscription d'une personne : le lien porte le mot de passe et ouvre la réunion. L'invitation
@@ -4377,7 +4377,7 @@ lus par ses primitives. *SurrealQL* — fonctions propres pures, sous la liste b
 `ConnectorChecker` ; seeds rejouables. *Rust* — constantes des paquets embarqués seulement ; aucun
 `panic!`. *Erreurs* — aucun code nouveau ; un refus n'est jamais un succès. *Événements* — aucun.
 *Cryptographie* — inchangée, vérification `hmac` existante. *Zéro dette* — versions `0.1.0`, aucun
-alias. *Validation CTO* — décisions ci-dessus à valider.
+alias. *Validation CTO* — décisions ci-dessus validées par le CTO le 2026-12-24 (délégation).
 
 ## Annexe A — Décisions L1 à L32 en vigueur
 

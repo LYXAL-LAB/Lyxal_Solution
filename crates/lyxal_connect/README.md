@@ -2021,7 +2021,7 @@ demande ni les fiches entières des personnes liées, ni les collections liées 
 
 * Discord : jeton et adresse d'un webhook, `session_id`, code d'invitation personnalisé d'un
   serveur, lien d'invitation du widget, adresses de rappel d'une application, adresses signées des
-  pièces jointes et des images relayées, valeurs changées du journal d'audit (elles peuvent porter
+  pièces jointes, des images, sons et icônes des encarts, valeurs changées du journal d'audit (elles peuvent porter
   un code d'invitation) ;
 * Mailchimp : identifiant des liens personnels (`unique_email_id`), partage d'un rapport
   (`share_url`, `share_password`), adresses de paiement et de commande d'un client, adresse de
@@ -2060,7 +2060,7 @@ redirections ; Zoom — portées classiques et fines, identifiant de réunion co
 contenant `//` (double encodage que le transport ne fait pas) ; monday.com — forme de l'échange du
 code, budget de complexité des documents, listes à numéro de page (demandées page par page).
 
-## Décisions prises au lot C8 b, absentes du plan (à valider par le CTO)
+## Décisions prises au lot C8 b, absentes du plan (validées par le CTO le 2026-12-24 (délégation))
 
 | Sujet | Décision |
 | :--- | :--- |
