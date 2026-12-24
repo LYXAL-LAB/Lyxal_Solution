@@ -2017,7 +2017,8 @@ empreinte notées dans `coverage.md`.
   adresse de rappel d'un webhook. Un lien de réservation à usage unique est rendu par
   `scheduling_link_create` et `share_create`, dont il est l'objet, et retiré des lectures ;
 * Todoist : code d'invitation d'un espace de travail ; jeton d'API rendu par `GET /api/v1/user` ;
-  la clé d'accès d'un projet public n'est pas une entrée ;
+  clé d'accès d'un projet partagé par lien (`public_key`), retirée des réponses et jamais une
+  entrée ; adresses à usage unique du portail de facturation ;
 * Trello : adresse électronique d'une carte (`email` : qui la connaît commente au nom de la
   personne), clés du calendrier et du courriel d'un tableau (`calendarKey`, `emailKey`,
   `fullEmail`), adresse de rappel d'un webhook ; jetons d'accès et données privées des Power-Ups

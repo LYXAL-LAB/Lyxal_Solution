@@ -165,5 +165,5 @@ Première génération (version `0.1.0`, spécification `1`).
 - [x] `pagination` : template_category_list : liste sans pagination reconnue (none)
 - [x] `polling` : déclencheurs polling proposés (opération de liste à réponse propre { items, cursor }, CONNECTORS.md §15) : task_completed_list (since); task_completed_by_due_date_list (since)
 - [x] `rate_limit` : débit déclaré : {"level": "connection", "per_second": 1} (documentation du service) et limites des réponses (4 Mio)
-- [x] `secrets` : champs secrets retirés des réponses (output.redact) : invite_code (4)
+- [x] `secrets` : champs secrets retirés des réponses (output.redact) : billing_portal_switch_to_annual_url (2), billing_portal_url (2), invite_code (4), public_key (16)
 - [x] `sensitive` : écritures sensibles (portées distinctes, désactivables, idempotence) : comment_delete, filter_delete, folder_delete, label_delete, location_reminder_delete, project_delete, reminder_delete, section_delete, subscription_reactivate, task_delete, template_user_delete, workspace_delete, workspace_invitation_revoke, workspace_member_delete, workspace_member_invite, workspace_member_update

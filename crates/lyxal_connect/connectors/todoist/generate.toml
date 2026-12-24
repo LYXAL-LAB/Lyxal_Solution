@@ -168,9 +168,15 @@ label_id = 2147509004
 "POST /api/v1/usage_billing/top_up" = "rend l'adresse d'une page de paiement à usage unique"
 "POST /api/v1/payments/cancel_plan_with_redirect_to_stripe" = "rend l'adresse du portail de facturation, ouverte sans authentification"
 
-# Code d'invitation d'un espace de travail : qui le connaît y entre
+# Code d'invitation d'un espace de travail (qui le connaît y entre), clé d'accès d'un projet partagé
+# par lien (qui la connaît le lit), adresses à usage unique du portail de facturation
 [secrets]
-redact = ["invite_code"]
+redact = ["invite_code", "public_key", "billing_portal_url", "billing_portal_switch_to_annual_url"]
+
+# Rendue par les listes de projets d'un espace de travail (exemples de la description), qui ne la
+# déclarent pas
+[secrets.undeclared]
+public_key = "is_invite_only"
 
 # Lecture faite en POST
 [effects]
