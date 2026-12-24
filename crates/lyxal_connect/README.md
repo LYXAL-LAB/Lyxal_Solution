@@ -2095,7 +2095,7 @@ bornes de page ; WooCommerce — requête de contrôle envoyée à la création 
 signée, donc refusée), forme des réponses selon les extensions ; Freshdesk — champs selon le forfait,
 débit (50 appels par minute à l'essai).
 
-## Décisions prises au lot C9 a, absentes du plan (à valider par le CTO)
+## Décisions prises au lot C9 a, absentes du plan (validées par le CTO le 2026-12-24 (délégation))
 
 | Sujet | Décision |
 | :--- | :--- |

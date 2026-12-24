@@ -964,8 +964,6 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
 
 ## Points soumis au CTO
 
-* Décisions prises au lot C9 a, absentes du plan (README, « Décisions prises au lot C9 a », plan
-  §17.34) : **à valider par le CTO**.
 * Besoins signalés (lot C9 a, aucune implémentation) : horodatage ISO 8601 dans la vérification
   `hmac` (Zendesk) ; choix fermé d'hôtes complets par connexion (Zoho) ; listes répétées dans un
   corps de formulaire (Twilio) ; arrêt de pagination sur un booléen de fin (Zendesk) ; résultat par
@@ -1039,7 +1037,7 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
   liste de refus rendue à côté d'un objet nul dans une réponse GraphQL `200` (`userErrors`
   d'iAdvize) ; garde non vérifiée sur TiKV (moteur indisponible dans l'environnement).
 * Décisions prises au lot C7 bis, absentes du plan (README, « Décisions prises au lot C7 bis »,
-  **à valider**) : catégories `logistics` et `events` ; cas d'un moyen `basic` produits par le
+  validées par le CTO le 2026-12-23 (délégation)) : catégories `logistics` et `events` ; cas d'un moyen `basic` produits par le
   générateur (en-tête attendu) et rejoués par le banc ; types déclarés ensemble contrôlés par
   `allowed_types` et réglage `[inputs] merge_alternatives` du générateur ; description de Boxtal lue dans la
   réponse que charge sa page de documentation ; aucune portée fine exigée par les opérations
@@ -1048,8 +1046,8 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
   par le transport ; déclencheur `events` de Sendcloud à secret saisi.
 * Besoin cryptographique signalé (lot C7 bis, aucune implémentation) : vérification des
   webhooks de Weezevent par PBKDF2-HMAC-SHA256 (absente de `lyxal_crypto`).
-* Décisions prises au lot M1, absentes du plan (README, « Décisions prises au lot M1 », **à
-  valider**) : déconnexion faite par le nœud qui garde le jeton seulement, à la révocation comme
+* Décisions prises au lot M1, absentes du plan (README, « Décisions prises au lot M1 »,
+  validées par le CTO le 2026-12-22 (délégation)) : déconnexion faite par le nœud qui garde le jeton seulement, à la révocation comme
   à la suppression ; codes réutilisés pour un appel de connexion indisponible et une
   déconnexion refusée ; gardes (un appel de connexion à la fois, recul après un refus) limitées
   au moyen « session » ; en-têtes de connexion sans `encoding` (M2) ; étiquettes d'adresse de
@@ -1066,7 +1064,7 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
   `bearer` ou `api_key_header` ; contrôle des valeurs saisies ; déconnexion sans en-têtes
   joints ; règles ajoutées à `fn::connect_definition_check` ; route de création ; correction du
   moyen « session » (jeton et identité gardés ensemble, plan §17.16 point 17).
-* Décisions prises au lot F2, absentes du plan (plan §17.21, **à valider**) : `errors.rejection`
+* Décisions prises au lot F2, absentes du plan (plan §17.21, validées par le CTO le 2026-12-23 (délégation)) : `errors.rejection`
   en objet `{ pointer, success }` (types de succès déclarés, tout autre type rendu est un
   rejet) ; libellé `message` d'un rejet ni sélectionné ni lu (le plan le lisait) ;
   `provider_code` limité à un nom GraphQL ; rejet lu pour les mutations seulement ; document

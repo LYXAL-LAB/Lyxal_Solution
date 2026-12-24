@@ -4440,7 +4440,7 @@ n'est jamais un succès. *Événements* — aucun. *Cryptographie* — inchangé
 existante. *Zéro dette* — versions `0.1.0`, aucun alias. *Validation CTO* — décisions ci-dessus
 validées par le CTO le 2026-12-24 (délégation).
 
-### 17.34. Lot C9 a : Zendesk, Twilio, MailerLite, WooCommerce et Freshdesk (fait) — décisions hors plan à valider par le CTO
+### 17.34. Lot C9 a : Zendesk, Twilio, MailerLite, WooCommerce et Freshdesk (fait) — décisions hors plan validées par le CTO le 2026-12-24 (délégation)
 
 Ce qui existe est décrit par le `README.md` (« Connecteurs du lot C9 a », « Décisions prises au lot
 C9 a », « Corrections du lot C9 a aux connecteurs livrés »), `CONNECTORS.md` (§11, §13) et
@@ -4459,7 +4459,7 @@ déclarées. Connecteurs corrigés, versions gardées : curseur de page et filtr
 `sendcloud`, `activecampaign`, `microsoft`), listes à plusieurs valeurs (`typeform`,
 `activecampaign`), `max_pages` manquant (`airtable`, `jotform`).
 
-Décisions hors plan, **à valider par le CTO** :
+Décisions hors plan, validées par le CTO le 2026-12-24 (délégation) :
 
 1. **Descriptions écrites par Lyxal** pour MailerLite, WooCommerce et Freshdesk, d'après leur
    documentation publique : faits seulement (adresses, noms, types, valeurs admises), aucune phrase ni
@@ -4497,8 +4497,8 @@ lus par ses primitives ; rien d'ajouté. *SurrealQL* — trois « qui suis-je »
 la liste blanche de `ConnectorChecker` ; seeds rejouables. *Rust* — constantes des paquets embarqués
 seulement ; aucun `panic!`. *Erreurs* — aucun code nouveau ; appels groupés, où un refus se cache dans
 un `200`, exclus. *Événements* — aucun. *Cryptographie* — inchangée, vérification `hmac` existante.
-*Zéro dette* — versions `0.1.0`, aucun alias. *Validation CTO* — **à obtenir** pour les décisions
-ci-dessus.
+*Zéro dette* — versions `0.1.0`, aucun alias. *Validation CTO* — obtenue le
+2026-12-24 (délégation).
 
 ## Annexe A — Décisions L1 à L32 en vigueur
 
